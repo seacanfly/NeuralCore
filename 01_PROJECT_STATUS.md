@@ -25,18 +25,18 @@ M01 workspace、engineering library/CLI smoke API 和測試已 ACCEPTED 並合�
 | GitHub repository | seacanfly/NeuralCore |
 | Visibility | Private |
 | Default branch | main |
-| Live main HEAD | `47652a6435f17e32b47500f465ce902c9fbcc3eb`（M02 implementation PR #9 squash merge） |
+| Live main HEAD | `37ce7c3543d1622de52cf96dc05350e1895c728b`（M03 planning PR #10 squash merge） |
 | main branch protection | GitHub API 回報 protected:false；依 GOV-EXC-001 豁免 |
 | PR #5 | 已合併；AI-owned Git／adaptive roadmap／traceability／backup workflow |
 | PR #5 exact-head CI | Run 50526926199；Ubuntu／Windows 均 success |
 | PR #5 main push CI | Run 50527229776；Ubuntu／Windows 均 success |
-| Current-main Backup | Run 50535697839；completed/success；artifact 17327794960；restored HEAD `47652a6435f17e32b47500f465ce902c9fbcc3eb` |
+| Current-main Backup | Run 50536560875；completed/success；artifact 17329246137；restored HEAD `37ce7c3543d1622de52cf96dc05350e1895c728b` |
 | M01 post-merge Documentation CI | Run 50532117959；Ubuntu／Windows success on M01 merge tree |
 | M01 Rust CI / clean-checkout repeat | Run 50532117464；Ubuntu／Windows success on M01 merge tree；same tree as tested PR head |
 | M02 exact-head Documentation CI | Run 50534950527；Ubuntu／Windows success on `84652b6b6fd9338a7ccc16ac1373f8345d5ad206` |
 | M02 exact-head Rust CI | Run 50534950415；Ubuntu／Windows success on `84652b6b6fd9338a7ccc16ac1373f8345d5ad206` |
-| Latest main Documentation CI | Run 50535697778；Ubuntu／Windows success on `47652a6435f17e32b47500f465ce902c9fbcc3eb` |
-| Latest main Rust CI | Run 50535697905；Ubuntu／Windows success on `47652a6435f17e32b47500f465ce902c9fbcc3eb` |
+| Latest main Documentation CI | Run 50536560257；Ubuntu／Windows success on `37ce7c3543d1622de52cf96dc05350e1895c728b` |
+| Latest main Rust CI | Run 50536560221；Ubuntu／Windows success on `37ce7c3543d1622de52cf96dc05350e1895c728b` |
 | Release / tags | 尚無正式產品 release |
 | License | 未選擇；不得自行新增或宣稱開源 |
 
