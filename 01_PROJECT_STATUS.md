@@ -35,7 +35,7 @@ M01 workspace、engineering library/CLI smoke API 和測試已在 M01 task branc
 | Release / tags | 尚無正式產品 release |
 | License | 未選擇；不得自行新增或宣稱開源 |
 
-CI 目前檢查治理文件、需求追蹤 ID、M00–M17 規劃標題順序、AI operating policy、backup workflow safeguards 和 Markdown 本地連結；不驗證神經算法或 Rust 程式。M01 才加入 Rust build/test CI。
+Documentation CI 檢查治理文件、需求追蹤 ID、M00–M17 規劃標題順序、AI operating policy、Rust/backup workflow safeguards 和 Markdown 本地連結；M01 Rust CI 另在 Windows／Linux 執行 format、check、Clippy、test、doc、build 和 CLI smoke。兩者均不驗證神經算法。
 
 ## 3. 已建立並接受的正式設計
 
