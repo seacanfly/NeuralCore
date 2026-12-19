@@ -9,9 +9,9 @@
 |---|---|
 | 專案當前階段 | M02 / V0.2 — 單神經元 LIF 動力學（READY；task brief、ADR-014、reference vectors v1.0.0 已凍結） |
 | M00 Gate | **ACCEPTED**；Gate Review merged in PR #6 |
-| Current main HEAD | `e12782434aad2f23e4991b818457162fd6c47c1b`；PR #7 merged；M01 Gate ACCEPTED |
+| Current main HEAD | `3359de5639bbf5da4b532b7f77847f472f94f901`；PR #8 merged；M01 Gate ACCEPTED；M02-001 planning brief frozen |
 | 核心實作 | 尚無已驗收 Rust neural-core 功能；模組化／熱替換目前是正式架構規範，不是已完成的 runtime 功能 |
-| Active capability task | M02-001 LIF neuron dynamics；READY for implementation after frozen brief, ADR-014 and reference vectors; planning branch `planning/M02-001-lif-neuron-dynamics` |
+| Active capability task | M02-001 LIF neuron dynamics；IN_PROGRESS on `feat/M02-001-lif-neuron-dynamics`; frozen task/ADR/reference vectors unchanged |
 | GitHub repository | [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore)，Private |
 | 預設分支 | `main` |
 | M00-003 / PR #5 | **VERIFIED / MERGED**；[PR #5](https://github.com/seacanfly/NeuralCore/pull/5)；merge commit `bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff` |
@@ -19,9 +19,9 @@
 | PR #5 AI Verifier | PASS；review record ID `6425753675` |
 | PR #5 exact-head CI | [Run 50526926199](https://github.com/seacanfly/NeuralCore/actions/runs/50526926199)；Ubuntu／Windows 均 success |
 | PR #5 merge commit push CI | [Run 50527229776](https://github.com/seacanfly/NeuralCore/actions/runs/50527229776)；Ubuntu／Windows 均 success |
-| Latest main backup | [Run 50532117387](https://github.com/seacanfly/NeuralCore/actions/runs/50532117387)；artifact `17327710578`；restored to `e12782434aad2f23e4991b818457162fd6c47c1b` |
-| Latest main Documentation CI | [Run 50532117959](https://github.com/seacanfly/NeuralCore/actions/runs/50532117959)；Ubuntu／Windows success on `e12782434aad2f23e4991b818457162fd6c47c1b` |
-| Latest main Rust CI | [Run 50532117464](https://github.com/seacanfly/NeuralCore/actions/runs/50532117464)；Ubuntu／Windows success on `e12782434aad2f23e4991b818457162fd6c47c1b` |
+| Latest main backup | [Run 50533147905](https://github.com/seacanfly/NeuralCore/actions/runs/50533147905)；artifact `17327632295`；restored to `3359de5639bbf5da4b532b7f77847f472f94f901` |
+| Latest main Documentation CI | [Run 50533147961](https://github.com/seacanfly/NeuralCore/actions/runs/50533147961)；Ubuntu／Windows success on `e12782434aad2f23e4991b818457162fd6c47c1b` |
+| Latest main Rust CI | [Run 50533147951](https://github.com/seacanfly/NeuralCore/actions/runs/50533147951)；Ubuntu／Windows success on `e12782434aad2f23e4991b818457162fd6c47c1b` |
 | M01 PR-head Rust CI | [Run 50532012808](https://github.com/seacanfly/NeuralCore/actions/runs/50532012808)；Ubuntu 24.04 + Windows 2025；both success；PR head `fdc0f53eafc514e3f155a044d57ed75f7766a872` |
 | M01 PR-head Documentation CI | [Run 50532012945](https://github.com/seacanfly/NeuralCore/actions/runs/50532012945)；Ubuntu + Windows；both success；PR head `fdc0f53eafc514e3f155a044d57ed75f7766a872` |
 | 本地 clone 的 branch／origin／working tree | UNKNOWN；未連線 Owner 電腦，AI 使用遠端 GitHub 狀態和隔離任務分支維護 |
@@ -88,9 +88,9 @@ This is the historical recovery evidence used for the M00-003 baseline; it is no
 
 | 項目 | 已核實結果 |
 |---|---|
-| Run | [50532117387](https://github.com/seacanfly/NeuralCore/actions/runs/50532117387)；completed/success |
-| Source / restored HEAD | `e12782434aad2f23e4991b818457162fd6c47c1b` |
-| Artifact ID | `17327710578` |
+| Run | [50533147905](https://github.com/seacanfly/NeuralCore/actions/runs/50533147905)；completed/success |
+| Source / restored HEAD | `3359de5639bbf5da4b532b7f77847f472f94f901` |
+| Artifact ID | `17327632295` |
 | Latest main Documentation CI | [Run 50532117959](https://github.com/seacanfly/NeuralCore/actions/runs/50532117959)；Ubuntu／Windows success |
 | Latest main Rust CI | [Run 50532117464](https://github.com/seacanfly/NeuralCore/actions/runs/50532117464)；Ubuntu／Windows success |
 
@@ -105,7 +105,7 @@ The backup workflow restored the bundle to the exact source commit. Artifact ret
 - M01-001 is ACCEPTED and merged by PR #7 at main commit `e12782434aad2f23e4991b818457162fd6c47c1b`; exact-head PR CI and post-merge CI passed.
 - M01 branch IMPLEMENTED artifacts: Cargo workspace, pinned toolchain, library/CLI smoke API, validated config/error, health contract, deterministic unit/integration tests, Rust CI workflow, build guide, ADR-013 and frozen benchmark v1.0.0.
 - M01 PR-head CI passed on `fdc0f53eafc514e3f155a044d57ed75f7766a872`: Documentation CI run `50532012945` and Rust CI run `50532012808` (Ubuntu/Windows both success). Post-merge clean-checkout repeat passed on main commit `e12782434aad2f23e4991b818457162fd6c47c1b`: Documentation CI run `50532117959`, Rust CI run `50532117464`, and Repository Backup run `50532117387` (artifact `17327710578`). The PR head and main merge commit have identical Git tree SHA `fdbce07334daace57c0e7978899981c007722242`, so the post-merge fresh checkout is a repeat of the same source tree. Each Rust CI run executed fmt/check/Clippy/test/doc/build/CLI smoke on both OS; tests reported 9 passed and 0 failed per OS. Rust/Cargo are not installed in the current agent runtime, so local Rust commands are NOT RUN; CI is the execution evidence. Gate Review `docs/gates/M01_GATE_REVIEW_2026-12-20.md` records M01 ACCEPTED.
-- M02-001 LIF task brief, ADR-014 and reference vectors v1.0.0 are frozen; M02 is READY on `planning/M02-001-lif-neuron-dynamics`. Implementation is not yet started.
+- M02-001 LIF task brief, ADR-014 and reference vectors v1.0.0 are frozen; implementation is IN_PROGRESS on `feat/M02-001-lif-neuron-dynamics`.
 
 ## 7. Owner reporting and AI operating model
 
