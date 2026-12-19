@@ -100,3 +100,24 @@
 **使用者回報：**進度、已實現功能、測試內容／方法／環境／實際結果、證據、必要的手動驗證步驟和風險。
 
 **限制：**不允許 AI 直接寫 main；整合需 task branch → PR → exact-head CI → independent AI Verifier → AI Integrator merge。改變最終目標、公開／權限／憑證／billing、法律授權、不可逆資料或共享歷史破壞及外部副作用仍為 Owner 保留事項。詳細規範見 `22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md`。
+
+
+## ADR-013：M01 最小 Rust workspace 與凍結工具鏈
+
+**狀態：Accepted for M01**
+
+**決策：**使用 Rust 1.100.1 stable、Edition 2024、單 root package/workspace、library + CLI；Windows 2025 MSVC 與 Ubuntu 24.04 Linux 雙平台 CI；M01 不引入第三方 Rust dependency，並以 `#![forbid(unsafe_code)]` 禁止 unsafe。
+
+**理由：**先建立可重現、可測試、跨平台的最小工程基線，避免在神經計算行為尚未存在時建立空 crate 或過早引入 plugin/runtime abstraction。
+
+**完整記錄：**`docs/decisions/ADR-013-minimal-rust-workspace-layout.md`。
+
+## ADR-014：LIF 精確指數積分與離散 spike/refractory 語義
+
+**狀態：Accepted for M02-001**
+
+**決策：**使用 f64 與明確單位（ms、mV、nA、MΩ），對每個 piecewise-constant current interval 使用 exact exponential solution；threshold 在 step endpoint 評估，spike timestamp 量化至 step endpoint；refractory 使用 absolute deadline，跨越 deadline 的 step 只積分 active remainder；錯誤 step 必須 transactional。
+
+**理由：**為 M02 提供解析可驗證的膜電位參考向量、確定性的事件時間和清楚的錯誤／狀態邊界。
+
+**完整記錄：**`docs/decisions/ADR-014-lif-discrete-time-semantics.md`；測試向量見 `docs/benchmarks/M02-001-lif-reference-vectors.md`。

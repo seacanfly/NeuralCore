@@ -41,6 +41,9 @@ REQUIRED_FILES = (
     "docs/decisions/ADR-013-minimal-rust-workspace-layout.md",
     "docs/benchmarks/M01-001-frozen-quality-baseline.md",
     "tasks/M01-001-rust-workspace-quality-baseline.md",
+    "tasks/M02-001-lif-neuron-dynamics.md",
+    "docs/decisions/ADR-014-lif-discrete-time-semantics.md",
+    "docs/benchmarks/M02-001-lif-reference-vectors.md",
     "PROJECT_LEDGER.md",
     "MODEL_PORTABLE_CONTEXT.md",
     "templates/TASK_BRIEF.md",
@@ -135,6 +138,24 @@ def main() -> int:
         docs_workflow = docs_workflow_file.read_text(encoding="utf-8")
         if "ref: ${{ github.event.pull_request.head.sha || github.sha }}" not in docs_workflow:
             errors.append("Documentation CI must check out the exact PR head SHA")
+
+    # Validate the frozen M02 LIF numerical contract before implementation.
+    m02_task = ROOT / "tasks/M02-001-lif-neuron-dynamics.md"
+    m02_adr = ROOT / "docs/decisions/ADR-014-lif-discrete-time-semantics.md"
+    m02_vectors = ROOT / "docs/benchmarks/M02-001-lif-reference-vectors.md"
+    if m02_task.is_file() and m02_adr.is_file() and m02_vectors.is_file():
+        task_text = m02_task.read_text(encoding="utf-8")
+        adr_text = m02_adr.read_text(encoding="utf-8")
+        vector_text = m02_vectors.read_text(encoding="utf-8")
+        for required in ("M02-001", "READY", "1e-5 mV", "f64", "transactional"):
+            if required not in task_text:
+                errors.append("M02 task brief is missing frozen requirement: " + required)
+        for required in ("exact exponential", "exp(-h / tau_m)", "step endpoint", "transactional", "not whole-batch atomic"):
+            if required not in adr_text:
+                errors.append("M02 ADR is missing numerical contract: " + required)
+        for required in ("Version: 1.0.0", "1e-5 mV", "threshold", "refractory", "100", "pattern[n % 4]", "cargo bench --bench lif_baseline --locked", "failing index"):
+            if required not in vector_text:
+                errors.append("M02 reference vectors are missing frozen test coverage: " + required)
 
     # Validate requirement IDs and AI delegation/traceability baselines.
     matrix_file = ROOT / "23_REQUIREMENTS_TRACEABILITY_MATRIX.md"
