@@ -11,12 +11,12 @@
 |---|---|---|
 | M00–M17 have objectives, prerequisites, exclusions, deliverables, tests and exit conditions | `19_MILESTONE_EXECUTION_SPEC.md` | PASS — final consistency check by AI Verifier |
 | Agent/roadmap/gate rules agree | `AGENTS.md`, `06_ROADMAP_AND_ACCEPTANCE.md`, `19_MILESTONE_EXECUTION_SPEC.md`, `20_EVALUATION_AND_GATE_POLICY.md` | PASS — final consistency check by AI Verifier |
-| Ledger reports actual remote/branch/CI state | `PROJECT_LEDGER.md`, `docs/M00_REPOSITORY_AUDIT_2026-12-20.md` | PASS — exact final CI run added after completion |
+| Ledger reports actual remote/branch/CI state | `PROJECT_LEDGER.md`, `docs/M00_REPOSITORY_AUDIT_2026-12-20.md` | PASS — PR #2 merge and its exact-head and main-push CI results recorded; M00 ledger still marks the current-main Bundle refresh outstanding |
 | Main protection waiver and compensating workflow | GOV-EXC-001 + GOV-AUTONOMY-001 | PASS — GitHub remains `protected: false`; no platform protection is claimed |
 | Backup and restore | Bundle SHA-256 `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11`; `git bundle verify`; `git clone --branch main`; `python scripts/validate_docs.py` | PASS — restored commit `950b7b86bcab8355a5a98889af144c6af3604695`; validator passed 20 files, M00–M17 order and Markdown links |
 | Finite M01 task | `tasks/M01-001-rust-workspace-quality-baseline.md` | PASS — Rust workspace only; excludes LIF/neurons/graphs/learning |
 | Modular and runtime hot-swap architecture | `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`, ADR-011, `02`, `03`, `05`, `06`, `12`, `AGENTS` and M01 brief | PASS — PR #2 final head `42b46496ca190d19c5d88e7df5c60b543f3fb0f2` independently checked; exact-head Documentation CI Run [50521886175](https://github.com/seacanfly/NeuralCore/actions/runs/50521886175) completed successfully on Ubuntu and Windows; PR #2 merged as `f46124649eca5610001f692078c1a081fcd367de`. The result applies to M00-002 documentation/architecture, not runtime implementation or overall M00 acceptance. |
-| Gate review and AI roles | This file + AI Verifier/Gate Manager decision | AI Verifier PASS for M00-002; overall M00 Gate Manager decision PENDING current-main backup/restore refresh |
+| Gate review and AI roles | This file + AI Verifier/Gate Manager decision | AI Verifier PASS for M00-002; AI Gate Manager overall M00 decision PENDING current-main backup/restore refresh |
 
 ## 2. Backup commands and results
 
