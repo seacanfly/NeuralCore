@@ -59,7 +59,7 @@ Implement a deterministic sparse directed graph that owns generation-safe neuron
 9. A delivered event contributes `+weight_na` for excitatory or `-weight_na` for inhibitory synapses. The scheduler returns ordered delivery records; the caller/host decides how to aggregate them into a target model's next input. The graph does not mutate LIF state.
 10. Event timestamps are discrete `SimStep(u64)` indices. Step 0 is the initial boundary; an event emitted at completed step n over a synapse with delay d is due at the start of step n+d.
 11. The scheduler advances one step at a time. `drain_due(n)` is valid only when n is exactly the next step after the last drained step. It returns only events due at n, sorted by the frozen tie-break key.
-12. Event IDs are monotonically increasing u64 values and are never reused. Event-ID overflow is a typed error and scheduling a spike is transactional across all outgoing synapses.
+12. Event IDs are monotonically increasing u64 values starting at 1 and are never reused. Pending events snapshot the synapse's signed current and delivery step; later synapse updates affect future spikes only. Event-ID overflow is a typed error and scheduling a spike is transactional across all outgoing synapses.
 13. At most one spike emission per source neuron per completed step may be scheduled. Duplicate scheduling returns a typed error without enqueuing partial events.
 
 ## 6. Required implementation
