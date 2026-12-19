@@ -115,7 +115,7 @@ Repeat the same graph construction and schedule/drain sequence 100 times. Compar
 
 All results must be exactly equal across repetitions on the same toolchain/target.
 
-## 8. Benchmark procedure (informational; no pass threshold)
+## 9. Benchmark procedure (informational; no pass threshold)
 
 Implement a dependency-free custom Cargo bench target (`harness = false`) and run:
 
