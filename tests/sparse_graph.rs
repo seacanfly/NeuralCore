@@ -292,7 +292,7 @@ fn repeated_runs_produce_identical_event_traces() {
                 .drain_due(SimStep::new(step))
                 .expect("sequential drain");
             trace.extend(due);
-            if step % 2 == 1 {
+            if !step.is_multiple_of(2) {
                 graph
                     .schedule_spike(a, SimStep::new(step))
                     .expect("A spike");
