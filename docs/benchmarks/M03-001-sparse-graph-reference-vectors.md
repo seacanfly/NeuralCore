@@ -70,14 +70,11 @@ Nodes A, B, C, D. Synapses:
 Sequence:
 1. Schedule A spike at completed step 1.
 2. Drain step 1: none.
-3. Drain step 2: A→C, -0.25 nA.
-4. Drain step 3: A→B, +0.5 nA.
-5. Host records B spike at completed step 3 and schedules it.
-6. Host records C spike at completed step 2 and schedules it.
-7. Drain step 4: C→D first/only, -0.125 nA.
-8. Drain step 4 again is invalid because steps must be drained exactly once and sequentially.
-9. To test same-step fan-in, use a second fixture: schedule B spike at step 2 with delay 2 and C spike at step 3 with delay 1; both events target D at step 4. The returned order is ascending `(target_id, source_id, synapse_id, event_id)`, independent of insertion order.
-10. A multi-hop path A→B→D is validated by scheduling B's spike only after the A→B delivery has been drained and the host has recorded B's subsequent emitted spike. No automatic neuron stepping is performed by the graph.
+3. Drain step 2: A→C, -0.25 nA. After the host records C's subsequent spike at completed step 2, schedule C's spike.
+4. Drain step 3: A→B, +0.5 nA. After the host records B's subsequent spike at completed step 3, schedule B's spike.
+5. Drain step 4: two fan-in events target D: B→D (+0.75 nA), then C→D (-0.125 nA). B sorts before C by `source_id`; insertion order must not affect delivery order.
+6. Drain step 5: no event.
+7. A multi-hop path A→B→D is therefore validated by scheduling B's spike only after the A→B delivery has been drained and the host has recorded B's subsequent emitted spike. No automatic neuron stepping is performed by the graph.
 
 ### 4.3 No early or wrong-target delivery
 
@@ -135,7 +132,7 @@ For each graph:
 - weight for source s and offset k: `(((s * 7 + k * 3) % 100) + 1) / 100.0` nA;
 - polarity alternates by `(s + k) % 2`;
 - delay steps: `1 + ((s + k) % 8)`;
-- deterministic spike sources: node IDs divisible by 20, emitted every fourth completed step over 100 steps;
+- deterministic spike sources: node IDs divisible by 20; after each drain at completed steps 4, 8, 12, …, 100, schedule one spike from each such source;
 - drain every step from 1 through 100 and count scheduled/delivered/cancelled events;
 - run five repetitions and report median graph-build time, scheduling/delivery throughput and event counts.
 
