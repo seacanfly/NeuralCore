@@ -69,13 +69,13 @@ Create a reproducible, cross-platform Rust engineering foundation that can build
 
 ## Verification plan
 
-Record exact `rustc --version`, `cargo --version`, target OS/architecture, all five Cargo commands and exit codes, CI run URL/jobs, dependency tree/license/security review, and clean-clone smoke build output.
+Record exact `rustc --version`, `cargo --version`, target OS/architecture, all frozen Cargo commands and exit codes, CI run URL/jobs, dependency tree/license review, and clean-clone smoke build output. The local agent environment lacks Rust/Cargo; local execution is NOT RUN and CI on both targets is mandatory.
 
 A mandatory test marked NOT RUN, CI not green for the exact PR head, unresolved Critical/High issue, or unverified clean-clone reproducibility blocks acceptance.
 
 ## Execution protocol
 
-Do not start until M00 is ACCEPTED. AI owns technical choices, implementation, CI, PR creation, independent verification and merge under GOV-AUTONOMY-001. Once M01 is ACCEPTED, M02 may begin; do not implement LIF inside this task.
+M00 is ACCEPTED and M01-001 is IN_PROGRESS. The toolchain, target matrix and engineering acceptance procedure are frozen in the benchmark spec. AI owns technical choices, implementation, CI, PR creation, independent verification and merge under GOV-AUTONOMY-001. Once M01 is ACCEPTED, dependent neural implementation work may begin; do not implement LIF inside this task.
 
 ## Readiness update — M00 accepted
 
