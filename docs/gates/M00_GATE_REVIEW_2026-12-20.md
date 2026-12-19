@@ -33,7 +33,7 @@ Commands and outcomes:
 - `git clone --branch main <bundle> <restore-dir>`: PASS; restored HEAD matches recorded commit.
 - `python scripts/validate_docs.py` in restored clone: PASS; 20 required files, M00–M17 sequence and local Markdown links.
 
-This historical bundle predates PR #1's merge commit `76fb19098a071df06a1460103fb6003513a53218`; it remains a valid recovery point but is not a full backup of the current main. Before M00 acceptance, AI must create and verify an updated bundle containing the current main revision and record its SHA-256/restore result. A second long-term off-device copy is recommended as additional redundancy; routine task execution does not require the owner to manage each backup manually.
+This historical bundle predates the PR #1 and PR #2 merge commits; it remains a valid historical recovery point but is not a full backup of the current main. Before M00 acceptance, AI must create and verify an updated bundle containing the current main revision and record its SHA-256/restore result. A second long-term off-device copy is recommended as additional redundancy; routine task execution does not require the owner to manage each backup manually.
 
 ## 3. AI Verifier decision
 
