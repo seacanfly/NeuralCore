@@ -1,4 +1,4 @@
-use neuralcore::{contracts::HealthCheck, CoreConfig, HealthStatus, NeuralCore, VERSION};
+use neuralcore::{CoreConfig, HealthStatus, NeuralCore, VERSION, contracts::HealthCheck};
 
 #[test]
 fn public_library_api_creates_a_ready_context() {
