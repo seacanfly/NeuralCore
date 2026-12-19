@@ -48,7 +48,7 @@
 |---:|---|---|---|
 | 00 | M00 / V0.0 規格凍結與治理準備 | 最終目標、治理委派、可審計 Git 基線、需求追蹤及驗收制度 | `ACCEPTED`（M00-003 merged；PR/CI、AI Verifier、current-main backup/restore 均有證據） |
 | 01 | M01 / V0.1 Rust 工程與品質基線 | 可重現、可測試、跨平台的 Rust workspace | `ACCEPTED`（PR #7；exact-head Documentation CI／Rust CI Windows／Linux PASS；AI Verifier PASS；Gate Review recorded） |
-| 02 | M02 / V0.2 單神經元動力學 | 正確、確定性的 LIF 神經元 | `READY`（M01 ACCEPTED；M02-001 task brief、ADR-014、reference vectors v1.0.0 已凍結） |
+| 02 | M02 / V0.2 單神經元動力學 | 正確、確定性的 LIF 神經元 | `IN_PROGRESS`（M02-001 implementation on `feat/M02-001-lif-neuron-dynamics`；exact-head CI／Verifier／Gate pending） |
 | 03 | M03 / V0.3 稀疏神經圖與脈衝傳播 | 有向突觸圖、事件佇列、延遲傳播 | `PLANNED` |
 | 04 | M04 / V0.4 選擇性稀疏激活 | 活動前沿、抑制、激活預算與路徑追蹤 | `PLANNED` |
 | 05 | M05 / V0.5 狀態持久化與恢復 | 版本化快照、原子保存、恢復一致性 | `PLANNED` |
@@ -110,10 +110,10 @@
 
 ## 7. 目前真正允許做什麼
 
-M00 與 M01 / V0.1 均已 ACCEPTED。M01-001 已由 PR #7 合併至 main commit `e12782434aad2f23e4991b818457162fd6c47c1b` 並 ACCEPTED。PR exact-head CI（Documentation 50532012945、Rust 50532012808）和 post-merge clean-checkout CI（Documentation 50532117959、Rust 50532117464）在 Windows／Linux 全部 PASS；PR head 與 main commit 的 Git tree SHA 相同，clean-clone repeat 通過。M02 / V0.2 LIF 神經元動力學現在 READY：M02-001 task brief、ADR-014 數值／事件語義、reference vectors v1.0.0 和驗收門檻均已凍結；可以開始實作單神經元模型。
+M00 與 M01 / V0.1 均已 ACCEPTED。M01-001 已由 PR #7 合併至 main commit `e12782434aad2f23e4991b818457162fd6c47c1b` 並 ACCEPTED。PR exact-head CI（Documentation 50532012945、Rust 50532012808）和 post-merge clean-checkout CI（Documentation 50532117959、Rust 50532117464）在 Windows／Linux 全部 PASS；PR head 與 main commit 的 Git tree SHA 相同，clean-clone repeat 通過。M02 / V0.2 LIF 神經元動力學已開始實作：M02-001 task brief、ADR-014 數值／事件語義、reference vectors v1.0.0 和驗收門檻保持凍結；目前正在實作單神經元模型、replaceable contract、batch runner、tests、demo 和 benchmark。M02 尚未 VERIFIED／ACCEPTED。
 
 當前允許：
-- 在 `feat/M02-001-lif-neuron-dynamics` task branch 實作單一 LIF neuron、replaceable `NeuronModel` contract、single-step/batch API、deterministic tests 和 demo；
+- 完成 `feat/M02-001-lif-neuron-dynamics` 中的單一 LIF neuron、replaceable `NeuronModel` contract、single-step/batch API、deterministic tests、demo 和 benchmark；
 - 完成 M02 exact-head CI、fresh-checkout repeat、Verifier 和 Gate 後，才解鎖 M03 sparse graph；
 - 依 GOV-AUTONOMY-001 執行後續任務分支、PR、CI、Verifier 和 Gate。
 
