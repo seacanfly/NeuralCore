@@ -15,7 +15,7 @@
 | 稽核基準 commit | `950b7b86bcab8355a5a98889af144c6af3604695`（2026-12-20 稽核時的 main HEAD） |
 | 本地 clone 的 branch／origin／工作目錄 | UNKNOWN；尚未檢查使用者電腦上的本地 Git 狀態 |
 | main branch protection | 未啟用；GitHub branch API 回報 `protected: false`；Owner 已明確批准例外 GOV-EXC-001，採人工 PR 流程 |
-| 最近成功 CI | main push Run `50513484944`；PR run `50515593449`；Ubuntu 與 Windows jobs 均成功 |
+| 最近成功 CI | main push Run `50513484944`；PR run `50516676065`（commit `14ae7c308a55abf4748062e663222f35facfd91d`；Ubuntu／Windows jobs 均成功） |
 | 最近更新 | 2026-12-20：記錄 Owner 不啟用分支保護的決定、人工替代流程、雙平台 PR CI 與 Git bundle 恢復 |
 
 ## 2. 目前已確認
@@ -46,9 +46,9 @@
 | AI／工具 | GitHub connector + documentation validation |
 | Milestone | M00 |
 | Branch／PR | `chore/m00-remote-state-audit` / [PR #1](https://github.com/seacanfly/NeuralCore/pull/1) |
-| Commit | `5790772f80db73f307b59fd0cecc6e4558bd6bcd` |
+| PR HEAD | `14ae7c308a55abf4748062e663222f35facfd91d` |
 | 風險級別 | R0 文件校正 + Owner-approved repository policy exception |
-| 狀態 | 文件更新已提交；PR CI 待重新執行；等待 Owner 檢查及整合 |
+| 狀態 | 文件更新已提交；PR CI Run `50516676065` 已通過；等待 Owner 檢查及整合 |
 
 新任務建立時複製 `templates/TASK_BRIEF.md`，並填入：
 
@@ -120,7 +120,7 @@
 | Rulesets | API 讀取回傳 403，訊息為需升級 GitHub Pro 或將 repository 公開；官方方案說明：Free 僅對 Public repository 提供 protected branches / rulesets，Private repository 需 Pro、Team 或 Enterprise |
 | Documentation workflow | `.github/workflows/docs-ci.yml`，狀態 `active`；權限 `contents: read`，checkout action 固定至完整 commit SHA |
 | 最近成功 CI | [Run 50513484944](https://github.com/seacanfly/NeuralCore/actions/runs/50513484944)，push 事件，commit `950b7b86bcab8355a5a98889af144c6af3604695` |
-| CI jobs | `Validate project specifications (ubuntu-latest)`：success；`Validate project specifications (windows-latest)`：success |
+| CI jobs | main push：Ubuntu／Windows success；PR Run `50516676065`：Ubuntu／Windows success |
 | Required status checks | 平台未設定；Owner 明確接受此狀態，PR 合併前由 Owner 手動檢查 CI 成功結果 |
 | Git bundle | `/mnt/data/NeuralCore_backups/NeuralCore-main-2026-12-20.bundle` |
 | Bundle SHA-256 | `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11` |

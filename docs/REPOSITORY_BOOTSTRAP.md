@@ -123,7 +123,7 @@ Verified main push run:
 - `Validate project specifications (ubuntu-latest)`: success
 - `Validate project specifications (windows-latest)`: success
 
-The main push run is evidence for the base branch. The repository-audit PR run [50515593449](https://github.com/seacanfly/NeuralCore/actions/runs/50515593449) has also completed successfully on Ubuntu and Windows. Because the owner has waived platform branch protection, these checks are not required by GitHub; the owner must manually confirm all applicable CI jobs are green before merging any PR.
+The main push run is evidence for the base branch. The latest repository-audit PR run [50516676065](https://github.com/seacanfly/NeuralCore/actions/runs/50516676065) on commit `14ae7c308a55abf4748062e663222f35facfd91d` has also completed successfully on Ubuntu and Windows. Because the owner has waived platform branch protection, these checks are not required by GitHub; the owner must manually confirm all applicable CI jobs are green before merging any PR.
 
 M01 adds Rust build, formatting, Clippy, tests and documentation checks only after M00 is ACCEPTED. No Rust workflow is required in M00 because no Cargo workspace exists yet.
 ## 7. AI and automation access

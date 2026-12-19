@@ -10,7 +10,7 @@
 - [x] 設定 `main` 為預設分支。
 - [x] Owner 已明確批准不啟用 GitHub 平台 branch protection／rulesets；真實狀態仍是 `protected: false`，例外記錄見 `docs/decisions/GOV-EXC-001-main-branch-protection-waiver.md`。
 - [x] 採人工補償流程：每項工作使用獨立分支、建立 PR、CI 必須成功、Owner 檢查完整 diff 後手動合併；AI 不得直接修改或合併 `main`。此流程不具平台強制性。
-- [x] Owner 接受 CI 不設為平台 required status checks；合併前由 Owner 手動確認 Ubuntu／Windows jobs 成功。PR Run `50515593449` 已成功。
+- [x] Owner 接受 CI 不設為平台 required status checks；合併前由 Owner 手動確認 Ubuntu／Windows jobs 成功。PR Run `50516676065`（PR HEAD `14ae7c308a55abf4748062e663222f35facfd91d`）已成功。
 - [ ] 審查 AI／自動化帳號的實際權限，避免不必要的管理員或 bypass 權限。
 - [ ] 將 Git bundle 保存到 Owner 控制的獨立備份位置，並在該位置做還原測試；目前只在本執行環境通過恢復測試。
 - [ ] 確認沒有把 API key、token、密碼或私密資料放入 Git。
