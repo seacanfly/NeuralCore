@@ -2,7 +2,7 @@
 
 ## M01 baseline
 
-The initial engineering baseline is pinned to Rust **1.100.0 stable** (Edition 2024, MSRV 1.100). The supported CI targets for M01 are:
+The initial engineering baseline is pinned to Rust **1.100.1 stable** (Edition 2024, MSRV 1.100). The supported CI targets for M01 are:
 
 - Windows 2025, `x86_64-pc-windows-msvc`
 - Ubuntu 24.04, `x86_64-unknown-linux-gnu`
