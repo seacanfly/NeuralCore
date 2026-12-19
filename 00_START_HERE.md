@@ -2,7 +2,7 @@
 
 > 文件版本：0.4.0  
 > 文件日期：2026-12-20  
-> 專案狀態：M00 與 M01 工程基線均已 ACCEPTED；M02-001 LIF implementation 已通過 Windows/Linux exact-head CI、AI Verifier 和 M02 Gate Review；狀態 ACCEPTED，PR #9 integration pending  
+> 專案狀態：M00、M01、M02 均已 ACCEPTED 並合併；M02 LIF 的 Windows/Linux exact-head CI、AI Verifier、Gate、post-merge CI 和 backup 均通過；M03-001 sparse graph task brief、ADR-015、reference vectors v1.0.0 已凍結，狀態 READY，尚未實作  
 > 暫定專案名稱：NeuralCore（可在不改變架構的前提下更名）
 
 ## 1. 專案一句話定義
