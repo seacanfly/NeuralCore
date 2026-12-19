@@ -102,7 +102,7 @@ def main() -> int:
 
     if toolchain_file.is_file():
         toolchain = toolchain_file.read_text(encoding="utf-8")
-        for required in ('channel = "1.100.0"', 'profile = "minimal"', '"rustfmt"', '"clippy"'):
+        for required in ('channel = "1.100.1"', 'profile = "minimal"', '"rustfmt"', '"clippy"'):
             if required not in toolchain:
                 errors.append("rust-toolchain.toml is missing frozen setting: " + required)
 
@@ -115,7 +115,7 @@ def main() -> int:
             "windows-2025",
             "x86_64-unknown-linux-gnu",
             "x86_64-pc-windows-msvc",
-            "rustc 1.100.0",
+            "rustc 1.100.1",
             "cargo fmt --all -- --check",
             "cargo check --workspace --all-targets --locked",
             "cargo clippy --workspace --all-targets --locked -- -D warnings",
