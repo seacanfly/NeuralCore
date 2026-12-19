@@ -6,7 +6,7 @@
 
 建議分支配置：
 
-- `main`：只保存已審核、通過驗收的整合狀態；禁止 AI 直接寫入。注意：目前 GitHub 沒有平台分支保護；PR/CI/AI Verifier/Integrator 流程由 GOV-AUTONOMY-001 管理，依靠所有 AI contributor 遵守。
+- `main`：只保存已由 AI 驗證及接受的整合狀態；禁止 AI 直接寫入。Owner 不負責日常 diff 審查或 PR 合併。GitHub 平台保護依 GOV-EXC-001 豁免；PR/CI/AI Verifier/Integrator 流程由 GOV-AUTONOMY-001 強制管理。
 - `feat/<task-id>-<short-name>`：新功能。
 - `fix/<task-id>-<short-name>`：局部修正。
 - `docs/<task-id>-<short-name>`：文件變更。
@@ -30,7 +30,7 @@
 
 ## 3. 每個任務的標準 Git 流程
 
-在確認工作目錄沒有其他人的未提交工作後：
+AI 負責執行以下完整 Git 流程；先檢查工作目錄、分支及未提交工作，確認不會覆蓋其他代理／使用者資料後才操作：
 
 ```bash
 # 檢查
@@ -64,7 +64,7 @@ git commit -m "feat(neuron): implement deterministic LIF step [NC-001]"
 - 不把格式化全庫、依賴更新、功能改動混成一個難以審查的 commit。
 - 未執行測試要在 commit／PR 描述中明確說明。
 - 不將 secrets、cache、build output、個人資料或資料集私密內容提交。
-- 不改寫已分享給其他人的 commit 歷史；需要整理歷史時先取得明確批准。
+- 不重寫共享歷史或 force-push 覆蓋他人工作；這類高影響操作仍須 Owner 針對具體操作授權。
 
 ## 5. Pull Request／Merge Request 應包含
 
@@ -101,7 +101,7 @@ Git commit 是版本管理，不等於完整備份。至少採用：
 3. 將未提交變更備份到 patch 或獨立副本；
 4. 找到最後已知安全 commit／tag；
 5. 在新 branch 或新 worktree 驗證恢復方案；
-6. 確認沒有未備份資料後，由使用者批准恢復／回退；
+6. 若操作可逆、限定在隔離任務分支且已有已驗證備份，AI 自主執行恢復並重新測試；只有觸及 Owner 保留的高影響操作才請求具體授權；
 7. 恢復後重跑測試並記錄 incident。
 
 **不要把 `git reset --hard` 當成一般回滾方法。**通常以 `git revert` 產生反向 commit，或在新分支重新建立安全版本，較容易保留審計線索。
