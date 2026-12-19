@@ -16,11 +16,7 @@ pub trait NeuronModel {
 
     /// Reset voltage and simulation time, clearing refractory state and the
     /// model's spike counter.
-    fn reset(
-        &mut self,
-        initial_voltage_mv: f64,
-        start_time_ms: f64,
-    ) -> Result<(), NeuronError>;
+    fn reset(&mut self, initial_voltage_mv: f64, start_time_ms: f64) -> Result<(), NeuronError>;
 
     /// Identify the concrete implementation without exposing its internals.
     fn descriptor(&self) -> NeuronModelDescriptor;
