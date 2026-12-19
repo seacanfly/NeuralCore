@@ -50,7 +50,7 @@ REQUIRED_FILES = (
     "docs/benchmarks/M03-001-sparse-graph-reference-vectors.md",
     "src/domain/neuron.rs",
     "src/domain/graph.rs",
-    "src/graph/graph.rs",
+    "src/graph/sparse.rs",
     "src/graph/ids.rs",
     "tests/sparse_graph.rs",
     "examples/sparse_graph_demo.rs",
