@@ -21,7 +21,7 @@ NeuralCore is a Rust-first research and engineering project for a sparse, dynami
 - Accepted milestone: **M01 — Rust workspace and engineering quality baseline (ACCEPTED)**.
 - Current accepted capability: **M02-001 — LIF neuron dynamics (Gate ACCEPTED and merged in PR #9)**.
 - M02 LIF neuron implementation: **ACCEPTED and merged; post-merge CI and backup passed**.
-- Active task: **M03-001 — sparse graph and deterministic event propagation (ACCEPTED and merged; post-merge CI/backup passed)**.
+- Active task: **M03-001 — sparse graph and deterministic event propagation (ACCEPTED and merged; post-merge CI/backup passed). Next unlocked capabilities: M04 sparse activation and M05 persistence.**.
 - CI validates documentation, runs the M01/M02 Windows/Linux Rust quality and feature checks, and automatically backs up/restores main. No deployment/CD pipeline is enabled at this stage.
 
 ## Repository layout
