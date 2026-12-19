@@ -9,7 +9,7 @@ The initial engineering baseline is pinned to Rust **1.100.1 stable** (Edition 2
 
 M01 has no third-party Rust dependencies. The repository commits `Cargo.lock` and CI uses locked builds.
 
-Install Rust using the official rustup instructions, then clone the repository and run from the repository root:
+Install Rust using the [official rustup instructions](https://rustup.rs/), then clone the repository and run from the repository root. The repository's `rust-toolchain.toml` selects the pinned 1.100.1 toolchain automatically:
 
 ```bash
 rustc --version --verbose
