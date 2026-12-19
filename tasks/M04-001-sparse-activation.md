@@ -43,16 +43,16 @@ Requirements: FR-004, FR-015; NFR-001, NFR-002, NFR-003, NFR-005, NFR-006, NFR-0
 
 ## 4. Frozen episode semantics
 
-1. Seeds are validated, sorted by `NeuronId`, passed through `InputGate`, and admitted subject to the same global/per-region activation budgets as later candidates.
+1. Seeds are validated, duplicate seed IDs are rejected, and the unique seeds are sorted by `NeuronId`, passed through `InputGate`, and admitted subject to the same global/per-region activation budgets as later candidates. Configuration, seed IDs and budgets are validated before the first graph mutation.
 2. An activation episode starts at the graph's current completed `SimStep`; precondition: the graph has no pending events and no seed has already emitted at that step.
 3. Every accepted active neuron schedules at most one spike for that completed step through M03 `SparseGraph::schedule_spike`. The graph remains the sole owner of event IDs, delays and the pending event queue.
 4. The engine advances only with sequential `SparseGraph::drain_due` calls. It never enumerates all graph neurons. The only source-node work is performed for accepted active-frontier neurons.
 5. Due events are already ordered by M03 as `(target, source, synapse, event_id)`. At each step, process the first `max_events_per_step` events; excess due events are explicitly recorded as budget-truncated and are not re-enqueued.
 6. For each target, sum `signed_current_na` in delivered-event order using f64 left-to-right accumulation. The candidate depth is the minimum `source_depth + 1` among its triggering events. The primary path is the lexicographically smallest `(depth, source_id, synapse_id, event_id)`; all triggering event IDs are retained in deterministic order.
 7. A neuron may activate at most once per episode. A candidate with non-finite score, score not greater than zero, depth above the configured maximum, a rejecting input gate, or an exhausted budget is not activated and receives an explicit trace decision.
-8. The policy receives candidates in deterministic order. Top-K ranks by descending score then ascending `NeuronId`, independently per region. Threshold inhibition admits only candidates whose score is strictly greater than its finite non-negative threshold. The engine additionally enforces global and per-region limits.
+8. The policy receives candidates in deterministic order. Top-K ranks by descending score then ascending `NeuronId`, independently per region. Threshold inhibition admits only candidates whose score is strictly greater than its finite non-negative threshold. Policy output must contain only unique input candidate IDs; the engine additionally enforces global and per-region limits.
 9. Accepted candidates are scheduled in ascending `NeuronId` order for the current completed step. Their resulting M03 events can activate the next frontier at their due steps.
-10. The episode completes when no pending events remain. If the per-call step-advance budget is exhausted first, return `Suspended(ActivationContinuation)`; pending M03 events remain in the graph and are resumed explicitly. M05 v1.0 snapshots are allowed only after the episode completes and no continuation exists.
+10. The episode completes when no pending events remain. If the per-call step-advance budget is exhausted first, return `Suspended(ActivationContinuation)`; pending M03 events remain in the graph and are resumed explicitly. Input/configuration failures are rejected before graph mutation. Runtime graph/policy failures use sequential partial-progress semantics: prior successful operations remain committed, the failing M03 operation is transactional, later operations are skipped, and the failure carries the partial report/continuation. M05 v1.0 snapshots are allowed only after the episode completes and no continuation exists.
 
 ## 5. Allowed paths
 
@@ -72,7 +72,7 @@ Requirements: FR-004, FR-015; NFR-001, NFR-002, NFR-003, NFR-005, NFR-006, NFR-0
 - [ ] The engine uses only the active frontier and M03 outgoing/event APIs; it exposes no full-graph scan path and reports `full_graph_scan_count = 0`.
 - [ ] On a 100,000-neuron fixture with exactly 100 reachable active nodes, visited active nodes and processed edges remain bounded by the reachable subgraph and the frozen fixture's explicit upper bounds.
 - [ ] Increasing unrelated isolated neurons from 99,900 to 999,900 changes node-visit count by no more than 1% (the expected result is identical visit count).
-- [ ] Top-K selection obeys per-region K and global/per-region budgets; equal scores use ascending `NeuronId` as deterministic tie-break.
+- [ ] Duplicate seeds are rejected before graph mutation; Top-K selection obeys per-region K and global/per-region budgets; equal scores use ascending `NeuronId` as deterministic tie-break.
 - [ ] Threshold inhibition rejects candidates at or below threshold; inhibitory signed currents reduce score and cannot create positive activation by themselves.
 - [ ] InputGate allow/reject decisions are deterministic and appear in the trace with the gate reason.
 - [ ] Maximum depth, per-step event budget, total activation budget, per-region budget and per-call step-advance budget are enforced; a suspended episode resumes to the same final report as an uninterrupted run.
