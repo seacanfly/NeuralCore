@@ -65,7 +65,7 @@ Documentation CI 檢查治理文件、需求追蹤 ID、M00–M17 規劃標題�
 |---|---|---|
 | Rust workspace / toolchain / CI | ACCEPTED and MERGED in PR #7; PR-head CI and post-merge fresh-checkout repeat PASS on Windows/Linux | exact toolchain、fmt/check/clippy/test/doc/build/CLI、clean-checkout repeat |
 | LIF neuron | ACCEPTED and MERGED in PR #9 at `47652a6435f17e32b47500f465ce902c9fbcc3eb` | exact-head Windows/Linux CI, 41 tests, demo, benchmark, Verifier, Gate, post-merge CI and backup passed |
-| Sparse graph / event propagation | ACCEPTED by M03 Gate Review; PR #11 integration pending | hand-calculated graph fixtures, event order, delay, ID lifecycle, deletion/cancellation and determinism |
+| Sparse graph / event propagation | ACCEPTED and merged in PR #11; post-merge CI and Repository Backup passed | hand-calculated graph fixtures, event order, delay, ID lifecycle, deletion/cancellation and determinism |
 
 | M03 implementation exact-head Documentation CI | Run 50538477269; Ubuntu／Windows PASS on code head `8804c06915b742a89405b77ad5661efacdadd305` |
 | M03 implementation exact-head Rust CI | Run 50538477293; Ubuntu／Windows PASS; 58 tests per OS, 0 failures; demo and benchmark PASS |
