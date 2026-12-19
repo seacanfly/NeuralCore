@@ -10,7 +10,7 @@
 - 已建立 `.gitignore`、`.gitattributes`、`.editorconfig`、根目錄 `AGENTS.md`、PR/Issue 模板。
 - 已補齊所有流程引用的任務、變更、交接、ADR、Benchmark、事故和 Gate Review 模板。
 - 已新增非約束性技術探索雷達，以及原型／測試／CI/CD 時機政策。
-- GitHub Actions 文件驗證 workflow 已啟用；main push Run [50513484944](https://github.com/seacanfly/NeuralCore/actions/runs/50513484944) 及 PR Run [50516676065](https://github.com/seacanfly/NeuralCore/actions/runs/50516676065) 均在 Ubuntu 與 Windows 成功。依 Owner 決策，CI 不設為平台 required checks，合併前由 Owner 手動確認。
+- GitHub Actions 文件驗證 workflow 已啟用；main push Run [50513484944](https://github.com/seacanfly/NeuralCore/actions/runs/50513484944) 成功。依 Owner 決策，CI 不設為平台 required checks；AI Integrator 會在合併前核驗最新 PR exact-head 的 Ubuntu／Windows jobs。
 - `python scripts/validate_docs.py` 本地通過：20 個必需文件、M00–M17 階段順序、Markdown 本地連結。
 
 - 已確定專案方向：建立可持續學習、能自行調整神經元連接的動態神經計算系統。
@@ -64,18 +64,18 @@
 
 ## 5. 開發治理基線
 
-已新增跨 AI 任務流程、風險分級、備份／恢復、交接模板和 repository 治理文件。2026-12-20 稽核確認 Documentation CI 的 main push 與本次 PR run 均在 GitHub 遠端通過。Owner 已明確決定不啟用 GitHub 平台 branch protection；`main` 的 API 狀態仍為 `protected: false`，PR／CI／人工審查流程屬補償性協作規則，不是平台強制防護。決策見 `docs/decisions/GOV-EXC-001-main-branch-protection-waiver.md`。
+已建立 AI 自主管理工作流程與多角色治理。Owner 已委派常規技術決策、PR 合併和 evidence-based milestone acceptance 給 AI；AI Verifier 獨立核對，AI Integrator 依 exact-head CI 成功結果合併，AI Gate Manager 按硬性條件接受階段。GitHub `main` 仍為 `protected: false`；分支保護豁免見 GOV-EXC-001，AI 操作授權見 GOV-AUTONOMY-001。
 
 ## 6. 下一個允許的開發任務
 
-目前仍在 M00，不能直接開始 Rust 核心實作。Owner 已批准以人工 PR 流程代替 GitHub 平台分支保護；CI 已有 main push 和 PR 的雙平台成功紀錄。仍須完成 Owner 控制的獨立備份保存／恢復演練及 M00 Gate Review。
+目前仍在 M00，不能直接開始 Rust 核心實作。AI 將完成最終文件一致性檢查、M01 Brief 與 M00 Gate Review；所有硬性條件通過後由 AI Gate Manager 接受 M00，再自動開始 M01。
 
 M00 被接受後，下一步只允許執行 **M01：建立 Rust workspace、工具鏈、CI 和品質基線**，不實作 LIF。只有 M01 被接受後，才可進入 **M02：單神經元 LIF 動力學**。詳細工作範圍和驗收門檻以 `19_MILESTONE_EXECUTION_SPEC.md` 為準。
 
 
 ## 7. 新增的強制階段 Gate 制度（文件 0.4.0）
 
-路線圖已細化為 M00–M17，明確規定每階段的前置條件、必做項目、禁止提前實作的範圍、交付物和量化驗收標準。每階段必須先凍結 Benchmark Specification；全部 mandatory criteria 通過後才可標記 VERIFIED，再由專案負責人接受為 ACCEPTED。未接受前下一階段鎖定。詳細資料見 `06_ROADMAP_AND_ACCEPTANCE.md`、`19_MILESTONE_EXECUTION_SPEC.md` 和 `20_EVALUATION_AND_GATE_POLICY.md`。
+路線圖已細化為 M00–M17，明確規定每階段前置條件、非目標、交付物、測試和量化驗收標準。每階段先凍結 Benchmark Specification；mandatory criteria 通過後標記 VERIFIED，再由 AI Verifier 獨立核對，AI Gate Manager 記錄 ACCEPTED。未 ACCEPTED 前下一階段鎖定。
 
 **目前階段仍是 M00。** 文件治理已委派 AI 自主管理；GitHub main push 與 PR CI 有成功證據；Bundle 已完成 SHA-256、bundle verify、restore clone 和 docs validator 測試。本次 autonomy PR 最終 HEAD CI、AI Verifier 和 M00 Gate Review 尚待完成。M01 保持 LOCKED。
 

@@ -20,7 +20,7 @@
 
 - 必須透過 Pull Request／Merge Request 合併；
 - 必須通過 CI；
-- 要求至少一位人工審查者（專案負責人）；
+- 要求 AI Verifier 獨立審查變更與測試證據；
 - 禁止 force push；
 - 禁止刪除主分支；
 - 禁止未審查的直接 push；

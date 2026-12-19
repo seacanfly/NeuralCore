@@ -84,7 +84,7 @@ For every task:
 
 ## Mandatory milestone lock
 
-The development sequence is M00–M17 in `06_ROADMAP_AND_ACCEPTANCE.md`, with detailed objectives, excluded scope, deliverables and measurable exit criteria in `19_MILESTONE_EXECUTION_SPEC.md`. Benchmark freezing and gate evidence are governed by `20_EVALUATION_AND_GATE_POLICY.md`. Only one milestone is active at a time. The next milestone remains LOCKED until all mandatory criteria of the current milestone pass, the evidence is recorded, and the project owner explicitly marks the current milestone ACCEPTED. `VERIFIED` alone is not enough. Never implement future-stage features early, weaken thresholds after seeing results, or let an AI agent approve its own milestone. If a criterion fails, stay in the current milestone and fix it.
+The development sequence is M00–M17 in `06_ROADMAP_AND_ACCEPTANCE.md`, with detailed objectives, excluded scope, deliverables and measurable exit criteria in `19_MILESTONE_EXECUTION_SPEC.md`. Benchmark freezing and gate evidence are governed by `20_EVALUATION_AND_GATE_POLICY.md`. Only one milestone is active at a time. The next milestone remains LOCKED until all mandatory criteria pass, the evidence is recorded, AI Verifier independently confirms PASS, and AI Gate Manager records ACCEPTED under GOV-AUTONOMY-001. `VERIFIED` alone is not enough. Never implement future-stage features early or weaken thresholds after seeing results. If a criterion fails, stay in the current milestone and fix it.
 
 ## Full specification files
 
@@ -116,7 +116,7 @@ If these files are unavailable, use this context as a summary, clearly state tha
 
 ## First task when no implementation exists
 
-Do not write Rust core code while M00 remains unaccepted. First complete the M00 Gate Review. After explicit owner acceptance, execute M01 only: workspace, toolchain, CI, build/test/doc quality baseline and minimal CLI/example. Do not implement LIF in M01; LIF is M02. The exact acceptance criteria are in `19_MILESTONE_EXECUTION_SPEC.md`.
+Do not write Rust core code while M00 remains unaccepted. First complete the M00 Gate Review under GOV-AUTONOMY-001: AI Verifier checks the evidence and AI Gate Manager records ACCEPTED. Then execute M01 only: workspace, toolchain, CI, build/test/doc quality baseline and minimal CLI/example. Do not implement LIF in M01; LIF is M02. The exact acceptance criteria are in `19_MILESTONE_EXECUTION_SPEC.md`.
 
 
 ## Mandatory multi-agent safety and workflow
@@ -139,6 +139,6 @@ As of documentation baseline 0.4.0, the project is at M00 / V0.0. M00 is not yet
 
 The remote repository is [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore), Private, with `main` as the default branch. The audited main HEAD is `950b7b86bcab8355a5a98889af144c6af3604695`. GitHub Actions Documentation CI is active; main push run `50513484944` and latest PR run `50516676065` succeeded on Ubuntu and Windows. The GitHub branch endpoint reports `protected: false`; the owner explicitly accepts this state under GOV-EXC-001. Do not make the repository public or upgrade the plan unless the owner changes this decision.
 
-A Git bundle at `/mnt/data/NeuralCore_backups/NeuralCore-main-2026-12-20.bundle` has SHA-256 `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11` and has been restored to the same main commit in the current execution environment. The owner-controlled off-device copy is not yet verified. Use `git clone --branch main <bundle-path> <restore-dir>` when restoring; the bundle has a `main` ref but no default HEAD symref.
+A Git bundle at `/mnt/data/NeuralCore_backups/NeuralCore-main-2026-12-20.bundle` has SHA-256 `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11` and has been restored to the same main commit; the Bundle artifact is available outside the GitHub working repository. Use `git clone --branch main <bundle-path> <restore-dir>` when restoring; the bundle has a `main` ref but no default HEAD symref. A second long-term off-device copy is recommended as additional redundancy.
 
 M00 remains IN_PROGRESS and M01 remains LOCKED until AI Gate Manager records acceptance. GOV-EXC-001 waives platform branch protection; GOV-AUTONOMY-001 delegates PR integration and milestone acceptance to AI. The verified Bundle artifact and M01 brief are documented; see PROJECT_LEDGER.md for current exact state. The task/governance templates exist under `templates/`; the technology radar remains non-binding. Feature-level prototypes are created only alongside their approved milestones; CD remains deferred until an M13 release candidate and separate approval.

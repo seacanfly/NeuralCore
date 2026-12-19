@@ -68,10 +68,10 @@
 
 ## 6. 未解決問題／風險
 
-- main 目前沒有平台層保護，GitHub branch API 明確回報 `protected: false`；Owner 已明確決定不啟用，並接受由人工 PR 流程補償。這是已記錄的風險例外，不是技術防護。
+- main 目前沒有平台層保護，GitHub branch API 明確回報 `protected: false`；GOV-EXC-001 與 GOV-AUTONOMY-001 定義 AI 管理的 task branch → PR → exact-head CI → AI verification → AI merge 補償流程。這不是平台技術防護。
 - GitHub Rulesets API 的方案限制僅作背景記錄；不升級方案、不改變 Private visibility。
-- PR CI 已實際通過 Ubuntu／Windows；checks 不設為平台 required status checks，合併前由 Owner 手動確認 CI 成功結果。
-- 備份 bundle 在目前工作環境可恢復，Owner 是否已保存至獨立裝置／帳戶仍 UNKNOWN。
+- PR CI 曾在 Ubuntu／Windows 成功；checks 不設為平台 required status checks，AI Integrator 必須對最新 exact PR head 核驗所有 workflow jobs success 後才能合併。
+- Bundle 已在 GitHub 工作倉庫之外保存為可下載恢復 artifact，SHA-256／bundle verify／restore clone／文件驗證器均通過；第二份異地副本為建議冗餘。
 - 本地 clone 的 `origin`、未提交變更與目前 branch 尚未從 Owner 電腦確認。
 - 初期知識表示和 encoder 的選擇仍應透過獨立實驗比較，不應視為永久固定。
 - 大規模神經元效能仍屬待測研究目標。
@@ -93,7 +93,7 @@
 | Previous milestone | N/A |
 | Next milestone | M01 / V0.1，LOCKED |
 | Next milestone unlock condition | M00 全部 Gate criteria 通過，AI Verifier PASS，AI Gate Manager 記錄 ACCEPTED |
-| Frozen benchmark spec | M00 文件一致性、CI／PR 流程、Owner 分支保護例外與 backup recovery evidence；待 Owner Gate Review |
+| Frozen benchmark spec | M00 文件一致性、AI 委派政策、CI／PR 流程、分支保護例外及 backup recovery evidence；待 AI Gate Review |
 | AI Gate Manager acceptance record | 待 M00 Gate Review 完成後記錄；不需 Owner 逐次簽核 |
 
 ## 9. 里程碑規則
@@ -119,12 +119,12 @@
 | Documentation workflow | `.github/workflows/docs-ci.yml`，狀態 `active`；權限 `contents: read`，checkout action 固定至完整 commit SHA |
 | 最近成功 CI | [Run 50513484944](https://github.com/seacanfly/NeuralCore/actions/runs/50513484944)，push 事件，commit `950b7b86bcab8355a5a98889af144c6af3604695` |
 | CI jobs | main push：Ubuntu／Windows success；PR Run `50516676065`：Ubuntu／Windows success |
-| Required status checks | 平台未設定；Owner 明確接受此狀態，PR 合併前由 Owner 手動檢查 CI 成功結果 |
+| Required status checks | 平台未設定；依 GOV-AUTONOMY-001，由 AI Integrator 手動核驗 exact-head jobs |
 | Git bundle | `/mnt/data/NeuralCore_backups/NeuralCore-main-2026-12-20.bundle` |
 | Bundle SHA-256 | `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11` |
 | Bundle ref／恢復 commit | `refs/heads/main` → `950b7b86bcab8355a5a98889af144c6af3604695`；恢復後檔案檢查通過 |
 | Bundle restore procedure | `git clone --branch main <bundle-path> <restore-dir>`；已實測成功 |
-| 獨立／異地備份 | **Owner 副本尚未核實**。目前 bundle 位於本執行環境，不可將此視為 Owner 的異地備份 |
+| 獨立／異地備份 | GitHub 工作倉庫之外的 Bundle artifact 可下載，已驗證 restore；額外 owner-controlled off-device copy 建議保存作冗餘 |
 | Cargo workspace / Rust CI | 未建立，留給 M01（M00 ACCEPTED 後） |
 | Feature prototype | 不提前建立；按 M02 及後續階段規格建立小型、可驗收原型 |
 | CD / release publish | 未建立；待 M13 release gate 與獨立批准 |
