@@ -1,6 +1,6 @@
 use neuralcore::{
-    LifNeuron, LifParameters, NeuronError, NeuronModel, NeuronModelDescriptor,
-    NeuronState, NeuronStep, SpikeEvent, run_sequence,
+    LifNeuron, LifParameters, NeuronError, NeuronModel, NeuronModelDescriptor, NeuronState,
+    NeuronStep, SpikeEvent, run_sequence,
 };
 
 fn parameters() -> LifParameters {
@@ -63,11 +63,7 @@ impl NeuronModel for FakeNeuron {
         self.state
     }
 
-    fn reset(
-        &mut self,
-        initial_voltage_mv: f64,
-        start_time_ms: f64,
-    ) -> Result<(), NeuronError> {
+    fn reset(&mut self, initial_voltage_mv: f64, start_time_ms: f64) -> Result<(), NeuronError> {
         if !initial_voltage_mv.is_finite() || !start_time_ms.is_finite() || start_time_ms < 0.0 {
             return Err(NeuronError::InvalidInitialState {
                 reason: "fake neuron reset values must be finite and time non-negative",
@@ -156,9 +152,7 @@ fn identical_sequences_are_deterministic_for_one_hundred_runs() {
 
     assert_eq!(
         reference.last().and_then(|step| step.spike),
-        Some(SpikeEvent {
-            timestamp_ms: 14.0
-        })
+        Some(SpikeEvent { timestamp_ms: 14.0 })
     );
 }
 
