@@ -37,4 +37,4 @@
 ## Evidence artifacts
 
 ## Change policy
-Thresholds and holdout data may not be changed after results are observed unless the owner approves a versioned benchmark change with a documented reason. The previous benchmark result remains preserved.
+Thresholds and holdout data may not be changed after results are observed. A proposed correction requires a versioned change proposal with documented evidence, rationale and new checksum; the AI Technical Lead decides within the approved final objective and an independent AI Verifier checks it before rerunning. If a change would weaken/remove a final objective or touch a reserved Owner matter, obtain operation-specific Owner authorization. Preserve all previous benchmark versions and results.
