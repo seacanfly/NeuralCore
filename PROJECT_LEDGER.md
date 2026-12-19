@@ -11,7 +11,7 @@
 | M00 Gate | **ACCEPTED**；Gate Review merged in PR #6 |
 | Current main HEAD | `f5537ed2581bad56cc1555b5d57c4946ad346d1c`；M03 implementation PR #11 merged; M03 Gate ACCEPTED |
 | 核心實作 | M02 single-neuron LIF and M03 sparse graph/event propagation are ACCEPTED and merged; M04 sparse activation and M05 persistence are next unlocked capabilities. Modular hot-swap remains a formal architecture specification, not an implemented runtime. |
-| Active capability task | M03-001 sparse graph and deterministic event propagation；ACCEPTED and merged in PR #11; next unlocked work is M04 sparse activation / M05 persistence planning |
+| Active capability task | No active implementation task; M03-001 ACCEPTED and merged; M04 sparse activation and M05 persistence planning are unlocked for AI sequencing |
 | GitHub repository | [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore)，Private |
 | 預設分支 | `main` |
 | M00-003 / PR #5 | **VERIFIED / MERGED**；[PR #5](https://github.com/seacanfly/NeuralCore/pull/5)；merge commit `bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff` |
