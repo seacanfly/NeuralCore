@@ -14,7 +14,9 @@
 - Weight is finite, non-negative nA; polarity supplies the sign; zero weight is valid.
 - Delay is a positive integer number of steps.
 - A spike emitted at completed step n with delay d is delivered at the start of step n+d.
+- Event IDs start at 1 and increase monotonically without reuse.
 - Same-step delivery order is `(target_id, source_id, synapse_id, event_id)`.
+- A pending event retains the signed current and delivery step captured when it was scheduled; a later synapse update changes only future events.
 - The scheduler starts with `last_drained_step = 0`; the first valid drain is step 1.
 - The scheduler returns delivery records and signed current contributions; it does not step or mutate neuron models.
 
