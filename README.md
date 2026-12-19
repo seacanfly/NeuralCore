@@ -2,7 +2,7 @@
 
 NeuralCore is a Rust-first research and engineering project for a sparse, dynamic, plastic neural-computation core. Its long-term goal is a continuously learning system that can form and revise associations, selectively activate relevant neural assemblies, preserve traceable knowledge, and progressively develop recall, prediction, generalization, and autonomous learning capabilities.
 
-> **Current project state:** M00 / V0.0, M01 / V0.1 and M02 / V0.2 are ACCEPTED by their Gate Reviews. M02-001 LIF model, replaceable `NeuronModel` contract, generic batch runner, analytic tests, demo and informational benchmark passed exact-head Windows/Linux Rust CI and Documentation CI; AI Verifier PASS and M02 Gate Review ACCEPTED. PR #9 integration is pending. M03 sparse graph is unlocked for planning only.
+> **Current project state:** M00 / V0.0, M01 / V0.1 and M02 / V0.2 are ACCEPTED and merged. M02-001 LIF model, replaceable `NeuronModel` contract, generic batch runner, analytic tests, demo and informational benchmark passed exact-head Windows/Linux Rust CI and Documentation CI; AI Verifier PASS, M02 Gate Review ACCEPTED, post-merge CI and Repository Backup passed. PR #9 merged at `47652a6435f17e32b47500f465ce902c9fbcc3eb`. M03-001 sparse graph task brief, ADR-015 and reference vectors v1.0.0 are frozen; M03 is READY, implementation not started.
 
 ## Start here
 
@@ -19,8 +19,9 @@ NeuralCore is a Rust-first research and engineering project for a sparse, dynami
 
 - Accepted Gate: **M00 — specification, governance, AI delegation, traceability and verified current-main recovery**.
 - Accepted milestone: **M01 — Rust workspace and engineering quality baseline (ACCEPTED)**.
-- Current accepted capability: **M02-001 — LIF neuron dynamics (Gate ACCEPTED; PR #9 integration pending)**.
-- M02 LIF neuron implementation: **ACCEPTED by Gate Review; PR #9 integration pending**.
+- Current accepted capability: **M02-001 — LIF neuron dynamics (Gate ACCEPTED and merged in PR #9)**.
+- M02 LIF neuron implementation: **ACCEPTED and merged; post-merge CI and backup passed**.
+- Active task: **M03-001 — sparse graph and deterministic event propagation (READY; specification frozen; implementation not started)**.
 - CI validates documentation, runs the M01/M02 Windows/Linux Rust quality and feature checks, and automatically backs up/restores main. No deployment/CD pipeline is enabled at this stage.
 
 ## Repository layout
