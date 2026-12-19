@@ -2,9 +2,9 @@
 
 > 狀態基準日：2026-12-20
 > 文件基線：0.6.1（AI-operated Git / adaptive planning）
-> 當前能力階段：M03 / V0.3 — 稀疏神經圖與脈衝事件傳播（IN_PROGRESS；M02 ACCEPTED and merged；M03-001 task brief、ADR-015、reference vectors v1.0.0 frozen；implementation active on `feat/M03-001-sparse-graph`）
+> 當前能力階段：M03 / V0.3 — 稀疏神經圖與脈衝事件傳播（ACCEPTED by M03 Gate Review；PR #11 integration pending；M02 ACCEPTED and merged）
 > M00 Gate：**ACCEPTED**
-> 核心功能：M01 engineering workspace／API／CLI／CI 已 ACCEPTED；M02-001 LIF model、NeuronModel contract、batch runner、tests、demo 和 benchmark 已 ACCEPTED 並合併至 main；post-merge Windows/Linux CI 和 Repository Backup 通過。M03-001 sparse graph 規格已凍結；實作正在 `feat/M03-001-sparse-graph` 分支進行
+> 核心功能：M01 engineering workspace／API／CLI／CI 已 ACCEPTED；M02-001 LIF model、NeuronModel contract、batch runner、tests、demo 和 benchmark 已 ACCEPTED 並合併至 main；post-merge Windows/Linux CI 和 Repository Backup 通過。M03-001 sparse graph implementation 已通過 M03 Gate Review；PR #11 integration pending
 
 ## 1. 專案現況摘要
 
@@ -65,7 +65,7 @@ Documentation CI 檢查治理文件、需求追蹤 ID、M00–M17 規劃標題�
 |---|---|---|
 | Rust workspace / toolchain / CI | ACCEPTED and MERGED in PR #7; PR-head CI and post-merge fresh-checkout repeat PASS on Windows/Linux | exact toolchain、fmt/check/clippy/test/doc/build/CLI、clean-checkout repeat |
 | LIF neuron | ACCEPTED and MERGED in PR #9 at `47652a6435f17e32b47500f465ce902c9fbcc3eb` | exact-head Windows/Linux CI, 41 tests, demo, benchmark, Verifier, Gate, post-merge CI and backup passed |
-| Sparse graph / event propagation | IN_PROGRESS on `feat/M03-001-sparse-graph`; graph IDs, adjacency, synapses, event scheduler and tests are being implemented; not yet verified/accepted | hand-calculated graph fixtures, event order, delay, ID lifecycle, deletion/cancellation and determinism |
+| Sparse graph / event propagation | ACCEPTED by M03 Gate Review; PR #11 integration pending | hand-calculated graph fixtures, event order, delay, ID lifecycle, deletion/cancellation and determinism |
 
 | M03 implementation exact-head Documentation CI | Run 50538477269; Ubuntu／Windows PASS on code head `8804c06915b742a89405b77ad5661efacdadd305` |
 | M03 implementation exact-head Rust CI | Run 50538477293; Ubuntu／Windows PASS; 58 tests per OS, 0 failures; demo and benchmark PASS |
@@ -103,7 +103,7 @@ Owner 需要收到：
 
 M00–M17 是可調整的規劃索引，不是不可修改的線性合同。AI Technical Lead 可以基於最終目標和技術證據調整順序、拆分／合併階段和並行互不依賴的工作。只有真實依賴能力尚未 ACCEPTED 時，才阻止依賴它的工作。每次重排必須同步 ADR、roadmap、23_REQUIREMENTS_TRACEABILITY_MATRIX.md、task brief 和 ledger，不能降低最終需求。
 
-M00 與 M01 均已 ACCEPTED 並合併。M01 PR-head 與 post-merge clean-checkout CI 在 Windows/Linux 全數通過，PR head 和 main commit 的 Git tree 相同。M02-001 LIF implementation 已 ACCEPTED 並由 PR #9 合併至 main；post-merge Windows/Linux Rust CI、Documentation CI 和 Repository Backup 均通過。M03-001 task brief、ADR-015、reference vectors v1.0.0 已凍結；M03 implementation is IN_PROGRESS on `feat/M03-001-sparse-graph`, not yet VERIFIED／ACCEPTED。
+M00 與 M01 均已 ACCEPTED 並合併。M01 PR-head 與 post-merge clean-checkout CI 在 Windows/Linux 全數通過，PR head 和 main commit 的 Git tree 相同。M02-001 LIF implementation 已 ACCEPTED 並由 PR #9 合併至 main；post-merge Windows/Linux Rust CI、Documentation CI 和 Repository Backup 均通過。M03-001 task brief、ADR-015、reference vectors v1.0.0 已凍結；M03 implementation is ACCEPTED by M03 Gate Review; PR #11 integration and post-merge CI/backup remain pending.
 
 ## 7. M00 Gate 和備份證據
 
@@ -119,11 +119,10 @@ M00 與 M01 均已 ACCEPTED 並合併。M01 PR-head 與 post-merge clean-checkou
 
 ## 8. 下一步
 
-M03-001 — Sparse graph and deterministic spike-event propagation (IN_PROGRESS):
+M03-001 — Sparse graph and deterministic spike-event propagation (ACCEPTED by M03 Gate Review):
 - Frozen task brief: `tasks/M03-001-sparse-graph-and-event-propagation.md`.
 - Frozen architecture decision: `docs/decisions/ADR-015-sparse-graph-and-event-semantics.md`.
 - Frozen reference vectors and benchmark: `docs/benchmarks/M03-001-sparse-graph-reference-vectors.md` v1.0.0.
-- Active implementation branch: `feat/M03-001-sparse-graph`.
-- Current work includes generation-safe IDs, sparse directed adjacency, synapse lifecycle, delayed deterministic event queue, deletion cancellation, integration tests, example and benchmark. Final implementation-head Documentation/Rust CI passed on Windows/Linux (runs 50538477269／50538477293; 58 tests per OS, 0 failures); fresh-checkout repeat on this updated code tree and final Gate remain pending.
-- Next gate: exact-head Windows/Linux CI, fresh-checkout repeat, AI Verifier and M03 Gate Review. M04/M05 remain blocked until M03 ACCEPTED.
-
+- Gate Review: `docs/gates/M03_GATE_REVIEW_2026-12-20.md` — ACCEPTED.
+- PR #11 integration pending; after merge, run post-merge Windows/Linux CI and Repository Backup, then update the main HEAD and backup evidence.
+- M03 acceptance unlocks M04 sparse activation and M05 persistence work. Learning/plasticity, knowledge, memory, distributed scheduling and hot-swap remain downstream.
