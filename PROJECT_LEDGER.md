@@ -66,7 +66,9 @@
 | Delivered | AI-owned Git lifecycle, owner progress/test/manual-validation report contract, adaptive dependency Gates, FR/FTS/NFR traceability, synchronized templates/docs, read-only repository backup automation |
 | Scope | Documentation, governance, templates, validator and GitHub Actions workflow; no Rust or neural feature implementation |
 
-## 5. Current-main backup and recovery evidence
+## 5. Backup and recovery evidence
+
+### 5.1 Historical M00-003 backup baseline
 
 | 項目 | 已驗證結果 |
 |---|---|
@@ -74,21 +76,22 @@
 | Run | [50527229691](https://github.com/seacanfly/NeuralCore/actions/runs/50527229691)；completed/success |
 | Source main commit | `bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff` |
 | Artifact ID | `17324609397` |
-| Artifact name | `NeuralCore-main-backup-bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff` |
 | Artifact ZIP SHA-256 | `0bd22ed6a075abb262999c727e24b3bf11c8dc9f90865d15c73695226750a21c` |
-| Artifact expiry | 2027-03-19；90-day retention |
-| Embedded Bundle | `NeuralCore-main-bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff.bundle` |
 | Bundle SHA-256 | `ec5887335a9f428df6dbac1d64e83c6ef9b7a7dc4351d0d4a899c5df69d7a4e3` |
-| Bundle refs | `refs/heads/main` |
-| Bundle format | complete history; SHA-1 object format |
-| `git bundle verify` | PASS |
-| Clean restore | `git clone --branch main <bundle> <restore-dir>` PASS |
-| Restored HEAD | `bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff` — exact match |
-| Restored docs validator | PASS: 26 required files; M00–M17 heading sequence; local Markdown links |
+| Bundle verify / clean restore / restored docs validator | PASS；restored HEAD exact match `bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff` |
 
-AI downloaded the Actions artifact itself and verified its ZIP digest against the artifact API, checked the embedded Bundle SHA-256, ran `git bundle verify`, restored it in a clean directory, compared the restored HEAD and executed the validator inside the restored clone. All passed.
+This is the historical recovery evidence used for the M00-003 baseline; it is not the latest main backup.
 
-This artifact is a separate downloadable recovery copy stored within GitHub Actions (90-day retention). It is not a cross-provider/offline disaster-recovery copy; that optional redundancy tier is not claimed. The older Bundle restoring to `950b7b86bcab8355a5a98889af144c6af3604695` remains a historical recovery point only.
+### 5.2 Latest verified main backup after M00 acceptance
+
+| 項目 | 已核實結果 |
+|---|---|
+| Run | [50528020249](https://github.com/seacanfly/NeuralCore/actions/runs/50528020249)；completed/success |
+| Source / restored HEAD | `7e428a98c6a35688c3415479620bf9ea6975dfc7` |
+| Artifact ID | `17326185320` |
+| Latest main Documentation CI | [Run 50528019992](https://github.com/seacanfly/NeuralCore/actions/runs/50528019992)；Ubuntu／Windows success |
+
+The backup workflow restored the bundle to the exact source commit. Artifact retention is 90 days in GitHub Actions; this is not a cross-provider/offline disaster-recovery copy.
 
 ## 6. M00 Gate and AI decision record
 
