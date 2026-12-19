@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 — M01 engineering baseline (in progress)
+## 0.1.0 — M01 engineering baseline (accepted)
 
 - Pinned Rust 1.100.1 stable and the initial Windows/Linux target matrix.
 - Added a minimal Cargo workspace with one public library and CLI binary.
