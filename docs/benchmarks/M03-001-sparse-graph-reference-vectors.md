@@ -127,8 +127,8 @@ Use two deterministic ring-offset graphs:
 
 | Fixture | Neurons | Synapses | Construction |
 |---|---:|---:|---|
-| Small | 1,000 | 5,000 | each node has outgoing offsets +1 through +5 modulo N |
-| Medium | 10,000 | 50,000 | each node has outgoing offsets +1 through +5 modulo N |
+| Small | 1,000 | 5,000 | each node has outgoing offsets +1 through +5 modulo N; 5,750 scheduled and delivered events |
+| Medium | 10,000 | 50,000 | each node has outgoing offsets +1 through +5 modulo N; 57,500 scheduled and delivered events |
 
 For each graph:
 - weight for source s and offset k: `(((s * 7 + k * 3) % 100) + 1) / 100.0` nA;
@@ -138,4 +138,4 @@ For each graph:
 - drain every step from 1 through 100 and count scheduled/delivered/cancelled events;
 - run five repetitions and report median graph-build time, scheduling/delivery throughput and event counts.
 
-Record OS, CPU, architecture, Rust/Cargo version, graph sizes, event counts, elapsed time and steps/events per second. Record peak working set using the native OS process metric where available, label it as an informational process-level observation, and do not compare it as a strict threshold. No performance threshold or large-scale capability claim is made in M03.
+Record OS, CPU model, architecture, Rust/Cargo version, graph sizes, event counts, elapsed time and steps/events per second. Record peak working set using the native OS process metric where available, label it as an informational process-level observation, and do not compare it as a strict threshold. No performance threshold or large-scale capability claim is made in M03.
