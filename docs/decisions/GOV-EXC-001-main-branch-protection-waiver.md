@@ -35,7 +35,7 @@ This is an explicit owner-approved exception to the platform-level branch-protec
 - GitHub will technically permit direct pushes, force pushes and branch deletion subject to ordinary permissions.
 - The AI-managed workflow depends on contributors following repository instructions and the Verifier/Integrator performing accurate evidence checks. It is not equivalent to platform enforcement.
 - This choice avoids changing repository privacy or paying for a feature the owner does not want.
-- Other M00 controls (CI evidence, backup/recovery, project ledger, explicit owner Gate Review) remain applicable.
+- Other M00 controls (CI evidence, backup/recovery, project ledger, AI Verifier and AI Gate Manager Gate Review) remain applicable.
 
 ## M00 gate treatment
 

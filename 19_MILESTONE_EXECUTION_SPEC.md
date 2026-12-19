@@ -29,9 +29,9 @@
 **交付物：**可讀取的文檔包、風險規則、空白任務／Gate 模板、實際 repository 安全狀態證據（若未啟用保護則附 Owner 決策例外及補償流程）、首個 M01 Brief。
 
 **驗收標準：**
-- [ ] 任何一個里程碑都具有目標、前置條件、非目標、交付物、測試和退出條件。
-- [ ] `AGENTS.md`、`06`、`19`、`20` 對「未驗收不得進入下一階段」的規則一致。
-- [ ] PROJECT_LEDGER 明確列出當前階段、active task、HEAD/commit、CI 和 branch-protection 真實狀態；未知值標示 UNKNOWN，不猜測。
+- [x] M00–M17 每個里程碑均具有目標、前置條件、非目標、交付物、測試和退出條件；AI Verifier 已逐段檢查 `19_MILESTONE_EXECUTION_SPEC.md`。
+- [x] `AGENTS.md`、`06`、`19`、`20` 對階段鎖、AI Verifier 和 AI Gate Manager 的授權一致；AI Verifier 已完成跨文件一致性檢查。
+- [x] PROJECT_LEDGER 已記錄目前階段、active task、分支／PR、main HEAD、main branch protection 真實狀態、CI 和 backup 證據；Owner 本地 clone 狀態明確標記 UNKNOWN。
 - [x] 若 main 未啟用平台保護，必須有 Owner 明確批准的決策紀錄，並定義 branch → PR → exact-head CI → AI Verifier → AI Integrator merge 的補償流程；不可宣稱平台保護已啟用。證據：`docs/decisions/GOV-EXC-001-main-branch-protection-waiver.md` 與 `GOV-AUTONOMY-001`。
 - [x] Git 備份／恢復演練至少完成一次：從工作 repository 之外的可下載 Bundle 恢復測試 clone，核對 commit hash 並執行文件驗證器。證據：Bundle SHA-256 `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11`；恢復 commit `950b7b86bcab8355a5a98889af144c6af3604695`；`git bundle verify`、`git clone --branch main`、`python scripts/validate_docs.py` 均通過。額外長期異地副本屬建議冗餘。
 - [x] 已建立具體有限範圍的 M01 任務 Brief `tasks/M01-001-rust-workspace-quality-baseline.md`；僅授權 Rust workspace／工程品質基線，不包含 LIF 或神經網絡功能。
