@@ -139,9 +139,9 @@ AI 助手是工程協作者，不是系統運行時必須依賴的元件。不�
 
 先檢查 repository 的實際 branch、HEAD、工作目錄、未提交變更、程式碼和測試。
 不得直接修改主分支，不得覆蓋使用者或其他代理的未提交工作，不得擴大任務範圍。
-R2/R3 或 destructive 操作先提交具體變更提案並等待使用者明確批准。
+R2 常規技術決策依 GOV-AUTONOMY-001 由 AI 自主提出、記錄及驗證；只有觸及 Owner 保留事項或 R3 高影響不可逆操作才等待具體授權。
 維持 Rust 核心與外部模型供應商解耦；所有外部模型輸出均視為候選資料。
-先回報方案、影響範圍和驗收方式；批准後才修改。
+先記錄方案、影響範圍和驗收方式；在委派範圍內由 AI Technical Lead 自主決策後實作。
 完成後報告精確命令、真實測試結果、未執行項目、diff、commit 和剩餘風險。
 同步更新 PROJECT_LEDGER.md 和必要文件。不可把 PLANNED 或 IMPLEMENTED 說成 VERIFIED。
 ```
@@ -174,7 +174,7 @@ provenance-aware knowledge, bounded structural plasticity, reproducible tests.
 - 每個 AI 任務使用單一 Task ID、獨立 branch/worktree 和明確允許修改路徑。
 - 開始前檢查 branch、HEAD、工作目錄和使用者未提交變更。
 - 不可直接修改主分支；不可使用 `git add .`／`git add -A` 代替逐檔 staging。
-- R2/R3 變更先提案、等待使用者批准；模糊要求不構成批准。
+- 常規 R2 變更先提交提案／ADR，由 AI Technical Lead 在最終目標內自主決策並由 AI Verifier 核驗；保留的 R3 操作必須逐項取得 Owner 授權。
 - 未經明確批准不可執行 `reset --hard`、`clean -fdx`、force push、歷史重寫、批量刪除或資料重置。
 - 任何超出任務範圍的發現另開任務，不順手擴大本次變更。
 - 若發現其他代理／使用者的未提交變更，停止碰觸相關檔案。
