@@ -2,7 +2,7 @@
 
 - Task ID: M03-001
 - Milestone: M03 / V0.3
-- Status: IN_PROGRESS — M03-001 contract frozen in ADR-015 and reference vectors v1.0.0; implementation is active on `feat/M03-001-sparse-graph`.
+- Status: ACCEPTED — M03 Gate Review `docs/gates/M03_GATE_REVIEW_2026-12-20.md` accepted the implementation; PR #11 integration is pending.
 - Owner: Project owner (routine execution delegated to AI by GOV-AUTONOMY-001)
 - Risk: R2 public API, graph lifecycle and event scheduling; AI Technical Lead owns routine design, AI Verifier checks frozen invariants and reference vectors.
 - Baseline: main after M03 planning PR #10 merge `37ce7c3543d1622de52cf96dc05350e1895c728b`
@@ -118,7 +118,7 @@ No benchmark performance threshold is claimed in M03.
 
 ## 10. Decision
 
-- AI Technical Lead: M03-001 IN_PROGRESS; graph/event semantics remain frozen in ADR-015 and reference vectors v1.0.0.
+- AI Technical Lead: M03-001 ACCEPTED by Gate; integration and post-merge CI/backup remain pending.
 - AI Verifier: must independently check the frozen docs and implementation evidence before M03 Gate.
 - Owner authorization required: NO; routine graph design and Git operations are delegated under GOV-AUTONOMY-001.
 
@@ -129,4 +129,4 @@ No benchmark performance threshold is claimed in M03.
 - Exact-head Rust CI: run `50538477293`; Ubuntu／Windows PASS; 58 tests passed per OS, 0 failed.
 - Formatting, check, Clippy, docs, build, CLI smoke, LIF demo/benchmark, graph demo and graph benchmark all passed.
 - Graph benchmark event counts: 5,750／57,500 scheduled and delivered for the small／medium fixtures; results are informational only.
-- Fresh-checkout repeat on this updated code head, final AI Verifier confirmation and M03 Gate Review are still pending; M03 remains IN_PROGRESS and is not yet accepted.
+- Fresh-checkout repeat on the updated code tree passed: Documentation CI `50538626314` and Rust CI `50538626426` on Windows/Linux. AI Verifier PASS and M03 Gate Review ACCEPTED. PR #11 integration and post-merge CI/backup remain pending.
