@@ -469,14 +469,18 @@ mod tests {
     fn delivery_step_overflow_does_not_partially_schedule_fan_out() {
         let mut graph = SparseGraph::new();
         let source = graph.add_neuron().expect("source");
-        let target = graph.add_neuron().expect("target");
+        let first_target = graph.add_neuron().expect("first target");
+        let second_target = graph.add_neuron().expect("second target");
         graph
-            .add_synapse(source, target, SynapsePolarity::Excitatory, 0.5, 1)
-            .expect("edge");
-        graph.set_current_step_for_test(SimStep::new(u64::MAX));
+            .add_synapse(source, first_target, SynapsePolarity::Excitatory, 0.5, 1)
+            .expect("first edge");
+        graph
+            .add_synapse(source, second_target, SynapsePolarity::Inhibitory, 0.25, 2)
+            .expect("second edge");
+        graph.set_current_step_for_test(SimStep::new(u64::MAX - 1));
 
         assert_eq!(
-            graph.schedule_spike(source, SimStep::new(u64::MAX)),
+            graph.schedule_spike(source, SimStep::new(u64::MAX - 1)),
             Err(GraphError::StepOverflow)
         );
         assert_eq!(graph.stats().pending_event_count, 0);
