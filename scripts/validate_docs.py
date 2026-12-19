@@ -217,7 +217,7 @@ def main() -> int:
     m03_gate = ROOT / "docs/gates/M03_GATE_REVIEW_2026-12-20.md"
     if m03_gate.is_file():
         gate_text = m03_gate.read_text(encoding="utf-8")
-        for required in ("Decision: ACCEPTED", "AI Verifier: PASS", "50538477269", "50538477293", "50538626314", "50538626426", "8804c06915b742a89405b77ad5661efacdadd305", "e2d410b9d8de551718d330075d76f2d0cb991714"):
+        for required in ("Decision: ACCEPTED", "AI Verifier: PASS", "50538477269", "50538477293", "50538626314", "50538626426", "8804c06915b742a89405b77ad5661efacdadd305", "e2d410b9d8de551718d330075d76f2d0cb991714", "f5537ed2581bad56cc1555b5d57c4946ad346d1c", "50539177281", "50539177331", "50539177249", "17330263047"):
             if required not in gate_text:
                 errors.append("M03 Gate Review is missing acceptance evidence: " + required)
 

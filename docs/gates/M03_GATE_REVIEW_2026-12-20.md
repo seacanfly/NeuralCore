@@ -4,7 +4,8 @@
 - Task: M03-001
 - Decision: ACCEPTED
 - Review date: 2026-12-20
-- PR: #11 — `feat: implement sparse graph and deterministic event propagation`
+- PR: #11 — `feat: implement sparse graph and deterministic event propagation` (merged)
+- Main merge commit: `f5537ed2581bad56cc1555b5d57c4946ad346d1c`
 - Implementation branch: `feat/M03-001-sparse-graph`
 - Tested implementation head: `8804c06915b742a89405b77ad5661efacdadd305`
 - Fresh-checkout repeat head: `e2d410b9d8de551718d330075d76f2d0cb991714` (docs-only delta; source/build/test tree unchanged)
@@ -16,7 +17,7 @@
 
 AI Verifier: PASS. AI Gate Manager: ACCEPTED. All mandatory M03-001 acceptance criteria passed on exact-head Windows/Linux CI and a separate fresh-checkout repeat on the identical implementation source tree. The implementation is limited to graph-local generation-safe IDs, sparse directed adjacency, synapse lifecycle and deterministic delayed spike-event delivery. It does not own or step concrete neuron models.
 
-PR #11 integration into main is pending; post-merge CI and Repository Backup will be recorded in the project ledger after merge.
+PR #11 merged at `f5537ed2581bad56cc1555b5d57c4946ad346d1c`. Post-merge Documentation CI `50539177281`, Rust CI `50539177331` and Repository Backup `50539177249` all passed on the exact main HEAD. Backup artifact `17330263047` restored to that commit; bundle verification, clean restore and restored documentation validation all passed.
 
 ## 2. Exact-head CI evidence
 
@@ -101,6 +102,6 @@ The review found no blocking correctness, determinism, transactionality, cross-p
 
 ## 8. Decision and next dependency
 
-M03-001 is **ACCEPTED**. PR #11 may be integrated after final documentation CI passes on the Gate Review commit. After merge, run post-merge Documentation CI, Rust CI and Repository Backup; record the final main HEAD and backup artifact in `PROJECT_LEDGER.md`.
+M03-001 is **ACCEPTED and MERGED** in PR #11 at `f5537ed2581bad56cc1555b5d57c4946ad346d1c`. Post-merge Documentation CI `50539177281`, Rust CI `50539177331` and Repository Backup `50539177249` passed on the exact main HEAD. Backup artifact `17330263047` restored to the exact commit and the restored documentation validator passed.
 
 M03 acceptance unlocks M04 sparse activation and M05 persistence work. Learning/plasticity, knowledge, memory, distributed scheduling and hot-swap remain downstream and out of scope for M03-001.

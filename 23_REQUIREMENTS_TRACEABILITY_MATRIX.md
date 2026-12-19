@@ -55,7 +55,7 @@ M02-001 is ACCEPTED and merged by PR #9 at `47652a6435f17e32b47500f465ce902c9fbc
 |---|---|---|
 | M03-001 sparse graph and deterministic spike-event propagation | FR-001; FR-003; FR-015; NFR-001; NFR-002; NFR-003; NFR-005; NFR-006; NFR-008 | tasks/M03-001-sparse-graph-and-event-propagation.md; docs/decisions/ADR-015-sparse-graph-and-event-semantics.md; docs/benchmarks/M03-001-sparse-graph-reference-vectors.md v1.0.0 |
 
-M03-001 is ACCEPTED by `docs/gates/M03_GATE_REVIEW_2026-12-20.md` on PR #11: M02 is ACCEPTED and merged; the task brief, ADR-015 and reference vectors/benchmark are frozen; graph IDs, sparse adjacency, synapse lifecycle and deterministic event scheduler passed exact-head and fresh-checkout Windows/Linux CI plus AI Verifier. FR-001/FR-003 implementation is Gate-accepted on the PR branch; main receives the capability after PR #11 merge and post-merge verification.
+M03-001 is ACCEPTED by `docs/gates/M03_GATE_REVIEW_2026-12-20.md` and merged in PR #11 at `f5537ed2581bad56cc1555b5d57c4946ad346d1c`. The task brief, ADR-015 and reference vectors/benchmark are frozen; graph IDs, sparse adjacency, synapse lifecycle and deterministic event scheduler passed exact-head and fresh-checkout Windows/Linux CI plus AI Verifier. FR-001/FR-003 implementation is now present on main; post-merge Documentation CI, Rust CI and Repository Backup all passed.
 
 ## 3. 最終需求（FTS）追蹤
 

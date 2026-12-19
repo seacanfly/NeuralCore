@@ -2,7 +2,7 @@
 
 - Task ID: M03-001
 - Milestone: M03 / V0.3
-- Status: ACCEPTED — M03 Gate Review `docs/gates/M03_GATE_REVIEW_2026-12-20.md` accepted the implementation; PR #11 integration is pending.
+- Status: ACCEPTED and MERGED — PR #11 squash merge `f5537ed2581bad56cc1555b5d57c4946ad346d1c`; post-merge Windows/Linux CI and Repository Backup passed.
 - Owner: Project owner (routine execution delegated to AI by GOV-AUTONOMY-001)
 - Risk: R2 public API, graph lifecycle and event scheduling; AI Technical Lead owns routine design, AI Verifier checks frozen invariants and reference vectors.
 - Baseline: main after M03 planning PR #10 merge `37ce7c3543d1622de52cf96dc05350e1895c728b`
@@ -118,7 +118,7 @@ No benchmark performance threshold is claimed in M03.
 
 ## 10. Decision
 
-- AI Technical Lead: M03-001 ACCEPTED by Gate; integration and post-merge CI/backup remain pending.
+- AI Technical Lead: M03-001 ACCEPTED and merged; post-merge Documentation CI, Rust CI and Repository Backup passed.
 - AI Verifier: must independently check the frozen docs and implementation evidence before M03 Gate.
 - Owner authorization required: NO; routine graph design and Git operations are delegated under GOV-AUTONOMY-001.
 
@@ -129,4 +129,4 @@ No benchmark performance threshold is claimed in M03.
 - Exact-head Rust CI: run `50538477293`; Ubuntu／Windows PASS; 58 tests passed per OS, 0 failed.
 - Formatting, check, Clippy, docs, build, CLI smoke, LIF demo/benchmark, graph demo and graph benchmark all passed.
 - Graph benchmark event counts: 5,750／57,500 scheduled and delivered for the small／medium fixtures; results are informational only.
-- Fresh-checkout repeat on the updated code tree passed: Documentation CI `50538626314` and Rust CI `50538626426` on Windows/Linux. AI Verifier PASS and M03 Gate Review ACCEPTED. PR #11 integration and post-merge CI/backup remain pending.
+- Fresh-checkout repeat on the updated code tree passed: Documentation CI `50538626314` and Rust CI `50538626426` on Windows/Linux. AI Verifier PASS and M03 Gate Review ACCEPTED. PR #11 merged at `f5537ed2581bad56cc1555b5d57c4946ad346d1c`; post-merge Documentation CI `50539177281`, Rust CI `50539177331`, and Repository Backup `50539177249` all passed. Backup artifact `17330263047` restored to the exact main HEAD and restored docs validation passed.

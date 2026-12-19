@@ -1,12 +1,12 @@
 # Changelog
 
-## 0.3.0 — M03 sparse graph (Gate ACCEPTED; PR integration pending)
+## 0.3.0 — M03 sparse graph (Gate ACCEPTED and merged)
 
 - M02 / V0.2 LIF capability accepted and merged in PR #9 at `47652a6435f17e32b47500f465ce902c9fbcc3eb`.
 - Post-merge Windows/Linux Documentation CI and Rust CI passed; Repository Backup verified/restored the exact main commit (artifact `17327794960`).
 - Froze M03-001 sparse graph task brief, ADR-015 and reference vectors/benchmark v1.0.0 before implementation.
 - M03 contract covers generation-safe IDs, sparse directed adjacency, synapse polarity/weight/delay, deterministic delayed event delivery and deletion cancellation.
-- M03 implementation is active on `feat/M03-001-sparse-graph`: generation-safe IDs, sparse adjacency, synapse lifecycle, delayed event scheduler, cancellation, tests, deterministic demo and informational benchmark passed exact-head and fresh-checkout Windows/Linux CI; AI Verifier and M03 Gate Review PASS. PR #11 integration and post-merge CI/backup are pending.
+- M03 implementation merged in PR #11 at `f5537ed2581bad56cc1555b5d57c4946ad346d1c`: generation-safe IDs, sparse adjacency, synapse lifecycle, delayed event scheduler, cancellation, tests, deterministic demo and informational benchmark passed exact-head and fresh-checkout Windows/Linux CI; AI Verifier and M03 Gate Review PASS. Post-merge Documentation CI, Rust CI and Repository Backup passed.
 
 
 ## 0.2.0 — M02 LIF neuron dynamics (accepted and merged in PR #9)
