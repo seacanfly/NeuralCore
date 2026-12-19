@@ -22,7 +22,7 @@ struct Measurement {
 
 fn main() -> Result<(), Box<dyn Error>> {
     println!("benchmark=sparse_graph_baseline");
-    println!("os={} arch={}", std::env::consts::OS, std::env::consts::ARCH);
+    println!("os={} arch={} cpu={}", std::env::consts::OS, std::env::consts::ARCH, cpu_model());
     println!("rustc={}", command_version("rustc"));
     println!("cargo={}", command_version("cargo"));
     println!("repetitions={REPETITIONS} drain_steps={DRAIN_STEPS} last_spike_step={LAST_SPIKE_STEP}");
@@ -92,10 +92,9 @@ fn run_once(neuron_count: usize) -> Result<Measurement, Box<dyn Error>> {
     let propagation_ms = propagation_started.elapsed().as_secs_f64() * 1_000.0;
     let pending_events = graph.stats().pending_event_count;
     if scheduled_events != delivered_events || pending_events != 0 {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::Other,
-            format!("benchmark fixture mismatch: scheduled={scheduled_events}, delivered={delivered_events}, pending={pending_events}"),
-        )
+        return Err(std::io::Error::other(format!(
+            "benchmark fixture mismatch: scheduled={scheduled_events}, delivered={delivered_events}, pending={pending_events}"
+        ))
         .into());
     }
 
@@ -151,6 +150,39 @@ fn command_version(command: &str) -> String {
         .filter(|output| output.status.success())
         .map(|output| String::from_utf8_lossy(&output.stdout).trim().to_owned())
         .unwrap_or_else(|| "unavailable".to_owned())
+}
+
+#[cfg(target_os = "linux")]
+fn cpu_model() -> String {
+    std::fs::read_to_string("/proc/cpuinfo")
+        .ok()
+        .and_then(|text| {
+            text.lines()
+                .find_map(|line| line.strip_prefix("model name").and_then(|value| value.split_once(':').map(|(_, name)| name.trim().to_owned())))
+        })
+        .unwrap_or_else(|| "unavailable".to_owned())
+}
+
+#[cfg(windows)]
+fn cpu_model() -> String {
+    Command::new("powershell")
+        .args([
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "(Get-CimInstance Win32_Processor | Select-Object -First 1 -ExpandProperty Name)",
+        ])
+        .output()
+        .ok()
+        .filter(|output| output.status.success())
+        .map(|output| String::from_utf8_lossy(&output.stdout).trim().to_owned())
+        .filter(|value| !value.is_empty())
+        .unwrap_or_else(|| "unavailable".to_owned())
+}
+
+#[cfg(not(any(target_os = "linux", windows)))]
+fn cpu_model() -> String {
+    "unavailable".to_owned()
 }
 
 #[cfg(target_os = "linux")]
