@@ -75,21 +75,21 @@ Implement a deterministic sparse directed graph that owns generation-safe neuron
 
 ## 7. Acceptance criteria (frozen before implementation)
 
-- [ ] Neuron and synapse IDs are generation-safe; deleted handles are rejected and reused slots receive a different generation.
-- [ ] Generation overflow retires a slot; IDs never wrap or alias an older entity.
-- [ ] Sparse adjacency supports directed edges, reverse edges, allowed self-edges, one-edge-per-ordered-pair uniqueness and deterministic queries.
-- [ ] Invalid source/target IDs, duplicate edges, non-finite/negative weights and zero delay return typed errors without partial graph mutation.
-- [ ] Single-edge, multi-hop, branch, fan-in, excitatory and inhibitory fixtures match every frozen delivery step and signed contribution.
-- [ ] No target receives an event before its due step; each delivered event names exactly one live target and source.
-- [ ] Removing a node or synapse removes relevant adjacency and cancels all associated pending events; no dangling event or synapse remains reachable.
-- [ ] Same-step events are delivered in the frozen deterministic order; 100 identical replays produce byte-for-byte equivalent delivery traces and final graph statistics.
-- [ ] Scheduling fan-out is transactional on event-ID or step-index overflow; no partial event set is enqueued.
-- [ ] A source cannot schedule more than one spike emission for the same completed step.
-- [ ] Updating a synapse changes future emissions only; already queued events retain the polarity-derived current and delivery step captured when scheduled.
-- [ ] M02 LIF spike time maps to the expected graph step in the frozen integration fixture; M02 behavior remains unchanged.
-- [ ] Graph trace example matches the frozen expected trace.
-- [ ] Windows/Linux exact-head CI passes format, check, Clippy with warnings denied, tests, docs, build, CLI smoke, graph example and benchmark.
-- [ ] Fresh-checkout repeat passes on both OS; AI Verifier PASS and M03 Gate Review ACCEPTED before M04/M05 implementation is unlocked.
+- [x] Neuron and synapse IDs are generation-safe; deleted handles are rejected and reused slots receive a different generation.
+- [x] Generation overflow retires a slot; IDs never wrap or alias an older entity.
+- [x] Sparse adjacency supports directed edges, reverse edges, allowed self-edges, one-edge-per-ordered-pair uniqueness and deterministic queries.
+- [x] Invalid source/target IDs, duplicate edges, non-finite/negative weights and zero delay return typed errors without partial graph mutation.
+- [x] Single-edge, multi-hop, branch, fan-in, excitatory and inhibitory fixtures match every frozen delivery step and signed contribution.
+- [x] No target receives an event before its due step; each delivered event names exactly one live target and source.
+- [x] Removing a node or synapse removes relevant adjacency and cancels all associated pending events; no dangling event or synapse remains reachable.
+- [x] Same-step events are delivered in the frozen deterministic order; 100 identical replays produce byte-for-byte equivalent delivery traces and final graph statistics.
+- [x] Scheduling fan-out is transactional on event-ID or step-index overflow; no partial event set is enqueued.
+- [x] A source cannot schedule more than one spike emission for the same completed step.
+- [x] Updating a synapse changes future emissions only; already queued events retain the polarity-derived current and delivery step captured when scheduled.
+- [x] M02 LIF spike time maps to the expected graph step in the frozen integration fixture; M02 behavior remains unchanged.
+- [x] Graph trace example matches the frozen expected trace.
+- [x] Windows/Linux exact-head CI passes format, check, Clippy with warnings denied, tests, docs, build, CLI smoke, graph example and benchmark.
+- [x] Fresh-checkout repeat passes on both OS; AI Verifier PASS and M03 Gate Review ACCEPTED before M04/M05 implementation is unlocked.
 
 ## 8. Tests and evidence
 
