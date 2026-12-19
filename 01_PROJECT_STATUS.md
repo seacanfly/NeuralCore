@@ -8,7 +8,7 @@
 
 ## 1. 專案現況摘要
 
-NeuralCore 的最終目標、主要系統架構、模組化／熱替換標準、AI 自主開發與 Git 維護規則、依賴式路線圖及需求追蹤矩陣已建立。M00 的規格、治理、current-main 備份／恢復及獨立驗收均已通過。M01-001 已凍結 Rust 1.100.1 與 Windows/Linux target matrix，並在隔離分支建立最小 workspace、library/CLI、deterministic tests 和 Rust CI；exact-head CI 已在測試提交 `788ee85e1ac71645a73efb3bb85f8a0d763a4c1c` 通過；AI Verifier PASS，M01 Gate Review ACCEPTED；其後 Gate／狀態文件提交待最終 CI rerun 後 merge。
+NeuralCore 的最終目標、主要系統架構、模組化／熱替換標準、AI 自主開發與 Git 維護規則、依賴式路線圖及需求追蹤矩陣已建立。M00 的規格、治理、current-main 備份／恢復及獨立驗收均已通過。M01-001 已凍結 Rust 1.100.1 與 Windows/Linux target matrix，建立 workspace、library/CLI、deterministic tests 和 Rust CI，並由 PR #7 合併至 main `e12782434aad2f23e4991b818457162fd6c47c1b`。PR exact-head CI 與 post-merge fresh-checkout repeat 均在 Windows/Linux 通過；PR head 與 main commit 的 Git tree SHA 相同，完成 clean-clone reproducibility 驗證。
 
 **實際狀態必須區分：**
 - 已定義：文件中有要求，但不代表程式存在。
@@ -25,13 +25,14 @@ M01 workspace、engineering library/CLI smoke API 和測試已 ACCEPTED 並合�
 | GitHub repository | seacanfly/NeuralCore |
 | Visibility | Private |
 | Default branch | main |
-| Live main HEAD | `7e428a98c6a35688c3415479620bf9ea6975dfc7`（本次 live compare 核實；M00 Gate PR #6 已合併） |
+| Live main HEAD | `e12782434aad2f23e4991b818457162fd6c47c1b`（M01 PR #7 squash merge） |
 | main branch protection | GitHub API 回報 protected:false；依 GOV-EXC-001 豁免 |
 | PR #5 | 已合併；AI-owned Git／adaptive roadmap／traceability／backup workflow |
 | PR #5 exact-head CI | Run 50526926199；Ubuntu／Windows 均 success |
 | PR #5 main push CI | Run 50527229776；Ubuntu／Windows 均 success |
-| Current-main Backup | Run 50528020249；completed/success；artifact 17326185320；restored HEAD `7e428a98c6a35688c3415479620bf9ea6975dfc7` |
-| Rust CI / Cargo workspace | ACCEPTED；PR #7 exact-head Windows/Linux CI PASS；Gate Review 已記錄 |
+| Current-main Backup | Run 50532117387；completed/success；artifact 17327710578；restored HEAD `e12782434aad2f23e4991b818457162fd6c47c1b` |
+| M01 Documentation CI | Run 50532117959；Ubuntu／Windows success on main `e12782434aad2f23e4991b818457162fd6c47c1b` |
+| M01 Rust CI / clean-checkout repeat | Run 50532117464；Ubuntu／Windows success on main `e12782434aad2f23e4991b818457162fd6c47c1b`；same tree as tested PR head |
 | Release / tags | 尚無正式產品 release |
 | License | 未選擇；不得自行新增或宣稱開源 |
 
@@ -58,8 +59,8 @@ Documentation CI 檢查治理文件、需求追蹤 ID、M00–M17 規劃標題�
 
 | 領域 | 目前狀態 | 預期驗證方向 |
 |---|---|---|
-| Rust workspace / toolchain / CI | IMPLEMENTED; exact-head Windows/Linux CI PASS on PR #7; Gate pending | clean-clone build、fmt/check/clippy/test/doc、Windows/Linux |
-| LIF neuron | NOT IMPLEMENTED | 解析／數值 reference、spike/reset/refractory、determinism |
+| Rust workspace / toolchain / CI | ACCEPTED and MERGED in PR #7; PR-head CI and post-merge fresh-checkout repeat PASS on Windows/Linux | exact toolchain、fmt/check/clippy/test/doc/build/CLI、clean-checkout repeat |
+| LIF neuron | NOT IMPLEMENTED; M02-001 READY with frozen task/ADR/reference vectors | 解析／數值 reference、spike/reset/refractory、determinism |
 | Sparse graph / event propagation | NOT IMPLEMENTED | 手算圖 fixture、事件順序、delay、ID lifecycle |
 | Sparse activation | NOT IMPLEMENTED | active-frontier counters、precision/recall、false activation |
 | Persistence / migration | NOT IMPLEMENTED | snapshot round-trip、corruption、interrupted write、restore |
