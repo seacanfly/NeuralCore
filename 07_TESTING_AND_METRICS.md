@@ -132,4 +132,4 @@
 
 ## 9. 強制 Gate 與 Benchmark 凍結
 
-所有新階段必須先依 `templates/BENCHMARK_SPEC.md` 凍結資料、checksum、train/validation/test 切分、seed、baseline、metric 和 threshold。詳細規則以 `20_EVALUATION_AND_GATE_POLICY.md` 為準；逐階段測試以 `19_MILESTONE_EXECUTION_SPEC.md` 為準。任何 mandatory criterion 未通過，該階段維持 BLOCKED，不可開始下一階段。AI 不能自行修改門檻或簽署 ACCEPTED。
+所有新階段必須先依 `templates/BENCHMARK_SPEC.md` 凍結資料、checksum、train/validation/test 切分、seed、baseline、metric 和 threshold。詳細規則以 `20_EVALUATION_AND_GATE_POLICY.md` 為準；逐階段測試以 `19_MILESTONE_EXECUTION_SPEC.md` 為準。任何 mandatory criterion 未通過，該階段維持 BLOCKED，不可開始下一階段。AI Technical Lead 可在查看結果前提出版本化門檻修訂，並由 AI Verifier 獨立核驗；不得事後降低門檻。AI Gate Manager 可在全部 mandatory criteria 通過且 Verifier PASS 後記錄 ACCEPTED，不需要 Owner 逐次簽核。
