@@ -96,6 +96,26 @@ fn synapse_update_preserves_identity_and_changes_signed_current() {
 }
 
 #[test]
+fn pending_event_keeps_synapse_values_from_scheduling_time() {
+    let mut graph = graph();
+    let a = graph.add_neuron().expect("A");
+    let b = graph.add_neuron().expect("B");
+    let edge = add_edge(&mut graph, a, b, SynapsePolarity::Excitatory, 0.5, 2);
+
+    graph.drain_due(SimStep::new(1)).expect("step 1");
+    graph.schedule_spike(a, SimStep::new(1)).expect("A spike");
+    graph
+        .update_synapse(edge, SynapsePolarity::Inhibitory, 0.25, 1)
+        .expect("update edge after scheduling");
+
+    assert!(graph.drain_due(SimStep::new(2)).expect("step 2").is_empty());
+    let delivered = graph.drain_due(SimStep::new(3)).expect("step 3");
+    assert_eq!(delivered.len(), 1);
+    assert_eq!(delivered[0].delivery_step, SimStep::new(3));
+    assert_eq!(delivered[0].signed_current_na, 0.5);
+}
+
+#[test]
 fn single_edge_is_delivered_only_at_its_due_step() {
     let mut graph = graph();
     let a = graph.add_neuron().expect("A");
