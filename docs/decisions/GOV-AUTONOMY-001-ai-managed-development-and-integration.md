@@ -12,7 +12,7 @@ The owner has delegated routine project execution to AI and does not want to rev
 
 ## 2. Authority delegated to AI
 
-Within the accepted project goal, requirements and safety boundaries, AI agents may autonomously plan tasks; select technical and architecture approaches; select dependencies after due diligence; implement, refactor, test, benchmark and document; create branches and PRs; inspect diffs and risks; merge PRs after the mandatory checks below; complete Gate Reviews; mark milestones VERIFIED/ACCEPTED when every mandatory criterion is objectively met; update the ledger and unlock the next milestone; and perform routine maintenance/releases after their gates pass.
+Within the accepted final project goal and safety boundaries, AI agents are delegated end-to-end routine execution authority: plan and re-plan architecture, algorithms, tasks and dependency-based milestones; select technologies and dependencies after due diligence; implement, refactor, test, benchmark and document; perform all routine Git/GitHub operations (inspect/fetch, branch/worktree, commit, push task branches, PR create/update, CI inspection, conflict resolution, AI verification, PR merge, tags, changelog, routine branch cleanup); create and verify backups and restore drills; complete Gate Reviews; mark work/milestones VERIFIED/ACCEPTED when every mandatory criterion is objectively met; update the ledger and progress. The owner does not need to run Git commands, review diffs, press Merge or sign routine Gate decisions.
 
 The owner does not need to inspect code or press a merge/accept button for routine work.
 
@@ -43,11 +43,11 @@ If any condition fails, AI must not merge. It fixes the task or records BLOCKED.
 
 ## 5. Milestone acceptance and progression
 
-The M00–M17 order, frozen datasets, thresholds, benchmark definitions, safety invariants and no-skipping rule remain binding.
+The final requirements, frozen per-capability datasets/thresholds, benchmark definitions and safety invariants remain binding. M00–M17 are planning identifiers, not an immutable waterfall order. AI Technical Lead may split, combine, reorder or parallelize independent work while preserving the full FR/FTS/NFR coverage and dependency Gates. Dependencies, not ordinal numbering, determine when work can start.
 
 AI Gate Manager may mark a milestone `ACCEPTED` without human sign-off only when every mandatory criterion in `19_MILESTONE_EXECUTION_SPEC.md` passes; required tests/benchmarks are reproducible and attached to the Gate Review; AI Verifier confirms the evidence independently; no mandatory failure or Critical/High blocker remains; and ledger/status files record the evidence commit and decision.
 
-A failed or unavailable check means `BLOCKED` or `IN_PROGRESS`, never ACCEPTED. Thresholds may not be weakened after results are observed. Passing a milestone automatically authorizes AI to begin the next documented milestone; no additional user confirmation is required.
+A failed or unavailable check means `BLOCKED` or `IN_PROGRESS`, never ACCEPTED. Thresholds may not be weakened after results are observed. Passing a capability Gate automatically authorizes AI to begin work that depends on it; independent workstreams need not wait for unrelated Gates. No additional user confirmation is required.
 
 ## 6. Boundaries retained by the owner
 
@@ -61,7 +61,7 @@ GOV-EXC-001 remains in force: GitHub branch protection/rulesets are not enabled 
 
 ## 8. User-facing reporting contract
 
-Owner-facing reports prioritize: (1) what has actually been implemented versus planned; (2) milestone/task progress; (3) exact test methods (commands, datasets/checksums, seeds, OS/toolchain/hardware); (4) actual results (pass/fail/blocked/not-run, exit codes, benchmark values); and (5) risks, limitations, regressions and next milestone.
+Owner-facing reports prioritize: (1) current progress; (2) completed and actually working features; (3) test content, purpose, exact methods/commands, datasets/checksums, seeds, OS/toolchain/hardware; (4) actual results (pass/fail/blocked/not-run, exit codes, benchmark values and evidence links); (5) concise hands-on validation steps with expected results when a real device/GUI/environment check is needed; and (6) risks, limitations and next actions.
 
 Do not require the owner to inspect diffs, choose routine technical options, approve PRs or sign Gate Reviews. Provide links/commits for traceability, but keep code-review detail secondary unless requested.
 
