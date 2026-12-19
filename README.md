@@ -27,7 +27,7 @@ NeuralCore is a Rust-first research and engineering project for a sparse, dynami
 - Root Markdown files: normative project specifications, status, and AI instructions.
 - `templates/`: task briefs, change proposals, handoffs, implementation reports, benchmark specifications, ADRs, and gate reviews.
 - `scripts/`: repository checks that do not require third-party Python packages.
-- `.github/workflows/`: minimal documentation CI; Rust build/test CI is deferred to M01.
+- `.github/workflows/`: documentation CI and AI-managed verified main-backup workflow; Rust build/test CI is deferred to M01.
 - `experiments/`: isolated, non-production research prototypes. Nothing here becomes core code without an accepted milestone task and review.
 - `docs/research/`: non-binding technical exploration notes. No technology listed there is an adopted dependency.
 - `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`: mandatory system-wide contract, module registry, state migration, hot-swap lifecycle, rollback and verification standard.
@@ -53,7 +53,7 @@ The remote repository is [seacanfly/NeuralCore](https://github.com/seacanfly/Neu
 
 The Documentation CI workflow is active. The main push and PR checks for each change must be verified against the exact commit being integrated; the latest run IDs and results are recorded in `PROJECT_LEDGER.md` and the live PR checks. The AI Integrator must always use the live PR head SHA and confirm every applicable CI job is green before merging. Because platform branch protection is intentionally waived, AI manually verifies exact-head CI results before merging; GitHub does not enforce required checks. Rust CI remains an M01 deliverable.
 
-A historical Git bundle is maintained outside the GitHub working repository. Its exact restored commit, checksum and whether it covers the current `main` HEAD are recorded in `PROJECT_LEDGER.md`; do not assume an older bundle contains later merges. A fresh current-main backup/restore is a required M00 gate item. A second long-term off-device copy is recommended as additional redundancy.
+The AI-managed Repository Backup workflow creates a verified current-main Git bundle on each main push and weekly, then stores it as a downloadable GitHub Actions artifact with SHA-256 and restore manifest (90-day artifact retention, subject to repository limits). The artifact is a separate recovery copy from the Git ref, but it remains within GitHub; it is not an independent cross-provider/offline backup. The ledger records the exact commit, artifact ID, checksum and restore result.
 
 The local clone's own `origin` URL and working-tree state must be checked on the owner's machine; remote repository access does not prove local Git configuration.
 
