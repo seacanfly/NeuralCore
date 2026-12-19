@@ -28,14 +28,16 @@ Create a reproducible, cross-platform Rust engineering foundation that can build
 
 1. Establish a Rust stable workspace and minimum crate layout chosen by AI Technical Lead, with a concise ADR for module boundaries and explicit conformity to ADR-011's ports/adapters direction.
 2. Pin the exact Rust toolchain used by the task and commit appropriate toolchain/lock files.
-3. Define minimal error handling, configuration and logging/tracing only as needed for the starter API.
+3. Define minimal typed error handling and validated configuration; add logging/tracing only when an actual runtime use case requires it. M01 uses no third-party logging dependency.
 4. Provide a small public library API and a minimal CLI or example that creates a library context and runs a smoke operation.
 5. Add Rust CI checks on Windows and Linux:
    - `cargo fmt --all -- --check`
-   - `cargo check --workspace --all-targets`
-   - `cargo clippy --workspace --all-targets -- -D warnings`
-   - `cargo test --workspace`
-   - `cargo doc --workspace --no-deps`
+   - `cargo check --workspace --all-targets --locked`
+   - `cargo clippy --workspace --all-targets --locked -- -D warnings`
+   - `cargo test --workspace --locked`
+   - `cargo doc --workspace --no-deps --locked`
+   - `cargo build --workspace --all-targets --locked`
+   - `cargo run --locked -- health ci-smoke`
 6. Document clean-clone build/test steps and dependencies with purpose and license.
 7. Add deterministic unit and integration smoke tests for the minimal API and CLI failure exit behavior.
 
@@ -50,7 +52,7 @@ Create a reproducible, cross-platform Rust engineering foundation that can build
 ## Acceptance criteria
 
 - A clean clone builds reproducibly on Windows and Linux using the recorded toolchain.
-- All five Cargo commands pass locally and in CI on both OS families.
+- All frozen format/check/Clippy/test/doc/build/CLI smoke commands pass in CI on both OS families; clean-clone results are recorded.
 - The CLI/example calls the library rather than duplicating logic.
 - Error paths return clear errors and non-zero exit codes.
 - No unnecessary dependency, secret, unsafe block or generated artifact is added.
@@ -86,4 +88,4 @@ Do not start until M00 is ACCEPTED. AI owns technical choices, implementation, C
 ## Implementation note
 
 - Workspace structure: one root package/workspace; logical modules contracts/domain/runtime/adapters; one library plus CLI. No empty crates.
-- Toolchain/target criteria were frozen in M01-001 benchmark spec v1.0.0 before source implementation. The first implementation remains engineering-only and contains no neural simulation functionality.
+- Toolchain/target criteria were frozen in M01-001 benchmark spec v1.0.0 before source implementation. The current branch contains only the engineering baseline; no neural simulation functionality is included.
