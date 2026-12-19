@@ -21,7 +21,7 @@
 - 已確定最終輸入目標包含原始多模態資料；不把任何外部語言模型或 embedding 供應商設為永久依賴。
 - 已確定初期由可驗證的外部回饋和基準測試協助學習，之後逐步提高自主程度。
 - 已建立模型無關的接口、開發階段、驗收原則和 AI 協作規範。
-- 已新增全系統模組化／運行時熱替換架構標準 `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md` 與 ADR-011；PR #2 正在等待 exact-head CI、獨立 AI 驗證與整合。
+- 已新增全系統模組化／運行時熱替換架構標準 `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md` 與 ADR-011；PR #2 的架構內容已由 AI Verifier 在內容提交 `6f88d40590faaeeb8367445650bb7f03c04ef48f` 獨立 PASS，該提交的 Ubuntu／Windows CI Run `50521695028` 亦通過；後續 Gate／狀態紀錄更新後的新 exact-head CI 與整合仍待完成。
 
 ## 2. 尚未完成／不可宣稱已完成
 
@@ -78,7 +78,7 @@ M00 被接受後，下一步只允許執行 **M01：建立 Rust workspace、工�
 
 路線圖已細化為 M00–M17，明確規定每階段前置條件、非目標、交付物、測試和量化驗收標準。每階段先凍結 Benchmark Specification；mandatory criteria 通過後標記 VERIFIED，再由 AI Verifier 獨立核對，AI Gate Manager 記錄 ACCEPTED。未 ACCEPTED 前下一階段鎖定。
 
-**目前階段仍是 M00。** 文件治理已委派 AI 自主管理；GitHub main push 與 PR CI 有成功證據；Bundle 已完成 SHA-256、bundle verify、restore clone 和 docs validator 測試。PR #1 已合併；M00-002 架構標準 PR #2 的 exact-head CI 與 AI Verifier 尚待完成。舊 Bundle 恢復測試的 commit 為 `950b7b86bcab8355a5a98889af144c6af3604695`，早於 PR #1 merge commit `76fb19098a071df06a1460103fb6003513a53218`，因此不能稱為目前 main 的最新完整備份；M00 Gate 前仍需補做最新 main 的 bundle／restore 證據。M01 保持 LOCKED。
+**目前階段仍是 M00。** 文件治理已委派 AI 自主管理；GitHub main push 與 PR CI 有成功證據；Bundle 已完成 SHA-256、bundle verify、restore clone 和 docs validator 測試。PR #1 已合併；M00-002 架構標準 PR #2 架構內容已獨立 Verifier PASS；後續 Gate／狀態紀錄更新後的新 exact-head CI 與整合仍待完成。舊 Bundle 恢復測試的 commit 為 `950b7b86bcab8355a5a98889af144c6af3604695`，早於 PR #1 merge commit `76fb19098a071df06a1460103fb6003513a53218`，因此不能稱為目前 main 的最新完整備份；M00 Gate 前仍需補做最新 main 的 bundle／restore 證據。M01 保持 LOCKED。
 
 ## 8. 2026-12-20 GitHub 遠端與備份稽核
 
