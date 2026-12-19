@@ -105,6 +105,7 @@ This case verifies exponential stability for a step larger than the membrane tim
 - Run the same fixed input sequence 100 times from the same initial state; state snapshots and spike timestamps must be identical on each target.
 - Run a fake non-LIF implementation through the generic batch runner; the runner must not depend on LIF-specific types.
 - Batch output must match the concatenation of equivalent single-step calls.
+- Batch failure is sequential and step-transactional, not whole-batch atomic: test failure at a selected index, assert prior steps remain committed, the failing step is unchanged, later inputs are skipped, and the error reports the failing index.
 - Reset must restore the explicitly supplied voltage/time and clear refractory/spike history.
 
 ## 6. Informational performance baseline
