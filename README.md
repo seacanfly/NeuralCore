@@ -43,7 +43,7 @@ Run from the repository root:
 python scripts/validate_docs.py
 ```
 
-This checks required governance files and the M00–M17 milestone map. It does **not** validate neural behavior, compile Rust, or prove that remote GitHub protection is configured.
+This checks required governance files, M00–M17 planning headings, FR/FTS coverage, AI delegation policy sections and local Markdown links. It does **not** validate neural behavior, compile Rust or prove remote GitHub settings.
 
 ## GitHub repository and safety baseline
 
