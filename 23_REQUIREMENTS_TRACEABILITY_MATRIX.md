@@ -66,9 +66,24 @@
 | 可替換性 | contracts/manifest/conformance/version negotiation | two independent implementations and compatibility suite |
 | 熱替換 | H0–H2 live switching; H3 controlled restart | live process identity、atomic generation、drain、rollback |
 
+## 5. 非功能需求（NFR）追蹤
+
+| 需求 ID | 驗收重點 | 負責模組／橫切能力 | 驗證方向 |
+|---|---|---|---|
+| NFR-001 | safe Rust 優先；unsafe 最小且有安全論證；adapter 隔離和資源限制 | Core safety、Adapter Host、Sandbox | Clippy、unsafe review、Miri/fuzz when justified、malformed-input/fault-injection |
+| NFR-002 | 輸入有界、錯誤明確、資料原子提交、崩潰可恢復 | All core modules、Persistence | boundary/error tests、corruption/interrupted-write/recovery tests |
+| NFR-003 | 稀疏計算；不得無證據聲稱性能；延遲和資源可量測 | Graph、Scheduler、Compute Backends | deterministic CPU baseline、throughput/latency/memory benchmarks |
+| NFR-004 | 分區／分層、並行或多機能力按實際工作負載驗證 | Graph、Runtime Host、Partitioning | scale benchmark、load balance、cross-partition correctness |
+| NFR-005 | Windows/Linux 可建置運行；平台中立資料格式；CPU fallback | Workspace、Persistence、Adapters | clean-clone CI/build/run matrix on Windows and Linux |
+| NFR-006 | 契約和 schema 版本化、公共 API 有文件、模組低耦合 | Contracts、Domain、Public API | API docs、schema compatibility、dependency boundary checks |
+| NFR-007 | 輸入到輸出路徑、module/generation/state revision 可追蹤 | Observability、Tracing、Control API | trace completeness、audit record consistency、export tests |
+| NFR-008 | 固定 seed／排序／資料／環境後結果可重現 | Simulation、Learning、Benchmark Harness | repeat-run state/topology hashes、per-seed reports |
+| NFR-009 | 主要能力有穩定契約和至少兩個獨立相容實作 | Contracts、Registry、Adapters | shared conformance suite、implementation swap without caller edits |
+| NFR-010 | H0–H2 在 host 不重啟下切換；原子啟用、遷移、drain 和 rollback | Runtime Host、Registry、Migration | live process identity、mixed-generation tests、fault injection、rollback and soak tests |
+
 ## 5. 規劃與狀態維護
 
 - 本表的階段編號是目前的規劃映射，不是永久限制。AI 可建立更有效的依賴 DAG，允許互不依賴的工作並行。
 - 每項功能在開始時建立 Task Brief 和 Frozen Benchmark Specification；完成後連結實際測試與 commit。
 - 若重排導致階段編號變化，保留原需求 ID，更新本表、Roadmap、Gate review 和 ledger。
-- 最終總驗收時，所有 FR／FTS 及 NFR 必須有 ACCEPTED 證據；不得用單一 demo 代替完整驗收。
+- 最終總驗收時，所有 FR／FTS／NFR 必須有 ACCEPTED 證據；不得用單一 demo 代替完整驗收。
