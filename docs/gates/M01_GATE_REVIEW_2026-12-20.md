@@ -87,8 +87,8 @@ M01 provides a single Rust package/workspace, a public library context, validate
 
 Gate Manager rationale and evidence links:
 - All frozen M01 mandatory criteria passed on exact PR head `fdc0f53eafc514e3f155a044d57ed75f7766a872`; the post-merge run on the identical Git tree passed again.
-- Documentation CI run: [50531239552](https://github.com/seacanfly/NeuralCore/actions/runs/50531239552), Ubuntu and Windows success.
-- Rust CI run: [50531239600](https://github.com/seacanfly/NeuralCore/actions/runs/50531239600), Ubuntu and Windows success.
+- Documentation CI run: [50532012945](https://github.com/seacanfly/NeuralCore/actions/runs/50532012945), Ubuntu and Windows success.
+- Rust CI run: [50532012808](https://github.com/seacanfly/NeuralCore/actions/runs/50532012808), Ubuntu and Windows success.
 - PR: [#7](https://github.com/seacanfly/NeuralCore/pull/7).
 - Decision record commit: `c456a7c87d839d43d610df58a1adf6b12e37af5a`; integrated into main by squash merge commit `e12782434aad2f23e4991b818457162fd6c47c1b` in PR #7.
 - Date: 2026-12-20.

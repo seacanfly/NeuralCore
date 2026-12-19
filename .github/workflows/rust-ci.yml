@@ -64,3 +64,9 @@ jobs:
 
       - name: Run CLI smoke operation
         run: cargo run --locked -- health ci-smoke
+
+      - name: Run deterministic LIF demonstration
+        run: cargo run --example lif_demo --locked
+
+      - name: Run informational LIF benchmark smoke
+        run: cargo bench --bench lif_baseline --locked

@@ -41,7 +41,7 @@ Spike semantics are discrete: compare the resulting endpoint voltage with the th
 | Case | Initial V (mV) | Current (nA) | Active interval (ms) | Expected V before threshold handling (mV) | Expected spike |
 |---|---:|---:|---:|---:|---|
 | Rest at equilibrium | -65.0 | 0.0 | 1.0 | -65.000000000000000 | No |
-| Leak toward rest | -50.0 | 0.0 | 1.0 | -51.427438729460604 | No |
+| Leak toward rest | -52.0 | 0.0 | 1.0 | -53.237113565532525 | No |
 | Small depolarizing current | -65.0 | 0.05 | 1.0 | -64.524187090179800 | No |
 | Small hyperpolarizing current | -65.0 | -0.05 | 1.0 | -65.475812909820200 | No |
 | Constant depolarizing current | -65.0 | 0.2 | 1.0 | -63.096748360719190 | No |
@@ -98,6 +98,7 @@ This case verifies exponential stability for a step larger than the membrane tim
 - Non-positive dt, tau or resistance; negative refractory duration; threshold not above rest/reset; initial voltage at/above threshold; negative initial time are rejected.
 - A finite but excessively large input that overflows an intermediate (for example `f64::MAX` current multiplied by 100 MΩ) returns a numerical-overflow error.
 - Simulation-time or refractory-deadline overflow returns a typed error.
+- A positive dt that cannot advance f64 simulation time, or a positive refractory duration that cannot advance its deadline at the current timestamp magnitude, returns a typed error and leaves state unchanged.
 - Every rejected step leaves membrane voltage, simulation time, refractory deadline and spike history unchanged.
 
 ## 5. Determinism and interface tests
@@ -106,7 +107,7 @@ This case verifies exponential stability for a step larger than the membrane tim
 - Run a fake non-LIF implementation through the generic batch runner; the runner must not depend on LIF-specific types.
 - Batch output must match the concatenation of equivalent single-step calls.
 - Batch failure is sequential and step-transactional, not whole-batch atomic: test failure at a selected index, assert prior steps remain committed, the failing step is unchanged, later inputs are skipped, and the error reports the failing index.
-- Reset must restore the explicitly supplied voltage/time and clear refractory/spike history.
+- Reset must restore the explicitly supplied voltage/time and clear the refractory deadline and spike counter.
 
 ## 6. Informational performance baseline
 
@@ -126,7 +127,7 @@ Record:
 - spike count and final voltage;
 - at least five repetitions and median throughput.
 
-No throughput threshold is imposed in M02. Report measurements as an engineering baseline only; do not extrapolate to networks or large neuron counts.
+The timer starts after model and input-vector construction and includes the batch runner plus allocation of the returned per-step reports. It excludes input-vector construction and model construction. No throughput threshold is imposed in M02. Report measurements as an engineering baseline only; do not extrapolate to networks or large neuron counts.
 
 ## 7. Pass criteria
 

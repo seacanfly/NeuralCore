@@ -44,6 +44,14 @@ REQUIRED_FILES = (
     "tasks/M02-001-lif-neuron-dynamics.md",
     "docs/decisions/ADR-014-lif-discrete-time-semantics.md",
     "docs/benchmarks/M02-001-lif-reference-vectors.md",
+    "docs/gates/M02_GATE_REVIEW_2026-12-20.md",
+    "src/domain/neuron.rs",
+    "src/contracts/neuron.rs",
+    "src/neuron/lif.rs",
+    "src/simulation/sequence.rs",
+    "tests/neuron.rs",
+    "examples/lif_demo.rs",
+    "benches/lif_baseline.rs",
     "PROJECT_LEDGER.md",
     "MODEL_PORTABLE_CONTEXT.md",
     "templates/TASK_BRIEF.md",
@@ -139,6 +147,16 @@ def main() -> int:
         if "ref: ${{ github.event.pull_request.head.sha || github.sha }}" not in docs_workflow:
             errors.append("Documentation CI must check out the exact PR head SHA")
 
+    rust_workflow_file = ROOT / ".github/workflows/rust-ci.yml"
+    if rust_workflow_file.is_file():
+        rust_workflow = rust_workflow_file.read_text(encoding="utf-8")
+        for required in (
+            "cargo run --example lif_demo --locked",
+            "cargo bench --bench lif_baseline --locked",
+        ):
+            if required not in rust_workflow:
+                errors.append("Rust CI is missing M02 verification command: " + required)
+
     # Validate the frozen M02 LIF numerical contract before implementation.
     m02_task = ROOT / "tasks/M02-001-lif-neuron-dynamics.md"
     m02_adr = ROOT / "docs/decisions/ADR-014-lif-discrete-time-semantics.md"
@@ -147,15 +165,23 @@ def main() -> int:
         task_text = m02_task.read_text(encoding="utf-8")
         adr_text = m02_adr.read_text(encoding="utf-8")
         vector_text = m02_vectors.read_text(encoding="utf-8")
-        for required in ("M02-001", "READY", "1e-5 mV", "f64", "transactional"):
+        for required in ("M02-001", "1e-5 mV", "f64", "transactional"):
             if required not in task_text:
                 errors.append("M02 task brief is missing frozen requirement: " + required)
-        for required in ("exact exponential", "exp(-h / tau_m)", "step endpoint", "transactional", "not whole-batch atomic"):
+        if not any(status in task_text for status in ("Status: READY", "Status: IN_PROGRESS", "Status: ACCEPTED")):
+            errors.append("M02 task brief must have an explicit READY or IN_PROGRESS status")
+        for required in ("exact exponential", "exp(-h / tau_m)", "step endpoint", "transactional", "not whole-batch atomic", "f64 resolution"):
             if required not in adr_text:
                 errors.append("M02 ADR is missing numerical contract: " + required)
         for required in ("Version: 1.0.0", "1e-5 mV", "threshold", "refractory", "100", "pattern[n % 4]", "cargo bench --bench lif_baseline --locked", "failing index"):
             if required not in vector_text:
                 errors.append("M02 reference vectors are missing frozen test coverage: " + required)
+        gate_review_file = ROOT / "docs/gates/M02_GATE_REVIEW_2026-12-20.md"
+        if gate_review_file.is_file():
+            gate_review = gate_review_file.read_text(encoding="utf-8")
+            for required in ("Decision: ACCEPTED", "AI Verifier: PASS", "50534950415", "50534950527"):
+                if required not in gate_review:
+                    errors.append("M02 Gate Review is missing acceptance evidence: " + required)
 
     # Validate requirement IDs and AI delegation/traceability baselines.
     matrix_file = ROOT / "23_REQUIREMENTS_TRACEABILITY_MATRIX.md"
