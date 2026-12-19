@@ -111,6 +111,7 @@ def main() -> int:
         for required in (
             "contents: read",
             "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "ref: ${{ github.event.pull_request.head.sha || github.sha }}",
             "ubuntu-24.04",
             "windows-2025",
             "x86_64-unknown-linux-gnu",
@@ -128,6 +129,12 @@ def main() -> int:
                 errors.append("Rust CI is missing frozen M01 check: " + required)
         if "contents: write" in workflow or "secrets." in workflow:
             errors.append("Rust CI must remain read-only and must not access secrets")
+
+    docs_workflow_file = ROOT / ".github/workflows/docs-ci.yml"
+    if docs_workflow_file.is_file():
+        docs_workflow = docs_workflow_file.read_text(encoding="utf-8")
+        if "ref: ${{ github.event.pull_request.head.sha || github.sha }}" not in docs_workflow:
+            errors.append("Documentation CI must check out the exact PR head SHA")
 
     # Validate requirement IDs and AI delegation/traceability baselines.
     matrix_file = ROOT / "23_REQUIREMENTS_TRACEABILITY_MATRIX.md"
