@@ -2,7 +2,7 @@
 
 - Task ID: M01-001
 - Milestone: M01 / V0.1
-- Status: IN_PROGRESS — M00 ACCEPTED; M01-001 toolchain/platform matrix frozen in `docs/benchmarks/M01-001-frozen-quality-baseline.md`.
+- Status: ACCEPTED — M01-001 mandatory criteria passed; Gate Review `docs/gates/M01_GATE_REVIEW_2026-12-20.md`.
 - Owner: Project owner (routine execution delegated to AI by GOV-AUTONOMY-001)
 - Risk: R1 baseline implementation; material R2 decisions must be recorded as ADRs and independently verified
 - Allowed scope: Rust workspace/toolchain, minimal library/CLI example, M01 CI and build documentation
@@ -80,7 +80,7 @@ M00 is ACCEPTED and M01-001 is IN_PROGRESS. The toolchain, target matrix and eng
 ## Current implementation state
 
 - M00 Gate decision: ACCEPTED.
-- M01-001 is IN_PROGRESS on `feat/M01-001-rust-workspace-quality-baseline`.
+- M01-001 is ACCEPTED; integrated through PR #7 from `feat/M01-001-rust-workspace-quality-baseline`.
 - Rust 1.100.1 stable, Edition 2024, MSRV 1.100; Windows 2025 MSVC x86_64 and Ubuntu 24.04 Linux x86_64 are frozen.
 - Workspace, library/CLI, tests, docs and Rust CI are IMPLEMENTED on the branch. PR #7 exact-head CI passed on tested head `5cd463a76d04fb91457f884ee7697f5874705a6d` on Ubuntu 24.04 and Windows 2025 using fresh runner checkouts; later status-only documentation commits require a final rerun. Independent AI verification and M01 Gate acceptance remain pending.
 - Rust/Cargo are unavailable in the current local execution environment, so local Rust commands are NOT RUN; CI on both targets is mandatory.
