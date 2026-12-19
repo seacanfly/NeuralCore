@@ -60,7 +60,7 @@ git clone --branch main ../NeuralCore-main.bundle ../NeuralCore-restore-check
 
 Then run the document validator in the restored clone. Record the bundle path, commit hash, verification output and restore-check result in `PROJECT_LEDGER.md`.
 
-A bundle stored on the same disk or in the same runtime is only a local recovery artifact. It is not an independent/off-site backup. The currently verified bundle is `/mnt/data/NeuralCore_backups/NeuralCore-main-2026-12-20.bundle`, SHA-256 `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11`, ref `refs/heads/main` at commit `950b7b86bcab8355a5a98889af144c6af3604695`. Restore using `git clone --branch main <bundle-path> <restore-dir>`; plain `git clone <bundle-path>` may warn because the bundle does not provide a default HEAD symref. The owner must save a copy outside this execution environment and complete a restore drill before M00 can be ACCEPTED.
+A previously verified historical Bundle is `/mnt/data/NeuralCore_backups/NeuralCore-main-2026-12-20.bundle`, SHA-256 `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11`, restored commit `950b7b86bcab8355a5a98889af144c6af3604695`. It predates later PR merges and is NOT a current-main backup. AI owns creating a Bundle from the live main ref, SHA-256 verification, `git bundle verify`, clean restore, HEAD equality and restored documentation validation. Current-main backup evidence remains PENDING until actually performed.
 
 ## 4. Existing GitHub remote
 
@@ -69,7 +69,7 @@ The remote repository has already been created and verified:
 - URL: [https://github.com/seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore)
 - Visibility: Private
 - Default branch: `main`
-- Audited `main` HEAD (2026-12-20): `950b7b86bcab8355a5a98889af144c6af3604695`
+- Historical audit HEAD (2026-12-20): `950b7b86bcab8355a5a98889af144c6af3604695`; always fetch the live main ref before operations.
 - GitHub API reports repository hash-format-compatible history matching the SHA-1 backup bundle.
 
 Do not create another repository or overwrite an existing local `origin`. On the owner's workstation, inspect first:
@@ -102,9 +102,9 @@ The mandatory compensating process is:
 - use an isolated task branch for every change;
 - open a PR for review;
 - wait for all applicable CI checks to succeed;
-- the owner inspects the complete diff and decides whether to merge manually;
-- no AI agent or automation may directly edit, commit, push, or merge `main`;
-- no auto-merge;
+- AI Verifier inspects the complete diff and test evidence;
+- AI Integrator merges after exact-head CI and independent verification pass; no Owner source review or routine merge approval is required;
+- AI must never directly edit, commit or push `main`;
 - maintain an independent backup and recovery drill.
 
 If the owner later changes this decision, update the decision record and verify GitHub's actual branch API/UI state before claiming protection is active.
@@ -123,7 +123,7 @@ Verified main push run:
 - `Validate project specifications (ubuntu-latest)`: success
 - `Validate project specifications (windows-latest)`: success
 
-The main push run is evidence for the base branch. The latest repository-audit PR run [50516676065](https://github.com/seacanfly/NeuralCore/actions/runs/50516676065) on commit `14ae7c308a55abf4748062e663222f35facfd91d` has also completed successfully on Ubuntu and Windows. Because the owner has waived platform branch protection, these checks are not required by GitHub; the owner must manually confirm all applicable CI jobs are green before merging any PR.
+The latest verified main push run in the previous audit was Run 50522524810 for commit cc15ad6efc217cd38119e38f9b876234e450b0ab; Ubuntu and Windows jobs both succeeded. Because platform branch protection is waived, GitHub does not enforce required checks. AI Integrator must inspect every applicable job on the exact PR head and merge only after they are green.
 
 M01 adds Rust build, formatting, Clippy, tests and documentation checks only after M00 is ACCEPTED. No Rust workflow is required in M00 because no Cargo workspace exists yet.
 ## 7. AI and automation access
