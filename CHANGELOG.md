@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0 — M02 LIF neuron dynamics (in progress)
+
+- Added the replaceable `NeuronModel` contract and public LIF domain types.
+- Implemented f64 exact exponential integration, endpoint spike timestamps, reset and absolute-deadline refractory behavior.
+- Added a sequential generic batch runner with explicit partial-progress errors.
+- Added analytic/boundary/determinism tests, a deterministic LIF example and a dependency-free informational benchmark.
+- Extended Windows/Linux CI with the LIF example and benchmark commands.
+- M02 exact-head CI and Gate acceptance are pending; no graph, synapse or learning implementation is included.
+
 ## 0.1.0 — M01 engineering baseline (accepted)
 
 - Pinned Rust 1.100.1 stable and the initial Windows/Linux target matrix.
