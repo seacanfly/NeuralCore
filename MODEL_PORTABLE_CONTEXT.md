@@ -1,6 +1,6 @@
 # NeuralCore — Model-Portable Project Context
 
-> Documentation baseline: 0.6.0.
+> Documentation baseline: 0.6.1.
 > Use this file as the compact project context when working with any AI model or coding assistant. It is provider-neutral and does not assume access to prior conversations.
 
 ## Role
