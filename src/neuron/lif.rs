@@ -48,9 +48,9 @@ impl LifNeuron {
 
         let dt_ms = self.parameters.dt_ms;
         let step_end_ms = self.state.simulation_time_ms + dt_ms;
-        if !step_end_ms.is_finite() {
+        if !step_end_ms.is_finite() || step_end_ms <= self.state.simulation_time_ms {
             return Err(NeuronError::NumericalOverflow {
-                operation: "advancing simulation time",
+                operation: "advancing simulation time at f64 resolution",
             });
         }
 
@@ -113,9 +113,12 @@ impl LifNeuron {
                 .checked_add(1)
                 .ok_or(NeuronError::SpikeCountOverflow)?;
             let refractory_until_ms = step_end_ms + self.parameters.refractory_period_ms;
-            if !refractory_until_ms.is_finite() {
+            if !refractory_until_ms.is_finite()
+                || (self.parameters.refractory_period_ms > 0.0
+                    && refractory_until_ms <= step_end_ms)
+            {
                 return Err(NeuronError::NumericalOverflow {
-                    operation: "calculating refractory deadline",
+                    operation: "representing refractory deadline at f64 resolution",
                 });
             }
 
@@ -368,6 +371,33 @@ mod tests {
         let before = model.state();
         assert!(matches!(
             model.step(0.0),
+            Err(NeuronError::NumericalOverflow { .. })
+        ));
+        assert_eq!(model.state(), before);
+    }
+
+    #[test]
+    fn time_step_below_f64_resolution_is_transactional() {
+        let mut model = LifNeuron::new(canonical_parameters(), -65.0, 1.0e300)
+            .expect("finite initial state and parameters");
+        let before = model.state();
+        assert!(matches!(
+            model.step(0.0),
+            Err(NeuronError::NumericalOverflow { .. })
+        ));
+        assert_eq!(model.state(), before);
+    }
+
+    #[test]
+    fn positive_refractory_below_f64_resolution_is_transactional() {
+        let mut parameters = canonical_parameters();
+        parameters.dt_ms = 2.0;
+        parameters.refractory_period_ms = 1.0;
+        let mut model = LifNeuron::new(parameters, -65.0, 1.0e16)
+            .expect("finite initial state and parameters");
+        let before = model.state();
+        assert!(matches!(
+            model.step(2.0),
             Err(NeuronError::NumericalOverflow { .. })
         ));
         assert_eq!(model.state(), before);
