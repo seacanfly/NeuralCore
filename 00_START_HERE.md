@@ -2,7 +2,7 @@
 
 > 文件版本：0.4.0  
 > 文件日期：2026-12-20  
-> 專案狀態：M00、M01、M02 均已 ACCEPTED 並合併；M02 LIF 的 Windows/Linux exact-head CI、AI Verifier、Gate、post-merge CI 和 backup 均通過；M03-001 sparse graph task brief、ADR-015、reference vectors v1.0.0 已凍結；實作正在 `feat/M03-001-sparse-graph` 分支進行  
+> 專案狀態：M00、M01、M02 均已 ACCEPTED 並合併；M02 LIF 的 Windows/Linux exact-head CI、AI Verifier、Gate、post-merge CI 和 backup 均通過；M03-001 sparse graph implementation 已通過 M03 Gate Review；PR #11 integration pending  
 > 暫定專案名稱：NeuralCore（可在不改變架構的前提下更名）
 
 ## 1. 專案一句話定義
