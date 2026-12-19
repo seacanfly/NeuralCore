@@ -44,6 +44,13 @@ REQUIRED_FILES = (
     "tasks/M02-001-lif-neuron-dynamics.md",
     "docs/decisions/ADR-014-lif-discrete-time-semantics.md",
     "docs/benchmarks/M02-001-lif-reference-vectors.md",
+    "src/domain/neuron.rs",
+    "src/contracts/neuron.rs",
+    "src/neuron/lif.rs",
+    "src/simulation/sequence.rs",
+    "tests/neuron.rs",
+    "examples/lif_demo.rs",
+    "benches/lif_baseline.rs",
     "PROJECT_LEDGER.md",
     "MODEL_PORTABLE_CONTEXT.md",
     "templates/TASK_BRIEF.md",
@@ -138,6 +145,16 @@ def main() -> int:
         docs_workflow = docs_workflow_file.read_text(encoding="utf-8")
         if "ref: ${{ github.event.pull_request.head.sha || github.sha }}" not in docs_workflow:
             errors.append("Documentation CI must check out the exact PR head SHA")
+
+    rust_workflow_file = ROOT / ".github/workflows/rust-ci.yml"
+    if rust_workflow_file.is_file():
+        rust_workflow = rust_workflow_file.read_text(encoding="utf-8")
+        for required in (
+            "cargo run --example lif_demo --locked",
+            "cargo bench --bench lif_baseline --locked",
+        ):
+            if required not in rust_workflow:
+                errors.append("Rust CI is missing M02 verification command: " + required)
 
     # Validate the frozen M02 LIF numerical contract before implementation.
     m02_task = ROOT / "tasks/M02-001-lif-neuron-dynamics.md"
