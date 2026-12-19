@@ -1,5 +1,5 @@
 use neuralcore::{
-    BatchError, LifNeuron, LifParameters, NeuronError, NeuronModel, NeuronModelDescriptor,
+    LifNeuron, LifParameters, NeuronError, NeuronModel, NeuronModelDescriptor,
     NeuronState, NeuronStep, SpikeEvent, run_sequence,
 };
 
