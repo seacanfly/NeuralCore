@@ -2,10 +2,10 @@
 
 - Task ID: M00-002
 - Milestone: M00 / V0.0 — specification freeze and engineering governance
-- Status: IN_PROGRESS
+- Status: VERIFIED / MERGED — integrated in PR #2 (merge commit `f46124649eca5610001f692078c1a081fcd367de`)
 - Owner: Project owner; routine architecture decisions delegated to AI under GOV-AUTONOMY-001
 - Risk: R2 — cross-cutting architecture/interface contract; documentation and ADR only
-- Branch: `docs/m00-modular-hot-swap-architecture`
+- Branch: `docs/m00-modular-hot-swap-architecture` (merged to `main` via PR #2)
 - Base commit: `76fb19098a071df06a1460103fb6003513a53218`
 - Repository: `seacanfly/NeuralCore` (Private)
 
@@ -95,5 +95,7 @@ No Rust source, dependency, workflow, secret, credential, repository visibility,
 - Exact-head CI for that verified content: Run `50521695028`; Ubuntu and Windows jobs both completed successfully. The validator checked all required files, M00–M17 ordering and local Markdown links.
 - Scope: documentation and documentation validator only; no Rust source, dependencies, workflow configuration, secret, deployment, or repository settings changed.
 - Runtime state: **NOT IMPLEMENTED**. This task freezes requirements; it does not claim a working plugin registry or hot-swap engine.
-- Remaining: integrate PR #2 through the normal exact-head process; update current-main backup/restore evidence before overall M00 Gate acceptance.
+- Integration: PR #2 merged successfully using expected head `42b46496ca190d19c5d88e7df5c60b543f3fb0f2`; merge commit `f46124649eca5610001f692078c1a081fcd367de`.
+- Final PR exact-head CI: Run `50521886175`; Ubuntu and Windows jobs both completed successfully.
+- Remaining at project level: refresh and verify a Git bundle for the current main revision before overall M00 Gate acceptance. M00 remains IN_PROGRESS; M01 remains LOCKED.
 
