@@ -10,5 +10,8 @@ pub mod contracts;
 pub mod domain;
 pub mod runtime;
 
+pub use domain::{CoreConfig, CoreError, HealthReport, HealthStatus};
+pub use runtime::NeuralCore;
+
 /// Version of the NeuralCore package.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
