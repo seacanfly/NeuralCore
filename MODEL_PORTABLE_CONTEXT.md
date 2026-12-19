@@ -1,12 +1,12 @@
 # NeuralCore — Portable Project Context
 
-As of 2026-12-20, **M00 / V0.0, M01 / V0.1 and M02 / V0.2 are ACCEPTED by their Gate Reviews**. M02 PR #9 is merged at `47652a6435f17e32b47500f465ce902c9fbcc3eb`; post-merge Documentation CI, Rust CI and Repository Backup passed. M03-001 sparse graph task brief, ADR-015 and reference vectors v1.0.0 are frozen; M03 implementation is ACCEPTED by `docs/gates/M03_GATE_REVIEW_2026-12-20.md`; PR #11 integration and post-merge CI/backup remain pending.
+As of 2026-12-20, **M00 / V0.0, M01 / V0.1 and M02 / V0.2 are ACCEPTED by their Gate Reviews**. M02 PR #9 is merged at `47652a6435f17e32b47500f465ce902c9fbcc3eb`; post-merge Documentation CI, Rust CI and Repository Backup passed. M03-001 sparse graph task brief, ADR-015 and reference vectors v1.0.0 are frozen; M03 implementation is ACCEPTED and merged by PR #11 at `f5537ed2581bad56cc1555b5d57c4946ad346d1c`; post-merge Documentation CI, Rust CI and Repository Backup passed.
 
 ## Current repository state
 
 - Repository: `seacanfly/NeuralCore` (private).
-- Main HEAD after M03 planning merge: `37ce7c3543d1622de52cf96dc05350e1895c728b` (PR #10 merged).
-- Latest main Repository Backup: run `50536560875`, artifact `17329246137`, restored to the exact main HEAD above.
+- Main HEAD after M03 implementation merge: `f5537ed2581bad56cc1555b5d57c4946ad346d1c` (PR #11 merged).
+- Latest main Repository Backup: run `50539177249`, artifact `17330263047`, restored to the exact main HEAD above.
 - M01 accepted merge: PR #7, commit `e12782434aad2f23e4991b818457162fd6c47c1b`.
 - M02 accepted implementation: PR #9, branch `feat/M02-001-lif-neuron-dynamics`.
 - M02 tested implementation head: `84652b6b6fd9338a7ccc16ac1373f8345d5ad206`.
