@@ -100,7 +100,9 @@ fn pending_event_keeps_synapse_values_from_scheduling_time() {
     assert_eq!(delivered[0].delivery_step, SimStep::new(3));
     assert_eq!(delivered[0].signed_current_na, 0.5);
 
-    graph.schedule_spike(a, SimStep::new(3)).expect("A emits again");
+    graph
+        .schedule_spike(a, SimStep::new(3))
+        .expect("A emits again");
     let updated_delivery = graph.drain_due(SimStep::new(4)).expect("step 4");
     assert_eq!(updated_delivery.len(), 1);
     assert_eq!(updated_delivery[0].delivery_step, SimStep::new(4));
