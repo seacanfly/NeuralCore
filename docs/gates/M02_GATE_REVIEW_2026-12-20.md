@@ -10,7 +10,7 @@
 
 ## 1. Gate decision
 
-<badge>ACCEPTED</badge>
+**ACCEPTED**
 
 AI Verifier PASS. AI Gate Manager ACCEPTED. All mandatory M02-001 acceptance criteria passed on the exact PR head in fresh Windows and Linux GitHub-hosted workspaces. The implementation remains limited to one LIF neuron, its replaceable model contract and a generic sequence runner. No M03+ capability is included.
 
