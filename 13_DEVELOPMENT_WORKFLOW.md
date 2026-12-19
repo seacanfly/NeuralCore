@@ -13,13 +13,13 @@
 3. **建立單一任務**：明確寫出目標、非目標、允許修改範圍、風險級別和驗收條件。
 4. **基線驗證**：先執行與任務相關的現有測試，記錄原本就存在的失敗。
 5. **提出方案**：列出預計改動、介面影響、資料格式影響、風險和回滾方式。
-6. **取得必要批准**：依 `14_CHANGE_CONTROL_AND_AGENT_SAFETY.md` 判斷是否必須等待使用者批准。
+6. **確認授權邊界**：依 GOV-AUTONOMY-001 判斷是否屬於 AI 常設委派範圍；僅保留的高影響操作才等待 Owner 授權。
 7. **隔離實作**：在獨立分支或 worktree 中，一次完成一個小而完整的增量。
 8. **驗證變更**：執行格式、靜態檢查、單元／整合／回歸測試及適用的安全檢查。
 9. **審查差異**：逐檔檢查 diff，確認沒有越界改動、秘密資料、非預期刪除或生成檔案。
 10. **更新文件與狀態**：更新狀態、路線圖、ADR、變更紀錄和交接摘要。
-11. **人工審批與整合**：只有使用者／指定維護者批准後才能合併至受保護主分支。
-12. **建立恢復點**：整合後記錄 commit、標籤或備份，更新 `PROJECT_LEDGER.md`。
+11. **AI 驗證與整合**：AI Verifier 獨立核對 brief、diff、測試與風險；全部通過後由 AI Integrator 依精確 head SHA 合併 PR。不得直接寫入 `main`。
+12. **建立恢復點**：整合後記錄 merge commit、備份與測試結果，更新 `PROJECT_LEDGER.md`。
 
 ## 2. 任務大小與工作粒度
 
@@ -102,7 +102,7 @@ cargo doc --workspace --no-deps
 - [ ] 新增錯誤路徑、邊界條件和資源限制有測試；
 - [ ] 公開 API、資料格式及演算法行為有文件；
 - [ ] 沒有秘密資料或不必要的本機生成檔案進入 repository；
-- [ ] `git diff --check` 通過，整份 diff 已人工檢查；
+- [ ] `git diff --check` 通過，整份 diff 已由 AI Verifier 檢查；
 - [ ] 相關狀態、Roadmap、ADR 和變更紀錄已更新；
 - [ ] 有可追溯的 commit 或明確說明尚未提交；
 - [ ] 未完成事項和未執行測試均已明確列出。
@@ -113,26 +113,19 @@ cargo doc --workspace --no-deps
 
 每次任務結束必須使用 `templates/IMPLEMENTATION_REPORT.md` 的欄位回報。至少列出：實際修改檔案、執行過的精確命令、每項結果、未執行測試、剩餘風險、commit hash、當前 milestone 狀態。
 
-## 9. 使用者確認節點
+## 9. 需要 Owner 授權的保留事項
 
-下列任務必須先呈交方案並等待使用者明確批准：
+一般技術選型、R2 架構決策、公開 API／schema 設計、依賴選擇、常規重構、測試策略、PR 合併和 milestone acceptance 均已委派 AI 自主處理，須留下 ADR／測試證據，不需要逐項詢問 Owner。
 
-- 任何 R2 或 R3 變更（定義見第 14 份文件）；
-- 變更公開 API、儲存格式、神經元／突觸 ID 規則或模型 adapter 契約；
-- 引入、移除或大幅升級依賴；
-- 資料遷移、批量刪除、重寫歷史或改變主分支；
-- 更動已接受 ADR 或最終目標；
-- 使用 `unsafe`、外部網路服務、系統權限或任何可能破壞資料的操作。
-
-確認只批准提案中明確列出的範圍；不代表批准後續未列出的操作。
+只有 GOV-AUTONOMY-001 第 6 節保留的行為（例如改變最終目標、公開私有內容、付費採購、憑證／權限處理、不可逆批量資料破壞、共享歷史重寫、未授權外部部署）必須先取得明確授權。
 
 
 ## 10. 強制里程碑鎖（不可由任一 AI 豁免）
 
-- 開始任務前先從 `PROJECT_LEDGER.md` 讀取 current milestone 和 owner acceptance record。
+- 開始任務前先從 `PROJECT_LEDGER.md` 讀取 current milestone 和 Gate decision。
 - 依 `06_ROADMAP_AND_ACCEPTANCE.md` 與 `19_MILESTONE_EXECUTION_SPEC.md`，只能處理 current milestone 的工作。
-- 未經負責人接受的下一階段，即使 AI 認為「順手做了更有效率」，也不得提前實作。
-- 實作前凍結 Benchmark Specification；若門檻或測試集尚未凍結，任務只能做規格準備，不得宣稱開始驗收性實作。
-- Gate Review 必須填寫 `templates/MILESTONE_GATE_REVIEW.md`；AI 的 PASS 只是建議，負責人簽核才是 ACCEPTED。
-- 任何 mandatory criterion 失敗，狀態改為 BLOCKED，修復範圍留在當前 milestone。
-- 不允許「大部分通過」「之後再補」作為跨階段理由；除非項目在階段開始前已被標為非必要／可延後並經負責人接受。
+- 下一階段只有在所有 mandatory criteria 通過、AI Verifier 獨立給出 PASS、AI Gate Manager 記錄 `ACCEPTED` 後才能開始；不需要 Owner 手動簽核。
+- 實作前凍結 Benchmark Specification；若門檻或測試集尚未凍結，任務只能做規格準備。
+- Gate Review 必須填寫 `templates/MILESTONE_GATE_REVIEW.md`，記錄 Verifier 與 Gate Manager 結論、commit、原始測試結果和證據位置。
+- 任何 mandatory criterion 失敗或不可驗證，狀態改為 BLOCKED，修復範圍留在當前 milestone。
+- 不允許「大部分通過」「之後再補」作為跨階段理由。

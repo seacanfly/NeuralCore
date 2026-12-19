@@ -12,7 +12,7 @@
 - `docs/<task-id>-<short-name>`：文件變更。
 - `exp/<task-id>-<short-name>`：可丟棄研究實驗；不可作正式基線。
 
-分支名稱要可追溯到 Task ID。任務結束後，只有使用者批准才可合併。
+分支名稱要可追溯到 Task ID。任務 PR 的條件與 AI Verifier 均通過後，由 AI Integrator 合併；不需要 Owner 逐次批准。
 
 ## 2. GitHub 或其他 Git 託管平台的保護設定
 
@@ -26,7 +26,7 @@
 - 禁止未審查的直接 push；
 - 對高風險變更要求額外審查。
 
-若目前方案或平台不支援分支保護，或 Owner 明確選擇不啟用，必須以人工流程替代。NeuralCore 目前已由 Owner 批准不啟用 `main` 的平台分支保護，正式決策見 `docs/decisions/GOV-EXC-001-main-branch-protection-waiver.md`。這代表平台仍允許直接 push／force push／刪除等操作，文件規範本身不能技術性阻止這些操作。補償流程為：AI 僅在任務分支工作；建立 PR；CI 完成並成功；Owner 檢查完整 diff；Owner 手動合併。AI 不得直接修改、提交、推送或合併 `main`。若未來改變決定，須更新 Owner decision 並驗證 GitHub 真實設定。
+若目前方案或平台不支援分支保護，或 Owner 明確選擇不啟用，採 AI 管理的補償流程。NeuralCore 已由 Owner 批准不啟用 `main` 的平台分支保護（GOV-EXC-001），並已將 PR 整合與合併權委派 AI（GOV-AUTONOMY-001）。平台仍允許 direct push／force push／刪除，文件不能技術性阻止這些操作。強制流程：AI 任務分支 → PR → 精確 HEAD 的 CI 成功 → AI Verifier PASS → AI Integrator 合併 PR。AI 不得直接修改、提交或推送 `main`；不可繞過 PR。若條件未通過不得合併。
 
 ## 3. 每個任務的標準 Git 流程
 

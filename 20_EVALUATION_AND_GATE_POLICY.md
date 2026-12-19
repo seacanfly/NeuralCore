@@ -12,7 +12,7 @@
 5. **不可事後移門檻：**看到結果後不得修改門檻讓它通過；門檻錯誤需版本化提案，使用新 holdout 重測。
 6. **同時測收益和副作用：**例如稀疏激活同時測 Recall 和 False Activation；成長同時測有效增邊和錯誤增邊；遺忘同時測舊任務保持與新任務學習。
 7. **實測才可宣稱：**未跑測試標記 `NOT RUN`；環境不支援標記 `BLOCKED`，不可推測結果。
-8. **AI 不是驗收者：**AI 可準備結果與建議狀態，不得批准自身交付或解鎖下一階段。
+8. **獨立驗證後由 AI 驗收：**實作者不得只憑自己的敘述批准交付。AI Verifier 必須對照凍結規格和原始證據獨立給出 PASS；AI Gate Manager 才可記錄 ACCEPTED 並解鎖下一階段。依 GOV-AUTONOMY-001，不需要 Owner 手動簽核。
 
 ## 2. Benchmark Specification 必填欄位
 
@@ -79,11 +79,11 @@
 7. 資源／性能報告（如適用）。
 8. ADR／schema migration／API 文件更新。
 9. 風險和回滾方法。
-10. AI 的建議結論（PASS／FAIL／BLOCKED），以及負責人的獨立 ACCEPT／REJECT。
+10. AI Verifier 的獨立結論（PASS／FAIL／BLOCKED），AI Gate Manager 的 ACCEPTED／REJECTED 決定及其依據（無需 Owner 簽核）。
 
 ## 7. 允許的 Gate 決議
 
-- `ACCEPT`：所有必過條件通過，允許解鎖下一階段。
+- `ACCEPT`：所有必過條件通過，AI Verifier 獨立核實後由 AI Gate Manager 記錄，允許解鎖下一階段。
 - `REJECT`：一項或多項必過條件未通過，留在目前階段修復。
 - `BLOCKED`：缺少硬體、資料、權限或決策，不能作結論。
 - `ACCEPT_WITH_DEFERRED_ITEMS`：只有非核心、事前明確標成可延後的項目可用；必須列出責任人與期限。不得用於任何必要 Gate criterion。

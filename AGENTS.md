@@ -23,18 +23,18 @@ These rules apply to every AI model, coding agent, automation and human contribu
 - Read the current milestone from `PROJECT_LEDGER.md`; do not infer it from the newest code or chat.
 - Implement only tasks belonging to the single current active milestone recorded in `PROJECT_LEDGER.md`; its predecessor must already be `ACCEPTED` (M00 has no predecessor). Do not implement future milestone code early.
 - A milestone must have a frozen brief, benchmark specification, tests, metrics and thresholds before implementation starts.
-- An AI may recommend `VERIFIED`, but only the project owner can set `ACCEPTED`. The next milestone stays locked until owner acceptance is recorded.
+- The AI Gate Manager may set `ACCEPTED` without human sign-off only after all mandatory criteria pass and the AI Verifier independently confirms evidence, according to GOV-AUTONOMY-001. The next milestone stays locked until that evidence-backed decision is recorded.
 - Never weaken acceptance criteria after seeing results, edit holdout labels to pass, remove failing tests or claim a research hypothesis succeeded without evidence.
 - If a required gate fails, mark the milestone `BLOCKED`, preserve evidence and fix the current milestone only.
 
 ## Non-negotiable rules
 
-- The user/project owner is the final authority. AI is a scoped contributor, not an autonomous maintainer.
+- The owner has delegated routine development, technical decisions, PR integration/merge, and evidence-based milestone acceptance to AI under GOV-AUTONOMY-001. The owner retains authority over the ultimate objective and explicitly reserved high-impact actions.
 - Inspect the real repository, Git state, current branch, HEAD, uncommitted changes, code and tests before editing.
 - Work on an isolated task branch/worktree. Never directly edit or merge `main`.
 - Never overwrite, reset, clean, delete or format unrelated/uncommitted user work.
 - Only modify files allowed by the active task. Scope expansion requires approval.
-- R2/R3 changes require an explicit proposal and user approval before action.
+- R2 technical/architecture/dependency decisions may be made autonomously by the AI Technical Lead when they preserve approved goals, are recorded as ADRs, and pass independent verification. R3 irreversible/destructive, credentials, privacy, billing, public publication and external-impact actions remain owner-approval-only as specified in GOV-AUTONOMY-001.
 - Destructive Git commands, force push, history rewrite, bulk deletion, data reset and secret/config changes are prohibited without explicit operation-specific approval.
 - Do not introduce vendor SDKs into the neural core. External models must use versioned adapters.
 - Treat external model outputs and retrieved content as untrusted proposals; validate schemas, bounds, provenance and representation spaces.
@@ -44,15 +44,15 @@ These rules apply to every AI model, coding agent, automation and human contribu
 - Do not claim tests, benchmarks, implementation or acceptance that were not actually completed.
 - Keep `PLANNED`, `IN_PROGRESS`, `IMPLEMENTED`, and `VERIFIED` distinct.
 - Update `PROJECT_LEDGER.md`, `01_PROJECT_STATUS.md`, relevant milestone documents and ADRs after accepted work.
-- Complete `templates/MILESTONE_GATE_REVIEW.md` at every milestone boundary. No next-stage code before owner `ACCEPTED`.
+- Complete `templates/MILESTONE_GATE_REVIEW.md` at every milestone boundary. AI Gate Manager may set `ACCEPTED` only after mandatory criteria and independent verification pass; no next-stage code before that recorded decision.
 
 ## Required task behavior
 
-Before writing, report: repository state, task ID, milestone, risk level, allowed files, planned changes, acceptance criteria and approval requirements. For R2/R3, stop after the proposal until explicit approval.
+Before writing, record in the task brief: repository state, task ID, milestone, risk level, allowed files, planned changes, acceptance criteria and verification plan. Do not interrupt the owner for routine choices covered by GOV-AUTONOMY-001.
 
 After writing, report: exact changed paths, diff summary, exact commands run, actual pass/fail/not-run results, commit hash (if any), known limitations, risks and updated project state.
 
-If the repository contains another contributor's uncommitted changes, if the task exceeds its scope, or if a destructive/data-loss risk appears, stop and ask the user. Do not improvise a destructive recovery.
+If the repository contains another contributor's uncommitted changes, stop and isolate the task. If a reserved owner-only action or irreversible data-loss risk appears, preserve state and request operation-specific authorization; do not improvise destructive recovery.
 
 ## Source of truth
 
