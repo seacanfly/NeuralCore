@@ -1,6 +1,6 @@
 # NeuralCore — Portable Project Context
 
-As of 2026-12-20, **M00 / V0.0, M01 / V0.1 and M02 / V0.2 are ACCEPTED by their Gate Reviews**. M02 PR #9 is awaiting final documentation-only CI and integration into main. M03 sparse graph is unlocked for planning only.
+As of 2026-12-20, **M00 / V0.0, M01 / V0.1 and M02 / V0.2 are ACCEPTED by their Gate Reviews**. M02 PR #9 is merged at `47652a6435f17e32b47500f465ce902c9fbcc3eb`; post-merge Documentation CI, Rust CI and Repository Backup passed. M03-001 sparse graph task brief, ADR-015 and reference vectors v1.0.0 are frozen; M03 is READY and implementation has not started.
 
 ## Current repository state
 
@@ -27,7 +27,7 @@ Accepted and merged. Rust 1.100.1 / Edition 2024, library and CLI workspace, fro
 
 ### M02 / V0.2 — single-neuron LIF dynamics
 
-Accepted by Gate Review; PR #9 integration pending.
+Accepted by Gate Review and merged in PR #9; post-merge CI and backup passed.
 
 - f64 exact exponential integration for piecewise-constant input current.
 - Explicit units: ms, mV, nA, MΩ.
@@ -42,7 +42,7 @@ Accepted by Gate Review; PR #9 integration pending.
 
 ## Next milestone
 
-M03 sparse graph planning is unlocked. Before implementation, AI must freeze its own task brief, graph/data model, reference fixtures, acceptance thresholds and scope boundaries. M03 implementation must not start until that planning gate is complete.
+M03-001 sparse graph is READY. The task brief, ADR-015 and reference vectors/benchmark v1.0.0 are frozen on `planning/M03-001-sparse-graph`. Implementation has not started; after the planning PR passes exact-head Documentation CI and merges, AI may create `feat/M03-001-sparse-graph` and implement only the frozen scope.
 
 M02 does **not** include synapses, graph propagation, event networks, STDP, plasticity, learning, knowledge, memory, cognition or hot-swap runtime. Those remain future milestones.
 
