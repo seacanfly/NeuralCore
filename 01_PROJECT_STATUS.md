@@ -2,9 +2,9 @@
 
 > 狀態基準日：2026-12-20
 > 文件基線：0.6.1（AI-operated Git / adaptive planning）
-> 當前能力階段：M03 / V0.3 — 稀疏神經圖與脈衝事件傳播（READY；M02 ACCEPTED and merged；M03-001 task brief、ADR-015、reference vectors v1.0.0 已凍結；implementation not started）
+> 當前能力階段：M03 / V0.3 — 稀疏神經圖與脈衝事件傳播（IN_PROGRESS；M02 ACCEPTED and merged；M03-001 task brief、ADR-015、reference vectors v1.0.0 frozen；implementation active on `feat/M03-001-sparse-graph`）
 > M00 Gate：**ACCEPTED**
-> 核心功能：M01 engineering workspace／API／CLI／CI 已 ACCEPTED；M02-001 LIF model、NeuronModel contract、batch runner、tests、demo 和 benchmark 已 ACCEPTED 並合併至 main；post-merge Windows/Linux CI 和 Repository Backup 通過。M03-001 sparse graph 規格已凍結，READY，尚未實作
+> 核心功能：M01 engineering workspace／API／CLI／CI 已 ACCEPTED；M02-001 LIF model、NeuronModel contract、batch runner、tests、demo 和 benchmark 已 ACCEPTED 並合併至 main；post-merge Windows/Linux CI 和 Repository Backup 通過。M03-001 sparse graph 規格已凍結；實作正在 `feat/M03-001-sparse-graph` 分支進行
 
 ## 1. 專案現況摘要
 
@@ -65,7 +65,7 @@ Documentation CI 檢查治理文件、需求追蹤 ID、M00–M17 規劃標題�
 |---|---|---|
 | Rust workspace / toolchain / CI | ACCEPTED and MERGED in PR #7; PR-head CI and post-merge fresh-checkout repeat PASS on Windows/Linux | exact toolchain、fmt/check/clippy/test/doc/build/CLI、clean-checkout repeat |
 | LIF neuron | ACCEPTED and MERGED in PR #9 at `47652a6435f17e32b47500f465ce902c9fbcc3eb` | exact-head Windows/Linux CI, 41 tests, demo, benchmark, Verifier, Gate, post-merge CI and backup passed |
-| Sparse graph / event propagation | READY for implementation; M03-001 brief, ADR-015 and vectors frozen; no code yet | hand-calculated graph fixtures, event order, delay and generation-safe ID lifecycle |
+| Sparse graph / event propagation | IN_PROGRESS on `feat/M03-001-sparse-graph`; graph IDs, adjacency, synapses, event scheduler and tests are being implemented; not yet verified/accepted | hand-calculated graph fixtures, event order, delay, ID lifecycle, deletion/cancellation and determinism |
 | Sparse activation | NOT IMPLEMENTED | active-frontier counters、precision/recall、false activation |
 | Persistence / migration | NOT IMPLEMENTED | snapshot round-trip、corruption、interrupted write、restore |
 | Plasticity / structural growth | NOT IMPLEMENTED | STDP/Hebbian vectors、bounded growth、prune、budget |
@@ -100,7 +100,7 @@ Owner 需要收到：
 
 M00–M17 是可調整的規劃索引，不是不可修改的線性合同。AI Technical Lead 可以基於最終目標和技術證據調整順序、拆分／合併階段和並行互不依賴的工作。只有真實依賴能力尚未 ACCEPTED 時，才阻止依賴它的工作。每次重排必須同步 ADR、roadmap、23_REQUIREMENTS_TRACEABILITY_MATRIX.md、task brief 和 ledger，不能降低最終需求。
 
-M00 與 M01 均已 ACCEPTED 並合併。M01 PR-head 與 post-merge clean-checkout CI 在 Windows/Linux 全數通過，PR head 和 main commit 的 Git tree 相同。M02-001 LIF implementation 已 ACCEPTED 並由 PR #9 合併至 main；post-merge Windows/Linux Rust CI、Documentation CI 和 Repository Backup 均通過。M03-001 task brief、ADR-015、reference vectors v1.0.0 已凍結，M03 READY，implementation not started。
+M00 與 M01 均已 ACCEPTED 並合併。M01 PR-head 與 post-merge clean-checkout CI 在 Windows/Linux 全數通過，PR head 和 main commit 的 Git tree 相同。M02-001 LIF implementation 已 ACCEPTED 並由 PR #9 合併至 main；post-merge Windows/Linux Rust CI、Documentation CI 和 Repository Backup 均通過。M03-001 task brief、ADR-015、reference vectors v1.0.0 已凍結；M03 implementation is IN_PROGRESS on `feat/M03-001-sparse-graph`, not yet VERIFIED／ACCEPTED。
 
 ## 7. M00 Gate 和備份證據
 
@@ -116,10 +116,11 @@ M00 與 M01 均已 ACCEPTED 並合併。M01 PR-head 與 post-merge clean-checkou
 
 ## 8. 下一步
 
-M03-001 — Sparse graph and deterministic spike-event propagation (READY; implementation not started):
+M03-001 — Sparse graph and deterministic spike-event propagation (IN_PROGRESS):
 - Frozen task brief: `tasks/M03-001-sparse-graph-and-event-propagation.md`.
 - Frozen architecture decision: `docs/decisions/ADR-015-sparse-graph-and-event-semantics.md`.
 - Frozen reference vectors and benchmark: `docs/benchmarks/M03-001-sparse-graph-reference-vectors.md` v1.0.0.
-- Planning branch: `planning/M03-001-sparse-graph`; create a separate `feat/M03-001-sparse-graph` branch only after the planning PR is merged and the frozen documents pass exact-head CI.
-- M03 implements generation-safe neuron/synapse IDs, sparse directed adjacency, synapse polarity/weight/delay, deterministic event scheduling and trace records only.
-- Do not implement learning/plasticity, sparse activation, persistence, knowledge, memory, distributed scheduling or hot-swap in M03-001.
+- Active implementation branch: `feat/M03-001-sparse-graph`.
+- Current work includes generation-safe IDs, sparse directed adjacency, synapse lifecycle, delayed deterministic event queue, deletion cancellation, integration tests, example and benchmark.
+- Next gate: exact-head Windows/Linux CI, fresh-checkout repeat, AI Verifier and M03 Gate Review. M04/M05 remain blocked until M03 ACCEPTED.
+
