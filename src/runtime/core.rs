@@ -1,8 +1,8 @@
 //! Minimal core context.
 
+use crate::VERSION;
 use crate::contracts::HealthCheck;
 use crate::domain::{CoreConfig, HealthReport, HealthStatus};
-use crate::VERSION;
 
 /// An initialized NeuralCore library context.
 ///
