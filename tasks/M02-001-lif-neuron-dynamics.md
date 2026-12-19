@@ -74,17 +74,17 @@ Initial voltage and simulation time must be finite; initial voltage must be belo
 ## Mandatory acceptance criteria
 
 - [x] Frozen analytic reference vectors match within absolute error <= 1e-5 mV.
-- [ ] Resting leak, subthreshold response, constant-current integration, accumulated threshold crossing, below/above-threshold boundary pair, supra-threshold, spike timestamp and reset behavior pass.
-- [ ] Refractory tests cover full-step refractory, a step ending exactly at refractory expiry, and a step that crosses refractory expiry.
-- [ ] Boundary tests cover dt below/equal/above tau, zero refractory, negative current, invalid parameters, NaN, Infinity, intermediate overflow, simulation-time overflow and time/refractory values below f64 resolution.
-- [ ] Invalid/overflow steps leave all state unchanged.
-- [ ] Repeated identical configuration/input sequences produce identical state and spike outputs for 100 repetitions on each target.
-- [ ] A fake non-LIF `NeuronModel` runs through the same batch runner without changing the caller.
-- [ ] Public API and units are documented; no hidden unit conversions.
-- [ ] Windows 2025 MSVC and Ubuntu 24.04 CI pass fmt/check/Clippy/test/doc/build/demo and the M02-specific benchmark smoke.
-- [ ] Fresh exact-head checkout on both OS targets reproduces the frozen tests.
-- [ ] No unnecessary third-party dependency, unsafe code, secret, generated binary or out-of-scope neural feature is introduced.
-- [ ] AI Verifier independently checks equations, reference vectors, state-transition semantics, tests, diff and exact-head CI; AI Gate Manager records M02 ACCEPTED only after all mandatory criteria pass.
+- [x] Resting leak, subthreshold response, constant-current integration, accumulated threshold crossing, below/above-threshold boundary pair, supra-threshold, spike timestamp and reset behavior pass.
+- [x] Refractory tests cover full-step refractory, a step ending exactly at refractory expiry, and a step that crosses refractory expiry.
+- [x] Boundary tests cover dt below/equal/above tau, zero refractory, negative current, invalid parameters, NaN, Infinity, intermediate overflow, simulation-time overflow and time/refractory values below f64 resolution.
+- [x] Invalid/overflow steps leave all state unchanged.
+- [x] Repeated identical configuration/input sequences produce identical state and spike outputs for 100 repetitions on each target.
+- [x] A fake non-LIF `NeuronModel` runs through the same batch runner without changing the caller.
+- [x] Public API and units are documented; no hidden unit conversions.
+- [x] Windows 2025 MSVC and Ubuntu 24.04 CI pass fmt/check/Clippy/test/doc/build/demo and the M02-specific benchmark smoke.
+- [x] Fresh exact-head checkout on both OS targets reproduces the frozen tests.
+- [x] No unnecessary third-party dependency, unsafe code, secret, generated binary or out-of-scope neural feature is introduced.
+- [x] AI Verifier independently checks equations, reference vectors, state-transition semantics, tests, diff and exact-head CI; AI Gate Manager records M02 ACCEPTED only after all mandatory criteria pass.
 
 ## Frozen environment and validation
 
