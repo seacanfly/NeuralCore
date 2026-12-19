@@ -3,7 +3,7 @@
 > 文件版本：0.4.0  
 > 狀態基準日：2026-12-20  
 > 規範等級：**強制**  
-> 當前軟體階段：**M02 / V0.2 — 單神經元 LIF 動力學（IN_PROGRESS；M00 與 M01 已 ACCEPTED；M02-001 task brief、ADR-014 和 reference vectors 已凍結）；尚無已驗收 neural-core 功能**
+> 當前軟體階段：**M02 / V0.2 — 單神經元 LIF 動力學（ACCEPTED；M00、M01、M02 均已 ACCEPTED；PR #9 integration pending）；M03 sparse graph 僅解鎖規劃**
 
 ## 1. 本文件的目的
 
@@ -117,7 +117,7 @@ M00 與 M01 / V0.1 均已 ACCEPTED。M01-001 已由 PR #7 合併至 main commit 
 - 規劃 M03 sparse graph task brief、data model、reference tests 和 acceptance thresholds；凍結後才可開始 M03 implementation；
 - 依 GOV-AUTONOMY-001 執行後續任務分支、PR、CI、Verifier 和 Gate。
 
-M02 LIF 實作正在 PR #9 的 task branch 進行，尚未 VERIFIED／ACCEPTED；最新 Documentation CI 通過，Rust CI 因格式檢查失敗而 BLOCKED，後續 Rust 驗證尚未執行。神經圖、突觸、學習算法、模型整合和認知功能仍未實作。
+M02-001 LIF implementation 已通過 exact-head Windows/Linux Rust CI、Documentation CI、AI Verifier 和 M02 Gate Review，狀態 ACCEPTED；PR #9 integration pending。M03 sparse graph 已解鎖規劃，但其 task brief、data model、reference tests 和 acceptance criteria 必須先凍結，才可實作。神經圖、突觸、學習算法、模型整合和認知功能尚未實作。
 
 ## 8. 權威文件
 
