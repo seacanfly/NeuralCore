@@ -31,7 +31,7 @@
 ## Known limitations and follow-up tasks
 
 ## Gate state
-`IMPLEMENTED` / `BLOCKED` / `VERIFIED` (AI may recommend VERIFIED; owner alone records ACCEPTED)
+`IMPLEMENTED` / `BLOCKED` / `VERIFIED` / `ACCEPTED` (AI Verifier confirms evidence; AI Gate Manager records ACCEPTED under GOV-AUTONOMY-001. No Owner sign-off is needed for routine tasks.)
 
 ## Ledger and docs updates
 
