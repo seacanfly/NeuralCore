@@ -3,7 +3,7 @@
 - Task ID: `M04-001`
 - Milestone: M04 / V0.4
 - Risk level: R2
-- Status: READY
+- Status: PLANNED
 - Baseline branch and commit: `main` at `2ee4603c9f1e07a89d5f3fbedd31d4326cf2da38`
 - Planning branch: `planning/M04-001-sparse-activation`
 - Previous dependency: M03-001 ACCEPTED and merged at `f5537ed2581bad56cc1555b5d57c4946ad346d1c`
