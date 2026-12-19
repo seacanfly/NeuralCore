@@ -8,15 +8,20 @@
 pub mod adapters;
 pub mod contracts;
 pub mod domain;
+pub mod graph;
 pub mod neuron;
 pub mod runtime;
 pub mod simulation;
 
 pub use contracts::NeuronModel;
 pub use domain::{
-    CoreConfig, CoreError, HealthReport, HealthStatus, LifParameters, NeuronError,
-    NeuronModelDescriptor, NeuronState, NeuronStep, SpikeEvent,
+    CancelledSynapticEvent, CancellationReason, CoreConfig, CoreError, DeliveredSynapticEvent,
+    GraphError, GraphStats, HealthReport, HealthStatus, LifParameters, NeuronError, NeuronId,
+    NeuronModelDescriptor, NeuronRemovalReport, NeuronState, NeuronStep, NeuronSummary,
+    ScheduledSynapticEvent, SimStep, SpikeEvent, Synapse, SynapseId, SynapsePolarity,
+    SynapseRemovalReport,
 };
+pub use graph::SparseGraph;
 pub use neuron::LifNeuron;
 pub use runtime::NeuralCore;
 pub use simulation::{BatchError, run_sequence};
