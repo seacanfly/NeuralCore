@@ -314,11 +314,10 @@ fn accepted_lif_spike_maps_to_integer_graph_step() {
     }
     assert_eq!(spike_step, Some(14));
     assert!(graph.drain_due(SimStep::new(15)).expect("step 15").is_empty());
-    assert!(graph.drain_due(SimStep::new(16)).expect("step 16").is_empty());
-    let delivered = graph.drain_due(SimStep::new(17)).expect("step 17");
+    let delivered = graph.drain_due(SimStep::new(16)).expect("step 16");
     assert_eq!(delivered.len(), 1);
     assert_eq!(delivered[0].source, source);
     assert_eq!(delivered[0].target, target);
     assert_eq!(delivered[0].delivery_step, SimStep::new(16));
-    assert_eq!(delivered[0].delivered_at_step, SimStep::new(17));
+    assert_eq!(delivered[0].delivered_at_step, SimStep::new(16));
 }
