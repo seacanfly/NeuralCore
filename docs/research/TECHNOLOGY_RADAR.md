@@ -141,4 +141,4 @@ Always separate source observations, extracted claims, learned graph state, mode
 
 ## 10. Adoption rule
 
-This radar is deliberately open-ended. Any AI may add a candidate with a dated note and sources, but it may not silently convert a candidate into a dependency or design requirement. Adoption requires a scoped task, evidence, license/security checks, an accepted ADR where appropriate, and owner approval.
+This radar is deliberately open-ended. Any AI may add a candidate with a dated note and sources, but it may not silently convert a candidate into a dependency or design requirement. Adoption requires a scoped task, evidence, license/security checks, and an accepted ADR where appropriate. Routine dependency and technology choices are delegated to the AI Technical Lead under GOV-AUTONOMY-001; Owner approval is needed only when adoption touches an explicitly reserved matter such as billing, secrets, licensing/legal commitments, privacy or external deployment.
