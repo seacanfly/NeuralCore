@@ -30,7 +30,7 @@ For each milestone:
 
 A prototype is not production code. Promotion requires:
 - current milestone scope permits it;
-- owner-approved task and, where needed, accepted ADR;
+- AI Technical Lead-approved task under GOV-AUTONOMY-001 and, where needed, accepted ADR;
 - production API and failure behavior defined;
 - deterministic tests and regression fixtures;
 - memory/compute budget and error handling;
@@ -58,9 +58,9 @@ Tests should use small deterministic fixtures in pull-request CI. Large benchmar
 
 ### 4.1 M00: active now
 
-The only workflow is `.github/workflows/docs-ci.yml`. It validates required documents, M00–M17 ordering and local Markdown links on Ubuntu and Windows. It has read-only repository permissions, does not expose secrets, and pins `actions/checkout` to a full commit SHA.
+The only workflow is `.github/workflows/docs-ci.yml`. It validates required documents, M00–M17 planning index and dependency constraints and local Markdown links on Ubuntu and Windows. It has read-only repository permissions, does not expose secrets, and pins `actions/checkout` to a full commit SHA.
 
-This workflow is enabled on the GitHub repository. The 2026-12-20 main push run 50513484944 succeeded on both `ubuntu-latest` and `windows-latest` for commit `950b7b86bcab8355a5a98889af144c6af3604695`. It is a successful push run; do not assume the checks are required for pull-request merges until main branch protection is enabled and the exact checks are configured as required.
+This workflow is enabled on the GitHub repository. The current baseline main push run 50522524810 succeeded on both ubuntu-latest and windows-latest for commit cc15ad6efc217cd38119e38f9b876234e450b0ab. Platform branch protection is waived; AI Integrator must manually verify applicable exact-head jobs for every PR before merge. No Owner action is required.
 
 ### 4.2 M01: mandatory Rust CI
 
