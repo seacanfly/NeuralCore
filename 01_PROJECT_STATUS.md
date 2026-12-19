@@ -32,9 +32,11 @@ M01 workspace、engineering library/CLI smoke API 和測試已 ACCEPTED 並合�
 | PR #5 main push CI | Run 50527229776；Ubuntu／Windows 均 success |
 | Current-main Backup | Run 50533147905；completed/success；artifact 17327632295；restored HEAD `3359de5639bbf5da4b532b7f77847f472f94f901` |
 | M01 post-merge Documentation CI | Run 50532117959；Ubuntu／Windows success on M01 merge tree |
-| M01 Rust CI / clean-checkout repeat | Run 50532117464；Ubuntu／Windows success on M01 merge tree；same tree as tested PR head
+| M01 Rust CI / clean-checkout repeat | Run 50532117464；Ubuntu／Windows success on M01 merge tree；same tree as tested PR head |
+| Latest M02 PR #9 Documentation CI | Run 50534873103；Ubuntu／Windows success on `3ee153d1b5fe5a1d055e84c615e7f1af9e5152fd` |
+| Latest M02 PR #9 Rust CI | Run 50534873128；Ubuntu／Windows failed at `cargo fmt --all -- --check`; remaining Rust steps not run |
 | Latest main Documentation CI | Run 50533147961；Ubuntu／Windows success on `3359de5639bbf5da4b532b7f77847f472f94f901` |
-| Latest main Rust CI | Run 50533147951；Ubuntu／Windows success on `3359de5639bbf5da4b532b7f77847f472f94f901` | |
+| Latest main Rust CI | Run 50533147951；Ubuntu／Windows success on `3359de5639bbf5da4b532b7f77847f472f94f901` |
 | Release / tags | 尚無正式產品 release |
 | License | 未選擇；不得自行新增或宣稱開源 |
 
@@ -62,7 +64,7 @@ Documentation CI 檢查治理文件、需求追蹤 ID、M00–M17 規劃標題�
 | 領域 | 目前狀態 | 預期驗證方向 |
 |---|---|---|
 | Rust workspace / toolchain / CI | ACCEPTED and MERGED in PR #7; PR-head CI and post-merge fresh-checkout repeat PASS on Windows/Linux | exact toolchain、fmt/check/clippy/test/doc/build/CLI、clean-checkout repeat |
-| LIF neuron | NOT IMPLEMENTED; M02-001 READY with frozen task/ADR/reference vectors | 解析／數值 reference、spike/reset/refractory、determinism |
+| LIF neuron | IN_PROGRESS on PR #9 (`3ee153d1`); implementation exists on task branch, not merged/accepted; latest Rust CI blocked at formatting | 解析／數值 reference、spike/reset/refractory; exact-head Windows/Linux CI and Gate pending |
 | Sparse graph / event propagation | NOT IMPLEMENTED | 手算圖 fixture、事件順序、delay、ID lifecycle |
 | Sparse activation | NOT IMPLEMENTED | active-frontier counters、precision/recall、false activation |
 | Persistence / migration | NOT IMPLEMENTED | snapshot round-trip、corruption、interrupted write、restore |
@@ -98,7 +100,7 @@ Owner 需要收到：
 
 M00–M17 是可調整的規劃索引，不是不可修改的線性合同。AI Technical Lead 可以基於最終目標和技術證據調整順序、拆分／合併階段和並行互不依賴的工作。只有真實依賴能力尚未 ACCEPTED 時，才阻止依賴它的工作。每次重排必須同步 ADR、roadmap、23_REQUIREMENTS_TRACEABILITY_MATRIX.md、task brief 和 ledger，不能降低最終需求。
 
-M00 與 M01 均已 ACCEPTED 並合併。M01 PR-head 與 post-merge clean-checkout CI 在 Windows/Linux 全數通過，PR head 和 main commit 的 Git tree 相同。M02-001 LIF task brief、ADR-014 和 reference vectors v1.0.0 已凍結，M02 READY；實作尚未開始。M02 不包含神經圖或學習算法。
+M00 與 M01 均已 ACCEPTED 並合併。M01 PR-head 與 post-merge clean-checkout CI 在 Windows/Linux 全數通過，PR head 和 main commit 的 Git tree 相同。M02-001 LIF task brief、ADR-014 和 reference vectors v1.0.0 保持凍結；實作正在 PR #9 的 task branch 進行，尚未 VERIFIED／ACCEPTED。最新 Documentation CI 通過；Rust CI 在 Windows/Linux 的 cargo fmt 檢查失敗，後續步驟尚未執行。M02 不包含神經圖或學習算法。
 
 ## 7. M00 Gate 和備份證據
 
