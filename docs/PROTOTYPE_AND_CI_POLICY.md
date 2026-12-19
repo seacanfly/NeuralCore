@@ -1,14 +1,15 @@
 # Prototype, Testing, CI and CD Policy
 
-> Binding repository policy. Current baseline: Documentation Pack 0.4.0; milestone M00.
+> Binding repository policy. Current baseline: M01 / V0.1 engineering quality baseline; M00 is ACCEPTED and M01 is IN_PROGRESS.
+
 
 ## 1. Decision summary
 
-- **Testing infrastructure starts now.** The repository contains a dependency-free specification validator and a minimal GitHub Actions documentation CI workflow.
+- **Testing infrastructure is active.** The repository contains a dependency-free specification validator, documentation CI, a verified main-backup workflow, and the M01 Rust quality CI workflow.
 - **Feature-level test prototypes are created alongside the milestone that needs them**, not as a large speculative implementation before M01/M02.
 - **A reference test and acceptance fixture must be designed before or alongside production implementation.** For algorithmic code, use a test-first workflow: freeze equations, units, input vectors, expected outputs and tolerances before coding.
 - **M00 CI includes documentation validation and verified repository backup.** `docs-ci.yml` checks required specs, traceability IDs, policy consistency and local links. `repository-backup.yml` runs on main pushes and weekly, creates a full main Bundle, verifies it, restores into a clean directory, validates the restored docs and uploads the Bundle plus SHA-256/manifest as an Actions artifact. It uses read-only `contents` permission. This is a GitHub-hosted recovery copy, not an independent cross-provider/offline disaster-recovery copy.
-- Extend CI to Rust build/lint/test/doc in M01, then add algorithm-specific, property, concurrency, fuzz, performance and long-run jobs only when the related capability needs them.
+- M01 Rust build/lint/test/doc CI is implemented and running on the frozen Windows/Linux matrix. Add algorithm-specific, property, concurrency, fuzz, performance and long-run jobs only when the related capability needs them.
 - **CD/deployment is not enabled now.** NeuralCore is not yet a distributable runtime product. Add release packaging and publishing only when M13 has an accepted release candidate and a separate owner-approved release workflow.
 
 ## 2. Prototype policy
@@ -59,13 +60,13 @@ Tests should use small deterministic fixtures in pull-request CI. Large benchmar
 
 ### 4.1 M00: active now
 
-The only workflow is `.github/workflows/docs-ci.yml`. It validates required documents, M00–M17 planning index and dependency constraints and local Markdown links on Ubuntu and Windows. It has read-only repository permissions, does not expose secrets, and pins `actions/checkout` to a full commit SHA.
+The Documentation CI workflow `.github/workflows/docs-ci.yml` validates required documents, M00–M17 planning index and dependency constraints and local Markdown links on Ubuntu and Windows. It has read-only repository permissions, does not expose secrets, and pins `actions/checkout` to a full commit SHA. Its pull-request workflow explicitly checks out the PR head SHA rather than GitHub's synthetic merge ref.
 
-This workflow is enabled on the GitHub repository. The current baseline main push run 50522524810 succeeded on both ubuntu-latest and windows-latest for commit cc15ad6efc217cd38119e38f9b876234e450b0ab. Platform branch protection is waived; AI Integrator must manually verify applicable exact-head jobs for every PR before merge. No Owner action is required.
+The workflow is enabled. Main push baseline run 50528019992 succeeded on both Ubuntu and Windows for M00-accepted main commit `7e428a98c6a35688c3415479620bf9ea6975dfc7`. PR #7 runs the same validator on the M01 task branch; current exact-head results are recorded in `PROJECT_LEDGER.md`. Platform branch protection is waived, so AI Integrator verifies every applicable exact-head job before merge. No Owner action is required.
 
 ### 4.2 M01: mandatory Rust CI
 
-After M00 is ACCEPTED, M01 adds:
+M01 adds and runs:
 - pinned stable Rust toolchain;
 - `cargo fmt --all -- --check`;
 - `cargo check --workspace --all-targets --locked`;
@@ -75,7 +76,10 @@ After M00 is ACCEPTED, M01 adds:
 - `cargo build --workspace --all-targets --locked`;
 - CLI health smoke operation and non-zero invalid-command integration test;
 - Windows 2025 / `x86_64-pc-windows-msvc` and Ubuntu 24.04 / `x86_64-unknown-linux-gnu` matrix;
-- Cargo.lock policy and reproducible clean-clone build using the exact pinned Rust 1.100.1 toolchain.
+- explicit checkout of `github.event.pull_request.head.sha` on pull requests so CI evidence maps to the exact PR head;
+- Cargo.lock policy and reproducible clean-checkout build using the exact pinned Rust 1.100.1 toolchain.
+
+M01 CI is implemented on `feat/M01-001-rust-workspace-quality-baseline`. M01 remains IN_PROGRESS until the latest exact-head Windows/Linux runs pass, clean-clone reproducibility is recorded, the independent AI Verifier passes and the Gate Review is accepted.
 
 Only commands applicable to existing workspace targets run. Do not create fake crates or placeholder tests merely to make the pipeline green.
 
