@@ -1,7 +1,7 @@
 # M00 Gate Review — 2026-12-20
 
 - Milestone: M00 / V0.0 — Specification freeze and engineering governance
-- Decision: IN_PROGRESS pending M00-002 PR #2 exact-head CI, independent AI verification and a current-main backup/restore refresh
+- Decision: IN_PROGRESS — M00-002 architecture specification independently PASS; awaiting final audit-record exact-head CI and a current-main backup/restore refresh before overall M00 Gate decision.
 - Scope: repository documentation, governance and documentation CI only
 - Neural-core implementation: none; no Rust workspace, LIF, neural graph or learning code is included.
 
