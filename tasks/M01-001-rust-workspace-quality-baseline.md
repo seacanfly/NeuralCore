@@ -77,11 +77,13 @@ A mandatory test marked NOT RUN, CI not green for the exact PR head, unresolved 
 
 M00 is ACCEPTED and M01-001 is IN_PROGRESS. The toolchain, target matrix and engineering acceptance procedure are frozen in the benchmark spec. AI owns technical choices, implementation, CI, PR creation, independent verification and merge under GOV-AUTONOMY-001. Once M01 is ACCEPTED, dependent neural implementation work may begin; do not implement LIF inside this task.
 
-## Readiness update — M00 accepted
+## Current implementation state
 
 - M00 Gate decision: ACCEPTED.
-- M01-001 is unlocked and READY.
-- No Rust implementation has started as part of M00. Before the first implementation commit, AI Technical Lead must freeze the exact stable Rust toolchain, Windows/Linux runner/target matrix and clean-clone build baseline in this task/benchmark record.
+- M01-001 is IN_PROGRESS on `feat/M01-001-rust-workspace-quality-baseline`.
+- Rust 1.100.1 stable, Edition 2024, MSRV 1.100; Windows 2025 MSVC x86_64 and Ubuntu 24.04 Linux x86_64 are frozen.
+- Workspace, library/CLI, tests, docs and Rust CI are IMPLEMENTED on the branch; exact-head CI and clean-clone verification are pending.
+- Rust/Cargo are unavailable in the current local execution environment, so local Rust commands are NOT RUN; CI on both targets is mandatory.
 - Owner code review, routine merge approval and Git commands are not required; AI owns implementation, CI, independent verification, merge and Gate management.
 
 
