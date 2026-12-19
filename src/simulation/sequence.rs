@@ -10,6 +10,7 @@ use crate::domain::{NeuronError, NeuronStep};
 /// the failing step is transactional and later inputs are not processed.
 #[derive(Debug, Clone, PartialEq)]
 pub struct BatchError {
+    /// Zero-based index of the input that failed.
     pub failed_step_index: usize,
     pub source: NeuronError,
     pub completed_steps: Vec<NeuronStep>,
