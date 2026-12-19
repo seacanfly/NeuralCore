@@ -107,7 +107,7 @@ M00 與 M01 均已 ACCEPTED 並合併。M01 PR-head 與 post-merge clean-checkou
 - M00 Gate Review：ACCEPTED，證據見 `docs/gates/M00_GATE_REVIEW_2026-12-20.md`。
 - M00-003：VERIFIED / MERGED，PR #5。
 - Historical M00-003 backup：Run 50527229691；artifact ID 17324609397；source `bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff`。
-- Latest main backup after M02 planning merge：Run 50533147905；artifact ID 17327632295；restored HEAD `3359de5639bbf5da4b532b7f77847f472f94f901`。
+- Latest main backup after M02 implementation merge：Run 50535697839；artifact ID 17327794960；restored HEAD `47652a6435f17e32b47500f465ce902c9fbcc3eb`。
 - M01 post-merge Documentation CI：Run 50532117959；Ubuntu／Windows PASS。
 - M01 post-merge Rust CI / clean-checkout repeat：Run 50532117464；Ubuntu／Windows PASS。
 - M01 Gate Review：`docs/gates/M01_GATE_REVIEW_2026-12-20.md`，ACCEPTED；PR #7 squash merge `e12782434aad2f23e4991b818457162fd6c47c1b`.
