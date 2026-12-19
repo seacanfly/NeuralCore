@@ -57,6 +57,6 @@
 
 ## 初始狀態紀錄
 
-截至文件基線 0.4.0，本地 Git repository 已初始化於 `main`，初始文件基線 commit 為 `46fd8039eb709a0c078031f48f474a502f6f8ee1`。交付目錄包含 `.gitignore`、`.gitattributes`、`.editorconfig`、文件驗證腳本、最小 GitHub Actions 文件 CI、PR/Issue 模板及技術探索資料。Git bundle 與還原演練結果以本次實際驗證記錄為準。
+截至文件基線 0.4.0，本地 Git repository 已初始化於 `main`，初始文件基線 commit 為 `46fd8039eb709a0c078031f48f474a502f6f8ee1`。交付目錄包含 `.gitignore`、`.gitattributes`、`.editorconfig`、文件驗證腳本、最小 GitHub Actions 文件 CI、PR/Issue 模板及技術探索資料。已建立 `/mnt/data/NeuralCore_backups/NeuralCore-main-2026-12-20.bundle`，通過 bundle verify、獨立 clone 和還原 clone 的文件驗證；該備份仍位於同一執行環境，不是異地備份。
 
 建議 GitHub 遠端在負責人另行決定公開前先設為 Private；目前未選定 License，不應自行添加 License 或對外宣稱開源。建立遠端後，請更新 `PROJECT_LEDGER.md`，記錄 repository URL、visibility、branch protection/ruleset 證據、CI run URL/ID 和獨立備份還原證據。

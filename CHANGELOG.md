@@ -3,6 +3,7 @@
 ## Documentation Pack 0.4.0 — 2026-12-20
 
 - Initialized the local Git repository on `main`; created initial documentation baseline commit `46fd8039eb709a0c078031f48f474a502f6f8ee1`.
+- Created and verified a Git bundle backup with a clean clone/restore check; the bundle is local to the working environment and is not an off-site backup.
 - Added root repository metadata: `.gitignore`, `.gitattributes`, `.editorconfig`, PR/Issue templates and root `AGENTS.md`.
 - Added the missing task, change proposal, implementation, handoff, ADR, benchmark and incident templates.
 - Added a dependency-free documentation validation script and minimal Windows/Ubuntu GitHub Actions documentation CI.

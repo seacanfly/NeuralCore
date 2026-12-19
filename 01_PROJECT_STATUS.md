@@ -86,7 +86,7 @@ M00 被接受後，下一步只允許執行 **M01：建立 Rust workspace、工�
 |---|---|
 | 本地 Git repository / `main` | 已建立 |
 | 初始 commit | `46fd8039eb709a0c078031f48f474a502f6f8ee1` |
-| Git bundle 備份 | 待本次 bundle 建立及 restore 驗證完成後更新 |
+| Git bundle 備份 | 已建立；verify 和 restore clone 的文件檢查通過；不等於異地備份 |
 | GitHub remote | 未設定 |
 | GitHub branch ruleset / PR protection | 未設定，因尚無遠端 repository |
 | 文件 CI workflow | 已寫入本地 `.github/workflows/docs-ci.yml` |

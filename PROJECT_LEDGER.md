@@ -97,9 +97,9 @@
 | 本地 repository | 已初始化，分支 `main` |
 | 初始 commit | `46fd8039eb709a0c078031f48f474a502f6f8ee1` (`chore: establish NeuralCore documentation baseline`) |
 | 遠端 origin | 未設定；建立前須確認 GitHub 帳戶、repository 名稱及 visibility |
-| Git bundle | 建立與還原驗證待本次執行完成後填寫；bundle 僅為 repository 外的本地備份 |
+| Git bundle | `/mnt/data/NeuralCore_backups/NeuralCore-main-2026-12-20.bundle`；已通過 `git bundle verify`、獨立 clone 和 restore clone 文件驗證；不是異地備份 |
 | 文件 CI workflow | `.github/workflows/docs-ci.yml` 已建立於工作目錄 |
-| 文件驗證 | `python scripts/validate_docs.py` 本地執行通過（20 required files、M00–M17 順序、Markdown 本地連結） |
+| 文件驗證 | `python scripts/validate_docs.py` 在原始 repo 與 bundle 還原 clone 均通過（20 required files、M00–M17 順序、Markdown 本地連結） |
 | 遠端 workflow run | 未執行，因尚未推送遠端 |
 | Branch protection | 未設定；需在 GitHub repository 建立後設定 ruleset |
 | Rust workspace / Cargo CI | 未建立，留給 M01（M00 ACCEPTED 後） |
@@ -109,4 +109,4 @@
 Git bundle 僅是可驗證的本地備份；完成後必須另存至 repository 以外的位置。它不是異地備份或雲端備份。
 ## 11. 目前 Gate 狀態
 
-M00 仍為 `IN_PROGRESS`，不是 `ACCEPTED`。本地 Git 初始 commit、文件 CI workflow 和文件驗證是 M00 的部分證據；GitHub remote、main ruleset、遠端 CI 綠燈、真正的異地備份及 owner Gate Review 尚未完成。Git bundle 的建立和還原驗證結果須在本次實際執行後更新。
+M00 仍為 `IN_PROGRESS`，不是 `ACCEPTED`。本地 Git 初始 commit、文件 CI workflow、文件驗證及 Git bundle 還原測試已完成；GitHub remote、main ruleset、遠端 CI 綠燈、真正的異地備份及 owner Gate Review 尚未完成。
