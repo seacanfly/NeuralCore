@@ -49,7 +49,7 @@ The remote repository is [seacanfly/NeuralCore](https://github.com/seacanfly/Neu
 
 The Documentation CI workflow is active. The main push and PR checks for each change must be verified against the exact commit being integrated; the latest run IDs and results are recorded in `PROJECT_LEDGER.md` and the live PR checks. The AI Integrator must always use the live PR head SHA and confirm every applicable CI job is green before merging. Because platform branch protection is intentionally waived, AI manually verifies exact-head CI results before merging; GitHub does not enforce required checks. Rust CI remains an M01 deliverable.
 
-A Git bundle matching the audited `main` commit is maintained as a downloadable recovery artifact outside the GitHub working repository. Its SHA-256 checksum and restore command are recorded in `PROJECT_LEDGER.md`. A second long-term off-device copy is recommended as additional redundancy, but routine development does not require the owner to manage each backup manually.
+A historical Git bundle is maintained outside the GitHub working repository. Its exact restored commit, checksum and whether it covers the current `main` HEAD are recorded in `PROJECT_LEDGER.md`; do not assume an older bundle contains later merges. A fresh current-main backup/restore is a required M00 gate item. A second long-term off-device copy is recommended as additional redundancy.
 
 The local clone's own `origin` URL and working-tree state must be checked on the owner's machine; remote repository access does not prove local Git configuration.
 
