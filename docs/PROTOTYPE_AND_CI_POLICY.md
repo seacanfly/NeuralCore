@@ -72,8 +72,10 @@ After M00 is ACCEPTED, M01 adds:
 - `cargo clippy --workspace --all-targets --locked -- -D warnings`;
 - `cargo test --workspace --locked`;
 - `cargo doc --workspace --no-deps --locked`;
-- Windows and Linux runner matrix;
-- Cargo.lock policy and reproducible clean-clone build.
+- `cargo build --workspace --all-targets --locked`;
+- CLI health smoke operation and non-zero invalid-command integration test;
+- Windows 2025 / `x86_64-pc-windows-msvc` and Ubuntu 24.04 / `x86_64-unknown-linux-gnu` matrix;
+- Cargo.lock policy and reproducible clean-clone build using the exact pinned Rust 1.100.1 toolchain.
 
 Only commands applicable to existing workspace targets run. Do not create fake crates or placeholder tests merely to make the pipeline green.
 
