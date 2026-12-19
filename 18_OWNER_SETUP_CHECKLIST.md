@@ -1,64 +1,65 @@
-# 專案負責人初始設定與日常檢查清單
+# Owner 決策邊界與成果回報規範
 
-> 本文件是實際 repository 建立後由使用者／維護者執行的清單。AI 不可聲稱這些設定已完成，除非有可核實的設定證據。
+> 本文件說明 Owner 需要做什麼，以及哪些工作已全部委派給 AI。日常 Git、開發、測試、整合和 Gate 不需要 Owner 操作。
 
-## A. 建立安全基線
+## 1. 已由 Owner 確認的基線決策
 
-- [x] 在正式 Git repository 中放入整套 NeuralCore 文件。
-- [x] 將文件包建立 commit，並已有可核對的 commit history。
-- [x] 將遠端 repository 設為符合專案隱私需求的存取權限（目前為 Private）。
-- [x] 設定 `main` 為預設分支。
-- [x] Owner 已明確批准不啟用 GitHub 平台 branch protection／rulesets；真實狀態仍是 `protected: false`，例外記錄見 `docs/decisions/GOV-EXC-001-main-branch-protection-waiver.md`。
-- [x] 採 AI 自主管理補償流程：每項工作使用獨立分支、建立 PR、exact-head CI 必須成功、AI Verifier PASS 後由 AI Integrator 合併；AI 不得直接修改或推送 `main`。
-- [x] Owner 已委派 AI 自主核對程式碼／測試、合併 PR 和 evidence-based Gate acceptance；無需 Owner 逐次 code review 或批准。
-- [ ] 審查 AI／自動化帳號的實際權限，避免不必要的管理員或 bypass 權限。
-- [ ] 將 Git bundle 保存到 Owner 控制的獨立備份位置，並在該位置做還原測試；目前只在本執行環境通過恢復測試。
-- [ ] 確認沒有把 API key、token、密碼或私密資料放入 Git。
+- [x] Repository 為 Private，預設分支為 main。
+- [x] 不啟用 GitHub 平台 branch protection／rulesets；真實狀態維持 protected: false，記錄見 GOV-EXC-001。
+- [x] 日常 Git、開發、技術決策、PR、合併、備份／恢復和 evidence-based Gate acceptance 全部委派 AI，記錄見 GOV-AUTONOMY-001 及 ADR-012。
+- [x] Owner 不需要閱讀 source diff、不需要手動執行 Git 命令、不需要批准常規 PR merge 或 Gate。
+- [x] 最終目標由 Owner 定義；在不改變最終目標的前提下，技術選型、算法、模組設計和里程碑規劃由 AI 自主決定。
 
-## B. 開始 Rust 開發前（M00 ACCEPTED 後；按 M01 執行）
+## 2. AI 全權負責的工作
 
-- [ ] 確認 Windows 開發環境、Rust stable toolchain 和 Cargo 可用。
-- [ ] 決定最低支援的 Rust toolchain，並建立 `rust-toolchain.toml`（作為獨立任務）。
-- [ ] 建立最小 `.gitignore` 和 `.editorconfig`。
-- [ ] 建立 Cargo workspace；提交適用的 `Cargo.lock`。
-- [ ] 建立 Windows 和 Linux CI；若初期只能支援部分平台，清楚標記。
-- [ ] 設定 fmt、check、clippy、test、doc 的 CI 品質閘門。
-- [ ] 完成 M00 Gate Review；未 ACCEPTED 前不建立 Rust 核心實作任務。
-- [ ] M00 ACCEPTED 後建立 M01 任務 brief（Rust workspace／toolchain／CI 基線）；LIF neuron step 屬於 M02，不能提前開始。
-- [ ] 確認第一個開發分支不是 `main`。
+AI 負責所有例行工作，包括：
+- 檢查遠端和可訪問本地 clone 的真實狀態；
+- 建立／維護分支和 worktree、commit、push task branch；
+- 建立、更新、檢查及合併 PR；
+- 驗證 PR exact-head CI、獨立檢查完整 diff、處理衝突；
+- 建立和執行測試、benchmark、fuzz／安全檢查（依適用階段）；
+- 管理 mainline、changelog、tag、版本、必要分支清理；
+- 建立備份、核對 checksum、執行 clean restore 和更新 ledger；
+- 管理任務、路線圖、ADR、Gate Review、需求矩陣和跨 AI 交接；
+- 根據測試結果優化技術路線和執行順序。
 
-## C. 每次讓 AI 開發前
+任何例行操作都不得要求 Owner 手動建立 branch、提交、push、merge 或批准程式碼。
 
-- [ ] 確認只有一個明確 active task。
-- [ ] 提供 `AGENTS.md`、`MODEL_PORTABLE_CONTEXT.md`、`PROJECT_LEDGER.md` 和任務 brief。
-- [ ] 確認 AI 正在獨立分支／worktree。
-- [ ] 檢查當前 branch、HEAD 和未提交差異。
-- [ ] 寫清楚允許修改的檔案和不允許觸碰的範圍。
-- [ ] R2/R3 變更已先審批。
+## 3. Owner 保留事項
 
-## D. 每次 AI 工作完成後
+Owner 只需處理明確保留的決策：
+- 改變 NeuralCore 的最終目標或刪除／降低核心最終需求；
+- 改變 repository visibility、ownership、帳戶權限或憑證／secrets；
+- 付費採購、升級方案或產生帳單支出；
+- 授權、法律協議或公開發布私有內容；
+- 永久刪除不可替代資料／唯一備份、重寫共享 Git 歷史；
+- 未授權的外部部署或其他不可逆真實世界副作用。
 
-- [ ] 閱讀完整 diff，而非只看 AI 摘要。
-- [ ] 確認沒有無關檔案、刪除、秘密資料或依賴變更。
-- [ ] 確認測試命令確實執行，且結果與報告一致。
-- [ ] 確認 `PROJECT_LEDGER.md` 和狀態文件已更新。
-- [ ] 確認 commit 位於正確的任務分支。
-- [ ] 由使用者／維護者決定是否合併；不讓 AI 自行批准自己的重大變更。
-- [ ] 整合後確認 CI 並建立安全恢復點。
+遇到這些事項，AI 需先保留狀態、說明具體操作及風險，再取得操作專屬授權。這不影響 AI 管理所有一般 Git 和工程維護。
 
-## E. 定期維護
+## 4. Owner 只需要收到的報告
 
-- [ ] 定期檢查依賴更新與安全公告，透過獨立 PR 處理。
-- [ ] 定期確認遠端和離線備份可恢復。
-- [ ] 定期確認 GOV-EXC-001 與 GOV-AUTONOMY-001 的 AI task branch／PR／CI／Verifier／Integrator 流程仍被遵守；若 Owner 改變決定，再檢查 GitHub branch protection／CI 權限。
-- [ ] 檢查長期 active task、過期分支和未決 ADR。
-- [ ] 定期檢查資料格式遷移、checkpoint 讀取和恢復能力。
-- [ ] 審查 benchmark，避免沒有數據支撐的性能／智能宣稱。
+每次實質進展，AI 應回報：
+1. 目前進度及完成的功能；
+2. 哪些功能已實作、哪些已通過驗證、哪些已正式接受；
+3. 測試內容、測試目的、資料／fixture／seed、精確命令和環境；
+4. 每項測試的 PASS／FAIL／BLOCKED／NOT RUN、exit code、測量結果和 CI／證據連結；
+5. 使用者如何手動驗證功能：前置條件、具體步驟、預期結果和失敗時需提供的資訊；
+6. 未完成內容、已知限制、風險和下一項工作。
 
-## 目前已核實的狀態（2026-12-20）
+不要只報告「完成了」或「測試通過」。必須告訴 Owner 測了什麼、怎麼測、實際得到什麼結果。
 
-GitHub repository 為 [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore)，Private，預設分支 `main`，稽核時的 main HEAD 為 `950b7b86bcab8355a5a98889af144c6af3604695`。Documentation CI Run `50513484944` 已在 Ubuntu 與 Windows 成功。GitHub branch API 回報 `protected: false`；Rulesets API 提示需升級 GitHub Pro 或將 repository 設為 Public。官方方案文件指出 Private repository 的 protected branches／rulesets 需要 Pro、Team 或 Enterprise。**請勿為了啟用保護而自行把 repository 改成 Public。**
+## 5. 手動測試的責任邊界
 
-已驗證的 bundle 位於目前工作環境的 `/mnt/data/NeuralCore_backups/NeuralCore-main-2026-12-20.bundle`，SHA-256 為 `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11`；可透過 `git clone --branch main <bundle-path> <restore-dir>` 恢復到相同 commit。Owner 仍需把 bundle 下載並保存在自己的獨立位置，且確認還原測試。Owner 電腦上的本地 `origin` 和工作目錄狀態尚未核實。
+AI 應先完成可在 CI、測試環境、CLI 或自動化工具執行的全部測試。只有需要 Owner 真實設備、視覺／聽覺體驗、GUI 操作或 AI 無法取得的外部環境時，才提供手動測試步驟。
 
-目前 M00 仍為 `IN_PROGRESS`；平台 branch protection 和 required checks 已由 Owner 明確豁免；GOV-EXC-001 與 GOV-AUTONOMY-001 已記錄 AI 自主管理流程。Bundle 恢復已驗證；AI Verifier／Gate Manager 仍須完成 M00 Gate Review。M01 Rust 開發保持 LOCKED。
+手動測試不是 code review，也不是 Git 操作批准。測試指南必須包含：
+- 使用版本和前置條件；
+- 簡單明確的操作步驟；
+- 預期畫面、輸出或數值；
+- 失敗時最少需要回報的資訊；
+- 安全的測試資料和清理／還原方法。
+
+## 6. 當前 M00 狀態
+
+M00 仍未 ACCEPTED。歷史 Bundle 只恢復到舊 commit，current-main Bundle／restore 尚未取得可核實證據。AI 負責完成新的備份和恢復驗證；若當前工具不能存取本地 clone 或持久化異地儲存，必須清楚標記具體阻塞，不可捏造完成結果。M01 在 M00 Gate ACCEPTED 前仍 LOCKED。
