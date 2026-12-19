@@ -36,6 +36,8 @@ NeuralCore 是一個以 Rust 建立、可持續學習的動態神經計算核心
 21. `docs/research/TECHNOLOGY_RADAR.md` — 非約束性的技術選項和研究引子。
 22. `docs/REPOSITORY_BOOTSTRAP.md` — 本地 Git、遠端 GitHub、main 保護、備份和 CI 設定步驟。
 23. `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md` — 全系統模組化、插件邊界、運行時熱替換、狀態遷移與回滾的強制架構標準。
+24. `22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md` — AI 全權開發、Git 維護、規劃自主權及使用者回報規範。
+25. `23_REQUIREMENTS_TRACEABILITY_MATRIX.md` — 最終需求至模組、測試、Gate 和證據的追蹤矩陣。
 
 不要只讀本檔便直接大幅改動架構。若任務只涉及一個模組，可再讀該模組所屬文件。
 
@@ -89,11 +91,12 @@ NeuralCore 是一個以 Rust 建立、可持續學習的動態神經計算核心
 
 若文件或模型建議互相矛盾，按以下順序處理：
 
-1. 使用者明確提出的最終目標與安全要求。
-2. 本文件列出的設計原則及 `09_ARCHITECTURE_DECISIONS.md` 中已接受的決策。
-3. 版本化需求與驗收條件。
-4. 模組詳細設計。
-5. AI 助手提出的臨時建議。
+1. 使用者明確提出的最終目標、保留事項及最新授權。
+2. GOV-AUTONOMY-001、GOV-EXC-001 和 22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md 所定義的 AI 自主執行權限與邊界。
+3. 02_VISION_REQUIREMENTS.md、12_FINAL_TARGET_STATE.md 及 23_REQUIREMENTS_TRACEABILITY_MATRIX.md 的最終成果要求。
+4. 已接受 ADR 和經證據更新的模組／里程碑規格。
+5. AI Technical Lead 在不改變最終目標前提下提出的最佳技術方案。
+6. 尚未接受的臨時建議。
 
 重大變更必須先更新決策記錄和相關文件，不可只在程式碼中悄悄改變設計。
 
@@ -116,7 +119,7 @@ NeuralCore 是一個以 Rust 建立、可持續學習的動態神經計算核心
 
 `14_CHANGE_CONTROL_AND_AGENT_SAFETY.md` 定義 R0–R3 風險級別和禁止操作。R2 架構／API／schema／算法變更必須先提出 Change Proposal／ADR，並依 GOV-AUTONOMY-001 由 AI 自主決策、留下證據及獨立驗證；只有 GOV-AUTONOMY-001 保留的 R3／高影響操作才需 Owner 對具體操作授權。`15_GIT_BRANCH_RELEASE_AND_RECOVERY.md` 定義審查、備份與回滾流程。跨模型交接使用 `16_AI_HANDOFF_AND_TASK_TEMPLATES.md`；實際 repository 安全設定由使用者依 `18_OWNER_SETUP_CHECKLIST.md` 完成並驗證。
 
-這些流程是為了降低 AI 誤改風險，不能保證任何工具絕對不會出錯；因此主分支保護、獨立備份、人工審查和可恢復的 commit 必須同時使用。
+這些流程是為了降低 AI 誤改風險，不能保證任何工具絕對不會出錯。AI 負責日常 Git 操作、完整 diff 稽核、PR 合併、備份和 Gate；使用者不負責常規 code review 或 merge approval。平台分支保護是否啟用以 GitHub 實際狀態為準，並遵守 Owner 已批准的 GOV-EXC-001。
 
 
 ## 12. 技術探索與原型政策
