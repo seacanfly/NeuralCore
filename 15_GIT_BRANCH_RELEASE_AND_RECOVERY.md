@@ -12,7 +12,7 @@
 - `docs/<task-id>-<short-name>`：文件變更。
 - `exp/<task-id>-<short-name>`：可丟棄研究實驗；不可作正式基線。
 
-分支名稱要可追溯到 Task ID。任務 PR 的條件與 AI Verifier 均通過後，由 AI Integrator 合併；不需要 Owner 逐次批准。
+分支名稱要可追溯到 Task ID。AI 負責分支、commit、task branch push、PR 生命週期、exact-head CI、獨立驗證、合併、post-merge 驗證、備份／恢復和常規分支維護；不需要 Owner 執行 Git 命令或批准例行整合。
 
 ## 2. GitHub 或其他 Git 託管平台的保護設定
 
