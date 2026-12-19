@@ -1,6 +1,6 @@
 # NeuralCore — Portable Project Context
 
-As of 2026-12-20, **M00 / V0.0, M01 / V0.1 and M02 / V0.2 are ACCEPTED by their Gate Reviews**. M02 PR #9 is merged at `47652a6435f17e32b47500f465ce902c9fbcc3eb`; post-merge Documentation CI, Rust CI and Repository Backup passed. M03-001 sparse graph task brief, ADR-015 and reference vectors v1.0.0 are frozen; M03 implementation is IN_PROGRESS on `feat/M03-001-sparse-graph` and has not passed Gate.
+As of 2026-12-20, **M00 / V0.0, M01 / V0.1 and M02 / V0.2 are ACCEPTED by their Gate Reviews**. M02 PR #9 is merged at `47652a6435f17e32b47500f465ce902c9fbcc3eb`; post-merge Documentation CI, Rust CI and Repository Backup passed. M03-001 sparse graph task brief, ADR-015 and reference vectors v1.0.0 are frozen; M03 implementation is ACCEPTED by `docs/gates/M03_GATE_REVIEW_2026-12-20.md`; PR #11 integration and post-merge CI/backup remain pending.
 
 ## Current repository state
 
