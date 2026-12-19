@@ -31,7 +31,7 @@ M01 workspace、engineering library/CLI smoke API 和測試已在 M01 task branc
 | PR #5 exact-head CI | Run 50526926199；Ubuntu／Windows 均 success |
 | PR #5 main push CI | Run 50527229776；Ubuntu／Windows 均 success |
 | Current-main Backup | Run 50527229691；completed/success；artifact 17324609397；Bundle clean restore verified |
-| Rust CI / Cargo workspace | 尚未建立；目前 M01 任務 |
+| Rust CI / Cargo workspace | IMPLEMENTED on M01 task branch；exact-head CI pending |
 | Release / tags | 尚無正式產品 release |
 | License | 未選擇；不得自行新增或宣稱開源 |
 
@@ -50,7 +50,7 @@ CI 目前檢查治理文件、需求追蹤 ID、M00–M17 規劃標題順序、A
 - AI 全權 Git／開發／整合和成果回報：GOV-AUTONOMY-001、ADR-012、`22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md`。
 - 需求追蹤：`23_REQUIREMENTS_TRACEABILITY_MATRIX.md`，連接 FR／FTS／NFR、模組、依賴、測試和 Gate。
 - M00 Gate：`docs/gates/M00_GATE_REVIEW_2026-12-20.md`，ACCEPTED。
-- M01 任務：`tasks/M01-001-rust-workspace-quality-baseline.md`，READY。
+- M01 任務：`tasks/M01-001-rust-workspace-quality-baseline.md`，IN_PROGRESS；branch `feat/M01-001-rust-workspace-quality-baseline`；驗收證據待 CI。
 
 以上是已接受的設計和治理成果，不是神經計算功能已實現的證據。
 
@@ -95,7 +95,7 @@ Owner 需要收到：
 
 M00–M17 是可調整的規劃索引，不是不可修改的線性合同。AI Technical Lead 可以基於最終目標和技術證據調整順序、拆分／合併階段和並行互不依賴的工作。只有真實依賴能力尚未 ACCEPTED 時，才阻止依賴它的工作。每次重排必須同步 ADR、roadmap、23_REQUIREMENTS_TRACEABILITY_MATRIX.md、task brief 和 ledger，不能降低最終需求。
 
-M00 已 ACCEPTED。當前唯一 active engineering workstream 是 M01-001 Rust workspace / quality baseline；開始實作前需先凍結 exact Rust stable toolchain、Windows/Linux target matrix 和 clean-build 基線。M01 不包含 LIF、神經圖或學習算法。
+M00 已 ACCEPTED。當前 active engineering workstream 是 M01-001 Rust workspace / quality baseline。Rust 1.100.1、Edition 2024 和 Windows/Linux target matrix 已凍結；workspace、library/CLI、tests 和 Rust CI 已在隔離任務分支 IMPLEMENTED，待 exact-head CI 與獨立驗證。M01 不包含 LIF、神經圖或學習算法。
 
 ## 7. M00 Gate 和備份證據
 
