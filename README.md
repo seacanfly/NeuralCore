@@ -20,7 +20,7 @@ NeuralCore is a Rust-first research and engineering project for a sparse, dynami
 - Accepted Gate: **M00 — specification, governance, AI delegation, traceability and verified current-main recovery**.
 - Active milestone: **M01 — Rust workspace and engineering quality baseline (READY)**.
 - M02 LIF neuron implementation: **LOCKED until M01 is accepted**.
-- CI currently validates the documentation baseline only. Rust CI is added in M01; no deployment/CD pipeline is enabled at this stage.
+- CI currently validates documentation and automatically backs up/restores main. Rust CI is the M01 deliverable; no deployment/CD pipeline is enabled at this stage.
 
 ## Repository layout
 
