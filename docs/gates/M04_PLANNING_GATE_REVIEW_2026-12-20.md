@@ -1,0 +1,55 @@
+# M04 Planning Gate Review — Selective sparse activation
+
+- Milestone: M04 / V0.4
+- Task: M04-001
+- Planning decision: READY
+- Review date: 2026-12-20
+- PR: #13 — `docs: freeze M04 sparse activation contract and reference vectors`
+- Planning branch: `planning/M04-001-sparse-activation`
+- Planning PR head tested: `e05c9e6aa203369cfae89337d128067daea23bf9`
+- Dependency: M03-001 ACCEPTED and merged at `f5537ed2581bad56cc1555b5d57c4946ad346d1c`
+- Frozen ADR: ADR-016
+- Frozen vectors: M04-001 v1.0.0
+
+## 1. Planning decision
+
+**READY FOR IMPLEMENTATION after PR #13 merges and final PR-head CI passes.**
+
+This is a planning gate, not M04 implementation acceptance. No M04 source code is included in PR #13.
+
+## 2. Frozen planning artifacts
+
+- Task brief: `tasks/M04-001-sparse-activation.md`
+- Architecture decision: `docs/decisions/ADR-016-sparse-activation-frontier-and-selection.md`
+- Reference vectors and benchmark: `docs/benchmarks/M04-001-sparse-activation-reference-vectors.md` v1.0.0
+
+## 3. Dependency verification
+
+M03-001 is ACCEPTED and merged. The M03 graph provides generation-safe IDs, sparse directed adjacency, synapse polarity/weight/delay, deterministic delayed event delivery, event snapshots and cancellation. M04 reuses this scheduler and does not introduce a second synaptic event queue.
+
+## 4. Frozen contract summary
+
+- Model-agnostic activation episode over `&mut SparseGraph`; no concrete neuron model ownership or stepping.
+- Only accepted seeds and event-reached active-frontier nodes are processed; no all-neuron iterator or graph-wide scan.
+- Deterministic signed-current aggregation in M03 delivery order; inhibitory input reduces score.
+- Replaceable `ActivationPolicy` and `InputGate`; built-in Top-K-per-region and threshold-inhibition policies.
+- Explicit depth, per-step event, global activation, per-region activation and per-call step-advance budgets.
+- Deterministic primary path, complete triggering event references, activation/inhibition/gate/budget trace and sparse-work counters.
+- Explicit in-memory continuation for step-budget suspension; resume is bound to the same graph/region map/policy/gate/episode budgets. M05 v1.0 snapshots only completed quiescent episodes.
+- Frozen tests include 100k/1M node sparse scaling, Top-K tie-break, inhibition, gate rejection, budget truncation, Recall@K, False Activation Rate, continuation/resume and 100-run determinism.
+
+## 5. Planning CI and verifier
+
+- Documentation CI: [50540784802](https://github.com/seacanfly/NeuralCore/actions/runs/50540784802), Ubuntu/Windows PASS.
+- Rust CI: [50540784786](https://github.com/seacanfly/NeuralCore/actions/runs/50540784786), Ubuntu/Windows PASS.
+- AI Verifier planning review: PASS, PR comment `7874875287`.
+
+The final PR head, including this planning review and READY status, must also pass Documentation and Rust CI before merge.
+
+## 6. Scope guard
+
+No M04 implementation code, third-party dependency, plasticity, learning, knowledge, memory, persistence implementation, distributed scheduling or hot-swap runtime is included. M05 persistence remains a separate planning task; M05 snapshots must reject a live M04 continuation in v1.0.
+
+## 7. Next step
+
+After PR #13 merges and final CI passes, M04-001 is READY on `feat/M04-001-sparse-activation`. Implementation must follow the frozen task/ADR/vectors; no scope expansion without a versioned change proposal.
