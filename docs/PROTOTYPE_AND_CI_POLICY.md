@@ -1,6 +1,6 @@
 # Prototype, Testing, CI and CD Policy
 
-> Binding repository policy. Current baseline: M02 / V0.2 single-neuron LIF dynamics IN_PROGRESS; M00 and M01 are ACCEPTED; M02-001 numerical contract and reference vectors are frozen.
+> Binding repository policy. Current baseline: M02 / V0.2 single-neuron LIF dynamics ACCEPTED by Gate Review; M00 and M01 are ACCEPTED; PR #9 integration pending.
 
 
 ## 1. Decision summary
@@ -16,7 +16,7 @@
 
 ### 2.1 Do not build a speculative full prototype now
 
-M00 was documentation/governance only and M01 established engineering infrastructure. M02-001 is the first feature-level prototype and is deliberately limited to one deterministic LIF neuron plus a replaceable model contract; graph, synapse and learning prototypes remain deferred.
+M00 was documentation/governance only and M01 established engineering infrastructure. M02-001 is the first accepted feature-level prototype and is deliberately limited to one deterministic LIF neuron plus a replaceable model contract; graph, synapse and learning prototypes remain deferred.
 
 ### 2.2 Build a small proof at the right milestone
 
