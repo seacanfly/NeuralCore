@@ -1,6 +1,6 @@
 # Prototype, Testing, CI and CD Policy
 
-> Binding repository policy. Current baseline: M00, M01 and M02 / V0.2 single-neuron LIF dynamics are ACCEPTED and merged; M02 post-merge Windows/Linux CI and Repository Backup passed. M03-001 task brief, ADR-015 and reference vectors v1.0.0 are frozen; M03 implementation is IN_PROGRESS on `feat/M03-001-sparse-graph`, with CI/Gate pending.
+> Binding repository policy. Current baseline: M00, M01 and M02 / V0.2 single-neuron LIF dynamics are ACCEPTED and merged; M02 post-merge Windows/Linux CI and Repository Backup passed. M03-001 task brief, ADR-015 and reference vectors v1.0.0 are frozen; M03 implementation is ACCEPTED by M03 Gate Review; PR #11 integration and post-merge CI/backup remain pending.
 
 
 ## 1. Decision summary
@@ -16,7 +16,7 @@
 
 ### 2.1 Do not build a speculative full prototype now
 
-M00 was documentation/governance only and M01 established engineering infrastructure. M02-001 is the first accepted feature-level prototype and is deliberately limited to one deterministic LIF neuron plus a replaceable model contract. M03-001 graph/event fixtures were frozen before implementation; graph code is now being implemented on an isolated feature branch. Learning/plasticity prototypes remain deferred.
+M00 was documentation/governance only and M01 established engineering infrastructure. M02-001 is the first accepted feature-level prototype and is deliberately limited to one deterministic LIF neuron plus a replaceable model contract. M03-001 graph/event fixtures were frozen before implementation; graph implementation is ACCEPTED by Gate on its isolated feature branch, with PR integration pending. Learning/plasticity prototypes remain deferred.
 
 ### 2.2 Build a small proof at the right milestone
 
