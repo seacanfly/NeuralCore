@@ -11,7 +11,7 @@
 | M00 Gate | **ACCEPTED**；Gate Review merged in PR #6 |
 | Current main HEAD | `37ce7c3543d1622de52cf96dc05350e1895c728b`；M03 planning PR #10 merged; M02 Gate ACCEPTED and merged |
 | 核心實作 | 尚無已驗收 Rust neural-core 功能；模組化／熱替換目前是正式架構規範，不是已完成的 runtime 功能 |
-| Active capability task | M03-001 sparse graph and deterministic event propagation；IN_PROGRESS on `feat/M03-001-sparse-graph`; task brief, ADR-015 and vectors v1.0.0 frozen |
+| Active capability task | M03-001 sparse graph and deterministic event propagation；ACCEPTED by M03 Gate Review; PR #11 integration pending |
 | GitHub repository | [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore)，Private |
 | 預設分支 | `main` |
 | M00-003 / PR #5 | **VERIFIED / MERGED**；[PR #5](https://github.com/seacanfly/NeuralCore/pull/5)；merge commit `bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff` |
@@ -113,7 +113,7 @@ The backup workflow restored the bundle to the exact source commit. Artifact ret
 - M01-001 is ACCEPTED and merged by PR #7 at main commit `e12782434aad2f23e4991b818457162fd6c47c1b`; exact-head PR CI and post-merge CI passed.
 - M01 branch IMPLEMENTED artifacts: Cargo workspace, pinned toolchain, library/CLI smoke API, validated config/error, health contract, deterministic unit/integration tests, Rust CI workflow, build guide, ADR-013 and frozen benchmark v1.0.0.
 - M01 PR-head CI passed on `fdc0f53eafc514e3f155a044d57ed75f7766a872`: Documentation CI run `50532012945` and Rust CI run `50532012808` (Ubuntu/Windows both success). Post-merge clean-checkout repeat passed on main commit `e12782434aad2f23e4991b818457162fd6c47c1b`: Documentation CI run `50532117959`, Rust CI run `50532117464`, and Repository Backup run `50532117387` (artifact `17327710578`). The PR head and main merge commit have identical Git tree SHA `fdbce07334daace57c0e7978899981c007722242`, so the post-merge fresh checkout is a repeat of the same source tree. Each Rust CI run executed fmt/check/Clippy/test/doc/build/CLI smoke on both OS; tests reported 9 passed and 0 failed per OS. Rust/Cargo are not installed in the current agent runtime, so local Rust commands are NOT RUN; CI is the execution evidence. Gate Review `docs/gates/M01_GATE_REVIEW_2026-12-20.md` records M01 ACCEPTED.
-- M02-001 LIF implementation is ACCEPTED and merged by PR #9; exact-head CI, Gate, post-merge Windows/Linux CI and Repository Backup passed. M03-001 task brief, ADR-015 and reference vectors v1.0.0 are frozen; M03 READY, implementation not started.
+- M02-001 LIF implementation is ACCEPTED and merged by PR #9; exact-head CI, Gate, post-merge Windows/Linux CI and Repository Backup passed. M03-001 implementation is ACCEPTED by M03 Gate Review; PR #11 integration and post-merge CI/backup pending.
 
 ## 7. Owner reporting and AI operating model
 
@@ -135,7 +135,7 @@ Owner-reserved actions remain as defined in GOV-AUTONOMY-001: final-goal changes
 
 M02-001 — LIF neuron dynamics is ACCEPTED and merged by PR #9 at `47652a6435f17e32b47500f465ce902c9fbcc3eb`. Its tested implementation head `84652b6b6fd9338a7ccc16ac1373f8345d5ad206` passed exact-head Rust CI `50534950415` and Documentation CI `50534950527` on Windows/Linux. The final documentation-only PR head `394d0eb487c447e4500e4edb7b1e75286c9dcbf2` passed Documentation CI `50535585853` and Rust CI `50535585872` on Windows/Linux. Post-merge main commit `47652a6435f17e32b47500f465ce902c9fbcc3eb` passed Documentation CI `50535697778`, Rust CI `50535697905`, and Repository Backup `50535697839`; backup artifact `17327794960` restored to the exact main HEAD and the restored documentation validator passed.
 
-M03-001 — sparse graph and deterministic spike-event propagation is IN_PROGRESS on implementation branch `feat/M03-001-sparse-graph`; the planning PR #10 merged at `37ce7c3543d1622de52cf96dc05350e1895c728b` after exact-head Documentation/Rust CI passed. The frozen contract consists of:
+M03-001 — sparse graph and deterministic spike-event propagation is ACCEPTED by M03 Gate Review on implementation branch `feat/M03-001-sparse-graph`; planning PR #10 merged at `37ce7c3543d1622de52cf96dc05350e1895c728b`. Implementation PR #11 is ready for integration after final documentation CI. The frozen contract consists of:
 - Task brief: `tasks/M03-001-sparse-graph-and-event-propagation.md`.
 - ADR-015: `docs/decisions/ADR-015-sparse-graph-and-event-semantics.md`.
 - Reference vectors and benchmark v1.0.0: `docs/benchmarks/M03-001-sparse-graph-reference-vectors.md`.
