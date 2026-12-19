@@ -119,7 +119,7 @@ For full requirements and acceptance criteria, read:
 
 If these files are unavailable, use this context as a summary, clearly state that the full specification was not available, and avoid inventing details beyond it.
 
-## First task when no implementation exists
+## M01 implementation and verification status
 
 M00 is ACCEPTED. M01-001 is already IMPLEMENTED on its isolated branch: pinned Rust 1.100.1, workspace, library/CLI, deterministic tests, Windows/Linux Rust CI, build guide and ADR-013. PR #7 is open; complete exact-head CI, clean-clone evidence, independent AI verification and M01 Gate acceptance before starting dependent M02 work. Do not implement LIF, graph, spikes or learning behavior in M01. No Owner Git operation, source review or routine merge approval is required. The exact M01 criteria are in `19_MILESTONE_EXECUTION_SPEC.md` and `tasks/M01-001-rust-workspace-quality-baseline.md`.
 
