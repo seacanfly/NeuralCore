@@ -132,7 +132,7 @@ For each graph:
 - weight for source s and offset k: `(((s * 7 + k * 3) % 100) + 1) / 100.0` nA;
 - polarity alternates by `(s + k) % 2`;
 - delay steps: `1 + ((s + k) % 8)`;
-- deterministic spike sources: node IDs divisible by 20; after each drain at completed steps 4, 8, 12, …, 100, schedule one spike from each such source;
+- deterministic spike sources: node IDs divisible by 20; after each drain at completed steps 4, 8, 12, …, 92, schedule one spike from each such source; then drain steps through 100 so every delay (maximum 8 steps) is delivered;
 - drain every step from 1 through 100 and count scheduled/delivered/cancelled events;
 - run five repetitions and report median graph-build time, scheduling/delivery throughput and event counts.
 
