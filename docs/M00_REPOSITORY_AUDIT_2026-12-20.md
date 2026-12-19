@@ -42,7 +42,7 @@ On 2026-12-20, the owner explicitly chose not to enable GitHub branch protection
 - `Validate project specifications (ubuntu-latest)`: success
 - `Validate project specifications (windows-latest)`: success
 
-The workflow uses `permissions: contents: read`, `persist-credentials: false`, and an `actions/checkout` action pinned to a full commit SHA. The main push run and the repository-audit pull-request run both passed on Ubuntu and Windows. The PR run is [50515593449](https://github.com/seacanfly/NeuralCore/actions/runs/50515593449), on commit `d6adab3cb46b35e97903e551a28734afe71b9b45`. Because the owner explicitly waived platform branch protection, the checks are not enforced as required status checks; the owner must manually confirm CI success before merging.
+The workflow uses `permissions: contents: read`, `persist-credentials: false`, and an `actions/checkout` action pinned to a full commit SHA. The main push run and the repository-audit pull-request run both passed on Ubuntu and Windows. The PR run [50515593449](https://github.com/seacanfly/NeuralCore/actions/runs/50515593449) passed on commit `d6adab3cb46b35e97903e551a28734afe71b9b45`. The latest PR validation is [50516676065](https://github.com/seacanfly/NeuralCore/actions/runs/50516676065), on commit `14ae7c308a55abf4748062e663222f35facfd91d`; both Ubuntu and Windows jobs passed. Because the owner explicitly waived platform branch protection, the checks are not enforced as required status checks; the owner must manually confirm CI success before merging.
 
 ## Backup and restore
 
