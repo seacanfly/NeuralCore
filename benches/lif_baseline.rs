@@ -20,7 +20,14 @@ fn main() {
         .map(|index| CURRENT_PATTERN_NA[index % CURRENT_PATTERN_NA.len()])
         .collect();
 
-    println!("environment_os={} architecture={} steps={} repetitions={} current_pattern_na={:?}", std::env::consts::OS, std::env::consts::ARCH, STEP_COUNT, REPETITIONS, CURRENT_PATTERN_NA);
+    println!(
+        "environment_os={} architecture={} steps={} repetitions={} current_pattern_na={:?}",
+        std::env::consts::OS,
+        std::env::consts::ARCH,
+        STEP_COUNT,
+        REPETITIONS,
+        CURRENT_PATTERN_NA
+    );
     let mut throughputs = Vec::with_capacity(REPETITIONS);
 
     for repetition in 1..=REPETITIONS {
@@ -30,7 +37,10 @@ fn main() {
         let reports = run_sequence(&mut model, &inputs)
             .expect("frozen benchmark input sequence must complete");
         let elapsed = started.elapsed();
-        let spike_count = reports.iter().filter(|report| report.spike.is_some()).count();
+        let spike_count = reports
+            .iter()
+            .filter(|report| report.spike.is_some())
+            .count();
         let steps_per_second = STEP_COUNT as f64 / elapsed.as_secs_f64();
         throughputs.push(steps_per_second);
         let state = model.state();
