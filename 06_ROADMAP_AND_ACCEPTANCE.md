@@ -3,7 +3,7 @@
 > 文件版本：0.4.0  
 > 狀態基準日：2026-12-20  
 > 規範等級：**強制**  
-> 當前軟體階段：**M02 / V0.2 — 單神經元 LIF 動力學（ACCEPTED；M00、M01、M02 均已 ACCEPTED；PR #9 integration pending）；M03 sparse graph 僅解鎖規劃**
+> 當前軟體階段：**M02 / V0.2 — 單神經元 LIF 動力學（ACCEPTED；M00、M01、M02 均已 ACCEPTED 並合併；PR #9 merged to main）；M03 sparse graph 僅解鎖規劃**
 
 ## 1. 本文件的目的
 
@@ -48,7 +48,7 @@
 |---:|---|---|---|
 | 00 | M00 / V0.0 規格凍結與治理準備 | 最終目標、治理委派、可審計 Git 基線、需求追蹤及驗收制度 | `ACCEPTED`（M00-003 merged；PR/CI、AI Verifier、current-main backup/restore 均有證據） |
 | 01 | M01 / V0.1 Rust 工程與品質基線 | 可重現、可測試、跨平台的 Rust workspace | `ACCEPTED`（PR #7；exact-head Documentation CI／Rust CI Windows／Linux PASS；AI Verifier PASS；Gate Review recorded） |
-| 02 | M02 / V0.2 單神經元動力學 | 正確、確定性的 LIF 神經元 | `ACCEPTED`（M02 Gate Review PASS；PR #9 integration pending） |
+| 02 | M02 / V0.2 單神經元動力學 | 正確、確定性的 LIF 神經元 | `ACCEPTED`（M02 Gate Review PASS；PR #9 merged to main） |
 | 03 | M03 / V0.3 稀疏神經圖與脈衝傳播 | 有向突觸圖、事件佇列、延遲傳播 | `PLANNED` |
 | 04 | M04 / V0.4 選擇性稀疏激活 | 活動前沿、抑制、激活預算與路徑追蹤 | `PLANNED` |
 | 05 | M05 / V0.5 狀態持久化與恢復 | 版本化快照、原子保存、恢復一致性 | `PLANNED` |
@@ -110,10 +110,10 @@
 
 ## 7. 目前真正允許做什麼
 
-M00 與 M01 / V0.1 均已 ACCEPTED。M01-001 已由 PR #7 合併至 main commit `e12782434aad2f23e4991b818457162fd6c47c1b` 並 ACCEPTED。PR exact-head CI（Documentation 50532012945、Rust 50532012808）和 post-merge clean-checkout CI（Documentation 50532117959、Rust 50532117464）在 Windows／Linux 全部 PASS；PR head 與 main commit 的 Git tree SHA 相同，clean-clone repeat 通過。M02 / V0.2 LIF 神經元動力學已 ACCEPTED：PR exact-head Windows/Linux CI、AI Verifier 和 M02 Gate Review 全部通過。PR #9 integration pending。M03 sparse graph 已解鎖規劃，但其 task brief、資料模型、reference tests 和 acceptance criteria 必須先凍結，才可實作。
+M00 與 M01 / V0.1 均已 ACCEPTED。M01-001 已由 PR #7 合併至 main commit `e12782434aad2f23e4991b818457162fd6c47c1b` 並 ACCEPTED。PR exact-head CI（Documentation 50532012945、Rust 50532012808）和 post-merge clean-checkout CI（Documentation 50532117959、Rust 50532117464）在 Windows／Linux 全部 PASS；PR head 與 main commit 的 Git tree SHA 相同，clean-clone repeat 通過。M02 / V0.2 LIF 神經元動力學已 ACCEPTED 並由 PR #9 合併至 main `47652a6435f17e32b47500f465ce902c9fbcc3eb`；post-merge Documentation CI、Rust CI 和 Repository Backup 均通過。M03 sparse graph 已解鎖規劃，但其 task brief、資料模型、reference tests 和 acceptance criteria 必須先凍結，才可實作。
 
 當前允許：
-- 整合已 ACCEPTED 的 M02 PR #9 至 main，完成 post-merge CI 和 backup evidence；
+- 開始規劃 M03 sparse graph task brief、data model、reference fixtures 和 acceptance thresholds；
 - 規劃 M03 sparse graph task brief、data model、reference tests 和 acceptance thresholds；凍結後才可開始 M03 implementation；
 - 依 GOV-AUTONOMY-001 執行後續任務分支、PR、CI、Verifier 和 Gate。
 
