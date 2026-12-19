@@ -33,7 +33,7 @@ These rules apply to every AI model, coding agent, automation and human contribu
 - Inspect the real repository, Git state, current branch, HEAD, uncommitted changes, code and tests before editing.
 - Work on an isolated task branch/worktree. Never directly edit or merge `main`.
 - Never overwrite, reset, clean, delete or format unrelated/uncommitted user work.
-- Only modify files allowed by the active task. Scope expansion requires approval.
+- Only modify files allowed by the active task. Scope expansion within the active milestone may be decided by AI Technical Lead, recorded in the task brief, and checked by AI Verifier; never expand into a future milestone.
 - R2 technical/architecture/dependency decisions may be made autonomously by the AI Technical Lead when they preserve approved goals, are recorded as ADRs, and pass independent verification. R3 irreversible/destructive, credentials, privacy, billing, public publication and external-impact actions remain owner-approval-only as specified in GOV-AUTONOMY-001.
 - Destructive Git commands, force push, history rewrite, bulk deletion, data reset and secret/config changes are prohibited without explicit operation-specific approval.
 - Do not introduce vendor SDKs into the neural core. External models must use versioned adapters.

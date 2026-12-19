@@ -6,7 +6,7 @@
 
 建議分支配置：
 
-- `main`：只保存已審核、通過驗收的整合狀態；禁止 AI 直接寫入。注意：目前 GitHub 沒有平台分支保護，此規則依靠 Owner 和所有 AI contributor 遵守人工流程。
+- `main`：只保存已審核、通過驗收的整合狀態；禁止 AI 直接寫入。注意：目前 GitHub 沒有平台分支保護；PR/CI/AI Verifier/Integrator 流程由 GOV-AUTONOMY-001 管理，依靠所有 AI contributor 遵守。
 - `feat/<task-id>-<short-name>`：新功能。
 - `fix/<task-id>-<short-name>`：局部修正。
 - `docs/<task-id>-<short-name>`：文件變更。
@@ -55,7 +55,7 @@ git diff --cached
 git commit -m "feat(neuron): implement deterministic LIF step [NC-001]"
 ```
 
-以上 `src/neuron`、`tests` 和 Task ID 只是示例。必須依 repository 實際路徑修改；不可盲目複製。AI 不得在未經批准下推送或合併。
+以上 `src/neuron`、`tests` 和 Task ID 只是示例。必須依 repository 實際路徑修改；不可盲目複製。AI 不得直接推送或提交至 `main`；PR 通過 GOV-AUTONOMY-001 的 exact-head CI 與 AI Verifier 條件後，可由 AI Integrator 合併。
 
 ## 4. Commit 規則
 

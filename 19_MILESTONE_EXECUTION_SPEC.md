@@ -61,7 +61,7 @@
 **驗收標準：**
 - [ ] 乾淨 clone 可依文件從零 build。
 - [ ] `cargo fmt --all -- --check`、`cargo check --workspace --all-targets`、`cargo clippy --workspace --all-targets -- -D warnings`、`cargo test --workspace`、`cargo doc --workspace --no-deps` 全部通過。
-- [ ] CI 至少在 Windows 與 Linux 的指定 stable toolchain 上通過；若受 runner 限制，需先由負責人批准替代矩陣，不能宣稱已跨平台驗證。
+- [ ] CI 至少在 Windows 與 Linux 的指定 stable toolchain 上通過；若受 runner 限制，AI Technical Lead 須提出替代矩陣與風險，AI Verifier 確認其仍能證明跨平台要求；若實際上無法驗證跨平台，該 criterion 保持 BLOCKED。
 - [ ] 無不必要 vendor SDK；每個 runtime dependency 均有用途與授權紀錄。
 - [ ] CLI/example 能建立 library context、執行 smoke test 並以非零 exit code 正確回報失敗。
 - [ ] 乾淨 clone 的建置結果與已提交 lock/toolchain 規格一致。
@@ -329,7 +329,7 @@
 
 **驗收標準：**
 - [ ] 使用未逐字出現在訓練集的部分線索和 paraphrase query 測試；測試 query 與訓練資料隔離。
-- [ ] 在凍結的合成關聯 benchmark 上 Recall@5 ≥ 0.95、Precision@5 ≥ 0.90；若任務資料集無法達此門檻，需先在開始前由負責人修訂門檻並留存理由，不可事後降低。
+- [ ] 在凍結的合成關聯 benchmark 上 Recall@5 ≥ 0.95、Precision@5 ≥ 0.90；若任務資料集或指標定義需調整，AI Technical Lead 必須在測試開始前提出版本化提案，AI Verifier 核對公平性與可重現性；不得看過結果後降低門檻。若涉及改變最終目標則由 Owner 決定。
 - [ ] 不相關孤立概念不會大量激活；False Activation Rate ≤ 0.05，並同時報告相關項漏失率。
 - [ ] Top-K 和計算 budget 嚴格生效；無答案時可回報 unknown。
 - [ ] 每個回憶候選 100% 有 provenance 或明確標為推測；路徑 trace 可重播。
@@ -426,7 +426,7 @@
 - [ ] provenance coverage 100%（除明確標記為 hypothesis／system-generated 的記錄外）。
 - [ ] 完成安裝、使用、設定、備份、恢復、限制和 benchmark 文件。
 - [ ] 無未解決 Critical／High severity bug；所有 Known Issues 登記。
-- [ ] 負責人完成 V1.0 release gate 並簽核。
+- [ ] AI Verifier 獨立確認 V1.0 release gate 的所有證據，AI Gate Manager 記錄 M13 release acceptance；對外公開發布仍遵守 GOV-AUTONOMY-001 的保留事項。
 
 **退出：**只有 M13 `ACCEPTED` 才可發布 V1.0 tag。
 
@@ -514,7 +514,7 @@
 - [ ] 在該規模上實際執行 sparse propagation、至少一輪 plasticity、受控 growth/pruning、snapshot、load 和恢復後再次傳播；所有過程均需完成且資料一致。
 - [ ] 另報告 30,000,000 神經元及更高規模的 stretch 結果（若硬體允許）；stretch 不取代最低 Gate。
 - [ ] 所有優化 backend 通過相同功能測試；數值差異不超出預先凍結容差。
-- [ ] 回憶／預測／遺忘等主要品質指標相對 CPU reference 的退化不超過預先批准的容差。
+- [ ] 回憶／預測／遺忘等主要品質指標相對 CPU reference 的退化不超過預先凍結的容差；如需變更容差，必須在看到本輪結果前由 AI Technical Lead 提案、AI Verifier 確認，禁止事後放寬。
 - [ ] 報告吞吐、p50/p95 latency、peak RAM/VRAM、checkpoint/load time、active ratio 和錯誤率。
 - [ ] 至少 24 小時 soak test（或在階段 Brief 凍結更長時數）無資料損壞、無界增長或無法恢復。
 - [ ] 所有 backend 可被選擇和停用；CPU fallback 可用。

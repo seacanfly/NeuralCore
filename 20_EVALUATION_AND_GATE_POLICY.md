@@ -92,11 +92,11 @@
 ## 8. 防止測試「為了通過而被修改」
 
 - 評估集、期望輸出和生成腳本放在受版本控制的位置，checksum 記錄在 benchmark spec。
-- 改測試預期值、測試資料或 threshold 屬於至少 R2 變更，需負責人批准。
+- 改測試預期值、測試資料或 threshold 屬於至少 R2 變更：AI Technical Lead 必須在重跑前提出版本化 Change Proposal／ADR，說明原因、影響和新 checksum；AI Verifier 獨立確認變更合理。禁止在觀察到結果後降低 threshold 以取得 PASS。
 - 若修正測試本身的 bug，保留舊版、說明錯誤及影響，再產生新版本資料和 checksum。
-- 不可刪除 flaky test 以讓 CI 通過；先找出非確定來源並修復，或明確標記 quarantined 並由負責人批准。
+- 不可刪除 flaky test 以讓 CI 通過；先找出非確定來源並修復，或由 AI Technical Lead 提交 quarantined 提案、AI Verifier 核對風險後由 AI Gate Manager 記錄接受期限和回補條件。
 - 重要學習 benchmark 的 test split 不可用於 replay、超參數調整或提示設計。
 
 ## 9. 發布前最終檢查
 
-發布前須確認：所有依賴 Gate 都是 ACCEPTED；所有 benchmark 版本可重跑；無未解決 Critical／High 問題；快照可恢復；API/schema 版本和 migration 已文件化；跨平台矩陣通過；所有限制和 Known Issues 已列明；負責人已簽署發布 Gate。
+發布前須確認：所有依賴 Gate 都是 ACCEPTED；所有 benchmark 版本可重跑；無未解決 Critical／High 問題；快照可恢復；API/schema 版本和 migration 已文件化；跨平台矩陣通過；所有限制和 Known Issues 已列明；AI Verifier 確認證據，AI Gate Manager 記錄 release acceptance。對外公開發布仍依 GOV-AUTONOMY-001 保留邊界處理。
