@@ -10,7 +10,7 @@
 | 專案當前階段 | M03 / V0.3 — 稀疏神經圖與脈衝事件傳播（ACCEPTED and MERGED；post-merge CI and Repository Backup PASS） |
 | M00 Gate | **ACCEPTED**；Gate Review merged in PR #6 |
 | Current main HEAD | `f5537ed2581bad56cc1555b5d57c4946ad346d1c`；M03 implementation PR #11 merged; M03 Gate ACCEPTED |
-| 核心實作 | 尚無已驗收 Rust neural-core 功能；模組化／熱替換目前是正式架構規範，不是已完成的 runtime 功能 |
+| 核心實作 | M02 single-neuron LIF and M03 sparse graph/event propagation are ACCEPTED and merged; M04 sparse activation and M05 persistence are next unlocked capabilities. Modular hot-swap remains a formal architecture specification, not an implemented runtime. |
 | Active capability task | M03-001 sparse graph and deterministic event propagation；ACCEPTED and merged in PR #11; next unlocked work is M04 sparse activation / M05 persistence planning |
 | GitHub repository | [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore)，Private |
 | 預設分支 | `main` |
