@@ -11,7 +11,9 @@ NeuralCore is a Rust-first research and engineering project for a sparse, dynami
 3. Read [`PROJECT_LEDGER.md`](PROJECT_LEDGER.md) for the current milestone, task, branch, and verified state.
 4. Use [`21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`](21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md) for the mandatory modularity and runtime hot-swap architecture.
 5. Use [`19_MILESTONE_EXECUTION_SPEC.md`](19_MILESTONE_EXECUTION_SPEC.md) and [`20_EVALUATION_AND_GATE_POLICY.md`](20_EVALUATION_AND_GATE_POLICY.md) as the binding milestone and acceptance specifications.
-5. Use the task and review templates in [`templates/`](templates/).
+6. Use the task and review templates in [`templates/`](templates/).
+7. Read [`22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md`](22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md) for AI-owned Git operations, adaptive planning and owner-facing reports.
+8. Read [`23_REQUIREMENTS_TRACEABILITY_MATRIX.md`](23_REQUIREMENTS_TRACEABILITY_MATRIX.md) for FR/FTS-to-module/test/Gate traceability.
 
 ## Current milestone
 
@@ -29,6 +31,8 @@ NeuralCore is a Rust-first research and engineering project for a sparse, dynami
 - `experiments/`: isolated, non-production research prototypes. Nothing here becomes core code without an accepted milestone task and review.
 - `docs/research/`: non-binding technical exploration notes. No technology listed there is an adopted dependency.
 - `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`: mandatory system-wide contract, module registry, state migration, hot-swap lifecycle, rollback and verification standard.
+- `22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md`: AI-owned Git operations, adaptive planning and owner reporting.
+- `23_REQUIREMENTS_TRACEABILITY_MATRIX.md`: requirement-to-module/test/Gate traceability.
 - `docs/REPOSITORY_BOOTSTRAP.md`: exact local Git, remote GitHub, branch protection, backup and CI setup instructions.
 
 ## Local validation
