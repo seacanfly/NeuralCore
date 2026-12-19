@@ -33,7 +33,7 @@ Implement the first executable neural capability: a deterministic, numerically t
 - Threshold is evaluated at the step endpoint. A spike timestamp is the endpoint time `t + dt_ms`; spike time is therefore quantized to the configured step. At most one spike is emitted per step. Do not interpolate a sub-step crossing in M02.
 - On spike: emit one event, set membrane potential to `V_reset`, and set `refractory_until_ms = spike_time_ms + refractory_period_ms`.
 - During the refractory interval, hold voltage at `V_reset` and ignore current. If a step crosses the refractory end, integrate only the remaining active portion of that step.
-- Simulation time advances by the full configured `dt_ms` after a successful step.
+- Simulation time advances by the full configured `dt_ms` after a successful step. If adding positive `dt_ms` does not produce a strictly later representable f64 timestamp, return a typed numerical error without mutation. A positive refractory duration must likewise produce a representable deadline strictly later than the spike timestamp.
 - A failed step is transactional: no voltage, time, refractory state or spike counter is mutated; a spike event is returned only after a successful state commit. The batch runner is sequential, not whole-batch atomic: if step k fails, earlier successful steps remain committed, step k leaves state unchanged, later inputs are not processed, and the error identifies k.
 
 ## Parameters and validation
@@ -75,7 +75,7 @@ Initial voltage and simulation time must be finite; initial voltage must be belo
 - [ ] Frozen analytic reference vectors match within absolute error <= 1e-5 mV.
 - [ ] Resting leak, subthreshold response, constant-current integration, accumulated threshold crossing, below/above-threshold boundary pair, supra-threshold, spike timestamp and reset behavior pass.
 - [ ] Refractory tests cover full-step refractory, a step ending exactly at refractory expiry, and a step that crosses refractory expiry.
-- [ ] Boundary tests cover dt below/equal/above tau, zero refractory, negative current, invalid parameters, NaN, Infinity, intermediate overflow and simulation-time overflow.
+- [ ] Boundary tests cover dt below/equal/above tau, zero refractory, negative current, invalid parameters, NaN, Infinity, intermediate overflow, simulation-time overflow and time/refractory values below f64 resolution.
 - [ ] Invalid/overflow steps leave all state unchanged.
 - [ ] Repeated identical configuration/input sequences produce identical state and spike outputs for 100 repetitions on each target.
 - [ ] A fake non-LIF `NeuronModel` runs through the same batch runner without changing the caller.
