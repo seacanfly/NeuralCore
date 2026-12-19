@@ -8,7 +8,7 @@
 
 ## 1. 專案現況摘要
 
-NeuralCore 的最終目標、主要系統架構、模組化／熱替換標準、AI 自主開發與 Git 維護規則、依賴式路線圖及需求追蹤矩陣已建立。M00 的規格、治理、current-main 備份／恢復及獨立驗收均已通過。M01-001 已凍結 Rust 1.100.1 與 Windows/Linux target matrix，並在隔離分支建立最小 workspace、library/CLI、deterministic tests 和 Rust CI；exact-head CI 已在 PR #7 最終提交通過；AI Verifier PASS，M01 Gate Review ACCEPTED。
+NeuralCore 的最終目標、主要系統架構、模組化／熱替換標準、AI 自主開發與 Git 維護規則、依賴式路線圖及需求追蹤矩陣已建立。M00 的規格、治理、current-main 備份／恢復及獨立驗收均已通過。M01-001 已凍結 Rust 1.100.1 與 Windows/Linux target matrix，並在隔離分支建立最小 workspace、library/CLI、deterministic tests 和 Rust CI；exact-head CI 已在測試提交 `788ee85e1ac71645a73efb3bb85f8a0d763a4c1c` 通過；AI Verifier PASS，M01 Gate Review ACCEPTED；其後 Gate／狀態文件提交待最終 CI rerun 後 merge。
 
 **實際狀態必須區分：**
 - 已定義：文件中有要求，但不代表程式存在。
