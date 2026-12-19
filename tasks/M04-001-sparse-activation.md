@@ -3,7 +3,7 @@
 - Task ID: `M04-001`
 - Milestone: M04 / V0.4
 - Risk level: R2
-- Status: PLANNED
+- Status: READY
 - Baseline branch and commit: `main` at `2ee4603c9f1e07a89d5f3fbedd31d4326cf2da38`
 - Planning branch: `planning/M04-001-sparse-activation`
 - Previous dependency: M03-001 ACCEPTED and merged at `f5537ed2581bad56cc1555b5d57c4946ad346d1c`
@@ -102,6 +102,7 @@ The benchmark uses the frozen 100k/100-reachable and 1M/100-reachable fixtures, 
 
 ## 9. Planning decision
 
-- AI Technical Lead decision: READY for implementation after this planning PR merges and exact-head Documentation CI passes.
+- Planning Gate Review: `docs/gates/M04_PLANNING_GATE_REVIEW_2026-12-20.md` — READY.
+- AI Technical Lead decision: READY for implementation after PR #13 merges and final PR-head Documentation/Rust CI passes.
 - AI Verifier: planning review required.
 - Owner authorization required: NO (routine R2 technical work is delegated).
