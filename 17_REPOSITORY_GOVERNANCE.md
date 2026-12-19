@@ -87,7 +87,7 @@ CI 只能報告檢查結果，不能自動修補失敗、更新依賴、改寫�
 
 ## 8. AI 可修改範圍
 
-AI 在 GOV-AUTONOMY-001 委派範圍內可自主修改 source、tests、docs、常規 CI、分支、PR、依賴與 ADR，並可在精確 CI／驗證條件通過後合併 PR 和接受 milestone。AI 不得直接推送 `main`，不得改變 repository visibility、credentials/secrets、billing、外部部署權限或其他 GOV-AUTONOMY-001 保留事項。CI 與主分支平台設定的事實狀態必須如實記錄。
+AI 依 GOV-AUTONOMY-001 及 22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md 負責日常 Git/GitHub 操作、source/tests/docs、常規 CI、分支、commit、task-branch push、PR、合併、備份／恢復、依賴、ADR 和 Gate。Owner 不負責常規 code review、Git 命令、PR merge 或 Gate 簽核。AI 不得直接推送 main，不得改變 repository visibility、credentials/secrets、billing、外部部署權限或其他保留事項。CI 與平台設定的真實狀態必須如實記錄。
 
 
 ## 9. M00/M01 CI 和原型建立時機
