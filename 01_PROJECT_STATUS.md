@@ -67,8 +67,8 @@ Documentation CI 檢查治理文件、需求追蹤 ID、M00–M17 規劃標題�
 | LIF neuron | ACCEPTED and MERGED in PR #9 at `47652a6435f17e32b47500f465ce902c9fbcc3eb` | exact-head Windows/Linux CI, 41 tests, demo, benchmark, Verifier, Gate, post-merge CI and backup passed |
 | Sparse graph / event propagation | IN_PROGRESS on `feat/M03-001-sparse-graph`; graph IDs, adjacency, synapses, event scheduler and tests are being implemented; not yet verified/accepted | hand-calculated graph fixtures, event order, delay, ID lifecycle, deletion/cancellation and determinism |
 
-| M03 implementation exact-head Documentation CI | Run 50538133183; Ubuntu／Windows PASS on code head `33694931c38721119b4d3c644a785a591dc62933` |
-| M03 implementation exact-head Rust CI | Run 50538133141; Ubuntu／Windows PASS; 58 tests per OS, 0 failures; demo and benchmark PASS |
+| M03 implementation exact-head Documentation CI | Run 50538477269; Ubuntu／Windows PASS on code head `8804c06915b742a89405b77ad5661efacdadd305` |
+| M03 implementation exact-head Rust CI | Run 50538477293; Ubuntu／Windows PASS; 58 tests per OS, 0 failures; demo and benchmark PASS |
 | Sparse activation | NOT IMPLEMENTED | active-frontier counters、precision/recall、false activation |
 | Persistence / migration | NOT IMPLEMENTED | snapshot round-trip、corruption、interrupted write、restore |
 | Plasticity / structural growth | NOT IMPLEMENTED | STDP/Hebbian vectors、bounded growth、prune、budget |
@@ -124,6 +124,6 @@ M03-001 — Sparse graph and deterministic spike-event propagation (IN_PROGRESS)
 - Frozen architecture decision: `docs/decisions/ADR-015-sparse-graph-and-event-semantics.md`.
 - Frozen reference vectors and benchmark: `docs/benchmarks/M03-001-sparse-graph-reference-vectors.md` v1.0.0.
 - Active implementation branch: `feat/M03-001-sparse-graph`.
-- Current work includes generation-safe IDs, sparse directed adjacency, synapse lifecycle, delayed deterministic event queue, deletion cancellation, integration tests, example and benchmark. Exact implementation-head Documentation/Rust CI passed on Windows/Linux (runs 50538133183／50538133141; 58 tests per OS, 0 failures); fresh-checkout repeat, AI Verifier and Gate remain pending.
+- Current work includes generation-safe IDs, sparse directed adjacency, synapse lifecycle, delayed deterministic event queue, deletion cancellation, integration tests, example and benchmark. Final implementation-head Documentation/Rust CI passed on Windows/Linux (runs 50538477269／50538477293; 58 tests per OS, 0 failures); fresh-checkout repeat on this updated code tree and final Gate remain pending.
 - Next gate: exact-head Windows/Linux CI, fresh-checkout repeat, AI Verifier and M03 Gate Review. M04/M05 remain blocked until M03 ACCEPTED.
 
