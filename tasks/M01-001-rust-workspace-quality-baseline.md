@@ -2,7 +2,7 @@
 
 - Task ID: M01-001
 - Milestone: M01 / V0.1
-- Status: READY after M00 AI Gate acceptance; LOCKED until then
+- Status: READY — M00 AI Gate ACCEPTED. Freeze exact stable toolchain and Windows/Linux target matrix before implementation.
 - Owner: Project owner (routine execution delegated to AI by GOV-AUTONOMY-001)
 - Risk: R1 baseline implementation; material R2 decisions must be recorded as ADRs and independently verified
 - Allowed scope: Rust workspace/toolchain, minimal library/CLI example, M01 CI and build documentation
@@ -19,7 +19,7 @@ Create a reproducible, cross-platform Rust engineering foundation that can build
 
 ## Prerequisites
 
-- M00 must be ACCEPTED by AI Gate Manager under GOV-AUTONOMY-001.
+- M00 is ACCEPTED by AI Gate Manager under GOV-AUTONOMY-001 (Gate Review `docs/gates/M00_GATE_REVIEW_2026-12-20.md`).
 - Freeze the exact Rust stable toolchain and target matrix before implementation.
 - Existing documentation CI must remain green.
 - All changes use a fresh isolated task branch.
@@ -66,3 +66,10 @@ A mandatory test marked NOT RUN, CI not green for the exact PR head, unresolved 
 ## Execution protocol
 
 Do not start until M00 is ACCEPTED. AI owns technical choices, implementation, CI, PR creation, independent verification and merge under GOV-AUTONOMY-001. Once M01 is ACCEPTED, M02 may begin; do not implement LIF inside this task.
+
+## Readiness update — M00 accepted
+
+- M00 Gate decision: ACCEPTED.
+- M01-001 is unlocked and READY.
+- No Rust implementation has started as part of M00. Before the first implementation commit, AI Technical Lead must freeze the exact stable Rust toolchain, Windows/Linux runner/target matrix and clean-clone build baseline in this task/benchmark record.
+- Owner code review, routine merge approval and Git commands are not required; AI owns implementation, CI, independent verification, merge and Gate management.
