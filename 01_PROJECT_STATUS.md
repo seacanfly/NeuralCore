@@ -10,7 +10,7 @@
 - 已建立 `.gitignore`、`.gitattributes`、`.editorconfig`、根目錄 `AGENTS.md`、PR/Issue 模板。
 - 已補齊所有流程引用的任務、變更、交接、ADR、Benchmark、事故和 Gate Review 模板。
 - 已新增非約束性技術探索雷達，以及原型／測試／CI/CD 時機政策。
-- GitHub Actions 文件驗證 workflow 已啟用；Run [50513484944](https://github.com/seacanfly/NeuralCore/actions/runs/50513484944) 在 Ubuntu 與 Windows 均成功。這是 push run；目前尚未把 checks 設成 required status checks。
+- GitHub Actions 文件驗證 workflow 已啟用；main push Run [50513484944](https://github.com/seacanfly/NeuralCore/actions/runs/50513484944) 及 PR Run [50516676065](https://github.com/seacanfly/NeuralCore/actions/runs/50516676065) 均在 Ubuntu 與 Windows 成功。依 Owner 決策，CI 不設為平台 required checks，合併前由 Owner 手動確認。
 - `python scripts/validate_docs.py` 本地通過：20 個必需文件、M00–M17 階段順序、Markdown 本地連結。
 
 - 已確定專案方向：建立可持續學習、能自行調整神經元連接的動態神經計算系統。

@@ -32,7 +32,7 @@
 - [ ] 任何一個里程碑都具有目標、前置條件、非目標、交付物、測試和退出條件。
 - [ ] `AGENTS.md`、`06`、`19`、`20` 對「未驗收不得進入下一階段」的規則一致。
 - [ ] PROJECT_LEDGER 明確列出當前階段、active task、HEAD/commit、CI 和 branch-protection 真實狀態；未知值標示 UNKNOWN，不猜測。
-- [ ] 若 main 未啟用平台保護，必須有 Owner 明確批准的決策紀錄，並定義 branch → PR → CI → Owner review → manual merge 的補償流程；不可宣稱平台保護已啟用。
+- [x] 若 main 未啟用平台保護，必須有 Owner 明確批准的決策紀錄，並定義 branch → PR → CI → Owner review → manual merge 的補償流程；不可宣稱平台保護已啟用。證據：`docs/decisions/GOV-EXC-001-main-branch-protection-waiver.md`.
 - [ ] Git 備份／恢復演練至少完成一次：能從獨立於工作 repository 的備份恢復測試 clone，並核對 commit hash；Owner 控制的額外副本仍須按專案備份政策保存。
 - [ ] AI 用 M01 的任務模板能產出具體、有限範圍的任務，不得一次授權全部路線圖。
 - [ ] 負責人簽署 M00 Gate Review。

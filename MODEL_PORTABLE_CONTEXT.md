@@ -19,7 +19,7 @@ This is a research and engineering goal. Do not claim that the design already re
 
 As of 2026-12-20, the project is at **M00 / V0.0: specification freeze and engineering governance preparation**. The design document pack exists, but there is no verified Rust neural-core implementation yet. LIF simulation, sparse propagation, STDP, structural plasticity, knowledge ingestion, memory replay, adapters, persistence, and benchmarks are planned, not completed.
 
-The current active stage is M00 / V0.0 and it is not yet ACCEPTED. M01 is LOCKED. The owner has explicitly waived GitHub platform branch protection; use the documented manual branch → PR → CI → owner review → manual merge process (GOV-EXC-001). Complete the owner-controlled independent backup and M00 Gate Review first. After M00 is accepted, M01 creates only the Rust workspace, toolchain and CI baseline. After M00 is accepted, M01 creates only the Rust workspace, toolchain and CI baseline. LIF neuron dynamics belong to M02 and cannot begin until M01 is accepted. Follow the detailed milestone specifications; never combine stages for convenience.
+The current active stage is M00 / V0.0 and it is not yet ACCEPTED. M01 is LOCKED. The owner has explicitly waived GitHub platform branch protection; use the documented manual branch → PR → CI → owner review → manual merge process (GOV-EXC-001). Complete the owner-controlled independent backup and M00 Gate Review first. After M00 is accepted, M01 creates only the Rust workspace, toolchain and CI baseline. LIF neuron dynamics belong to M02 and cannot begin until M01 is accepted. Follow the detailed milestone specifications; never combine stages for convenience.
 
 ## Accepted baseline decisions
 
@@ -137,7 +137,7 @@ As of documentation baseline 0.4.0, the project is at M00 / V0.0. M00 is not yet
 
 ## Repository / workflow update (audit 2026-12-20)
 
-The remote repository is [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore), Private, with `main` as the default branch. The audited main HEAD is `950b7b86bcab8355a5a98889af144c6af3604695`. GitHub Actions Documentation CI is active; push run `50513484944` succeeded on both Ubuntu and Windows. The GitHub branch endpoint reports `protected: false`; repository rulesets are not available for the current Private-repository entitlement (GitHub reports that GitHub Pro or Public visibility is required). Never make the repository public without explicit owner approval.
+The remote repository is [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore), Private, with `main` as the default branch. The audited main HEAD is `950b7b86bcab8355a5a98889af144c6af3604695`. GitHub Actions Documentation CI is active; main push run `50513484944` and latest PR run `50516676065` succeeded on Ubuntu and Windows. The GitHub branch endpoint reports `protected: false`; the owner explicitly accepts this state under GOV-EXC-001. Do not make the repository public or upgrade the plan unless the owner changes this decision.
 
 A Git bundle at `/mnt/data/NeuralCore_backups/NeuralCore-main-2026-12-20.bundle` has SHA-256 `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11` and has been restored to the same main commit in the current execution environment. The owner-controlled off-device copy is not yet verified. Use `git clone --branch main <bundle-path> <restore-dir>` when restoring; the bundle has a `main` ref but no default HEAD symref.
 
