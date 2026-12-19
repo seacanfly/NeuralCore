@@ -16,6 +16,7 @@ These rules apply to every AI model, coding agent, automation and human contribu
 10. `06_ROADMAP_AND_ACCEPTANCE.md`
 11. `19_MILESTONE_EXECUTION_SPEC.md`
 12. `20_EVALUATION_AND_GATE_POLICY.md`
+13. `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`
 
 ## Milestone gate lock (highest priority after owner instructions)
 
