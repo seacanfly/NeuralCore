@@ -1,0 +1,18 @@
+[workspace]
+members = ["."]
+resolver = "3"
+
+[package]
+name = "neuralcore"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+description = "A modular, research-oriented neural computation core."
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "neuralcore"
+path = "src/main.rs"

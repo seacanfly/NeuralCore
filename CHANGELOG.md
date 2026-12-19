@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.0 — M01 engineering baseline (accepted)
+
+- Pinned Rust 1.100.1 stable and the initial Windows/Linux target matrix.
+- Added a minimal Cargo workspace with one public library and CLI binary.
+- Added validated core configuration, typed error and health capability contract.
+- Added library-backed CLI smoke operation and deterministic integration tests.
+- Added cross-platform Rust quality CI and build/test instructions.
+- No LIF neuron, neural graph, learning, cognition or hot-swap runtime is implemented by M01.
+
 ## Documentation Pack 0.4.0 — 2026-12-20
 
 - Initialized the local Git repository on `main`; created initial documentation baseline commit `46fd8039eb709a0c078031f48f474a502f6f8ee1`.

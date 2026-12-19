@@ -3,7 +3,7 @@
 > 文件版本：0.4.0  
 > 狀態基準日：2026-12-20  
 > 規範等級：**強制**  
-> 當前軟體階段：**M01 / V0.1 — Rust 工程品質基線（READY）；M00 / V0.0 已 ACCEPTED；尚無已驗收 neural-core 功能**
+> 當前軟體階段：**M01 / V0.1 — Rust 工程品質基線（ACCEPTED；PR #7 exact-head Documentation CI／Rust CI 在測試提交 `788ee85e1ac71645a73efb3bb85f8a0d763a4c1c` 的 Windows／Linux PASS；AI Verifier PASS；Gate Review ACCEPTED；其後 Gate／狀態文件提交待最終 CI rerun）；M00 / V0.0 已 ACCEPTED；尚無已驗收 neural-core 功能**
 
 ## 1. 本文件的目的
 
@@ -47,8 +47,8 @@
 | 順序 | 階段 | 主要成果 | 狀態 |
 |---:|---|---|---|
 | 00 | M00 / V0.0 規格凍結與治理準備 | 最終目標、治理委派、可審計 Git 基線、需求追蹤及驗收制度 | `ACCEPTED`（M00-003 merged；PR/CI、AI Verifier、current-main backup/restore 均有證據） |
-| 01 | M01 / V0.1 Rust 工程與品質基線 | 可重現、可測試、跨平台的 Rust workspace | `READY`（M00 ACCEPTED；凍結 toolchain/Windows-Linux target matrix 後開始） |
-| 02 | M02 / V0.2 單神經元動力學 | 正確、確定性的 LIF 神經元 | `PLANNED` |
+| 01 | M01 / V0.1 Rust 工程與品質基線 | 可重現、可測試、跨平台的 Rust workspace | `ACCEPTED`（PR #7；exact-head Documentation CI／Rust CI Windows／Linux PASS；AI Verifier PASS；Gate Review recorded） |
+| 02 | M02 / V0.2 單神經元動力學 | 正確、確定性的 LIF 神經元 | `PLANNED`（M01 ACCEPTED；dependency unlocked；M02 task brief／test plan must be frozen before READY） |
 | 03 | M03 / V0.3 稀疏神經圖與脈衝傳播 | 有向突觸圖、事件佇列、延遲傳播 | `PLANNED` |
 | 04 | M04 / V0.4 選擇性稀疏激活 | 活動前沿、抑制、激活預算與路徑追蹤 | `PLANNED` |
 | 05 | M05 / V0.5 狀態持久化與恢復 | 版本化快照、原子保存、恢復一致性 | `PLANNED` |
@@ -110,15 +110,14 @@
 
 ## 7. 目前真正允許做什麼
 
-M00 已 ACCEPTED。GitHub Private repository、live main ref、Documentation CI、protected:false 的 Owner 豁免、M00-003 PR #5 exact-head CI／Verifier 和 current-main Bundle/restore 證據均已核實。AI 已接管日常 Git、PR、merge、備份、恢復、Gate 和技術規劃；Owner 只接收功能／進度／測試／手動驗證報告。M01 / V0.1 現為 READY，先凍結 Rust stable toolchain 與 Windows/Linux target matrix，再開始 Rust workspace 工程基線。
+M00 與 M01 / V0.1 均已 ACCEPTED。M01-001 的 Rust 1.100.1、Edition 2024、Windows/Linux target matrix、workspace、library/CLI、deterministic tests、build guide、ADR-013 和 CI 均已完成；PR #7 exact-head Documentation CI／Rust CI 在測試提交 `788ee85e1ac71645a73efb3bb85f8a0d763a4c1c` 的 Windows／Linux 全數 PASS，AI Verifier 已 PASS，Gate Review 已 ACCEPTED；其後 Gate／狀態文件更新提交待最終 CI rerun 後 merge。M02 / V0.2 LIF 神經元動力學依賴已解除，現在可開始規劃；在建立並凍結 M02 專屬 task brief、參考方程、數值測試向量和驗收門檻前，正式狀態仍為 PLANNED。
 
 當前允許：
-- 完成 M00 文件及驗證；
-- 建立／更新 M01 有限範圍任務 Brief；
-- 在 AI Gate Manager 記錄 M00 ACCEPTED 後，開始 M01；
-- 依 GOV-AUTONOMY-001 執行 PR 合併與 Gate 管理。
+- 建立 M02 LIF task brief、數值 reference tests 和 benchmark specification；
+- 凍結 M02 acceptance criteria 後，將 M02 從 PLANNED 轉為 READY，再開始單神經元模型實作；
+- 依 GOV-AUTONOMY-001 執行後續任務分支、PR、CI、Verifier 和 Gate。
 
-目前不允許提前實作 M02 LIF、神經圖、學習算法、模型整合或認知功能。
+M02 尚未實作；神經圖、學習算法、模型整合和認知功能仍不得宣稱已完成。
 
 ## 8. 權威文件
 
