@@ -60,6 +60,6 @@ AI 應先完成可在 CI、測試環境、CLI 或自動化工具執行的全部�
 - 失敗時最少需要回報的資訊；
 - 安全的測試資料和清理／還原方法。
 
-## 6. 當前 M00 狀態
+## 6. 當前階段與證據
 
-M00 仍未 ACCEPTED。歷史 Bundle 只恢復到舊 commit，current-main Bundle／restore 尚未取得可核實證據。AI 負責完成新的備份和恢復驗證；若當前工具不能存取本地 clone 或持久化異地儲存，必須清楚標記具體阻塞，不可捏造完成結果。M01 在 M00 Gate ACCEPTED 前仍 LOCKED。
+M00 / V0.0 **ACCEPTED**。Current-main backup/restore 已由 AI 驗證：Run 50527229691；artifact 17324609397；main commit bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff；Bundle SHA-256 ec5887335a9f428df6dbac1d64e83c6ef9b7a7dc4351d0d4a899c5df69d7a4e3；artifact ZIP SHA-256 0bd22ed6a075abb262999c727e24b3bf11c8dc9f90865d15c73695226750a21c。AI 已完成 bundle verify、clean restore、HEAD 比對及恢復副本文件驗證。備份 artifact 保留 90 天，位於 GitHub Actions，不宣稱為跨供應商／離線備份。M01 / V0.1 **READY**；AI 會先凍結 Rust stable toolchain 和 Windows/Linux target matrix，再開始 workspace 開發。Owner 不需執行 Git 或審查程式碼。
