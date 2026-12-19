@@ -1,6 +1,6 @@
 # Prototype, Testing, CI and CD Policy
 
-> Binding repository policy. Current baseline: M01 / V0.1 engineering quality baseline; M00 and M01 are ACCEPTED.
+> Binding repository policy. Current baseline: M02 / V0.2 single-neuron LIF dynamics IN_PROGRESS; M00 and M01 are ACCEPTED; M02-001 numerical contract and reference vectors are frozen.
 
 
 ## 1. Decision summary
@@ -9,14 +9,14 @@
 - **Feature-level test prototypes are created alongside the milestone that needs them**, not as a large speculative implementation before M01/M02.
 - **A reference test and acceptance fixture must be designed before or alongside production implementation.** For algorithmic code, use a test-first workflow: freeze equations, units, input vectors, expected outputs and tolerances before coding.
 - **M00 CI includes documentation validation and verified repository backup.** `docs-ci.yml` checks required specs, traceability IDs, policy consistency and local links. `repository-backup.yml` runs on main pushes and weekly, creates a full main Bundle, verifies it, restores into a clean directory, validates the restored docs and uploads the Bundle plus SHA-256/manifest as an Actions artifact. It uses read-only `contents` permission. This is a GitHub-hosted recovery copy, not an independent cross-provider/offline disaster-recovery copy.
-- M01 Rust build/lint/test/doc CI is implemented and running on the frozen Windows/Linux matrix. Add algorithm-specific, property, concurrency, fuzz, performance and long-run jobs only when the related capability needs them.
+- M01 Rust build/lint/test/doc CI is accepted on the frozen Windows/Linux matrix. M02 extends it with the deterministic LIF demo and informational benchmark smoke. Add property, concurrency, fuzz and long-run jobs only when the related capability needs them.
 - **CD/deployment is not enabled now.** NeuralCore is not yet a distributable runtime product. Add release packaging and publishing only when M13 has an accepted release candidate and a separate owner-approved release workflow.
 
 ## 2. Prototype policy
 
 ### 2.1 Do not build a speculative full prototype now
 
-M00 explicitly does not implement neurons, graph simulation, learning algorithms or model APIs. A broad prototype now would harden accidental design choices before the architecture has executable evidence.
+M00 was documentation/governance only and M01 established engineering infrastructure. M02-001 is the first feature-level prototype and is deliberately limited to one deterministic LIF neuron plus a replaceable model contract; graph, synapse and learning prototypes remain deferred.
 
 ### 2.2 Build a small proof at the right milestone
 
