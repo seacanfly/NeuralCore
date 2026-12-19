@@ -70,3 +70,9 @@ jobs:
 
       - name: Run informational LIF benchmark smoke
         run: cargo bench --bench lif_baseline --locked
+
+      - name: Run deterministic sparse graph demonstration
+        run: cargo run --example sparse_graph_demo --locked
+
+      - name: Run informational sparse graph benchmark smoke
+        run: cargo bench --bench sparse_graph_baseline --locked

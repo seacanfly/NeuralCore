@@ -3,7 +3,7 @@
 > 文件版本：0.4.0  
 > 狀態基準日：2026-12-20  
 > 規範等級：**強制**  
-> 當前軟體階段：**M03 / V0.3 — 稀疏神經圖與脈衝事件傳播（READY；M00、M01、M02 均已 ACCEPTED 並合併；M03-001 task brief、ADR-015、reference vectors v1.0.0 已凍結；implementation not started）**
+> 當前軟體階段：**M03 / V0.3 — 稀疏神經圖與脈衝事件傳播（ACCEPTED by M03 Gate Review；PR #11 integration pending；M00、M01、M02 均已 ACCEPTED 並合併）**
 
 ## 1. 本文件的目的
 
@@ -49,7 +49,7 @@
 | 00 | M00 / V0.0 規格凍結與治理準備 | 最終目標、治理委派、可審計 Git 基線、需求追蹤及驗收制度 | `ACCEPTED`（M00-003 merged；PR/CI、AI Verifier、current-main backup/restore 均有證據） |
 | 01 | M01 / V0.1 Rust 工程與品質基線 | 可重現、可測試、跨平台的 Rust workspace | `ACCEPTED`（PR #7；exact-head Documentation CI／Rust CI Windows／Linux PASS；AI Verifier PASS；Gate Review recorded） |
 | 02 | M02 / V0.2 單神經元動力學 | 正確、確定性的 LIF 神經元 | `ACCEPTED`（PR #9 merged；post-merge CI and backup PASS） |
-| 03 | M03 / V0.3 稀疏神經圖與脈衝傳播 | generation-safe IDs、有向 sparse adjacency、突觸和確定性延遲事件 | `READY`（M03-001 brief、ADR-015、vectors v1.0.0 frozen；implementation not started） |
+| 03 | M03 / V0.3 稀疏神經圖與脈衝傳播 | generation-safe IDs、有向 sparse adjacency、突觸和確定性延遲事件 | `ACCEPTED`（M03 Gate Review PASS；PR #11 integration pending） |
 | 04 | M04 / V0.4 選擇性稀疏激活 | 活動前沿、抑制、激活預算與路徑追蹤 | `PLANNED` |
 | 05 | M05 / V0.5 狀態持久化與恢復 | 版本化快照、原子保存、恢復一致性 | `PLANNED` |
 | 06 | M06 / V0.6 固定拓撲突觸可塑性 | STDP、Hebbian、穩態調節 | `PLANNED` |
@@ -110,7 +110,7 @@
 
 ## 7. 目前真正允許做什麼
 
-M00 與 M01 / V0.1 均已 ACCEPTED。M01-001 已由 PR #7 合併至 main commit `e12782434aad2f23e4991b818457162fd6c47c1b` 並 ACCEPTED。PR exact-head CI（Documentation 50532012945、Rust 50532012808）和 post-merge clean-checkout CI（Documentation 50532117959、Rust 50532117464）在 Windows／Linux 全部 PASS；PR head 與 main commit 的 Git tree SHA 相同，clean-clone repeat 通過。M02 / V0.2 LIF 神經元動力學已由 PR #9 合併至 main `47652a6435f17e32b47500f465ce902c9fbcc3eb`；exact-head Windows/Linux CI、AI Verifier、Gate、post-merge CI 和 Repository Backup 全部通過。M03-001 sparse graph task brief、ADR-015 和 reference vectors v1.0.0 已凍結，M03 現為 READY；實作尚未開始。
+M00 與 M01 / V0.1 均已 ACCEPTED。M01-001 已由 PR #7 合併至 main commit `e12782434aad2f23e4991b818457162fd6c47c1b` 並 ACCEPTED。PR exact-head CI（Documentation 50532012945、Rust 50532012808）和 post-merge clean-checkout CI（Documentation 50532117959、Rust 50532117464）在 Windows／Linux 全部 PASS；PR head 與 main commit 的 Git tree SHA 相同，clean-clone repeat 通過。M02 / V0.2 LIF 神經元動力學已由 PR #9 合併至 main `47652a6435f17e32b47500f465ce902c9fbcc3eb`；exact-head Windows/Linux CI、AI Verifier、Gate、post-merge CI 和 Repository Backup 全部通過。M03-001 sparse graph task brief、ADR-015 和 reference vectors v1.0.0 已凍結；M03 implementation is ACCEPTED by M03 Gate Review; PR #11 integration and post-merge CI/backup remain pending.
 
 當前允許：
 - 在獨立 `feat/M03-001-sparse-graph` task branch 實作已凍結的 M03-001 brief；
@@ -118,7 +118,7 @@ M00 與 M01 / V0.1 均已 ACCEPTED。M01-001 已由 PR #7 合併至 main commit 
 - M03 Gate ACCEPTED 前不得開始依賴 graph 的 M04/M05 implementation；
 - 依 GOV-AUTONOMY-001 執行後續任務分支、PR、CI、Verifier 和 Gate。
 
-M02-001 LIF implementation 已 ACCEPTED 並合併至 main；post-merge Documentation CI、Rust CI 和 Repository Backup 均 PASS。M03-001 task brief、ADR-015、reference vectors v1.0.0 已凍結，M03 READY，implementation not started。學習算法、知識、記憶、模型整合和認知功能尚未實作。
+M02-001 LIF implementation 已 ACCEPTED 並合併至 main；post-merge Documentation CI、Rust CI 和 Repository Backup 均 PASS。M03-001 task brief、ADR-015、reference vectors v1.0.0 已凍結；M03 implementation is ACCEPTED by Gate; PR #11 integration pending. 學習算法、知識、記憶、模型整合和認知功能尚未實作。
 
 ## 8. 權威文件
 

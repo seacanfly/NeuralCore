@@ -39,7 +39,7 @@
 - `target: NeuronId`
 - `weight_na: f64` — M03 使用有限、非負的 nA 電流幅值；零值允許
 - `polarity: Excitatory | Inhibitory` — 獨立表示符號，送達時分別轉為正／負 current contribution
-- `delay_steps: NonZeroU32` — M03 使用正整數 simulation step，不使用浮點毫秒作事件佇列排序
+- `delay_steps: u32`（必須大於 0）— M03 使用正整數 simulation step，不使用浮點毫秒作事件佇列排序
 - `pre_trace / post_trace / eligibility_trace` — M06/M07 學習階段才引入，不屬於 M03
 - `last_update: SimTime`、`created_at / age`、`usage_trace / importance_score` — 依後續學習／可塑性任務引入
 - `flags`

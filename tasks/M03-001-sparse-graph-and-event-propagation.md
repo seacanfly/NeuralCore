@@ -2,11 +2,11 @@
 
 - Task ID: M03-001
 - Milestone: M03 / V0.3
-- Status: READY — M02-001 ACCEPTED and merged in PR #9; graph, ID, synapse, delay and event-order semantics frozen in ADR-015 and reference vectors v1.0.0.
+- Status: ACCEPTED — M03 Gate Review `docs/gates/M03_GATE_REVIEW_2026-12-20.md` accepted the implementation; PR #11 integration is pending.
 - Owner: Project owner (routine execution delegated to AI by GOV-AUTONOMY-001)
 - Risk: R2 public API, graph lifecycle and event scheduling; AI Technical Lead owns routine design, AI Verifier checks frozen invariants and reference vectors.
-- Baseline: main after M02 merge `47652a6435f17e32b47500f465ce902c9fbcc3eb`
-- Working branch: `planning/M03-001-sparse-graph` (planning only; implementation must use a separate `feat/M03-001-sparse-graph` branch after this brief is merged and frozen).
+- Baseline: main after M03 planning PR #10 merge `37ce7c3543d1622de52cf96dc05350e1895c728b`
+- Planning branch: `planning/M03-001-sparse-graph` (merged); implementation branch: `feat/M03-001-sparse-graph`.
 
 ## 1. Problem
 
@@ -59,7 +59,7 @@ Implement a deterministic sparse directed graph that owns generation-safe neuron
 9. A delivered event contributes `+weight_na` for excitatory or `-weight_na` for inhibitory synapses. The scheduler returns ordered delivery records; the caller/host decides how to aggregate them into a target model's next input. The graph does not mutate LIF state.
 10. Event timestamps are discrete `SimStep(u64)` indices. Step 0 is the initial boundary; an event emitted at completed step n over a synapse with delay d is due at the start of step n+d.
 11. The scheduler advances one step at a time. `drain_due(n)` is valid only when n is exactly the next step after the last drained step. It returns only events due at n, sorted by the frozen tie-break key.
-12. Event IDs are monotonically increasing u64 values and are never reused. Event-ID overflow is a typed error and scheduling a spike is transactional across all outgoing synapses.
+12. Event IDs are monotonically increasing u64 values starting at 1 and are never reused. Pending events snapshot the synapse's signed current and delivery step; later synapse updates affect future spikes only. Event-ID overflow is a typed error and scheduling a spike is transactional across all outgoing synapses.
 13. At most one spike emission per source neuron per completed step may be scheduled. Duplicate scheduling returns a typed error without enqueuing partial events.
 
 ## 6. Required implementation
@@ -75,20 +75,21 @@ Implement a deterministic sparse directed graph that owns generation-safe neuron
 
 ## 7. Acceptance criteria (frozen before implementation)
 
-- [ ] Neuron and synapse IDs are generation-safe; deleted handles are rejected and reused slots receive a different generation.
-- [ ] Generation overflow retires a slot; IDs never wrap or alias an older entity.
-- [ ] Sparse adjacency supports directed edges, reverse edges, allowed self-edges, one-edge-per-ordered-pair uniqueness and deterministic queries.
-- [ ] Invalid source/target IDs, duplicate edges, non-finite/negative weights and zero delay return typed errors without partial graph mutation.
-- [ ] Single-edge, multi-hop, branch, fan-in, excitatory and inhibitory fixtures match every frozen delivery step and signed contribution.
-- [ ] No target receives an event before its due step; each delivered event names exactly one live target and source.
-- [ ] Removing a node or synapse removes relevant adjacency and cancels all associated pending events; no dangling event or synapse remains reachable.
-- [ ] Same-step events are delivered in the frozen deterministic order; 100 identical replays produce byte-for-byte equivalent delivery traces and final graph statistics.
-- [ ] Scheduling fan-out is transactional on event-ID or step-index overflow; no partial event set is enqueued.
-- [ ] A source cannot schedule more than one spike emission for the same completed step.
-- [ ] M02 LIF spike time maps to the expected graph step in the frozen integration fixture; M02 behavior remains unchanged.
-- [ ] Graph trace example matches the frozen expected trace.
-- [ ] Windows/Linux exact-head CI passes format, check, Clippy with warnings denied, tests, docs, build, CLI smoke, graph example and benchmark.
-- [ ] Fresh-checkout repeat passes on both OS; AI Verifier PASS and M03 Gate Review ACCEPTED before M04/M05 implementation is unlocked.
+- [x] Neuron and synapse IDs are generation-safe; deleted handles are rejected and reused slots receive a different generation.
+- [x] Generation overflow retires a slot; IDs never wrap or alias an older entity.
+- [x] Sparse adjacency supports directed edges, reverse edges, allowed self-edges, one-edge-per-ordered-pair uniqueness and deterministic queries.
+- [x] Invalid source/target IDs, duplicate edges, non-finite/negative weights and zero delay return typed errors without partial graph mutation.
+- [x] Single-edge, multi-hop, branch, fan-in, excitatory and inhibitory fixtures match every frozen delivery step and signed contribution.
+- [x] No target receives an event before its due step; each delivered event names exactly one live target and source.
+- [x] Removing a node or synapse removes relevant adjacency and cancels all associated pending events; no dangling event or synapse remains reachable.
+- [x] Same-step events are delivered in the frozen deterministic order; 100 identical replays produce byte-for-byte equivalent delivery traces and final graph statistics.
+- [x] Scheduling fan-out is transactional on event-ID or step-index overflow; no partial event set is enqueued.
+- [x] A source cannot schedule more than one spike emission for the same completed step.
+- [x] Updating a synapse changes future emissions only; already queued events retain the polarity-derived current and delivery step captured when scheduled.
+- [x] M02 LIF spike time maps to the expected graph step in the frozen integration fixture; M02 behavior remains unchanged.
+- [x] Graph trace example matches the frozen expected trace.
+- [x] Windows/Linux exact-head CI passes format, check, Clippy with warnings denied, tests, docs, build, CLI smoke, graph example and benchmark.
+- [x] Fresh-checkout repeat passes on both OS; AI Verifier PASS and M03 Gate Review ACCEPTED before M04/M05 implementation is unlocked.
 
 ## 8. Tests and evidence
 
@@ -117,10 +118,15 @@ No benchmark performance threshold is claimed in M03.
 
 ## 10. Decision
 
-- AI Technical Lead: M03-001 READY; numerical/event semantics frozen in ADR-015 and reference vectors v1.0.0.
+- AI Technical Lead: M03-001 ACCEPTED by Gate; integration and post-merge CI/backup remain pending.
 - AI Verifier: must independently check the frozen docs and implementation evidence before M03 Gate.
 - Owner authorization required: NO; routine graph design and Git operations are delegated under GOV-AUTONOMY-001.
 
-## 11. Completion report
+## 11. Current implementation evidence
 
-To be completed after implementation, exact-head CI, fresh-checkout repeat and M03 Gate review.
+- Tested code head: `8804c06915b742a89405b77ad5661efacdadd305`.
+- Exact-head Documentation CI: run `50538477269`; Ubuntu／Windows PASS.
+- Exact-head Rust CI: run `50538477293`; Ubuntu／Windows PASS; 58 tests passed per OS, 0 failed.
+- Formatting, check, Clippy, docs, build, CLI smoke, LIF demo/benchmark, graph demo and graph benchmark all passed.
+- Graph benchmark event counts: 5,750／57,500 scheduled and delivered for the small／medium fixtures; results are informational only.
+- Fresh-checkout repeat on the updated code tree passed: Documentation CI `50538626314` and Rust CI `50538626426` on Windows/Linux. AI Verifier PASS and M03 Gate Review ACCEPTED. PR #11 integration and post-merge CI/backup remain pending.
