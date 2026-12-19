@@ -25,12 +25,12 @@ M01 workspace、engineering library/CLI smoke API 和測試已在 M01 task branc
 | GitHub repository | seacanfly/NeuralCore |
 | Visibility | Private |
 | Default branch | main |
-| Live main HEAD | 每次操作都必須 fetch live ref；最近驗證的 M00 Gate 備份基線為 `bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff` |
+| Live main HEAD | `7e428a98c6a35688c3415479620bf9ea6975dfc7`（本次 live compare 核實；M00 Gate PR #6 已合併） |
 | main branch protection | GitHub API 回報 protected:false；依 GOV-EXC-001 豁免 |
 | PR #5 | 已合併；AI-owned Git／adaptive roadmap／traceability／backup workflow |
 | PR #5 exact-head CI | Run 50526926199；Ubuntu／Windows 均 success |
 | PR #5 main push CI | Run 50527229776；Ubuntu／Windows 均 success |
-| Current-main Backup | Run 50527229691；completed/success；artifact 17324609397；Bundle clean restore verified |
+| Current-main Backup | Run 50528020249；completed/success；artifact 17326185320；restored HEAD `7e428a98c6a35688c3415479620bf9ea6975dfc7` |
 | Rust CI / Cargo workspace | IMPLEMENTED on M01 task branch；exact-head CI pending |
 | Release / tags | 尚無正式產品 release |
 | License | 未選擇；不得自行新增或宣稱開源 |
