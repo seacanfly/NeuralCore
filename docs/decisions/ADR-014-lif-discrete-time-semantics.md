@@ -56,7 +56,7 @@ Use the exact exponential solution. Do not use forward Euler in M02. During a no
 - Threshold must be strictly above resting and reset potentials.
 - Initial voltage must be below threshold; initial time must be non-negative.
 - Check all intermediate values, resulting voltage, next simulation time and refractory deadline for non-finite overflow.
-- A failed step is transactional: return a typed error and leave all state, time and event history unchanged.
+- A failed step is transactional: return a typed error and leave all state, time and spike counter unchanged; no event is returned for the failed step.
 - The batch runner is sequential and step-transactional, not whole-batch atomic. If step k fails, earlier successful steps remain committed, step k is unchanged, later inputs are skipped, and the error identifies k.
 - Negative input current is valid and hyperpolarizes the membrane.
 
