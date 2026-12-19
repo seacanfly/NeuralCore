@@ -1,7 +1,7 @@
 # M00 Gate Review — 2026-12-20
 
 - Milestone: M00 / V0.0 — Specification freeze and engineering governance
-- Decision: IN_PROGRESS — M00-002 architecture specification independently PASS; awaiting final audit-record exact-head CI and a current-main backup/restore refresh before overall M00 Gate decision.
+- Decision: IN_PROGRESS — M00-002 architecture specification independently PASS; M00-002 is merged and verified; overall M00 remains IN_PROGRESS pending a current-main backup/restore refresh and the final AI Gate Manager decision.
 - Scope: repository documentation, governance and documentation CI only
 - Neural-core implementation: none; no Rust workspace, LIF, neural graph or learning code is included.
 
@@ -15,8 +15,8 @@
 | Main protection waiver and compensating workflow | GOV-EXC-001 + GOV-AUTONOMY-001 | PASS — GitHub remains `protected: false`; no platform protection is claimed |
 | Backup and restore | Bundle SHA-256 `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11`; `git bundle verify`; `git clone --branch main`; `python scripts/validate_docs.py` | PASS — restored commit `950b7b86bcab8355a5a98889af144c6af3604695`; validator passed 20 files, M00–M17 order and Markdown links |
 | Finite M01 task | `tasks/M01-001-rust-workspace-quality-baseline.md` | PASS — Rust workspace only; excludes LIF/neurons/graphs/learning |
-| Modular and runtime hot-swap architecture | `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`, ADR-011, `02`, `03`, `05`, `06`, `12`, `AGENTS` and M01 brief | PASS — PR #2 content head `6f88d40590faaeeb8367445650bb7f03c04ef48f` independently checked; exact-head Documentation CI Run [50521695028](https://github.com/seacanfly/NeuralCore/actions/runs/50521695028) completed successfully on Ubuntu and Windows. The result applies to M00-002 documentation/architecture, not runtime implementation or overall M00 acceptance. |
-| Gate review and AI roles | This file + AI Verifier/Gate Manager decision | PENDING final exact-head CI and separate validation pass |
+| Modular and runtime hot-swap architecture | `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`, ADR-011, `02`, `03`, `05`, `06`, `12`, `AGENTS` and M01 brief | PASS — PR #2 final head `42b46496ca190d19c5d88e7df5c60b543f3fb0f2` independently checked; exact-head Documentation CI Run [50521886175](https://github.com/seacanfly/NeuralCore/actions/runs/50521886175) completed successfully on Ubuntu and Windows; PR #2 merged as `f46124649eca5610001f692078c1a081fcd367de`. The result applies to M00-002 documentation/architecture, not runtime implementation or overall M00 acceptance. |
+| Gate review and AI roles | This file + AI Verifier/Gate Manager decision | AI Verifier PASS for M00-002; overall M00 Gate Manager decision PENDING current-main backup/restore refresh |
 
 ## 2. Backup commands and results
 
@@ -46,9 +46,9 @@ This historical bundle predates PR #1's merge commit `76fb19098a071df06a1460103f
 
 ## 4. AI Gate Manager decision
 
-- Result: PENDING
+- Result: PENDING — M00 remains IN_PROGRESS.
 - Decision commit:
 - Date:
-- Rationale:
+- Rationale: M00-002 architecture specification is independently verified and merged. The available Bundle restores to commit `950b7b86bcab8355a5a98889af144c6af3604695`, which predates current main and PR #2 merge. An updated current-main Bundle and successful restore verification are still required before M00 can be accepted. M01 remains LOCKED.
 
 M01 remains LOCKED until the AI Verifier records PASS and AI Gate Manager records M00 ACCEPTED.
