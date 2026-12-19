@@ -54,26 +54,24 @@ impl LifNeuron {
             });
         }
 
-        let (active_duration_ms, starting_voltage_mv) =
-            match self.state.refractory_until_ms {
-                Some(deadline_ms) if self.state.simulation_time_ms < deadline_ms => {
-                    if step_end_ms <= deadline_ms {
-                        (0.0, self.parameters.reset_potential_mv)
-                    } else {
-                        (
-                            step_end_ms - deadline_ms,
-                            self.parameters.reset_potential_mv,
-                        )
-                    }
+        let (active_duration_ms, starting_voltage_mv) = match self.state.refractory_until_ms {
+            Some(deadline_ms) if self.state.simulation_time_ms < deadline_ms => {
+                if step_end_ms <= deadline_ms {
+                    (0.0, self.parameters.reset_potential_mv)
+                } else {
+                    (
+                        step_end_ms - deadline_ms,
+                        self.parameters.reset_potential_mv,
+                    )
                 }
-                _ => (dt_ms, self.state.membrane_potential_mv),
-            };
+            }
+            _ => (dt_ms, self.state.membrane_potential_mv),
+        };
 
         let integrated_voltage_mv = if active_duration_ms == 0.0 {
             self.parameters.reset_potential_mv
         } else {
-            let input_voltage_mv =
-                self.parameters.membrane_resistance_mohm * input_current_na;
+            let input_voltage_mv = self.parameters.membrane_resistance_mohm * input_current_na;
             if !input_voltage_mv.is_finite() {
                 return Err(NeuronError::NumericalOverflow {
                     operation: "multiplying membrane resistance by input current",
@@ -95,8 +93,7 @@ impl LifNeuron {
                 });
             }
 
-            equilibrium_mv
-                + (starting_voltage_mv - equilibrium_mv) * decay
+            equilibrium_mv + (starting_voltage_mv - equilibrium_mv) * decay
         };
 
         if !integrated_voltage_mv.is_finite() {
@@ -115,8 +112,7 @@ impl LifNeuron {
                 .spike_count
                 .checked_add(1)
                 .ok_or(NeuronError::SpikeCountOverflow)?;
-            let refractory_until_ms =
-                step_end_ms + self.parameters.refractory_period_ms;
+            let refractory_until_ms = step_end_ms + self.parameters.refractory_period_ms;
             if !refractory_until_ms.is_finite() {
                 return Err(NeuronError::NumericalOverflow {
                     operation: "calculating refractory deadline",
@@ -165,11 +161,7 @@ impl NeuronModel for LifNeuron {
         self.state
     }
 
-    fn reset(
-        &mut self,
-        initial_voltage_mv: f64,
-        start_time_ms: f64,
-    ) -> Result<(), NeuronError> {
+    fn reset(&mut self, initial_voltage_mv: f64, start_time_ms: f64) -> Result<(), NeuronError> {
         validate_initial_state(self.parameters, initial_voltage_mv, start_time_ms)?;
         self.state = NeuronState {
             membrane_potential_mv: initial_voltage_mv,
@@ -279,12 +271,7 @@ mod tests {
             assert_eq!(report.spike, None);
         }
         let report = model.step(0.2).expect("threshold crossing");
-        assert_eq!(
-            report.spike,
-            Some(SpikeEvent {
-                timestamp_ms: 14.0
-            })
-        );
+        assert_eq!(report.spike, Some(SpikeEvent { timestamp_ms: 14.0 }));
         assert_close(report.membrane_potential_mv, -65.0);
         assert_eq!(report.refractory_until_ms, Some(16.0));
     }
@@ -299,12 +286,7 @@ mod tests {
         let mut above = neuron();
         let above_report = above.step(1.57625).expect("above-threshold step");
         assert_close(above_report.membrane_potential_mv, -65.0);
-        assert_eq!(
-            above_report.spike,
-            Some(SpikeEvent {
-                timestamp_ms: 1.0
-            })
-        );
+        assert_eq!(above_report.spike, Some(SpikeEvent { timestamp_ms: 1.0 }));
     }
 
     #[test]
@@ -374,12 +356,8 @@ mod tests {
     fn time_overflow_is_transactional() {
         let mut parameters = canonical_parameters();
         parameters.dt_ms = f64::MAX * 0.5;
-        let mut model = LifNeuron::new(
-            parameters,
-            -65.0,
-            f64::MAX * 0.75,
-        )
-        .expect("finite initial state and parameters");
+        let mut model = LifNeuron::new(parameters, -65.0, f64::MAX * 0.75)
+            .expect("finite initial state and parameters");
         let before = model.state();
         assert!(matches!(
             model.step(0.0),
@@ -393,12 +371,8 @@ mod tests {
         let mut parameters = canonical_parameters();
         parameters.dt_ms = f64::MAX * 0.25;
         parameters.refractory_period_ms = f64::MAX * 0.5;
-        let mut model = LifNeuron::new(
-            parameters,
-            -65.0,
-            f64::MAX * 0.5,
-        )
-        .expect("finite initial state and parameters");
+        let mut model = LifNeuron::new(parameters, -65.0, f64::MAX * 0.5)
+            .expect("finite initial state and parameters");
         let before = model.state();
         assert!(matches!(
             model.step(0.2),
@@ -494,7 +468,10 @@ mod tests {
         parameters.tau_m_ms = 0.0;
         assert!(matches!(
             LifNeuron::new(parameters, -65.0, 0.0),
-            Err(NeuronError::InvalidParameter { name: "tau_m_ms", .. })
+            Err(NeuronError::InvalidParameter {
+                name: "tau_m_ms",
+                ..
+            })
         ));
 
         let mut parameters = canonical_parameters();
