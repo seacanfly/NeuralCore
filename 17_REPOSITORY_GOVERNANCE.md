@@ -92,7 +92,7 @@ AI 依 GOV-AUTONOMY-001 及 22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md 負責
 
 ## 9. M00/M01 CI 和原型建立時機
 
-正式政策見 `docs/PROTOTYPE_AND_CI_POLICY.md`。M00 的文件驗證 CI 和 main Bundle 備份／恢復 workflow 已運行並通過；M01 Rust workspace、library/CLI、deterministic tests 和 fmt/check/Clippy/test/doc/build/CLI smoke 的 Windows + Linux CI 已通過；AI Verifier PASS，M01 Gate Review ACCEPTED。M02 LIF task brief、reference tests 和 benchmark specification 必須先凍結，M02 才可從 PLANNED 轉為 READY。算法測試 fixture 必須在該算法開始前凍結，並隨該 milestone 實作，不建立過早且未經驗收的大型神經網絡原型。CD 不在 M00/M01 啟用，需等 M13 release candidate 和獨立批准。
+正式政策見 `docs/PROTOTYPE_AND_CI_POLICY.md`。M00 的文件驗證 CI 和 main Bundle 備份／恢復 workflow 已運行並通過；M01 Rust workspace、library/CLI、deterministic tests 和 fmt/check/Clippy/test/doc/build/CLI smoke 的 Windows + Linux CI 已通過；AI Verifier PASS，M01 Gate Review ACCEPTED。M02-001 LIF task brief、ADR-014、reference vectors v1.0.0 和 acceptance thresholds 已凍結；M02 現為 READY，可在獨立 task branch 開始單神經元實作。算法測試 fixture 必須在該算法開始前凍結，並隨該 milestone 實作，不建立過早且未經驗收的大型神經網絡原型。CD 不在 M00/M01 啟用，需等 M13 release candidate 和獨立批准。
 
 ## 10. 非約束性技術探索
 
