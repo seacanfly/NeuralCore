@@ -86,4 +86,4 @@ Do not start until M00 is ACCEPTED. AI owns technical choices, implementation, C
 ## Implementation note
 
 - Workspace structure: one root package/workspace; logical modules contracts/domain/runtime/adapters; one library plus CLI. No empty crates.
-- Toolchain/target criteria were frozen in M01-001 benchmark spec v1.0.0 before source implementation.
+- Toolchain/target criteria were frozen in M01-001 benchmark spec v1.0.0 before source implementation. The first implementation remains engineering-only and contains no neural simulation functionality.
