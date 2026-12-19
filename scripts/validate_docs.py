@@ -202,7 +202,7 @@ def main() -> int:
         task_text = m03_task.read_text(encoding="utf-8")
         adr_text = m03_adr.read_text(encoding="utf-8")
         vector_text = m03_vectors.read_text(encoding="utf-8")
-        for required in ("M03-001", "Status: READY", "NeuronId", "SynapseId", "delay_steps", "transactional"):
+        for required in ("M03-001", "Status: IN_PROGRESS", "NeuronId", "SynapseId", "delay_steps", "transactional"):
             if required not in task_text:
                 errors.append("M03 task brief is missing frozen requirement: " + required)
         for required in ("Status: Accepted", "generation: u32", "positive integer", "target_id, source_id, synapse_id, event_id", "transactional"):
