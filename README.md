@@ -2,7 +2,7 @@
 
 NeuralCore is a Rust-first research and engineering project for a sparse, dynamic, plastic neural-computation core. Its long-term goal is a continuously learning system that can form and revise associations, selectively activate relevant neural assemblies, preserve traceable knowledge, and progressively develop recall, prediction, generalization, and autonomous learning capabilities.
 
-> **Current project state:** M00 / V0.0 has been ACCEPTED. M01 / V0.1 Rust workspace and engineering quality baseline is ACCEPTED by Gate Review on PR #7. Rust 1.100.1 and the Windows/Linux target matrix are frozen; exact-PR-head Documentation CI and Rust CI passed on Ubuntu and Windows for tested commit `fdc0f53eafc514e3f155a044d57ed75f7766a872`; AI Verifier and M01 Gate Review recorded ACCEPTED on PR #7. M02-001 LIF model, replaceable `NeuronModel` contract, batch runner, tests, demo and informational benchmark are implemented on the isolated task branch and proposed in PR #9; they are not yet merged or accepted. Latest exact-head Documentation CI passed, while Rust CI failed at `cargo fmt --all -- --check` on both OS; later Rust steps did not run.
+> **Current project state:** M00 / V0.0, M01 / V0.1 and M02 / V0.2 are ACCEPTED by their Gate Reviews. M02-001 LIF model, replaceable `NeuronModel` contract, generic batch runner, analytic tests, demo and informational benchmark passed exact-head Windows/Linux Rust CI and Documentation CI; AI Verifier PASS and M02 Gate Review ACCEPTED. PR #9 integration is pending. M03 sparse graph is unlocked for planning only.
 
 ## Start here
 
@@ -21,7 +21,7 @@ NeuralCore is a Rust-first research and engineering project for a sparse, dynami
 - Accepted milestone: **M01 — Rust workspace and engineering quality baseline (ACCEPTED)**.
 - Current accepted capability: **M02-001 — LIF neuron dynamics (Gate ACCEPTED; PR #9 integration pending)**.
 - M02 LIF neuron implementation: **ACCEPTED by Gate Review; PR #9 integration pending**.
-- CI currently validates documentation and automatically backs up/restores main. Rust CI is the M01 deliverable; no deployment/CD pipeline is enabled at this stage.
+- CI validates documentation, runs the M01/M02 Windows/Linux Rust quality and feature checks, and automatically backs up/restores main. No deployment/CD pipeline is enabled at this stage.
 
 ## Repository layout
 
@@ -29,7 +29,7 @@ NeuralCore is a Rust-first research and engineering project for a sparse, dynami
 - `templates/`: task briefs, change proposals, handoffs, implementation reports, benchmark specifications, ADRs, and gate reviews.
 - `scripts/`: repository checks that do not require third-party Python packages.
 - `docs/BUILDING_AND_TESTING.md`: frozen Rust toolchain, platform targets and local build/test commands.
-- `.github/workflows/`: documentation CI, verified main-backup workflow, and the M01 Windows/Linux Rust quality workflow.
+- `.github/workflows/`: documentation CI, verified main-backup workflow, and the Windows/Linux Rust quality, LIF demo and benchmark workflow.
 - `experiments/`: isolated, non-production research prototypes. Nothing here becomes core code without an accepted milestone task and review.
 - `docs/research/`: non-binding technical exploration notes. No technology listed there is an adopted dependency.
 - `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`: mandatory system-wide contract, module registry, state migration, hot-swap lifecycle, rollback and verification standard.
@@ -61,7 +61,7 @@ The remote repository is [seacanfly/NeuralCore](https://github.com/seacanfly/Neu
 
 **Platform state: `main` is not protected** (`protected: false`). The owner has explicitly waived GitHub branch protection and rulesets; the repository will remain Private and no plan upgrade is required. This is a documented policy exception, not a technical control. GitHub can still permit direct pushes, force pushes, or branch deletion according to user permissions. Compensating controls are mandatory: AI agents use task branches only, changes go through PRs, CI must pass for the exact PR head, an AI Verifier must independently pass the change, and the AI Integrator merges the PR. AI never writes directly to `main`; no owner code review or per-PR merge approval is required. See `docs/decisions/GOV-EXC-001-main-branch-protection-waiver.md`.
 
-The Documentation CI workflow is active. The main push and PR checks for each change must be verified against the exact commit being integrated; the latest run IDs and results are recorded in `PROJECT_LEDGER.md` and the live PR checks. The AI Integrator must always use the live PR head SHA and confirm every applicable CI job is green before merging. Because platform branch protection is intentionally waived, AI manually verifies exact-head CI results before merging; GitHub does not enforce required checks. Rust CI runs the M01 quality baseline on the frozen Windows/Linux matrix.
+The Documentation CI workflow is active. The main push and PR checks for each change must be verified against the exact commit being integrated; the latest run IDs and results are recorded in `PROJECT_LEDGER.md` and the live PR checks. The AI Integrator must always use the live PR head SHA and confirm every applicable CI job is green before merging. Because platform branch protection is intentionally waived, AI manually verifies exact-head CI results before merging; GitHub does not enforce required checks. Rust CI runs the M01 quality baseline and accepted M02 LIF checks on the frozen Windows/Linux matrix.
 
 The AI-managed Repository Backup workflow creates a verified current-main Git bundle on each main push and weekly, then stores it as a downloadable GitHub Actions artifact with SHA-256 and restore manifest (90-day artifact retention, subject to repository limits). The artifact is a separate recovery copy from the Git ref, but it remains within GitHub; it is not an independent cross-provider/offline backup. The ledger records the exact commit, artifact ID, checksum and restore result.
 
