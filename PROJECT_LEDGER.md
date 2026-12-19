@@ -89,7 +89,7 @@
 
 This is the historical recovery evidence used for the M00-003 baseline; it is not the latest main backup.
 
-### 5.2 Latest verified main backup after M01 acceptance
+### 5.2 Latest verified main backup after M02 planning integration
 
 | 項目 | 已核實結果 |
 |---|---|
