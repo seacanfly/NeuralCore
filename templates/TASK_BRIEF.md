@@ -24,7 +24,7 @@ Describe one measurable outcome. Do not combine unrelated goals.
 - `...`
 
 ## 4. Pre-conditions
-- Previous milestone status:
+- Required dependency capabilities and their Gate states:
 - Required ADRs/specifications:
 - Required fixtures/data:
 - Required benchmark specification:
@@ -48,10 +48,11 @@ Describe one measurable outcome. Do not combine unrelated goals.
 - Security/privacy impact:
 - Rollback plan:
 
-## 9. Approval
-- Required approval:
-- Approved by:
-- Approval timestamp / conversation reference:
+## 9. Decision and authorization
+- AI Technical Lead decision (routine delegated work): ACCEPTED / REJECTED / REVISED / BLOCKED
+- AI Verifier: PASS / FAIL / BLOCKED
+- Owner authorization required? YES / NO
+- If YES, identify the exact reserved action under GOV-AUTONOMY-001 and record operation-specific authorization; otherwise AI proceeds without Owner review or merge approval.
 
 ## 10. Completion report
 - Changed paths:
