@@ -18,10 +18,11 @@ Make the owner's standing delegation operational and consistent across the entir
 ## Scope
 
 - Add the AI operating model and owner reporting contract.
-- Add the FR/FTS/NFR requirements traceability matrix.
+- Add the FR/FTS/NFR requirements traceability matrix with stable NFR-001..NFR-010 identifiers.
 - Add ADR-012 and synchronize authority, Git, roadmap, recovery, templates, status, entry points and repository governance docs.
 - Replace strict ordinal milestone locking with dependency-based Gates; keep all final requirements and objective acceptance evidence.
 - Correct the M00 backup criterion so the historical Bundle is not counted as current-main evidence.
+- Add a read-only GitHub Actions workflow that creates, verifies, restores and stores a current-main Bundle artifact on main pushes and weekly.
 - Extend the documentation validator to require and validate the new governance/traceability docs.
 
 ## Explicit exclusions
@@ -39,6 +40,7 @@ Make the owner's standing delegation operational and consistent across the entir
 - Every FR-001..FR-017 and FTS-001..FTS-008 appears in the traceability matrix with modules, planned gates and concrete verification directions.
 - M00 historical backup evidence is correctly marked historical; current-main bundle/restore remains PENDING until actually verified.
 - Documentation validator passes and GitHub Actions CI succeeds on Ubuntu and Windows for the exact PR head.
+- After merge, Repository Backup workflow succeeds on the new main commit, uploads the bundle/SHA-256/manifest, and its logs show clean restore plus restored docs validation PASS.
 - AI Verifier independently checks the complete diff and Gate Manager records the result. No owner code review or routine approval is required.
 
 ## Verification plan
