@@ -4,11 +4,11 @@
 > 文件基線：0.6.1（AI-operated Git / adaptive planning）
 > 當前能力階段：M01 / V0.1 — Rust workspace 與工程品質基線（IN_PROGRESS）
 > M00 Gate：**ACCEPTED**
-> 核心功能：M01 engineering API/CLI 已在 task branch IMPLEMENTED，尚待精確 CI／Verifier 驗收；neural-core 行為尚未實作
+> 核心功能：M01 engineering API/CLI 已在 task branch IMPLEMENTED；PR #7 exact-head CI 在測試提交 `5cd463a76d04fb91457f884ee7697f5874705a6d` 通過，後續僅文件更新的最新提交待最終 CI rerun 與 Verifier；neural-core 行為尚未實作
 
 ## 1. 專案現況摘要
 
-NeuralCore 的最終目標、主要系統架構、模組化／熱替換標準、AI 自主開發與 Git 維護規則、依賴式路線圖及需求追蹤矩陣已建立。M00 的規格、治理、current-main 備份／恢復及獨立驗收均已通過。M01-001 已凍結 Rust 1.100.1 與 Windows/Linux target matrix，並在隔離分支建立最小 workspace、library/CLI、deterministic tests 和 Rust CI；exact-head CI 已通過；待獨立 Verifier 與 Gate。
+NeuralCore 的最終目標、主要系統架構、模組化／熱替換標準、AI 自主開發與 Git 維護規則、依賴式路線圖及需求追蹤矩陣已建立。M00 的規格、治理、current-main 備份／恢復及獨立驗收均已通過。M01-001 已凍結 Rust 1.100.1 與 Windows/Linux target matrix，並在隔離分支建立最小 workspace、library/CLI、deterministic tests 和 Rust CI；exact-head CI 已在測試提交 `5cd463a76d04fb91457f884ee7697f5874705a6d` 通過；後續文件更新提交待最終 CI rerun；待獨立 Verifier 與 Gate。
 
 **實際狀態必須區分：**
 - 已定義：文件中有要求，但不代表程式存在。
