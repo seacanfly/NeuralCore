@@ -118,7 +118,7 @@ No benchmark performance threshold is claimed in M03.
 
 ## 10. Decision
 
-- AI Technical Lead: M03-001 READY; numerical/event semantics frozen in ADR-015 and reference vectors v1.0.0.
+- AI Technical Lead: M03-001 IN_PROGRESS; graph/event semantics remain frozen in ADR-015 and reference vectors v1.0.0.
 - AI Verifier: must independently check the frozen docs and implementation evidence before M03 Gate.
 - Owner authorization required: NO; routine graph design and Git operations are delegated under GOV-AUTONOMY-001.
 
