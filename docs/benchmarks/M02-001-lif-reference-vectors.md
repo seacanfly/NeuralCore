@@ -102,7 +102,15 @@ This case verifies exponential stability for a step larger than the membrane tim
 
 ## 6. Informational performance baseline
 
-Use a fixed 1,000,000-step deterministic current sequence, record:
+Use exactly 1,000,000 steps. For zero-based step index n, select current from the repeating four-value pattern `[0.05, 0.10, -0.05, 0.0]` nA using `pattern[n % 4]`. This sequence exercises depolarizing, hyperpolarizing and zero-current input without intending to trigger spikes under the canonical parameters.
+
+Implement the benchmark as a stable custom Cargo bench target (`harness = false`) with no third-party dependency. Run it using:
+
+```text
+cargo bench --bench lif_baseline --locked
+```
+
+Record:
 - exact compiler and Cargo versions;
 - OS/runner and CPU architecture;
 - parameter values and input sequence definition;
