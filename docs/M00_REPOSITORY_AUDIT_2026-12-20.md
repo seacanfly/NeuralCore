@@ -59,7 +59,7 @@ The Bundle is maintained as a downloadable recovery artifact outside the GitHub 
 
 ## M00 conclusion
 
-M00 remains `IN_PROGRESS`, not `VERIFIED` and not `ACCEPTED`. The platform branch-protection criterion is satisfied by the explicitly approved owner exception GOV-EXC-001 and the documented manual compensating workflow; GitHub still reports `protected: false`.
+M00 remains `IN_PROGRESS`, not `VERIFIED` and not `ACCEPTED`. The platform branch-protection criterion is satisfied by the explicitly approved owner exception GOV-EXC-001 and the documented AI-managed compensating workflow; GitHub still reports `protected: false`.
 
 Completed evidence:
 - GitHub remote exists and is Private.

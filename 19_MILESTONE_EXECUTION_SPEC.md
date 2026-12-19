@@ -359,7 +359,7 @@
 
 **驗收標準：**
 - [ ] 預測資料的 train／validation／test 按序列或來源切分，避免相鄰樣本洩漏。
-- [ ] 在預先凍結的平衡 synthetic sequence benchmark 上，完整方法較 majority/frequency baseline 至少提升 10 個百分點；若資料定義使此比較不適用，替代 baseline 必須在開始前批准。
+- [ ] 在預先凍結的平衡 synthetic sequence benchmark 上，完整方法較 majority/frequency baseline 至少提升 10 個百分點；若資料定義使此比較不適用，AI Technical Lead 必須在 benchmark 執行前提出替代 baseline 規格，AI Verifier 確認公平性與可重現性；不得在看到結果後更換 baseline。若會改變最終目標則交由 Owner 決定。
 - [ ] 正確 reward 對應的學習效果顯著優於隨機 reward 和 reward 關閉的消融組；至少 5 個固定 seeds，報告平均、標準差和每個 seed 結果。
 - [ ] eligibility trace 按時間衰減；超出有效時間窗的 reward 不得改動無關連接。
 - [ ] calibration 指標（如 ECE）≤ 0.15，或在開始前選擇並凍結另一個適合該任務的校準門檻。

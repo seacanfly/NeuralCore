@@ -53,7 +53,7 @@
 R2 技術決策可由 AI 自主選擇，須記錄 Change Proposal／ADR 並獨立驗證。只有 GOV-AUTONOMY-001 第 6 節保留事項（最終目標、公開性、付費、憑證／權限、不可逆資料破壞、共享歷史重寫、外部部署等）才等待 Owner 逐項授權。
 禁止未批准的 destructive Git 命令、force push、批量刪除、秘密資料存取和任意遠端腳本。
 
-先回報現況、風險、修改計畫與驗收方式。經批准後才實作。
+先在 task brief 記錄現況、風險、修改計畫與驗收方式；常規任務不需等待 Owner 批准即可執行。只有 GOV-AUTONOMY-001 第 6 節保留事項才要求 operation-specific Owner authorization。
 完成時記錄精確命令、實際測試結果、未執行項目、commit/PR/merge hash 和剩餘風險。AI Verifier 必須獨立核對；條件通過後 AI Integrator 可合併，AI Gate Manager 可接受 milestone 並解鎖下一階段，不需要 Owner 逐次批准。對 Owner 的報告聚焦實作、進度、測試方法與結果。
 同步更新 PROJECT_LEDGER.md、01_PROJECT_STATUS.md 和相關文件。不得把 PLANNED / IMPLEMENTED 說成 VERIFIED。
 如遇到與文件衝突、超出允許範圍或可能破壞資料的情況，立即停止並詢問使用者。
