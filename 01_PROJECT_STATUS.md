@@ -25,14 +25,16 @@ M01 workspace、engineering library/CLI smoke API 和測試已 ACCEPTED 並合�
 | GitHub repository | seacanfly/NeuralCore |
 | Visibility | Private |
 | Default branch | main |
-| Live main HEAD | `e12782434aad2f23e4991b818457162fd6c47c1b`（M01 PR #7 squash merge） |
+| Live main HEAD | `3359de5639bbf5da4b532b7f77847f472f94f901`（M02 planning PR #8 squash merge；M01 PR #7 merge remains `e127824...`） |
 | main branch protection | GitHub API 回報 protected:false；依 GOV-EXC-001 豁免 |
 | PR #5 | 已合併；AI-owned Git／adaptive roadmap／traceability／backup workflow |
 | PR #5 exact-head CI | Run 50526926199；Ubuntu／Windows 均 success |
 | PR #5 main push CI | Run 50527229776；Ubuntu／Windows 均 success |
-| Current-main Backup | Run 50532117387；completed/success；artifact 17327710578；restored HEAD `e12782434aad2f23e4991b818457162fd6c47c1b` |
-| M01 Documentation CI | Run 50532117959；Ubuntu／Windows success on main `e12782434aad2f23e4991b818457162fd6c47c1b` |
-| M01 Rust CI / clean-checkout repeat | Run 50532117464；Ubuntu／Windows success on main `e12782434aad2f23e4991b818457162fd6c47c1b`；same tree as tested PR head |
+| Current-main Backup | Run 50533147905；completed/success；artifact 17327632295；restored HEAD `3359de5639bbf5da4b532b7f77847f472f94f901` |
+| M01 post-merge Documentation CI | Run 50532117959；Ubuntu／Windows success on M01 merge tree |
+| M01 Rust CI / clean-checkout repeat | Run 50532117464；Ubuntu／Windows success on M01 merge tree；same tree as tested PR head
+| Latest main Documentation CI | Run 50533147961；Ubuntu／Windows success on `3359de5639bbf5da4b532b7f77847f472f94f901` |
+| Latest main Rust CI | Run 50533147951；Ubuntu／Windows success on `3359de5639bbf5da4b532b7f77847f472f94f901` | |
 | Release / tags | 尚無正式產品 release |
 | License | 未選擇；不得自行新增或宣稱開源 |
 
