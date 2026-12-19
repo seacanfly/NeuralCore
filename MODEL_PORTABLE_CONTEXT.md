@@ -33,6 +33,7 @@ The current active stage is M00 / V0.0 and it is not yet ACCEPTED. M01 is LOCKED
 - Memory: working, episodic, and semantic memory; replay and consolidation to mitigate catastrophic forgetting.
 - Perception: final goal includes raw text, image, audio, video, and other modalities. Early versions may use replaceable encoders; future work may develop self-supervised encoders. Raw input must remain traceable.
 - Model independence: no core dependency on a specific AI provider, model name, cloud API, embedding vendor, or chat platform. All external model functionality must be behind versioned adapters.
+- Modular/runtime replaceability: all major capabilities follow `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`; callers depend on versioned contracts, while compatible algorithms, network instances, adapters, datasets and backends can be switched at runtime using prepare/validate/atomic activate/drain/rollback.
 - Platform: Windows is the primary development environment, but the design must remain cross-platform for Windows and Linux.
 - Scale: tens of millions of neurons is a long-term research target, not a current performance guarantee.
 - Optimization: first establish a correct deterministic CPU reference implementation; only then benchmark and add parallelism, SIMD, GPU, or partitioning.
@@ -49,6 +50,7 @@ The current active stage is M00 / V0.0 and it is not yet ACCEPTED. M01 is LOCKED
 8. Treat external model outputs as proposals or evidence, not automatically verified facts.
 9. Different embedding/feature spaces are not compatible merely because their dimensions match. Require explicit space IDs and alignment/migration tests.
 10. Keep the system inspectable, reproducible, versioned, testable, and recoverable.
+11. Keep major capabilities independently replaceable; do not couple callers to concrete implementations. For H0–H2 hot swaps, require compatibility, state migration, generation safety and rollback. Do not assume a stable Rust native plugin ABI.
 
 ## Training loop target
 
@@ -111,6 +113,7 @@ For full requirements and acceptance criteria, read:
 - `18_OWNER_SETUP_CHECKLIST.md`
 - `19_MILESTONE_EXECUTION_SPEC.md`
 - `20_EVALUATION_AND_GATE_POLICY.md`
+- `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`
 
 If these files are unavailable, use this context as a summary, clearly state that the full specification was not available, and avoid inventing details beyond it.
 
