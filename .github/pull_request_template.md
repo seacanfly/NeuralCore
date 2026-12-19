@@ -27,4 +27,6 @@
 - [ ] Documentation and PROJECT_LEDGER updated.
 - [ ] CI passes.
 - [ ] No tests/checks weakened or removed.
-- [ ] Owner review required; author/AI has not self-approved.
+- [ ] AI Verifier completed independent evidence review.
+- [ ] AI Integrator checked exact-head CI and will merge only after all conditions pass.
+- [ ] No Owner source review or routine merge approval is required under GOV-AUTONOMY-001.
