@@ -4,7 +4,7 @@
 > 文件基線：0.6.1（AI-operated Git / adaptive planning）
 > 當前能力階段：M03 / V0.3 — 稀疏神經圖與脈衝事件傳播（ACCEPTED and MERGED；PR #11 main commit `f5537ed2581bad56cc1555b5d57c4946ad346d1c`）
 > M00 Gate：**ACCEPTED**
-> 核心功能：M01 engineering workspace／API／CLI／CI 已 ACCEPTED；M02-001 LIF model、NeuronModel contract、batch runner、tests、demo 和 benchmark 已 ACCEPTED 並合併至 main；post-merge Windows/Linux CI 和 Repository Backup 通過。M03-001 sparse graph implementation 已通過 M03 Gate Review；PR #11 integration pending
+> 核心功能：M01 engineering workspace／API／CLI／CI 已 ACCEPTED；M02-001 LIF model、NeuronModel contract、batch runner、tests、demo 和 benchmark 已 ACCEPTED 並合併至 main；post-merge Windows/Linux CI 和 Repository Backup 通過。M03-001 sparse graph implementation 已通過 M03 Gate Review 並合併至 main；post-merge CI 和 Repository Backup 通過
 
 ## 1. 專案現況摘要
 
