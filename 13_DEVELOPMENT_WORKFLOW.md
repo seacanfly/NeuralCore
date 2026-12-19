@@ -25,7 +25,7 @@
 
 - 一個任務應只有一個主要成果，例如「實作 LIF 的單步更新」，而不是「完成整個神經引擎」。
 - 若任務涉及多個互不依賴的功能，先拆成多個任務。
-- 一次 AI 工作階段只應持有一個主要任務；額外發現的問題先記錄為新任務，不順手擴大範圍。
+- 一次 AI 工作階段只應持有一個主要任務；互不依賴的任務可由不同代理在隔離 branch/worktree 並行，使用單一 Integrator。額外發現的問題先記錄為新任務，不順手擴大範圍。
 - 預設只修改任務允許清單中的檔案。若因一致性／測試需要修改清單外文件，AI Technical Lead 更新 task brief 並說明理由，AI Verifier 檢查擴展範圍；超出當前 milestone 的功能不提前實作。
 - 若需要大幅重構才能完成任務，暫停實作，先提交變更提案。
 
@@ -55,11 +55,11 @@ git diff --stat
 git diff --check
 ```
 
-若工作目錄有使用者尚未提交的變更：
+若工作目錄有使用者或其他代理尚未提交的變更：
 
 - 不得覆蓋、重設、格式化或清理這些變更；
-- 先辨識哪些檔案屬於本任務；
-- 若修改可能互相衝突，停止並請使用者決定如何保存／隔離；
+- AI 優先使用獨立 clone/worktree 和 task branch，從已驗證遠端基線繼續；
+- 如果任務確實依賴不可存取的 local-only 內容，明確記錄 BLOCKED 原因，再只詢問該項必要存取，不得要求 Owner 做常規 Git 清理；
 - 不得以「讓測試通過」為理由丟棄既有工作。
 
 若目前已在其他 AI 的工作分支，除非使用者明確要求，不能擅自切換或重寫該分支。
@@ -122,10 +122,10 @@ cargo doc --workspace --no-deps
 
 ## 10. 強制里程碑鎖（不可由任一 AI 豁免）
 
-- 開始任務前先從 `PROJECT_LEDGER.md` 讀取 current milestone 和 Gate decision。
-- 依 `06_ROADMAP_AND_ACCEPTANCE.md` 與 `19_MILESTONE_EXECUTION_SPEC.md`，只能處理 current milestone 的工作。
-- 下一階段只有在所有 mandatory criteria 通過、AI Verifier 獨立給出 PASS、AI Gate Manager 記錄 `ACCEPTED` 後才能開始；不需要 Owner 手動簽核。
+- 開始任務前先從 `PROJECT_LEDGER.md` 讀取 current tasks、依賴圖和 Gate decision。
+- 依 `06_ROADMAP_AND_ACCEPTANCE.md`、`19_MILESTONE_EXECUTION_SPEC.md` 和 `23_REQUIREMENTS_TRACEABILITY_MATRIX.md`，只處理前置依賴已 ACCEPTED 的工作。
+- 某能力只有在 mandatory criteria 通過、AI Verifier PASS、AI Gate Manager 記錄 ACCEPTED 後，才可解鎖依賴它的工作；不相關工作可並行，不需要 Owner 手動簽核。
 - 實作前凍結 Benchmark Specification；若門檻或測試集尚未凍結，任務只能做規格準備。
 - Gate Review 必須填寫 `templates/MILESTONE_GATE_REVIEW.md`，記錄 Verifier 與 Gate Manager 結論、commit、原始測試結果和證據位置。
-- 任何 mandatory criterion 失敗或不可驗證，狀態改為 BLOCKED，修復範圍留在當前 milestone。
-- 不允許「大部分通過」「之後再補」作為跨階段理由。
+- 任何 mandatory criterion 失敗或不可驗證，該能力改為 BLOCKED；只阻塞依賴它的工作，其他獨立工作流可繼續。
+- 不允許「大部分通過」「之後再補」作為 Gate 通過理由。
