@@ -2,9 +2,9 @@
 
 > 狀態基準日：2026-12-20
 > 文件基線：0.6.1（AI-operated Git / adaptive planning）
-> 當前能力階段：M02 / V0.2 — 單神經元 LIF 動力學（IN_PROGRESS；M01 ACCEPTED）
+> 當前能力階段：M02 / V0.2 — 單神經元 LIF 動力學（ACCEPTED；PR #9 integration pending）
 > M00 Gate：**ACCEPTED**
-> 核心功能：M01 engineering workspace／API／CLI／CI 已 ACCEPTED；M02-001 LIF task brief、ADR-014 和 reference vectors v1.0.0 已凍結；LIF model、NeuronModel contract、batch runner、tests、demo 和 benchmark 正在獨立 task branch 實作，CI 驗證尚未完成
+> 核心功能：M01 engineering workspace／API／CLI／CI 已 ACCEPTED；M02-001 LIF model、NeuronModel contract、batch runner、tests、demo 和 benchmark 已通過 Windows/Linux exact-head CI、AI Verifier 和 M02 Gate Review；狀態 ACCEPTED，PR #9 integration pending
 
 ## 1. 專案現況摘要
 
@@ -16,7 +16,7 @@ NeuralCore 的最終目標、主要系統架構、模組化／熱替換標準、
 - VERIFIED：凍結的測試和驗收證據實際通過。
 - ACCEPTED：AI Verifier PASS 後，由 AI Gate Manager 記錄接受。
 
-M01 workspace、engineering library/CLI smoke API 和測試已 ACCEPTED 並合併至 main `e12782434aad2f23e4991b818457162fd6c47c1b`。M02-001 task brief、ADR-014 和 reference vectors v1.0.0 已凍結；M02 implementation 正在 `feat/M02-001-lif-neuron-dynamics` 進行，尚未 VERIFIED／ACCEPTED。神經圖、突觸、學習算法及 hot-swap runtime 仍未實作。
+M01 workspace、engineering library/CLI smoke API 和測試已 ACCEPTED 並合併至 main `e12782434aad2f23e4991b818457162fd6c47c1b`。M02-001 implementation 已 ACCEPTED；PR #9 的 exact-head CI、AI Verifier 和 Gate Review 全部通過，integration pending。神經圖、突觸、學習算法及 hot-swap runtime 仍未實作。
 
 ## 2. Repository 與 CI 真實狀態
 
