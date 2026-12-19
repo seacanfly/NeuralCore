@@ -86,7 +86,7 @@ Run the same small branching/fan-in graph, seeds, region map, Top-K policy, gate
 
 ## 10. Continuation fixture
 
-Run a graph with a delayed event whose due step exceeds the first call's step-advance budget. The first call must return a continuation with the graph's pending event intact. Resume with the same graph, policy and gate using a sufficient additional step budget; the final active IDs, trace, counters, graph step and pending-event count must equal an uninterrupted run. A snapshot attempt while suspended is rejected.
+Run a graph with a delayed event whose due step exceeds the first call's step-advance budget. The first call must return a continuation with the graph's pending event intact. Resume with the same graph, region map, policy, gate and episode budgets using a sufficient additional per-call step budget; the final active IDs, trace, counters, graph step and pending-event count must equal an uninterrupted run. A snapshot attempt while suspended is rejected.
 
 ## 11. Trace fixture
 
