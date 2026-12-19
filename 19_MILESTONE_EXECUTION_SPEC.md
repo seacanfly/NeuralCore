@@ -7,7 +7,7 @@
 
 每個階段均有：**目的、前置條件、必須實現、明確不做、交付物、驗收測試、退出條件**。表格中的標準是最低門檻；該階段任務 Brief 可增加更嚴格門檻，不可未經批准降低門檻。
 
-通用驗收：安全 Rust；變更符合凍結任務範圍；相關測試全通過；`cargo fmt`、`cargo check`、`cargo clippy -D warnings`、`cargo test` 適用時通過；文件和 API 同步；沒有未解決的高嚴重度問題；完成 Gate Review；AI Verifier PASS，AI Gate Manager ACCEPTED（依 GOV-AUTONOMY-001，無需 Owner 逐次簽核）。
+通用驗收：安全 Rust；所有可替換能力遵守 `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md` 的 contract/version/lifecycle 要求；變更符合凍結任務範圍；相關測試全通過；`cargo fmt`、`cargo check`、`cargo clippy -D warnings`、`cargo test` 適用時通過；文件和 API 同步；沒有未解決的高嚴重度問題；完成 Gate Review；AI Verifier PASS，AI Gate Manager ACCEPTED（依 GOV-AUTONOMY-001，無需 Owner 逐次簽核）。
 
 ---
 
@@ -23,6 +23,7 @@
 3. 建立 `AGENTS.md`、`PROJECT_LEDGER.md`、任務 Brief、Gate Review 和 AI handoff 流程。
 4. 在實際 Git Repository 核實 main 的真實保護狀態、PR／CI 行為和備份位置；若 Owner 明確選擇不啟用平台保護，保存 Owner 決策例外與 AI 管理的 PR／CI／Verifier／Integrator 補償流程。
 5. 建立需求 ID → 模組 → 測試 → Gate 的追蹤表。
+6. 凍結全系統模組化與運行時熱切換標準，明確契約版本、狀態遷移、原子啟用、排空、回滾與 Rust 插件安全邊界。
 
 **明確不做：**不寫神經模擬程式、不接模型 API、不做算法原型。
 
@@ -35,6 +36,7 @@
 - [x] 若 main 未啟用平台保護，必須有 Owner 明確批准的決策紀錄，並定義 branch → PR → exact-head CI → AI Verifier → AI Integrator merge 的補償流程；不可宣稱平台保護已啟用。證據：`docs/decisions/GOV-EXC-001-main-branch-protection-waiver.md` 與 `GOV-AUTONOMY-001`。
 - [x] Git 備份／恢復演練至少完成一次：從工作 repository 之外的可下載 Bundle 恢復測試 clone，核對 commit hash 並執行文件驗證器。證據：Bundle SHA-256 `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11`；恢復 commit `950b7b86bcab8355a5a98889af144c6af3604695`；`git bundle verify`、`git clone --branch main`、`python scripts/validate_docs.py` 均通過。額外長期異地副本屬建議冗餘。
 - [x] 已建立具體有限範圍的 M01 任務 Brief `tasks/M01-001-rust-workspace-quality-baseline.md`；僅授權 Rust workspace／工程品質基線，不包含 LIF 或神經網絡功能。
+- [x] 已凍結全系統模組化與運行時熱切換標準 `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`，並與 `02`、`03`、`05`、`06`、`09`、`12`、`AGENTS` 和 M01 Brief 建立追蹤關係；實作仍依各 milestone 鎖定，不提前交付 runtime hot-swap 程式碼。
 - [ ] AI Verifier 完成獨立證據檢查，AI Gate Manager 記錄 M00 ACCEPTED；無需 Owner 手動簽核。
 
 **退出：**M00 `ACCEPTED` 後才可進 M01。
@@ -48,11 +50,12 @@
 **前置條件：**M00 `ACCEPTED`；M01 Brief 與 CI 平台矩陣已凍結。
 
 **必須實現：**
-1. Rust stable workspace、模組 crate 邊界與最小 library API。
+1. Rust stable workspace、模組 crate 邊界與最小 library API；邊界遵循 ADR-011 和 `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`，保留 contracts/domain/runtime/adapters 的邏輯分離。
 2. 明確的錯誤型別、設定載入、log／tracing 基線。
 3. CI 執行 format、check、clippy、test、doc。
 4. 固定 toolchain 和依賴鎖定策略；可重現 build。
 5. 一個最小 CLI 或 example，確認外部程式可呼叫核心 library。
+6. 只建立 M01 範圍需要的最小 crate/module 基線；runtime registry、plugin loader、network hot swap 和 state migration engine 不屬 M01 實作範圍。
 
 **明確不做：**不實作 LIF、神經圖、學習算法、外部模型接口或認知功能。
 
