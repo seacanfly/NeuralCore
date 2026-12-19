@@ -1,12 +1,12 @@
 # NeuralCore — Portable Project Context
 
-As of 2026-12-20, **M00 / V0.0, M01 / V0.1 and M02 / V0.2 are ACCEPTED by their Gate Reviews**. M02 PR #9 is merged at `47652a6435f17e32b47500f465ce902c9fbcc3eb`; post-merge Documentation CI, Rust CI and Repository Backup passed. M03-001 sparse graph task brief, ADR-015 and reference vectors v1.0.0 are frozen; M03 is READY and implementation has not started.
+As of 2026-12-20, **M00 / V0.0, M01 / V0.1 and M02 / V0.2 are ACCEPTED by their Gate Reviews**. M02 PR #9 is merged at `47652a6435f17e32b47500f465ce902c9fbcc3eb`; post-merge Documentation CI, Rust CI and Repository Backup passed. M03-001 sparse graph task brief, ADR-015 and reference vectors v1.0.0 are frozen; M03 implementation is IN_PROGRESS on `feat/M03-001-sparse-graph` and has not passed Gate.
 
 ## Current repository state
 
 - Repository: `seacanfly/NeuralCore` (private).
-- Main HEAD after M02 implementation merge: `47652a6435f17e32b47500f465ce902c9fbcc3eb` (PR #9 merged).
-- Latest main Repository Backup: run `50535697839`, artifact `17327794960`, restored to the exact main HEAD above.
+- Main HEAD after M03 planning merge: `37ce7c3543d1622de52cf96dc05350e1895c728b` (PR #10 merged).
+- Latest main Repository Backup: run `50536560875`, artifact `17329246137`, restored to the exact main HEAD above.
 - M01 accepted merge: PR #7, commit `e12782434aad2f23e4991b818457162fd6c47c1b`.
 - M02 accepted implementation: PR #9, branch `feat/M02-001-lif-neuron-dynamics`.
 - M02 tested implementation head: `84652b6b6fd9338a7ccc16ac1373f8345d5ad206`.
@@ -42,7 +42,7 @@ Accepted by Gate Review and merged in PR #9; post-merge CI and backup passed.
 
 ## Next milestone
 
-M03-001 sparse graph is READY. The task brief, ADR-015 and reference vectors/benchmark v1.0.0 are frozen on `planning/M03-001-sparse-graph`. Implementation has not started; after the planning PR passes exact-head Documentation CI and merges, AI may create `feat/M03-001-sparse-graph` and implement only the frozen scope.
+M03-001 sparse graph implementation is IN_PROGRESS on `feat/M03-001-sparse-graph`. The task brief, ADR-015 and reference vectors/benchmark v1.0.0 are frozen and planning PR #10 is merged. The feature branch contains graph IDs, sparse adjacency, synapse lifecycle, event scheduling, cancellation, tests, demo and benchmark; exact-head Windows/Linux CI and M03 Gate are pending.
 
 M02 does **not** include synapses, graph propagation, event networks, STDP, plasticity, learning, knowledge, memory, cognition or hot-swap runtime. Those remain future milestones.
 
