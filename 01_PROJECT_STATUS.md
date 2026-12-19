@@ -2,7 +2,7 @@
 
 > 狀態基準日：2026-12-20
 > 文件基線：0.6.1（AI-operated Git / adaptive planning）
-> 當前能力階段：M03 / V0.3 — 稀疏神經圖與脈衝事件傳播（ACCEPTED by M03 Gate Review；PR #11 integration pending；M02 ACCEPTED and merged）
+> 當前能力階段：M03 / V0.3 — 稀疏神經圖與脈衝事件傳播（ACCEPTED and MERGED；PR #11 main commit `f5537ed2581bad56cc1555b5d57c4946ad346d1c`）
 > M00 Gate：**ACCEPTED**
 > 核心功能：M01 engineering workspace／API／CLI／CI 已 ACCEPTED；M02-001 LIF model、NeuronModel contract、batch runner、tests、demo 和 benchmark 已 ACCEPTED 並合併至 main；post-merge Windows/Linux CI 和 Repository Backup 通過。M03-001 sparse graph implementation 已通過 M03 Gate Review；PR #11 integration pending
 
@@ -16,7 +16,7 @@ NeuralCore 的最終目標、主要系統架構、模組化／熱替換標準、
 - VERIFIED：凍結的測試和驗收證據實際通過。
 - ACCEPTED：AI Verifier PASS 後，由 AI Gate Manager 記錄接受。
 
-M01 workspace、engineering library/CLI smoke API 和測試已 ACCEPTED 並合併至 main `e12782434aad2f23e4991b818457162fd6c47c1b`。M02-001 implementation 已 ACCEPTED 並由 PR #9 合併至 main `47652a6435f17e32b47500f465ce902c9fbcc3eb`；exact-head CI、AI Verifier、Gate、post-merge CI 和 backup 全部通過。M03-001 implementation 已通過 M03 Gate Review 並 ACCEPTED；PR #11 integration 和 post-merge CI/backup pending。學習算法、持久化和 hot-swap runtime 仍未實作。學習算法、持久化和 hot-swap runtime 仍未實作。
+M01 workspace、engineering library/CLI smoke API 和測試已 ACCEPTED 並合併至 main `e12782434aad2f23e4991b818457162fd6c47c1b`。M02-001 implementation 已 ACCEPTED 並由 PR #9 合併至 main `47652a6435f17e32b47500f465ce902c9fbcc3eb`；exact-head CI、AI Verifier、Gate、post-merge CI 和 backup 全部通過。M03-001 implementation 已通過 M03 Gate Review 並合併至 main；post-merge Documentation CI、Rust CI 和 Repository Backup 均通過。學習算法、持久化和 hot-swap runtime 仍未實作。學習算法、持久化和 hot-swap runtime 仍未實作。
 
 ## 2. Repository 與 CI 真實狀態
 
@@ -25,18 +25,18 @@ M01 workspace、engineering library/CLI smoke API 和測試已 ACCEPTED 並合�
 | GitHub repository | seacanfly/NeuralCore |
 | Visibility | Private |
 | Default branch | main |
-| Live main HEAD | `37ce7c3543d1622de52cf96dc05350e1895c728b`（M03 planning PR #10 squash merge） |
+| Live main HEAD | `f5537ed2581bad56cc1555b5d57c4946ad346d1c`（M03 implementation PR #11 squash merge） |
 | main branch protection | GitHub API 回報 protected:false；依 GOV-EXC-001 豁免 |
 | PR #5 | 已合併；AI-owned Git／adaptive roadmap／traceability／backup workflow |
 | PR #5 exact-head CI | Run 50526926199；Ubuntu／Windows 均 success |
 | PR #5 main push CI | Run 50527229776；Ubuntu／Windows 均 success |
-| Current-main Backup | Run 50536560875；completed/success；artifact 17329246137；restored HEAD `37ce7c3543d1622de52cf96dc05350e1895c728b` |
+| Current-main Backup | Run 50539177249；completed/success；artifact 17330263047；restored HEAD `f5537ed2581bad56cc1555b5d57c4946ad346d1c` |
 | M01 post-merge Documentation CI | Run 50532117959；Ubuntu／Windows success on M01 merge tree |
 | M01 Rust CI / clean-checkout repeat | Run 50532117464；Ubuntu／Windows success on M01 merge tree；same tree as tested PR head |
 | M02 exact-head Documentation CI | Run 50534950527；Ubuntu／Windows success on `84652b6b6fd9338a7ccc16ac1373f8345d5ad206` |
 | M02 exact-head Rust CI | Run 50534950415；Ubuntu／Windows success on `84652b6b6fd9338a7ccc16ac1373f8345d5ad206` |
-| Latest main Documentation CI | Run 50536560257；Ubuntu／Windows success on `37ce7c3543d1622de52cf96dc05350e1895c728b` |
-| Latest main Rust CI | Run 50536560221；Ubuntu／Windows success on `37ce7c3543d1622de52cf96dc05350e1895c728b` |
+| Latest main Documentation CI | Run 50539177281；Ubuntu／Windows success on `f5537ed2581bad56cc1555b5d57c4946ad346d1c` |
+| Latest main Rust CI | Run 50539177331；Ubuntu／Windows success on `f5537ed2581bad56cc1555b5d57c4946ad346d1c` |
 | Release / tags | 尚無正式產品 release |
 | License | 未選擇；不得自行新增或宣稱開源 |
 
@@ -103,7 +103,7 @@ Owner 需要收到：
 
 M00–M17 是可調整的規劃索引，不是不可修改的線性合同。AI Technical Lead 可以基於最終目標和技術證據調整順序、拆分／合併階段和並行互不依賴的工作。只有真實依賴能力尚未 ACCEPTED 時，才阻止依賴它的工作。每次重排必須同步 ADR、roadmap、23_REQUIREMENTS_TRACEABILITY_MATRIX.md、task brief 和 ledger，不能降低最終需求。
 
-M00 與 M01 均已 ACCEPTED 並合併。M01 PR-head 與 post-merge clean-checkout CI 在 Windows/Linux 全數通過，PR head 和 main commit 的 Git tree 相同。M02-001 LIF implementation 已 ACCEPTED 並由 PR #9 合併至 main；post-merge Windows/Linux Rust CI、Documentation CI 和 Repository Backup 均通過。M03-001 task brief、ADR-015、reference vectors v1.0.0 已凍結；M03 implementation is ACCEPTED by M03 Gate Review; PR #11 integration and post-merge CI/backup remain pending.
+M00 與 M01 均已 ACCEPTED 並合併。M01 PR-head 與 post-merge clean-checkout CI 在 Windows/Linux 全數通過，PR head 和 main commit 的 Git tree 相同。M02-001 LIF implementation 已 ACCEPTED 並由 PR #9 合併至 main；post-merge Windows/Linux Rust CI、Documentation CI 和 Repository Backup 均通過。M03-001 task brief、ADR-015、reference vectors v1.0.0 已凍結；M03 implementation is ACCEPTED and merged in PR #11; post-merge Windows/Linux Documentation CI, Rust CI and Repository Backup all passed.
 
 ## 7. M00 Gate 和備份證據
 
@@ -119,10 +119,10 @@ M00 與 M01 均已 ACCEPTED 並合併。M01 PR-head 與 post-merge clean-checkou
 
 ## 8. 下一步
 
-M03-001 — Sparse graph and deterministic spike-event propagation (ACCEPTED by M03 Gate Review):
-- Frozen task brief: `tasks/M03-001-sparse-graph-and-event-propagation.md`.
-- Frozen architecture decision: `docs/decisions/ADR-015-sparse-graph-and-event-semantics.md`.
-- Frozen reference vectors and benchmark: `docs/benchmarks/M03-001-sparse-graph-reference-vectors.md` v1.0.0.
+M03-001 — Sparse graph and deterministic spike-event propagation is ACCEPTED and merged:
 - Gate Review: `docs/gates/M03_GATE_REVIEW_2026-12-20.md` — ACCEPTED.
-- PR #11 integration pending; after merge, run post-merge Windows/Linux CI and Repository Backup, then update the main HEAD and backup evidence.
-- M03 acceptance unlocks M04 sparse activation and M05 persistence work. Learning/plasticity, knowledge, memory, distributed scheduling and hot-swap remain downstream.
+- PR #11 merge commit: `f5537ed2581bad56cc1555b5d57c4946ad346d1c`.
+- Post-merge Documentation CI: run `50539177281`; Ubuntu／Windows PASS.
+- Post-merge Rust CI: run `50539177331`; Ubuntu／Windows PASS; 58 tests per OS.
+- Repository Backup: run `50539177249`; artifact `17330263047`; clean restore and restored docs validation PASS.
+- M03 acceptance unlocks M04 sparse activation and M05 persistence planning/implementation. The AI Technical Lead will choose sequencing based on dependency analysis.
