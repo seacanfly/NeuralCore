@@ -99,6 +99,17 @@ Verifier findings:
 
 ## 7. Decision and next dependency
 
-M02-001 is ACCEPTED. The final pre-refresh PR head `394d0eb487c447e4500e4edb7b1e75286c9dcbf2` also passed exact-head Rust and Documentation CI on both OS. This final Gate Review/status-evidence refresh is documentation-only; rerun exact-head CI on the resulting PR head before integration. M03 sparse graph planning is unlocked; implementation must remain blocked until its own task brief, data model, reference tests and acceptance criteria are frozen.
+M02-001 is ACCEPTED and merged by PR #9 at main commit `47652a6435f17e32b47500f465ce902c9fbcc3eb`. The final PR head `394d0eb487c447e4500e4edb7b1e75286c9dcbf2` passed exact-head Rust CI `50535585872` and Documentation CI `50535585853` on both OS. Post-merge Rust CI `50535697905`, Documentation CI `50535697778` and Repository Backup `50535697839` all passed on the merge commit; backup artifact `17327794960` restored to the exact HEAD. M03 sparse graph planning is unlocked; implementation remains blocked until its own task brief, data model, reference tests and acceptance criteria are frozen.
 
 Decision record is this file; the PR integration commit is recorded in the project ledger after merge.
+
+
+## 8. Post-merge integration evidence
+
+| Workflow | Run | Result |
+|---|---|---|
+| Main Rust CI | [50535697905](https://github.com/seacanfly/NeuralCore/actions/runs/50535697905) | Windows／Linux success on `47652a6435f17e32b47500f465ce902c9fbcc3eb` |
+| Main Documentation CI | [50535697778](https://github.com/seacanfly/NeuralCore/actions/runs/50535697778) | Windows／Linux success on the same main commit |
+| Main Repository Backup | [50535697839](https://github.com/seacanfly/NeuralCore/actions/runs/50535697839) | Artifact `17327794960`; verified clean restore to exact main HEAD |
+
+M02 is fully integrated. M03 is unlocked for planning only.
