@@ -392,7 +392,7 @@ mod tests {
     fn positive_refractory_below_f64_resolution_is_transactional() {
         let mut parameters = canonical_parameters();
         parameters.dt_ms = 2.0;
-        parameters.refractory_period_ms = 1.0;
+        parameters.refractory_period_ms = 0.25;
         let mut model = LifNeuron::new(parameters, -65.0, 1.0e16)
             .expect("finite initial state and parameters");
         let before = model.state();
