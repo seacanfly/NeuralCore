@@ -266,10 +266,17 @@ mod tests {
     #[test]
     fn accumulated_current_spikes_at_frozen_step_endpoint() {
         let mut model = neuron();
-        for _ in 0..13 {
-            let report = model.step(0.2).expect("valid step");
-            assert_eq!(report.spike, None);
+        let first = model.step(0.2).expect("first constant-current step");
+        assert_close(first.membrane_potential_mv, -63.09674836071919);
+        assert_eq!(first.spike, None);
+
+        let mut thirteenth = first;
+        for _ in 1..13 {
+            thirteenth = model.step(0.2).expect("subthreshold accumulation step");
+            assert_eq!(thirteenth.spike, None);
         }
+        assert_close(thirteenth.membrane_potential_mv, -50.45063586068025);
+
         let report = model.step(0.2).expect("threshold crossing");
         assert_eq!(report.spike, Some(SpikeEvent { timestamp_ms: 14.0 }));
         assert_close(report.membrane_potential_mv, -65.0);
