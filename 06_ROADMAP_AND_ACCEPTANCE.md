@@ -48,7 +48,7 @@
 |---:|---|---|---|
 | 00 | M00 / V0.0 規格凍結與治理準備 | 最終目標、治理委派、可審計 Git 基線、需求追蹤及驗收制度 | `ACCEPTED`（M00-003 merged；PR/CI、AI Verifier、current-main backup/restore 均有證據） |
 | 01 | M01 / V0.1 Rust 工程與品質基線 | 可重現、可測試、跨平台的 Rust workspace | `ACCEPTED`（PR #7；exact-head Documentation CI／Rust CI Windows／Linux PASS；AI Verifier PASS；Gate Review recorded） |
-| 02 | M02 / V0.2 單神經元動力學 | 正確、確定性的 LIF 神經元 | `ACCEPTED`（M02 Gate Review PASS；PR #9 integration pending） |
+| 02 | M02 / V0.2 單神經元動力學 | 正確、確定性的 LIF 神經元 | `ACCEPTED`（PR #9 merged；post-merge CI and backup PASS） |
 | 03 | M03 / V0.3 稀疏神經圖與脈衝傳播 | generation-safe IDs、有向 sparse adjacency、突觸和確定性延遲事件 | `READY`（M03-001 brief、ADR-015、vectors v1.0.0 frozen；implementation not started） |
 | 04 | M04 / V0.4 選擇性稀疏激活 | 活動前沿、抑制、激活預算與路徑追蹤 | `PLANNED` |
 | 05 | M05 / V0.5 狀態持久化與恢復 | 版本化快照、原子保存、恢復一致性 | `PLANNED` |
