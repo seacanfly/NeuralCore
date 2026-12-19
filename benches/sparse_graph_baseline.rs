@@ -22,10 +22,17 @@ struct Measurement {
 
 fn main() -> Result<(), Box<dyn Error>> {
     println!("benchmark=sparse_graph_baseline");
-    println!("os={} arch={} cpu={}", std::env::consts::OS, std::env::consts::ARCH, cpu_model());
+    println!(
+        "os={} arch={} cpu={}",
+        std::env::consts::OS,
+        std::env::consts::ARCH,
+        cpu_model()
+    );
     println!("rustc={}", command_version("rustc"));
     println!("cargo={}", command_version("cargo"));
-    println!("repetitions={REPETITIONS} drain_steps={DRAIN_STEPS} last_spike_step={LAST_SPIKE_STEP}");
+    println!(
+        "repetitions={REPETITIONS} drain_steps={DRAIN_STEPS} last_spike_step={LAST_SPIKE_STEP}"
+    );
 
     for neuron_count in [1_000_usize, 10_000_usize] {
         let mut measurements = Vec::with_capacity(REPETITIONS);
@@ -59,7 +66,8 @@ fn main() -> Result<(), Box<dyn Error>> {
             median_build_ms,
             median_propagation_ms,
             events_per_second,
-            peak_working_set_bytes().map_or_else(|| "unavailable".to_owned(), |bytes| bytes.to_string())
+            peak_working_set_bytes()
+                .map_or_else(|| "unavailable".to_owned(), |bytes| bytes.to_string())
         );
     }
 
@@ -82,9 +90,7 @@ fn run_once(neuron_count: usize) -> Result<Measurement, Box<dyn Error>> {
 
         if step <= LAST_SPIKE_STEP && step % 4 == 0 {
             for source in neurons.iter().step_by(20).copied() {
-                scheduled_events += graph
-                    .schedule_spike(source, SimStep::new(step))?
-                    .len();
+                scheduled_events += graph.schedule_spike(source, SimStep::new(step))?.len();
             }
         }
     }
@@ -157,8 +163,13 @@ fn cpu_model() -> String {
     std::fs::read_to_string("/proc/cpuinfo")
         .ok()
         .and_then(|text| {
-            text.lines()
-                .find_map(|line| line.strip_prefix("model name").and_then(|value| value.split_once(':').map(|(_, name)| name.trim().to_owned())))
+            text.lines().find_map(|line| {
+                line.strip_prefix("model name").and_then(|value| {
+                    value
+                        .split_once(':')
+                        .map(|(_, name)| name.trim().to_owned())
+                })
+            })
         })
         .unwrap_or_else(|| "unavailable".to_owned())
 }
