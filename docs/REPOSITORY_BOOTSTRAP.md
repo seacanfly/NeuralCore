@@ -6,6 +6,7 @@
 
 - Repository folder: `NeuralCore/`
 - Local default branch: `main`
+- Local object format: `sha1` (verify with `git rev-parse --show-object-format`).
 - Suggested GitHub repository name: `NeuralCore`
 - Recommended initial visibility: **Private**, unless the owner explicitly chooses Public.
 - License: **not selected**. Do not add a license or describe the project as open source without explicit owner approval.
@@ -28,6 +29,7 @@ After initialization, verify:
 git status --short --branch
 git branch --show-current
 git rev-parse HEAD
+git rev-parse --show-object-format
 git log --oneline --decorate -5
 python scripts/validate_docs.py
 ```
@@ -51,6 +53,8 @@ A bundle stored on the same disk or in the same runtime is only a local recovery
 ## 4. Create the GitHub remote
 
 Remote creation requires an authenticated GitHub account and explicit confirmation of the repository name and visibility. Do not create a public repository by default.
+
+**Hash-format compatibility is mandatory.** This local repository is SHA-1. Create the GitHub remote as SHA-1 too (the GitHub default), then verify the remote hash algorithm before pushing. GitHub SHA-256 repositories are currently marked public preview; Git cannot push or fetch between SHA-1 and SHA-256 repositories, and the repository format cannot be converted in place. If the owner explicitly chooses SHA-256, stop before creating the remote and recreate the local repository from the working tree with SHA-256 instead of attempting a conversion.
 
 When the owner has created the empty GitHub repository (do not initialize it with a README, `.gitignore`, or License because the local baseline already contains them), configure it locally:
 
@@ -126,6 +130,8 @@ A file being present in the repository is not equivalent to a GitHub setting bei
 ## 9. Official GitHub references
 
 - [Creating a new repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository)
+- [About repositories and SHA-256 preview](https://docs.github.com/en/repositories/creating-and-managing-repositories/about-repositories)
+- [Pushing commits and hash-algorithm mismatch](https://docs.github.com/en/get-started/using-git/pushing-commits-to-a-remote-repository)
 - [About protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
 - [Available rules for rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)
 - [Managing a branch protection rule](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/managing-a-branch-protection-rule)

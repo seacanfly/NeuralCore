@@ -6,7 +6,7 @@
 
 ## 1. 目前已完成
 
-- 已建立本地 Git repository，預設分支 `main`；初始文件基線 commit 為 `46fd8039eb709a0c078031f48f474a502f6f8ee1`；沒有設定遠端 `origin`。
+- 已建立本地 Git repository，預設分支 `main`，object format 為 `sha1`；初始文件基線 commit 為 `46fd8039eb709a0c078031f48f474a502f6f8ee1`；沒有設定遠端 `origin`。
 - 已建立 `.gitignore`、`.gitattributes`、`.editorconfig`、根目錄 `AGENTS.md`、PR/Issue 模板。
 - 已補齊所有流程引用的任務、變更、交接、ADR、Benchmark、事故和 Gate Review 模板。
 - 已新增非約束性技術探索雷達，以及原型／測試／CI/CD 時機政策。

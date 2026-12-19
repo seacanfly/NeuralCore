@@ -94,7 +94,7 @@
 
 | 項目 | 實際狀態 |
 |---|---|
-| 本地 repository | 已初始化，分支 `main` |
+| 本地 repository | 已初始化，分支 `main`，object format `sha1` |
 | 初始 commit | `46fd8039eb709a0c078031f48f474a502f6f8ee1` (`chore: establish NeuralCore documentation baseline`) |
 | 遠端 origin | 未設定；建立前須確認 GitHub 帳戶、repository 名稱及 visibility |
 | Git bundle | `/mnt/data/NeuralCore_backups/NeuralCore-main-2026-12-20.bundle`；已通過 `git bundle verify`、獨立 clone 和 restore clone 文件驗證；不是異地備份 |
