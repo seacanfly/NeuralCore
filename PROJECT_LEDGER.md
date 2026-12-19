@@ -15,7 +15,7 @@
 | 稽核基準 commit | `950b7b86bcab8355a5a98889af144c6af3604695`（2026-12-20 稽核時的 main HEAD） |
 | 本地 clone 的 branch／origin／工作目錄 | UNKNOWN；尚未檢查使用者電腦上的本地 Git 狀態 |
 | main branch protection | 未啟用；GitHub branch API 回報 `protected: false`；Owner 已明確批准例外 GOV-EXC-001，採人工 PR 流程 |
-| 最近成功 CI | main push Run `50513484944`；PR run `50516676065`（commit `14ae7c308a55abf4748062e663222f35facfd91d`；Ubuntu／Windows jobs 均成功） |
+| 最近成功 CI | main push Run `50513484944`；PR run `50516966636`（PR HEAD `47ac107295754b71961358f4e50e7690f4272ff6`；Ubuntu／Windows jobs 均成功） |
 | 最近更新 | 2026-12-20：記錄 Owner 不啟用分支保護的決定、人工替代流程、雙平台 PR CI 與 Git bundle 恢復 |
 
 ## 2. 目前已確認
@@ -46,9 +46,9 @@
 | AI／工具 | GitHub connector + documentation validation |
 | Milestone | M00 |
 | Branch／PR | `chore/m00-remote-state-audit` / [PR #1](https://github.com/seacanfly/NeuralCore/pull/1) |
-| PR HEAD | `14ae7c308a55abf4748062e663222f35facfd91d` |
+| PR HEAD | `47ac107295754b71961358f4e50e7690f4272ff6` |
 | 風險級別 | R0 文件校正 + Owner-approved repository policy exception |
-| 狀態 | 文件更新已提交；PR CI Run `50516676065` 已通過；等待 Owner 檢查及整合 |
+| 狀態 | 文件更新已提交；最新 PR CI Run `50516966636` 已通過（Ubuntu／Windows）；等待 Owner 檢查及整合 |
 
 新任務建立時複製 `templates/TASK_BRIEF.md`，並填入：
 
