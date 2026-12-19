@@ -28,10 +28,10 @@ M03 supplies generation-safe graph identities, directed sparse adjacency and a d
    - `TopKPerRegionPolicy`: descending score, ascending `NeuronId` tie-break, subject to K and engine budgets.
    - `ThresholdInhibitionPolicy`: admit only scores strictly greater than a finite non-negative threshold.
    - `AllowAllGate`: deterministic default gate; custom gates may reject with an explicit reason code.
-7. Freeze budgets: maximum propagation depth, events processed per step, total activations, activations per region and simulation-step advances. Due events beyond the per-step budget are explicitly truncated after the M03 drain and are not re-enqueued. If the simulation-step budget ends while events remain, the graph retains them and the report states that pending events remain.
+7. Freeze budgets: maximum propagation depth, events processed per step, total activations, activations per region and step advances per run/resume call. Due events beyond the per-step budget are explicitly truncated after the M03 drain and are not re-enqueued. If the per-call step budget ends while events remain, return an explicit `ActivationContinuation` containing visited/depth/region state, trace and counters; the caller can resume with the same graph, policy and gate. No external graph mutation is allowed between suspension and resume.
 8. The engine schedules accepted neurons through M03 `schedule_spike` in ascending `NeuronId` order and advances only through sequential M03 `drain_due` calls. Episode precondition: graph pending-event count is zero and no seed has already emitted at the current graph step.
 9. Trace every seed/candidate decision, including trigger event IDs, source/synapse/target, depth, score, primary path, activation/inhibition/gate/budget/depth reason. Counters include visited active nodes, processed edges/events, activated, inhibited, gate rejected, budget truncated, maximum frontier and `full_graph_scan_count` (always zero by interface).
-10. M04 activation state is episode-local. M05 snapshots are supported only after the activation episode returns; M05 need not serialize a live M04 frontier.
+10. M04 activation state is episode-local and resumable in memory through `ActivationContinuation`; the continuation is bound to its original graph instance. M05 v1.0 snapshots are supported only after an activation episode completes; M05 does not serialize a live continuation/frontier.
 
 ## Consequences
 
