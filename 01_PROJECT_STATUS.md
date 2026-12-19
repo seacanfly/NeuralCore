@@ -58,7 +58,7 @@ Documentation CI 檢查治理文件、需求追蹤 ID、M00–M17 規劃標題�
 
 | 領域 | 目前狀態 | 預期驗證方向 |
 |---|---|---|
-| Rust workspace / toolchain / CI | IMPLEMENTED on M01 task branch; verification pending | clean-clone build、fmt/check/clippy/test/doc、Windows/Linux |
+| Rust workspace / toolchain / CI | IMPLEMENTED; exact-head Windows/Linux CI PASS on PR #7; Gate pending | clean-clone build、fmt/check/clippy/test/doc、Windows/Linux |
 | LIF neuron | NOT IMPLEMENTED | 解析／數值 reference、spike/reset/refractory、determinism |
 | Sparse graph / event propagation | NOT IMPLEMENTED | 手算圖 fixture、事件順序、delay、ID lifecycle |
 | Sparse activation | NOT IMPLEMENTED | active-frontier counters、precision/recall、false activation |
