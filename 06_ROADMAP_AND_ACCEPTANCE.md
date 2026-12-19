@@ -3,7 +3,7 @@
 > 文件版本：0.4.0  
 > 狀態基準日：2026-12-20  
 > 規範等級：**強制**  
-> 當前軟體階段：**M01 / V0.1 — Rust 工程品質基線（READY）；M00 / V0.0 已 ACCEPTED；尚無已驗收 neural-core 功能**
+> 當前軟體階段：**M01 / V0.1 — Rust 工程品質基線（IN_PROGRESS；workspace／CLI／tests／Rust CI 已 IMPLEMENTED，exact-head CI 與 Gate 驗收待完成）；M00 / V0.0 已 ACCEPTED；尚無已驗收 neural-core 功能**
 
 ## 1. 本文件的目的
 
@@ -110,13 +110,13 @@
 
 ## 7. 目前真正允許做什麼
 
-M00 已 ACCEPTED。GitHub Private repository、live main ref、Documentation CI、protected:false 的 Owner 豁免、M00-003 PR #5 exact-head CI／Verifier 和 current-main Bundle/restore 證據均已核實。AI 已接管日常 Git、PR、merge、備份、恢復、Gate 和技術規劃；Owner 只接收功能／進度／測試／手動驗證報告。M01 / V0.1 現為 READY，先凍結 Rust stable toolchain 與 Windows/Linux target matrix，再開始 Rust workspace 工程基線。
+M00 已 ACCEPTED。M01 / V0.1 已進入實作：Rust 1.100.1、Edition 2024 與 Windows/Linux target matrix 已凍結；workspace、library/CLI、deterministic tests、Rust CI、build guide、ADR-013 和 frozen baseline 已在 `feat/M01-001-rust-workspace-quality-baseline` 分支 IMPLEMENTED。當前 branch HEAD 為 `632fdcd34c9435367352aa327efbe9c358d6edfa`；該 exact commit 尚無 PR，因此 exact-head CI 尚未觸發，亦未完成 clean-clone evidence、AI Verifier 或 M01 Gate。M01 狀態是 IN_PROGRESS，不是 READY、VERIFIED 或 ACCEPTED。
 
 當前允許：
-- 完成 M00 文件及驗證；
-- 建立／更新 M01 有限範圍任務 Brief；
-- 在 AI Gate Manager 記錄 M00 ACCEPTED 後，開始 M01；
-- 依 GOV-AUTONOMY-001 執行 PR 合併與 Gate 管理。
+- 完成 M01 的精確提交 CI（Windows／Linux）與 clean-clone reproducibility；
+- 審查依賴、完整 diff、範圍與文件一致性；
+- 由 AI Verifier 核驗凍結的 M01 acceptance criteria，再由 AI Gate Manager 記錄決議；
+- 僅在 M01 ACCEPTED 後開始依賴它的 M02 LIF 實作。
 
 目前不允許提前實作 M02 LIF、神經圖、學習算法、模型整合或認知功能。
 
