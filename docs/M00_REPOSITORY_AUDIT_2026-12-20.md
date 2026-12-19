@@ -28,7 +28,9 @@ The Rulesets API returned HTTP 403 with the message: "Upgrade to GitHub Pro or m
 - [Managing a branch protection rule](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/managing-a-branch-protection-rule)
 - [Available rules for rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)
 
-Owner decision required: keep the repository Private and upgrade the plan, or explicitly choose Public visibility. No AI or automation may change visibility or plan settings on the owner's behalf. The repository has no selected license; public visibility must not be treated as an automatic workaround.
+### Owner decision — accepted
+
+On 2026-12-20, the owner explicitly chose not to enable GitHub branch protection and to keep the repository Private. This is documented in [GOV-EXC-001](decisions/GOV-EXC-001-main-branch-protection-waiver.md). No plan upgrade or visibility change will be made. The decision accepts that GitHub does not technically block direct pushes, force pushes, or branch deletion. The compensating manual branch → PR → CI → owner review → manual merge workflow is mandatory.
 
 ## Documentation CI
 
@@ -40,7 +42,7 @@ Owner decision required: keep the repository Private and upgrade the plan, or ex
 - `Validate project specifications (ubuntu-latest)`: success
 - `Validate project specifications (windows-latest)`: success
 
-The workflow uses `permissions: contents: read`, `persist-credentials: false`, and an `actions/checkout` action pinned to a full commit SHA. This audit confirms one successful push-triggered run. It does not confirm a pull-request run or that the checks are required for merging; branch protection is currently disabled.
+The workflow uses `permissions: contents: read`, `persist-credentials: false`, and an `actions/checkout` action pinned to a full commit SHA. The main push run and the repository-audit pull-request run both passed on Ubuntu and Windows. The PR run is [50515593449](https://github.com/seacanfly/NeuralCore/actions/runs/50515593449), on commit `d6adab3cb46b35e97903e551a28734afe71b9b45`. Because the owner explicitly waived platform branch protection, the checks are not enforced as required status checks; the owner must manually confirm CI success before merging.
 
 ## Backup and restore
 
@@ -57,7 +59,7 @@ The bundle is available in the current execution environment and matches the aud
 
 ## M00 conclusion
 
-M00 remains `IN_PROGRESS`, not `VERIFIED` and not `ACCEPTED`.
+M00 remains `IN_PROGRESS`, not `VERIFIED` and not `ACCEPTED`. The platform branch-protection criterion is satisfied by the explicitly approved owner exception GOV-EXC-001 and the documented manual compensating workflow; GitHub still reports `protected: false`.
 
 Completed evidence:
 - GitHub remote exists and is Private.
@@ -65,9 +67,8 @@ Completed evidence:
 - Git bundle integrity and explicit-branch restore passed.
 
 Outstanding:
-1. Resolve the GitHub plan / visibility decision and enable main branch protection plus required CI checks.
-2. Store the bundle in an owner-controlled independent location and perform a restore drill there.
-3. Complete and record the owner M00 Gate Review.
-4. Keep M01 LOCKED until the owner explicitly records M00 as ACCEPTED.
+1. Store the bundle in an owner-controlled independent location and perform a restore drill there.
+2. Complete and record the owner M00 Gate Review.
+3. Keep M01 LOCKED until the owner explicitly records M00 as ACCEPTED.
 
 No Rust workspace, LIF implementation, neural graph, or learning feature is authorized by this audit.

@@ -21,18 +21,19 @@
 1. 凍結 `02_VISION_REQUIREMENTS.md`、`03_SYSTEM_ARCHITECTURE.md`、`09_ARCHITECTURE_DECISIONS.md` 的基線版本。
 2. 把 M01–M17 目標和 Gate 寫成明確規格。
 3. 建立 `AGENTS.md`、`PROJECT_LEDGER.md`、任務 Brief、Gate Review 和 AI handoff 流程。
-4. 在實際 Git Repository 確認 main 分支、保護規則、PR 審查、獨立備份策略和 CI 位置。
+4. 在實際 Git Repository 核實 main 的真實保護狀態、PR／CI 行為和備份位置；若 Owner 明確選擇不啟用平台保護，必須保存 Owner 決策例外與人工替代流程。
 5. 建立需求 ID → 模組 → 測試 → Gate 的追蹤表。
 
 **明確不做：**不寫神經模擬程式、不接模型 API、不做算法原型。
 
-**交付物：**可讀取的文檔包、風險規則、空白任務／Gate 模板、實際 repository 安全設定證據、首個 M01 Brief。
+**交付物：**可讀取的文檔包、風險規則、空白任務／Gate 模板、實際 repository 安全狀態證據（若未啟用保護則附 Owner 決策例外及補償流程）、首個 M01 Brief。
 
 **驗收標準：**
 - [ ] 任何一個里程碑都具有目標、前置條件、非目標、交付物、測試和退出條件。
 - [ ] `AGENTS.md`、`06`、`19`、`20` 對「未驗收不得進入下一階段」的規則一致。
-- [ ] PROJECT_LEDGER 明確列出當前階段、active task、HEAD/commit、CI/branch protection 實際狀態；未知值標示 UNKNOWN，不猜測。
-- [ ] Git 備份／恢復演練至少完成一次：能從獨立備份恢復一份測試 clone，並核對 commit hash。
+- [ ] PROJECT_LEDGER 明確列出當前階段、active task、HEAD/commit、CI 和 branch-protection 真實狀態；未知值標示 UNKNOWN，不猜測。
+- [ ] 若 main 未啟用平台保護，必須有 Owner 明確批准的決策紀錄，並定義 branch → PR → CI → Owner review → manual merge 的補償流程；不可宣稱平台保護已啟用。
+- [ ] Git 備份／恢復演練至少完成一次：能從獨立於工作 repository 的備份恢復測試 clone，並核對 commit hash；Owner 控制的額外副本仍須按專案備份政策保存。
 - [ ] AI 用 M01 的任務模板能產出具體、有限範圍的任務，不得一次授權全部路線圖。
 - [ ] 負責人簽署 M00 Gate Review。
 

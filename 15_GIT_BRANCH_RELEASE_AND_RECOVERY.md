@@ -6,7 +6,7 @@
 
 建議分支配置：
 
-- `main`：只保存已審核、通過驗收的整合狀態；禁止 AI 直接寫入。
+- `main`：只保存已審核、通過驗收的整合狀態；禁止 AI 直接寫入。注意：目前 GitHub 沒有平台分支保護，此規則依靠 Owner 和所有 AI contributor 遵守人工流程。
 - `feat/<task-id>-<short-name>`：新功能。
 - `fix/<task-id>-<short-name>`：局部修正。
 - `docs/<task-id>-<short-name>`：文件變更。
@@ -26,7 +26,7 @@
 - 禁止未審查的直接 push；
 - 對高風險變更要求額外審查。
 
-若目前方案或平台不支援分支保護，必須以人工流程替代：AI 只提供 patch／分支，不允許直接推送或合併 `main`。平台設定是否真正生效要由使用者檢查，不可只因文件寫了就視為已啟用。
+若目前方案或平台不支援分支保護，或 Owner 明確選擇不啟用，必須以人工流程替代。NeuralCore 目前已由 Owner 批准不啟用 `main` 的平台分支保護，正式決策見 `docs/decisions/GOV-EXC-001-main-branch-protection-waiver.md`。這代表平台仍允許直接 push／force push／刪除等操作，文件規範本身不能技術性阻止這些操作。補償流程為：AI 僅在任務分支工作；建立 PR；CI 完成並成功；Owner 檢查完整 diff；Owner 手動合併。AI 不得直接修改、提交、推送或合併 `main`。若未來改變決定，須更新 Owner decision 並驗證 GitHub 真實設定。
 
 ## 3. 每個任務的標準 Git 流程
 

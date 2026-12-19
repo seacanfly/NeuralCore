@@ -83,7 +83,7 @@ git rev-parse --show-object-format
 ```
 
 If `origin` is absent, add the verified URL and fetch before making changes. If an `origin` exists but points elsewhere, stop and ask before replacing it. The GitHub connector cannot verify the owner's local clone configuration or uncommitted files.
-## 5. Protect `main` — current blocker
+## 5. `main` policy — owner-approved platform protection waiver
 
 The current GitHub API response for `GET /repos/seacanfly/NeuralCore/branches/main` includes `protected: false`. Therefore `main` is **not protected** and GitHub does not currently enforce PR-only changes, required checks, force-push blocking, or deletion blocking.
 
@@ -94,15 +94,20 @@ GitHub's current official plan documentation states:
 
 The Rulesets API for this Private repository also returned HTTP 403 with the message that GitHub Pro upgrade or public visibility is required. This is consistent with the documented plan limits.
 
-**Owner decision required:** keep the repository Private and upgrade to a plan that supports private branch protection, or explicitly choose to make the repository Public. NeuralCore currently has no selected open-source license; do not make it Public just to obtain branch protection. The AI must not change repository visibility or paid plan settings.
+The owner has explicitly decided **not** to enable GitHub platform branch protection or rulesets. The repository remains Private; no plan upgrade or visibility change is required. The decision is recorded in `docs/decisions/GOV-EXC-001-main-branch-protection-waiver.md`.
 
-After the owner resolves that decision, configure a rule targeting `main` with:
-- require pull requests before merging;
-- block force pushes and branch deletion;
-- require the Ubuntu and Windows documentation checks listed below;
-- require conversation resolution;
-- disable routine bypass where practical;
-- for a solo owner, do not set an approval count that makes self-merging impossible; perform a deliberate manual review and add an independent reviewer when available.
+This is an accepted policy exception, not a claim that the platform is protected. GitHub still reports `protected: false` and can technically permit direct pushes, force pushes, or branch deletion according to permissions.
+
+The mandatory compensating process is:
+- use an isolated task branch for every change;
+- open a PR for review;
+- wait for all applicable CI checks to succeed;
+- the owner inspects the complete diff and decides whether to merge manually;
+- no AI agent or automation may directly edit, commit, push, or merge `main`;
+- no auto-merge;
+- maintain an independent backup and recovery drill.
+
+If the owner later changes this decision, update the decision record and verify GitHub's actual branch API/UI state before claiming protection is active.
 
 Official references:
 - [About protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
@@ -118,7 +123,7 @@ Verified main push run:
 - `Validate project specifications (ubuntu-latest)`: success
 - `Validate project specifications (windows-latest)`: success
 
-This is evidence of a successful **push** run. It does not prove a pull-request run has occurred, and the checks are not required for merge because main protection is not enabled. Once branch protection is available and configured, add both exact job names as required status checks and verify the resulting PR gate.
+The main push run is evidence for the base branch. The repository-audit PR run [50515593449](https://github.com/seacanfly/NeuralCore/actions/runs/50515593449) has also completed successfully on Ubuntu and Windows. Because the owner has waived platform branch protection, these checks are not required by GitHub; the owner must manually confirm all applicable CI jobs are green before merging any PR.
 
 M01 adds Rust build, formatting, Clippy, tests and documentation checks only after M00 is ACCEPTED. No Rust workflow is required in M00 because no Cargo workspace exists yet.
 ## 7. AI and automation access
@@ -141,7 +146,7 @@ M01 adds Rust build, formatting, Clippy, tests and documentation checks only aft
 - bundle path, SHA-256, ref, restore commit and exact restore command;
 - owner-controlled independent backup location and restore evidence, or `PENDING`.
 
-A file being present in the repository is not equivalent to a GitHub setting being enabled or a workflow having executed. A successful CI run is not a required merge check unless branch protection makes it required.
+A file being present in the repository is not equivalent to a GitHub setting being enabled or a workflow having executed. A successful CI run is not automatically enforced as a merge check. Under the owner's explicit waiver, the owner manually verifies green CI before merging.
 ## 9. Official GitHub references
 
 - [Creating a new repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository)
