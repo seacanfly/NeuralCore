@@ -42,7 +42,7 @@ Accepted by Gate Review and merged in PR #9; post-merge CI and backup passed.
 
 ## Next milestone
 
-M03-001 sparse graph implementation is ACCEPTED by M03 Gate Review on `feat/M03-001-sparse-graph`. The task brief, ADR-015 and reference vectors/benchmark v1.0.0 are frozen; exact-head and fresh-checkout Windows/Linux CI and AI Verifier passed. PR #11 integration and post-merge CI/backup remain pending.
+M03-001 sparse graph implementation is ACCEPTED and merged by PR #11 at `f5537ed2581bad56cc1555b5d57c4946ad346d1c`. The task brief, ADR-015 and reference vectors/benchmark v1.0.0 are frozen; exact-head and fresh-checkout Windows/Linux CI and AI Verifier passed. Post-merge Documentation CI, Rust CI and Repository Backup also passed.
 
 M02 does **not** include synapses, graph propagation, event networks, STDP, plasticity, learning, knowledge, memory, cognition or hot-swap runtime. Those remain future milestones.
 
