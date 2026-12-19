@@ -6,12 +6,12 @@
 
 ## 1. 目前已完成
 
-- 已建立 GitHub repository [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore)，visibility 為 Private，預設分支為 `main`；2026-12-20 稽核時 main HEAD 為 `950b7b86bcab8355a5a98889af144c6af3604695`。Owner 電腦上的 local `origin` 與 working tree 尚未核實。
+- 已建立 GitHub repository [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore)，visibility 為 Private，預設分支為 `main`。PR #1 已合併；M00-002 任務以 main HEAD `76fb19098a071df06a1460103fb6003513a53218` 為基線。Owner 電腦上的 local `origin` 與 working tree 尚未核實；目前遠端 HEAD 以 `PROJECT_LEDGER.md`／GitHub live ref 為準。
 - 已建立 `.gitignore`、`.gitattributes`、`.editorconfig`、根目錄 `AGENTS.md`、PR/Issue 模板。
 - 已補齊所有流程引用的任務、變更、交接、ADR、Benchmark、事故和 Gate Review 模板。
 - 已新增非約束性技術探索雷達，以及原型／測試／CI/CD 時機政策。
-- GitHub Actions 文件驗證 workflow 已啟用；main push Run [50513484944](https://github.com/seacanfly/NeuralCore/actions/runs/50513484944) 成功。依 Owner 決策，CI 不設為平台 required checks；AI Integrator 會在合併前核驗最新 PR exact-head 的 Ubuntu／Windows jobs。
-- `python scripts/validate_docs.py` 本地通過：20 個必需文件、M00–M17 階段順序、Markdown 本地連結。
+- GitHub Actions 文件驗證 workflow 已啟用；PR #1 合併後 main push Run [50520259956](https://github.com/seacanfly/NeuralCore/actions/runs/50520259956) 的 Ubuntu／Windows jobs 成功；PR #1 最終 head Run [50520201234](https://github.com/seacanfly/NeuralCore/actions/runs/50520201234) 的兩平台 jobs 亦成功。依 Owner 決策，CI 不設為平台 required checks；AI Integrator 會在合併前核驗最新 PR exact-head 的 Ubuntu／Windows jobs。
+- `python scripts/validate_docs.py` 本地通過：21 個必需文件、M00–M17 階段順序、Markdown 本地連結。
 
 - 已確定專案方向：建立可持續學習、能自行調整神經元連接的動態神經計算系統。
 - 已選定 Rust 作為核心實作語言，理由是執行效率、無 GC 的可預測性，以及編譯期記憶體安全檢查。
@@ -21,6 +21,7 @@
 - 已確定最終輸入目標包含原始多模態資料；不把任何外部語言模型或 embedding 供應商設為永久依賴。
 - 已確定初期由可驗證的外部回饋和基準測試協助學習，之後逐步提高自主程度。
 - 已建立模型無關的接口、開發階段、驗收原則和 AI 協作規範。
+- 已新增全系統模組化／運行時熱替換架構標準 `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md` 與 ADR-011；PR #2 正在等待 exact-head CI、獨立 AI 驗證與整合。
 
 ## 2. 尚未完成／不可宣稱已完成
 
@@ -44,7 +45,7 @@
 | 領域 | 狀態 | 下一個可驗收成果 |
 |---|---|---|
 | 願景與需求 | 已建立初版 | 需求審查與版本化 |
-| 架構 | 已建立初版 | 固化模組邊界與 API |
+| 架構 | 已建立初版；模組化／熱替換規範已起草並在 PR #2 | 依 ADR-011 分階段固化契約、registry、遷移和 runtime switching |
 | Rust 專案 | 未建立 | Cargo workspace 與 CI |
 | 神經元模擬 | 未實作 | 單元測試通過的 LIF |
 | 動態突觸 | 未實作 | 可重現的訊號傳播 |
@@ -77,17 +78,17 @@ M00 被接受後，下一步只允許執行 **M01：建立 Rust workspace、工�
 
 路線圖已細化為 M00–M17，明確規定每階段前置條件、非目標、交付物、測試和量化驗收標準。每階段先凍結 Benchmark Specification；mandatory criteria 通過後標記 VERIFIED，再由 AI Verifier 獨立核對，AI Gate Manager 記錄 ACCEPTED。未 ACCEPTED 前下一階段鎖定。
 
-**目前階段仍是 M00。** 文件治理已委派 AI 自主管理；GitHub main push 與 PR CI 有成功證據；Bundle 已完成 SHA-256、bundle verify、restore clone 和 docs validator 測試。本次 autonomy PR 最終 HEAD CI、AI Verifier 和 M00 Gate Review 尚待完成。M01 保持 LOCKED。
+**目前階段仍是 M00。** 文件治理已委派 AI 自主管理；GitHub main push 與 PR CI 有成功證據；Bundle 已完成 SHA-256、bundle verify、restore clone 和 docs validator 測試。PR #1 已合併；M00-002 架構標準 PR #2 的 exact-head CI 與 AI Verifier 尚待完成。舊 Bundle 恢復測試的 commit 為 `950b7b86bcab8355a5a98889af144c6af3604695`，早於 PR #1 merge commit `76fb19098a071df06a1460103fb6003513a53218`，因此不能稱為目前 main 的最新完整備份；M00 Gate 前仍需補做最新 main 的 bundle／restore 證據。M01 保持 LOCKED。
 
 ## 8. 2026-12-20 GitHub 遠端與備份稽核
 
 | 項目 | 狀態 |
 |---|---|
 | GitHub repository | [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore)，Private |
-| Default branch / audit HEAD | `main` / `950b7b86bcab8355a5a98889af144c6af3604695` |
+| Default branch / M00-002 base HEAD | `main` / `76fb19098a071df06a1460103fb6003513a53218`（PR #1 merge commit；PR #2 task base） |
 | Owner 本地 clone 的 origin | UNKNOWN；未檢查 Owner 電腦上的 local clone |
 | GitHub main branch protection | 未啟用；GOV-EXC-001 豁免；依 GOV-AUTONOMY-001 由 AI Integrator 合併 PR |
-| Documentation CI | main push Run `50513484944` 成功；本次 autonomy PR exact-head CI 待驗證 |
+| Documentation CI | main push Run `50520259956` Ubuntu／Windows success；PR #1 final-head Run `50520201234` Ubuntu／Windows success；PR #2 exact-head run queued/in progress，必須核對最新 head |
 | Required status checks | 不設為平台強制條件；AI Integrator 手動檢查 exact-head workflow jobs |
 | Git bundle | `/mnt/data/NeuralCore_backups/NeuralCore-main-2026-12-20.bundle` |
 | Bundle SHA-256 | `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11` |
