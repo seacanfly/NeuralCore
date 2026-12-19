@@ -13,7 +13,7 @@ As of 2026-12-20, **M00 / V0.0, M01 / V0.1 and M02 / V0.2 are ACCEPTED by their 
 - M02 exact-head Rust CI: run `50534950415`, Windows 2025 and Ubuntu 24.04 PASS.
 - M02 exact-head Documentation CI: run `50534950527`, Windows and Ubuntu PASS.
 - M02 Gate Review: `docs/gates/M02_GATE_REVIEW_2026-12-20.md`; AI Verifier PASS, Gate ACCEPTED.
-- Final PR #9 head includes the Gate Review and synchronized status docs after the tested implementation head; run exact-head CI again before merge.
+- Final pre-refresh PR head `394d0eb487c447e4500e4edb7b1e75286c9dcbf2` passed final PR-head Rust CI `50535585872` and Documentation CI `50535585853` on both OS. The current PR head after this final evidence synchronization must pass exact-head CI before merge.
 
 ## Accepted capabilities
 
