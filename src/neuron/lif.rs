@@ -424,6 +424,60 @@ mod tests {
     }
 
     #[test]
+    fn time_step_below_equal_and_above_tau_matches_reference() {
+        let mut equal_parameters = canonical_parameters();
+        equal_parameters.dt_ms = 10.0;
+        let mut equal = LifNeuron::new(equal_parameters, -65.0, 0.0).expect("valid model");
+        let equal_report = equal.step(0.2).expect("tau-sized step");
+        assert_close(equal_report.membrane_potential_mv, -52.35758882342885);
+        assert_eq!(equal_report.spike, None);
+
+        let mut larger_parameters = canonical_parameters();
+        larger_parameters.dt_ms = 20.0;
+        let mut larger = LifNeuron::new(larger_parameters, -65.0, 0.0).expect("valid model");
+        let larger_report = larger.step(0.2).expect("larger-than-tau step");
+        assert_eq!(larger_report.spike.unwrap().timestamp_ms, 20.0);
+        assert_close(larger_report.membrane_potential_mv, -65.0);
+    }
+
+    #[test]
+    fn every_numeric_parameter_rejects_non_finite_values() {
+        for parameter_index in 0..7 {
+            for invalid in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+                let mut parameters = canonical_parameters();
+                match parameter_index {
+                    0 => parameters.dt_ms = invalid,
+                    1 => parameters.tau_m_ms = invalid,
+                    2 => parameters.resting_potential_mv = invalid,
+                    3 => parameters.reset_potential_mv = invalid,
+                    4 => parameters.threshold_potential_mv = invalid,
+                    5 => parameters.membrane_resistance_mohm = invalid,
+                    6 => parameters.refractory_period_ms = invalid,
+                    _ => unreachable!(),
+                }
+                assert!(
+                    matches!(
+                        LifNeuron::new(parameters, -65.0, 0.0),
+                        Err(NeuronError::InvalidParameter { .. })
+                    ),
+                    "parameter index {parameter_index} accepted {invalid}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn invalid_reset_is_transactional() {
+        let mut model = neuron();
+        let before = model.state();
+        assert!(matches!(
+            model.reset(-50.0, 10.0),
+            Err(NeuronError::InvalidInitialState { .. })
+        ));
+        assert_eq!(model.state(), before);
+    }
+
+    #[test]
     fn invalid_parameters_are_rejected() {
         let mut parameters = canonical_parameters();
         parameters.dt_ms = 0.0;
