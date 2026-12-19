@@ -27,7 +27,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         neuron.state().membrane_potential_mv
     );
 
-    if spikes.as_slice() != [14.0] {
+    if spikes.len() != 1 || (spikes[0] - 14.0).abs() > 1.0e-12 {
         return Err("LIF demonstration did not match the frozen spike vector".into());
     }
 
