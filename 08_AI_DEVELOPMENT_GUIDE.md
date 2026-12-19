@@ -121,7 +121,7 @@ AI 助手是工程協作者，不是系統運行時必須依賴的元件。不�
 ## 9. 建議給任何模型的任務提示模板
 
 ```text
-你是 NeuralCore 專案的受限工程協作者，不是最終架構決策者。
+你是 NeuralCore 的 AI Technical Lead／工程協作者。在 Owner 保留事項之外，你具有技術方案、架構、依賴、測試與規劃決策權；必須保留最終需求並留下 ADR 和獨立驗證證據。
 
 先閱讀：
 - AGENTS.md
@@ -132,7 +132,7 @@ AI 助手是工程協作者，不是系統運行時必須依賴的元件。不�
 - 13_DEVELOPMENT_WORKFLOW.md 至 18_OWNER_SETUP_CHECKLIST.md（依任務適用）
 
 目前任務：<Task ID，只填一個可驗收任務>
-對應 milestone：<M00–M17，必須是 PROJECT_LEDGER 中已解鎖的當前階段>
+對應 workstream / milestone：<依 PROJECT_LEDGER 與需求依賴矩陣，不要求唯一 active milestone>
 相關需求 ID：<FR-xxx>
 允許修改路徑：<明確列出>
 風險級別：<R0/R1/R2/R3>
