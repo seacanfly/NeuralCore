@@ -57,6 +57,7 @@ Use the exact exponential solution. Do not use forward Euler in M02. During a no
 - Initial voltage must be below threshold; initial time must be non-negative.
 - Check all intermediate values, resulting voltage, next simulation time and refractory deadline for non-finite overflow.
 - A failed step is transactional: return a typed error and leave all state, time and event history unchanged.
+- The batch runner is sequential and step-transactional, not whole-batch atomic. If step k fails, earlier successful steps remain committed, step k is unchanged, later inputs are skipped, and the error identifies k.
 - Negative input current is valid and hyperpolarizes the membrane.
 
 ## Rationale
@@ -69,4 +70,5 @@ The exact exponential solution is closed-form for constant current within a step
 - Spike timing resolution is limited by `dt_ms`; this is a deliberate M02 trade-off, not a claim of continuous-time event precision.
 - A future requirement for interpolated spike times or multiple spikes per step must be proposed as a new ADR and accompanied by new reference vectors before implementation.
 - No third-party numerical library is required.
+- Batch APIs have explicit partial-progress semantics; callers must not assume rollback of earlier successful steps.
 - This decision does not authorize synapses, graph propagation, STDP, learning or hot-swap runtime work.
