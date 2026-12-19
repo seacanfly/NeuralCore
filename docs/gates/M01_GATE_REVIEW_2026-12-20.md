@@ -90,7 +90,7 @@ Gate Manager rationale and evidence links:
 - Documentation CI run: [50531239552](https://github.com/seacanfly/NeuralCore/actions/runs/50531239552), Ubuntu and Windows success.
 - Rust CI run: [50531239600](https://github.com/seacanfly/NeuralCore/actions/runs/50531239600), Ubuntu and Windows success.
 - PR: [#7](https://github.com/seacanfly/NeuralCore/pull/7).
-- Decision commit: to be recorded when this Gate Review is integrated.
+- Decision record commit: `c456a7c87d839d43d610df58a1adf6b12e37af5a` (Gate Review added to the M01 task branch); PR #7 merge commit will record integration into main.
 - Date: 2026-12-20.
 
 > M01 acceptance unlocks M02 planning and implementation. It does not assert that LIF or any neural-core behavior has already been implemented.
