@@ -2,7 +2,7 @@
 
 NeuralCore is a Rust-first research and engineering project for a sparse, dynamic, plastic neural-computation core. Its long-term goal is a continuously learning system that can form and revise associations, selectively activate relevant neural assemblies, preserve traceable knowledge, and progressively develop recall, prediction, generalization, and autonomous learning capabilities.
 
-> **Current project state:** M00 / V0.0 has been ACCEPTED. M01 / V0.1 Rust workspace and engineering quality baseline is IN_PROGRESS on an isolated task branch. Rust 1.100.1 and the Windows/Linux target matrix are frozen; exact-PR-head Documentation CI and Rust CI passed on both OS families for tested PR #7 head `5cd463a76d04fb91457f884ee7697f5874705a6d`; subsequent commits only update status documentation and require a final rerun. M01 Gate acceptance is pending independent verification and the Gate Review. No neural-core behavior is yet implemented.
+> **Current project state:** M00 / V0.0 has been ACCEPTED. M01 / V0.1 Rust workspace and engineering quality baseline is ACCEPTED by Gate Review on PR #7. Rust 1.100.1 and the Windows/Linux target matrix are frozen; exact-PR-head Documentation CI and Rust CI passed on Ubuntu and Windows; AI Verifier and M01 Gate Review recorded ACCEPTED on PR #7. No neural-core behavior is yet implemented; M02 LIF work is now unlocked but not yet implemented.
 
 ## Start here
 
@@ -18,8 +18,9 @@ NeuralCore is a Rust-first research and engineering project for a sparse, dynami
 ## Current milestone
 
 - Accepted Gate: **M00 — specification, governance, AI delegation, traceability and verified current-main recovery**.
-- Active milestone: **M01 — Rust workspace and engineering quality baseline (IN_PROGRESS)**.
-- M02 LIF neuron implementation: **LOCKED until M01 is accepted**.
+- Accepted milestone: **M01 — Rust workspace and engineering quality baseline (ACCEPTED)**.
+- Next unlocked capability: **M02 — LIF neuron dynamics (not yet implemented)**.
+- M02 LIF neuron implementation: **UNLOCKED after M01 acceptance; implementation has not started**.
 - CI currently validates documentation and automatically backs up/restores main. Rust CI is the M01 deliverable; no deployment/CD pipeline is enabled at this stage.
 
 ## Repository layout
