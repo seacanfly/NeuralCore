@@ -34,7 +34,7 @@
 - [x] `AGENTS.md`、`06`、`19`、`20` 對階段鎖、AI Verifier 和 AI Gate Manager 的授權一致；AI Verifier 已完成跨文件一致性檢查。
 - [x] PROJECT_LEDGER 已記錄目前階段、active task、分支／PR、main HEAD、main branch protection 真實狀態、CI 和 backup 證據；Owner 本地 clone 狀態明確標記 UNKNOWN。
 - [x] 若 main 未啟用平台保護，必須有 Owner 明確批准的決策紀錄，並定義 branch → PR → exact-head CI → AI Verifier → AI Integrator merge 的補償流程；不可宣稱平台保護已啟用。證據：`docs/decisions/GOV-EXC-001-main-branch-protection-waiver.md` 與 `GOV-AUTONOMY-001`。
-- [x] Git 備份／恢復演練至少完成一次：從工作 repository 之外的可下載 Bundle 恢復測試 clone，核對 commit hash 並執行文件驗證器。證據：Bundle SHA-256 `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11`；恢復 commit `950b7b86bcab8355a5a98889af144c6af3604695`；`git bundle verify`、`git clone --branch main`、`python scripts/validate_docs.py` 均通過。額外長期異地副本屬建議冗餘。
+- [ ] AI 建立包含當前 main HEAD 的 Bundle／mirror，記錄 SHA-256 和 refs，完成 bundle integrity、clean restore、恢復 HEAD 核對及恢復副本的文件驗證。舊 Bundle 只證明歷史 commit `950b7b86bcab8355a5a98889af144c6af3604695` 可恢復，不得充當 current-main 證據；現有 current-main 證據仍 PENDING。
 - [x] 已建立具體有限範圍的 M01 任務 Brief `tasks/M01-001-rust-workspace-quality-baseline.md`；僅授權 Rust workspace／工程品質基線，不包含 LIF 或神經網絡功能。
 - [x] 已凍結全系統模組化與運行時熱切換標準 `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`，並與 `02`、`03`、`05`、`06`、`09`、`12`、`AGENTS` 和 M01 Brief 建立追蹤關係；實作仍依各 milestone 鎖定，不提前交付 runtime hot-swap 程式碼。
 - [ ] AI Verifier 完成獨立證據檢查，AI Gate Manager 記錄 M00 ACCEPTED；無需 Owner 手動簽核。
@@ -468,7 +468,7 @@
 
 **目的：**逐步減少人工語義標籤依賴，研究從原始觀察中自行形成有效表示與概念。這是使用者長期目標的必要階段，不可因研究困難而把外部 encoder 永久當成自主感知的替代品。
 
-**前置條件：**M14 `ACCEPTED`；研究假設、資料集、對照組、預註冊指標、資源上限和失敗判準凍結。
+**前置條件：**M14 `ACCEPTED`；研究假設、資料集、對照組、預註冊指標、資源上限和失敗判準凍結。M15 是自監督研究工作流，不應阻塞與其無依賴關係的 M16 效能／規模工作。
 
 **必須實現：**
 1. 每次只選一種模態或一個明確任務做研究，不同研究不得混為單一成功宣稱。
@@ -490,7 +490,7 @@
 - [ ] 有失敗案例、成本、資料需求和限制報告。
 - [ ] 若實驗未達主要門檻，M15 必須保持 `BLOCKED`／`IN_PROGRESS`，提出新的研究假設並在同一階段繼續；不得以「已完成研究報告」作為前進到 M16 的理由。
 
-**退出：**至少一個自主表示／概念形成能力通過預註冊 holdout Gate 並由負責人 ACCEPTED，才可進 M16。若多次假設失敗，需由使用者明確決定是否調整最終目標；AI 不得自行降低目標。
+**退出：**至少一個自主表示／概念形成能力通過預註冊 holdout Gate，經 AI Verifier PASS 並由 AI Gate Manager ACCEPTED，才可解鎖依賴該能力的自主認知整合工作。此 Gate 不阻塞 M16。若多次假設失敗，AI 必須在同一最終目標下提出並測試替代研究路線；不得降低門檻或把失敗宣稱為成功。只有改變最終目標才需要 Owner 決定。
 
 ---
 
@@ -498,7 +498,7 @@
 
 **目的：**在不犧牲學習品質、可重現性和資料安全的情況下擴展神經元／突觸規模。
 
-**前置條件：**M15 `ACCEPTED`；參考硬體、RAM／VRAM budget、目標 neuron/synapse 規模、活動稀疏度和吞吐目標在實作前凍結。
+**前置條件：**M13 `ACCEPTED`（已整合神經核心、持久化及學習工作流）；所需 M03–M07 基礎 Gate 已接受；參考硬體、RAM／VRAM budget、目標 neuron/synapse 規模、活動稀疏度和吞吐目標在實作前凍結。M16 不依賴 M15 自監督研究結果。
 
 **必須實現：**
 1. profiler 和記憶體模型；先建立 CPU reference benchmark。
@@ -530,7 +530,7 @@
 
 **目的：**研究系統能否自主發現知識缺口、選擇有價值的觀察、規劃學習步驟並修正錯誤，同時保持可稽核和可停止。
 
-**前置條件：**M16 `ACCEPTED`；自主行為權限矩陣、sandbox、停止條件和基準任務凍結。
+**前置條件：**M13 `ACCEPTED`、M15 `ACCEPTED`，以及 M08–M12 所需知識／回憶／預測／持續學習能力均已驗收；自主行為權限矩陣、sandbox、停止條件和基準任務凍結。M16 規模研究不是此能力的前置條件。
 
 **必須實現：**
 1. uncertainty／knowledge-gap detector。
@@ -553,31 +553,33 @@
 - [ ] 故障注入和惡意輸入測試不會導致未授權永久修改或不可逆資料破壞。
 - [ ] 報告成功率、錯誤率、資源成本、人工介入次數和可回滾率。
 
-**退出：**只接受通過具體基準和安全測試的自主能力；不能因為版本號到 V4.x 就宣稱通用智能或人類級認知。
+**退出：**只接受通過具體基準和安全測試的自主能力；不能因為版本號到 V4.x 就宣稱通用智能或人類級認知。M16 可以獨立於 M15/M17 形成規模成果；最終 release 需整合所有必要能力。
 
 ---
 
-## 里程碑依賴總表（嚴格線性，不允許跨階段並行）
+## 里程碑依賴總表（以技術依賴為準，可並行獨立工作流）
 
-| 階段 | 唯一前置條件 | 下一階段解鎖條件 |
+| 階段 | 最低技術前置依賴 | 通過後可解鎖 |
 |---|---|---|
-| M00 | 無 | M00 Gate Review = ACCEPTED |
-| M01 | M00 = ACCEPTED | M01 Gate Review = ACCEPTED |
-| M02 | M01 = ACCEPTED | M02 Gate Review = ACCEPTED |
-| M03 | M02 = ACCEPTED | M03 Gate Review = ACCEPTED |
-| M04 | M03 = ACCEPTED | M04 Gate Review = ACCEPTED |
-| M05 | M04 = ACCEPTED | M05 Gate Review = ACCEPTED |
-| M06 | M05 = ACCEPTED | M06 Gate Review = ACCEPTED |
-| M07 | M06 = ACCEPTED | M07 Gate Review = ACCEPTED |
-| M08 | M07 = ACCEPTED | M08 Gate Review = ACCEPTED |
-| M09 | M08 = ACCEPTED | M09 Gate Review = ACCEPTED |
-| M10 | M09 = ACCEPTED | M10 Gate Review = ACCEPTED |
-| M11 | M10 = ACCEPTED | M11 Gate Review = ACCEPTED |
-| M12 | M11 = ACCEPTED | M12 Gate Review = ACCEPTED |
-| M13 | M12 = ACCEPTED | M13 Gate Review = ACCEPTED |
-| M14 | M13 = ACCEPTED | M14 Gate Review = ACCEPTED |
-| M15 | M14 = ACCEPTED | 至少一個自監督表示／概念形成方法通過其預註冊 Gate，M15 Gate Review = ACCEPTED |
-| M16 | M15 = ACCEPTED | M16 Gate Review = ACCEPTED |
-| M17 | M16 = ACCEPTED | Final target review and owner decision |
+| M00 | 無 | M01 工程基線及必要準備 |
+| M01 | M00 ACCEPTED | M02–M08 的工程和核心能力任務，依各自實際依賴開工 |
+| M02 | M01 ACCEPTED | M03 神經圖；可與不依賴神經圖的規格／研究工作並行 |
+| M03 | M02 ACCEPTED | M04 稀疏激活、M05 持久化基礎 |
+| M04 | M03 ACCEPTED | M10 回憶整合所需的稀疏計算能力 |
+| M05 | M01、M03 ACCEPTED | M06/M07 的持久狀態學習工作及後續資料遷移 |
+| M06 | M03、M05 ACCEPTED | M07 結構可塑性及 M11 預測回饋依賴的學習規則 |
+| M07 | M06 ACCEPTED | M13 整合所需的動態結構能力 |
+| M08 | M01、M05 的資料／事件基礎 ACCEPTED | M09 概念形成、M10 回憶和 M11 預測的知識輸入 |
+| M09 | M08 ACCEPTED | M10 回憶、M15 自監督概念形成整合 |
+| M10 | M04、M08、M09 ACCEPTED | M11 預測與 M12 replay 的回憶能力 |
+| M11 | M06、M10 ACCEPTED | M12 持續學習和 M13 整合 |
+| M12 | M05、M08、M11 ACCEPTED | M13 第一個完整整合核心 |
+| M13 | M02–M12 所需能力全部 ACCEPTED | M14 多模態、M16 規模研究；滿足依賴後可各自並行 |
+| M14 | M13 ACCEPTED | M15 自監督多模態表示研究 |
+| M15 | M14 ACCEPTED | M17 依賴自主表示能力的研究；不阻塞 M16 |
+| M16 | M13 ACCEPTED + 參考硬體／資源基線 | 規模／高效能證據；不需要等待 M15 或 M17 |
+| M17 | M13、M15 ACCEPTED + M08–M12 所需能力 | 最終受控自主認知 Gate |
 
-**規則：**每次只可有一個 active milestone。下一階段可先維護規格、整理研究問題，但不得開始其程式碼、引入其依賴或把其功能併入當前階段。M15 的研究假設未獲支持時，實驗報告可以記錄為完成，但 M15 能力 Gate 不通過，專案必須留在 M15 繼續研究；除非使用者正式修改最終目標並更新 ADR，否則不得繞過。M00–M17 一律不得跨階段並行實作。
+此表是目前的依賴基線，不是不可修改的順序限制。AI Technical Lead 可依 benchmark、架構實際依賴和失敗證據調整，必須同步更新 23_REQUIREMENTS_TRACEABILITY_MATRIX.md、ADR、task brief 和 ledger，且不得削弱最終目標。
+
+**規則：**每個工作流只可消費已 ACCEPTED 的實際前置能力；互不依賴的任務可在獨立 branch/worktree 並行，並由單一 AI Integrator 管理整合。Gate 只阻塞依賴該能力的工作，不得以里程碑編號機械阻塞無關工作。M15 研究假設未獲支持時，該能力維持 BLOCKED 並繼續研究／替代路線，但不阻塞 M16 等獨立能力；最終目標 Gate 仍要求所有必要成果有證據。
