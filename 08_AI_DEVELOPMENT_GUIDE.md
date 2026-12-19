@@ -182,7 +182,7 @@ provenance-aware knowledge, bounded structural plasticity, reproducible tests.
 
 ## 12. 變更前批准閘門
 
-以下必須先提交 `templates/CHANGE_PROPOSAL.md` 並等待使用者明確批准：公開 API、資料 schema、checkpoint 格式、ID 規則、架構邊界、依賴新增／移除／大版本更新、算法核心改動、`unsafe`、批量遷移、資料刪除、主分支／發布或 secrets／CI 權限變更。
+以下先提交 templates/CHANGE_PROPOSAL.md／ADR，由 AI Technical Lead 在既定最終目標內自主決策並由 AI Verifier 獨立核驗：公開 API、資料 schema、checkpoint 格式、ID 規則、架構邊界、依賴新增／移除／大版本更新、算法核心改動、unsafe、一般遷移和測試策略。若變更觸及 GOV-AUTONOMY-001 的 Owner 保留事項（例如公開性、帳戶權限、憑證、billing、法律／授權、不可逆大量刪除、共享歷史重寫或外部副作用），才需先取得該具體操作的 Owner 授權。
 
 ## 13. 狀態帳本
 
@@ -191,9 +191,9 @@ provenance-aware knowledge, bounded structural plasticity, reproducible tests.
 
 ## 14. 里程碑 Gate（最高優先級流程）
 
-目前只能實作 `PROJECT_LEDGER.md` 所記錄且已解鎖的 milestone。每階段目標、範圍、測試和門檻必須先凍結。AI 不得提前做未解鎖階段的程式碼；不得看到測試結果後降低 threshold；不得自行將 VERIFIED 標成 ACCEPTED。必須完成 Gate Review 並由專案負責人接受後，才可進下一階段。失敗時留在本階段修復。
+只能實作 PROJECT_LEDGER.md 所記錄且依賴 Gate 已滿足的能力。每個任務的目標、範圍、測試和門檻必須先凍結。AI 不得提前實作未滿足真實前置條件的功能；不得看到測試結果後降低 threshold；不得由 Implementer 自行取代 Verifier。AI Verifier PASS 後，由 AI Gate Manager 記錄 ACCEPTED 並自動解鎖依賴工作；不需要 Owner 逐次接受。失敗時只阻塞該能力及其下游依賴。
 
 
 ## 14. 里程碑 Gate（最高優先級流程）
 
-目前只能實作 `PROJECT_LEDGER.md` 所記錄且已解鎖的 milestone。每階段目標、範圍、測試和門檻必須先凍結。AI 不得提前做未解鎖階段的程式碼；不得看到測試結果後降低 threshold；不得自行將 VERIFIED 標成 ACCEPTED。必須完成 Gate Review 並由專案負責人接受後，才可進下一階段。失敗時留在本階段修復。
+目前只能實作 PROJECT_LEDGER.md 所記錄且實際依賴已滿足的工作；milestone 可依證據和目標由 AI Technical Lead 重排。每階段目標、範圍、測試和門檻必須先凍結。AI 不得提前做未解鎖階段的程式碼；不得看到測試結果後降低 threshold；不得自行將 VERIFIED 標成 ACCEPTED。必須完成 Gate Review 並由專案負責人接受後，才可進下一階段。失敗時留在本階段修復。
