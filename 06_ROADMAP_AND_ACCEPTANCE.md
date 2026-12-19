@@ -11,7 +11,7 @@
 
 每個里程碑的詳細規格見 `19_MILESTONE_EXECUTION_SPEC.md`；測試和證據規則見 `20_EVALUATION_AND_GATE_POLICY.md`。長期擴展 Gate 的最低實測規模目前訂為 2,000 萬有效神經元和 1 億有效突觸，並須在明確記錄的參考硬體上完成真實計算與保存恢復。
 
-**核心規則：前一階段未同時達到 `VERIFIED` 與專案負責人 `ACCEPTED`，下一階段不得開始實作。** AI 可以閱讀後續規格、提出問題或準備不改程式碼的分析，但不可提前建立後續功能、引入後續依賴或改變已凍結的接口。
+**核心規則：前一階段未達到 `VERIFIED`，並由 AI Verifier 核對證據、AI Gate Manager 記錄 `ACCEPTED`，下一階段不得開始實作。**依 GOV-AUTONOMY-001，無需 Owner 手動審查或簽核；AI 必須遵守凍結的 Gate 和證據規則。
 
 ## 2. 狀態定義與階段轉移
 
@@ -23,8 +23,8 @@
 | `READY` | 前置階段已接受，任務 Brief、測試和範圍已凍結 | 否 |
 | `IN_PROGRESS` | 正在按核准範圍實作 | 否 |
 | `IMPLEMENTED` | 程式或交付物已存在，但驗收證據未完整 | 否 |
-| `VERIFIED` | 所有預先定義的技術驗收條件均有證據且通過 | 否，仍需負責人簽核 |
-| `ACCEPTED` | 專案負責人檢查證據並正式接受此階段 | **是** |
+| `VERIFIED` | 所有預先定義的技術驗收條件均有證據且通過 | 否，仍需 AI Gate Manager 決策 |
+| `ACCEPTED` | AI Verifier 確認證據後，由 AI Gate Manager 正式接受此階段 | **是** |
 | `BLOCKED` | 因失敗、依賴或未決決策而停止 | 否 |
 | `DEFERRED` | 有明確理由暫緩，不代表通過 | 否 |
 | `REJECTED` | 方案／實驗被拒絕或未達研究假設 | 否 |
@@ -37,16 +37,16 @@
 2. 實作期間不能為了讓結果通過而改測試答案、降低門檻、刪除測試或更換 holdout 資料。
 3. 若發現驗收規格錯誤，先停工並提交變更提案；修改後提高規格版本並重新執行整套測試。已看過的測試集不得繼續當作未見 holdout。
 4. 所有必過項目都通過、報告完整、diff 審查完成，才能標為 `VERIFIED`。
-5. 只有使用者／專案負責人核對證據後才能標為 `ACCEPTED`。
+5. 只有 AI Verifier 對照凍結標準核對證據、且 AI Gate Manager 記錄決議後才能標為 `ACCEPTED`；無需 Owner 逐次簽核。
 6. 只有前一階段 `ACCEPTED`，下一階段才可從 `PLANNED` 轉為 `READY`。
-7. 某項目標不適用時必須寫出理由並由負責人批准；AI 不得自行把必過項目標成 N/A。
+7. 某項目標不適用時必須寫出理由、影響和替代驗證方式，由 AI Technical Lead 提案並由 AI Verifier 檢查；涉及改變最終目標時才需要 Owner 決策。
 8. 研究階段若假設失敗，可以接受「實驗完整且結論可信」的研究報告，但不能把未達到的能力標為完成，也不能因此宣稱最終目標已達成。
 
 ## 3. 總體階段順序
 
 | 順序 | 階段 | 主要成果 | 狀態 |
 |---:|---|---|---|
-| 00 | M00 / V0.0 規格凍結與治理準備 | 單一目標、決策記錄、可保護的 Git 基線、驗收制度 | `IN_PROGRESS`（文件已建立，實際 Repository 設定待確認） |
+| 00 | M00 / V0.0 規格凍結與治理準備 | 單一目標、決策記錄、可審計的 Git 基線、驗收制度 | `IN_PROGRESS`（AI 委派政策與分支保護例外已記錄；待最新 PR CI、Verifier 和 AI Gate Review） |
 | 01 | M01 / V0.1 Rust 工程與品質基線 | 可重現、可測試、跨平台的 Rust workspace | `PLANNED` |
 | 02 | M02 / V0.2 單神經元動力學 | 正確、確定性的 LIF 神經元 | `PLANNED` |
 | 03 | M03 / V0.3 稀疏神經圖與脈衝傳播 | 有向突觸圖、事件佇列、延遲傳播 | `PLANNED` |
@@ -106,18 +106,19 @@
 4. 只建立修復當前階段的任務，不順便提前實作下一階段。
 5. 若需改變算法／接口／門檻，按變更控制提交提案和 ADR。
 6. 修復後重跑所有該階段驗收和相關回歸測試。
-7. 通過後重新提交 Gate Review，經負責人接受才解鎖下一階段。
+7. 通過後由 AI Verifier 重新核對 Gate Review，AI Gate Manager 記錄 ACCEPTED 才解鎖下一階段。
 
 ## 7. 目前真正允許做什麼
 
-目前為 M00。文件已形成初版，但實際程式碼 Repository 的 main branch protection、CI、備份和權限設定尚未由本文件證實。當前允許：
+目前為 M00。已核實 GitHub Private repository、main HEAD、雙平台 main push 與 PR CI、Bundle SHA-256 和 restore 測試。`main` API 回報 `protected: false`；Owner 已批准不啟用平台保護，GOV-EXC-001 記錄此例外，GOV-AUTONOMY-001 授權 AI 依測試和獨立驗證結果合併 PR、接受 Gate。AI 應完成 M01 Brief 與 M00 Gate Review；Gate 通過後可自動開始 M01，不需 Owner 審查程式碼。
 
-- 審閱、修正和凍結 M00 規格；
-- 檢查並配置實際 Git Repository 保護；
-- 建立 M01 任務 Brief 和預先驗收方案；
-- 在 M00 被接受後，開始 M01。
+當前允許：
+- 完成 M00 文件及驗證；
+- 建立／更新 M01 有限範圍任務 Brief；
+- 在 AI Gate Manager 記錄 M00 ACCEPTED 後，開始 M01；
+- 依 GOV-AUTONOMY-001 執行 PR 合併與 Gate 管理。
 
-目前**不允許**直接實作 LIF 以外的高階學習、知識理解、結構生長、外部模型整合或自主認知功能。先把階段門檻做好，再按順序開發。
+目前不允許提前實作 M02 LIF、神經圖、學習算法、模型整合或認知功能。
 
 ## 8. 權威文件
 

@@ -1,0 +1,62 @@
+# M01-001 — Rust workspace and engineering quality baseline
+
+- Task ID: M01-001
+- Milestone: M01 / V0.1
+- Status: READY after M00 AI Gate acceptance; LOCKED until then
+- Owner: Project owner (routine execution delegated to AI by GOV-AUTONOMY-001)
+- Risk: R1 baseline implementation; material R2 decisions must be recorded as ADRs and independently verified
+- Allowed scope: Rust workspace/toolchain, minimal library/CLI example, M01 CI and build documentation
+
+## Objective
+
+Create a reproducible, cross-platform Rust engineering foundation that can build, test, lint and document a minimal callable library. This task establishes no neural behavior.
+
+## Prerequisites
+
+- M00 must be ACCEPTED by AI Gate Manager under GOV-AUTONOMY-001.
+- Freeze the exact Rust stable toolchain and target matrix before implementation.
+- Existing documentation CI must remain green.
+- All changes use a fresh isolated task branch.
+
+## In scope
+
+1. Establish a Rust stable workspace and minimum crate layout chosen by AI Technical Lead, with a concise ADR for module boundaries.
+2. Pin the exact Rust toolchain used by the task and commit appropriate toolchain/lock files.
+3. Define minimal error handling, configuration and logging/tracing only as needed for the starter API.
+4. Provide a small public library API and a minimal CLI or example that creates a library context and runs a smoke operation.
+5. Add Rust CI checks on Windows and Linux:
+   - `cargo fmt --all -- --check`
+   - `cargo check --workspace --all-targets`
+   - `cargo clippy --workspace --all-targets -- -D warnings`
+   - `cargo test --workspace`
+   - `cargo doc --workspace --no-deps`
+6. Document clean-clone build/test steps and dependencies with purpose and license.
+7. Add deterministic unit and integration smoke tests for the minimal API and CLI failure exit behavior.
+
+## Explicitly out of scope
+
+- LIF neuron model or neuron dynamics.
+- Neuron/synapse graph, event queue, spikes, activation or plasticity.
+- Embeddings, LLM/model APIs, modality encoders or vendor SDKs.
+- Knowledge, concepts, memory, replay, prediction or autonomous cognition.
+- Performance claims about NeuralCore's neural computation.
+
+## Acceptance criteria
+
+- A clean clone builds reproducibly on Windows and Linux using the recorded toolchain.
+- All five Cargo commands pass locally and in CI on both OS families.
+- The CLI/example calls the library rather than duplicating logic.
+- Error paths return clear errors and non-zero exit codes.
+- No unnecessary dependency, secret, unsafe block or generated artifact is added.
+- AI Verifier independently checks scope, API/docs, build logs, tests and CI evidence.
+- AI Gate Manager records M01 ACCEPTED only when every mandatory criterion passes.
+
+## Verification plan
+
+Record exact `rustc --version`, `cargo --version`, target OS/architecture, all five Cargo commands and exit codes, CI run URL/jobs, dependency tree/license/security review, and clean-clone smoke build output.
+
+A mandatory test marked NOT RUN, CI not green for the exact PR head, unresolved Critical/High issue, or unverified clean-clone reproducibility blocks acceptance.
+
+## Execution protocol
+
+Do not start until M00 is ACCEPTED. AI owns technical choices, implementation, CI, PR creation, independent verification and merge under GOV-AUTONOMY-001. Once M01 is ACCEPTED, M02 may begin; do not implement LIF inside this task.

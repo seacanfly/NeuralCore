@@ -19,7 +19,7 @@ This is a research and engineering goal. Do not claim that the design already re
 
 As of 2026-12-20, the project is at **M00 / V0.0: specification freeze and engineering governance preparation**. The design document pack exists, but there is no verified Rust neural-core implementation yet. LIF simulation, sparse propagation, STDP, structural plasticity, knowledge ingestion, memory replay, adapters, persistence, and benchmarks are planned, not completed.
 
-The current active stage is M00 / V0.0 and it is not yet ACCEPTED. M01 is LOCKED. Complete M00 repository protection, CI/recovery evidence and owner Gate Review first. After M00 is accepted, M01 creates only the Rust workspace, toolchain and CI baseline. LIF neuron dynamics belong to M02 and cannot begin until M01 is accepted. Follow the detailed milestone specifications; never combine stages for convenience.
+The current active stage is M00 / V0.0 and it is not yet ACCEPTED. M01 is LOCKED. The owner waived GitHub platform branch protection (GOV-EXC-001) and delegated routine technical decisions, PR merge and evidence-based milestone acceptance to AI (GOV-AUTONOMY-001). Use task branch → PR → exact-head CI → AI Verifier → AI Integrator. Complete M00 Gate Review; once AI Gate Manager records ACCEPTED, AI may begin M01 (Rust workspace/toolchain/CI baseline) automatically. LIF neuron dynamics belong to M02 and cannot begin until M01 is accepted. Follow the detailed milestone specifications; never combine stages for convenience.
 
 ## Accepted baseline decisions
 
@@ -84,7 +84,7 @@ For every task:
 
 ## Mandatory milestone lock
 
-The development sequence is M00–M17 in `06_ROADMAP_AND_ACCEPTANCE.md`, with detailed objectives, excluded scope, deliverables and measurable exit criteria in `19_MILESTONE_EXECUTION_SPEC.md`. Benchmark freezing and gate evidence are governed by `20_EVALUATION_AND_GATE_POLICY.md`. Only one milestone is active at a time. The next milestone remains LOCKED until all mandatory criteria of the current milestone pass, the evidence is recorded, and the project owner explicitly marks the current milestone ACCEPTED. `VERIFIED` alone is not enough. Never implement future-stage features early, weaken thresholds after seeing results, or let an AI agent approve its own milestone. If a criterion fails, stay in the current milestone and fix it.
+The development sequence is M00–M17 in `06_ROADMAP_AND_ACCEPTANCE.md`, with detailed objectives, excluded scope, deliverables and measurable exit criteria in `19_MILESTONE_EXECUTION_SPEC.md`. Benchmark freezing and gate evidence are governed by `20_EVALUATION_AND_GATE_POLICY.md`. Only one milestone is active at a time. The next milestone remains LOCKED until all mandatory criteria pass, the evidence is recorded, AI Verifier independently confirms PASS, and AI Gate Manager records ACCEPTED under GOV-AUTONOMY-001. `VERIFIED` alone is not enough. Never implement future-stage features early or weaken thresholds after seeing results. If a criterion fails, stay in the current milestone and fix it.
 
 ## Full specification files
 
@@ -116,7 +116,7 @@ If these files are unavailable, use this context as a summary, clearly state tha
 
 ## First task when no implementation exists
 
-Do not write Rust core code while M00 remains unaccepted. First complete the M00 Gate Review. After explicit owner acceptance, execute M01 only: workspace, toolchain, CI, build/test/doc quality baseline and minimal CLI/example. Do not implement LIF in M01; LIF is M02. The exact acceptance criteria are in `19_MILESTONE_EXECUTION_SPEC.md`.
+Do not write Rust core code while M00 remains unaccepted. First complete the M00 Gate Review under GOV-AUTONOMY-001: AI Verifier checks the evidence and AI Gate Manager records ACCEPTED. Then execute M01 only: workspace, toolchain, CI, build/test/doc quality baseline and minimal CLI/example. Do not implement LIF in M01; LIF is M02. The exact acceptance criteria are in `19_MILESTONE_EXECUTION_SPEC.md`.
 
 
 ## Mandatory multi-agent safety and workflow
@@ -127,14 +127,18 @@ Risk classes: R0 documentation-only; R1 local reversible implementation; R2 API/
 
 Every task must have a brief, acceptance criteria, validation plan, implementation report and ledger update. Report exact commands and real test results; mark unrun tests as NOT RUN. Use the templates in `templates/`. For multi-AI handoff, use commits/diffs and `PROJECT_LEDGER.md`, not chat memory. If scope, repository state or safety is uncertain, stop at read-only inspection and ask the user.
 
-The governance pack does not guarantee absolute safety: the owner must also protect the main branch on the hosting platform, keep an independent backup, and review every merge. See `13_DEVELOPMENT_WORKFLOW.md` through `17_REPOSITORY_GOVERNANCE.md`.
+The governance pack does not guarantee absolute safety. For NeuralCore, the owner has waived platform-level main protection; contributors must follow GOV-EXC-001 and GOV-AUTONOMY-001: task branch, PR, exact-head CI, independent AI verification and AI merge. AI must never write directly to `main`. See `13_DEVELOPMENT_WORKFLOW.md` through `17_REPOSITORY_GOVERNANCE.md`.
 
 
 ## Current milestone lock
 
-As of documentation baseline 0.4.0, the project is at M00 / V0.0. M00 is not yet ACCEPTED: actual repository branch protection, CI evidence and backup recovery rehearsal remain to be verified. M01 is LOCKED. Do not start Rust implementation until M00 owner acceptance is recorded in PROJECT_LEDGER.md.
+As of documentation baseline 0.4.0, the project is at M00 / V0.0. M00 is not yet ACCEPTED: the owner waived platform branch protection; AI-managed PR controls and a verified downloadable Bundle recovery artifact exist; AI Verifier and Gate Manager must complete the M00 review. M01 is LOCKED until AI Gate Manager records ACCEPTED.
 
 
-## Repository / workflow update (0.4.0)
+## Repository / workflow update (audit 2026-12-20)
 
-The delivered local repository has a `main` branch and initial commit, root `AGENTS.md`, missing task/governance templates, a dependency-free documentation validator, and `.github/workflows/docs-ci.yml`. No remote `origin`, GitHub branch ruleset or successful remote workflow run is claimed. M00 remains IN_PROGRESS. M01 Rust workspace and Rust CI are still locked until the owner accepts M00. Feature-level test fixtures/prototypes are built with their corresponding milestones, not as a broad speculative prototype now. CD is deferred until an M13 release candidate and explicit approval. The technology radar is non-binding and does not authorize dependencies or architecture changes.
+The remote repository is [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore), Private, with `main` as the default branch. The audited main HEAD is `950b7b86bcab8355a5a98889af144c6af3604695`. GitHub Actions Documentation CI is active; main push run `50513484944` and latest PR run `50516676065` succeeded on Ubuntu and Windows. The GitHub branch endpoint reports `protected: false`; the owner explicitly accepts this state under GOV-EXC-001. Do not make the repository public or upgrade the plan unless the owner changes this decision.
+
+A Git bundle at `/mnt/data/NeuralCore_backups/NeuralCore-main-2026-12-20.bundle` has SHA-256 `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11` and has been restored to the same main commit; the Bundle artifact is available outside the GitHub working repository. Use `git clone --branch main <bundle-path> <restore-dir>` when restoring; the bundle has a `main` ref but no default HEAD symref. A second long-term off-device copy is recommended as additional redundancy.
+
+M00 remains IN_PROGRESS and M01 remains LOCKED until AI Gate Manager records acceptance. GOV-EXC-001 waives platform branch protection; GOV-AUTONOMY-001 delegates PR integration and milestone acceptance to AI. The verified Bundle artifact and M01 brief are documented; see PROJECT_LEDGER.md for current exact state. The task/governance templates exist under `templates/`; the technology radar remains non-binding. Feature-level prototypes are created only alongside their approved milestones; CD remains deferred until an M13 release candidate and separate approval.

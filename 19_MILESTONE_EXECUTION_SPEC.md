@@ -7,7 +7,7 @@
 
 每個階段均有：**目的、前置條件、必須實現、明確不做、交付物、驗收測試、退出條件**。表格中的標準是最低門檻；該階段任務 Brief 可增加更嚴格門檻，不可未經批准降低門檻。
 
-通用驗收：安全 Rust；無未批准檔案修改；相關測試全通過；`cargo fmt`、`cargo check`、`cargo clippy -D warnings`、`cargo test` 適用時通過；文件和 API 同步；沒有未解決的高嚴重度問題；完成 Gate Review；負責人接受。
+通用驗收：安全 Rust；變更符合凍結任務範圍；相關測試全通過；`cargo fmt`、`cargo check`、`cargo clippy -D warnings`、`cargo test` 適用時通過；文件和 API 同步；沒有未解決的高嚴重度問題；完成 Gate Review；AI Verifier PASS，AI Gate Manager ACCEPTED（依 GOV-AUTONOMY-001，無需 Owner 逐次簽核）。
 
 ---
 
@@ -21,20 +21,21 @@
 1. 凍結 `02_VISION_REQUIREMENTS.md`、`03_SYSTEM_ARCHITECTURE.md`、`09_ARCHITECTURE_DECISIONS.md` 的基線版本。
 2. 把 M01–M17 目標和 Gate 寫成明確規格。
 3. 建立 `AGENTS.md`、`PROJECT_LEDGER.md`、任務 Brief、Gate Review 和 AI handoff 流程。
-4. 在實際 Git Repository 確認 main 分支、保護規則、PR 審查、獨立備份策略和 CI 位置。
+4. 在實際 Git Repository 核實 main 的真實保護狀態、PR／CI 行為和備份位置；若 Owner 明確選擇不啟用平台保護，保存 Owner 決策例外與 AI 管理的 PR／CI／Verifier／Integrator 補償流程。
 5. 建立需求 ID → 模組 → 測試 → Gate 的追蹤表。
 
 **明確不做：**不寫神經模擬程式、不接模型 API、不做算法原型。
 
-**交付物：**可讀取的文檔包、風險規則、空白任務／Gate 模板、實際 repository 安全設定證據、首個 M01 Brief。
+**交付物：**可讀取的文檔包、風險規則、空白任務／Gate 模板、實際 repository 安全狀態證據（若未啟用保護則附 Owner 決策例外及補償流程）、首個 M01 Brief。
 
 **驗收標準：**
-- [ ] 任何一個里程碑都具有目標、前置條件、非目標、交付物、測試和退出條件。
-- [ ] `AGENTS.md`、`06`、`19`、`20` 對「未驗收不得進入下一階段」的規則一致。
-- [ ] PROJECT_LEDGER 明確列出當前階段、active task、HEAD/commit、CI/branch protection 實際狀態；未知值標示 UNKNOWN，不猜測。
-- [ ] Git 備份／恢復演練至少完成一次：能從獨立備份恢復一份測試 clone，並核對 commit hash。
-- [ ] AI 用 M01 的任務模板能產出具體、有限範圍的任務，不得一次授權全部路線圖。
-- [ ] 負責人簽署 M00 Gate Review。
+- [x] M00–M17 每個里程碑均具有目標、前置條件、非目標、交付物、測試和退出條件；AI Verifier 已逐段檢查 `19_MILESTONE_EXECUTION_SPEC.md`。
+- [x] `AGENTS.md`、`06`、`19`、`20` 對階段鎖、AI Verifier 和 AI Gate Manager 的授權一致；AI Verifier 已完成跨文件一致性檢查。
+- [x] PROJECT_LEDGER 已記錄目前階段、active task、分支／PR、main HEAD、main branch protection 真實狀態、CI 和 backup 證據；Owner 本地 clone 狀態明確標記 UNKNOWN。
+- [x] 若 main 未啟用平台保護，必須有 Owner 明確批准的決策紀錄，並定義 branch → PR → exact-head CI → AI Verifier → AI Integrator merge 的補償流程；不可宣稱平台保護已啟用。證據：`docs/decisions/GOV-EXC-001-main-branch-protection-waiver.md` 與 `GOV-AUTONOMY-001`。
+- [x] Git 備份／恢復演練至少完成一次：從工作 repository 之外的可下載 Bundle 恢復測試 clone，核對 commit hash 並執行文件驗證器。證據：Bundle SHA-256 `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11`；恢復 commit `950b7b86bcab8355a5a98889af144c6af3604695`；`git bundle verify`、`git clone --branch main`、`python scripts/validate_docs.py` 均通過。額外長期異地副本屬建議冗餘。
+- [x] 已建立具體有限範圍的 M01 任務 Brief `tasks/M01-001-rust-workspace-quality-baseline.md`；僅授權 Rust workspace／工程品質基線，不包含 LIF 或神經網絡功能。
+- [ ] AI Verifier 完成獨立證據檢查，AI Gate Manager 記錄 M00 ACCEPTED；無需 Owner 手動簽核。
 
 **退出：**M00 `ACCEPTED` 後才可進 M01。
 
@@ -60,7 +61,7 @@
 **驗收標準：**
 - [ ] 乾淨 clone 可依文件從零 build。
 - [ ] `cargo fmt --all -- --check`、`cargo check --workspace --all-targets`、`cargo clippy --workspace --all-targets -- -D warnings`、`cargo test --workspace`、`cargo doc --workspace --no-deps` 全部通過。
-- [ ] CI 至少在 Windows 與 Linux 的指定 stable toolchain 上通過；若受 runner 限制，需先由負責人批准替代矩陣，不能宣稱已跨平台驗證。
+- [ ] CI 至少在 Windows 與 Linux 的指定 stable toolchain 上通過；若受 runner 限制，AI Technical Lead 須提出替代矩陣與風險，AI Verifier 確認其仍能證明跨平台要求；若實際上無法驗證跨平台，該 criterion 保持 BLOCKED。
 - [ ] 無不必要 vendor SDK；每個 runtime dependency 均有用途與授權紀錄。
 - [ ] CLI/example 能建立 library context、執行 smoke test 並以非零 exit code 正確回報失敗。
 - [ ] 乾淨 clone 的建置結果與已提交 lock/toolchain 規格一致。
@@ -328,7 +329,7 @@
 
 **驗收標準：**
 - [ ] 使用未逐字出現在訓練集的部分線索和 paraphrase query 測試；測試 query 與訓練資料隔離。
-- [ ] 在凍結的合成關聯 benchmark 上 Recall@5 ≥ 0.95、Precision@5 ≥ 0.90；若任務資料集無法達此門檻，需先在開始前由負責人修訂門檻並留存理由，不可事後降低。
+- [ ] 在凍結的合成關聯 benchmark 上 Recall@5 ≥ 0.95、Precision@5 ≥ 0.90；若任務資料集或指標定義需調整，AI Technical Lead 必須在測試開始前提出版本化提案，AI Verifier 核對公平性與可重現性；不得看過結果後降低門檻。若涉及改變最終目標則由 Owner 決定。
 - [ ] 不相關孤立概念不會大量激活；False Activation Rate ≤ 0.05，並同時報告相關項漏失率。
 - [ ] Top-K 和計算 budget 嚴格生效；無答案時可回報 unknown。
 - [ ] 每個回憶候選 100% 有 provenance 或明確標為推測；路徑 trace 可重播。
@@ -358,7 +359,7 @@
 
 **驗收標準：**
 - [ ] 預測資料的 train／validation／test 按序列或來源切分，避免相鄰樣本洩漏。
-- [ ] 在預先凍結的平衡 synthetic sequence benchmark 上，完整方法較 majority/frequency baseline 至少提升 10 個百分點；若資料定義使此比較不適用，替代 baseline 必須在開始前批准。
+- [ ] 在預先凍結的平衡 synthetic sequence benchmark 上，完整方法較 majority/frequency baseline 至少提升 10 個百分點；若資料定義使此比較不適用，AI Technical Lead 必須在 benchmark 執行前提出替代 baseline 規格，AI Verifier 確認公平性與可重現性；不得在看到結果後更換 baseline。若會改變最終目標則交由 Owner 決定。
 - [ ] 正確 reward 對應的學習效果顯著優於隨機 reward 和 reward 關閉的消融組；至少 5 個固定 seeds，報告平均、標準差和每個 seed 結果。
 - [ ] eligibility trace 按時間衰減；超出有效時間窗的 reward 不得改動無關連接。
 - [ ] calibration 指標（如 ECE）≤ 0.15，或在開始前選擇並凍結另一個適合該任務的校準門檻。
@@ -425,7 +426,7 @@
 - [ ] provenance coverage 100%（除明確標記為 hypothesis／system-generated 的記錄外）。
 - [ ] 完成安裝、使用、設定、備份、恢復、限制和 benchmark 文件。
 - [ ] 無未解決 Critical／High severity bug；所有 Known Issues 登記。
-- [ ] 負責人完成 V1.0 release gate 並簽核。
+- [ ] AI Verifier 獨立確認 V1.0 release gate 的所有證據，AI Gate Manager 記錄 M13 release acceptance；對外公開發布仍遵守 GOV-AUTONOMY-001 的保留事項。
 
 **退出：**只有 M13 `ACCEPTED` 才可發布 V1.0 tag。
 
@@ -513,7 +514,7 @@
 - [ ] 在該規模上實際執行 sparse propagation、至少一輪 plasticity、受控 growth/pruning、snapshot、load 和恢復後再次傳播；所有過程均需完成且資料一致。
 - [ ] 另報告 30,000,000 神經元及更高規模的 stretch 結果（若硬體允許）；stretch 不取代最低 Gate。
 - [ ] 所有優化 backend 通過相同功能測試；數值差異不超出預先凍結容差。
-- [ ] 回憶／預測／遺忘等主要品質指標相對 CPU reference 的退化不超過預先批准的容差。
+- [ ] 回憶／預測／遺忘等主要品質指標相對 CPU reference 的退化不超過預先凍結的容差；如需變更容差，必須在看到本輪結果前由 AI Technical Lead 提案、AI Verifier 確認，禁止事後放寬。
 - [ ] 報告吞吐、p50/p95 latency、peak RAM/VRAM、checkpoint/load time、active ratio 和錯誤率。
 - [ ] 至少 24 小時 soak test（或在階段 Brief 凍結更長時數）無資料損壞、無界增長或無法恢復。
 - [ ] 所有 backend 可被選擇和停用；CPU fallback 可用。

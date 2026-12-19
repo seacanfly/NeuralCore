@@ -39,9 +39,17 @@ python scripts/validate_docs.py
 
 This checks required governance files and the M00–M17 milestone map. It does **not** validate neural behavior, compile Rust, or prove that remote GitHub protection is configured.
 
-## Git baseline
+## GitHub repository and safety baseline
 
-The local repository baseline is initialized on `main`. The exact initial commit and backup evidence are recorded in `PROJECT_LEDGER.md`. No remote is configured in this delivery. Create the GitHub remote only after verifying the intended account, repository name and visibility; Private is recommended until the owner explicitly chooses otherwise. Do not push secrets or private datasets. Follow `docs/REPOSITORY_BOOTSTRAP.md`.
+The remote repository is [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore), currently **Private**, with `main` as its default branch. The latest audited `main` commit is `950b7b86bcab8355a5a98889af144c6af3604695` (audit date: 2026-12-20).
+
+**Platform state: `main` is not protected** (`protected: false`). The owner has explicitly waived GitHub branch protection and rulesets; the repository will remain Private and no plan upgrade is required. This is a documented policy exception, not a technical control. GitHub can still permit direct pushes, force pushes, or branch deletion according to user permissions. Compensating controls are mandatory: AI agents use task branches only, changes go through PRs, CI must pass for the exact PR head, an AI Verifier must independently pass the change, and the AI Integrator merges the PR. AI never writes directly to `main`; no owner code review or per-PR merge approval is required. See `docs/decisions/GOV-EXC-001-main-branch-protection-waiver.md`.
+
+The Documentation CI workflow is active. Main push run [`50513484944`](https://github.com/seacanfly/NeuralCore/actions/runs/50513484944) succeeded on Ubuntu and Windows for commit `950b7b86bcab8355a5a98889af144c6af3604695`. The latest exact-head PR validation is recorded in the Pull Request checks and `PROJECT_LEDGER.md`; the AI Integrator must always use the live PR head SHA and confirm every applicable CI job is green before merging. Because platform branch protection is intentionally waived, AI manually verifies exact-head CI results before merging; GitHub does not enforce required checks. Rust CI remains an M01 deliverable.
+
+A Git bundle matching the audited `main` commit is maintained as a downloadable recovery artifact outside the GitHub working repository. Its SHA-256 checksum and restore command are recorded in `PROJECT_LEDGER.md`. A second long-term off-device copy is recommended as additional redundancy, but routine development does not require the owner to manage each backup manually.
+
+The local clone's own `origin` URL and working-tree state must be checked on the owner's machine; remote repository access does not prove local Git configuration.
 
 ## License
 

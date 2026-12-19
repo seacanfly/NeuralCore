@@ -12,7 +12,7 @@
 5. **不可事後移門檻：**看到結果後不得修改門檻讓它通過；門檻錯誤需版本化提案，使用新 holdout 重測。
 6. **同時測收益和副作用：**例如稀疏激活同時測 Recall 和 False Activation；成長同時測有效增邊和錯誤增邊；遺忘同時測舊任務保持與新任務學習。
 7. **實測才可宣稱：**未跑測試標記 `NOT RUN`；環境不支援標記 `BLOCKED`，不可推測結果。
-8. **AI 不是驗收者：**AI 可準備結果與建議狀態，不得批准自身交付或解鎖下一階段。
+8. **獨立驗證後由 AI 驗收：**實作者不得只憑自己的敘述批准交付。AI Verifier 必須對照凍結規格和原始證據獨立給出 PASS；AI Gate Manager 才可記錄 ACCEPTED 並解鎖下一階段。依 GOV-AUTONOMY-001，不需要 Owner 手動簽核。
 
 ## 2. Benchmark Specification 必填欄位
 
@@ -79,11 +79,11 @@
 7. 資源／性能報告（如適用）。
 8. ADR／schema migration／API 文件更新。
 9. 風險和回滾方法。
-10. AI 的建議結論（PASS／FAIL／BLOCKED），以及負責人的獨立 ACCEPT／REJECT。
+10. AI Verifier 的獨立結論（PASS／FAIL／BLOCKED），AI Gate Manager 的 ACCEPTED／REJECTED 決定及其依據（無需 Owner 簽核）。
 
 ## 7. 允許的 Gate 決議
 
-- `ACCEPT`：所有必過條件通過，允許解鎖下一階段。
+- `ACCEPT`：所有必過條件通過，AI Verifier 獨立核實後由 AI Gate Manager 記錄，允許解鎖下一階段。
 - `REJECT`：一項或多項必過條件未通過，留在目前階段修復。
 - `BLOCKED`：缺少硬體、資料、權限或決策，不能作結論。
 - `ACCEPT_WITH_DEFERRED_ITEMS`：只有非核心、事前明確標成可延後的項目可用；必須列出責任人與期限。不得用於任何必要 Gate criterion。
@@ -92,11 +92,11 @@
 ## 8. 防止測試「為了通過而被修改」
 
 - 評估集、期望輸出和生成腳本放在受版本控制的位置，checksum 記錄在 benchmark spec。
-- 改測試預期值、測試資料或 threshold 屬於至少 R2 變更，需負責人批准。
+- 改測試預期值、測試資料或 threshold 屬於至少 R2 變更：AI Technical Lead 必須在重跑前提出版本化 Change Proposal／ADR，說明原因、影響和新 checksum；AI Verifier 獨立確認變更合理。禁止在觀察到結果後降低 threshold 以取得 PASS。
 - 若修正測試本身的 bug，保留舊版、說明錯誤及影響，再產生新版本資料和 checksum。
-- 不可刪除 flaky test 以讓 CI 通過；先找出非確定來源並修復，或明確標記 quarantined 並由負責人批准。
+- 不可刪除 flaky test 以讓 CI 通過；先找出非確定來源並修復，或由 AI Technical Lead 提交 quarantined 提案、AI Verifier 核對風險後由 AI Gate Manager 記錄接受期限和回補條件。
 - 重要學習 benchmark 的 test split 不可用於 replay、超參數調整或提示設計。
 
 ## 9. 發布前最終檢查
 
-發布前須確認：所有依賴 Gate 都是 ACCEPTED；所有 benchmark 版本可重跑；無未解決 Critical／High 問題；快照可恢復；API/schema 版本和 migration 已文件化；跨平台矩陣通過；所有限制和 Known Issues 已列明；負責人已簽署發布 Gate。
+發布前須確認：所有依賴 Gate 都是 ACCEPTED；所有 benchmark 版本可重跑；無未解決 Critical／High 問題；快照可恢復；API/schema 版本和 migration 已文件化；跨平台矩陣通過；所有限制和 Known Issues 已列明；AI Verifier 確認證據，AI Gate Manager 記錄 release acceptance。對外公開發布仍依 GOV-AUTONOMY-001 保留邊界處理。

@@ -6,13 +6,13 @@
 
 建議分支配置：
 
-- `main`：只保存已審核、通過驗收的整合狀態；禁止 AI 直接寫入。
+- `main`：只保存已審核、通過驗收的整合狀態；禁止 AI 直接寫入。注意：目前 GitHub 沒有平台分支保護；PR/CI/AI Verifier/Integrator 流程由 GOV-AUTONOMY-001 管理，依靠所有 AI contributor 遵守。
 - `feat/<task-id>-<short-name>`：新功能。
 - `fix/<task-id>-<short-name>`：局部修正。
 - `docs/<task-id>-<short-name>`：文件變更。
 - `exp/<task-id>-<short-name>`：可丟棄研究實驗；不可作正式基線。
 
-分支名稱要可追溯到 Task ID。任務結束後，只有使用者批准才可合併。
+分支名稱要可追溯到 Task ID。任務 PR 的條件與 AI Verifier 均通過後，由 AI Integrator 合併；不需要 Owner 逐次批准。
 
 ## 2. GitHub 或其他 Git 託管平台的保護設定
 
@@ -20,13 +20,13 @@
 
 - 必須透過 Pull Request／Merge Request 合併；
 - 必須通過 CI；
-- 要求至少一位人工審查者（專案負責人）；
+- 要求 AI Verifier 獨立審查變更與測試證據；
 - 禁止 force push；
 - 禁止刪除主分支；
 - 禁止未審查的直接 push；
 - 對高風險變更要求額外審查。
 
-若目前方案或平台不支援分支保護，必須以人工流程替代：AI 只提供 patch／分支，不允許直接推送或合併 `main`。平台設定是否真正生效要由使用者檢查，不可只因文件寫了就視為已啟用。
+若目前方案或平台不支援分支保護，或 Owner 明確選擇不啟用，採 AI 管理的補償流程。NeuralCore 已由 Owner 批准不啟用 `main` 的平台分支保護（GOV-EXC-001），並已將 PR 整合與合併權委派 AI（GOV-AUTONOMY-001）。平台仍允許 direct push／force push／刪除，文件不能技術性阻止這些操作。強制流程：AI 任務分支 → PR → 精確 HEAD 的 CI 成功 → AI Verifier PASS → AI Integrator 合併 PR。AI 不得直接修改、提交或推送 `main`；不可繞過 PR。若條件未通過不得合併。
 
 ## 3. 每個任務的標準 Git 流程
 
@@ -55,7 +55,7 @@ git diff --cached
 git commit -m "feat(neuron): implement deterministic LIF step [NC-001]"
 ```
 
-以上 `src/neuron`、`tests` 和 Task ID 只是示例。必須依 repository 實際路徑修改；不可盲目複製。AI 不得在未經批准下推送或合併。
+以上 `src/neuron`、`tests` 和 Task ID 只是示例。必須依 repository 實際路徑修改；不可盲目複製。AI 不得直接推送或提交至 `main`；PR 通過 GOV-AUTONOMY-001 的 exact-head CI 與 AI Verifier 條件後，可由 AI Integrator 合併。
 
 ## 4. Commit 規則
 

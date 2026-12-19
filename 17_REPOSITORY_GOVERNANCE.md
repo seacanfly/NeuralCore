@@ -87,7 +87,7 @@ CI 只能報告檢查結果，不能自動修補失敗、更新依賴、改寫�
 
 ## 8. AI 可修改範圍
 
-AI 可以在任務範圍內修改 source、tests 和 docs；但不得自行改動 CI 權限、branch protection、release token、repository secrets、部署環境或安全政策。這類設定由使用者／維護者單獨管理。
+AI 在 GOV-AUTONOMY-001 委派範圍內可自主修改 source、tests、docs、常規 CI、分支、PR、依賴與 ADR，並可在精確 CI／驗證條件通過後合併 PR 和接受 milestone。AI 不得直接推送 `main`，不得改變 repository visibility、credentials/secrets、billing、外部部署權限或其他 GOV-AUTONOMY-001 保留事項。CI 與主分支平台設定的事實狀態必須如實記錄。
 
 
 ## 9. M00/M01 CI 和原型建立時機
@@ -96,4 +96,4 @@ AI 可以在任務範圍內修改 source、tests 和 docs；但不得自行改�
 
 ## 10. 非約束性技術探索
 
-`docs/research/TECHNOLOGY_RADAR.md` 收集神經元模型、塑性規則、表示學習、圖存儲、Rust 並行／測試工具和模型 adapter 候選。此雷達純屬參考，不自動授權引入依賴或改變架構。採用任何候選方案前必須做 license/MSRV/平台/維護狀態審查及有基線的實驗，並按變更風險級別取得批准。
+`docs/research/TECHNOLOGY_RADAR.md` 收集神經元模型、塑性規則、表示學習、圖存儲、Rust 並行／測試工具和模型 adapter 候選。此雷達純屬參考，不自動授權引入依賴或改變架構。採用任何候選方案前必須做 license/MSRV/平台/維護狀態審查及有基線的實驗；AI Technical Lead 記錄 ADR，AI Verifier 核驗方案與結果，AI 無需就一般技術選型逐項等待 Owner 批准。
