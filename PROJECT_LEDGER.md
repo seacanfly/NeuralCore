@@ -16,6 +16,7 @@
 | PR #2 exact-head | `42b46496ca190d19c5d88e7df5c60b543f3fb0f2` |
 | PR #2 exact-head CI | [Run 50521886175](https://github.com/seacanfly/NeuralCore/actions/runs/50521886175)；Ubuntu／Windows 均 completed/success |
 | PR #2 merge commit push CI | [Run 50521947610](https://github.com/seacanfly/NeuralCore/actions/runs/50521947610)；Ubuntu／Windows jobs completed/success |
+| PR #3 ledger-sync merge push CI | [Run 50522385758](https://github.com/seacanfly/NeuralCore/actions/runs/50522385758)；狀態以 live run 為準 |
 | 本地 clone 的 branch／origin／工作目錄 | UNKNOWN；未檢查 Owner 電腦上的本地 clone |
 | main branch protection | 未啟用；GitHub API 回報 `protected: false`；GOV-EXC-001 記錄 Owner 豁免，GOV-AUTONOMY-001 授權 AI 依 exact-head CI／Verifier／Integrator 流程整合 |
 | M00 狀態 | IN_PROGRESS；current-main Bundle／restore 刷新和 AI Gate Manager 最終記錄仍未完成 |
@@ -79,7 +80,8 @@ M00 Gate is not accepted merely because architecture documents are merged. Do no
 | Historical Bundle SHA-256 | `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11` |
 | Historical restored commit | `950b7b86bcab8355a5a98889af144c6af3604695` |
 | Historical restore verification | Previously passed `git bundle verify`, `git clone --branch main`, and `python scripts/validate_docs.py`; validator was then at 20 required files |
-| Latest main commit | PR #2 merge commit `f46124649eca5610001f692078c1a081fcd367de` |
+| PR #3 ledger-sync merge commit | `0e3a81defdf463ec852ce2e3efbe8df298be21d4` (historical audit anchor, not a live main pointer) |
+| Current main HEAD | Always fetch the live GitHub `main` ref before operations; never treat a ledger SHA as a timeless live pointer |
 | Current-main Bundle | NOT CREATED / NOT VERIFIED in this execution |
 | Gate consequence | Historical Bundle remains a valid old recovery point, but cannot satisfy current-main backup/restore evidence |
 
