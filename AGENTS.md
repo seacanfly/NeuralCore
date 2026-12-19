@@ -63,6 +63,7 @@ If the repository contains another contributor's uncommitted changes, stop and i
 
 - `PROJECT_LEDGER.md` and `01_PROJECT_STATUS.md`: current implementation state.
 - `09_ARCHITECTURE_DECISIONS.md`: accepted architecture choices.
+- `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`: binding cross-system modularity, hot-swap, versioning, migration and rollback standard.
 - `02_VISION_REQUIREMENTS.md` and `12_FINAL_TARGET_STATE.md`: long-term requirements and target.
 - Actual code/tests/CI: evidence of what exists and works.
 
