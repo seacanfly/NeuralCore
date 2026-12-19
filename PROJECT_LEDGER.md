@@ -30,6 +30,8 @@
 | M02 implementation exact-head Rust CI | [Run 50534950415](https://github.com/seacanfly/NeuralCore/actions/runs/50534950415)；Ubuntu／Windows PASS; 41 tests passed, 0 failed per OS; demo and benchmark PASS |
 | M02 PR #9 integration | Merged at `47652a6435f17e32b47500f465ce902c9fbcc3eb`; final PR-head CI and post-merge Documentation/Rust CI/Backup all PASS |
 | M03 planning PR #10 | Merged at `37ce7c3543d1622de52cf96dc05350e1895c728b`; exact-head Documentation CI `50536471365` and Rust CI `50536471372` passed on Windows/Linux |
+| M03 implementation exact-head Documentation CI | [Run 50538133183](https://github.com/seacanfly/NeuralCore/actions/runs/50538133183); Ubuntu/Windows PASS on code head `33694931c38721119b4d3c644a785a591dc62933` |
+| M03 implementation exact-head Rust CI | [Run 50538133141](https://github.com/seacanfly/NeuralCore/actions/runs/50538133141); Ubuntu/Windows PASS on code head `33694931c38721119b4d3c644a785a591dc62933`; 58 tests per OS, 0 failures; demo and benchmark PASS |
 | 本地 clone 的 branch／origin／working tree | UNKNOWN；未連線 Owner 電腦，AI 使用遠端 GitHub 狀態和隔離任務分支維護 |
 | main branch protection | 未啟用；GitHub API 回報 `protected: false`；GOV-EXC-001 豁免，AI 必須走 PR／CI／Verifier／Integrator 補償流程 |
 | Release / tags | 尚無正式產品 release |
@@ -141,6 +143,6 @@ M03-001 — sparse graph and deterministic spike-event propagation is IN_PROGRES
 
 The M03 contract freezes generation-safe slot/generation IDs, sparse directed adjacency, one edge per ordered pair, allowed self-edges, non-negative nA weight with separate polarity, positive integer step delays, deterministic event ordering, transactional fan-out scheduling, sequential drains, and deletion cancellation. The graph returns ordered delivery records; it does not own or step concrete neuron models. M03 does not include plasticity, structural growth/pruning, sparse activation policy, persistence, knowledge, memory, distributed scheduling or hot swap.
 
-Current implementation branch includes generation-safe IDs, sparse adjacency, synapse lifecycle, deterministic delayed event scheduling, cancellation, integration tests, demo and benchmark. Next evidence: exact-head Windows/Linux Rust and Documentation CI; fix all failures, then fresh-checkout repeat, independent AI Verifier and M03 Gate Review before M04/M05 work is unlocked.
+Implementation code head `33694931c38721119b4d3c644a785a591dc62933` passed exact-head Documentation CI `50538133183` and Rust CI `50538133141` on Windows/Linux. All 58 tests passed per OS (0 failures); formatting, check, Clippy, docs, build, CLI smoke, LIF demo/benchmark, graph demo and graph benchmark passed. Graph demo ended with 4 neurons, 4 synapses, 0 pending events at step 4. The 5-run informational benchmark passed with exact frozen event counts (5,750/57,500 scheduled and delivered); no performance threshold is claimed. Next evidence: docs-only clean-checkout repeat on the identical code tree, independent AI Verifier and M03 Gate Review before M04/M05 work is unlocked.
 
 The AI Technical Lead owns implementation and technical choices. The Owner does not review source code or perform routine Git operations/merge approvals.
