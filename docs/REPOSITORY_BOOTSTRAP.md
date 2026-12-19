@@ -48,41 +48,34 @@ git config --get user.email
 
 Do not invent an email address or amend the bootstrap history merely to change its author label.
 
-## 3. Backup and recovery baseline
+## 3. AI-managed backup and recovery baseline
 
-Create a Git bundle outside the repository directory and verify it by cloning the bundle into a new temporary directory:
+Routine repository backups and restore drills are AI responsibilities; the owner does not run Git commands or manually download bundles for routine maintenance.
 
-```bash
-git bundle create ../NeuralCore-main.bundle main
-git bundle verify ../NeuralCore-main.bundle
-git clone --branch main ../NeuralCore-main.bundle ../NeuralCore-restore-check
-```
+The workflow `.github/workflows/repository-backup.yml` runs on every push to `main` and weekly. It:
+1. checks out the complete Git history with read-only repository permission;
+2. creates a Git bundle for `refs/heads/main`;
+3. runs `git bundle verify`;
+4. restores the bundle into a clean directory with `git clone --branch main`;
+5. confirms the restored HEAD exactly equals the workflow's source commit;
+6. runs `python scripts/validate_docs.py` in the restored clone;
+7. uploads the bundle, SHA-256 checksum and machine-readable manifest as a GitHub Actions artifact.
 
-Then run the document validator in the restored clone. Record the bundle path, commit hash, verification output and restore-check result in `PROJECT_LEDGER.md`.
+Artifacts are retained for 90 days, subject to the repository's Actions retention settings. Each artifact name includes its source commit SHA. The workflow uses pinned Actions, `contents: read`, and no repository secrets. CI run and artifact IDs, commit SHA, checksum and restore result are recorded in `PROJECT_LEDGER.md`.
 
-A previously verified historical Bundle is `/mnt/data/NeuralCore_backups/NeuralCore-main-2026-12-20.bundle`, SHA-256 `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11`, restored commit `950b7b86bcab8355a5a98889af144c6af3604695`. It predates later PR merges and is NOT a current-main backup. AI owns creating a Bundle from the live main ref, SHA-256 verification, `git bundle verify`, clean restore, HEAD equality and restored documentation validation. Current-main backup evidence remains PENDING until actually performed.
+**Recovery boundary:** a GitHub Actions artifact is a separate downloadable recovery copy from the Git ref, but it is still stored within GitHub. It protects against ordinary branch mistakes and provides a clean restore path; it is not an independent cross-provider/offline disaster-recovery copy. The latter remains an additional backup tier and must be reported as PENDING if the available AI environment cannot write to a durable owner-controlled destination. Never claim it exists without verifying it.
 
-## 4. Existing GitHub remote
+## 4. Existing GitHub remote and local-clone visibility
 
-The remote repository has already been created and verified:
-
+The remote repository is managed by AI using the connected GitHub integration:
 - URL: [https://github.com/seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore)
 - Visibility: Private
 - Default branch: `main`
-- Historical audit HEAD (2026-12-20): `950b7b86bcab8355a5a98889af144c6af3604695`; always fetch the live main ref before operations.
-- GitHub API reports repository hash-format-compatible history matching the SHA-1 backup bundle.
+- Always fetch the live `main` ref before creating work or merging; do not rely on an old commit copied into a document.
+- Never create a duplicate repository or overwrite an unknown remote.
 
-Do not create another repository or overwrite an existing local `origin`. On the owner's workstation, inspect first:
+AI must inspect remote refs, PRs, CI jobs and repository settings before each integration. The connected GitHub integration cannot see an unconnected offline local clone or its uncommitted files. This is an observability boundary only: AI should continue from a clean isolated clone/worktree and the verified remote base rather than asking the owner to perform routine Git checks. Ask for local-only material only when that material is genuinely required and cannot be reconstructed from the remote.
 
-```bash
-git remote -v
-git status --short --branch
-git branch --show-current
-git rev-parse HEAD
-git rev-parse --show-object-format
-```
-
-If `origin` is absent, add the verified URL and fetch before making changes. If an `origin` exists but points elsewhere, stop and ask before replacing it. The GitHub connector cannot verify the owner's local clone configuration or uncommitted files.
 ## 5. `main` policy — owner-approved platform protection waiver
 
 The current GitHub API response for `GET /repos/seacanfly/NeuralCore/branches/main` includes `protected: false`. Therefore `main` is **not protected** and GitHub does not currently enforce PR-only changes, required checks, force-push blocking, or deletion blocking.
