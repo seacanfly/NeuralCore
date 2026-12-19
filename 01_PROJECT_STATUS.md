@@ -78,7 +78,7 @@ M00 被接受後，下一步只允許執行 **M01：建立 Rust workspace、工�
 
 路線圖已細化為 M00–M17，明確規定每階段前置條件、非目標、交付物、測試和量化驗收標準。每階段先凍結 Benchmark Specification；mandatory criteria 通過後標記 VERIFIED，再由 AI Verifier 獨立核對，AI Gate Manager 記錄 ACCEPTED。未 ACCEPTED 前下一階段鎖定。
 
-**目前階段仍是 M00。** 文件治理已委派 AI 自主管理；GitHub main push 與 PR CI 有成功證據；Bundle 已完成 SHA-256、bundle verify、restore clone 和 docs validator 測試。PR #1 已合併；M00-002 架構標準 PR #2 已合併，AI Verifier PASS，最終 PR exact-head CI Ubuntu／Windows 均成功；PR merge commit 的 main push CI 正在確認。舊 Bundle 不包含目前 main，M00 Gate 前仍需補做最新 main 的 bundle／restore 證據。舊 Bundle 恢復測試的 commit 為 `950b7b86bcab8355a5a98889af144c6af3604695`，早於 PR #1 merge commit `76fb19098a071df06a1460103fb6003513a53218`，因此不能稱為目前 main 的最新完整備份；M00 Gate 前仍需補做最新 main 的 bundle／restore 證據。M01 保持 LOCKED。
+**目前階段仍是 M00。** 文件治理已委派 AI 自主管理；GitHub main push 與 PR CI 有成功證據；Bundle 已完成 SHA-256、bundle verify、restore clone 和 docs validator 測試。PR #1 已合併；M00-002 架構標準 PR #2 已合併，AI Verifier PASS，最終 PR exact-head CI Ubuntu／Windows 均成功；PR merge commit 的 main push CI Run `50521947610` 在 Ubuntu／Windows 均 completed/success。舊 Bundle 不包含目前 main，M00 Gate 前仍需補做最新 main 的 bundle／restore 證據。舊 Bundle 恢復測試的 commit 為 `950b7b86bcab8355a5a98889af144c6af3604695`，早於 PR #1 與 PR #2 merge commits，因此不能稱為目前 main 的最新完整備份；M00 Gate 前仍需補做最新 main 的 bundle／restore 證據。M01 保持 LOCKED。
 
 ## 8. 2026-12-20 GitHub 遠端與備份稽核
 
@@ -88,7 +88,7 @@ M00 被接受後，下一步只允許執行 **M01：建立 Rust workspace、工�
 | Default branch / M00-002 merge | `main` / `f46124649eca5610001f692078c1a081fcd367de`（PR #2 squash merge commit） |
 | Owner 本地 clone 的 origin | UNKNOWN；未檢查 Owner 電腦上的 local clone |
 | GitHub main branch protection | 未啟用；GOV-EXC-001 豁免；依 GOV-AUTONOMY-001 由 AI Integrator 合併 PR |
-| Documentation CI | PR #2 exact-head Run `50521886175` Ubuntu／Windows success；main push Run `50521947610` 對 merge commit `f46124649eca5610001f692078c1a081fcd367de`，狀態以 live run 為準 |
+| Documentation CI | PR #2 exact-head Run `50521886175` Ubuntu／Windows success；main push Run `50521947610` 對 merge commit `f46124649eca5610001f692078c1a081fcd367de`，Ubuntu／Windows success |
 | Required status checks | 不設為平台強制條件；AI Integrator 手動檢查 exact-head workflow jobs |
 | Git bundle | `/mnt/data/NeuralCore_backups/NeuralCore-main-2026-12-20.bundle` |
 | Bundle SHA-256 | `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11` |
