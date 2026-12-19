@@ -1,57 +1,91 @@
 # M00 Gate Review — 2026-12-20
 
 - Milestone: M00 / V0.0 — Specification freeze and engineering governance
-- Decision: IN_PROGRESS — M00-002 architecture specification is independently PASS and merged. M00-003 (AI-owned Git lifecycle, dependency-based planning, FR/FTS/NFR traceability and automated backup workflow) is in progress on `docs/ai-owned-git-adaptive-plan`. Overall M00 remains IN_PROGRESS until exact-head CI, independent verification, current-main backup artifact/restore and AI Gate Manager decision are complete.
-- Scope: repository documentation, governance and documentation CI only
+- Decision: **ACCEPTED** by AI Gate Manager under GOV-AUTONOMY-001.
+- Decision baseline main commit: `bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff`
+- Acceptance integration: recorded in the AI Gate acceptance PR for this review; the exact merge commit is in `PROJECT_LEDGER.md`.
+- Scope: specification, governance, AI operating model, requirements traceability, documentation CI and repository backup/recovery automation.
 - Neural-core implementation: none; no Rust workspace, LIF, neural graph or learning code is included.
+- Next capability: M01 / V0.1 Rust workspace and engineering quality baseline is **READY**; its exact stable toolchain and platform matrix must be frozen before implementation.
 
 ## 1. Mandatory criteria evidence
 
 | Criterion | Evidence | Result |
 |---|---|---|
-| M00–M17 have objectives, prerequisites, exclusions, deliverables, tests and exit conditions | `19_MILESTONE_EXECUTION_SPEC.md` | PASS — final consistency check by AI Verifier |
-| Agent/roadmap/gate rules agree | `AGENTS.md`, `06_ROADMAP_AND_ACCEPTANCE.md`, `19_MILESTONE_EXECUTION_SPEC.md`, `20_EVALUATION_AND_GATE_POLICY.md` | PASS — final consistency check by AI Verifier |
-| Ledger reports actual remote/branch/CI state | `PROJECT_LEDGER.md`, `docs/M00_REPOSITORY_AUDIT_2026-12-20.md` | PASS — PR #2 merge and its exact-head and main-push CI results recorded; M00 ledger still marks the current-main Bundle refresh outstanding |
-| Main protection waiver and compensating workflow | GOV-EXC-001 + GOV-AUTONOMY-001 | PASS — GitHub remains `protected: false`; no platform protection is claimed |
-| Backup and restore | Historical Bundle SHA-256 `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11`; historical `git bundle verify` / restore test | PASS for historical snapshot only — restores commit `950b7b86bcab8355a5a98889af144c6af3604695`; **current-main backup/restore criterion remains PENDING** because this is older than PR #1 and PR #2 merges |
-| Finite M01 task | `tasks/M01-001-rust-workspace-quality-baseline.md` | PASS — Rust workspace only; excludes LIF/neurons/graphs/learning |
-| Modular and runtime hot-swap architecture | `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`, ADR-011, `02`, `03`, `05`, `06`, `12`, `AGENTS` and M01 brief | PASS — PR #2 final head `42b46496ca190d19c5d88e7df5c60b543f3fb0f2` independently checked; exact-head Documentation CI Run [50521886175](https://github.com/seacanfly/NeuralCore/actions/runs/50521886175) completed successfully on Ubuntu and Windows; PR #2 merged as `f46124649eca5610001f692078c1a081fcd367de`. The result applies to M00-002 documentation/architecture, not runtime implementation or overall M00 acceptance. |
-| AI-owned Git and owner reporting model | `22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md`, GOV-AUTONOMY-001, ADR-012 and updated templates | PENDING — M00-003 branch; awaiting exact-head CI and independent Verifier |
-| Requirement traceability | `23_REQUIREMENTS_TRACEABILITY_MATRIX.md`; FR-001..017, FTS-001..008 and NFR-001..010 | PENDING — new matrix and NFR identifiers await CI and Verifier review |
-| Automated main backup workflow | `.github/workflows/repository-backup.yml` | PENDING — workflow created on M00-003 branch; no post-merge run or downloadable artifact exists yet |
-| Gate review and AI roles | This file + AI Verifier/Gate Manager decision | AI Verifier PASS for M00-002 only; overall M00 AI Gate Manager decision PENDING current-main backup/restore and M00-003 verification |
+| M00–M17 have objectives, prerequisites, exclusions, deliverables, tests and exit conditions | `19_MILESTONE_EXECUTION_SPEC.md` | PASS — reviewed against the outcome-driven dependency plan |
+| Agent, roadmap and Gate authority agree | `AGENTS.md`, `06_ROADMAP_AND_ACCEPTANCE.md`, `19_MILESTONE_EXECUTION_SPEC.md`, `20_EVALUATION_AND_GATE_POLICY.md`, ADR-012 | PASS — dependency-based Gates, independent verification and AI Gate Manager authority are consistent |
+| Ledger reflects real remote, branch, CI and backup evidence | `PROJECT_LEDGER.md`, this review | PASS — GitHub state and exact run/artifact/commit IDs recorded |
+| Main protection waiver and compensating workflow | GOV-EXC-001 + GOV-AUTONOMY-001 | PASS — GitHub remains `protected: false`; no platform protection is claimed. AI uses task branch → PR → exact-head CI → AI Verifier → AI Integrator merge |
+| Current-main backup and restore | Repository Backup Run [50527229691](https://github.com/seacanfly/NeuralCore/actions/runs/50527229691), artifact ID `17324609397` | PASS — see section 2; downloaded artifact ZIP, Bundle checksum, bundle verification, clean restore, exact HEAD and restored documentation validator all passed |
+| Finite M01 task | `tasks/M01-001-rust-workspace-quality-baseline.md` | PASS — Rust workspace, toolchain, CI and minimum API/CLI only; excludes LIF, graph and learning behavior |
+| Modular and runtime hot-swap architecture | `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`, ADR-011, `02`, `03`, `05`, `06`, `12`, `AGENTS` and M01 brief | PASS — M00-002 independently verified and merged in PR #2; documentation does not claim runtime hot-swap implementation |
+| AI-owned Git and owner reporting model | `22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md`, GOV-AUTONOMY-001, ADR-012 and updated templates | PASS — PR #5 merged; owner is not required to review source, operate Git or approve routine merges/Gates |
+| Requirement traceability | `23_REQUIREMENTS_TRACEABILITY_MATRIX.md` | PASS — FR-001..017, FTS-001..008 and NFR-001..010 mapped to modules, dependencies, tests and acceptance evidence |
+| Automated main backup workflow | `.github/workflows/repository-backup.yml` | PASS — run 50527229691 completed/success and uploaded a verifiable artifact |
+| AI Verifier and Gate Manager | This review; PR #2 and PR #5 verification evidence | PASS — independent read-only verification pass completed; AI Gate Manager records ACCEPTED below |
 
-## 2. Backup commands and results
+## 2. Current-main backup and restore evidence
 
-A historical recovery artifact was generated and verified in an earlier execution; this is not a current-main backup:
+The Repository Backup workflow runs on every push to `main` and weekly. It checks out complete history, creates a Bundle for `refs/heads/main`, verifies it, restores into a clean directory, confirms HEAD, runs the docs validator and uploads the Bundle, checksum and manifest.
 
-- Path: `/mnt/data/NeuralCore_backups/NeuralCore-main-2026-12-20.bundle`
-- SHA-256: `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11`
-- Bundle ref: `refs/heads/main`
-- Restored commit: `950b7b86bcab8355a5a98889af144c6af3604695`
+**Source main commit:** `bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff`
 
-Commands and outcomes:
-- `sha256sum <bundle>`: PASS; checksum matches.
-- `git bundle verify <bundle>` inside an initialized temporary repository: PASS; complete history and SHA-1 format.
-- `git clone --branch main <bundle> <restore-dir>`: PASS; restored HEAD matches recorded commit.
-- `python scripts/validate_docs.py` in restored clone: PASS; 20 required files, M00–M17 sequence and local Markdown links.
+**GitHub Actions run:** [50527229691 — Repository Backup](https://github.com/seacanfly/NeuralCore/actions/runs/50527229691) — completed/success.
 
-This historical bundle predates the PR #1 and PR #2 merge commits; it remains a valid historical recovery point but is not a full backup of the current main. Before M00 acceptance, AI must create and verify an updated bundle containing the current main revision and record its SHA-256/restore result. A second long-term off-device copy is recommended as additional redundancy; routine task execution does not require the owner to manage each backup manually.
+**Artifact:**
+- Artifact ID: `17324609397`
+- Artifact name: `NeuralCore-main-backup-bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff`
+- Artifact ZIP digest: `sha256:0bd22ed6a075abb262999c727e24b3bf11c8dc9f90865d15c73695226750a21c`
+- Expires: 2027-03-19 (90-day retention)
+- Bundle filename: `NeuralCore-main-bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff.bundle`
+- Bundle SHA-256: `ec5887335a9f428df6dbac1d64e83c6ef9b7a7dc4351d0d4a899c5df69d7a4e3`
+- Manifest reports `bundle_verify=PASS`, `clean_restore=PASS`, `restored_docs_validation=PASS`.
 
-## 3. AI Verifier decision
+**Additional post-upload verification performed by AI after downloading the artifact:**
+1. ZIP SHA-256 equals the GitHub artifact API digest.
+2. Extracted Bundle SHA-256 matches the sidecar file (`sha256sum -c` PASS).
+3. `git bundle verify` PASS; bundle reports complete history, SHA-1 object format and `refs/heads/main`.
+4. `git clone --branch main <bundle> <restore-dir>` PASS.
+5. Restored HEAD equals `bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff`.
+6. `python scripts/validate_docs.py` in the restored clone PASS: 26 required files, M00–M17 heading order and local Markdown links.
 
-- Verifier role/model: AI Verifier — separate read-only verification pass (GPT-6).
-- Validation pass: Reviewed the complete PR #2 changed-file list and cross-document contracts, milestones, status and safety boundaries; independently checked the normative architecture and task acceptance criteria.
-- Exact PR head integrated: `42b46496ca190d19c5d88e7df5c60b543f3fb0f2` (architecture content first reviewed at `6f88d40590faaeeb8367445650bb7f03c04ef48f`; subsequent changes were status/audit records inspected separately).
-- Exact CI run: [50521886175](https://github.com/seacanfly/NeuralCore/actions/runs/50521886175); Ubuntu and Windows jobs completed with success; required-file, M00–M17 ordering and Markdown link validation steps passed.
-- Findings: PASS — documentation-only scope; versioned contracts and module manifest; control/data-plane separation; registry/lifecycle; immutable revisions; network/algorithm/data replacement semantics; state migration; generation-safe atomic activation/drain/rollback; Rust ABI/plugin safety; H0–H3 boundary; conformance/fault-injection/performance verification; M01 and all future milestone locks preserved. No Rust implementation or runtime hot-swap claim.
-- Result: **PASS for M00-002 architecture specification.** This is not a decision to accept M00 as a whole; the current-main backup/restore refresh and remaining M00 Gate evidence are still outstanding.
+This verifies a downloadable recovery artifact outside the working checkout. It is stored within GitHub Actions and has 90-day retention; it is not a cross-provider/offline disaster-recovery copy. That additional redundancy tier remains optional/PENDING, and no such copy is claimed.
 
-## 4. AI Gate Manager decision
+The older Bundle restoring to `950b7b86bcab8355a5a98889af144c6af3604695` remains a valid historical recovery point only; it is not used as evidence for this Gate.
 
-- Result: PENDING — M00 remains IN_PROGRESS.
-- Decision commit:
-- Date:
-- Rationale: M00-002 architecture specification is independently verified and merged. The available Bundle restores to commit `950b7b86bcab8355a5a98889af144c6af3604695`, which predates current main and PR #2 merge. An updated current-main Bundle and successful restore verification are still required before M00 can be accepted. M01 remains LOCKED.
+## 3. Documentation and governance PR evidence
 
-M01 remains LOCKED until the AI Verifier records PASS and AI Gate Manager records M00 ACCEPTED.
+### M00-002 — modularity and runtime hot-swap architecture
+
+- PR #2 merged as `f46124649eca5610001f692078c1a081fcd367de`.
+- Final PR exact head: `42b46496ca190d19c5d88e7df5c60b543f3fb0f2`.
+- Exact-head Documentation CI Run [50521886175](https://github.com/seacanfly/NeuralCore/actions/runs/50521886175): Ubuntu and Windows success.
+- AI Verifier: PASS for architecture specification only; this did not claim runtime hot-swap code existed.
+
+### M00-003 — AI-owned Git, adaptive roadmap and reporting
+
+- PR #5: [AI-owned Git and adaptive dependency roadmap](https://github.com/seacanfly/NeuralCore/pull/5), merged.
+- Final PR exact head: `e0bc4b21da50bf5c4c936bec43eafca89556dba8`.
+- Independent AI Verifier review: PASS, review record ID `6425753675`.
+- Exact-head Documentation CI Run [50526926199](https://github.com/seacanfly/NeuralCore/actions/runs/50526926199): Ubuntu and Windows success.
+- Main merge commit: `bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff`.
+- Main push Documentation CI Run [50527229776](https://github.com/seacanfly/NeuralCore/actions/runs/50527229776): Ubuntu and Windows completed/success.
+- Scope remained documentation, governance, templates, validation and backup automation only; no Rust or neural feature implementation.
+
+## 4. AI Verifier decision
+
+- Verifier role: AI Verifier — separate read-only evidence pass in this session.
+- Method: checked current repository state, all 37 paths in PR #5, complete patch, normative owner delegation, AI Git lifecycle, dependency-based roadmap, FR/FTS/NFR traceability, M00/M01 boundary, CI jobs, backup workflow security, downloaded artifact digest and clean restore.
+- Findings: **PASS** — no unresolved M00 mandatory criterion; no routine Owner source-review/merge/Gate approval requirement remains in the updated normative documents/templates; all preserved Owner-reserved actions remain explicit; M01 remains constrained to the Rust quality baseline.
+- Limitation disclosed: an independent second model/agent execution environment was not available; the verifier pass was performed separately in read-only mode against original GitHub PR, CI and artifact evidence.
+- Result: **PASS for overall M00 mandatory evidence.**
+
+## 5. AI Gate Manager decision
+
+- Result: **ACCEPTED — M00 / V0.0 complete.**
+- Basis: every M00 mandatory criterion in `19_MILESTONE_EXECUTION_SPEC.md` has passing, traceable evidence; AI Verifier PASS; no unresolved Critical/High issue or mandatory NOT RUN item.
+- Decision authority: GOV-AUTONOMY-001; no Owner code review, PR approval or Gate sign-off required.
+- Decision recorded in the AI Gate acceptance PR for this review; exact merge commit is tracked in `PROJECT_LEDGER.md`.
+- Next capability: M01 / V0.1 is unlocked. Only the Rust workspace/toolchain/CI and minimal callable library/CLI are in scope; LIF remains a later capability (currently planned M02).
+
+M00 is ACCEPTED. This does not mean the NeuralCore neural engine, Rust workspace or hot-swap runtime has been implemented.
