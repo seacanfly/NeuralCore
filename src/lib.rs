@@ -8,8 +8,8 @@
 pub mod adapters;
 pub mod contracts;
 pub mod domain;
-pub mod runtime;
 pub mod neuron;
+pub mod runtime;
 pub mod simulation;
 
 pub use contracts::NeuronModel;
@@ -18,8 +18,8 @@ pub use domain::{
     NeuronModelDescriptor, NeuronState, NeuronStep, SpikeEvent,
 };
 pub use neuron::LifNeuron;
-pub use simulation::{BatchError, run_sequence};
 pub use runtime::NeuralCore;
+pub use simulation::{BatchError, run_sequence};
 
 /// Version of the NeuralCore package.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
