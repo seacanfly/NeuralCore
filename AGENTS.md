@@ -26,9 +26,9 @@ These rules apply to every AI model, coding agent, automation and human contribu
 - Read current tasks, capability states and dependency prerequisites from `PROJECT_LEDGER.md`; do not infer them from the newest code or chat.
 - Implement only work whose actual dependency prerequisites and safety gates are satisfied. Milestone numbers are planning identifiers, not a mandatory linear order; use `22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md` and the dependency map in the ledger. Independent tasks may proceed in isolated branches/worktrees. Never consume an upstream capability that has not passed its required Gate.
 - Each capability/task must have a frozen brief, benchmark specification, tests, metrics and thresholds before implementation starts. A Gate unlocks dependent work only; it does not block unrelated work.
-- The AI Gate Manager may set `ACCEPTED` without human sign-off only after all mandatory criteria pass and the AI Verifier independently confirms evidence, according to GOV-AUTONOMY-001. The next milestone stays locked until that evidence-backed decision is recorded.
+- The AI Gate Manager may set `ACCEPTED` without human sign-off only after all mandatory criteria for that capability pass and the AI Verifier independently confirms evidence, according to GOV-AUTONOMY-001. Work that depends on it stays locked until that evidence-backed decision is recorded.
 - Never weaken acceptance criteria after seeing results, edit holdout labels to pass, remove failing tests or claim a research hypothesis succeeded without evidence.
-- If a required gate fails, mark the milestone `BLOCKED`, preserve evidence and fix the current milestone only.
+- If a required Gate fails, mark that capability/task `BLOCKED`, preserve evidence and fix it; unrelated workstreams may continue when they do not depend on the blocked capability.
 
 ## Non-negotiable rules
 
@@ -36,7 +36,7 @@ These rules apply to every AI model, coding agent, automation and human contribu
 - Inspect the real repository, Git state, current branch, HEAD, uncommitted changes, code and tests before editing.
 - Work on an isolated task branch/worktree. Never directly edit or merge `main`.
 - Never overwrite, reset, clean, delete or format unrelated/uncommitted user work.
-- Only modify files allowed by the active task. Scope expansion within the active milestone may be decided by AI Technical Lead, recorded in the task brief, and checked by AI Verifier; never expand into a future milestone.
+- Only modify files allowed by the active task. Scope expansion required for consistency may be decided by AI Technical Lead, recorded in the task brief, and checked by AI Verifier; never implement a capability before its real prerequisites are accepted. Milestone numbering alone does not define dependency.
 - R2 technical/architecture/dependency decisions may be made autonomously by the AI Technical Lead when they preserve approved goals, are recorded as ADRs, and pass independent verification. R3 irreversible/destructive, credentials, privacy, billing, public publication and external-impact actions remain owner-approval-only as specified in GOV-AUTONOMY-001.
 - Destructive Git commands, force push, history rewrite, bulk deletion, data reset and secret/config changes are prohibited without explicit operation-specific approval.
 - Do not introduce vendor SDKs into the neural core. External models must use versioned adapters.
