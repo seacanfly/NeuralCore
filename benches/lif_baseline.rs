@@ -20,6 +20,9 @@ fn main() {
         .map(|index| CURRENT_PATTERN_NA[index % CURRENT_PATTERN_NA.len()])
         .collect();
 
+    println!("environment_os={} architecture={} steps={} repetitions={} current_pattern_na={:?}", std::env::consts::OS, std::env::consts::ARCH, STEP_COUNT, REPETITIONS, CURRENT_PATTERN_NA);
+    let mut throughputs = Vec::with_capacity(REPETITIONS);
+
     for repetition in 1..=REPETITIONS {
         let mut model = LifNeuron::new(parameters, -65.0, 0.0)
             .expect("canonical benchmark parameters are valid");
@@ -29,6 +32,7 @@ fn main() {
         let elapsed = started.elapsed();
         let spike_count = reports.iter().filter(|report| report.spike.is_some()).count();
         let steps_per_second = STEP_COUNT as f64 / elapsed.as_secs_f64();
+        throughputs.push(steps_per_second);
         let state = model.state();
 
         println!(
@@ -38,4 +42,8 @@ fn main() {
             state.membrane_potential_mv
         );
     }
+
+    throughputs.sort_by(f64::total_cmp);
+    let median_steps_per_second = throughputs[REPETITIONS / 2];
+    println!("median_steps_per_second={median_steps_per_second:.0}");
 }
