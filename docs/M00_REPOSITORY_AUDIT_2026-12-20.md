@@ -30,7 +30,7 @@ The Rulesets API returned HTTP 403 with the message: "Upgrade to GitHub Pro or m
 
 ### Owner decision — accepted
 
-On 2026-12-20, the owner explicitly chose not to enable GitHub branch protection and to keep the repository Private. This is documented in [GOV-EXC-001](decisions/GOV-EXC-001-main-branch-protection-waiver.md). No plan upgrade or visibility change will be made. The decision accepts that GitHub does not technically block direct pushes, force pushes, or branch deletion. The compensating manual branch → PR → CI → owner review → manual merge workflow is mandatory.
+On 2026-12-20, the owner explicitly chose not to enable GitHub branch protection and to keep the repository Private. This is documented in [GOV-EXC-001](decisions/GOV-EXC-001-main-branch-protection-waiver.md). No plan upgrade or visibility change will be made. The decision accepts that GitHub does not technically block direct pushes, force pushes, or branch deletion. The compensating AI-managed branch → PR → exact-head CI → AI Verifier → AI Integrator merge workflow is mandatory.
 
 ## Documentation CI
 
@@ -42,7 +42,7 @@ On 2026-12-20, the owner explicitly chose not to enable GitHub branch protection
 - `Validate project specifications (ubuntu-latest)`: success
 - `Validate project specifications (windows-latest)`: success
 
-The workflow uses `permissions: contents: read`, `persist-credentials: false`, and an `actions/checkout` action pinned to a full commit SHA. The main push run and the repository-audit pull-request run both passed on Ubuntu and Windows. The PR run [50515593449](https://github.com/seacanfly/NeuralCore/actions/runs/50515593449) passed on commit `d6adab3cb46b35e97903e551a28734afe71b9b45`. The latest PR validation is [50516676065](https://github.com/seacanfly/NeuralCore/actions/runs/50516676065), on commit `14ae7c308a55abf4748062e663222f35facfd91d`; both Ubuntu and Windows jobs passed. Because the owner explicitly waived platform branch protection, the checks are not enforced as required status checks; the owner must manually confirm CI success before merging.
+The workflow uses `permissions: contents: read`, `persist-credentials: false`, and an `actions/checkout` action pinned to a full commit SHA. Previous main and PR runs passed on Ubuntu and Windows. For each PR, the AI Integrator must query the current PR head SHA and verify all applicable workflow jobs for that exact SHA have completed successfully. Because the owner explicitly waived platform branch protection, GitHub does not enforce required status checks; exact-head verification is mandatory under GOV-AUTONOMY-001.
 
 ## Backup and restore
 
