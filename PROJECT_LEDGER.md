@@ -35,10 +35,8 @@
 - 「可替換」至少需兩個獨立實作通過同一 conformance suite；「熱替換」還需證明原子切換、generation drain、state migration、故障回滾與 host 不重啟。
 - M00-002 只凍結規範，未實作 registry、plugin loader 或 hot-swap engine。
 - ADR-012、`22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md` 和 M00-003 任務正式委派例行 Git/GitHub、開發、PR、合併、備份／恢復和 Gate 給 AI；Owner 只接收進度、功能、測試、證據及必要的手動驗證說明。
-- `23_REQUIREMENTS_TRACEABILITY_MATRIX.md` 追蹤 FR-001..017、FTS-001..008、NFR-001..010。M00-003 分支加入自動化 current-main Bundle workflow，尚未合併／執行；不宣稱已有 current-main artifact。
-- M00-003 branch adds AI-owned Git/reporting rules, dependency-based planning, FR/FTS/NFR traceability, and a least-privilege Repository Backup workflow. The workflow is not on main or executed yet; no artifact is claimed until its post-merge run succeeds.
-- ADR-012 和 22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md 委派日常 Git/GitHub、開發、PR、合併、備份／恢復和 Gate 給 AI；Owner 只接收功能、進度、測試和手動驗證報告。
-- M00-003 正在將嚴格線性 milestone 改為依賴式 Gate，允許互不依賴工作流並行；23_REQUIREMENTS_TRACEABILITY_MATRIX.md 建立 FR／FTS／模組／測試／Gate 追蹤。
+- `23_REQUIREMENTS_TRACEABILITY_MATRIX.md` 追蹤 FR-001..017、FTS-001..008、NFR-001..010，並連接責任模組、依賴能力、測試方向和最終證據。
+- M00-003 正在將嚴格線性 milestone 改為依賴式 Gate，允許互不依賴工作流並行；新增的 least-privilege Repository Backup workflow 尚在 PR #5，未合併／執行，不宣稱已有 current-main artifact。
 
 ## 3. M00-002 完成證據
 
