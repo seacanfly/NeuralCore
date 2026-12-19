@@ -478,6 +478,53 @@ mod tests {
     }
 
     #[test]
+    fn spike_counter_overflow_is_transactional() {
+        let mut model = neuron();
+        model.state.spike_count = u64::MAX;
+        let before = model.state();
+        assert_eq!(model.step(2.0), Err(NeuronError::SpikeCountOverflow));
+        assert_eq!(model.state(), before);
+    }
+
+    #[test]
+    fn non_positive_time_constant_resistance_and_negative_refractory_are_rejected() {
+        let mut parameters = canonical_parameters();
+        parameters.tau_m_ms = 0.0;
+        assert!(matches!(
+            LifNeuron::new(parameters, -65.0, 0.0),
+            Err(NeuronError::InvalidParameter { name: "tau_m_ms", .. })
+        ));
+
+        let mut parameters = canonical_parameters();
+        parameters.membrane_resistance_mohm = 0.0;
+        assert!(matches!(
+            LifNeuron::new(parameters, -65.0, 0.0),
+            Err(NeuronError::InvalidParameter {
+                name: "membrane_resistance_mohm",
+                ..
+            })
+        ));
+
+        let mut parameters = canonical_parameters();
+        parameters.refractory_period_ms = -1.0;
+        assert!(matches!(
+            LifNeuron::new(parameters, -65.0, 0.0),
+            Err(NeuronError::InvalidParameter {
+                name: "refractory_period_ms",
+                ..
+            })
+        ));
+    }
+
+    #[test]
+    fn negative_initial_time_is_rejected() {
+        assert!(matches!(
+            LifNeuron::new(canonical_parameters(), -65.0, -1.0),
+            Err(NeuronError::InvalidInitialState { .. })
+        ));
+    }
+
+    #[test]
     fn invalid_parameters_are_rejected() {
         let mut parameters = canonical_parameters();
         parameters.dt_ms = 0.0;
