@@ -1,6 +1,7 @@
 //! Command-line adapter for the M01 engineering smoke operation.
 
-use std::ffi::OsString;
+use std::ffi::{OsStr, OsString};
+use std::fmt::Display;
 use std::io::Write;
 
 use crate::contracts::HealthCheck;
@@ -9,6 +10,22 @@ use crate::runtime::NeuralCore;
 
 /// Exit status used for invalid CLI syntax or configuration.
 pub const USAGE_EXIT_CODE: u8 = 2;
+
+/// Write a diagnostic and return the documented usage/error exit status.
+///
+/// If the diagnostic itself cannot be written, return the generic I/O failure
+/// status instead.
+fn write_cli_error<E, M>(errors: &mut E, message: M) -> u8
+where
+    E: Write,
+    M: Display,
+{
+    if writeln!(errors, "{message}").is_ok() {
+        USAGE_EXIT_CODE
+    } else {
+        1
+    }
+}
 
 /// Execute the CLI with injectable arguments and output streams.
 ///
@@ -22,16 +39,14 @@ where
 {
     let mut arguments = arguments.into_iter();
     let Some(command) = arguments.next() else {
-        let _ = writeln!(errors, "usage: neuralcore health [instance-name]");
-        return USAGE_EXIT_CODE;
+        return write_cli_error(errors, "usage: neuralcore health [instance-name]");
     };
 
-    if command.as_os_str() != std::ffi::OsStr::new("health") {
-        let _ = writeln!(
+    if command.as_os_str() != OsStr::new("health") {
+        return write_cli_error(
             errors,
-            "unsupported command; usage: neuralcore health [instance-name]"
+            "unsupported command; usage: neuralcore health [instance-name]",
         );
-        return USAGE_EXIT_CODE;
     }
 
     let instance_name = arguments
@@ -39,24 +54,19 @@ where
         .unwrap_or_else(|| OsString::from("default"));
 
     if arguments.next().is_some() {
-        let _ = writeln!(
+        return write_cli_error(
             errors,
-            "too many arguments; usage: neuralcore health [instance-name]"
+            "too many arguments; usage: neuralcore health [instance-name]",
         );
-        return USAGE_EXIT_CODE;
     }
 
     let Ok(instance_name) = instance_name.into_string() else {
-        let _ = writeln!(errors, "instance name must be valid UTF-8");
-        return USAGE_EXIT_CODE;
+        return write_cli_error(errors, "instance name must be valid UTF-8");
     };
 
     let config = match CoreConfig::new(instance_name) {
         Ok(config) => config,
-        Err(error) => {
-            let _ = writeln!(errors, "{error}");
-            return USAGE_EXIT_CODE;
-        }
+        Err(error) => return write_cli_error(errors, error),
     };
 
     let core = NeuralCore::new(config);
