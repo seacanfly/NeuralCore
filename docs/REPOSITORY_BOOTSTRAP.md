@@ -36,6 +36,17 @@ python scripts/validate_docs.py
 
 Expected local branch: `main`. The working tree must be clean after the baseline commit.
 
+The bootstrap commits use the technical identity `NeuralCore Repository Bootstrap <neuralcore-bootstrap@localhost>`; this is not the owner's GitHub identity. Before making personal commits on the owner's workstation, configure the intended author identity (preferably repository-local if the machine is shared):
+
+```bash
+git config user.name "Your Display Name"
+git config user.email "your-verified-email-or-GitHub-noreply-address"
+git config --get user.name
+git config --get user.email
+```
+
+Do not invent an email address or amend the bootstrap history merely to change its author label.
+
 ## 3. Backup and recovery baseline
 
 Create a Git bundle outside the repository directory and verify it by cloning the bundle into a new temporary directory:
