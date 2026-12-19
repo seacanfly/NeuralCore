@@ -103,7 +103,7 @@ NeuralCore 是一個以 Rust 建立、可持續學習的動態神經計算核心
 
 ## 9. 里程碑不可跳階規則（強制）
 
-路線圖按 M00–M17 順序推進。每一階段必須先凍結測試和門檻，再進行實作。通過技術測試只代表 `VERIFIED`；還必須由專案負責人簽核為 `ACCEPTED`，才可解鎖下一階段。未通過時留在當前階段修復，不得由 AI 自行降低門檻、跳過功能或先做後續階段。詳細規格以 `19_MILESTONE_EXECUTION_SPEC.md` 和 `20_EVALUATION_AND_GATE_POLICY.md` 為準。
+路線圖按 M00–M17 順序推進。每一階段必須先凍結測試和門檻，再進行實作。通過技術測試只代表 `VERIFIED`；還必須由 AI Verifier 獨立核驗，並由 AI Gate Manager 記錄 `ACCEPTED` 才可解鎖下一階段。依 GOV-AUTONOMY-001，無需 Owner 逐次手動簽核。未通過時留在當前階段修復，不得由 AI 自行降低門檻、跳過功能或先做後續階段。詳細規格以 `19_MILESTONE_EXECUTION_SPEC.md` 和 `20_EVALUATION_AND_GATE_POLICY.md` 為準。
 
 ## 10. 單檔跨模型上下文
 
@@ -121,4 +121,4 @@ NeuralCore 是一個以 Rust 建立、可持續學習的動態神經計算核心
 
 ## 12. 技術探索與原型政策
 
-`docs/research/TECHNOLOGY_RADAR.md` 只提供候選技術、算法和研究方向，不是採用清單或依賴要求。任何候選方案要進入正式架構，必須有當前 milestone 允許的任務、證據、必要 ADR、授權／安全檢查和負責人批准。`docs/PROTOTYPE_AND_CI_POLICY.md` 是測試、原型、CI/CD 的正式政策：M00 只建立文件 CI；M01 才加入 Rust CI；功能測試在相應 milestone 隨實作建立；部署 CD 延後到正式 release 候選階段。
+`docs/research/TECHNOLOGY_RADAR.md` 只提供候選技術、算法和研究方向，不是採用清單或依賴要求。任何候選方案要進入正式架構，必須有當前 milestone 允許的任務、證據、必要 ADR、授權／安全檢查和獨立驗證；R2 常規架構選擇依 GOV-AUTONOMY-001 由 AI 自主決策，保留的高影響事項才需 Owner 授權。`docs/PROTOTYPE_AND_CI_POLICY.md` 是測試、原型、CI/CD 的正式政策：M00 只建立文件 CI；M01 才加入 Rust CI；功能測試在相應 milestone 隨實作建立；部署 CD 延後到正式 release 候選階段。
