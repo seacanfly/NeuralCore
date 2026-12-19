@@ -31,7 +31,7 @@ M01 workspace、engineering library/CLI smoke API 和測試已在 M01 task branc
 | PR #5 exact-head CI | Run 50526926199；Ubuntu／Windows 均 success |
 | PR #5 main push CI | Run 50527229776；Ubuntu／Windows 均 success |
 | Current-main Backup | Run 50528020249；completed/success；artifact 17326185320；restored HEAD `7e428a98c6a35688c3415479620bf9ea6975dfc7` |
-| Rust CI / Cargo workspace | IMPLEMENTED on M01 task branch；exact-head CI pending |
+| Rust CI / Cargo workspace | IMPLEMENTED on M01 task branch；exact-head Windows/Linux CI PASS on PR #7 tested head `5cd463a76d04fb91457f884ee7697f5874705a6d`；latest documentation-only commits require final rerun |
 | Release / tags | 尚無正式產品 release |
 | License | 未選擇；不得自行新增或宣稱開源 |
 
