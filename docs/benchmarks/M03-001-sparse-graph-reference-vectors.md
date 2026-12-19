@@ -146,3 +146,17 @@ For each graph:
 - run five repetitions and report median graph-build time, scheduling/delivery throughput and event counts.
 
 Record OS, CPU model, architecture, Rust/Cargo version, graph sizes, event counts, elapsed time and steps/events per second. Record peak working set using the native OS process metric where available, label it as an informational process-level observation, and do not compare it as a strict threshold. No performance threshold or large-scale capability claim is made in M03.
+
+
+## 10. First CI benchmark observation (not a threshold)
+
+Collected from exact implementation head `33694931c38721119b4d3c644a785a591dc62933`, five repetitions per fixture, Rust/Cargo 1.100.1. These are runner observations only; they are not performance guarantees or pass/fail thresholds.
+
+| OS / CPU | Fixture | Median build (ms) | Median propagation (ms) | Delivered events/s | Peak working set (bytes) |
+|---|---|---:|---:|---:|---:|
+| Ubuntu 24.04 / Intel Xeon 6975P-C | 1k neurons / 5k synapses | 1.690 | 1.039 | 5,533,427 | 3,817,472 |
+| Ubuntu 24.04 / Intel Xeon 6975P-C | 10k neurons / 50k synapses | 19.336 | 17.902 | 3,211,884 | 15,077,376 |
+| Windows 2025 / AMD EPYC 9V45 96-Core | 1k neurons / 5k synapses | 1.699 | 0.512 | 11,221,702 | 6,037,504 |
+| Windows 2025 / AMD EPYC 9V45 96-Core | 10k neurons / 50k synapses | 18.646 | 14.192 | 4,051,664 | 18,280,448 |
+
+All fixtures scheduled and delivered exactly 5,750 events (small) and 57,500 events (medium), with zero pending events after the final drain. Peak working set is a process-level high-water mark and is sensitive to runner conditions.
