@@ -67,6 +67,7 @@ def main() -> int:
         required_ids = (
             [f"FR-{i:03d}" for i in range(1, 18)]
             + [f"FTS-{i:03d}" for i in range(1, 9)]
+            + [f"NFR-{i:03d}" for i in range(1, 11)]
         )
         missing_ids = [item for item in required_ids if item not in matrix]
         if missing_ids:
