@@ -55,7 +55,14 @@ With a constant 0.2 nA current on each 1 ms step:
 | 13 ms | -50.450635860680250 | No spike |
 | 14 ms | -49.931939278832130 | Spike at 14.0 ms, then reset to -65.0 mV |
 
-The exact-threshold vector uses current 1.5762497917162563 nA for one 1 ms step from -65.0 mV. Expected endpoint voltage is -50.0 mV within the frozen tolerance; because threshold comparison is `>=`, it must spike at 1.0 ms and reset.
+The threshold-boundary pair avoids relying on bit-identical `exp` results across Windows and Linux while still testing both sides of the frozen `>=` comparison:
+
+| Current (nA) | Expected endpoint V (mV) | Expected event |
+|---:|---:|---|
+| 1.57624 | -50.000093180500090 | No spike (strictly below threshold) |
+| 1.57625 | -49.999998017918120 | Spike at 1.0 ms, then reset (at/above threshold within the 1e-5 mV reference tolerance) |
+
+The implementation must use `V_next >= V_th`; do not add a tolerance or epsilon to the runtime threshold comparison. The vector pair tests the transition robustly across the frozen OS targets.
 
 ### 3.3 Supra-threshold and refractory behavior
 
