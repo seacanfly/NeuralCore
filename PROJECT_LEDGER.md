@@ -11,7 +11,7 @@
 | M00 Gate | **ACCEPTED**；Gate Review merged in PR #6 |
 | Current M01 branch | `feat/M01-001-rust-workspace-quality-baseline`；base `7e428a98c6a35688c3415479620bf9ea6975dfc7` |
 | 核心實作 | 尚無已驗收 Rust neural-core 功能；模組化／熱替換目前是正式架構規範，不是已完成的 runtime 功能 |
-| Active capability task | M01-001 Rust workspace / quality baseline；IN_PROGRESS on `feat/M01-001-rust-workspace-quality-baseline`；toolchain/platform matrix frozen；workspace/CLI/tests/Rust CI implemented on branch; exact-head CI pending |
+| Active capability task | M01-001 Rust workspace / quality baseline；IN_PROGRESS on `feat/M01-001-rust-workspace-quality-baseline`；Rust 1.100.1／Edition 2024／Windows/Linux matrix frozen；workspace/CLI/tests/Rust CI implemented on branch; exact-head CI pending |
 | GitHub repository | [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore)，Private |
 | 預設分支 | `main` |
 | M00-003 / PR #5 | **VERIFIED / MERGED**；[PR #5](https://github.com/seacanfly/NeuralCore/pull/5)；merge commit `bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff` |
