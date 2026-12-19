@@ -2,11 +2,11 @@
 
 - Task ID: M03-001
 - Milestone: M03 / V0.3
-- Status: READY — M02-001 ACCEPTED and merged in PR #9; graph, ID, synapse, delay and event-order semantics frozen in ADR-015 and reference vectors v1.0.0.
+- Status: IN_PROGRESS — M03-001 contract frozen in ADR-015 and reference vectors v1.0.0; implementation is active on `feat/M03-001-sparse-graph`.
 - Owner: Project owner (routine execution delegated to AI by GOV-AUTONOMY-001)
 - Risk: R2 public API, graph lifecycle and event scheduling; AI Technical Lead owns routine design, AI Verifier checks frozen invariants and reference vectors.
 - Baseline: main after M02 merge `47652a6435f17e32b47500f465ce902c9fbcc3eb`
-- Working branch: `planning/M03-001-sparse-graph` (planning only; implementation must use a separate `feat/M03-001-sparse-graph` branch after this brief is merged and frozen).
+- Planning branch: `planning/M03-001-sparse-graph` (merged); implementation branch: `feat/M03-001-sparse-graph`.
 
 ## 1. Problem
 
@@ -85,6 +85,7 @@ Implement a deterministic sparse directed graph that owns generation-safe neuron
 - [ ] Same-step events are delivered in the frozen deterministic order; 100 identical replays produce byte-for-byte equivalent delivery traces and final graph statistics.
 - [ ] Scheduling fan-out is transactional on event-ID or step-index overflow; no partial event set is enqueued.
 - [ ] A source cannot schedule more than one spike emission for the same completed step.
+- [ ] Updating a synapse changes future emissions only; already queued events retain the polarity-derived current and delivery step captured when scheduled.
 - [ ] M02 LIF spike time maps to the expected graph step in the frozen integration fixture; M02 behavior remains unchanged.
 - [ ] Graph trace example matches the frozen expected trace.
 - [ ] Windows/Linux exact-head CI passes format, check, Clippy with warnings denied, tests, docs, build, CLI smoke, graph example and benchmark.
