@@ -75,14 +75,14 @@ A mandatory test marked NOT RUN, CI not green for the exact PR head, unresolved 
 
 ## Execution protocol
 
-M00 is ACCEPTED and M01-001 is IN_PROGRESS. The toolchain, target matrix and engineering acceptance procedure are frozen in the benchmark spec. AI owns technical choices, implementation, CI, PR creation, independent verification and merge under GOV-AUTONOMY-001. Once M01 is ACCEPTED, dependent neural implementation work may begin; do not implement LIF inside this task.
+M00 and M01-001 are ACCEPTED. The toolchain, target matrix and engineering acceptance procedure are frozen in the benchmark spec. AI owns technical choices, implementation, CI, PR creation, independent verification and merge under GOV-AUTONOMY-001. M01 is ACCEPTED; dependent M02 planning may begin. Do not implement LIF inside this task.
 
 ## Current implementation state
 
 - M00 Gate decision: ACCEPTED.
 - M01-001 is ACCEPTED; integrated through PR #7 from `feat/M01-001-rust-workspace-quality-baseline`.
 - Rust 1.100.1 stable, Edition 2024, MSRV 1.100; Windows 2025 MSVC x86_64 and Ubuntu 24.04 Linux x86_64 are frozen.
-- Workspace, library/CLI, tests, docs and Rust CI are IMPLEMENTED on the branch. PR #7 exact-head CI passed on tested head `5cd463a76d04fb91457f884ee7697f5874705a6d` on Ubuntu 24.04 and Windows 2025 using fresh runner checkouts; later status-only documentation commits require a final rerun. Independent AI verification and M01 Gate acceptance remain pending.
+- Workspace, library/CLI, tests, docs and Rust CI are IMPLEMENTED on the branch. PR #7 exact-head CI passed on Ubuntu 24.04 and Windows 2025 using fresh runner checkouts; AI Verifier PASS and M01 Gate Review ACCEPTED are recorded. The Gate/status documentation updates require a final CI rerun before PR merge.
 - Rust/Cargo are unavailable in the current local execution environment, so local Rust commands are NOT RUN; CI on both targets is mandatory.
 - Owner code review, routine merge approval and Git commands are not required; AI owns implementation, CI, independent verification, merge and Gate management.
 
