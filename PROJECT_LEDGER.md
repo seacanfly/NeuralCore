@@ -15,7 +15,7 @@
 | 稽核基準 commit | `950b7b86bcab8355a5a98889af144c6af3604695`（2026-12-20 稽核時的 main HEAD） |
 | 本地 clone 的 branch／origin／工作目錄 | UNKNOWN；尚未檢查使用者電腦上的本地 Git 狀態 |
 | main branch protection | 未啟用；GitHub API 回報 `protected: false`；GOV-EXC-001 記錄 Owner 豁免，GOV-AUTONOMY-001 授權 AI 執行 PR 驗證與合併 |
-| 最近成功 CI | main push Run `50513484944`；本次 autonomy PR exact-head CI 待驗證（既有 PR CI `50517051649` Ubuntu／Windows success） |
+| 最近成功 CI | main push Run `50513484944`；PR exact-head 驗證在 [PR #1 Checks](https://github.com/seacanfly/NeuralCore/pull/1) 即時核對；不得沿用舊 head 的 CI 結果 |
 | 最近更新 | 2026-12-20：Owner 委派常規技術決策、PR 合併及 evidence-based Gate acceptance 給 AI |
 
 ## 2. 目前已確認
@@ -44,7 +44,7 @@
 | AI／工具 | GitHub connector + documentation validation |
 | Milestone | M00 |
 | Branch／PR | `chore/m00-remote-state-audit` / [PR #1](https://github.com/seacanfly/NeuralCore/pull/1) |
-| PR HEAD | `47ac107295754b71961358f4e50e7690f4272ff6` |
+| PR HEAD | Tracked live in [PR #1](https://github.com/seacanfly/NeuralCore/pull/1); AI Integrator must re-read the current head SHA before merge |
 | 風險級別 | R0 文件校正 + Owner-approved repository policy exception |
 | 狀態 | 文件更新已提交；最新 PR CI Run `50516966636` 已通過（Ubuntu／Windows）；等待 Owner 檢查及整合 |
 
@@ -118,7 +118,7 @@
 | Rulesets | API 讀取回傳 403，訊息為需升級 GitHub Pro 或將 repository 公開；官方方案說明：Free 僅對 Public repository 提供 protected branches / rulesets，Private repository 需 Pro、Team 或 Enterprise |
 | Documentation workflow | `.github/workflows/docs-ci.yml`，狀態 `active`；權限 `contents: read`，checkout action 固定至完整 commit SHA |
 | 最近成功 CI | [Run 50513484944](https://github.com/seacanfly/NeuralCore/actions/runs/50513484944)，push 事件，commit `950b7b86bcab8355a5a98889af144c6af3604695` |
-| CI jobs | main push：Ubuntu／Windows success；PR Run `50516676065`：Ubuntu／Windows success |
+| CI jobs | main push Run `50513484944` 的 Ubuntu／Windows jobs success；每次 PR merge 必須核對目前 head 的 Ubuntu／Windows jobs |
 | Required status checks | 平台未設定；依 GOV-AUTONOMY-001，由 AI Integrator 手動核驗 exact-head jobs |
 | Git bundle | `/mnt/data/NeuralCore_backups/NeuralCore-main-2026-12-20.bundle` |
 | Bundle SHA-256 | `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11` |
