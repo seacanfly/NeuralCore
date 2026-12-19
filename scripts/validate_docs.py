@@ -147,9 +147,11 @@ def main() -> int:
         task_text = m02_task.read_text(encoding="utf-8")
         adr_text = m02_adr.read_text(encoding="utf-8")
         vector_text = m02_vectors.read_text(encoding="utf-8")
-        for required in ("M02-001", "READY", "1e-5 mV", "f64", "transactional"):
+        for required in ("M02-001", "1e-5 mV", "f64", "transactional"):
             if required not in task_text:
                 errors.append("M02 task brief is missing frozen requirement: " + required)
+        if not any(status in task_text for status in ("Status: READY", "Status: IN_PROGRESS")):
+            errors.append("M02 task brief must have an explicit READY or IN_PROGRESS status")
         for required in ("exact exponential", "exp(-h / tau_m)", "step endpoint", "transactional", "not whole-batch atomic"):
             if required not in adr_text:
                 errors.append("M02 ADR is missing numerical contract: " + required)
