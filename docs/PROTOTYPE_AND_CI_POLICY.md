@@ -1,6 +1,6 @@
 # Prototype, Testing, CI and CD Policy
 
-> Binding repository policy. Current baseline: M01 / V0.1 engineering quality baseline; M00 is ACCEPTED and M01 is IN_PROGRESS.
+> Binding repository policy. Current baseline: M01 / V0.1 engineering quality baseline; M00 and M01 are ACCEPTED.
 
 
 ## 1. Decision summary
@@ -79,7 +79,7 @@ M01 adds and runs:
 - explicit checkout of `github.event.pull_request.head.sha` on pull requests so CI evidence maps to the exact PR head;
 - Cargo.lock policy and reproducible clean-checkout build using the exact pinned Rust 1.100.1 toolchain.
 
-M01 CI is implemented on `feat/M01-001-rust-workspace-quality-baseline`. M01 remains IN_PROGRESS: exact-head Documentation CI and Rust CI passed on Windows/Linux for PR #7 using fresh runner checkouts; independent AI Verifier and Gate Review remain before acceptance.
+M01 CI is implemented on `feat/M01-001-rust-workspace-quality-baseline`. M01 is ACCEPTED: exact-head Documentation CI and Rust CI passed on Windows/Linux for PR #7 using fresh runner checkouts; AI Verifier PASS and Gate Review ACCEPTED are recorded. The PR awaits a final CI rerun after Gate/status documentation updates and merge.
 
 Only commands applicable to existing workspace targets run. Do not create fake crates or placeholder tests merely to make the pipeline green.
 
