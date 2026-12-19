@@ -21,6 +21,7 @@ REQUIRED_FILES = (
     "23_REQUIREMENTS_TRACEABILITY_MATRIX.md",
     "docs/decisions/ADR-012-ai-operated-git-and-adaptive-roadmap.md",
     "tasks/M00-003-ai-owned-git-and-adaptive-roadmap.md",
+    ".github/workflows/repository-backup.yml",
     "PROJECT_LEDGER.md",
     "MODEL_PORTABLE_CONTEXT.md",
     "templates/TASK_BRIEF.md",
@@ -89,6 +90,30 @@ def main() -> int:
                     "AI operating model is missing required policy section: "
                     + required_phrase
                 )
+
+    backup_workflow = ROOT / ".github/workflows/repository-backup.yml"
+    if backup_workflow.is_file():
+        workflow = backup_workflow.read_text(encoding="utf-8")
+        required_backup_steps = (
+            "contents: read",
+            "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "git bundle create",
+            "git bundle verify",
+            "git clone --branch main",
+            "scripts/validate_docs.py",
+            "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+            "retention-days: 90",
+        )
+        for required in required_backup_steps:
+            if required not in workflow:
+                errors.append(
+                    "repository backup workflow is missing required safeguard: "
+                    + required
+                )
+        if "contents: write" in workflow or "secrets." in workflow:
+            errors.append(
+                "repository backup workflow must remain read-only and must not access secrets"
+            )
 
     # Reject a few known obsolete routine-owner-approval statements that
     # contradict GOV-AUTONOMY-001. Reserved owner-only actions remain allowed.
