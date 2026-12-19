@@ -27,4 +27,8 @@ Do not run destructive recovery commands before the current state and uncommitte
 
 ## Prevention actions
 
-## Owner review and closure
+## AI containment / verification / closure
+- AI Verifier result:
+- AI Gate Manager / Integrator decision:
+- Owner notification required? YES / NO
+- Owner approval required only if the incident response touches a reserved high-impact action under GOV-AUTONOMY-001.

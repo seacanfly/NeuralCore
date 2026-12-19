@@ -17,6 +17,11 @@ REQUIRED_FILES = (
     "19_MILESTONE_EXECUTION_SPEC.md",
     "20_EVALUATION_AND_GATE_POLICY.md",
     "21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md",
+    "22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md",
+    "23_REQUIREMENTS_TRACEABILITY_MATRIX.md",
+    "docs/decisions/ADR-012-ai-operated-git-and-adaptive-roadmap.md",
+    "tasks/M00-003-ai-owned-git-and-adaptive-roadmap.md",
+    ".github/workflows/repository-backup.yml",
     "PROJECT_LEDGER.md",
     "MODEL_PORTABLE_CONTEXT.md",
     "templates/TASK_BRIEF.md",
@@ -54,6 +59,80 @@ def main() -> int:
                 "milestone headings must appear exactly once and in order M00..M17; "
                 f"found: {found}"
             )
+
+    # Validate requirement IDs and AI delegation/traceability baselines.
+    matrix_file = ROOT / "23_REQUIREMENTS_TRACEABILITY_MATRIX.md"
+    if matrix_file.is_file():
+        matrix = matrix_file.read_text(encoding="utf-8")
+        required_ids = (
+            [f"FR-{i:03d}" for i in range(1, 18)]
+            + [f"FTS-{i:03d}" for i in range(1, 9)]
+            + [f"NFR-{i:03d}" for i in range(1, 11)]
+        )
+        missing_ids = [item for item in required_ids if item not in matrix]
+        if missing_ids:
+            errors.append(
+                "requirements traceability matrix is missing IDs: "
+                + ", ".join(missing_ids)
+            )
+
+    operating_model = ROOT / "22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md"
+    if operating_model.is_file():
+        policy = operating_model.read_text(encoding="utf-8")
+        for required_phrase in (
+            "AI 全權負責的日常操作",
+            "exact-head CI",
+            "AI Verifier",
+            "手動驗證指南標準",
+            "依賴式 Gate",
+        ):
+            if required_phrase not in policy:
+                errors.append(
+                    "AI operating model is missing required policy section: "
+                    + required_phrase
+                )
+
+    backup_workflow = ROOT / ".github/workflows/repository-backup.yml"
+    if backup_workflow.is_file():
+        workflow = backup_workflow.read_text(encoding="utf-8")
+        required_backup_steps = (
+            "contents: read",
+            "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "git bundle create",
+            "git bundle verify",
+            "git clone --branch main",
+            "scripts/validate_docs.py",
+            "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+            "retention-days: 90",
+        )
+        for required in required_backup_steps:
+            if required not in workflow:
+                errors.append(
+                    "repository backup workflow is missing required safeguard: "
+                    + required
+                )
+        if "contents: write" in workflow or "secrets." in workflow:
+            errors.append(
+                "repository backup workflow must remain read-only and must not access secrets"
+            )
+
+    # Reject a few known obsolete routine-owner-approval statements that
+    # contradict GOV-AUTONOMY-001. Reserved owner-only actions remain allowed.
+    obsolete_policy_phrases = (
+        "owner alone records ACCEPTED",
+        "the owner inspects the complete diff and decides whether to merge manually",
+        "the owner must manually confirm all applicable CI jobs are green before merging",
+        "必須由專案負責人接受後，才可進下一階段",
+    )
+    for markdown in ROOT.rglob("*.md"):
+        if ".git" in markdown.parts:
+            continue
+        content = markdown.read_text(encoding="utf-8")
+        for phrase in obsolete_policy_phrases:
+            if phrase.casefold() in content.casefold():
+                errors.append(
+                    f"obsolete owner-approval policy remains in {markdown.relative_to(ROOT)}: {phrase}"
+                )
 
     # Validate local Markdown links. External URLs and in-page anchors are not fetched.
     for markdown in ROOT.rglob("*.md"):

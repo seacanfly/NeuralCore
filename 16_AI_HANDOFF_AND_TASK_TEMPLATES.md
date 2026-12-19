@@ -21,7 +21,7 @@
 - 我讀取了哪些規格文件；
 - repository HEAD 和 branch 是什麼；
 - 是否存在未提交變更；
-- 當前 milestone 和唯一 active task 是什麼；
+- 當前 Gate、所有 active tasks／workstreams、它們的依賴和各自 branch/worktree 是什麼；
 - 本次允許修改哪些路徑；
 - 本次風險級別及是否需要批准；
 - 哪些既有決策不可自行改動。
@@ -68,6 +68,6 @@ R2 技術決策可由 AI 自主選擇，須記錄 Change Proposal／ADR 並獨�
 - 除非使用者要求，接手 AI 不應順手重構前一個 AI 的程式碼；先完成原任務驗收或建立獨立修正任務。
 
 
-## 6. 嚴格階段鎖
+## 6. 依賴式 Gate 與並行工作流
 
-任何交接都必須包含目前 milestone、Gate 狀態、AI Gate Manager 決策及下一階段是否仍 LOCKED。聊天上下文或實作者自我評估不能代替獨立 Gate 證據；前一階段未被 AI Gate Manager 記錄為 ACCEPTED，接手 AI 也不得繼續下一階段的程式碼。
+任何交接都必須包含目前 Gate 狀態、AI Gate Manager 決策、需求矩陣狀態、active workstreams 和依賴關係。聊天上下文或實作者自我評估不能代替獨立 Gate 證據；未接受的能力不得被其下游任務當成已完成前置條件。互不依賴的 workstreams 可以平行，但必須使用獨立 branch/worktree、單一 Integrator 和清楚的整合順序。階段編號不是不可變的線性鎖。

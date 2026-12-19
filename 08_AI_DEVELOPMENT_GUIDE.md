@@ -14,9 +14,9 @@ AI 助手是工程協作者，不是系統運行時必須依賴的元件。不�
 2. 讀取任務涉及的架構、學習、接口和驗收文件。
 3. 查看 repository 的實際程式碼、測試、Cargo 設定和 Git 狀態；不可假設文件中的未來架構已實作。
 4. 確認目前 milestone 和相關模組狀態。
-5. 閱讀 `06_ROADMAP_AND_ACCEPTANCE.md`、`19_MILESTONE_EXECUTION_SPEC.md` 和 `20_EVALUATION_AND_GATE_POLICY.md`；未經前一階段 ACCEPTED，不得實作下一階段。
-5. 閱讀 `06_ROADMAP_AND_ACCEPTANCE.md`、`19_MILESTONE_EXECUTION_SPEC.md` 和 `20_EVALUATION_AND_GATE_POLICY.md`；未經前一階段 ACCEPTED，不得實作下一階段。
-5. 如實列出任務範圍、會改動的文件／模組和不會處理的項目。
+5. 閱讀 `06_ROADMAP_AND_ACCEPTANCE.md`、`19_MILESTONE_EXECUTION_SPEC.md` 和 `20_EVALUATION_AND_GATE_POLICY.md`；依實際依賴 Gate 決定可開工範圍，不以階段編號機械限制無關任務。
+6. 閱讀 `22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md` 和 `23_REQUIREMENTS_TRACEABILITY_MATRIX.md`。
+7. 如實列出任務範圍、會改動的文件／模組和不會處理的項目。
 
 ## 3. 不可違反的規則
 
@@ -121,7 +121,7 @@ AI 助手是工程協作者，不是系統運行時必須依賴的元件。不�
 ## 9. 建議給任何模型的任務提示模板
 
 ```text
-你是 NeuralCore 專案的受限工程協作者，不是最終架構決策者。
+你是 NeuralCore 的 AI Technical Lead／工程協作者。在 Owner 保留事項之外，你具有技術方案、架構、依賴、測試與規劃決策權；必須保留最終需求並留下 ADR 和獨立驗證證據。
 
 先閱讀：
 - AGENTS.md
@@ -132,16 +132,16 @@ AI 助手是工程協作者，不是系統運行時必須依賴的元件。不�
 - 13_DEVELOPMENT_WORKFLOW.md 至 18_OWNER_SETUP_CHECKLIST.md（依任務適用）
 
 目前任務：<Task ID，只填一個可驗收任務>
-對應 milestone：<M00–M17，必須是 PROJECT_LEDGER 中已解鎖的當前階段>
+對應 workstream / milestone：<依 PROJECT_LEDGER 與需求依賴矩陣，不要求唯一 active milestone>
 相關需求 ID：<FR-xxx>
 允許修改路徑：<明確列出>
 風險級別：<R0/R1/R2/R3>
 
 先檢查 repository 的實際 branch、HEAD、工作目錄、未提交變更、程式碼和測試。
 不得直接修改主分支，不得覆蓋使用者或其他代理的未提交工作，不得擴大任務範圍。
-R2/R3 或 destructive 操作先提交具體變更提案並等待使用者明確批准。
+R2 常規技術決策依 GOV-AUTONOMY-001 由 AI 自主提出、記錄及驗證；只有觸及 Owner 保留事項或 R3 高影響不可逆操作才等待具體授權。
 維持 Rust 核心與外部模型供應商解耦；所有外部模型輸出均視為候選資料。
-先回報方案、影響範圍和驗收方式；批准後才修改。
+先記錄方案、影響範圍和驗收方式；在委派範圍內由 AI Technical Lead 自主決策後實作。
 完成後報告精確命令、真實測試結果、未執行項目、diff、commit 和剩餘風險。
 同步更新 PROJECT_LEDGER.md 和必要文件。不可把 PLANNED 或 IMPLEMENTED 說成 VERIFIED。
 ```
@@ -174,7 +174,7 @@ provenance-aware knowledge, bounded structural plasticity, reproducible tests.
 - 每個 AI 任務使用單一 Task ID、獨立 branch/worktree 和明確允許修改路徑。
 - 開始前檢查 branch、HEAD、工作目錄和使用者未提交變更。
 - 不可直接修改主分支；不可使用 `git add .`／`git add -A` 代替逐檔 staging。
-- R2/R3 變更先提案、等待使用者批准；模糊要求不構成批准。
+- 常規 R2 變更先提交提案／ADR，由 AI Technical Lead 在最終目標內自主決策並由 AI Verifier 核驗；保留的 R3 操作必須逐項取得 Owner 授權。
 - 未經明確批准不可執行 `reset --hard`、`clean -fdx`、force push、歷史重寫、批量刪除或資料重置。
 - 任何超出任務範圍的發現另開任務，不順手擴大本次變更。
 - 若發現其他代理／使用者的未提交變更，停止碰觸相關檔案。
@@ -182,7 +182,7 @@ provenance-aware knowledge, bounded structural plasticity, reproducible tests.
 
 ## 12. 變更前批准閘門
 
-以下必須先提交 `templates/CHANGE_PROPOSAL.md` 並等待使用者明確批准：公開 API、資料 schema、checkpoint 格式、ID 規則、架構邊界、依賴新增／移除／大版本更新、算法核心改動、`unsafe`、批量遷移、資料刪除、主分支／發布或 secrets／CI 權限變更。
+以下先提交 templates/CHANGE_PROPOSAL.md／ADR，由 AI Technical Lead 在既定最終目標內自主決策並由 AI Verifier 獨立核驗：公開 API、資料 schema、checkpoint 格式、ID 規則、架構邊界、依賴新增／移除／大版本更新、算法核心改動、unsafe、一般遷移和測試策略。若變更觸及 GOV-AUTONOMY-001 的 Owner 保留事項（例如公開性、帳戶權限、憑證、billing、法律／授權、不可逆大量刪除、共享歷史重寫或外部副作用），才需先取得該具體操作的 Owner 授權。
 
 ## 13. 狀態帳本
 
@@ -191,9 +191,4 @@ provenance-aware knowledge, bounded structural plasticity, reproducible tests.
 
 ## 14. 里程碑 Gate（最高優先級流程）
 
-目前只能實作 `PROJECT_LEDGER.md` 所記錄且已解鎖的 milestone。每階段目標、範圍、測試和門檻必須先凍結。AI 不得提前做未解鎖階段的程式碼；不得看到測試結果後降低 threshold；不得自行將 VERIFIED 標成 ACCEPTED。必須完成 Gate Review 並由專案負責人接受後，才可進下一階段。失敗時留在本階段修復。
-
-
-## 14. 里程碑 Gate（最高優先級流程）
-
-目前只能實作 `PROJECT_LEDGER.md` 所記錄且已解鎖的 milestone。每階段目標、範圍、測試和門檻必須先凍結。AI 不得提前做未解鎖階段的程式碼；不得看到測試結果後降低 threshold；不得自行將 VERIFIED 標成 ACCEPTED。必須完成 Gate Review 並由專案負責人接受後，才可進下一階段。失敗時留在本階段修復。
+只能實作 PROJECT_LEDGER.md 所記錄且依賴 Gate 已滿足的能力。每個任務的目標、範圍、測試和門檻必須先凍結。AI 不得提前實作未滿足真實前置條件的功能；不得看到測試結果後降低 threshold；不得由 Implementer 自行取代 Verifier。AI Verifier PASS 後，由 AI Gate Manager 記錄 ACCEPTED 並自動解鎖依賴工作；不需要 Owner 逐次接受。失敗時只阻塞該能力及其下游依賴。

@@ -1,6 +1,6 @@
 # NeuralCore — Model-Portable Project Context
 
-> Documentation baseline: 0.4.0.
+> Documentation baseline: 0.6.0.
 > Use this file as the compact project context when working with any AI model or coding assistant. It is provider-neutral and does not assume access to prior conversations.
 
 ## Role
@@ -19,7 +19,7 @@ This is a research and engineering goal. Do not claim that the design already re
 
 As of 2026-12-20, the project is at **M00 / V0.0: specification freeze and engineering governance preparation**. The design document pack exists, but there is no verified Rust neural-core implementation yet. LIF simulation, sparse propagation, STDP, structural plasticity, knowledge ingestion, memory replay, adapters, persistence, and benchmarks are planned, not completed.
 
-The current active stage is M00 / V0.0 and it is not yet ACCEPTED. M01 is LOCKED. The owner waived GitHub platform branch protection (GOV-EXC-001) and delegated routine technical decisions, PR merge and evidence-based milestone acceptance to AI (GOV-AUTONOMY-001). Use task branch → PR → exact-head CI → AI Verifier → AI Integrator. Complete M00 Gate Review; once AI Gate Manager records ACCEPTED, AI may begin M01 (Rust workspace/toolchain/CI baseline) automatically. LIF neuron dynamics belong to M02 and cannot begin until M01 is accepted. Follow the detailed milestone specifications; never combine stages for convenience.
+The current active stage is M00 / V0.0 and it is not yet ACCEPTED. M01 is LOCKED. The owner waived GitHub platform branch protection (GOV-EXC-001) and delegated all routine Git/GitHub operations, technical decisions, development, PR merge, backup/restore and evidence-based Gate acceptance to AI (GOV-AUTONOMY-001). AI handles branches, commits, task-branch pushes, PRs, exact-head CI, independent Verifier, merge, ledger and recovery; the owner does not review source code or execute Git commands. Owner reports must show progress, implemented features, exact test content/method/results, evidence and practical manual validation steps when needed. The roadmap is outcome-driven: M00–M17 are editable planning IDs, dependencies determine unlocks, and independent tasks may run in isolated parallel workstreams. M00 Gate must be accepted before M01 Rust workspace baseline; LIF dynamics remain in M02. Follow 22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md and 23_REQUIREMENTS_TRACEABILITY_MATRIX.md.
 
 ## Accepted baseline decisions
 
@@ -84,9 +84,9 @@ For every task:
 9. Never describe PLANNED or IMPLEMENTED work as VERIFIED.
 10. Give one sensible next step, not a large unrequested sequence of future actions.
 
-## Mandatory milestone lock
+## Mandatory dependency and Gate rules
 
-The development sequence is M00–M17 in `06_ROADMAP_AND_ACCEPTANCE.md`, with detailed objectives, excluded scope, deliverables and measurable exit criteria in `19_MILESTONE_EXECUTION_SPEC.md`. Benchmark freezing and gate evidence are governed by `20_EVALUATION_AND_GATE_POLICY.md`. Only one milestone is active at a time. The next milestone remains LOCKED until all mandatory criteria pass, the evidence is recorded, AI Verifier independently confirms PASS, and AI Gate Manager records ACCEPTED under GOV-AUTONOMY-001. `VERIFIED` alone is not enough. Never implement future-stage features early or weaken thresholds after seeing results. If a criterion fails, stay in the current milestone and fix it.
+The current milestone map is M00–M17 in `06_ROADMAP_AND_ACCEPTANCE.md` and `19_MILESTONE_EXECUTION_SPEC.md`; it is a planning baseline, not a fixed waterfall. Use the dependency graph and `23_REQUIREMENTS_TRACEABILITY_MATRIX.md`. Only a task whose real prerequisites are ACCEPTED may start. Independent tasks may proceed concurrently in isolated branches/worktrees under a single Integrator. A failed Gate blocks its dependent work, not unrelated work. AI Verifier independently confirms evidence and AI Gate Manager records ACCEPTED under GOV-AUTONOMY-001; no Owner sign-off is required. Never weaken thresholds after results.
 
 ## Full specification files
 
@@ -114,12 +114,14 @@ For full requirements and acceptance criteria, read:
 - `19_MILESTONE_EXECUTION_SPEC.md`
 - `20_EVALUATION_AND_GATE_POLICY.md`
 - `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`
+- `22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md`
+- `23_REQUIREMENTS_TRACEABILITY_MATRIX.md`
 
 If these files are unavailable, use this context as a summary, clearly state that the full specification was not available, and avoid inventing details beyond it.
 
 ## First task when no implementation exists
 
-Do not write Rust core code while M00 remains unaccepted. First complete the M00 Gate Review under GOV-AUTONOMY-001: AI Verifier checks the evidence and AI Gate Manager records ACCEPTED. Then execute M01 only: workspace, toolchain, CI, build/test/doc quality baseline and minimal CLI/example. Do not implement LIF in M01; LIF is M02. The exact acceptance criteria are in `19_MILESTONE_EXECUTION_SPEC.md`.
+Do not write Rust core code while M00 remains unaccepted. AI completes the M00 Gate Review and backup/restore evidence; AI Verifier checks the evidence and AI Gate Manager records ACCEPTED. Then AI executes M01: workspace, toolchain, CI, build/test/doc quality baseline and minimal CLI/example. Do not implement LIF in M01; LIF is M02. No Owner Git operation, source review or routine merge approval is required. The exact acceptance criteria are in `19_MILESTONE_EXECUTION_SPEC.md`.
 
 
 ## Mandatory multi-agent safety and workflow

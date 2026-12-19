@@ -1,0 +1,80 @@
+name: Repository Backup
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 3 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repository-backup-main
+  cancel-in-progress: false
+
+jobs:
+  bundle-and-restore:
+    name: Create, verify and restore current main bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out complete repository history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Create and verify current-main bundle
+        shell: bash
+        env:
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = "main"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_COMMIT"
+
+          bundle_name="NeuralCore-main-$EXPECTED_COMMIT.bundle"
+          bundle_path="$RUNNER_TEMP/$bundle_name"
+          restore_path="$RUNNER_TEMP/NeuralCore-restore"
+
+          git bundle create "$bundle_path" refs/heads/main
+          git bundle verify "$bundle_path"
+
+          git clone --branch main "$bundle_path" "$restore_path"
+          restored_commit="$(git -C "$restore_path" rev-parse HEAD)"
+          test "$restored_commit" = "$EXPECTED_COMMIT"
+
+          python "$restore_path/scripts/validate_docs.py"
+
+          (
+            cd "$RUNNER_TEMP"
+            sha256sum "$bundle_name" > "$bundle_name.sha256"
+          )
+
+          cat > "$RUNNER_TEMP/NeuralCore-backup-manifest.txt" <<EOF
+          repository=seacanfly/NeuralCore
+          ref=refs/heads/main
+          commit=$EXPECTED_COMMIT
+          restored_commit=$restored_commit
+          bundle=$bundle_name
+          sha256=$(cut -d ' ' -f 1 "$RUNNER_TEMP/$bundle_name.sha256")
+          bundle_verify=PASS
+          clean_restore=PASS
+          restored_docs_validation=PASS
+          EOF
+
+          cat "$RUNNER_TEMP/NeuralCore-backup-manifest.txt"
+
+      - name: Upload verified recovery artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: NeuralCore-main-backup-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/NeuralCore-main-${{ github.sha }}.bundle
+            ${{ runner.temp }}/NeuralCore-main-${{ github.sha }}.bundle.sha256
+            ${{ runner.temp }}/NeuralCore-backup-manifest.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 90

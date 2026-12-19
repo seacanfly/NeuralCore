@@ -105,7 +105,8 @@ NeuralCore 的最終目標是一套可長期運行、具有自組織神經結構
 | Replay & Consolidation Layer | 舊知識重放、鞏固和持續學習 |
 | Persistence Layer | 快照、事件日誌、版本遷移和恢復 |
 | Adapter / Integration Layer | 連接本地模型、外部模型、資料源和其他應用；由 registry 依版本與 capability 動態選擇 |
-| Observability Layer | 網絡視覺化、路徑解釋、性能及健康監控 |\n| Runtime Host & Module Registry | 能力註冊、版本協商、實例生命週期、運行中原子切換、generation 管理、排空與回滾 |
+| Observability Layer | 網絡視覺化、路徑解釋、性能及健康監控 |
+| Runtime Host & Module Registry | 能力註冊、版本協商、實例生命週期、運行中原子切換、generation 管理、排空與回滾 |
 
 ## 4. 最終部署與模型可替換要求
 
@@ -163,6 +164,8 @@ NeuralCore 最終要追求的是**能隨經驗改變內部結構，並且因這�
 
 
 ## 8. 最終需求與階段驗收追蹤
+
+完整 FR-001..FR-017、FTS-001..FTS-008、模組、測試和證據映射由 `23_REQUIREMENTS_TRACEABILITY_MATRIX.md` 維護；本節只保留最終目標的高層對照。
 
 | 最終需求 | 主要驗收階段 | 最終整合確認 |
 |---|---|---|

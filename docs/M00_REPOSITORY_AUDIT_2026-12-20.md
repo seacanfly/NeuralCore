@@ -1,5 +1,7 @@
 # M00 Repository Audit — 2026-12-20
 
+> Historical point-in-time audit. Its main HEAD, workflow list and bundle statements describe the audit date only and are not the current live repository state. Use `PROJECT_LEDGER.md` and fetch the live GitHub main ref for current status. Owner routine Git/PR/backup operations are now delegated to AI under GOV-AUTONOMY-001.
+
 ## Scope
 
 Read-only audit of the GitHub remote, `main` protection, GitHub Actions documentation CI, and the existing Git bundle. This report records observed state only; it does not mark M00 VERIFIED or ACCEPTED.
@@ -55,7 +57,7 @@ The workflow uses `permissions: contents: read`, `persist-credentials: false`, a
 
 The bundle has the `main` ref but no default HEAD symref. A plain `git clone <bundle-path>` may warn that the remote HEAD refers to a nonexistent ref; use the explicit `--branch main` option.
 
-The Bundle is maintained as a downloadable recovery artifact outside the GitHub working repository. Its SHA-256, bundle verification, explicit-branch restore and restored documentation validation are recorded in the M00 Gate Review. A second long-term off-device copy is recommended as additional redundancy.
+The Bundle described above is a historical recovery artifact only and must not be treated as a current-main backup after subsequent PR merges. Current backup automation is defined in `.github/workflows/repository-backup.yml`: on main pushes and weekly it creates a current-main Bundle, verifies it, restores into a clean directory, validates documentation and uploads a 90-day GitHub Actions artifact. The workflow's first post-merge run and its artifact must be checked before claiming current-main backup evidence. An Actions artifact is a separate recovery copy within GitHub, not an independent cross-provider/offline copy.
 
 ## M00 conclusion
 

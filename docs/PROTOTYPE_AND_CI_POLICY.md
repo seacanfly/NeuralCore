@@ -7,7 +7,8 @@
 - **Testing infrastructure starts now.** The repository contains a dependency-free specification validator and a minimal GitHub Actions documentation CI workflow.
 - **Feature-level test prototypes are created alongside the milestone that needs them**, not as a large speculative implementation before M01/M02.
 - **A reference test and acceptance fixture must be designed before or alongside production implementation.** For algorithmic code, use a test-first workflow: freeze equations, units, input vectors, expected outputs and tolerances before coding.
-- **CI starts now but remains documentation-only in M00.** Extend it to Rust build/lint/test/doc in M01, then add algorithm-specific, property, concurrency, fuzz, performance and long-run jobs only when the related milestone reaches them.
+- **M00 CI includes documentation validation and verified repository backup.** `docs-ci.yml` checks required specs, traceability IDs, policy consistency and local links. `repository-backup.yml` runs on main pushes and weekly, creates a full main Bundle, verifies it, restores into a clean directory, validates the restored docs and uploads the Bundle plus SHA-256/manifest as an Actions artifact. It uses read-only `contents` permission. This is a GitHub-hosted recovery copy, not an independent cross-provider/offline disaster-recovery copy.
+- Extend CI to Rust build/lint/test/doc in M01, then add algorithm-specific, property, concurrency, fuzz, performance and long-run jobs only when the related capability needs them.
 - **CD/deployment is not enabled now.** NeuralCore is not yet a distributable runtime product. Add release packaging and publishing only when M13 has an accepted release candidate and a separate owner-approved release workflow.
 
 ## 2. Prototype policy
@@ -30,7 +31,7 @@ For each milestone:
 
 A prototype is not production code. Promotion requires:
 - current milestone scope permits it;
-- owner-approved task and, where needed, accepted ADR;
+- AI Technical Lead-approved task under GOV-AUTONOMY-001 and, where needed, accepted ADR;
 - production API and failure behavior defined;
 - deterministic tests and regression fixtures;
 - memory/compute budget and error handling;
@@ -58,9 +59,9 @@ Tests should use small deterministic fixtures in pull-request CI. Large benchmar
 
 ### 4.1 M00: active now
 
-The only workflow is `.github/workflows/docs-ci.yml`. It validates required documents, M00–M17 ordering and local Markdown links on Ubuntu and Windows. It has read-only repository permissions, does not expose secrets, and pins `actions/checkout` to a full commit SHA.
+The only workflow is `.github/workflows/docs-ci.yml`. It validates required documents, M00–M17 planning index and dependency constraints and local Markdown links on Ubuntu and Windows. It has read-only repository permissions, does not expose secrets, and pins `actions/checkout` to a full commit SHA.
 
-This workflow is enabled on the GitHub repository. The 2026-12-20 main push run 50513484944 succeeded on both `ubuntu-latest` and `windows-latest` for commit `950b7b86bcab8355a5a98889af144c6af3604695`. It is a successful push run; do not assume the checks are required for pull-request merges until main branch protection is enabled and the exact checks are configured as required.
+This workflow is enabled on the GitHub repository. The current baseline main push run 50522524810 succeeded on both ubuntu-latest and windows-latest for commit cc15ad6efc217cd38119e38f9b876234e450b0ab. Platform branch protection is waived; AI Integrator must manually verify applicable exact-head jobs for every PR before merge. No Owner action is required.
 
 ### 4.2 M01: mandatory Rust CI
 
@@ -78,7 +79,7 @@ Only commands applicable to existing workspace targets run. Do not create fake c
 
 ### 4.3 Later CI jobs
 
-Add a job only when an approved milestone introduces the relevant code:
+Add a job only when the relevant capability and its dependencies are ready; the AI Technical Lead may parallelize independent tracks.
 - M02 numerical reference tests;
 - M03–M07 graph invariants, property tests and concurrency tests;
 - M05 checkpoint compatibility and corruption tests;
@@ -103,7 +104,7 @@ At M13 or later, a release workflow may be proposed to:
 - use least-privilege, short-lived credentials where supported;
 - support release withdrawal and artifact traceability.
 
-CD requires a separate R2 proposal/ADR and owner approval. Do not add deployment keys or publish tokens to repository files or ordinary CI jobs.
+CD requires a separate R2 proposal/ADR and independent AI review. Public publication, credentials, secrets, billing and external deployments remain Owner-reserved under GOV-AUTONOMY-001. Do not add deployment keys or publish tokens to repository files or ordinary CI jobs.
 
 ## 6. Workflow security
 

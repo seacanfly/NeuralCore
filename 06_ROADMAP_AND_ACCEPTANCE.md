@@ -7,11 +7,11 @@
 
 ## 1. 本文件的目的
 
-本文件不是功能願望清單，而是 NeuralCore 的開發順序與放行規則。所有 AI 模型、程式代理、人工貢獻者都必須依照相同階段推進，不得自行選擇喜歡的算法、跳過基礎模組、把未驗收原型接成「完成品」，或提前開始後續階段的程式實作。
+本文件描述當前開發路線和能力 Gate。所有 AI／貢獻者不得虛報功能或繞過必要前置條件；但 M00–M17 是可調整的規劃索引，不是不可改變的線性合同。AI Technical Lead 可依最終需求、實驗和實際依賴調整算法、階段順序及並行工作，規範見 22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md。
 
 每個里程碑的詳細規格見 `19_MILESTONE_EXECUTION_SPEC.md`；測試和證據規則見 `20_EVALUATION_AND_GATE_POLICY.md`。長期擴展 Gate 的最低實測規模目前訂為 2,000 萬有效神經元和 1 億有效突觸，並須在明確記錄的參考硬體上完成真實計算與保存恢復。
 
-**核心規則：前一階段未達到 `VERIFIED`，並由 AI Verifier 核對證據、AI Gate Manager 記錄 `ACCEPTED`，下一階段不得開始實作。**依 GOV-AUTONOMY-001，無需 Owner 手動審查或簽核；AI 必須遵守凍結的 Gate 和證據規則。
+**核心規則：某項工作真實依賴的前置能力未 ACCEPTED 前，不得開始依賴它的實作。**互不依賴的任務可在隔離分支並行；AI Verifier 和 AI Gate Manager 依 GOV-AUTONOMY-001 自主核驗／接受，無需 Owner 手動簽核。
 
 ## 2. 狀態定義與階段轉移
 
@@ -38,16 +38,16 @@
 3. 若發現驗收規格錯誤，先停工並提交變更提案；修改後提高規格版本並重新執行整套測試。已看過的測試集不得繼續當作未見 holdout。
 4. 所有必過項目都通過、報告完整、diff 審查完成，才能標為 `VERIFIED`。
 5. 只有 AI Verifier 對照凍結標準核對證據、且 AI Gate Manager 記錄決議後才能標為 `ACCEPTED`；無需 Owner 逐次簽核。
-6. 只有前一階段 `ACCEPTED`，下一階段才可從 `PLANNED` 轉為 `READY`。
+6. 只有真實依賴能力 `ACCEPTED`，依賴它的任務才可從 `PLANNED` 轉為 `READY`；不相關工作不受該 Gate 阻塞。
 7. 某項目標不適用時必須寫出理由、影響和替代驗證方式，由 AI Technical Lead 提案並由 AI Verifier 檢查；涉及改變最終目標時才需要 Owner 決策。
 8. 研究階段若假設失敗，可以接受「實驗完整且結論可信」的研究報告，但不能把未達到的能力標為完成，也不能因此宣稱最終目標已達成。
 
-## 3. 總體階段順序
+## 3. 當前規劃索引（依賴關係優先，不代表固定線性順序）
 
 | 順序 | 階段 | 主要成果 | 狀態 |
 |---:|---|---|---|
-| 00 | M00 / V0.0 規格凍結與治理準備 | 單一目標、決策記錄、可審計的 Git 基線、驗收制度 | `IN_PROGRESS`（AI 委派政策與分支保護例外已記錄；待最新 PR CI、Verifier 和 AI Gate Review） |
-| 01 | M01 / V0.1 Rust 工程與品質基線 | 可重現、可測試、跨平台的 Rust workspace | `PLANNED` |
+| 00 | M00 / V0.0 規格凍結與治理準備 | 單一目標、決策記錄、可審計的 Git 基線、驗收制度 | `IN_PROGRESS`（M00-003 正在完成 AI-operated Git／adaptive plan／requirements matrix；current-main backup/restore 和最終 M00 Gate 仍 PENDING） |
+| 01 | M01 / V0.1 Rust 工程與品質基線 | 可重現、可測試、跨平台的 Rust workspace | `LOCKED`（M00 ACCEPTED 前不得開始） |
 | 02 | M02 / V0.2 單神經元動力學 | 正確、確定性的 LIF 神經元 | `PLANNED` |
 | 03 | M03 / V0.3 稀疏神經圖與脈衝傳播 | 有向突觸圖、事件佇列、延遲傳播 | `PLANNED` |
 | 04 | M04 / V0.4 選擇性稀疏激活 | 活動前沿、抑制、激活預算與路徑追蹤 | `PLANNED` |
@@ -101,17 +101,16 @@
 
 若任何必過條件未達標：
 
-1. 階段狀態標記為 `BLOCKED`，不可開始下一階段。
-2. 保留失敗測試、log、資料版本和當前 commit；不得把失敗測試刪掉。
-3. 對失敗按根因分類：設計缺陷、實作錯誤、測試缺陷、資料問題、環境問題或研究假設失敗。
-4. 只建立修復當前階段的任務，不順便提前實作下一階段。
-5. 若需改變算法／接口／門檻，按變更控制提交提案和 ADR。
-6. 修復後重跑所有該階段驗收和相關回歸測試。
-7. 通過後由 AI Verifier 重新核對 Gate Review，AI Gate Manager 記錄 ACCEPTED 才解鎖下一階段。
+1. 將失敗能力標記為 BLOCKED，保留失敗測試、log、資料版本和 commit。
+2. 分類根因：設計、實作、測試、資料、環境或研究假設。
+3. 建立修復該能力的任務；除非確有依賴，不阻塞其他獨立工作流。
+4. 若需改變算法／接口／門檻，提交版本化提案和 ADR；AI Technical Lead 可在既定最終目標內自主決策，AI Verifier 獨立核驗。
+5. 修復後重跑該能力的 mandatory tests 和相關回歸。
+6. 通過後 AI Verifier 檢查 Gate 證據，AI Gate Manager 記錄 ACCEPTED，解鎖依賴該能力的工作。
 
 ## 7. 目前真正允許做什麼
 
-目前為 M00。已核實 GitHub Private repository、main HEAD、雙平台 main push 與 PR CI、Bundle SHA-256 和 restore 測試。`main` API 回報 `protected: false`；Owner 已批准不啟用平台保護，GOV-EXC-001 記錄此例外，GOV-AUTONOMY-001 授權 AI 依測試和獨立驗證結果合併 PR、接受 Gate。AI 應完成 M01 Brief 與 M00 Gate Review；Gate 通過後可自動開始 M01，不需 Owner 審查程式碼。
+目前為 M00。GitHub Private repository、live main ref、Documentation CI 和 protected:false 的 Owner 豁免已核實；歷史 Bundle 可恢復舊 commit，但 current-main Bundle／restore 尚未驗證，仍為 PENDING。Owner 已委派 AI 負責日常 Git、PR、merge、備份、恢復及 Gate。M00 尚需 M00-003 文件／traceability PR 完成 exact-head CI 和獨立 Verifier，再完成 current-main backup/restore 和最終 Gate Review。通過後 AI 自動開始 M01，無需 Owner 審查程式碼或操作 Git。
 
 當前允許：
 - 完成 M00 文件及驗證；
@@ -129,4 +128,5 @@
 - 最終目標：`12_FINAL_TARGET_STATE.md`
 - 架構決策：`09_ARCHITECTURE_DECISIONS.md`
 - 實際進度：`PROJECT_LEDGER.md` 與 `01_PROJECT_STATUS.md`
-- AI 行為：`AGENTS.md`、`13_DEVELOPMENT_WORKFLOW.md`、`14_CHANGE_CONTROL_AND_AGENT_SAFETY.md`
+- AI 行為、Git 委派和 Owner 回報：`AGENTS.md`、`13_DEVELOPMENT_WORKFLOW.md`、`14_CHANGE_CONTROL_AND_AGENT_SAFETY.md`、`22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md`。
+- 需求追蹤：`23_REQUIREMENTS_TRACEABILITY_MATRIX.md`。

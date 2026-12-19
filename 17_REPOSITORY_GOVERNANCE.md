@@ -87,13 +87,13 @@ CI 只能報告檢查結果，不能自動修補失敗、更新依賴、改寫�
 
 ## 8. AI 可修改範圍
 
-AI 在 GOV-AUTONOMY-001 委派範圍內可自主修改 source、tests、docs、常規 CI、分支、PR、依賴與 ADR，並可在精確 CI／驗證條件通過後合併 PR 和接受 milestone。AI 不得直接推送 `main`，不得改變 repository visibility、credentials/secrets、billing、外部部署權限或其他 GOV-AUTONOMY-001 保留事項。CI 與主分支平台設定的事實狀態必須如實記錄。
+AI 依 GOV-AUTONOMY-001 及 22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md 負責日常 Git/GitHub 操作、source/tests/docs、常規 CI、分支、commit、task-branch push、PR、合併、備份／恢復、依賴、ADR 和 Gate。Owner 不負責常規 code review、Git 命令、PR merge 或 Gate 簽核。AI 不得直接推送 main，不得改變 repository visibility、credentials/secrets、billing、外部部署權限或其他保留事項。CI 與平台設定的真實狀態必須如實記錄。
 
 
 ## 9. M00/M01 CI 和原型建立時機
 
-正式政策見 `docs/PROTOTYPE_AND_CI_POLICY.md`。M00 只運行文件驗證 CI；M01 建立 Rust workspace 後才開啟 fmt/check/clippy/test/doc 的 Windows + Linux matrix。算法測試 fixture 必須在該算法開始前凍結，並隨該 milestone 實作，不建立過早且未經驗收的大型神經網絡原型。CD 不在 M00 啟用，需等 M13 release candidate 和獨立批准。
+正式政策見 `docs/PROTOTYPE_AND_CI_POLICY.md`。M00 運行文件驗證 CI 和 main Bundle 備份／恢復 workflow；M01 建立 Rust workspace 後才開啟 fmt/check/clippy/test/doc 的 Windows + Linux matrix。算法測試 fixture 必須在該算法開始前凍結，並隨該 milestone 實作，不建立過早且未經驗收的大型神經網絡原型。CD 不在 M00 啟用，需等 M13 release candidate 和獨立批准。
 
 ## 10. 非約束性技術探索
 
-`docs/research/TECHNOLOGY_RADAR.md` 收集神經元模型、塑性規則、表示學習、圖存儲、Rust 並行／測試工具和模型 adapter 候選。此雷達純屬參考，不自動授權引入依賴或改變架構。採用任何候選方案前必須做 license/MSRV/平台/維護狀態審查及有基線的實驗；AI Technical Lead 記錄 ADR，AI Verifier 核驗方案與結果，AI 無需就一般技術選型逐項等待 Owner 批准。
+`docs/research/TECHNOLOGY_RADAR.md` 收集神經元模型、塑性規則、表示學習、圖存儲、Rust 並行／測試工具和模型 adapter 候選。此雷達純屬參考，不自動授權引入依賴或改變架構。採用候選方案前必須做 license/MSRV/平台/維護狀態審查及有基線的實驗；AI Technical Lead 記錄 ADR，AI Verifier 核驗方案與結果。一般技術選型和依賴採用依委派由 AI 決策，不需 Owner 逐項批准。

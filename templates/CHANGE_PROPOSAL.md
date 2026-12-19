@@ -33,9 +33,10 @@ Describe how existing source, state and checkpoints remain recoverable.
 |---|---|---|---|---|
 | | | | NOT RUN | |
 
-## Requested owner decision
-- [ ] APPROVE
-- [ ] REJECT
-- [ ] REQUEST REVISION
+## AI Technical Lead decision
+- Decision: ACCEPTED / REJECTED / REVISED / BLOCKED
+- Rationale and alternatives:
+- AI Verifier: PASS / FAIL / BLOCKED
+- Evidence / commit:
 
-No R2/R3 implementation may start until the owner explicitly approves this specific proposal. Approval of a general idea is not approval of destructive execution.
+Routine R2 changes within the approved final objective are decided by AI Technical Lead and independently verified; no owner-by-owner approval is required. If this proposal changes the final objective or touches an owner-reserved action under GOV-AUTONOMY-001, state the exact reserved action and request operation-specific Owner authorization before proceeding.

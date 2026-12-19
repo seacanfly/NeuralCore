@@ -48,41 +48,34 @@ git config --get user.email
 
 Do not invent an email address or amend the bootstrap history merely to change its author label.
 
-## 3. Backup and recovery baseline
+## 3. AI-managed backup and recovery baseline
 
-Create a Git bundle outside the repository directory and verify it by cloning the bundle into a new temporary directory:
+Routine repository backups and restore drills are AI responsibilities; the owner does not run Git commands or manually download bundles for routine maintenance.
 
-```bash
-git bundle create ../NeuralCore-main.bundle main
-git bundle verify ../NeuralCore-main.bundle
-git clone --branch main ../NeuralCore-main.bundle ../NeuralCore-restore-check
-```
+The workflow `.github/workflows/repository-backup.yml` runs on every push to `main` and weekly. It:
+1. checks out the complete Git history with read-only repository permission;
+2. creates a Git bundle for `refs/heads/main`;
+3. runs `git bundle verify`;
+4. restores the bundle into a clean directory with `git clone --branch main`;
+5. confirms the restored HEAD exactly equals the workflow's source commit;
+6. runs `python scripts/validate_docs.py` in the restored clone;
+7. uploads the bundle, SHA-256 checksum and machine-readable manifest as a GitHub Actions artifact.
 
-Then run the document validator in the restored clone. Record the bundle path, commit hash, verification output and restore-check result in `PROJECT_LEDGER.md`.
+Artifacts are retained for 90 days, subject to the repository's Actions retention settings. Each artifact name includes its source commit SHA. The workflow uses pinned Actions, `contents: read`, and no repository secrets. CI run and artifact IDs, commit SHA, checksum and restore result are recorded in `PROJECT_LEDGER.md`.
 
-A bundle stored on the same disk or in the same runtime is only a local recovery artifact. It is not an independent/off-site backup. The currently verified bundle is `/mnt/data/NeuralCore_backups/NeuralCore-main-2026-12-20.bundle`, SHA-256 `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11`, ref `refs/heads/main` at commit `950b7b86bcab8355a5a98889af144c6af3604695`. Restore using `git clone --branch main <bundle-path> <restore-dir>`; plain `git clone <bundle-path>` may warn because the bundle does not provide a default HEAD symref. The owner must save a copy outside this execution environment and complete a restore drill before M00 can be ACCEPTED.
+**Recovery boundary:** a GitHub Actions artifact is a separate downloadable recovery copy from the Git ref, but it is still stored within GitHub. It protects against ordinary branch mistakes and provides a clean restore path; it is not an independent cross-provider/offline disaster-recovery copy. The latter remains an additional backup tier and must be reported as PENDING if the available AI environment cannot write to a durable owner-controlled destination. Never claim it exists without verifying it.
 
-## 4. Existing GitHub remote
+## 4. Existing GitHub remote and local-clone visibility
 
-The remote repository has already been created and verified:
-
+The remote repository is managed by AI using the connected GitHub integration:
 - URL: [https://github.com/seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore)
 - Visibility: Private
 - Default branch: `main`
-- Audited `main` HEAD (2026-12-20): `950b7b86bcab8355a5a98889af144c6af3604695`
-- GitHub API reports repository hash-format-compatible history matching the SHA-1 backup bundle.
+- Always fetch the live `main` ref before creating work or merging; do not rely on an old commit copied into a document.
+- Never create a duplicate repository or overwrite an unknown remote.
 
-Do not create another repository or overwrite an existing local `origin`. On the owner's workstation, inspect first:
+AI must inspect remote refs, PRs, CI jobs and repository settings before each integration. The connected GitHub integration cannot see an unconnected offline local clone or its uncommitted files. This is an observability boundary only: AI should continue from a clean isolated clone/worktree and the verified remote base rather than asking the owner to perform routine Git checks. Ask for local-only material only when that material is genuinely required and cannot be reconstructed from the remote.
 
-```bash
-git remote -v
-git status --short --branch
-git branch --show-current
-git rev-parse HEAD
-git rev-parse --show-object-format
-```
-
-If `origin` is absent, add the verified URL and fetch before making changes. If an `origin` exists but points elsewhere, stop and ask before replacing it. The GitHub connector cannot verify the owner's local clone configuration or uncommitted files.
 ## 5. `main` policy — owner-approved platform protection waiver
 
 The current GitHub API response for `GET /repos/seacanfly/NeuralCore/branches/main` includes `protected: false`. Therefore `main` is **not protected** and GitHub does not currently enforce PR-only changes, required checks, force-push blocking, or deletion blocking.
@@ -102,9 +95,9 @@ The mandatory compensating process is:
 - use an isolated task branch for every change;
 - open a PR for review;
 - wait for all applicable CI checks to succeed;
-- the owner inspects the complete diff and decides whether to merge manually;
-- no AI agent or automation may directly edit, commit, push, or merge `main`;
-- no auto-merge;
+- AI Verifier inspects the complete diff and test evidence;
+- AI Integrator merges after exact-head CI and independent verification pass; no Owner source review or routine merge approval is required;
+- AI must never directly edit, commit or push `main`;
 - maintain an independent backup and recovery drill.
 
 If the owner later changes this decision, update the decision record and verify GitHub's actual branch API/UI state before claiming protection is active.
@@ -123,7 +116,7 @@ Verified main push run:
 - `Validate project specifications (ubuntu-latest)`: success
 - `Validate project specifications (windows-latest)`: success
 
-The main push run is evidence for the base branch. The latest repository-audit PR run [50516676065](https://github.com/seacanfly/NeuralCore/actions/runs/50516676065) on commit `14ae7c308a55abf4748062e663222f35facfd91d` has also completed successfully on Ubuntu and Windows. Because the owner has waived platform branch protection, these checks are not required by GitHub; the owner must manually confirm all applicable CI jobs are green before merging any PR.
+The latest verified main push run in the previous audit was Run 50522524810 for commit cc15ad6efc217cd38119e38f9b876234e450b0ab; Ubuntu and Windows jobs both succeeded. Because platform branch protection is waived, GitHub does not enforce required checks. AI Integrator must inspect every applicable job on the exact PR head and merge only after they are green.
 
 M01 adds Rust build, formatting, Clippy, tests and documentation checks only after M00 is ACCEPTED. No Rust workflow is required in M00 because no Cargo workspace exists yet.
 ## 7. AI and automation access
@@ -133,7 +126,7 @@ M01 adds Rust build, formatting, Clippy, tests and documentation checks only aft
 - For coding, use a dedicated branch and pull request; avoid granting administrator or ruleset-bypass permission.
 - Do not store personal access tokens in files, prompts, issues, commits or logs.
 - Do not expose secrets to workflows triggered by untrusted pull requests.
-- Any workflow requiring write permissions, release credentials or deployment secrets is R2/R3 and needs a separate approved proposal.
+- AI may maintain routine workflow configuration with least privilege and independent verification. Any workflow requiring new secrets, credential exposure, permission escalation, billing or external deployment remains an Owner-reserved matter.
 
 ## 8. Current status fields to maintain
 
@@ -146,7 +139,7 @@ M01 adds Rust build, formatting, Clippy, tests and documentation checks only aft
 - bundle path, SHA-256, ref, restore commit and exact restore command;
 - owner-controlled independent backup location and restore evidence, or `PENDING`.
 
-A file being present in the repository is not equivalent to a GitHub setting being enabled or a workflow having executed. A successful CI run is not automatically enforced as a merge check. Under the owner's explicit waiver, the owner manually verifies green CI before merging.
+A file being present in the repository is not equivalent to a GitHub setting being enabled or a workflow having executed. A successful CI run is not automatically enforced as a merge check. Under the owner's explicit waiver, AI Integrator manually verifies green exact-head CI before merging; the Owner does not perform routine Git operations or code review.
 ## 9. Official GitHub references
 
 - [Creating a new repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository)
