@@ -49,6 +49,12 @@ REQUIRED_FILES = (
     "docs/decisions/ADR-015-sparse-graph-and-event-semantics.md",
     "docs/benchmarks/M03-001-sparse-graph-reference-vectors.md",
     "src/domain/neuron.rs",
+    "src/domain/graph.rs",
+    "src/graph/graph.rs",
+    "src/graph/ids.rs",
+    "tests/sparse_graph.rs",
+    "examples/sparse_graph_demo.rs",
+    "benches/sparse_graph_baseline.rs",
     "src/contracts/neuron.rs",
     "src/neuron/lif.rs",
     "src/simulation/sequence.rs",
@@ -156,6 +162,8 @@ def main() -> int:
         for required in (
             "cargo run --example lif_demo --locked",
             "cargo bench --bench lif_baseline --locked",
+            "cargo run --example sparse_graph_demo --locked",
+            "cargo bench --bench sparse_graph_baseline --locked",
         ):
             if required not in rust_workflow:
                 errors.append("Rust CI is missing M02 verification command: " + required)
