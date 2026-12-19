@@ -1,5 +1,5 @@
 use neuralcore::{
-    GraphError, LifParameters, LifNeuron, NeuronModel, SimStep, SparseGraph, SynapsePolarity,
+    GraphError, LifNeuron, LifParameters, NeuronModel, SimStep, SparseGraph, SynapsePolarity,
 };
 
 fn graph() -> SparseGraph {
@@ -33,23 +33,9 @@ fn neuron_and_synapse_ids_reuse_slots_with_new_generations() {
     assert_eq!(graph.query_neuron(a), Err(GraphError::StaleNeuronId(a)));
     assert!(graph.query_neuron(c).is_ok());
 
-    let first = add_edge(
-        &mut graph,
-        c,
-        b,
-        SynapsePolarity::Excitatory,
-        0.5,
-        1,
-    );
+    let first = add_edge(&mut graph, c, b, SynapsePolarity::Excitatory, 0.5, 1);
     graph.remove_synapse(first).expect("remove first edge");
-    let second = add_edge(
-        &mut graph,
-        b,
-        c,
-        SynapsePolarity::Inhibitory,
-        0.25,
-        2,
-    );
+    let second = add_edge(&mut graph, b, c, SynapsePolarity::Inhibitory, 0.25, 2);
     assert_eq!((first.slot(), first.generation()), (0, 1));
     assert_eq!((second.slot(), second.generation()), (0, 2));
     assert_eq!(graph.synapse(first), Err(GraphError::StaleSynapseId(first)));
@@ -215,7 +201,12 @@ fn removing_synapse_cancels_its_pending_events() {
     );
     assert_eq!(graph.stats().pending_event_count, 0);
     for step in 1..=5 {
-        assert!(graph.drain_due(SimStep::new(step)).expect("drain").is_empty());
+        assert!(
+            graph
+                .drain_due(SimStep::new(step))
+                .expect("drain")
+                .is_empty()
+        );
     }
 }
 
@@ -234,9 +225,12 @@ fn removing_neuron_removes_incident_edges_and_cancels_queued_events() {
     let report = graph.remove_neuron(b).expect("remove B");
     assert_eq!(report.removed_synapses.len(), 2);
     assert_eq!(report.cancelled_events.len(), 2);
-    assert!(report.cancelled_events.iter().all(|event| {
-        event.reason == neuralcore::CancellationReason::NeuronRemoved
-    }));
+    assert!(
+        report
+            .cancelled_events
+            .iter()
+            .all(|event| { event.reason == neuralcore::CancellationReason::NeuronRemoved })
+    );
     assert_eq!(graph.query_neuron(b), Err(GraphError::StaleNeuronId(b)));
     assert_eq!(graph.stats().neuron_count, 2);
     assert_eq!(graph.stats().synapse_count, 1);
@@ -272,7 +266,10 @@ fn invalid_edges_do_not_mutate_graph() {
 
 #[test]
 fn repeated_runs_produce_identical_event_traces() {
-    fn run_once() -> (Vec<neuralcore::DeliveredSynapticEvent>, neuralcore::GraphStats) {
+    fn run_once() -> (
+        Vec<neuralcore::DeliveredSynapticEvent>,
+        neuralcore::GraphStats,
+    ) {
         let mut graph = graph();
         let a = graph.add_neuron().expect("A");
         let b = graph.add_neuron().expect("B");
@@ -282,10 +279,14 @@ fn repeated_runs_produce_identical_event_traces() {
         let mut trace = Vec::new();
 
         for step in 1..=10 {
-            let due = graph.drain_due(SimStep::new(step)).expect("sequential drain");
+            let due = graph
+                .drain_due(SimStep::new(step))
+                .expect("sequential drain");
             trace.extend(due);
             if step % 2 == 1 {
-                graph.schedule_spike(a, SimStep::new(step)).expect("A spike");
+                graph
+                    .schedule_spike(a, SimStep::new(step))
+                    .expect("A spike");
             }
         }
         (trace, graph.stats())
@@ -323,7 +324,12 @@ fn accepted_lif_spike_maps_to_integer_graph_step() {
 
     let mut spike_step = None;
     for step in 1..=14 {
-        assert!(graph.drain_due(SimStep::new(step)).expect("drain").is_empty());
+        assert!(
+            graph
+                .drain_due(SimStep::new(step))
+                .expect("drain")
+                .is_empty()
+        );
         let report = lif.step(0.2).expect("LIF step");
         if report.spike.is_some() {
             spike_step = Some(step);
@@ -333,7 +339,12 @@ fn accepted_lif_spike_maps_to_integer_graph_step() {
         }
     }
     assert_eq!(spike_step, Some(14));
-    assert!(graph.drain_due(SimStep::new(15)).expect("step 15").is_empty());
+    assert!(
+        graph
+            .drain_due(SimStep::new(15))
+            .expect("step 15")
+            .is_empty()
+    );
     let delivered = graph.drain_due(SimStep::new(16)).expect("step 16");
     assert_eq!(delivered.len(), 1);
     assert_eq!(delivered[0].source, source);
