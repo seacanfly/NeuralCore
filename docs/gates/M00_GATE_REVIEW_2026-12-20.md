@@ -15,6 +15,7 @@
 | Main protection waiver and compensating workflow | GOV-EXC-001 + GOV-AUTONOMY-001 | PASS — GitHub remains `protected: false`; no platform protection is claimed |
 | Backup and restore | Bundle SHA-256 `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11`; `git bundle verify`; `git clone --branch main`; `python scripts/validate_docs.py` | PASS — restored commit `950b7b86bcab8355a5a98889af144c6af3604695`; validator passed 20 files, M00–M17 order and Markdown links |
 | Finite M01 task | `tasks/M01-001-rust-workspace-quality-baseline.md` | PASS — Rust workspace only; excludes LIF/neurons/graphs/learning |
+| Modular and runtime hot-swap architecture | `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`, ADR-011, `02`, `03`, `05`, `06`, `12`, `AGENTS` and M01 brief | SPECIFIED — normative contract, compatibility levels, atomic lifecycle, state migration, Rust plugin safety and rollback tests are defined; independent Verifier confirmation remains pending |
 | Gate review and AI roles | This file + AI Verifier/Gate Manager decision | PENDING final exact-head CI and separate validation pass |
 
 ## 2. Backup commands and results
