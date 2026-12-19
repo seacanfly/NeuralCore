@@ -7,7 +7,7 @@
 
 | 欄位 | 值 |
 |---|---|
-| 專案當前階段 | M03 / V0.3 — 稀疏神經圖與脈衝事件傳播（ACCEPTED by M03 Gate Review；PR #11 integration pending） |
+| 專案當前階段 | M03 / V0.3 — 稀疏神經圖與脈衝事件傳播（ACCEPTED and MERGED；post-merge CI and Repository Backup PASS） |
 | M00 Gate | **ACCEPTED**；Gate Review merged in PR #6 |
 | Current main HEAD | `f5537ed2581bad56cc1555b5d57c4946ad346d1c`；M03 implementation PR #11 merged; M03 Gate ACCEPTED |
 | 核心實作 | 尚無已驗收 Rust neural-core 功能；模組化／熱替換目前是正式架構規範，不是已完成的 runtime 功能 |
@@ -114,7 +114,7 @@ The backup workflow restored the bundle to the exact source commit. Artifact ret
 - M01-001 is ACCEPTED and merged by PR #7 at main commit `e12782434aad2f23e4991b818457162fd6c47c1b`; exact-head PR CI and post-merge CI passed.
 - M01 branch IMPLEMENTED artifacts: Cargo workspace, pinned toolchain, library/CLI smoke API, validated config/error, health contract, deterministic unit/integration tests, Rust CI workflow, build guide, ADR-013 and frozen benchmark v1.0.0.
 - M01 PR-head CI passed on `fdc0f53eafc514e3f155a044d57ed75f7766a872`: Documentation CI run `50532012945` and Rust CI run `50532012808` (Ubuntu/Windows both success). Post-merge clean-checkout repeat passed on main commit `e12782434aad2f23e4991b818457162fd6c47c1b`: Documentation CI run `50532117959`, Rust CI run `50532117464`, and Repository Backup run `50532117387` (artifact `17327710578`). The PR head and main merge commit have identical Git tree SHA `fdbce07334daace57c0e7978899981c007722242`, so the post-merge fresh checkout is a repeat of the same source tree. Each Rust CI run executed fmt/check/Clippy/test/doc/build/CLI smoke on both OS; tests reported 9 passed and 0 failed per OS. Rust/Cargo are not installed in the current agent runtime, so local Rust commands are NOT RUN; CI is the execution evidence. Gate Review `docs/gates/M01_GATE_REVIEW_2026-12-20.md` records M01 ACCEPTED.
-- M02-001 LIF implementation is ACCEPTED and merged by PR #9; exact-head CI, Gate, post-merge Windows/Linux CI and Repository Backup passed. M03-001 implementation is ACCEPTED by M03 Gate Review; PR #11 integration and post-merge CI/backup pending.
+- M02-001 LIF implementation is ACCEPTED and merged by PR #9; exact-head CI, Gate, post-merge Windows/Linux CI and Repository Backup passed. M03-001 implementation is ACCEPTED and merged by PR #11; post-merge Windows/Linux CI and Repository Backup passed.
 
 ## 7. Owner reporting and AI operating model
 
