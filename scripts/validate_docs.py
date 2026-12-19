@@ -166,7 +166,7 @@ def main() -> int:
             "cargo bench --bench sparse_graph_baseline --locked",
         ):
             if required not in rust_workflow:
-                errors.append("Rust CI is missing M02 verification command: " + required)
+                errors.append("Rust CI is missing frozen feature verification command: " + required)
 
     # Validate the frozen M02 LIF numerical contract before implementation.
     m02_task = ROOT / "tasks/M02-001-lif-neuron-dynamics.md"
