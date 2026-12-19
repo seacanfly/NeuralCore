@@ -46,7 +46,8 @@ M02 provides an accepted single-neuron LIF capability. M03 adds the first graph-
 
 ### 5. Deterministic ordering
 
-- Each scheduled delivery receives a monotonically increasing `event_id: u64`; IDs are never reused.
+- Each scheduled delivery receives a monotonically increasing `event_id: u64`, starting at 1; IDs are never reused.
+- A pending event snapshots its target, source, synapse ID, polarity-derived signed current and delivery step at scheduling time. Updating a synapse affects future emissions only; it does not rewrite already queued events.
 - Events due at the same step are ordered by `(target_id, source_id, synapse_id, event_id)`.
 - Ordered adjacency iteration and the event tie-break key are normative. Floating-point current aggregation, if performed by a later host, must use this event order.
 - A source may schedule at most one spike emission per completed step. Duplicate scheduling is rejected.
