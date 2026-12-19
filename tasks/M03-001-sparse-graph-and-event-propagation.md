@@ -5,7 +5,7 @@
 - Status: IN_PROGRESS — M03-001 contract frozen in ADR-015 and reference vectors v1.0.0; implementation is active on `feat/M03-001-sparse-graph`.
 - Owner: Project owner (routine execution delegated to AI by GOV-AUTONOMY-001)
 - Risk: R2 public API, graph lifecycle and event scheduling; AI Technical Lead owns routine design, AI Verifier checks frozen invariants and reference vectors.
-- Baseline: main after M02 merge `47652a6435f17e32b47500f465ce902c9fbcc3eb`
+- Baseline: main after M03 planning PR #10 merge `37ce7c3543d1622de52cf96dc05350e1895c728b`
 - Planning branch: `planning/M03-001-sparse-graph` (merged); implementation branch: `feat/M03-001-sparse-graph`.
 
 ## 1. Problem
