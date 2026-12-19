@@ -1,6 +1,6 @@
 # Repository Bootstrap and Remote Setup
 
-> Current baseline: documentation pack 0.4.0; remote audit: 2026-12-20. The GitHub remote already exists. This file records its verified state and the remaining owner-side setup. Every status must be verified against actual GitHub settings.
+> Current baseline: documentation pack 0.6.1; remote audit: 2026-12-20. The GitHub remote already exists. AI owns routine Git/GitHub maintenance and repository recovery; this file records platform facts, AI-managed automation and access boundaries. Every status must be verified against actual GitHub settings.
 
 ## 1. Repository identity
 
@@ -9,7 +9,8 @@
 - Local object format: `sha1` (verify with `git rev-parse --show-object-format`).
 - GitHub repository: [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore)
 - Current visibility: **Private** (do not change without explicit owner approval).
-- Default branch: `main`; audited HEAD on 2026-12-20: `950b7b86bcab8355a5a98889af144c6af3604695`.
+- Default branch: `main`; always fetch the live ref before operations. Historical audit HEAD `950b7b86bcab8355a5a98889af144c6af3604695` is not a current pointer.
+- M00 Gate: ACCEPTED; M01 Rust workspace / quality baseline is READY.
 - License: **not selected**. Do not add a license or describe the project as open source without explicit owner approval.
 - Rust source workspace: intentionally absent until M01 is unlocked.
 
@@ -108,15 +109,16 @@ Official references:
 - [Available rules for rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)
 ## 6. CI status
 
-The GitHub Actions workflow `.github/workflows/docs-ci.yml` is enabled (`active`) and currently validates required documents, milestone sequence and local Markdown links on Ubuntu and Windows.
+The GitHub Actions Documentation CI workflow `.github/workflows/docs-ci.yml` is enabled (`active`). It validates required governance files, M00–M17 planning headings, FR/FTS/NFR IDs, AI operating-policy sections, backup workflow safeguards and local Markdown links on Ubuntu and Windows.
 
-Verified main push run:
-- [Run 50513484944](https://github.com/seacanfly/NeuralCore/actions/runs/50513484944)
-- Commit: `950b7b86bcab8355a5a98889af144c6af3604695`
+Verified main push after PR #5:
+- [Documentation CI Run 50527229776](https://github.com/seacanfly/NeuralCore/actions/runs/50527229776)
+- Commit: `bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff`
 - `Validate project specifications (ubuntu-latest)`: success
 - `Validate project specifications (windows-latest)`: success
+- [Repository Backup Run 50527229691](https://github.com/seacanfly/NeuralCore/actions/runs/50527229691): Bundle, clean restore, restored docs validation and artifact upload success.
 
-The latest verified main push run in the previous audit was Run 50522524810 for commit cc15ad6efc217cd38119e38f9b876234e450b0ab; Ubuntu and Windows jobs both succeeded. Because platform branch protection is waived, GitHub does not enforce required checks. AI Integrator must inspect every applicable job on the exact PR head and merge only after they are green.
+Because platform branch protection is waived, GitHub does not enforce required checks. AI Integrator must inspect every applicable job on the exact PR head and merge only after they are green. No Owner routine review or merge approval is required.
 
 M01 adds Rust build, formatting, Clippy, tests and documentation checks only after M00 is ACCEPTED. No Rust workflow is required in M00 because no Cargo workspace exists yet.
 ## 7. AI and automation access
@@ -137,7 +139,7 @@ M01 adds Rust build, formatting, Clippy, tests and documentation checks only aft
 - ruleset / branch-protection plan availability and owner decision;
 - workflow run URL/ID, event, commit, exact jobs and results;
 - bundle path, SHA-256, ref, restore commit and exact restore command;
-- owner-controlled independent backup location and restore evidence, or `PENDING`.
+- optional cross-provider/offline backup tier and restore evidence, or `PENDING` (GitHub Actions artifact is not described as an offsite copy).
 
 A file being present in the repository is not equivalent to a GitHub setting being enabled or a workflow having executed. A successful CI run is not automatically enforced as a merge check. Under the owner's explicit waiver, AI Integrator manually verifies green exact-head CI before merging; the Owner does not perform routine Git operations or code review.
 ## 9. Official GitHub references

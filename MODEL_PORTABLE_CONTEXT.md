@@ -1,6 +1,6 @@
 # NeuralCore — Model-Portable Project Context
 
-> Documentation baseline: 0.6.0.
+> Documentation baseline: 0.6.1.
 > Use this file as the compact project context when working with any AI model or coding assistant. It is provider-neutral and does not assume access to prior conversations.
 
 ## Role
@@ -17,9 +17,9 @@ This is a research and engineering goal. Do not claim that the design already re
 
 ## Current status — do not misrepresent
 
-As of 2026-12-20, the project is at **M00 / V0.0: specification freeze and engineering governance preparation**. The design document pack exists, but there is no verified Rust neural-core implementation yet. LIF simulation, sparse propagation, STDP, structural plasticity, knowledge ingestion, memory replay, adapters, persistence, and benchmarks are planned, not completed.
+As of 2026-12-20, **M00 / V0.0 is ACCEPTED** and **M01 / V0.1 Rust workspace and engineering quality baseline is READY**. There is no verified Rust neural-core implementation yet. LIF simulation, sparse propagation, STDP, structural plasticity, knowledge ingestion, memory replay, adapters, persistence, and neural benchmarks are planned, not completed.
 
-The current active stage is M00 / V0.0 and it is not yet ACCEPTED. M01 is LOCKED. The owner waived GitHub platform branch protection (GOV-EXC-001) and delegated all routine Git/GitHub operations, technical decisions, development, PR merge, backup/restore and evidence-based Gate acceptance to AI (GOV-AUTONOMY-001). AI handles branches, commits, task-branch pushes, PRs, exact-head CI, independent Verifier, merge, ledger and recovery; the owner does not review source code or execute Git commands. Owner reports must show progress, implemented features, exact test content/method/results, evidence and practical manual validation steps when needed. The roadmap is outcome-driven: M00–M17 are editable planning IDs, dependencies determine unlocks, and independent tasks may run in isolated parallel workstreams. M00 Gate must be accepted before M01 Rust workspace baseline; LIF dynamics remain in M02. Follow 22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md and 23_REQUIREMENTS_TRACEABILITY_MATRIX.md.
+M00 is ACCEPTED; M01 is READY. The owner waived GitHub platform branch protection (GOV-EXC-001) and delegated all routine Git/GitHub operations, technical decisions, development, PR merge, backup/restore and evidence-based Gate acceptance to AI (GOV-AUTONOMY-001). AI handles branches, commits, task-branch pushes, PRs, exact-head CI, independent Verifier, merge, ledger and recovery; the owner does not review source code or execute Git commands. Owner reports must show progress, implemented features, exact test content/method/results, evidence and practical manual validation steps when needed. The roadmap is outcome-driven: M00–M17 are editable planning IDs, dependencies determine unlocks, and independent tasks may run in isolated parallel workstreams. M00 Gate has passed. AI may start M01 by freezing the exact stable toolchain and Windows/Linux target matrix, then creating the Rust workspace quality baseline. LIF dynamics remain downstream of M01 (currently planned M02). Follow 22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md and 23_REQUIREMENTS_TRACEABILITY_MATRIX.md.
 
 ## Accepted baseline decisions
 
@@ -121,7 +121,7 @@ If these files are unavailable, use this context as a summary, clearly state tha
 
 ## First task when no implementation exists
 
-Do not write Rust core code while M00 remains unaccepted. AI completes the M00 Gate Review and backup/restore evidence; AI Verifier checks the evidence and AI Gate Manager records ACCEPTED. Then AI executes M01: workspace, toolchain, CI, build/test/doc quality baseline and minimal CLI/example. Do not implement LIF in M01; LIF is M02. No Owner Git operation, source review or routine merge approval is required. The exact acceptance criteria are in `19_MILESTONE_EXECUTION_SPEC.md`.
+M00 is now ACCEPTED. AI may begin M01-001: freeze the exact stable Rust toolchain and Windows/Linux target matrix, then build the workspace, CI, fmt/check/clippy/test/doc quality baseline and minimal library/CLI example. Do not implement LIF, graph, spikes or learning behavior in M01. No Owner Git operation, source review or routine merge approval is required. The exact M01 criteria are in `19_MILESTONE_EXECUTION_SPEC.md` and `tasks/M01-001-rust-workspace-quality-baseline.md`.
 
 
 ## Mandatory multi-agent safety and workflow
@@ -137,13 +137,13 @@ The governance pack does not guarantee absolute safety. For NeuralCore, the owne
 
 ## Current milestone lock
 
-As of documentation baseline 0.4.0, the project is at M00 / V0.0. M00 is not yet ACCEPTED: the owner waived platform branch protection; AI-managed PR controls exist; a historical Bundle recovery artifact is verified but predates the latest merged main revision, so an updated current-main backup/restore is still required; AI Verifier and Gate Manager must complete the M00 review. M01 is LOCKED until AI Gate Manager records ACCEPTED.
+As of documentation baseline 0.6.1, M00 / V0.0 is ACCEPTED. The current-main Bundle for commit `bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff` was created by Repository Backup Run `50527229691`, downloaded as artifact `17324609397`, checksum-verified, restored into a clean clone and validated. M01 / V0.1 is READY; freeze exact stable Rust toolchain and Windows/Linux targets before implementation. The owner waived platform branch protection (GOV-EXC-001) and delegated routine Git, development, PR merge, backup/restore and Gate acceptance to AI (GOV-AUTONOMY-001).
 
 
 ## Repository / workflow update (audit 2026-12-20)
 
-The remote repository is [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore), Private, with `main` as the default branch. The exact main HEAD and latest CI runs are tracked live in `PROJECT_LEDGER.md`; do not reuse the historic audit SHA or CI run IDs as current. PR #1 has since been merged; PR #2 has been merged; M00-002 architecture is independently verified. M00 remains IN_PROGRESS because a current-main Bundle backup/restore refresh is still required. GitHub Actions Documentation CI is active and must be checked against the exact latest PR head before every integration. The GitHub branch endpoint reports `protected: false`; the owner explicitly accepts this state under GOV-EXC-001. Do not make the repository public or upgrade the plan unless the owner changes this decision.
+The remote repository is [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore), Private, with `main` as the default branch. Fetch the live main ref before every operation; the Ledger records exact PR, CI and backup evidence. PR #5 implemented AI-owned Git operations, adaptive dependency planning, FR/FTS/NFR traceability and an automated main Bundle workflow. Documentation CI and the post-merge backup/restore workflow have passed on the recorded baseline commit. The GitHub branch endpoint reports `protected: false`; the owner explicitly accepts this state under GOV-EXC-001. Do not make the repository public or upgrade the plan unless the owner changes this decision.
 
 A historical Git bundle at `/mnt/data/NeuralCore_backups/NeuralCore-main-2026-12-20.bundle` has SHA-256 `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11` and restores to commit `950b7b86bcab8355a5a98889af144c6af3604695`, which predates PR #1's merge commit. It is a historical recovery point, not a current-main backup. Before M00 acceptance, refresh it from current main and repeat bundle verification/restore. Use `git clone --branch main <bundle-path> <restore-dir>` when restoring; the bundle has a `main` ref but no default HEAD symref.
 
-M00 remains IN_PROGRESS and M01 remains LOCKED until AI Gate Manager records acceptance. GOV-EXC-001 waives platform branch protection; GOV-AUTONOMY-001 delegates PR integration and milestone acceptance to AI. The historical Bundle artifact and M01 brief are documented; see PROJECT_LEDGER.md for current exact state and backup-refresh status. The task/governance templates exist under `templates/`; the technology radar remains non-binding. Feature-level prototypes are created only alongside their approved milestones; CD remains deferred until an M13 release candidate and separate approval.
+M00 is ACCEPTED and M01 is READY. GOV-EXC-001 waives platform branch protection; GOV-AUTONOMY-001 and ADR-012 delegate daily Git/GitHub, development, PR integration, backup/restore and evidence-based Gate decisions to AI. The latest verified Bundle artifact and restore evidence are recorded in `PROJECT_LEDGER.md`. Feature-level prototypes are created alongside the relevant capability task; CD/public publication remain subject to the Owner-reserved release boundary.

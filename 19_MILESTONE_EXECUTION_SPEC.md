@@ -34,10 +34,10 @@
 - [x] `AGENTS.md`、`06`、`19`、`20` 對階段鎖、AI Verifier 和 AI Gate Manager 的授權一致；AI Verifier 已完成跨文件一致性檢查。
 - [x] PROJECT_LEDGER 已記錄目前階段、active task、分支／PR、main HEAD、main branch protection 真實狀態、CI 和 backup 證據；Owner 本地 clone 狀態明確標記 UNKNOWN。
 - [x] 若 main 未啟用平台保護，必須有 Owner 明確批准的決策紀錄，並定義 branch → PR → exact-head CI → AI Verifier → AI Integrator merge 的補償流程；不可宣稱平台保護已啟用。證據：`docs/decisions/GOV-EXC-001-main-branch-protection-waiver.md` 與 `GOV-AUTONOMY-001`。
-- [ ] AI 建立包含當前 main HEAD 的 Bundle／mirror，記錄 SHA-256 和 refs，完成 bundle integrity、clean restore、恢復 HEAD 核對及恢復副本的文件驗證。舊 Bundle 只證明歷史 commit `950b7b86bcab8355a5a98889af144c6af3604695` 可恢復，不得充當 current-main 證據；現有 current-main 證據仍 PENDING。
+- [x] AI 建立包含 Gate 決策基線 main HEAD `bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff` 的 Git Bundle，並完成 SHA-256、bundle integrity、clean restore、HEAD 核對和恢復副本文件驗證。GitHub Actions Repository Backup Run [50527229691](https://github.com/seacanfly/NeuralCore/actions/runs/50527229691) 成功；artifact ID `17324609397`，artifact ZIP digest `sha256:0bd22ed6a075abb262999c727e24b3bf11c8dc9f90865d15c73695226750a21c`，Bundle SHA-256 `ec5887335a9f428df6dbac1d64e83c6ef9b7a7dc4351d0d4a899c5df69d7a4e3`。AI 下載 artifact 並再次執行 `sha256sum -c`、`git bundle verify`、`git clone --branch main`、恢復 HEAD 比對及 `python scripts/validate_docs.py`，全部 PASS。Bundle 恢復到相同 commit `bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff`。
 - [x] 已建立具體有限範圍的 M01 任務 Brief `tasks/M01-001-rust-workspace-quality-baseline.md`；僅授權 Rust workspace／工程品質基線，不包含 LIF 或神經網絡功能。
 - [x] 已凍結全系統模組化與運行時熱切換標準 `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`，並與 `02`、`03`、`05`、`06`、`09`、`12`、`AGENTS` 和 M01 Brief 建立追蹤關係；實作仍依各 milestone 鎖定，不提前交付 runtime hot-swap 程式碼。
-- [ ] AI Verifier 完成獨立證據檢查，AI Gate Manager 記錄 M00 ACCEPTED；無需 Owner 手動簽核。
+- [x] AI Verifier 已完成 M00 全部 mandatory criteria 的唯讀證據核對並 PASS；AI Gate Manager 已記錄 M00 ACCEPTED，無需 Owner 手動簽核。證據詳見 `docs/gates/M00_GATE_REVIEW_2026-12-20.md` 和 AI Gate acceptance PR。
 
 **退出：**M00 `ACCEPTED` 後才可進 M01。
 

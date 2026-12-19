@@ -2,7 +2,7 @@
 
 NeuralCore is a Rust-first research and engineering project for a sparse, dynamic, plastic neural-computation core. Its long-term goal is a continuously learning system that can form and revise associations, selectively activate relevant neural assemblies, preserve traceable knowledge, and progressively develop recall, prediction, generalization, and autonomous learning capabilities.
 
-> **Current project state:** M00 / V0.0 — specification and repository bootstrap. No neural-core implementation is claimed as complete. M01 remains locked until the AI Gate Manager records M00 ACCEPTED after independent AI verification under GOV-AUTONOMY-001.
+> **Current project state:** M00 / V0.0 has been ACCEPTED. M01 / V0.1 Rust workspace and engineering quality baseline is READY; exact stable toolchain and Windows/Linux target matrix must be frozen before implementation. No Rust neural-core feature is yet claimed as implemented.
 
 ## Start here
 
@@ -17,10 +17,10 @@ NeuralCore is a Rust-first research and engineering project for a sparse, dynami
 
 ## Current milestone
 
-- Active milestone: **M00 — specification and engineering governance**.
-- M01 Rust workspace and quality baseline: **LOCKED**.
-- M02 LIF neuron implementation: **LOCKED**.
-- CI currently validates the documentation baseline only. Rust CI is added in M01; no deployment/CD pipeline is enabled at this stage.
+- Accepted Gate: **M00 — specification, governance, AI delegation, traceability and verified current-main recovery**.
+- Active milestone: **M01 — Rust workspace and engineering quality baseline (READY)**.
+- M02 LIF neuron implementation: **LOCKED until M01 is accepted**.
+- CI currently validates documentation and automatically backs up/restores main. Rust CI is the M01 deliverable; no deployment/CD pipeline is enabled at this stage.
 
 ## Repository layout
 
@@ -55,7 +55,7 @@ The Documentation CI workflow is active. The main push and PR checks for each ch
 
 The AI-managed Repository Backup workflow creates a verified current-main Git bundle on each main push and weekly, then stores it as a downloadable GitHub Actions artifact with SHA-256 and restore manifest (90-day artifact retention, subject to repository limits). The artifact is a separate recovery copy from the Git ref, but it remains within GitHub; it is not an independent cross-provider/offline backup. The ledger records the exact commit, artifact ID, checksum and restore result.
 
-The local clone's own `origin` URL and working-tree state must be checked on the owner's machine; remote repository access does not prove local Git configuration.
+The connected GitHub integration cannot see an unconnected offline local clone or its uncommitted files. This is an observability boundary, not a routine owner task: AI works from the verified remote in an isolated clone/worktree and asks for local-only material only when it is genuinely required and cannot be reconstructed.
 
 ## Architecture guarantees
 
