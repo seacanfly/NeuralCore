@@ -3,7 +3,7 @@
 > 文件版本：0.4.0  
 > 狀態基準日：2026-12-20  
 > 規範等級：**強制**  
-> 當前軟體階段：**M01 / V0.1 — Rust 工程品質基線（IN_PROGRESS；workspace／CLI／tests／Rust CI 已 IMPLEMENTED，PR #7 exact-head Documentation CI／Rust CI 已在測試提交 `5cd463a76d04fb91457f884ee7697f5874705a6d` 的 Windows／Linux PASS；後續文件更新提交待最終 rerun；Verifier／Gate 待完成）；M00 / V0.0 已 ACCEPTED；尚無已驗收 neural-core 功能**
+> 當前軟體階段：**M01 / V0.1 — Rust 工程品質基線（ACCEPTED；PR #7 exact-head Documentation CI／Rust CI Windows／Linux PASS；AI Verifier PASS；Gate Review ACCEPTED）；M00 / V0.0 已 ACCEPTED；尚無已驗收 neural-core 功能**
 
 ## 1. 本文件的目的
 
@@ -47,8 +47,8 @@
 | 順序 | 階段 | 主要成果 | 狀態 |
 |---:|---|---|---|
 | 00 | M00 / V0.0 規格凍結與治理準備 | 最終目標、治理委派、可審計 Git 基線、需求追蹤及驗收制度 | `ACCEPTED`（M00-003 merged；PR/CI、AI Verifier、current-main backup/restore 均有證據） |
-| 01 | M01 / V0.1 Rust 工程與品質基線 | 可重現、可測試、跨平台的 Rust workspace | `IN_PROGRESS`（M00 ACCEPTED；Rust 1.100.1／Windows-Linux matrix 已凍結；workspace/CLI/CI 正在分支驗證） |
-| 02 | M02 / V0.2 單神經元動力學 | 正確、確定性的 LIF 神經元 | `PLANNED` |
+| 01 | M01 / V0.1 Rust 工程與品質基線 | 可重現、可測試、跨平台的 Rust workspace | `ACCEPTED`（PR #7；exact-head Documentation CI／Rust CI Windows／Linux PASS；AI Verifier PASS；Gate Review recorded） |
+| 02 | M02 / V0.2 單神經元動力學 | 正確、確定性的 LIF 神經元 | `READY`（M01 ACCEPTED；M02 task brief／test plan to be frozen before implementation） |
 | 03 | M03 / V0.3 稀疏神經圖與脈衝傳播 | 有向突觸圖、事件佇列、延遲傳播 | `PLANNED` |
 | 04 | M04 / V0.4 選擇性稀疏激活 | 活動前沿、抑制、激活預算與路徑追蹤 | `PLANNED` |
 | 05 | M05 / V0.5 狀態持久化與恢復 | 版本化快照、原子保存、恢復一致性 | `PLANNED` |
@@ -110,15 +110,14 @@
 
 ## 7. 目前真正允許做什麼
 
-M00 已 ACCEPTED。M01 / V0.1 已進入實作：Rust 1.100.1、Edition 2024 與 Windows/Linux target matrix 已凍結；workspace、library/CLI、deterministic tests、Rust CI、build guide、ADR-013 和 frozen baseline 已在 `feat/M01-001-rust-workspace-quality-baseline` 分支 IMPLEMENTED。最近已通過測試的 PR head 為 `5cd463a76d04fb91457f884ee7697f5874705a6d`：Documentation CI 與 Rust CI 在 Windows／Linux 全數通過；Rust fmt/check/Clippy/test/doc/build/CLI smoke 均成功。其後僅更新了狀態文件，當前分支 HEAD 的最終 CI rerun 正在進行／待完成。CI 使用 fresh exact-head runner checkout；尚待獨立 AI Verifier 與 M01 Gate。M01 狀態仍是 IN_PROGRESS，不是 ACCEPTED。
+M00 與 M01 / V0.1 均已 ACCEPTED。M01-001 的 Rust 1.100.1、Edition 2024、Windows/Linux target matrix、workspace、library/CLI、deterministic tests、build guide、ADR-013 和 CI 均已完成；PR #7 exact-head Documentation CI／Rust CI 在 Windows／Linux 全數 PASS，AI Verifier 已 PASS，Gate Review 已 ACCEPTED。M02 / V0.2 LIF 神經元動力學依賴已解除，現在 READY；實作前仍須建立並凍結 M02 專屬 task brief、參考方程、數值測試向量和驗收門檻。
 
 當前允許：
-- 完成最新狀態文件提交的精確 head CI rerun（Windows／Linux）；
-- 審查依賴、完整 diff、範圍與文件一致性；
-- 由 AI Verifier 核驗凍結的 M01 acceptance criteria，再由 AI Gate Manager 記錄決議；
-- 僅在 M01 ACCEPTED 後開始依賴它的 M02 LIF 實作。
+- 建立 M02 LIF task brief、數值 reference tests 和 benchmark specification；
+- 在凍結 M02 acceptance criteria 後開始單神經元模型實作；
+- 依 GOV-AUTONOMY-001 執行後續任務分支、PR、CI、Verifier 和 Gate。
 
-目前不允許提前實作 M02 LIF、神經圖、學習算法、模型整合或認知功能。
+M02 尚未實作；神經圖、學習算法、模型整合和認知功能仍不得宣稱已完成。
 
 ## 8. 權威文件
 
