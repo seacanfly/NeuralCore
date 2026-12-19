@@ -46,8 +46,8 @@
 
 | 順序 | 階段 | 主要成果 | 狀態 |
 |---:|---|---|---|
-| 00 | M00 / V0.0 規格凍結與治理準備 | 單一目標、決策記錄、可審計的 Git 基線、驗收制度 | `IN_PROGRESS`（M00-003 正在完成 AI-operated Git／adaptive plan／requirements matrix；current-main backup/restore 和最終 M00 Gate 仍 PENDING） |
-| 01 | M01 / V0.1 Rust 工程與品質基線 | 可重現、可測試、跨平台的 Rust workspace | `LOCKED`（M00 ACCEPTED 前不得開始） |
+| 00 | M00 / V0.0 規格凍結與治理準備 | 最終目標、治理委派、可審計 Git 基線、需求追蹤及驗收制度 | `ACCEPTED`（M00-003 merged；PR/CI、AI Verifier、current-main backup/restore 均有證據） |
+| 01 | M01 / V0.1 Rust 工程與品質基線 | 可重現、可測試、跨平台的 Rust workspace | `READY`（M00 ACCEPTED；凍結 toolchain/Windows-Linux target matrix 後開始） |
 | 02 | M02 / V0.2 單神經元動力學 | 正確、確定性的 LIF 神經元 | `PLANNED` |
 | 03 | M03 / V0.3 稀疏神經圖與脈衝傳播 | 有向突觸圖、事件佇列、延遲傳播 | `PLANNED` |
 | 04 | M04 / V0.4 選擇性稀疏激活 | 活動前沿、抑制、激活預算與路徑追蹤 | `PLANNED` |
@@ -110,7 +110,7 @@
 
 ## 7. 目前真正允許做什麼
 
-目前為 M00。GitHub Private repository、live main ref、Documentation CI 和 protected:false 的 Owner 豁免已核實；歷史 Bundle 可恢復舊 commit，但 current-main Bundle／restore 尚未驗證，仍為 PENDING。Owner 已委派 AI 負責日常 Git、PR、merge、備份、恢復及 Gate。M00 尚需 M00-003 文件／traceability PR 完成 exact-head CI 和獨立 Verifier，再完成 current-main backup/restore 和最終 Gate Review。通過後 AI 自動開始 M01，無需 Owner 審查程式碼或操作 Git。
+M00 已 ACCEPTED。GitHub Private repository、live main ref、Documentation CI、protected:false 的 Owner 豁免、M00-003 PR #5 exact-head CI／Verifier 和 current-main Bundle/restore 證據均已核實。AI 已接管日常 Git、PR、merge、備份、恢復、Gate 和技術規劃；Owner 只接收功能／進度／測試／手動驗證報告。M01 / V0.1 現為 READY，先凍結 Rust stable toolchain 與 Windows/Linux target matrix，再開始 Rust workspace 工程基線。
 
 當前允許：
 - 完成 M00 文件及驗證；
