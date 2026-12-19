@@ -7,11 +7,11 @@
 
 | 欄位 | 值 |
 |---|---|
-| 專案當前階段 | M02 / V0.2 — 單神經元 LIF 動力學（READY；task brief、ADR-014、reference vectors v1.0.0 已凍結） |
+| 專案當前階段 | M02 / V0.2 — 單神經元 LIF 動力學（IN_PROGRESS；task brief、ADR-014、reference vectors v1.0.0 已凍結） |
 | M00 Gate | **ACCEPTED**；Gate Review merged in PR #6 |
 | Current main HEAD | `3359de5639bbf5da4b532b7f77847f472f94f901`；PR #8 merged；M01 Gate ACCEPTED；M02-001 planning brief frozen |
 | 核心實作 | 尚無已驗收 Rust neural-core 功能；模組化／熱替換目前是正式架構規範，不是已完成的 runtime 功能 |
-| Active capability task | M02-001 LIF neuron dynamics；IN_PROGRESS on `feat/M02-001-lif-neuron-dynamics`; frozen task/ADR/reference vectors unchanged |
+| Active capability task | M02-001 LIF neuron dynamics；IN_PROGRESS on PR #9 / `feat/M02-001-lif-neuron-dynamics` at `3ee153d1b5fe5a1d055e84c615e7f1af9e5152fd`; task/ADR/reference vectors frozen |
 | GitHub repository | [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore)，Private |
 | 預設分支 | `main` |
 | M00-003 / PR #5 | **VERIFIED / MERGED**；[PR #5](https://github.com/seacanfly/NeuralCore/pull/5)；merge commit `bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff` |
@@ -20,10 +20,12 @@
 | PR #5 exact-head CI | [Run 50526926199](https://github.com/seacanfly/NeuralCore/actions/runs/50526926199)；Ubuntu／Windows 均 success |
 | PR #5 merge commit push CI | [Run 50527229776](https://github.com/seacanfly/NeuralCore/actions/runs/50527229776)；Ubuntu／Windows 均 success |
 | Latest main backup | [Run 50533147905](https://github.com/seacanfly/NeuralCore/actions/runs/50533147905)；artifact `17327632295`；restored to `3359de5639bbf5da4b532b7f77847f472f94f901` |
-| Latest main Documentation CI | [Run 50533147961](https://github.com/seacanfly/NeuralCore/actions/runs/50533147961)；Ubuntu／Windows success on `e12782434aad2f23e4991b818457162fd6c47c1b` |
+| Latest main Documentation CI | [Run 50533147961](https://github.com/seacanfly/NeuralCore/actions/runs/50533147961)；Ubuntu／Windows success on `3359de5639bbf5da4b532b7f77847f472f94f901` |
 | Latest main Rust CI | [Run 50533147951](https://github.com/seacanfly/NeuralCore/actions/runs/50533147951)；Ubuntu／Windows success on `e12782434aad2f23e4991b818457162fd6c47c1b` |
 | M01 PR-head Rust CI | [Run 50532012808](https://github.com/seacanfly/NeuralCore/actions/runs/50532012808)；Ubuntu 24.04 + Windows 2025；both success；PR head `fdc0f53eafc514e3f155a044d57ed75f7766a872` |
 | M01 PR-head Documentation CI | [Run 50532012945](https://github.com/seacanfly/NeuralCore/actions/runs/50532012945)；Ubuntu + Windows；both success；PR head `fdc0f53eafc514e3f155a044d57ed75f7766a872` |
+| Latest M02 PR #9 Documentation CI | [Run 50534873103](https://github.com/seacanfly/NeuralCore/actions/runs/50534873103)；Ubuntu／Windows success on `3ee153d1b5fe5a1d055e84c615e7f1af9e5152fd` |
+| Latest M02 PR #9 Rust CI | [Run 50534873128](https://github.com/seacanfly/NeuralCore/actions/runs/50534873128)；Ubuntu／Windows failed at `cargo fmt --all -- --check`; later Rust steps not run |
 | 本地 clone 的 branch／origin／working tree | UNKNOWN；未連線 Owner 電腦，AI 使用遠端 GitHub 狀態和隔離任務分支維護 |
 | main branch protection | 未啟用；GitHub API 回報 `protected: false`；GOV-EXC-001 豁免，AI 必須走 PR／CI／Verifier／Integrator 補償流程 |
 | Release / tags | 尚無正式產品 release |
@@ -91,8 +93,8 @@ This is the historical recovery evidence used for the M00-003 baseline; it is no
 | Run | [50533147905](https://github.com/seacanfly/NeuralCore/actions/runs/50533147905)；completed/success |
 | Source / restored HEAD | `3359de5639bbf5da4b532b7f77847f472f94f901` |
 | Artifact ID | `17327632295` |
-| Latest main Documentation CI | [Run 50532117959](https://github.com/seacanfly/NeuralCore/actions/runs/50532117959)；Ubuntu／Windows success |
-| Latest main Rust CI | [Run 50532117464](https://github.com/seacanfly/NeuralCore/actions/runs/50532117464)；Ubuntu／Windows success |
+| M01 post-merge Documentation CI | [Run 50532117959](https://github.com/seacanfly/NeuralCore/actions/runs/50532117959)；Ubuntu／Windows success on M01 merge tree |
+| M01 post-merge Rust CI / clean-checkout repeat | [Run 50532117464](https://github.com/seacanfly/NeuralCore/actions/runs/50532117464)；Ubuntu／Windows success on M01 merge tree |
 
 The backup workflow restored the bundle to the exact source commit. Artifact retention is 90 days in GitHub Actions; this is not a cross-provider/offline disaster-recovery copy.
 
@@ -125,7 +127,7 @@ Owner-reserved actions remain as defined in GOV-AUTONOMY-001: final-goal changes
 
 ## 8. Active work and next evidence
 
-M01-001 — Rust workspace and engineering quality baseline is ACCEPTED and merged. M02-001 — LIF neuron dynamics is READY on `planning/M02-001-lif-neuron-dynamics`. The frozen task brief, ADR-014 and numerical reference vectors define:
+M01-001 — Rust workspace and engineering quality baseline is ACCEPTED and merged. M02-001 — LIF neuron dynamics is IN_PROGRESS on PR #9, branch `feat/M02-001-lif-neuron-dynamics`, head `3ee153d1b5fe5a1d055e84c615e7f1af9e5152fd`. The frozen task brief, ADR-014 and numerical reference vectors define:
 - Rust 1.100.1 stable / Edition 2024 / MSRV 1.100 pin and frozen Windows/Linux target matrix;
 - one root Cargo workspace/package with logical contracts/domain/runtime/adapters modules;
 - public library context, validated config, typed error and health capability;
@@ -133,6 +135,6 @@ M01-001 — Rust workspace and engineering quality baseline is ACCEPTED and merg
 - deterministic unit and integration tests for the public API, CLI success and invalid exit codes;
 - Windows/Linux Rust quality CI, build/test guide, ADR-013 and frozen benchmark specification.
 
-Next evidence required: complete PR #8 documentation/planning integration, then implement M02-001 on a fresh task branch. M01 Gate is ACCEPTED and merged. M02-001 may implement only the single-neuron LIF model and replaceable NeuronModel contract; do not implement graph, synapses, plasticity, knowledge, memory or hot-swap runtime.
+Current PR #9 branch contents include the replaceable `NeuronModel` contract, LIF parameters/state/errors, exact-exponential single-step integration, sequential batch runner, analytic/boundary/overflow/transactionality/determinism tests, fake non-LIF implementation, demo and informational benchmark. These are branch contents, not accepted features. Latest exact-head Documentation CI passes (run 50534873103); Rust CI fails at `cargo fmt --all -- --check` on both OS (run 50534873128), so compilation, Clippy, tests, docs, build, demo and benchmark have not yet run on this head. Next: fix formatting, rerun exact-head Windows/Linux CI, then inspect all subsequent failures before any Gate or merge. Do not implement graph, synapses, plasticity, knowledge, memory or hot-swap runtime in M02-001.
 
 The AI Technical Lead owns implementation and technical choices. The Owner does not review source code or perform routine Git operations/merge approvals.
