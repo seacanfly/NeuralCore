@@ -5,8 +5,8 @@ As of 2026-12-20, **M00 / V0.0, M01 / V0.1 and M02 / V0.2 are ACCEPTED by their 
 ## Current repository state
 
 - Repository: `seacanfly/NeuralCore` (private).
-- Main HEAD: `3359de5639bbf5da4b532b7f77847f472f94f901` (M02 planning PR #8 merged).
-- Latest main Repository Backup: run `50533147905`, artifact `17327632295`, restored to the exact main HEAD above.
+- Main HEAD after M02 implementation merge: `47652a6435f17e32b47500f465ce902c9fbcc3eb` (PR #9 merged).
+- Latest main Repository Backup: run `50535697839`, artifact `17327794960`, restored to the exact main HEAD above.
 - M01 accepted merge: PR #7, commit `e12782434aad2f23e4991b818457162fd6c47c1b`.
 - M02 accepted implementation: PR #9, branch `feat/M02-001-lif-neuron-dynamics`.
 - M02 tested implementation head: `84652b6b6fd9338a7ccc16ac1373f8345d5ad206`.
