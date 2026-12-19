@@ -2,7 +2,6 @@
 
 use std::ffi::OsString;
 use std::io::Write;
-use std::process::ExitCode;
 
 use crate::contracts::HealthCheck;
 use crate::domain::CoreConfig;
@@ -27,7 +26,7 @@ where
         return USAGE_EXIT_CODE;
     };
 
-    if command != "health" {
+    if command.as_os_str() != std::ffi::OsStr::new("health") {
         let _ = writeln!(
             errors,
             "unsupported command; usage: neuralcore health [instance-name]"
@@ -72,7 +71,7 @@ where
     )
     .is_err()
     {
-        return ExitCode::FAILURE.to_string().parse::<u8>().unwrap_or(1);
+        return 1;
     }
 
     0
