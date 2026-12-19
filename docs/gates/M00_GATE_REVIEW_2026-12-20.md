@@ -1,7 +1,7 @@
 # M00 Gate Review — 2026-12-20
 
 - Milestone: M00 / V0.0 — Specification freeze and engineering governance
-- Decision: IN_PROGRESS — M00-002 architecture specification is independently PASS and merged. Overall M00 remains IN_PROGRESS pending a current-main backup/restore refresh and the AI Gate Manager decision.
+- Decision: IN_PROGRESS — M00-002 architecture specification is independently PASS and merged. M00-003 (AI-owned Git lifecycle, dependency-based planning, FR/FTS/NFR traceability and automated backup workflow) is in progress on `docs/ai-owned-git-adaptive-plan`. Overall M00 remains IN_PROGRESS until exact-head CI, independent verification, current-main backup artifact/restore and AI Gate Manager decision are complete.
 - Scope: repository documentation, governance and documentation CI only
 - Neural-core implementation: none; no Rust workspace, LIF, neural graph or learning code is included.
 
@@ -16,7 +16,10 @@
 | Backup and restore | Historical Bundle SHA-256 `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11`; historical `git bundle verify` / restore test | PASS for historical snapshot only — restores commit `950b7b86bcab8355a5a98889af144c6af3604695`; **current-main backup/restore criterion remains PENDING** because this is older than PR #1 and PR #2 merges |
 | Finite M01 task | `tasks/M01-001-rust-workspace-quality-baseline.md` | PASS — Rust workspace only; excludes LIF/neurons/graphs/learning |
 | Modular and runtime hot-swap architecture | `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`, ADR-011, `02`, `03`, `05`, `06`, `12`, `AGENTS` and M01 brief | PASS — PR #2 final head `42b46496ca190d19c5d88e7df5c60b543f3fb0f2` independently checked; exact-head Documentation CI Run [50521886175](https://github.com/seacanfly/NeuralCore/actions/runs/50521886175) completed successfully on Ubuntu and Windows; PR #2 merged as `f46124649eca5610001f692078c1a081fcd367de`. The result applies to M00-002 documentation/architecture, not runtime implementation or overall M00 acceptance. |
-| Gate review and AI roles | This file + AI Verifier/Gate Manager decision | AI Verifier PASS for M00-002; AI Gate Manager overall M00 decision PENDING current-main backup/restore refresh |
+| AI-owned Git and owner reporting model | `22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md`, GOV-AUTONOMY-001, ADR-012 and updated templates | PENDING — M00-003 branch; awaiting exact-head CI and independent Verifier |
+| Requirement traceability | `23_REQUIREMENTS_TRACEABILITY_MATRIX.md`; FR-001..017, FTS-001..008 and NFR-001..010 | PENDING — new matrix and NFR identifiers await CI and Verifier review |
+| Automated main backup workflow | `.github/workflows/repository-backup.yml` | PENDING — workflow created on M00-003 branch; no post-merge run or downloadable artifact exists yet |
+| Gate review and AI roles | This file + AI Verifier/Gate Manager decision | AI Verifier PASS for M00-002 only; overall M00 AI Gate Manager decision PENDING current-main backup/restore and M00-003 verification |
 
 ## 2. Backup commands and results
 
