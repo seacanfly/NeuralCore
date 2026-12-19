@@ -40,11 +40,10 @@ M01 workspace、engineering library/CLI smoke API 和測試已 ACCEPTED 並合�
 | Latest main Documentation CI | Run 50535697778；Ubuntu／Windows success on `47652a6435f17e32b47500f465ce902c9fbcc3eb` |
 | Latest main Rust CI | Run 50535697905；Ubuntu／Windows success on `47652a6435f17e32b47500f465ce902c9fbcc3eb` |
 | Latest main Repository Backup | Run 50535697839；artifact 17327794960；restore exact HEAD PASS |
-
 | Release / tags | 尚無正式產品 release |
 | License | 未選擇；不得自行新增或宣稱開源 |
 
-Documentation CI 檢查治理文件、需求追蹤 ID、M00–M17 規劃標題順序、AI operating policy、Rust/backup workflow safeguards 和 Markdown 本地連結；M01 Rust CI 另在 Windows／Linux 執行 format、check、Clippy、test、doc、build 和 CLI smoke。兩者均不驗證神經算法。
+Documentation CI 檢查治理文件、需求追蹤 ID、M00–M17 規劃標題順序、AI operating policy、Rust/backup workflow safeguards 和 Markdown 本地連結；Rust CI 在 Windows／Linux 執行 format、check、Clippy、unit/integration tests、doc、build、CLI smoke、LIF demo 和 informational benchmark。
 
 ## 3. 已建立並接受的正式設計
 
