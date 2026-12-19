@@ -103,7 +103,7 @@ At M13 or later, a release workflow may be proposed to:
 - use least-privilege, short-lived credentials where supported;
 - support release withdrawal and artifact traceability.
 
-CD requires a separate R2 proposal/ADR and owner approval. Do not add deployment keys or publish tokens to repository files or ordinary CI jobs.
+CD requires a separate R2 proposal/ADR and independent AI review. Public publication, credentials, secrets, billing and external deployments remain Owner-reserved under GOV-AUTONOMY-001. Do not add deployment keys or publish tokens to repository files or ordinary CI jobs.
 
 ## 6. Workflow security
 
