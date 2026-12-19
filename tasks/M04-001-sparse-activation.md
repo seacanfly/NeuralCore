@@ -75,7 +75,7 @@ Requirements: FR-004, FR-015; NFR-001, NFR-002, NFR-003, NFR-005, NFR-006, NFR-0
 - [ ] Top-K selection obeys per-region K and global/per-region budgets; equal scores use ascending `NeuronId` as deterministic tie-break.
 - [ ] Threshold inhibition rejects candidates at or below threshold; inhibitory signed currents reduce score and cannot create positive activation by themselves.
 - [ ] InputGate allow/reject decisions are deterministic and appear in the trace with the gate reason.
-- [ ] Maximum depth, per-step event budget, total activation budget and simulation-step budget are enforced and every truncation is traceable.
+- [ ] Maximum depth, per-step event budget, total activation budget, per-region budget and per-call step-advance budget are enforced; a suspended episode resumes to the same final report as an uninterrupted run.
 - [ ] Recall@K and False Activation Rate are both reported on frozen relevant/irrelevant target fixtures; lowering activation count alone is not a pass.
 - [ ] Every activation trace record identifies trigger event(s), source, synapse, target, depth/path, score and decision/reason.
 - [ ] The same graph fixture, seeds, policy, gate and budgets produce identical active set, trace ordering and counters in 100 fresh runs.
