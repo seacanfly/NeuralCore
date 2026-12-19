@@ -153,7 +153,7 @@ def main() -> int:
         for required in ("exact exponential", "exp(-h / tau_m)", "step endpoint", "transactional"):
             if required not in adr_text:
                 errors.append("M02 ADR is missing numerical contract: " + required)
-        for required in ("Version: 1.0.0", "1e-5 mV", "threshold", "refractory", "100"):
+        for required in ("Version: 1.0.0", "1e-5 mV", "threshold", "refractory", "100", "pattern[n % 4]", "cargo bench --bench lif_baseline --locked"):
             if required not in vector_text:
                 errors.append("M02 reference vectors are missing frozen test coverage: " + required)
 
