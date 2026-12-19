@@ -143,7 +143,10 @@ impl Display for NeuronError {
             }
             Self::NonFiniteInput => write!(formatter, "input current must be finite"),
             Self::NumericalOverflow { operation } => {
-                write!(formatter, "numeric range or precision error during {operation}")
+                write!(
+                    formatter,
+                    "numeric range or precision error during {operation}"
+                )
             }
             Self::SpikeCountOverflow => write!(formatter, "spike counter overflow"),
         }
