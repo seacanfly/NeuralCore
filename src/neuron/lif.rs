@@ -519,6 +519,41 @@ mod tests {
     }
 
     #[test]
+    fn threshold_must_exceed_resting_and_reset_potentials() {
+        let mut parameters = canonical_parameters();
+        parameters.threshold_potential_mv = -65.0;
+        assert!(matches!(
+            LifNeuron::new(parameters, -70.0, 0.0),
+            Err(NeuronError::InvalidParameter {
+                name: "threshold_potential_mv",
+                ..
+            })
+        ));
+
+        let mut parameters = canonical_parameters();
+        parameters.reset_potential_mv = -49.0;
+        assert!(matches!(
+            LifNeuron::new(parameters, -65.0, 0.0),
+            Err(NeuronError::InvalidParameter {
+                name: "threshold_potential_mv",
+                ..
+            })
+        ));
+    }
+
+    #[test]
+    fn non_finite_initial_voltage_and_time_are_rejected() {
+        assert!(matches!(
+            LifNeuron::new(canonical_parameters(), f64::NAN, 0.0),
+            Err(NeuronError::InvalidInitialState { .. })
+        ));
+        assert!(matches!(
+            LifNeuron::new(canonical_parameters(), -65.0, f64::INFINITY),
+            Err(NeuronError::InvalidInitialState { .. })
+        ));
+    }
+
+    #[test]
     fn negative_initial_time_is_rejected() {
         assert!(matches!(
             LifNeuron::new(canonical_parameters(), -65.0, -1.0),
