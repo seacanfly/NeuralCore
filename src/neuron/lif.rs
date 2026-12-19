@@ -353,8 +353,10 @@ mod tests {
     fn non_finite_input_is_transactional() {
         let mut model = neuron();
         let before = model.state();
-        assert_eq!(model.step(f64::NAN), Err(NeuronError::NonFiniteInput));
-        assert_eq!(model.state(), before);
+        for invalid in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            assert_eq!(model.step(invalid), Err(NeuronError::NonFiniteInput));
+            assert_eq!(model.state(), before);
+        }
     }
 
     #[test]
