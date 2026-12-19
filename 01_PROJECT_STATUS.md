@@ -16,7 +16,7 @@ NeuralCore 的最終目標、主要系統架構、模組化／熱替換標準、
 - VERIFIED：凍結的測試和驗收證據實際通過。
 - ACCEPTED：AI Verifier PASS 後，由 AI Gate Manager 記錄接受。
 
-M01 workspace、engineering library/CLI smoke API 和測試已 ACCEPTED 並合併至 main `e12782434aad2f23e4991b818457162fd6c47c1b`。M02-001 implementation 已 ACCEPTED 並由 PR #9 合併至 main `47652a6435f17e32b47500f465ce902c9fbcc3eb`；exact-head CI、AI Verifier、Gate、post-merge CI 和 backup 全部通過。M03-001 implementation 已通過 M03 Gate Review 並合併至 main；post-merge Documentation CI、Rust CI 和 Repository Backup 均通過。學習算法、持久化和 hot-swap runtime 仍未實作。學習算法、持久化和 hot-swap runtime 仍未實作。
+M01 workspace、engineering library/CLI smoke API 和測試已 ACCEPTED 並合併至 main `e12782434aad2f23e4991b818457162fd6c47c1b`。M02-001 implementation 已 ACCEPTED 並由 PR #9 合併至 main `47652a6435f17e32b47500f465ce902c9fbcc3eb`；exact-head CI、AI Verifier、Gate、post-merge CI 和 backup 全部通過。M03-001 implementation 已通過 M03 Gate Review 並合併至 main；post-merge Documentation CI、Rust CI 和 Repository Backup 均通過。學習算法、持久化和 hot-swap runtime 仍未實作。
 
 ## 2. Repository 與 CI 真實狀態
 
