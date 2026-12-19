@@ -1,0 +1,37 @@
+name: Scoped engineering task
+description: Create one bounded task tied to one milestone.
+title: "[Mxx] "
+labels: ["task"]
+body:
+  - type: input
+    id: task_id
+    attributes:
+      label: Task ID
+      placeholder: NC-0001
+    validations:
+      required: true
+  - type: input
+    id: milestone
+    attributes:
+      label: Active milestone
+      placeholder: M00
+    validations:
+      required: true
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objective and expected outcome
+    validations:
+      required: true
+  - type: textarea
+    id: allowed_scope
+    attributes:
+      label: Allowed files/modules and explicit exclusions
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Frozen acceptance criteria and test evidence
+    validations:
+      required: true

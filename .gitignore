@@ -1,0 +1,34 @@
+# Rust build output
+/target/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.*
+
+# Local/editor/OS output
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*.tmp
+*.log
+.idea/
+.vscode/
+
+# Test/profiling/benchmark output (keep source configs and scripts)
+/profraw/
+*.profraw
+/criterion/
+/coverage/
+
+# Local/private data and generated model state; publish only via an approved data policy
+/data/local/
+/data/private/
+/checkpoints/local/
+/checkpoints/private/
+/runs/local/
+/artifacts/local/

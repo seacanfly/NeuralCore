@@ -1,0 +1,229 @@
+# 資料模型、事件格式與插件接口
+
+> 本文件定義架構契約，不是最終 Rust 程式碼。具體型別可依實作調整，但不得破壞語義和版本相容要求。
+
+## 1. 通用 ID 與版本規則
+
+- 所有持久資料使用穩定 ID，不使用記憶體地址作 ID。
+- 可回收的神經元 slot 使用 generation counter，避免舊 handle 指向新實體。
+- 事件有唯一 `event_id`、`schema_version`、時間戳和來源。
+- encoder 輸出必須含 `representation_space_id` 和版本。
+- 神經快照含 neuron model、learning rule 和參數版本。
+
+## 2. 核心資料概念
+
+### 2.1 Neuron
+
+概念欄位：
+
+- `id: NeuronId`
+- `model_kind: ModelKind`
+- `membrane_state: f32` 或模型專屬狀態
+- `threshold: f32`
+- `resting_state: f32`
+- `reset_state: f32`
+- `refractory_until: SimTime`
+- `activity_trace: f32`
+- `homeostatic_state: ...`
+- `region_id: RegionId`
+- `flags: NeuronFlags`
+
+不要把所有模型的內部狀態強行塞入同一個固定欄位；應允許模型專屬狀態以版本化 payload 或策略型儲存。
+
+### 2.2 Synapse
+
+概念欄位：
+
+- `id: SynapseId`
+- `source: NeuronId`
+- `target: NeuronId`
+- `weight: f32`
+- `sign / synapse_type`：興奮、抑制或可擴展類型
+- `delay: SimDuration`
+- `pre_trace / post_trace / eligibility_trace`
+- `last_update: SimTime`
+- `created_at / age`
+- `usage_trace / importance_score`
+- `flags`
+
+必須定義 weight 的符號慣例。建議把 sign/type 與非負 weight 分離，避免同一突觸同時以正負號和類型重複表達抑制。
+
+### 2.3 Neural Assembly
+
+- `assembly_id`
+- `member_neuron_ids` 或可重建的 membership rule
+- `concept_bindings`（可為多對多）
+- `region_id`
+- `stability / usage / last_active`
+- `version`
+
+Assembly 是可重組的活動群組，不應假設永遠固定或互斥。
+
+### 2.4 Observation
+
+- `observation_id`
+- `modality`
+- `payload_ref` 或小型 payload
+- `content_hash`
+- `timestamp`
+- `context_ref`
+- `source_ref`
+- `encoder_id / encoder_version`
+- `representation_space_id`
+- `features / encoded_events`
+- `labels / feedback_ref`（可選）
+
+### 2.5 Concept 與 Claim
+
+**Concept：**
+
+- `concept_id`
+- `canonical_label`（可選）
+- `aliases`
+- `representation_refs`
+- `assembly_refs`
+- `context_scope`
+- `status`
+
+**Claim：**
+
+- `claim_id`
+- `subject_id`
+- `predicate_id`
+- `object_id` 或 literal value
+- `context`
+- `valid_time`（可選）
+- `epistemic_status`
+- `confidence` + `confidence_method`
+- `source_refs`
+- `supporting / contradicting evidence refs`
+
+Claim 是可追溯主張，不是神經突觸。不能把 claim confidence 直接等同 synapse weight。
+
+### 2.6 Episode
+
+- `episode_id`
+- 一組 observation、activation、prediction、feedback 和 learning events
+- 時間順序
+- 任務上下文
+- outcome / reward（可選）
+- provenance refs
+
+## 3. 插件接口草案
+
+以下是概念性 Rust trait 示意；正式實作時可調整 async、錯誤型別和 payload，但要保持接口方向。
+
+```rust
+pub trait EncoderAdapter: Send + Sync {
+    fn descriptor(&self) -> EncoderDescriptor;
+
+    fn encode(
+        &self,
+        input: &RawObservation,
+        options: &EncodeOptions,
+    ) -> Result<EncodedObservation, AdapterError>;
+}
+
+pub trait ConceptProposalAdapter: Send + Sync {
+    fn propose(
+        &self,
+        observation: &EncodedObservation,
+        context: &KnowledgeContext,
+    ) -> Result<Vec<ConceptProposal>, AdapterError>;
+}
+
+pub trait VerifierAdapter: Send + Sync {
+    fn evaluate(
+        &self,
+        claim: &ClaimCandidate,
+        evidence: &[EvidenceRef],
+    ) -> Result<VerificationAssessment, AdapterError>;
+}
+
+pub trait AlignmentAdapter: Send + Sync {
+    fn align(
+        &self,
+        source: &Representation,
+        target_space: &RepresentationSpace,
+    ) -> Result<Representation, AdapterError>;
+}
+```
+
+接口重點：
+
+- core 只依賴 trait 和標準資料型別，不依賴特定供應商 SDK。
+- adapter 必須宣告能力、版本、表示空間、輸入限制和資源限制。
+- adapter 錯誤要分類（timeout、invalid input、unavailable、model error、incompatible space），不能吞掉錯誤。
+- 外部模型輸出都視為候選資料；不得越過驗證層直接永久修改知識或神經圖。
+- 為避免供應商耦合，adapter 的配置由使用者／部署環境提供，不寫入核心模組。
+
+## 4. 核心服務接口草案
+
+```rust
+pub trait NeuralEngine {
+    fn submit_observation(
+        &mut self,
+        observation: EncodedObservation,
+    ) -> Result<LearningEpisodeId, EngineError>;
+
+    fn advance(&mut self, budget: SimulationBudget)
+        -> Result<SimulationReport, EngineError>;
+
+    fn recall(&self, query: RecallQuery)
+        -> Result<RecallResult, EngineError>;
+
+    fn apply_feedback(&mut self, feedback: LearningFeedback)
+        -> Result<FeedbackReport, EngineError>;
+
+    fn snapshot(&self, destination: &SnapshotTarget)
+        -> Result<SnapshotReport, EngineError>;
+}
+```
+
+正式 API 可拆成較小 trait，這裡只展示服務責任。核心計算接口不應直接接收任意 prompt 或供應商專有對象。
+
+## 5. 表示空間契約
+
+每個 feature vector 必須聲明：
+
+- 維度；
+- 數值型別與範圍；
+- 是否已正規化；
+- 距離／相似度慣例；
+- encoder ID 和版本；
+- 其語義是否有穩定定義；
+- 與其他 space 是否已對齊。
+
+兩個不同 encoder 產生的向量，即使維度相同，也不能假設在同一空間。更換模型後可採：
+
+1. 保留舊 space，讓舊記憶繼續可讀；
+2. 將新觀察放入新 space；
+3. 使用配對樣本訓練 alignment；
+4. 通過相似度、檢索和回憶測試後，才逐步合併或遷移。
+
+## 6. 外部進程協議
+
+初期優先採同程序 trait 實作；如需跨語言或跨程序，可定義版本化 JSONL／MessagePack／Protocol Buffers 等通訊方式。不得把任何一種序列化方案寫成永久不可更改的核心假設。
+
+跨程序請求至少包含：
+
+- protocol version；
+- request ID；
+- operation；
+- payload schema version；
+- deadline／timeout；
+- payload size limit；
+- result 或標準錯誤。
+
+## 7. FFI 與語言綁定
+
+Rust C ABI 可作未來互通方案，但不應在最初版本阻礙內部 API 演進。若提供 FFI：
+
+- 使用不透明 handle；
+- 明確誰負責分配與釋放；
+- 不跨 ABI 傳遞 Rust String、Vec 或 trait object；
+- 每個函式回傳明確錯誤碼；
+- 版本化 API；
+- 對所有 unsafe 邊界進行測試。
+
+Python／C++／Godot 等綁定只屬外層接口，不得成為神經核心的必要依賴。
