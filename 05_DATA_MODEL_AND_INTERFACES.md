@@ -37,16 +37,14 @@
 - `id: SynapseId`
 - `source: NeuronId`
 - `target: NeuronId`
-- `weight: f32`
-- `sign / synapse_type`：興奮、抑制或可擴展類型
-- `delay: SimDuration`
-- `pre_trace / post_trace / eligibility_trace`
-- `last_update: SimTime`
-- `created_at / age`
-- `usage_trace / importance_score`
+- `weight_na: f64` — M03 使用有限、非負的 nA 電流幅值；零值允許
+- `polarity: Excitatory | Inhibitory` — 獨立表示符號，送達時分別轉為正／負 current contribution
+- `delay_steps: NonZeroU32` — M03 使用正整數 simulation step，不使用浮點毫秒作事件佇列排序
+- `pre_trace / post_trace / eligibility_trace` — M06/M07 學習階段才引入，不屬於 M03
+- `last_update: SimTime`、`created_at / age`、`usage_trace / importance_score` — 依後續學習／可塑性任務引入
 - `flags`
 
-必須定義 weight 的符號慣例。建議把 sign/type 與非負 weight 分離，避免同一突觸同時以正負號和類型重複表達抑制。
+M03 的唯一規範語義見 ADR-015：每個有序 `(source, target)` pair 最多一條邊；反向邊獨立；self-edge 允許；polarity 與非負 weight 分離；delay 使用正整數 step。更改這些語義必須更新 ADR-015、M03 task brief 和 frozen reference vectors。
 
 ### 2.3 Neural Assembly
 
