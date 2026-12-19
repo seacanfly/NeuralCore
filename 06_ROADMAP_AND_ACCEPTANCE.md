@@ -3,7 +3,7 @@
 > 文件版本：0.4.0  
 > 狀態基準日：2026-12-20  
 > 規範等級：**強制**  
-> 當前軟體階段：**M01 / V0.1 — Rust 工程品質基線（ACCEPTED；PR #7 exact-head Documentation CI／Rust CI Windows／Linux PASS；AI Verifier PASS；Gate Review ACCEPTED）；M00 / V0.0 已 ACCEPTED；尚無已驗收 neural-core 功能**
+> 當前軟體階段：**M01 / V0.1 — Rust 工程品質基線（ACCEPTED；PR #7 exact-head Documentation CI／Rust CI 在測試提交 `788ee85e1ac71645a73efb3bb85f8a0d763a4c1c` 的 Windows／Linux PASS；AI Verifier PASS；Gate Review ACCEPTED；其後 Gate／狀態文件提交待最終 CI rerun）；M00 / V0.0 已 ACCEPTED；尚無已驗收 neural-core 功能**
 
 ## 1. 本文件的目的
 
@@ -110,7 +110,7 @@
 
 ## 7. 目前真正允許做什麼
 
-M00 與 M01 / V0.1 均已 ACCEPTED。M01-001 的 Rust 1.100.1、Edition 2024、Windows/Linux target matrix、workspace、library/CLI、deterministic tests、build guide、ADR-013 和 CI 均已完成；PR #7 exact-head Documentation CI／Rust CI 在 Windows／Linux 全數 PASS，AI Verifier 已 PASS，Gate Review 已 ACCEPTED。M02 / V0.2 LIF 神經元動力學依賴已解除，現在可開始規劃；在建立並凍結 M02 專屬 task brief、參考方程、數值測試向量和驗收門檻前，正式狀態仍為 PLANNED。
+M00 與 M01 / V0.1 均已 ACCEPTED。M01-001 的 Rust 1.100.1、Edition 2024、Windows/Linux target matrix、workspace、library/CLI、deterministic tests、build guide、ADR-013 和 CI 均已完成；PR #7 exact-head Documentation CI／Rust CI 在測試提交 `788ee85e1ac71645a73efb3bb85f8a0d763a4c1c` 的 Windows／Linux 全數 PASS，AI Verifier 已 PASS，Gate Review 已 ACCEPTED；其後 Gate／狀態文件更新提交待最終 CI rerun 後 merge。M02 / V0.2 LIF 神經元動力學依賴已解除，現在可開始規劃；在建立並凍結 M02 專屬 task brief、參考方程、數值測試向量和驗收門檻前，正式狀態仍為 PLANNED。
 
 當前允許：
 - 建立 M02 LIF task brief、數值 reference tests 和 benchmark specification；
