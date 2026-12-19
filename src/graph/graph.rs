@@ -3,7 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::domain::{
-    CancelledSynapticEvent, CancellationReason, DeliveredSynapticEvent, GraphError, GraphStats,
+    CancellationReason, CancelledSynapticEvent, DeliveredSynapticEvent, GraphError, GraphStats,
     NeuronId, NeuronRemovalReport, NeuronSummary, ScheduledSynapticEvent, SimStep, Synapse,
     SynapseId, SynapsePolarity, SynapseRemovalReport,
 };
@@ -73,10 +73,7 @@ impl SparseGraph {
     }
 
     pub fn query_neuron(&self, id: NeuronId) -> Result<NeuronSummary, GraphError> {
-        let record = self
-            .neurons
-            .get(&id)
-            .ok_or(GraphError::StaleNeuronId(id))?;
+        let record = self.neurons.get(&id).ok_or(GraphError::StaleNeuronId(id))?;
         Ok(NeuronSummary {
             id,
             in_degree: self.incoming.get(&id).map_or(0, BTreeSet::len),
@@ -101,10 +98,8 @@ impl SparseGraph {
         let mut removed_synapses = Vec::with_capacity(incident.len());
         let mut cancelled_events = Vec::new();
         for synapse_id in incident {
-            let cancelled = self.remove_synapse_inner(
-                synapse_id,
-                CancellationReason::NeuronRemoved,
-            )?;
+            let cancelled =
+                self.remove_synapse_inner(synapse_id, CancellationReason::NeuronRemoved)?;
             removed_synapses.push(synapse_id);
             cancelled_events.extend(cancelled);
         }
@@ -210,8 +205,7 @@ impl SparseGraph {
     }
 
     pub fn remove_synapse(&mut self, id: SynapseId) -> Result<SynapseRemovalReport, GraphError> {
-        let cancelled_events =
-            self.remove_synapse_inner(id, CancellationReason::SynapseRemoved)?;
+        let cancelled_events = self.remove_synapse_inner(id, CancellationReason::SynapseRemoved)?;
         Ok(SynapseRemovalReport {
             removed_synapse: id,
             cancelled_events,
@@ -302,11 +296,11 @@ impl SparseGraph {
 
     /// Drain exactly the next simulation step, returning all due events in
     /// deterministic target/source/synapse/event order.
-    pub fn drain_due(
-        &mut self,
-        step: SimStep,
-    ) -> Result<Vec<DeliveredSynapticEvent>, GraphError> {
-        let expected = self.current_step.checked_next().ok_or(GraphError::StepOverflow)?;
+    pub fn drain_due(&mut self, step: SimStep) -> Result<Vec<DeliveredSynapticEvent>, GraphError> {
+        let expected = self
+            .current_step
+            .checked_next()
+            .ok_or(GraphError::StepOverflow)?;
         if step != expected {
             return Err(GraphError::OutOfOrderStep {
                 expected,
@@ -331,14 +325,7 @@ impl SparseGraph {
         }
 
         let mut due = self.pending.remove(&step).unwrap_or_default();
-        due.sort_by_key(|event| {
-            (
-                event.target,
-                event.source,
-                event.synapse_id,
-                event.event_id,
-            )
-        });
+        due.sort_by_key(|event| (event.target, event.source, event.synapse_id, event.event_id));
         self.current_step = step;
 
         Ok(due
@@ -462,7 +449,10 @@ mod tests {
             Err(GraphError::EventIdOverflow)
         );
         assert_eq!(graph.stats().pending_event_count, 0);
-        assert_eq!(graph.query_neuron(source).expect("source").last_spike_step, None);
+        assert_eq!(
+            graph.query_neuron(source).expect("source").last_spike_step,
+            None
+        );
     }
 
     #[test]
