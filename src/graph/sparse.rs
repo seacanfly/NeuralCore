@@ -1,0 +1,482 @@
+//! Sparse directed graph and deterministic delayed spike-event scheduler.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use crate::domain::{
+    CancellationReason, CancelledSynapticEvent, DeliveredSynapticEvent, GraphError, GraphStats,
+    NeuronId, NeuronRemovalReport, NeuronSummary, ScheduledSynapticEvent, SimStep, Synapse,
+    SynapseId, SynapsePolarity, SynapseRemovalReport,
+};
+
+use super::ids::SlotAllocator;
+
+#[derive(Debug, Clone, Copy, Default)]
+struct NeuronRecord {
+    last_spike_step: Option<SimStep>,
+}
+
+/// Sparse graph metadata and event scheduler.
+///
+/// The graph deliberately does not own concrete neuron-model instances. The
+/// host steps its models and submits emitted spikes using the completed step
+/// index; this type schedules and returns deliveries for the host to route.
+#[derive(Debug, Clone)]
+pub struct SparseGraph {
+    neuron_ids: SlotAllocator,
+    synapse_ids: SlotAllocator,
+    neurons: BTreeMap<NeuronId, NeuronRecord>,
+    synapses: BTreeMap<SynapseId, Synapse>,
+    outgoing: BTreeMap<NeuronId, BTreeSet<SynapseId>>,
+    incoming: BTreeMap<NeuronId, BTreeSet<SynapseId>>,
+    edge_index: BTreeMap<(NeuronId, NeuronId), SynapseId>,
+    pending: BTreeMap<SimStep, Vec<ScheduledSynapticEvent>>,
+    current_step: SimStep,
+    next_event_id: u64,
+}
+
+impl Default for SparseGraph {
+    fn default() -> Self {
+        Self {
+            neuron_ids: SlotAllocator::default(),
+            synapse_ids: SlotAllocator::default(),
+            neurons: BTreeMap::new(),
+            synapses: BTreeMap::new(),
+            outgoing: BTreeMap::new(),
+            incoming: BTreeMap::new(),
+            edge_index: BTreeMap::new(),
+            pending: BTreeMap::new(),
+            current_step: SimStep::ZERO,
+            next_event_id: 1,
+        }
+    }
+}
+
+impl SparseGraph {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn current_step(&self) -> SimStep {
+        self.current_step
+    }
+
+    pub fn add_neuron(&mut self) -> Result<NeuronId, GraphError> {
+        let (slot, generation) = self
+            .neuron_ids
+            .allocate()
+            .ok_or(GraphError::IdSpaceExhausted { entity: "neuron" })?;
+        let id = NeuronId::new(slot, generation);
+        self.neurons.insert(id, NeuronRecord::default());
+        self.outgoing.insert(id, BTreeSet::new());
+        self.incoming.insert(id, BTreeSet::new());
+        Ok(id)
+    }
+
+    pub fn query_neuron(&self, id: NeuronId) -> Result<NeuronSummary, GraphError> {
+        let record = self.neurons.get(&id).ok_or(GraphError::StaleNeuronId(id))?;
+        Ok(NeuronSummary {
+            id,
+            in_degree: self.incoming.get(&id).map_or(0, BTreeSet::len),
+            out_degree: self.outgoing.get(&id).map_or(0, BTreeSet::len),
+            last_spike_step: record.last_spike_step,
+        })
+    }
+
+    pub fn remove_neuron(&mut self, id: NeuronId) -> Result<NeuronRemovalReport, GraphError> {
+        if !self.neurons.contains_key(&id) {
+            return Err(GraphError::StaleNeuronId(id));
+        }
+
+        let mut incident = BTreeSet::new();
+        if let Some(outgoing) = self.outgoing.get(&id) {
+            incident.extend(outgoing.iter().copied());
+        }
+        if let Some(incoming) = self.incoming.get(&id) {
+            incident.extend(incoming.iter().copied());
+        }
+
+        let mut removed_synapses = Vec::with_capacity(incident.len());
+        let mut cancelled_events = Vec::new();
+        for synapse_id in incident {
+            let cancelled =
+                self.remove_synapse_inner(synapse_id, CancellationReason::NeuronRemoved)?;
+            removed_synapses.push(synapse_id);
+            cancelled_events.extend(cancelled);
+        }
+
+        self.neurons.remove(&id);
+        self.outgoing.remove(&id);
+        self.incoming.remove(&id);
+        let released = self.neuron_ids.release(id.slot(), id.generation());
+        debug_assert!(released, "live neuron ID must be releasable");
+        cancelled_events.sort_by_key(|event| event.event.event_id);
+
+        Ok(NeuronRemovalReport {
+            removed_neuron: id,
+            removed_synapses,
+            cancelled_events,
+        })
+    }
+
+    pub fn add_synapse(
+        &mut self,
+        source: NeuronId,
+        target: NeuronId,
+        polarity: SynapsePolarity,
+        weight_na: f64,
+        delay_steps: u32,
+    ) -> Result<SynapseId, GraphError> {
+        self.ensure_neuron(source)?;
+        self.ensure_neuron(target)?;
+        validate_weight(weight_na)?;
+        validate_delay(delay_steps)?;
+
+        if self.edge_index.contains_key(&(source, target)) {
+            return Err(GraphError::DuplicateSynapse { source, target });
+        }
+
+        let (slot, generation) = self
+            .synapse_ids
+            .allocate()
+            .ok_or(GraphError::IdSpaceExhausted { entity: "synapse" })?;
+        let id = SynapseId::new(slot, generation);
+        let synapse = Synapse {
+            id,
+            source,
+            target,
+            polarity,
+            weight_na,
+            delay_steps,
+        };
+
+        self.synapses.insert(id, synapse);
+        self.edge_index.insert((source, target), id);
+        self.outgoing.entry(source).or_default().insert(id);
+        self.incoming.entry(target).or_default().insert(id);
+        Ok(id)
+    }
+
+    pub fn update_synapse(
+        &mut self,
+        id: SynapseId,
+        polarity: SynapsePolarity,
+        weight_na: f64,
+        delay_steps: u32,
+    ) -> Result<Synapse, GraphError> {
+        validate_weight(weight_na)?;
+        validate_delay(delay_steps)?;
+        let synapse = self
+            .synapses
+            .get_mut(&id)
+            .ok_or(GraphError::StaleSynapseId(id))?;
+        synapse.polarity = polarity;
+        synapse.weight_na = weight_na;
+        synapse.delay_steps = delay_steps;
+        Ok(*synapse)
+    }
+
+    pub fn synapse(&self, id: SynapseId) -> Result<Synapse, GraphError> {
+        self.synapses
+            .get(&id)
+            .copied()
+            .ok_or(GraphError::StaleSynapseId(id))
+    }
+
+    pub fn outgoing_synapses(&self, id: NeuronId) -> Result<Vec<Synapse>, GraphError> {
+        self.ensure_neuron(id)?;
+        Ok(self
+            .outgoing
+            .get(&id)
+            .into_iter()
+            .flatten()
+            .filter_map(|synapse_id| self.synapses.get(synapse_id).copied())
+            .collect())
+    }
+
+    pub fn incoming_synapses(&self, id: NeuronId) -> Result<Vec<Synapse>, GraphError> {
+        self.ensure_neuron(id)?;
+        Ok(self
+            .incoming
+            .get(&id)
+            .into_iter()
+            .flatten()
+            .filter_map(|synapse_id| self.synapses.get(synapse_id).copied())
+            .collect())
+    }
+
+    pub fn remove_synapse(&mut self, id: SynapseId) -> Result<SynapseRemovalReport, GraphError> {
+        let cancelled_events = self.remove_synapse_inner(id, CancellationReason::SynapseRemoved)?;
+        Ok(SynapseRemovalReport {
+            removed_synapse: id,
+            cancelled_events,
+        })
+    }
+
+    /// Schedule one source spike across all outgoing synapses atomically.
+    ///
+    /// The emitted step must equal the scheduler's current completed step.
+    /// A source may emit at most once per completed step. If any delivery-step
+    /// or event-ID arithmetic overflows, no event is enqueued and the source
+    /// emission marker remains unchanged.
+    pub fn schedule_spike(
+        &mut self,
+        source: NeuronId,
+        emitted_at_step: SimStep,
+    ) -> Result<Vec<ScheduledSynapticEvent>, GraphError> {
+        self.ensure_neuron(source)?;
+        if emitted_at_step != self.current_step {
+            return Err(GraphError::SpikeStepMismatch {
+                expected: self.current_step,
+                actual: emitted_at_step,
+            });
+        }
+
+        let record = self
+            .neurons
+            .get(&source)
+            .ok_or(GraphError::StaleNeuronId(source))?;
+        if record.last_spike_step == Some(emitted_at_step) {
+            return Err(GraphError::DuplicateSpikeEmission {
+                source,
+                step: emitted_at_step,
+            });
+        }
+
+        let outgoing_ids: Vec<_> = self
+            .outgoing
+            .get(&source)
+            .into_iter()
+            .flatten()
+            .copied()
+            .collect();
+        let count = u64::try_from(outgoing_ids.len()).map_err(|_| GraphError::EventIdOverflow)?;
+        let next_event_id = self
+            .next_event_id
+            .checked_add(count)
+            .ok_or(GraphError::EventIdOverflow)?;
+
+        let mut scheduled = Vec::with_capacity(outgoing_ids.len());
+        for (offset, synapse_id) in outgoing_ids.iter().copied().enumerate() {
+            let synapse = self
+                .synapses
+                .get(&synapse_id)
+                .copied()
+                .ok_or(GraphError::StaleSynapseId(synapse_id))?;
+            let delivery_step = emitted_at_step
+                .checked_add(synapse.delay_steps)
+                .ok_or(GraphError::StepOverflow)?;
+            let offset = u64::try_from(offset).map_err(|_| GraphError::EventIdOverflow)?;
+            let event_id = self
+                .next_event_id
+                .checked_add(offset)
+                .ok_or(GraphError::EventIdOverflow)?;
+            scheduled.push(ScheduledSynapticEvent {
+                event_id,
+                source,
+                target: synapse.target,
+                synapse_id,
+                emitted_at_step,
+                delivery_step,
+                signed_current_na: synapse.signed_current_na(),
+            });
+        }
+
+        for event in &scheduled {
+            self.pending
+                .entry(event.delivery_step)
+                .or_default()
+                .push(*event);
+        }
+        if let Some(record) = self.neurons.get_mut(&source) {
+            record.last_spike_step = Some(emitted_at_step);
+        }
+        self.next_event_id = next_event_id;
+        Ok(scheduled)
+    }
+
+    /// Drain exactly the next simulation step, returning all due events in
+    /// deterministic target/source/synapse/event order.
+    pub fn drain_due(&mut self, step: SimStep) -> Result<Vec<DeliveredSynapticEvent>, GraphError> {
+        let expected = self
+            .current_step
+            .checked_next()
+            .ok_or(GraphError::StepOverflow)?;
+        if step != expected {
+            return Err(GraphError::OutOfOrderStep {
+                expected,
+                actual: step,
+            });
+        }
+
+        if let Some(events) = self.pending.get(&step) {
+            for event in events {
+                let synapse_matches = self.synapses.get(&event.synapse_id).is_some_and(|synapse| {
+                    synapse.source == event.source && synapse.target == event.target
+                });
+                if !self.neurons.contains_key(&event.source)
+                    || !self.neurons.contains_key(&event.target)
+                    || !synapse_matches
+                {
+                    return Err(GraphError::DanglingEvent {
+                        event_id: event.event_id,
+                    });
+                }
+            }
+        }
+
+        let mut due = self.pending.remove(&step).unwrap_or_default();
+        due.sort_by_key(|event| (event.target, event.source, event.synapse_id, event.event_id));
+        self.current_step = step;
+
+        Ok(due
+            .into_iter()
+            .map(|event| DeliveredSynapticEvent {
+                event_id: event.event_id,
+                source: event.source,
+                target: event.target,
+                synapse_id: event.synapse_id,
+                emitted_at_step: event.emitted_at_step,
+                delivery_step: event.delivery_step,
+                delivered_at_step: step,
+                signed_current_na: event.signed_current_na,
+            })
+            .collect())
+    }
+
+    pub fn stats(&self) -> GraphStats {
+        GraphStats {
+            neuron_count: self.neurons.len(),
+            synapse_count: self.synapses.len(),
+            pending_event_count: self.pending.values().map(Vec::len).sum(),
+            max_in_degree: self.incoming.values().map(BTreeSet::len).max().unwrap_or(0),
+            max_out_degree: self.outgoing.values().map(BTreeSet::len).max().unwrap_or(0),
+        }
+    }
+
+    fn ensure_neuron(&self, id: NeuronId) -> Result<(), GraphError> {
+        if self.neurons.contains_key(&id) {
+            Ok(())
+        } else {
+            Err(GraphError::StaleNeuronId(id))
+        }
+    }
+
+    fn remove_synapse_inner(
+        &mut self,
+        id: SynapseId,
+        reason: CancellationReason,
+    ) -> Result<Vec<CancelledSynapticEvent>, GraphError> {
+        let synapse = self
+            .synapses
+            .remove(&id)
+            .ok_or(GraphError::StaleSynapseId(id))?;
+        self.edge_index.remove(&(synapse.source, synapse.target));
+        if let Some(outgoing) = self.outgoing.get_mut(&synapse.source) {
+            outgoing.remove(&id);
+        }
+        if let Some(incoming) = self.incoming.get_mut(&synapse.target) {
+            incoming.remove(&id);
+        }
+        let released = self.synapse_ids.release(id.slot(), id.generation());
+        debug_assert!(released, "live synapse ID must be releasable");
+
+        let mut cancelled = Vec::new();
+        self.pending.retain(|_, events| {
+            events.retain(|event| {
+                if event.synapse_id == id {
+                    cancelled.push(CancelledSynapticEvent {
+                        event: *event,
+                        reason,
+                    });
+                    false
+                } else {
+                    true
+                }
+            });
+            !events.is_empty()
+        });
+        cancelled.sort_by_key(|event| event.event.event_id);
+        Ok(cancelled)
+    }
+
+    #[cfg(test)]
+    fn set_next_event_id_for_test(&mut self, next_event_id: u64) {
+        self.next_event_id = next_event_id;
+    }
+
+    #[cfg(test)]
+    fn set_current_step_for_test(&mut self, step: SimStep) {
+        self.current_step = step;
+    }
+}
+
+fn validate_weight(weight_na: f64) -> Result<(), GraphError> {
+    if weight_na.is_finite() && weight_na >= 0.0 {
+        Ok(())
+    } else {
+        Err(GraphError::InvalidWeight)
+    }
+}
+
+fn validate_delay(delay_steps: u32) -> Result<(), GraphError> {
+    if delay_steps > 0 {
+        Ok(())
+    } else {
+        Err(GraphError::InvalidDelay)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn event_id_overflow_does_not_partially_schedule_fan_out() {
+        let mut graph = SparseGraph::new();
+        let source = graph.add_neuron().expect("source");
+        let first = graph.add_neuron().expect("first target");
+        let second = graph.add_neuron().expect("second target");
+        graph
+            .add_synapse(source, first, SynapsePolarity::Excitatory, 0.5, 1)
+            .expect("first edge");
+        graph
+            .add_synapse(source, second, SynapsePolarity::Inhibitory, 0.25, 1)
+            .expect("second edge");
+        graph.set_next_event_id_for_test(u64::MAX);
+
+        assert_eq!(
+            graph.schedule_spike(source, SimStep::ZERO),
+            Err(GraphError::EventIdOverflow)
+        );
+        assert_eq!(graph.stats().pending_event_count, 0);
+        assert_eq!(
+            graph.query_neuron(source).expect("source").last_spike_step,
+            None
+        );
+    }
+
+    #[test]
+    fn delivery_step_overflow_does_not_partially_schedule_fan_out() {
+        let mut graph = SparseGraph::new();
+        let source = graph.add_neuron().expect("source");
+        let first_target = graph.add_neuron().expect("first target");
+        let second_target = graph.add_neuron().expect("second target");
+        graph
+            .add_synapse(source, first_target, SynapsePolarity::Excitatory, 0.5, 1)
+            .expect("first edge");
+        graph
+            .add_synapse(source, second_target, SynapsePolarity::Inhibitory, 0.25, 2)
+            .expect("second edge");
+        graph.set_current_step_for_test(SimStep::new(u64::MAX - 1));
+
+        assert_eq!(
+            graph.schedule_spike(source, SimStep::new(u64::MAX - 1)),
+            Err(GraphError::StepOverflow)
+        );
+        assert_eq!(graph.stats().pending_event_count, 0);
+        assert_eq!(
+            graph.query_neuron(source).expect("source").last_spike_step,
+            None
+        );
+    }
+}
