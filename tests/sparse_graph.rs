@@ -99,6 +99,12 @@ fn pending_event_keeps_synapse_values_from_scheduling_time() {
     assert_eq!(delivered.len(), 1);
     assert_eq!(delivered[0].delivery_step, SimStep::new(3));
     assert_eq!(delivered[0].signed_current_na, 0.5);
+
+    graph.schedule_spike(a, SimStep::new(3)).expect("A emits again");
+    let updated_delivery = graph.drain_due(SimStep::new(4)).expect("step 4");
+    assert_eq!(updated_delivery.len(), 1);
+    assert_eq!(updated_delivery[0].delivery_step, SimStep::new(4));
+    assert_eq!(updated_delivery[0].signed_current_na, -0.25);
 }
 
 #[test]
@@ -113,6 +119,7 @@ fn single_edge_is_delivered_only_at_its_due_step() {
         .schedule_spike(a, SimStep::new(1))
         .expect("schedule A at step 1");
     assert_eq!(scheduled.len(), 1);
+    assert_eq!(scheduled[0].event_id, 1);
     assert_eq!(scheduled[0].delivery_step, SimStep::new(3));
 
     assert!(graph.drain_due(SimStep::new(2)).expect("step 2").is_empty());
@@ -331,6 +338,7 @@ fn accepted_lif_spike_maps_to_integer_graph_step() {
                 .is_empty()
         );
         let report = lif.step(0.2).expect("LIF step");
+        assert_eq!(report.time_ms, step as f64);
         if report.spike.is_some() {
             spike_step = Some(step);
             graph
