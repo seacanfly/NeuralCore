@@ -7,7 +7,8 @@
 - **Testing infrastructure starts now.** The repository contains a dependency-free specification validator and a minimal GitHub Actions documentation CI workflow.
 - **Feature-level test prototypes are created alongside the milestone that needs them**, not as a large speculative implementation before M01/M02.
 - **A reference test and acceptance fixture must be designed before or alongside production implementation.** For algorithmic code, use a test-first workflow: freeze equations, units, input vectors, expected outputs and tolerances before coding.
-- **CI starts now but remains documentation-only in M00.** Extend it to Rust build/lint/test/doc in M01, then add algorithm-specific, property, concurrency, fuzz, performance and long-run jobs only when the related milestone reaches them.
+- **M00 CI includes documentation validation and verified repository backup.** `docs-ci.yml` checks required specs, traceability IDs, policy consistency and local links. `repository-backup.yml` runs on main pushes and weekly, creates a full main Bundle, verifies it, restores into a clean directory, validates the restored docs and uploads the Bundle plus SHA-256/manifest as an Actions artifact. It uses read-only `contents` permission. This is a GitHub-hosted recovery copy, not an independent cross-provider/offline disaster-recovery copy.
+- Extend CI to Rust build/lint/test/doc in M01, then add algorithm-specific, property, concurrency, fuzz, performance and long-run jobs only when the related capability needs them.
 - **CD/deployment is not enabled now.** NeuralCore is not yet a distributable runtime product. Add release packaging and publishing only when M13 has an accepted release candidate and a separate owner-approved release workflow.
 
 ## 2. Prototype policy
@@ -78,7 +79,7 @@ Only commands applicable to existing workspace targets run. Do not create fake c
 
 ### 4.3 Later CI jobs
 
-Add a job only when an approved milestone introduces the relevant code:
+Add a job only when the relevant capability and its dependencies are ready; the AI Technical Lead may parallelize independent tracks.
 - M02 numerical reference tests;
 - M03–M07 graph invariants, property tests and concurrency tests;
 - M05 checkpoint compatibility and corruption tests;
