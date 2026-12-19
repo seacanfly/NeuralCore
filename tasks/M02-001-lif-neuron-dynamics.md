@@ -34,7 +34,7 @@ Implement the first executable neural capability: a deterministic, numerically t
 - On spike: emit one event, set membrane potential to `V_reset`, and set `refractory_until_ms = spike_time_ms + refractory_period_ms`.
 - During the refractory interval, hold voltage at `V_reset` and ignore current. If a step crosses the refractory end, integrate only the remaining active portion of that step.
 - Simulation time advances by the full configured `dt_ms` after a successful step.
-- A failed step is transactional: no voltage, time, refractory state or spike history is mutated. The batch runner is sequential, not whole-batch atomic: if step k fails, earlier successful steps remain committed, step k leaves state unchanged, later inputs are not processed, and the error identifies k.
+- A failed step is transactional: no voltage, time, refractory state or spike counter is mutated; a spike event is returned only after a successful state commit. The batch runner is sequential, not whole-batch atomic: if step k fails, earlier successful steps remain committed, step k leaves state unchanged, later inputs are not processed, and the error identifies k.
 
 ## Parameters and validation
 
@@ -56,7 +56,7 @@ Initial voltage and simulation time must be finite; initial voltage must be belo
 3. `LifNeuron` implementation using the frozen exact exponential update.
 4. Single-step API and a generic batch/sequence runner that accepts any `NeuronModel` implementation.
 5. Optional membrane-voltage trace through the returned per-step reports; spike timestamps are always available in step reports.
-6. Reset/reinitialization API with explicit initial voltage and start time.
+6. Reset/reinitialization API with explicit initial voltage and start time; reset clears the refractory deadline and spike counter. Step reports are caller-owned and are not retained by the model.
 7. Unit tests, public API integration tests and a fake second neuron implementation proving the runner is not coupled to LIF.
 8. A deterministic demonstration and an informational throughput baseline; no performance threshold is claimed in M02.
 9. Build/API documentation and an implementation report with exact commands, outputs and CI links.
