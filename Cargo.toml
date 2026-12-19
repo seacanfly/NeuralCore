@@ -16,3 +16,7 @@ path = "src/lib.rs"
 [[bin]]
 name = "neuralcore"
 path = "src/main.rs"
+
+[[bench]]
+name = "lif_baseline"
+harness = false
