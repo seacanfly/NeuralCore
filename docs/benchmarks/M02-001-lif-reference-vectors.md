@@ -23,15 +23,12 @@ Input current is constant during each step and expressed in nA. All state calcul
 
 ## 2. Reference equation
 
-For a constant current (I) over an active interval of duration (h):
+For a constant current `I` over an active interval of duration `h`:
 
-[
-V_\infty = E_L + R_m I
-]
-
-[
-V(t+h) = V_\infty + (V(t)-V_\infty)e^{-h/\tau_m}
-]
+```text
+V_inf = E_L + R_m * I
+V(t+h) = V_inf + (V(t) - V_inf) * exp(-h / tau_m)
+```
 
 The equation is evaluated using the exact exponential solution, not forward Euler. The reference values below were computed directly from this equation. Floating-point comparison uses absolute voltage error <= 1e-5 mV.
 
