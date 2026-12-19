@@ -166,7 +166,7 @@
 
 **目的：**在加入可塑性之前先確保網絡狀態能安全保存、載入和恢復。
 
-**前置條件：**M04 `ACCEPTED`；快照 schema、版本欄位、checksum、保存原子性和相容策略已凍結。
+**前置條件：**M03 `ACCEPTED`；快照 schema、版本欄位、checksum、保存原子性和相容策略已凍結。M05 可與不依賴持久化的 M04 工作並行。
 
 **必須實現：**
 1. 版本化 snapshot schema，保存 neuron、synapse、event queue 和必要的 scheduler state。
@@ -257,7 +257,7 @@
 
 **目的：**建立可審核的知識輸入管線；清楚區分原始觀察、抽取主張、證據和神經關聯。
 
-**前置條件：**M07 `ACCEPTED`；知識 schema、時間／來源格式、置信值語義、版本和去重策略凍結。
+**前置條件：**M01 的工程契約及 M05 的版本化資料／持久化基礎已 ACCEPTED；知識 schema、時間／來源格式、置信值語義、版本和去重策略凍結。M08 不依賴結構可塑性，可與 M06/M07 工作流並行。
 
 **必須實現：**
 1. Observation、ConceptRef、Claim、Relation、Evidence、Episode 等標準記錄。
