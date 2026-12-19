@@ -7,11 +7,11 @@
 
 | 欄位 | 值 |
 |---|---|
-| 專案當前階段 | M03 / V0.3 — 稀疏神經圖與脈衝事件傳播（READY；M03-001 brief、ADR-015、reference vectors v1.0.0 frozen；implementation not started） |
+| 專案當前階段 | M03 / V0.3 — 稀疏神經圖與脈衝事件傳播（IN_PROGRESS；M03-001 brief、ADR-015、reference vectors v1.0.0 frozen；active implementation branch `feat/M03-001-sparse-graph`） |
 | M00 Gate | **ACCEPTED**；Gate Review merged in PR #6 |
-| Current main HEAD | `47652a6435f17e32b47500f465ce902c9fbcc3eb`；M02 implementation PR #9 merged; M02 Gate ACCEPTED |
+| Current main HEAD | `37ce7c3543d1622de52cf96dc05350e1895c728b`；M03 planning PR #10 merged; M02 Gate ACCEPTED and merged |
 | 核心實作 | 尚無已驗收 Rust neural-core 功能；模組化／熱替換目前是正式架構規範，不是已完成的 runtime 功能 |
-| Active capability task | M03-001 sparse graph and deterministic event propagation；READY on `planning/M03-001-sparse-graph`; task brief, ADR-015 and vectors v1.0.0 frozen; implementation not started |
+| Active capability task | M03-001 sparse graph and deterministic event propagation；IN_PROGRESS on `feat/M03-001-sparse-graph`; task brief, ADR-015 and vectors v1.0.0 frozen |
 | GitHub repository | [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore)，Private |
 | 預設分支 | `main` |
 | M00-003 / PR #5 | **VERIFIED / MERGED**；[PR #5](https://github.com/seacanfly/NeuralCore/pull/5)；merge commit `bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff` |
@@ -19,16 +19,17 @@
 | PR #5 AI Verifier | PASS；review record ID `6425753675` |
 | PR #5 exact-head CI | [Run 50526926199](https://github.com/seacanfly/NeuralCore/actions/runs/50526926199)；Ubuntu／Windows 均 success |
 | PR #5 merge commit push CI | [Run 50527229776](https://github.com/seacanfly/NeuralCore/actions/runs/50527229776)；Ubuntu／Windows 均 success |
-| Latest main backup | [Run 50535697839](https://github.com/seacanfly/NeuralCore/actions/runs/50535697839)；artifact `17327794960`；restored to `47652a6435f17e32b47500f465ce902c9fbcc3eb` |
-| Latest main Documentation CI | [Run 50535697778](https://github.com/seacanfly/NeuralCore/actions/runs/50535697778)；Ubuntu／Windows success on `47652a6435f17e32b47500f465ce902c9fbcc3eb` |
-| Latest main Rust CI | [Run 50535697905](https://github.com/seacanfly/NeuralCore/actions/runs/50535697905)；Ubuntu／Windows success on `47652a6435f17e32b47500f465ce902c9fbcc3eb` |
+| Latest main backup | [Run 50536560875](https://github.com/seacanfly/NeuralCore/actions/runs/50536560875)；artifact `17329246137`；restored to `37ce7c3543d1622de52cf96dc05350e1895c728b` |
+| Latest main Documentation CI | [Run 50536560257](https://github.com/seacanfly/NeuralCore/actions/runs/50536560257)；Ubuntu／Windows success on `37ce7c3543d1622de52cf96dc05350e1895c728b` |
+| Latest main Rust CI | [Run 50536560221](https://github.com/seacanfly/NeuralCore/actions/runs/50536560221)；Ubuntu／Windows success on `37ce7c3543d1622de52cf96dc05350e1895c728b` |
 | M02 exact-head Rust CI | [Run 50534950415](https://github.com/seacanfly/NeuralCore/actions/runs/50534950415)；Ubuntu + Windows success on `84652b6b6fd9338a7ccc16ac1373f8345d5ad206` |
 | M02 exact-head Documentation CI | [Run 50534950527](https://github.com/seacanfly/NeuralCore/actions/runs/50534950527)；Ubuntu + Windows success on the same PR head |
 | M01 PR-head Rust CI | [Run 50532012808](https://github.com/seacanfly/NeuralCore/actions/runs/50532012808)；Ubuntu 24.04 + Windows 2025；both success；PR head `fdc0f53eafc514e3f155a044d57ed75f7766a872` |
 | M01 PR-head Documentation CI | [Run 50532012945](https://github.com/seacanfly/NeuralCore/actions/runs/50532012945)；Ubuntu + Windows；both success；PR head `fdc0f53eafc514e3f155a044d57ed75f7766a872` |
 | M02 implementation exact-head Documentation CI | [Run 50534950527](https://github.com/seacanfly/NeuralCore/actions/runs/50534950527)；Ubuntu／Windows PASS on tested code head `84652b6b6fd9338a7ccc16ac1373f8345d5ad206` |
 | M02 implementation exact-head Rust CI | [Run 50534950415](https://github.com/seacanfly/NeuralCore/actions/runs/50534950415)；Ubuntu／Windows PASS; 41 tests passed, 0 failed per OS; demo and benchmark PASS |
-| M02 PR #9 integration | Merged at `47652a6435f17e32b47500f465ce902c9fbcc3eb`; final PR-head Documentation/Rust CI and post-merge Documentation/Rust CI all PASS |
+| M02 PR #9 integration | Merged at `47652a6435f17e32b47500f465ce902c9fbcc3eb`; final PR-head CI and post-merge Documentation/Rust CI/Backup all PASS |
+| M03 planning PR #10 | Merged at `37ce7c3543d1622de52cf96dc05350e1895c728b`; exact-head Documentation CI `50536471365` and Rust CI `50536471372` passed on Windows/Linux |
 | 本地 clone 的 branch／origin／working tree | UNKNOWN；未連線 Owner 電腦，AI 使用遠端 GitHub 狀態和隔離任務分支維護 |
 | main branch protection | 未啟用；GitHub API 回報 `protected: false`；GOV-EXC-001 豁免，AI 必須走 PR／CI／Verifier／Integrator 補償流程 |
 | Release / tags | 尚無正式產品 release |
@@ -132,7 +133,7 @@ Owner-reserved actions remain as defined in GOV-AUTONOMY-001: final-goal changes
 
 M02-001 — LIF neuron dynamics is ACCEPTED and merged by PR #9 at `47652a6435f17e32b47500f465ce902c9fbcc3eb`. Its tested implementation head `84652b6b6fd9338a7ccc16ac1373f8345d5ad206` passed exact-head Rust CI `50534950415` and Documentation CI `50534950527` on Windows/Linux. The final documentation-only PR head `394d0eb487c447e4500e4edb7b1e75286c9dcbf2` passed Documentation CI `50535585853` and Rust CI `50535585872` on Windows/Linux. Post-merge main commit `47652a6435f17e32b47500f465ce902c9fbcc3eb` passed Documentation CI `50535697778`, Rust CI `50535697905`, and Repository Backup `50535697839`; backup artifact `17327794960` restored to the exact main HEAD and the restored documentation validator passed.
 
-M03-001 — sparse graph and deterministic spike-event propagation is READY on planning branch `planning/M03-001-sparse-graph`; implementation has not started. The frozen contract consists of:
+M03-001 — sparse graph and deterministic spike-event propagation is IN_PROGRESS on implementation branch `feat/M03-001-sparse-graph`; the planning PR #10 merged at `37ce7c3543d1622de52cf96dc05350e1895c728b` after exact-head Documentation/Rust CI passed. The frozen contract consists of:
 - Task brief: `tasks/M03-001-sparse-graph-and-event-propagation.md`.
 - ADR-015: `docs/decisions/ADR-015-sparse-graph-and-event-semantics.md`.
 - Reference vectors and benchmark v1.0.0: `docs/benchmarks/M03-001-sparse-graph-reference-vectors.md`.
@@ -140,6 +141,6 @@ M03-001 — sparse graph and deterministic spike-event propagation is READY on p
 
 The M03 contract freezes generation-safe slot/generation IDs, sparse directed adjacency, one edge per ordered pair, allowed self-edges, non-negative nA weight with separate polarity, positive integer step delays, deterministic event ordering, transactional fan-out scheduling, sequential drains, and deletion cancellation. The graph returns ordered delivery records; it does not own or step concrete neuron models. M03 does not include plasticity, structural growth/pruning, sparse activation policy, persistence, knowledge, memory, distributed scheduling or hot swap.
 
-Next evidence: complete the M03 planning PR with exact-head Documentation CI; then create the separate `feat/M03-001-sparse-graph` implementation branch only after the frozen planning documents are merged. M03 implementation must pass Windows/Linux exact-head CI, fresh-checkout repeat, independent AI Verifier and M03 Gate Review before M04/M05 work is unlocked.
+Current implementation branch includes generation-safe IDs, sparse adjacency, synapse lifecycle, deterministic delayed event scheduling, cancellation, integration tests, demo and benchmark. Next evidence: exact-head Windows/Linux Rust and Documentation CI; fix all failures, then fresh-checkout repeat, independent AI Verifier and M03 Gate Review before M04/M05 work is unlocked.
 
 The AI Technical Lead owns implementation and technical choices. The Owner does not review source code or perform routine Git operations/merge approvals.
