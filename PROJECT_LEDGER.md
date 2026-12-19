@@ -11,7 +11,7 @@
 | M00 Gate | **ACCEPTED**；Gate Review merged in PR #6 |
 | Current main HEAD | `3359de5639bbf5da4b532b7f77847f472f94f901`；PR #8 merged；M01 Gate ACCEPTED；M02-001 planning brief frozen |
 | 核心實作 | 尚無已驗收 Rust neural-core 功能；模組化／熱替換目前是正式架構規範，不是已完成的 runtime 功能 |
-| Active capability task | M02-001 LIF neuron dynamics；ACCEPTED by `docs/gates/M02_GATE_REVIEW_2026-12-20.md`; tested implementation head `84652b6b6fd9338a7ccc16ac1373f8345d5ad206`; PR #9 integration pending |
+| Active capability task | M02-001 LIF neuron dynamics；ACCEPTED by `docs/gates/M02_GATE_REVIEW_2026-12-20.md`; tested implementation head `84652b6b6fd9338a7ccc16ac1373f8345d5ad206`; final pre-refresh PR head `394d0eb487c447e4500e4edb7b1e75286c9dcbf2` passed Rust CI 50535585872 and Docs CI 50535585853; PR #9 integration pending |
 | GitHub repository | [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore)，Private |
 | 預設分支 | `main` |
 | M00-003 / PR #5 | **VERIFIED / MERGED**；[PR #5](https://github.com/seacanfly/NeuralCore/pull/5)；merge commit `bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff` |
@@ -24,6 +24,8 @@
 | Latest main Rust CI | [Run 50533147951](https://github.com/seacanfly/NeuralCore/actions/runs/50533147951)；Ubuntu／Windows success on `3359de5639bbf5da4b532b7f77847f472f94f901` |
 | M02 exact-head Rust CI | [Run 50534950415](https://github.com/seacanfly/NeuralCore/actions/runs/50534950415)；Ubuntu + Windows success on `84652b6b6fd9338a7ccc16ac1373f8345d5ad206` |
 | M02 exact-head Documentation CI | [Run 50534950527](https://github.com/seacanfly/NeuralCore/actions/runs/50534950527)；Ubuntu + Windows success on the same PR head |
+| M02 final PR-head Rust CI | [Run 50535585872](https://github.com/seacanfly/NeuralCore/actions/runs/50535585872)；Ubuntu + Windows success on `394d0eb487c447e4500e4edb7b1e75286c9dcbf2` |
+| M02 final PR-head Documentation CI | [Run 50535585853](https://github.com/seacanfly/NeuralCore/actions/runs/50535585853)；Ubuntu + Windows success on the same PR head |
 | M01 PR-head Rust CI | [Run 50532012808](https://github.com/seacanfly/NeuralCore/actions/runs/50532012808)；Ubuntu 24.04 + Windows 2025；both success；PR head `fdc0f53eafc514e3f155a044d57ed75f7766a872` |
 | M01 PR-head Documentation CI | [Run 50532012945](https://github.com/seacanfly/NeuralCore/actions/runs/50532012945)；Ubuntu + Windows；both success；PR head `fdc0f53eafc514e3f155a044d57ed75f7766a872` |
 | M02 implementation exact-head Documentation CI | [Run 50534950527](https://github.com/seacanfly/NeuralCore/actions/runs/50534950527)；Ubuntu／Windows PASS on tested code head `84652b6b6fd9338a7ccc16ac1373f8345d5ad206` |
