@@ -287,7 +287,7 @@
 
 **目的：**把標準化知識／特徵映射到可重用的概念和 neural assemblies，允許重用、分化和提出新群組。
 
-**前置條件：**M08 `ACCEPTED`；第一版 representation contract、相似度／距離度量、novelty threshold、歧義拒答規則凍結。
+**前置條件：**M03、M08 均 `ACCEPTED`；第一版 representation contract、相似度／距離度量、novelty threshold、歧義拒答規則凍結。M03 提供 assembly／neuron identity 基礎，M08 提供可追溯輸入和概念候選。
 
 **必須實現：**
 1. Concept ID 與 neural assembly ID 的版本化映射。
