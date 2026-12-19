@@ -6,6 +6,8 @@ As of 2026-12-20, **M00 / V0.0, M01 / V0.1 and M02 / V0.2 are ACCEPTED by their 
 
 - Repository: `seacanfly/NeuralCore` (private).
 - Main HEAD after M03 implementation merge: `f5537ed2581bad56cc1555b5d57c4946ad346d1c` (PR #11 merged).
+- Latest main Documentation CI: run `50539177281`, Ubuntu／Windows PASS.
+- Latest main Rust CI: run `50539177331`, Ubuntu／Windows PASS; 58 tests per OS.
 - Latest main Repository Backup: run `50539177249`, artifact `17330263047`, restored to the exact main HEAD above.
 - M01 accepted merge: PR #7, commit `e12782434aad2f23e4991b818457162fd6c47c1b`.
 - M02 accepted implementation: PR #9, branch `feat/M02-001-lif-neuron-dynamics`.
@@ -40,9 +42,9 @@ Accepted by Gate Review and merged in PR #9; post-merge CI and backup passed.
 - Exact-head Windows/Linux CI: 30 unit + 3 CLI + 6 neuron/batch + 2 public API tests per OS; all passed.
 - Benchmark: 1,000,000 steps × 5 repetitions; median throughput is informational only and no performance threshold is claimed.
 
-## Next milestone
+## Current accepted capability and next planning
 
-M03-001 sparse graph implementation is ACCEPTED and merged by PR #11 at `f5537ed2581bad56cc1555b5d57c4946ad346d1c`. The task brief, ADR-015 and reference vectors/benchmark v1.0.0 are frozen; exact-head and fresh-checkout Windows/Linux CI and AI Verifier passed. Post-merge Documentation CI, Rust CI and Repository Backup also passed.
+M03-001 sparse graph implementation is ACCEPTED and merged by PR #11 at `f5537ed2581bad56cc1555b5d57c4946ad346d1c`. The task brief, ADR-015 and reference vectors/benchmark v1.0.0 are frozen; exact-head and fresh-checkout Windows/Linux CI and AI Verifier passed. Post-merge Documentation CI, Rust CI and Repository Backup also passed. M03 unlocks M04 sparse activation and M05 persistence; the AI Technical Lead will sequence these according to dependency analysis.
 
 M02 does **not** include synapses, graph propagation, event networks, STDP, plasticity, learning, knowledge, memory, cognition or hot-swap runtime. Those remain future milestones.
 
