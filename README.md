@@ -36,7 +36,15 @@ NeuralCore is a Rust-first research and engineering project for a sparse, dynami
 - `23_REQUIREMENTS_TRACEABILITY_MATRIX.md`: requirement-to-module/test/Gate traceability.
 - `docs/REPOSITORY_BOOTSTRAP.md`: exact local Git, remote GitHub, branch protection, backup and CI setup instructions.
 
-## Local validation
+## Build and test
+
+The M01 toolchain and target matrix are pinned. See [`docs/BUILDING_AND_TESTING.md`](docs/BUILDING_AND_TESTING.md) for exact Windows/Linux build, test and CLI smoke commands. The quick smoke operation is:
+
+```bash
+cargo run --locked -- health local-smoke
+```
+
+## Local specification validation
 
 Run from the repository root:
 
