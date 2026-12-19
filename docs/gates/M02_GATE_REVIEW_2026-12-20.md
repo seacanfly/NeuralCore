@@ -6,6 +6,7 @@
 - Review date: 2026-12-20
 - PR: #9 — `feat: implement deterministic single-neuron LIF model`
 - Tested implementation head: `84652b6b6fd9338a7ccc16ac1373f8345d5ad206`
+- Final PR head before this status-evidence refresh: `394d0eb487c447e4500e4edb7b1e75286c9dcbf2` (documentation/status/validator changes only after the tested implementation head)
 - Frozen contract: ADR-014 and `docs/benchmarks/M02-001-lif-reference-vectors.md` v1.0.0
 
 ## 1. Gate decision
@@ -19,7 +20,9 @@ AI Verifier PASS. AI Gate Manager ACCEPTED. All mandatory M02-001 acceptance cri
 | Workflow | Run | Result |
 |---|---|---|
 | Rust CI | [50534950415](https://github.com/seacanfly/NeuralCore/actions/runs/50534950415) | Ubuntu 24.04 and Windows 2025 both success |
-| Documentation CI | [50534950527](https://github.com/seacanfly/NeuralCore/actions/runs/50534950527) | Ubuntu and Windows both success |
+| Documentation CI | [50534950527](https://github.com/seacanfly/NeuralCore/actions/runs/50534950527) | Ubuntu and Windows both success on implementation head |
+| Final PR-head Rust CI | [50535585872](https://github.com/seacanfly/NeuralCore/actions/runs/50535585872) | Ubuntu and Windows both success on `394d0eb487c447e4500e4edb7b1e75286c9dcbf2` |
+| Final PR-head Documentation CI | [50535585853](https://github.com/seacanfly/NeuralCore/actions/runs/50535585853) | Ubuntu and Windows both success on `394d0eb487c447e4500e4edb7b1e75286c9dcbf2` |
 
 Both Rust runners checked out exact PR head `84652b6b6fd9338a7ccc16ac1373f8345d5ad206` into fresh workspaces. Rust and Cargo were `1.100.1`; the CI completed format, all-target compilation, Clippy with warnings denied, unit/integration tests, rustdoc, all-target build, CLI smoke, LIF demo, benchmark and post-run checkout verification.
 
@@ -96,6 +99,6 @@ Verifier findings:
 
 ## 7. Decision and next dependency
 
-M02-001 is ACCEPTED. PR #9 may be integrated after the final documentation-only Gate Review commit passes exact-head CI. M03 sparse graph planning is unlocked; implementation must remain blocked until its own task brief, data model, reference tests and acceptance criteria are frozen.
+M02-001 is ACCEPTED. The final pre-refresh PR head `394d0eb487c447e4500e4edb7b1e75286c9dcbf2` also passed exact-head Rust and Documentation CI on both OS. This final Gate Review/status-evidence refresh is documentation-only; rerun exact-head CI on the resulting PR head before integration. M03 sparse graph planning is unlocked; implementation must remain blocked until its own task brief, data model, reference tests and acceptance criteria are frozen.
 
 Decision record is this file; the PR integration commit is recorded in the project ledger after merge.
