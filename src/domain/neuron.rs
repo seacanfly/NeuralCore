@@ -97,6 +97,9 @@ pub struct SpikeEvent {
 }
 
 /// Result of one successful integration step.
+///
+/// `time_ms` is the step endpoint. `membrane_potential_mv` is the state after
+/// threshold handling, so it contains the reset voltage when `spike` is set.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct NeuronStep {
     pub time_ms: f64,
@@ -140,7 +143,7 @@ impl Display for NeuronError {
             }
             Self::NonFiniteInput => write!(formatter, "input current must be finite"),
             Self::NumericalOverflow { operation } => {
-                write!(formatter, "non-finite numeric result during {operation}")
+                write!(formatter, "numeric range or precision error during {operation}")
             }
             Self::SpikeCountOverflow => write!(formatter, "spike counter overflow"),
         }
