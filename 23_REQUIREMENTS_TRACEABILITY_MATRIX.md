@@ -22,7 +22,7 @@
 
 | 需求 ID | 驗收結果 | 負責模組／能力 | 主要規劃階段 | 核心測試及證據 |
 |---|---|---|---|---|
-| FR-001 | 建立、查詢、刪除／回收；ID generation 不混淆 | Domain IDs、Neuron Store、Graph Engine | M02–M03 | ID lifecycle、slot reuse、stale-handle tests |
+| FR-001 | 建立、查詢、刪除／回收；ID generation 不混淆 | Domain IDs、Neuron Store、Graph Engine | M03 | ID lifecycle、slot reuse、stale-handle tests |
 | FR-002 | 固定輸入下符合已凍結 LIF 方程與時間行為 | Neuron Model API、LIF implementation | M02 | analytic/numeric reference vectors、boundary and determinism tests |
 | FR-003 | 只向有效 target 投遞，delay／weight／排序正確 | Sparse Graph、Event Scheduler | M03 | hand-calculated single/multi-hop、delay、branch/fan-in、event-order fixtures |
 | FR-004 | 活動集合可限制，未觸及節點不進入本輪計算 | Sparse Activation Engine | M04 | active-frontier counters、noise-node scaling、precision/recall tests |
@@ -39,6 +39,15 @@
 | FR-015 | 可檢查網絡、來源、活動和學習事件 | Observability、Trace、Metrics | M03 起逐步；M13 整合 | trace completeness、metrics correctness、CLI/API smoke and export |
 | FR-016 | 至少兩個獨立實作遵守同一契約，呼叫端不改 | Capability Contracts、Registry、Adapters | M01 契約基礎；各能力階段；M13 整合 | shared contract conformance suite for each capability |
 | FR-017 | H0–H2 相容切換不重啟 host；有狀態遷移、原子啟用、drain、rollback | Runtime Host、Module Registry、State Migration | M01 邊界；M05 基礎；M13/M14 整合證明 | live-workload switch, mixed-generation, migration, fault-injection, rollback, no-host-restart tests |
+
+## 2.1 M02-001 task-level traceability
+
+| Task | Requirement coverage | Frozen implementation / test evidence |
+|---|---|---|
+| M02-001 LIF neuron dynamics | FR-002; NFR-001; NFR-002; NFR-005; NFR-006; NFR-008 | `tasks/M02-001-lif-neuron-dynamics.md`; `docs/decisions/ADR-014-lif-discrete-time-semantics.md`; `docs/benchmarks/M02-001-lif-reference-vectors.md` |
+| Explicitly not covered by M02-001 | FR-001 stable neuron ID lifecycle; FR-003 graph/event propagation; FR-005/006 plasticity | These remain mapped to M03, M06 and M07. M02 has one isolated neuron instance and no neuron registry, synapse or graph. |
+
+M02-001 is READY; its task brief, numerical ADR, reference vectors and thresholds are frozen. READY is a planning/implementation gate, not evidence that LIF code already exists.
 
 ## 3. 最終需求（FTS）追蹤
 
