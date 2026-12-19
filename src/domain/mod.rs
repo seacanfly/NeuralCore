@@ -9,7 +9,7 @@ mod neuron;
 pub use config::CoreConfig;
 pub use error::CoreError;
 pub use graph::{
-    CancelledSynapticEvent, CancellationReason, DeliveredSynapticEvent, GraphError, GraphStats,
+    CancellationReason, CancelledSynapticEvent, DeliveredSynapticEvent, GraphError, GraphStats,
     NeuronId, NeuronRemovalReport, NeuronSummary, ScheduledSynapticEvent, SimStep, Synapse,
     SynapseId, SynapsePolarity, SynapseRemovalReport,
 };
