@@ -96,7 +96,7 @@ Initial voltage and simulation time must be finite; initial voltage must be belo
 
 ## Verification plan
 
-Run the M01 frozen commands plus all M02 unit/integration tests. Run the demo and benchmark on both OS targets, record exact toolchain, runner, step count, elapsed time and steps/second, and report benchmark numbers as observations only (no pass threshold). Repeat the deterministic input sequence 100 times. Verify the exact PR head is checked out in fresh CI workspaces.
+Run the M01 frozen commands plus all M02 unit/integration tests. Run the demo and `cargo bench --bench lif_baseline --locked` on both OS targets; benchmark exactly 1,000,000 steps using the frozen repeating current sequence, record exact toolchain, runner, elapsed time and steps/second, and report numbers as observations only (no pass threshold). Repeat the deterministic input sequence 100 times. Verify the exact PR head is checked out in fresh CI workspaces.
 
 ## Execution protocol
 
