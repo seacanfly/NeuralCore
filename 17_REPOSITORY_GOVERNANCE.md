@@ -96,4 +96,4 @@ AI 在 GOV-AUTONOMY-001 委派範圍內可自主修改 source、tests、docs、�
 
 ## 10. 非約束性技術探索
 
-`docs/research/TECHNOLOGY_RADAR.md` 收集神經元模型、塑性規則、表示學習、圖存儲、Rust 並行／測試工具和模型 adapter 候選。此雷達純屬參考，不自動授權引入依賴或改變架構。採用任何候選方案前必須做 license/MSRV/平台/維護狀態審查及有基線的實驗；AI Technical Lead 記錄 ADR，AI Verifier 核驗方案與結果，AI 無需就一般技術選型逐項等待 Owner 批准。
+`docs/research/TECHNOLOGY_RADAR.md` 收集神經元模型、塑性規則、表示學習、圖存儲、Rust 並行／測試工具和模型 adapter 候選。此雷達純屬參考，不自動授權引入依賴或改變架構。採用候選方案前必須做 license/MSRV/平台/維護狀態審查及有基線的實驗；AI Technical Lead 記錄 ADR，AI Verifier 核驗方案與結果。一般技術選型和依賴採用依委派由 AI 決策，不需 Owner 逐項批准。
