@@ -2,13 +2,13 @@
 
 > 狀態基準日：2026-12-20
 > 文件基線：0.6.1（AI-operated Git / adaptive planning）
-> 當前能力階段：M01 / V0.1 — Rust workspace 與工程品質基線
+> 當前能力階段：M01 / V0.1 — Rust workspace 與工程品質基線（IN_PROGRESS）
 > M00 Gate：**ACCEPTED**
-> 核心實作：尚無已驗收 Rust neural-core 功能
+> 核心功能：M01 engineering API/CLI 已在 task branch IMPLEMENTED，尚待精確 CI／Verifier 驗收；neural-core 行為尚未實作
 
 ## 1. 專案現況摘要
 
-NeuralCore 的最終目標、主要系統架構、模組化／熱替換標準、AI 自主開發與 Git 維護規則、依賴式路線圖及需求追蹤矩陣已建立。M00 的規格、治理、current-main 備份／恢復及獨立驗收均已通過。
+NeuralCore 的最終目標、主要系統架構、模組化／熱替換標準、AI 自主開發與 Git 維護規則、依賴式路線圖及需求追蹤矩陣已建立。M00 的規格、治理、current-main 備份／恢復及獨立驗收均已通過。M01-001 已凍結 Rust 1.100.1 與 Windows/Linux target matrix，並在隔離分支建立最小 workspace、library/CLI、deterministic tests 和 Rust CI；尚待 exact-head CI 與 Verifier。
 
 **實際狀態必須區分：**
 - 已定義：文件中有要求，但不代表程式存在。
@@ -16,7 +16,7 @@ NeuralCore 的最終目標、主要系統架構、模組化／熱替換標準、
 - VERIFIED：凍結的測試和驗收證據實際通過。
 - ACCEPTED：AI Verifier PASS 後，由 AI Gate Manager 記錄接受。
 
-目前神經核心、Rust workspace、LIF、神經圖、學習算法及熱替換 runtime 均未實作。
+M01 workspace、engineering library/CLI smoke API 和測試已在 M01 task branch IMPLEMENTED（尚未 VERIFIED / MERGED）。LIF、神經圖、學習算法及 hot-swap runtime 仍未實作。
 
 ## 2. Repository 與 CI 真實狀態
 
@@ -58,7 +58,7 @@ CI 目前檢查治理文件、需求追蹤 ID、M00–M17 規劃標題順序、A
 
 | 領域 | 目前狀態 | 預期驗證方向 |
 |---|---|---|
-| Rust workspace / toolchain / CI | NOT IMPLEMENTED；M01 READY | clean-clone build、fmt/check/clippy/test/doc、Windows/Linux |
+| Rust workspace / toolchain / CI | IMPLEMENTED on M01 task branch; verification pending | clean-clone build、fmt/check/clippy/test/doc、Windows/Linux |
 | LIF neuron | NOT IMPLEMENTED | 解析／數值 reference、spike/reset/refractory、determinism |
 | Sparse graph / event propagation | NOT IMPLEMENTED | 手算圖 fixture、事件順序、delay、ID lifecycle |
 | Sparse activation | NOT IMPLEMENTED | active-frontier counters、precision/recall、false activation |
