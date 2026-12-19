@@ -6,6 +6,7 @@
 - Review date: 2026-12-20
 - PR: #9 — `feat: implement deterministic single-neuron LIF model`
 - Tested implementation head: `84652b6b6fd9338a7ccc16ac1373f8345d5ad206`
+- PR #9 merge commit: `47652a6435f17e32b47500f465ce902c9fbcc3eb`
 - Frozen contract: ADR-014 and `docs/benchmarks/M02-001-lif-reference-vectors.md` v1.0.0
 
 ## 1. Gate decision
@@ -96,6 +97,6 @@ Verifier findings:
 
 ## 7. Decision and next dependency
 
-M02-001 is ACCEPTED. PR #9 may be integrated after the final documentation-only Gate Review commit passes exact-head CI. M03 sparse graph planning is unlocked; implementation must remain blocked until its own task brief, data model, reference tests and acceptance criteria are frozen.
+M02-001 is ACCEPTED and PR #9 is merged at `47652a6435f17e32b47500f465ce902c9fbcc3eb`. Final PR-head Documentation CI `50535585853` and Rust CI `50535585872` passed on Windows/Linux. Post-merge Documentation CI `50535697778`, Rust CI `50535697905`, and Repository Backup `50535697839` passed on the exact main merge commit. Backup artifact `17327794960` restored to the exact main HEAD and the restored documentation validator passed. M03 sparse graph planning is unlocked; M03-001 task brief, ADR-015 and reference vectors v1.0.0 are now frozen and READY. M03 implementation must remain on its separate task branch and stay within the frozen scope.
 
 Decision record is this file; the PR integration commit is recorded in the project ledger after merge.

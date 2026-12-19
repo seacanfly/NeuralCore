@@ -223,3 +223,6 @@ The control plane may select and combine these capabilities. The data plane reta
 ## 10. Normative hot-swap details
 
 The lifecycle, Rust plugin safety rules, immutable dataset revisions, state migration classes, H0–H3 availability levels, rollback conditions and system acceptance tests are defined in `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`. That document is mandatory and authoritative for replaceability/hot-swap questions. This architecture overview must not be interpreted as evidence that any runtime plugin or hot-swap code has already been implemented.
+
+
+M03 / V0.3 implements graph identity and event scheduling behind the graph/simulation boundary. The graph owns generation-safe NeuronId/SynapseId handles and sparse directed adjacency; it does not own concrete NeuronModel instances. Spike emissions are scheduled by integer simulation-step delay and returned as deterministic DeliveredSynapticEvent records for the host to route into the target model's next input interval. Exact ordering, polarity/weight and deletion-cancellation rules are frozen in ADR-015. Learning traces, plasticity and sparse activation remain later milestones.

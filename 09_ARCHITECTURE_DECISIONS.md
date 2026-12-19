@@ -121,3 +121,14 @@
 **理由：**為 M02 提供解析可驗證的膜電位參考向量、確定性的事件時間和清楚的錯誤／狀態邊界。
 
 **完整記錄：**`docs/decisions/ADR-014-lif-discrete-time-semantics.md`；測試向量見 `docs/benchmarks/M02-001-lif-reference-vectors.md`。
+
+
+## ADR-015：M03 稀疏圖、generation-safe ID 與確定性事件語義
+
+**狀態：Accepted for M03-001；實作尚未開始**
+
+**決策：**使用帶 slot/generation 的 NeuronId／SynapseId、有向 sparse adjacency、每個 ordered pair 唯一突觸、允許 self-edge、非負 nA weight 加獨立 excitatory/inhibitory polarity、正整數 step delay、單步遞增事件佇列，以及固定 target/source/synapse/event ID tie-break。刪除節點／突觸時取消相關 pending events；fan-out 排程具 transactionality。
+
+**理由：**在不依賴具體 NeuronModel 的前提下，提供可重現的圖生命週期和 spike event delivery，並避免浮點時間排序歧義。
+
+**完整記錄：**docs/decisions/ADR-015-sparse-graph-and-event-semantics.md；測試向量見 docs/benchmarks/M03-001-sparse-graph-reference-vectors.md。

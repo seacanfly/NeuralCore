@@ -92,7 +92,7 @@ AI 依 GOV-AUTONOMY-001 及 22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md 負責
 
 ## 9. M00/M01 CI 和原型建立時機
 
-正式政策見 `docs/PROTOTYPE_AND_CI_POLICY.md`。M00 的文件驗證 CI 和 main Bundle 備份／恢復 workflow 已運行並通過；M01 Rust workspace、library/CLI、deterministic tests 和 fmt/check/Clippy/test/doc/build/CLI smoke 的 Windows + Linux CI 已通過；AI Verifier PASS，M01 Gate Review ACCEPTED。M02-001 LIF implementation 已通過 exact-head Windows/Linux CI、AI Verifier 和 M02 Gate Review，狀態 ACCEPTED；PR #9 integration pending。M03 sparse graph 已解鎖規劃，但實作前仍須凍結專屬 task brief、data model、reference tests 和 acceptance thresholds。算法測試 fixture 必須在該算法開始前凍結，並隨該 milestone 實作，不建立過早且未經驗收的大型神經網絡原型。CD 不在 M00/M01 啟用，需等 M13 release candidate 和獨立批准。
+正式政策見 `docs/PROTOTYPE_AND_CI_POLICY.md`。M00 的文件驗證 CI 和 main Bundle 備份／恢復 workflow 已運行並通過；M01 Rust workspace、library/CLI、deterministic tests 和 fmt/check/Clippy/test/doc/build/CLI smoke 的 Windows + Linux CI 已通過；AI Verifier PASS，M01 Gate Review ACCEPTED。M02-001 LIF implementation 已 ACCEPTED 並合併至 main（PR #9，merge commit `47652a6435f17e32b47500f465ce902c9fbcc3eb`）；post-merge Windows/Linux CI 和 Repository Backup 均通過。M03-001 task brief、ADR-015 和 reference vectors v1.0.0 已凍結，M03 READY；implementation 尚未開始。算法測試 fixture 必須在該算法開始前凍結，並隨該 milestone 實作，不建立過早且未經驗收的大型神經網絡原型。CD 不在 M00/M01 啟用，需等 M13 release candidate 和獨立批准。
 
 ## 10. 非約束性技術探索
 

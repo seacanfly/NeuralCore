@@ -45,6 +45,9 @@ REQUIRED_FILES = (
     "docs/decisions/ADR-014-lif-discrete-time-semantics.md",
     "docs/benchmarks/M02-001-lif-reference-vectors.md",
     "docs/gates/M02_GATE_REVIEW_2026-12-20.md",
+    "tasks/M03-001-sparse-graph-and-event-propagation.md",
+    "docs/decisions/ADR-015-sparse-graph-and-event-semantics.md",
+    "docs/benchmarks/M03-001-sparse-graph-reference-vectors.md",
     "src/domain/neuron.rs",
     "src/contracts/neuron.rs",
     "src/neuron/lif.rs",
@@ -182,6 +185,24 @@ def main() -> int:
             for required in ("Decision: ACCEPTED", "AI Verifier: PASS", "50534950415", "50534950527"):
                 if required not in gate_review:
                     errors.append("M02 Gate Review is missing acceptance evidence: " + required)
+
+    # Validate the frozen M03 sparse-graph and event-delivery contract.
+    m03_task = ROOT / "tasks/M03-001-sparse-graph-and-event-propagation.md"
+    m03_adr = ROOT / "docs/decisions/ADR-015-sparse-graph-and-event-semantics.md"
+    m03_vectors = ROOT / "docs/benchmarks/M03-001-sparse-graph-reference-vectors.md"
+    if m03_task.is_file() and m03_adr.is_file() and m03_vectors.is_file():
+        task_text = m03_task.read_text(encoding="utf-8")
+        adr_text = m03_adr.read_text(encoding="utf-8")
+        vector_text = m03_vectors.read_text(encoding="utf-8")
+        for required in ("M03-001", "Status: READY", "NeuronId", "SynapseId", "delay_steps", "transactional"):
+            if required not in task_text:
+                errors.append("M03 task brief is missing frozen requirement: " + required)
+        for required in ("Status: Accepted", "generation: u32", "positive integer", "target_id, source_id, synapse_id, event_id", "transactional"):
+            if required not in adr_text:
+                errors.append("M03 ADR is missing graph/event contract: " + required)
+        for required in ("Version: 1.0.0", "Single-edge delay", "Branch and fan-in", "u32::MAX", "cargo bench --bench sparse_graph_baseline --locked"):
+            if required not in vector_text:
+                errors.append("M03 reference vectors are missing frozen coverage: " + required)
 
     # Validate requirement IDs and AI delegation/traceability baselines.
     matrix_file = ROOT / "23_REQUIREMENTS_TRACEABILITY_MATRIX.md"

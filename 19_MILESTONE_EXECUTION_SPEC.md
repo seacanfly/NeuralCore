@@ -106,7 +106,7 @@
 
 **目的：**讓已驗證的神經元透過有向稀疏突觸傳遞脈衝。
 
-**前置條件：**M02 `ACCEPTED`；神經元 ID、突觸 ID、延遲單位和事件同時間排序規則凍結。
+**前置條件：**M02 `ACCEPTED`；神經元 ID、突觸 ID、延遲單位和事件同時間排序規則凍結。M03-001 的凍結細節見 `tasks/M03-001-sparse-graph-and-event-propagation.md`、ADR-015 和 reference vectors v1.0.0。
 
 **必須實現：**
 1. 穩定 `NeuronId`／`SynapseId`；如支援 slot reuse，ID 必須帶 generation 防止 stale handle。
@@ -124,6 +124,9 @@
 - [ ] 單邊、多跳、分叉、匯聚、延遲、興奮和抑制測試全部符合手算 reference。
 - [ ] 未到事件時間前 target 狀態不得提前改變；到期後只應影響指定 target。
 - [ ] 反覆插入同一條邊不會產生重複邊；錯誤 ID、self-edge（若規格禁止）和非法 delay 被拒絕。
+- [ ] NeuronId／SynapseId 使用 slot + generation；slot reuse 後 stale ID 不得指向新實體，generation overflow 時 slot 永久退役。
+- [ ] Self-edge 明確允許；每個有序 (source,target) pair 僅一條邊，反向邊獨立。
+- [ ] delay 使用正整數 simulation steps；同一步事件依 ADR-015 固定 tie-break。
 - [ ] 刪除節點後沒有任何可觸達的 dangling synapse 或待處理事件；stale ID 不得指向新節點。
 - [ ] 相同事件輸入 100 次，事件順序與最終狀態在同 backend 下完全可重現。
 - [ ] 大小兩種圖上測量記憶體與傳播成本，建立 baseline；不宣稱未測規模。

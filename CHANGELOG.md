@@ -1,13 +1,22 @@
 # Changelog
 
-## 0.2.0 — M02 LIF neuron dynamics (accepted; PR #9 integration pending)
+## 0.3.0 planning baseline — M03 sparse graph (READY)
+
+- M02 / V0.2 LIF capability accepted and merged in PR #9 at `47652a6435f17e32b47500f465ce902c9fbcc3eb`.
+- Post-merge Windows/Linux Documentation CI and Rust CI passed; Repository Backup verified/restored the exact main commit (artifact `17327794960`).
+- Froze M03-001 sparse graph task brief, ADR-015 and reference vectors/benchmark v1.0.0 before implementation.
+- M03 contract covers generation-safe IDs, sparse directed adjacency, synapse polarity/weight/delay, deterministic delayed event delivery and deletion cancellation.
+- M03 implementation has not started; no graph, synapse or learning code is included in this planning baseline.
+
+
+## 0.2.0 — M02 LIF neuron dynamics (accepted and merged in PR #9)
 
 - Added the replaceable `NeuronModel` contract and public LIF domain types.
 - Implemented f64 exact exponential integration, endpoint spike timestamps, reset and absolute-deadline refractory behavior.
 - Added a sequential generic batch runner with explicit partial-progress errors.
 - Added analytic/boundary/determinism tests, a deterministic LIF example and a dependency-free informational benchmark.
 - Extended Windows/Linux CI with the LIF example and benchmark commands.
-- Exact-head Windows/Linux CI passed; AI Verifier PASS and M02 Gate Review ACCEPTED. No graph, synapse or learning implementation is included.
+- Exact-head Windows/Linux CI passed; AI Verifier PASS and M02 Gate Review ACCEPTED. PR #9 merged at `47652a6435f17e32b47500f465ce902c9fbcc3eb`; post-merge Windows/Linux CI and Repository Backup passed. No graph, synapse or learning implementation is included in M02.
 
 ## 0.1.0 — M01 engineering baseline (accepted)
 
