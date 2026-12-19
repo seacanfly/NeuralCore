@@ -73,7 +73,7 @@ Initial voltage and simulation time must be finite; initial voltage must be belo
 ## Mandatory acceptance criteria
 
 - [ ] Frozen analytic reference vectors match within absolute error <= 1e-5 mV.
-- [ ] Resting leak, subthreshold response, constant-current integration, accumulated threshold crossing, exact-threshold, supra-threshold, spike timestamp and reset behavior pass.
+- [ ] Resting leak, subthreshold response, constant-current integration, accumulated threshold crossing, below/above-threshold boundary pair, supra-threshold, spike timestamp and reset behavior pass.
 - [ ] Refractory tests cover full-step refractory, a step ending exactly at refractory expiry, and a step that crosses refractory expiry.
 - [ ] Boundary tests cover dt below/equal/above tau, zero refractory, negative current, invalid parameters, NaN, Infinity, intermediate overflow and simulation-time overflow.
 - [ ] Invalid/overflow steps leave all state unchanged.
