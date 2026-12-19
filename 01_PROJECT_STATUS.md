@@ -1,13 +1,14 @@
 # 專案狀態與工程基線
 
 > 狀態基準日：2026-12-20
-> 文件基線：0.6.0（AI-operated Git / adaptive planning）
-> 當前 Gate：M00 / V0.0 — 尚未 ACCEPTED
-> 核心實作：尚無已驗收 Rust neural-core 程式碼
+> 文件基線：0.6.1（AI-operated Git / adaptive planning）
+> 當前能力階段：M01 / V0.1 — Rust workspace 與工程品質基線
+> M00 Gate：**ACCEPTED**
+> 核心實作：尚無已驗收 Rust neural-core 功能
 
 ## 1. 專案現況摘要
 
-NeuralCore 的最終目標、主要系統架構、模組化／熱替換標準、初始 M00–M17 計畫和治理基線已建立。此次 M00-003 正在統一 AI 全權負責日常 Git／開發／整合、依目標調整計畫、向 Owner 報告測試結果的規則。
+NeuralCore 的最終目標、主要系統架構、模組化／熱替換標準、AI 自主開發與 Git 維護規則、依賴式路線圖及需求追蹤矩陣已建立。M00 的規格、治理、current-main 備份／恢復及獨立驗收均已通過。
 
 **實際狀態必須區分：**
 - 已定義：文件中有要求，但不代表程式存在。
@@ -15,7 +16,7 @@ NeuralCore 的最終目標、主要系統架構、模組化／熱替換標準、
 - VERIFIED：凍結的測試和驗收證據實際通過。
 - ACCEPTED：AI Verifier PASS 後，由 AI Gate Manager 記錄接受。
 
-目前神經核心、Rust workspace、熱替換 runtime 均未實作。
+目前神經核心、Rust workspace、LIF、神經圖、學習算法及熱替換 runtime 均未實作。
 
 ## 2. Repository 與 CI 真實狀態
 
@@ -24,36 +25,40 @@ NeuralCore 的最終目標、主要系統架構、模組化／熱替換標準、
 | GitHub repository | seacanfly/NeuralCore |
 | Visibility | Private |
 | Default branch | main |
-| 當前 main HEAD | 每次操作都必須 fetch live ref；本次任務基線為 cc15ad6efc217cd38119e38f9b876234e450b0ab |
+| Live main HEAD | 每次操作都必須 fetch live ref；最近驗證的 M00 Gate 備份基線為 `bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff` |
 | main branch protection | GitHub API 回報 protected:false；依 GOV-EXC-001 豁免 |
-| Documentation CI | Active；本次基線 main push Run 50522524810，Ubuntu／Windows 均 success |
-| Rust CI / Cargo workspace | 尚未建立，屬於 M01 工程基線任務 |
-| Open PR / Issue（任務開始時） | 無；本次 M00-003 透過隔離分支建立 PR |
+| PR #5 | 已合併；AI-owned Git／adaptive roadmap／traceability／backup workflow |
+| PR #5 exact-head CI | Run 50526926199；Ubuntu／Windows 均 success |
+| PR #5 main push CI | Run 50527229776；Ubuntu／Windows 均 success |
+| Current-main Backup | Run 50527229691；completed/success；artifact 17324609397；Bundle clean restore verified |
+| Rust CI / Cargo workspace | 尚未建立；目前 M01 任務 |
 | Release / tags | 尚無正式產品 release |
 | License | 未選擇；不得自行新增或宣稱開源 |
 
-CI 目前只驗證文件要求檔案、M00–M17 標題順序和 Markdown 本地連結，不驗證神經算法或 Rust 程式。成功 CI 不是 GitHub 平台強制 required check。
+CI 目前檢查治理文件、需求追蹤 ID、M00–M17 規劃標題順序、AI operating policy、backup workflow safeguards 和 Markdown 本地連結；不驗證神經算法或 Rust 程式。M01 才加入 Rust build/test CI。
 
-## 3. 已建立的正式設計
+## 3. 已建立並接受的正式設計
 
-- 最終目標和功能需求：02_VISION_REQUIREMENTS.md，包含 G1–G7、FR-001 至 FR-017。
-- 主要分層架構：03_SYSTEM_ARCHITECTURE.md。
-- 學習與訓練設計：04_LEARNING_AND_TRAINING.md。
-- 資料模型與接口：05_DATA_MODEL_AND_INTERFACES.md。
-- 測試策略：07_TESTING_AND_METRICS.md、20_EVALUATION_AND_GATE_POLICY.md。
-- 最終目標：12_FINAL_TARGET_STATE.md，FTS-001 至 FTS-008。
-- 模組化與熱替換規範：21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md、ADR-011。
-- AI 全權 Git／開發／整合和成果回報：GOV-AUTONOMY-001、ADR-012、22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md。
-- 需求追蹤：23_REQUIREMENTS_TRACEABILITY_MATRIX.md。
-- 當前工作 brief：tasks/M00-003-ai-owned-git-and-adaptive-roadmap.md。
+- 最終目標和功能需求：`02_VISION_REQUIREMENTS.md`，G1–G7、FR-001 至 FR-017。
+- 非功能要求：NFR-001 至 NFR-010，涵蓋安全、穩定、性能、擴展、跨平台、維護、可觀測、重現、替換和熱切換。
+- 主要分層架構：`03_SYSTEM_ARCHITECTURE.md`。
+- 學習與訓練設計：`04_LEARNING_AND_TRAINING.md`。
+- 資料模型與接口：`05_DATA_MODEL_AND_INTERFACES.md`。
+- 測試策略：`07_TESTING_AND_METRICS.md`、`20_EVALUATION_AND_GATE_POLICY.md`。
+- 最終目標：`12_FINAL_TARGET_STATE.md`，FTS-001 至 FTS-008。
+- 模組化與熱替換規範：`21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`、ADR-011。
+- AI 全權 Git／開發／整合和成果回報：GOV-AUTONOMY-001、ADR-012、`22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md`。
+- 需求追蹤：`23_REQUIREMENTS_TRACEABILITY_MATRIX.md`，連接 FR／FTS／NFR、模組、依賴、測試和 Gate。
+- M00 Gate：`docs/gates/M00_GATE_REVIEW_2026-12-20.md`，ACCEPTED。
+- M01 任務：`tasks/M01-001-rust-workspace-quality-baseline.md`，READY。
 
-以上是設計和治理成果，不是神經計算功能已實現的證據。
+以上是已接受的設計和治理成果，不是神經計算功能已實現的證據。
 
 ## 4. 核心功能實作狀態
 
 | 領域 | 目前狀態 | 預期驗證方向 |
 |---|---|---|
-| Rust workspace / toolchain / CI | NOT IMPLEMENTED | clean-clone build、fmt/check/clippy/test/doc、Windows/Linux |
+| Rust workspace / toolchain / CI | NOT IMPLEMENTED；M01 READY | clean-clone build、fmt/check/clippy/test/doc、Windows/Linux |
 | LIF neuron | NOT IMPLEMENTED | 解析／數值 reference、spike/reset/refractory、determinism |
 | Sparse graph / event propagation | NOT IMPLEMENTED | 手算圖 fixture、事件順序、delay、ID lifecycle |
 | Sparse activation | NOT IMPLEMENTED | active-frontier counters、precision/recall、false activation |
@@ -88,36 +93,29 @@ Owner 需要收到：
 
 ## 6. 路線圖與依賴 Gate
 
-M00–M17 是當前規劃索引，不是不可修改的線性合同。AI Technical Lead 可以基於最終目標和技術證據調整順序、拆分／合併階段和並行互不依賴的工作。只有真實依賴能力尚未 ACCEPTED 時，才阻止依賴它的工作。每次重排必須同步 ADR、roadmap、23_REQUIREMENTS_TRACEABILITY_MATRIX.md、task brief 和 ledger，不能降低最終需求。
+M00–M17 是可調整的規劃索引，不是不可修改的線性合同。AI Technical Lead 可以基於最終目標和技術證據調整順序、拆分／合併階段和並行互不依賴的工作。只有真實依賴能力尚未 ACCEPTED 時，才阻止依賴它的工作。每次重排必須同步 ADR、roadmap、23_REQUIREMENTS_TRACEABILITY_MATRIX.md、task brief 和 ledger，不能降低最終需求。
 
-目前的下一個工程成果仍為 M01 Rust workspace / quality baseline；M02 LIF 和神經圖功能不得混入 M01。M01 只在 M00 Gate Manager 記錄 ACCEPTED 後開始。
+M00 已 ACCEPTED。當前唯一 active engineering workstream 是 M01-001 Rust workspace / quality baseline；開始實作前需先凍結 exact Rust stable toolchain、Windows/Linux target matrix 和 clean-build 基線。M01 不包含 LIF、神經圖或學習算法。
 
-## 7. M00 未完成事項與阻塞
+## 7. M00 Gate 和備份證據
 
-- M00-003 AI-owned Git／adaptive roadmap／reporting policy：本 PR 正在同步文件和模板；尚待 exact-head CI、獨立 Verifier 及 merge。
-- 需求追蹤矩陣：本任務新增 23_REQUIREMENTS_TRACEABILITY_MATRIX.md；需透過 validator 和 AI Verifier 驗證。
-- Current-main backup/restore：歷史 Bundle 只恢復到 950b7b86bcab8355a5a98889af144c6af3604695，早於 PR #1/#2；它是歷史恢復點，不能滿足 current-main 備份 Gate。最新 main Bundle 尚未建立／驗證，仍 PENDING。
-- M00 Gate：IN_PROGRESS；必須有 current-main 備份／恢復證據、全套一致性驗證、AI Verifier PASS 和 AI Gate Manager ACCEPTED。
-- M01：LOCKED。
+- M00 Gate Review：ACCEPTED，證據見 `docs/gates/M00_GATE_REVIEW_2026-12-20.md`。
+- M00-003：VERIFIED / MERGED，PR #5。
+- Current-main backup workflow：Run 50527229691；artifact ID 17324609397。
+- Artifact ZIP SHA-256：`0bd22ed6a075abb262999c727e24b3bf11c8dc9f90865d15c73695226750a21c`。
+- Embedded Bundle SHA-256：`ec5887335a9f428df6dbac1d64e83c6ef9b7a7dc4351d0d4a899c5df69d7a4e3`。
+- Bundle restored HEAD：`bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff`，與備份來源完全一致。
+- SHA-256、bundle verify、clean restore、HEAD check 和恢復副本的 docs validator 均 PASS。
+- Artifact 保留 90 天並存放於 GitHub Actions；不宣稱它是跨供應商／離線異地備份。
 
-## 8. 歷史備份（不得當成 current-main）
+## 8. 下一步
 
-| 項目 | 值 |
-|---|---|
-| 歷史 Bundle 路徑 | /mnt/data/NeuralCore_backups/NeuralCore-main-2026-12-20.bundle（來自舊執行環境，當前環境不可讀取） |
-| 歷史 SHA-256 | caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11 |
-| 歷史恢復 commit | 950b7b86bcab8355a5a98889af144c6af3604695 |
-| 當前 main | 每次重新 fetch live GitHub ref；不可用歷史 ledger SHA 代替 |
-| Current-main Bundle | NOT CREATED / NOT VERIFIED |
-| M00 Gate 影響 | BLOCKED / PENDING；不得勾選為通過 |
+M01-001 — Rust workspace and engineering quality baseline：
+1. 凍結 exact stable toolchain、Windows/Linux OS/target matrix 和 clean-clone build 方法；
+2. 選擇最小 crate/module layout，維持 contracts/domain/runtime/adapters 邏輯分離；
+3. 建立 Cargo workspace、toolchain pin 和適用 Cargo.lock；
+4. 建立 fmt/check/Clippy/test/doc 的 Windows + Linux CI；
+5. 提供 minimal library API 和 CLI/example；
+6. 執行 deterministic smoke tests，完成獨立 AI Verifier 和 Gate Review。
 
-AI 負責建立最新備份、驗證 checksum、clean restore 和恢復後文件驗證。若工具無法存取本地 clone 或寫入 owner 控制的異地儲存，需明確說明是哪一層不可觀測／不可寫入，不能虛報備份成功，也不應要求 Owner 執行一般 Git 命令。
-
-## 9. 權威狀態來源
-
-- 實作進度及 Git/CI/backup 證據：PROJECT_LEDGER.md。
-- FR／FTS／模組／測試／Gate 關係：23_REQUIREMENTS_TRACEABILITY_MATRIX.md。
-- 最終目標：02_VISION_REQUIREMENTS.md、12_FINAL_TARGET_STATE.md。
-- 系統模組化／熱替換：21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md。
-- AI 自主管理和 Owner 回報：22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md、GOV-AUTONOMY-001。
-- 里程碑和依賴：06_ROADMAP_AND_ACCEPTANCE.md、19_MILESTONE_EXECUTION_SPEC.md。
+不得在 M01 實作 LIF、神經圖、spikes、plasticity、knowledge、memory 或 hot-swap runtime。這些能力依實際依賴 Gate 後續開工。
