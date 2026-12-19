@@ -53,6 +53,10 @@ A historical Git bundle is maintained outside the GitHub working repository. Its
 
 The local clone's own `origin` URL and working-tree state must be checked on the owner's machine; remote repository access does not prove local Git configuration.
 
-## Architecture guarantees\n\nThe long-term design requires capabilities to be replaceable through versioned contracts. Compatible configuration, algorithm, network-instance, adapter, dataset and backend changes should be staged and activated at runtime without restarting the NeuralCore host (H0–H2), with state migration, generation-safe draining and rollback. Host/runtime ABI upgrades may require a controlled restart (H3). See [the mandatory architecture standard](21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md). This is a design requirement, not a claim that hot-swap code already exists.\n\n## License
+## Architecture guarantees
+
+The long-term design requires capabilities to be replaceable through versioned contracts. Compatible configuration, algorithm, network-instance, adapter, dataset and backend changes should be staged and activated at runtime without restarting the NeuralCore host (H0–H2), with state migration, generation-safe draining and rollback. Host/runtime ABI upgrades may require a controlled restart (H3). See [the mandatory architecture standard](21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md). This is a design requirement, not a claim that hot-swap code already exists.
+
+## License
 
 No license has been selected. Do not assume the repository is open source or add a license without the owner's explicit decision.
