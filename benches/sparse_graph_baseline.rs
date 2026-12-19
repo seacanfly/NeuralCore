@@ -92,8 +92,9 @@ fn run_once(neuron_count: usize) -> Result<Measurement, Box<dyn Error>> {
     let propagation_ms = propagation_started.elapsed().as_secs_f64() * 1_000.0;
     let pending_events = graph.stats().pending_event_count;
     if scheduled_events != delivered_events || pending_events != 0 {
-        return Err(format!(
-            "benchmark fixture mismatch: scheduled={scheduled_events}, delivered={delivered_events}, pending={pending_events}"
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::Other,
+            format!("benchmark fixture mismatch: scheduled={scheduled_events}, delivered={delivered_events}, pending={pending_events}"),
         )
         .into());
     }
