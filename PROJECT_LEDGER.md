@@ -8,9 +8,10 @@
 | 欄位 | 值 |
 |---|---|
 | 專案當前階段 | M01 / V0.1 — Rust workspace 與工程品質基線 |
-| M00 Gate | **ACCEPTED**；Gate Review 更新於本 PR，合併後生效 |
+| M00 Gate | **ACCEPTED**；Gate Review merged in PR #6 |
+| Current M01 branch | `feat/M01-001-rust-workspace-quality-baseline`；base `7e428a98c6a35688c3415479620bf9ea6975dfc7` |
 | 核心實作 | 尚無已驗收 Rust neural-core 功能；模組化／熱替換目前是正式架構規範，不是已完成的 runtime 功能 |
-| Active capability task | M01-001 Rust workspace / quality baseline；READY，開始實作前先凍結 exact stable toolchain、OS/target matrix 和 clean-build 基線 |
+| Active capability task | M01-001 Rust workspace / quality baseline；IN_PROGRESS on `feat/M01-001-rust-workspace-quality-baseline`；toolchain/platform matrix frozen；workspace/CLI/tests/Rust CI implemented on branch; exact-head CI pending |
 | GitHub repository | [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore)，Private |
 | 預設分支 | `main` |
 | M00-003 / PR #5 | **VERIFIED / MERGED**；[PR #5](https://github.com/seacanfly/NeuralCore/pull/5)；merge commit `bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff` |
@@ -18,7 +19,9 @@
 | PR #5 AI Verifier | PASS；review record ID `6425753675` |
 | PR #5 exact-head CI | [Run 50526926199](https://github.com/seacanfly/NeuralCore/actions/runs/50526926199)；Ubuntu／Windows 均 success |
 | PR #5 merge commit push CI | [Run 50527229776](https://github.com/seacanfly/NeuralCore/actions/runs/50527229776)；Ubuntu／Windows 均 success |
-| Current-main backup workflow | [Run 50527229691](https://github.com/seacanfly/NeuralCore/actions/runs/50527229691)；completed/success |
+| Latest main backup workflow before M01 branch | [Run 50528020249](https://github.com/seacanfly/NeuralCore/actions/runs/50528020249)；artifact `17326185320`；restored to `7e428a98c6a35688c3415479620bf9ea6975dfc7` |
+| Latest main Documentation CI | Run `50528019992`；Ubuntu／Windows success |
+| Rust CI | Added on M01 task branch; exact-head run pending |
 | 本地 clone 的 branch／origin／working tree | UNKNOWN；未連線 Owner 電腦，AI 使用遠端 GitHub 狀態和隔離任務分支維護 |
 | main branch protection | 未啟用；GitHub API 回報 `protected: false`；GOV-EXC-001 豁免，AI 必須走 PR／CI／Verifier／Integrator 補償流程 |
 | Release / tags | 尚無正式產品 release |
