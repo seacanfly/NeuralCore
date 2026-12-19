@@ -106,7 +106,7 @@
 
 **目的：**讓已驗證的神經元透過有向稀疏突觸傳遞脈衝。
 
-**前置條件：**M02 `ACCEPTED`；神經元 ID、突觸 ID、延遲單位和事件同時間排序規則凍結。
+**前置條件：**M02 `ACCEPTED`；神經元 ID、突觸 ID、延遲單位和事件同時間排序規則凍結。M03-001 的凍結細節見 `tasks/M03-001-sparse-graph-and-event-propagation.md`、ADR-015 和 reference vectors v1.0.0。
 
 **必須實現：**
 1. 穩定 `NeuronId`／`SynapseId`；如支援 slot reuse，ID 必須帶 generation 防止 stale handle。
