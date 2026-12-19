@@ -127,7 +127,7 @@ Record:
 - spike count and final voltage;
 - at least five repetitions and median throughput.
 
-No throughput threshold is imposed in M02. Report measurements as an engineering baseline only; do not extrapolate to networks or large neuron counts.
+The timer starts after model and input-vector construction and includes the batch runner plus allocation of the returned per-step reports. It excludes input-vector construction and model construction. No throughput threshold is imposed in M02. Report measurements as an engineering baseline only; do not extrapolate to networks or large neuron counts.
 
 ## 7. Pass criteria
 
