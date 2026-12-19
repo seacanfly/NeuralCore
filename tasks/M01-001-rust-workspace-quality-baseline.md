@@ -2,7 +2,7 @@
 
 - Task ID: M01-001
 - Milestone: M01 / V0.1
-- Status: READY — M00 AI Gate ACCEPTED. Freeze exact stable toolchain and Windows/Linux target matrix before implementation.
+- Status: IN_PROGRESS — M00 ACCEPTED; M01-001 toolchain/platform matrix frozen in `docs/benchmarks/M01-001-frozen-quality-baseline.md`.
 - Owner: Project owner (routine execution delegated to AI by GOV-AUTONOMY-001)
 - Risk: R1 baseline implementation; material R2 decisions must be recorded as ADRs and independently verified
 - Allowed scope: Rust workspace/toolchain, minimal library/CLI example, M01 CI and build documentation
@@ -10,7 +10,7 @@
 ## Architecture references
 
 - Follow `09_ARCHITECTURE_DECISIONS.md` ADR-011 and `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md` for logical boundaries and interface direction.
-- The starter workspace should keep contracts/domain/runtime/adapters logically separate without creating empty crates merely for appearance; AI Technical Lead records the selected minimal crate layout in an ADR.
+- The starter workspace uses one root package/workspace and a single library + CLI package. Source modules keep contracts/domain/runtime/adapters logically separate; no empty crates. ADR-013 records the selected layout.
 - M01 does **not** implement the runtime registry, plugin loader, hot-swap engine, neuron model, neural network or state migration engine.
 
 ## Objective
@@ -20,7 +20,7 @@ Create a reproducible, cross-platform Rust engineering foundation that can build
 ## Prerequisites
 
 - M00 is ACCEPTED by AI Gate Manager under GOV-AUTONOMY-001 (Gate Review `docs/gates/M00_GATE_REVIEW_2026-12-20.md`).
-- Freeze the exact Rust stable toolchain and target matrix before implementation.
+- Frozen before implementation: Rust stable 1.100.0, Edition 2024, `windows-2025` / `x86_64-pc-windows-msvc`, `ubuntu-24.04` / `x86_64-unknown-linux-gnu`; see the M01-001 benchmark specification.
 - Existing documentation CI must remain green.
 - All changes use a fresh isolated task branch.
 
@@ -57,6 +57,14 @@ Create a reproducible, cross-platform Rust engineering foundation that can build
 - AI Verifier independently checks scope, API/docs, build logs, tests and CI evidence.
 - AI Gate Manager records M01 ACCEPTED only when every mandatory criterion passes.
 
+## Frozen environment and validation specification
+
+- Toolchain: Rust 1.100.0 stable, Edition 2024, MSRV 1.100.
+- Windows: `windows-2025`, `x86_64-pc-windows-msvc`.
+- Linux: `ubuntu-24.04`, `x86_64-unknown-linux-gnu`.
+- Rust dependencies: zero in M01.
+- Frozen verification procedure and criteria: `docs/benchmarks/M01-001-frozen-quality-baseline.md`.
+
 ## Verification plan
 
 Record exact `rustc --version`, `cargo --version`, target OS/architecture, all five Cargo commands and exit codes, CI run URL/jobs, dependency tree/license/security review, and clean-clone smoke build output.
@@ -73,3 +81,9 @@ Do not start until M00 is ACCEPTED. AI owns technical choices, implementation, C
 - M01-001 is unlocked and READY.
 - No Rust implementation has started as part of M00. Before the first implementation commit, AI Technical Lead must freeze the exact stable Rust toolchain, Windows/Linux runner/target matrix and clean-clone build baseline in this task/benchmark record.
 - Owner code review, routine merge approval and Git commands are not required; AI owns implementation, CI, independent verification, merge and Gate management.
+
+
+## Implementation note
+
+- Workspace structure: one root package/workspace; logical modules contracts/domain/runtime/adapters; one library plus CLI. No empty crates.
+- Toolchain/target criteria were frozen in M01-001 benchmark spec v1.0.0 before source implementation.
