@@ -192,8 +192,3 @@ provenance-aware knowledge, bounded structural plasticity, reproducible tests.
 ## 14. 里程碑 Gate（最高優先級流程）
 
 只能實作 PROJECT_LEDGER.md 所記錄且依賴 Gate 已滿足的能力。每個任務的目標、範圍、測試和門檻必須先凍結。AI 不得提前實作未滿足真實前置條件的功能；不得看到測試結果後降低 threshold；不得由 Implementer 自行取代 Verifier。AI Verifier PASS 後，由 AI Gate Manager 記錄 ACCEPTED 並自動解鎖依賴工作；不需要 Owner 逐次接受。失敗時只阻塞該能力及其下游依賴。
-
-
-## 14. 里程碑 Gate（最高優先級流程）
-
-只能實作 PROJECT_LEDGER.md 記錄且實際依賴已滿足的能力。每個任務的 brief、範圍、測試和門檻必須先凍結。AI 不得提前實作未滿足真實前置條件的功能；不得看到測試結果後降低 threshold；不得由 Implementer 自行取代 Verifier。AI Verifier 獨立 PASS 後，由 AI Gate Manager 記錄 ACCEPTED 並解鎖依賴工作，無需 Owner 逐次接受。失敗只阻塞該能力及其下游依賴；獨立工作流可繼續。
