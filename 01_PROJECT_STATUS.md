@@ -11,7 +11,7 @@
 - 已補齊所有流程引用的任務、變更、交接、ADR、Benchmark、事故和 Gate Review 模板。
 - 已新增非約束性技術探索雷達，以及原型／測試／CI/CD 時機政策。
 - GitHub Actions 文件驗證 workflow 已啟用；PR #1 合併後 main push Run [50520259956](https://github.com/seacanfly/NeuralCore/actions/runs/50520259956) 的 Ubuntu／Windows jobs 成功；PR #1 最終 head Run [50520201234](https://github.com/seacanfly/NeuralCore/actions/runs/50520201234) 的兩平台 jobs 亦成功。依 Owner 決策，CI 不設為平台 required checks；AI Integrator 會在合併前核驗最新 PR exact-head 的 Ubuntu／Windows jobs。
-- `python scripts/validate_docs.py` 本地通過：21 個必需文件、M00–M17 階段順序、Markdown 本地連結。
+- PR #2 exact-head Documentation CI Run [50521695028](https://github.com/seacanfly/NeuralCore/actions/runs/50521695028) 通過：21 個必需文件、M00–M17 階段順序及 Markdown 本地連結；Ubuntu／Windows jobs 均 success。此處記錄的是 GitHub CI 結果，未聲稱在 Owner 本地執行。
 
 - 已確定專案方向：建立可持續學習、能自行調整神經元連接的動態神經計算系統。
 - 已選定 Rust 作為核心實作語言，理由是執行效率、無 GC 的可預測性，以及編譯期記憶體安全檢查。
