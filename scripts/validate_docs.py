@@ -45,6 +45,7 @@ REQUIRED_FILES = (
     "docs/decisions/ADR-014-lif-discrete-time-semantics.md",
     "docs/benchmarks/M02-001-lif-reference-vectors.md",
     "docs/gates/M02_GATE_REVIEW_2026-12-20.md",
+    "docs/gates/M03_GATE_REVIEW_2026-12-20.md",
     "tasks/M03-001-sparse-graph-and-event-propagation.md",
     "docs/decisions/ADR-015-sparse-graph-and-event-semantics.md",
     "docs/benchmarks/M03-001-sparse-graph-reference-vectors.md",
@@ -202,7 +203,7 @@ def main() -> int:
         task_text = m03_task.read_text(encoding="utf-8")
         adr_text = m03_adr.read_text(encoding="utf-8")
         vector_text = m03_vectors.read_text(encoding="utf-8")
-        for required in ("M03-001", "Status: IN_PROGRESS", "NeuronId", "SynapseId", "delay_steps", "transactional"):
+        for required in ("M03-001", "Status: ACCEPTED", "NeuronId", "SynapseId", "delay_steps", "transactional"):
             if required not in task_text:
                 errors.append("M03 task brief is missing frozen requirement: " + required)
         for required in ("Status: Accepted", "generation: u32", "positive integer", "target_id, source_id, synapse_id, event_id", "transactional"):
@@ -211,6 +212,14 @@ def main() -> int:
         for required in ("Version: 1.0.0", "Single-edge delay", "Branch and fan-in", "u32::MAX", "cargo bench --bench sparse_graph_baseline --locked"):
             if required not in vector_text:
                 errors.append("M03 reference vectors are missing frozen coverage: " + required)
+
+    # Validate the M03 Gate Review and its exact-head/fresh-checkout evidence.
+    m03_gate = ROOT / "docs/gates/M03_GATE_REVIEW_2026-12-20.md"
+    if m03_gate.is_file():
+        gate_text = m03_gate.read_text(encoding="utf-8")
+        for required in ("Decision: ACCEPTED", "AI Verifier: PASS", "50538477269", "50538477293", "50538626314", "50538626426", "8804c06915b742a89405b77ad5661efacdadd305", "e2d410b9d8de551718d330075d76f2d0cb991714"):
+            if required not in gate_text:
+                errors.append("M03 Gate Review is missing acceptance evidence: " + required)
 
     # Validate requirement IDs and AI delegation/traceability baselines.
     matrix_file = ROOT / "23_REQUIREMENTS_TRACEABILITY_MATRIX.md"
