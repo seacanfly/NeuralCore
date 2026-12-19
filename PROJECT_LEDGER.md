@@ -15,7 +15,7 @@
 | M00-002 / PR #2 | **VERIFIED / MERGED**；[PR #2](https://github.com/seacanfly/NeuralCore/pull/2)，merge commit `f46124649eca5610001f692078c1a081fcd367de` |
 | PR #2 exact-head | `42b46496ca190d19c5d88e7df5c60b543f3fb0f2` |
 | PR #2 exact-head CI | [Run 50521886175](https://github.com/seacanfly/NeuralCore/actions/runs/50521886175)；Ubuntu／Windows 均 completed/success |
-| PR #2 merge commit push CI | [Run 50521947610](https://github.com/seacanfly/NeuralCore/actions/runs/50521947610)；當前帳本更新時正在執行，最後狀態以 live run 為準 |
+| PR #2 merge commit push CI | [Run 50521947610](https://github.com/seacanfly/NeuralCore/actions/runs/50521947610)；Ubuntu／Windows jobs completed/success |
 | 本地 clone 的 branch／origin／工作目錄 | UNKNOWN；未檢查 Owner 電腦上的本地 clone |
 | main branch protection | 未啟用；GitHub API 回報 `protected: false`；GOV-EXC-001 記錄 Owner 豁免，GOV-AUTONOMY-001 授權 AI 依 exact-head CI／Verifier／Integrator 流程整合 |
 | M00 狀態 | IN_PROGRESS；current-main Bundle／restore 刷新和 AI Gate Manager 最終記錄仍未完成 |
