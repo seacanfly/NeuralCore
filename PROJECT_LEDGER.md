@@ -96,7 +96,9 @@ This artifact is a separate downloadable recovery copy stored within GitHub Acti
 - AI Verifier: PASS for M00 mandatory criteria; the read-only pass checked M00-002 architecture, M00-003 policy and traceability, repository settings, exact-head and main CI, backup workflow, downloaded artifact and clean restore evidence.
 - Verifier limitation: no separate second-model/agent execution environment was available; verification was performed as a separate read-only evidence pass against GitHub PR, CI and artifact evidence.
 - Acceptance record: `docs/gates/M00_GATE_REVIEW_2026-12-20.md`; this Ledger/Gate acceptance update is integrated by its own PR. No Owner code review or routine Gate sign-off is required.
-- M01 is unlocked. M01-001 is READY; freeze exact stable toolchain and Windows/Linux target matrix before implementation.
+- M01 is active: M01-001 IN_PROGRESS on `feat/M01-001-rust-workspace-quality-baseline`; Rust 1.100.1 / Edition 2024 and Windows/Linux target matrix frozen.
+- M01 branch IMPLEMENTED artifacts: Cargo workspace, pinned toolchain, library/CLI smoke API, validated config/error, health contract, deterministic unit/integration tests, Rust CI workflow, build guide, ADR-013 and frozen benchmark v1.0.0.
+- M01 exact-head CI and clean-clone evidence are pending. Rust/Cargo are not installed in the current agent runtime, so local Rust commands are NOT RUN; do not mark them PASS.
 - M02 LIF remains downstream of M01 acceptance; do not implement it inside M01.
 
 ## 7. Owner reporting and AI operating model
@@ -115,13 +117,16 @@ Reports must prioritize:
 
 Owner-reserved actions remain as defined in GOV-AUTONOMY-001: final-goal changes, visibility/access/credentials/secrets, billing, licensing/legal, irreversible destruction of unique data/backups, shared-history rewrite and external side effects.
 
-## 8. Next allowed work
+## 8. Active work and next evidence
 
-M01-001 — Rust workspace and engineering quality baseline:
-- freeze exact Rust stable toolchain, supported OS/target matrix and clean-build procedure;
-- establish minimal Rust workspace and logical contracts/domain/runtime/adapters boundaries;
-- add format/check/Clippy/test/doc CI for Windows and Linux;
-- provide a minimal callable library and CLI/example;
-- do not implement LIF, graph, spikes, plasticity, knowledge or hot-swap runtime in M01.
+M01-001 — Rust workspace and engineering quality baseline is IN_PROGRESS. The branch contains:
+- Rust 1.100.1 stable / Edition 2024 / MSRV 1.100 pin and frozen Windows/Linux target matrix;
+- one root Cargo workspace/package with logical contracts/domain/runtime/adapters modules;
+- public library context, validated config, typed error and health capability;
+- CLI health smoke adapter that calls the library;
+- deterministic unit and integration tests for the public API, CLI success and invalid exit codes;
+- Windows/Linux Rust quality CI, build/test guide, ADR-013 and frozen benchmark specification.
 
-The AI Technical Lead may refine the crate layout and select dependencies within the approved final objective, recording evidence and ADRs. Owner is not asked to review code or approve routine merge.
+Next evidence required: exact-head Documentation CI and Rust CI on both OS; fix failures without weakening frozen thresholds; clean-clone reproducibility; dependency and diff review; independent AI Verifier; AI Integrator merge only after all mandatory criteria pass. M01 Gate acceptance is still pending. Do not implement LIF, graph, spikes, plasticity, knowledge, memory or hot-swap runtime inside M01.
+
+The AI Technical Lead owns implementation and technical choices. The Owner does not review source code or perform routine Git operations/merge approvals.
