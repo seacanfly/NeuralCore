@@ -2,7 +2,7 @@
 
 - Task ID: M02-001
 - Milestone: M02 / V0.2
-- Status: ACCEPTED — M01 ACCEPTED and merged; all M02-001 criteria passed, AI Verifier PASS and M02 Gate Review ACCEPTED. PR #9 integration is pending.
+- Status: ACCEPTED and MERGED — PR #9 squash merge `47652a6435f17e32b47500f465ce902c9fbcc3eb`; all M02-001 criteria passed, AI Verifier PASS, M02 Gate Review ACCEPTED, post-merge Windows/Linux CI and Repository Backup PASS.
 - Owner: Project owner (routine execution delegated to AI by GOV-AUTONOMY-001)
 - Risk: R2 numerical/API contract; AI Technical Lead owns the delegated design, AI Verifier checks the frozen reference behavior.
 - Allowed scope: one isolated neuron model, its replaceable public contract, single-step/batch simulation helper, deterministic tests, a small reproducible demo and an informational performance baseline.
@@ -101,4 +101,4 @@ Run the M01 frozen commands plus all M02 unit/integration tests. Run the demo an
 
 ## Execution protocol
 
-M02-001 is ACCEPTED by `docs/gates/M02_GATE_REVIEW_2026-12-20.md`. Exact-head Documentation CI run `50534950527` and Rust CI run `50534950415` passed on Windows and Linux for implementation head `84652b6b6fd9338a7ccc16ac1373f8345d5ad206`. The final PR head adds only the Gate Review and status evidence; final exact-head CI is rerun before integration. The frozen equations, units, numerical vectors and pass thresholds remain unchanged. Do not add graph, synapse, learning or cognition code; those are later milestones.
+M02-001 is ACCEPTED by `docs/gates/M02_GATE_REVIEW_2026-12-20.md`. Exact-head Documentation CI run `50534950527` and Rust CI run `50534950415` passed on Windows and Linux for implementation head `84652b6b6fd9338a7ccc16ac1373f8345d5ad206`. The final documentation-only PR head `394d0eb487c447e4500e4edb7b1e75286c9dcbf2` passed exact-head Documentation CI `50535585853` and Rust CI `50535585872` on Windows/Linux. PR #9 merged as `47652a6435f17e32b47500f465ce902c9fbcc3eb`; post-merge Documentation CI `50535697778`, Rust CI `50535697905` and Repository Backup `50535697839` all passed. Backup artifact `17327794960` restored to the exact main HEAD. The frozen equations, units, numerical vectors and pass thresholds remain unchanged. Do not add graph, synapse, learning or cognition code; those are later milestones.
