@@ -1,13 +1,13 @@
 # Building and Testing NeuralCore
 
-## M01 engineering baseline and M02 single-neuron model
+## M01 engineering baseline, M02 LIF model and M03 sparse graph
 
 The initial engineering baseline is pinned to Rust **1.100.1 stable** (Edition 2024, MSRV 1.100). The supported CI targets for M01 are:
 
 - Windows 2025, `x86_64-pc-windows-msvc`
 - Ubuntu 24.04, `x86_64-unknown-linux-gnu`
 
-M01 and M02 use no third-party Rust dependencies. The repository commits `Cargo.lock` and CI uses locked builds. M02 adds a deterministic single-neuron LIF model using f64 exact exponential integration; it does not add synapses or graph processing.
+M01, M02 and M03 use no third-party Rust dependencies. The repository commits `Cargo.lock` and CI uses locked builds. M02 adds a deterministic single-neuron LIF model using f64 exact exponential integration. M03 adds generation-safe graph IDs, sparse directed adjacency and deterministic delayed event delivery; the graph returns delivery records and does not step concrete neuron models.
 
 Install Rust using the [official rustup instructions](https://rustup.rs/), then clone the repository and run from the repository root. The repository's `rust-toolchain.toml` selects the pinned 1.100.1 toolchain automatically:
 
@@ -23,6 +23,8 @@ cargo build --workspace --all-targets --locked
 cargo run --locked -- health local-smoke
 cargo run --example lif_demo --locked
 cargo bench --bench lif_baseline --locked
+cargo run --example sparse_graph_demo --locked
+cargo bench --bench sparse_graph_baseline --locked
 ```
 
 The CLI smoke command should print:
@@ -37,7 +39,7 @@ The following command must return exit code 2 and print usage/error text:
 cargo run --locked -- unknown-command
 ```
 
-The CLI remains a smoke adapter over the public library. The LIF demonstration is a separate example and should report exactly one spike at 14.0 ms for its frozen 20-step input sequence. The informational benchmark runs 1,000,000 steps with the frozen four-value current pattern for five repetitions and reports median throughput; no performance threshold is claimed.
+The CLI remains a smoke adapter over the public library. The LIF demonstration is a separate example and should report exactly one spike at 14.0 ms for its frozen 20-step input sequence. The M02 informational benchmark runs 1,000,000 steps with the frozen four-value current pattern for five repetitions and reports median throughput. The M03 graph demonstration prints a deterministic delayed-event trace; the M03 informational benchmark builds 1k/5k and 10k/50k neuron/synapse fixtures, schedules/delivers a frozen event pattern, and reports median construction/propagation throughput plus process peak working set where available. No performance threshold is claimed.
 
 ## Reproducible CI
 
@@ -45,4 +47,4 @@ GitHub Actions runs format, check, Clippy, test, documentation, build, CLI smoke
 
 ## Scope boundary
 
-A passing M02 build proves the isolated LIF implementation and its numerical contract are reproducible. It does not prove synaptic behavior, neural graph propagation, learning, cognition, persistence, or runtime hot swapping.
+A passing M02 build proves the isolated LIF implementation and its numerical contract are reproducible. M03 adds only graph identity and delayed event delivery; it does not prove learning, cognition, persistence, or runtime hot swapping.
