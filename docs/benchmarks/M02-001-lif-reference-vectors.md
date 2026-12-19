@@ -98,6 +98,7 @@ This case verifies exponential stability for a step larger than the membrane tim
 - Non-positive dt, tau or resistance; negative refractory duration; threshold not above rest/reset; initial voltage at/above threshold; negative initial time are rejected.
 - A finite but excessively large input that overflows an intermediate (for example `f64::MAX` current multiplied by 100 MΩ) returns a numerical-overflow error.
 - Simulation-time or refractory-deadline overflow returns a typed error.
+- A positive dt that cannot advance f64 simulation time, or a positive refractory duration that cannot advance its deadline at the current timestamp magnitude, returns a typed error and leaves state unchanged.
 - Every rejected step leaves membrane voltage, simulation time, refractory deadline and spike history unchanged.
 
 ## 5. Determinism and interface tests
