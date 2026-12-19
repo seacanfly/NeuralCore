@@ -9,8 +9,8 @@
 - [x] 將遠端 repository 設為符合專案隱私需求的存取權限（目前為 Private）。
 - [x] 設定 `main` 為預設分支。
 - [x] Owner 已明確批准不啟用 GitHub 平台 branch protection／rulesets；真實狀態仍是 `protected: false`，例外記錄見 `docs/decisions/GOV-EXC-001-main-branch-protection-waiver.md`。
-- [x] 採人工補償流程：每項工作使用獨立分支、建立 PR、CI 必須成功、Owner 檢查完整 diff 後手動合併；AI 不得直接修改或合併 `main`。此流程不具平台強制性。
-- [x] Owner 接受 CI 不設為平台 required status checks；合併前由 Owner 手動確認 Ubuntu／Windows jobs 成功。PR Run `50516676065`（PR HEAD `14ae7c308a55abf4748062e663222f35facfd91d`）已成功。
+- [x] 採 AI 自主管理補償流程：每項工作使用獨立分支、建立 PR、exact-head CI 必須成功、AI Verifier PASS 後由 AI Integrator 合併；AI 不得直接修改或推送 `main`。
+- [x] Owner 已委派 AI 自主核對程式碼／測試、合併 PR 和 evidence-based Gate acceptance；無需 Owner 逐次 code review 或批准。
 - [ ] 審查 AI／自動化帳號的實際權限，避免不必要的管理員或 bypass 權限。
 - [ ] 將 Git bundle 保存到 Owner 控制的獨立備份位置，並在該位置做還原測試；目前只在本執行環境通過恢復測試。
 - [ ] 確認沒有把 API key、token、密碼或私密資料放入 Git。
@@ -50,7 +50,7 @@
 
 - [ ] 定期檢查依賴更新與安全公告，透過獨立 PR 處理。
 - [ ] 定期確認遠端和離線備份可恢復。
-- [ ] 定期確認 GOV-EXC-001 的人工補償流程仍被遵守；若 Owner 改變決定，再檢查 GitHub branch protection／CI 權限。
+- [ ] 定期確認 GOV-EXC-001 與 GOV-AUTONOMY-001 的 AI task branch／PR／CI／Verifier／Integrator 流程仍被遵守；若 Owner 改變決定，再檢查 GitHub branch protection／CI 權限。
 - [ ] 檢查長期 active task、過期分支和未決 ADR。
 - [ ] 定期檢查資料格式遷移、checkpoint 讀取和恢復能力。
 - [ ] 審查 benchmark，避免沒有數據支撐的性能／智能宣稱。
@@ -61,4 +61,4 @@ GitHub repository 為 [seacanfly/NeuralCore](https://github.com/seacanfly/Neural
 
 已驗證的 bundle 位於目前工作環境的 `/mnt/data/NeuralCore_backups/NeuralCore-main-2026-12-20.bundle`，SHA-256 為 `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11`；可透過 `git clone --branch main <bundle-path> <restore-dir>` 恢復到相同 commit。Owner 仍需把 bundle 下載並保存在自己的獨立位置，且確認還原測試。Owner 電腦上的本地 `origin` 和工作目錄狀態尚未核實。
 
-目前 M00 仍為 `IN_PROGRESS`；平台 branch protection 和 required checks 已由 Owner 明確豁免，GOV-EXC-001 已記錄人工補償流程。Owner 獨立備份副本及 Owner Gate Review 尚未完成。M01 Rust 開發保持 LOCKED。
+目前 M00 仍為 `IN_PROGRESS`；平台 branch protection 和 required checks 已由 Owner 明確豁免；GOV-EXC-001 與 GOV-AUTONOMY-001 已記錄 AI 自主管理流程。Bundle 恢復已驗證；AI Verifier／Gate Manager 仍須完成 M00 Gate Review。M01 Rust 開發保持 LOCKED。

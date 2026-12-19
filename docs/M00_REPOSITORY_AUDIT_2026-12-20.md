@@ -55,7 +55,7 @@ The workflow uses `permissions: contents: read`, `persist-credentials: false`, a
 
 The bundle has the `main` ref but no default HEAD symref. A plain `git clone <bundle-path>` may warn that the remote HEAD refers to a nonexistent ref; use the explicit `--branch main` option.
 
-The bundle is available in the current execution environment and matches the audited remote commit. The owner's off-device copy and restore drill are not verified. The owner must download and store it outside this environment (for example, on an independently controlled device or backup account) before this gate is considered complete.
+The Bundle is maintained as a downloadable recovery artifact outside the GitHub working repository. Its SHA-256, bundle verification, explicit-branch restore and restored documentation validation are recorded in the M00 Gate Review. A second long-term off-device copy is recommended as additional redundancy.
 
 ## M00 conclusion
 
@@ -67,8 +67,7 @@ Completed evidence:
 - Git bundle integrity and explicit-branch restore passed.
 
 Outstanding:
-1. Store the bundle in an owner-controlled independent location and perform a restore drill there.
-2. Complete and record the owner M00 Gate Review.
-3. Keep M01 LOCKED until the owner explicitly records M00 as ACCEPTED.
+1. Complete the AI Verifier and AI Gate Manager M00 Gate Review under GOV-AUTONOMY-001.
+2. Keep M01 LOCKED until AI Gate Manager records M00 ACCEPTED.
 
 No Rust workspace, LIF implementation, neural graph, or learning feature is authorized by this audit.

@@ -5,7 +5,8 @@
 - Review date:
 - Current status:
 - Implementing agent(s):
-- Reviewer / project owner:
+- AI Verifier:
+- AI Gate Manager:
 - Branch and commit:
 - Previous milestone acceptance record:
 - Frozen milestone brief version/hash:
@@ -47,20 +48,23 @@
 |---|---|---|---|
 | | | | |
 
-## 7. AI recommendation (not approval)
-- [ ] PASS — all mandatory criteria met
+## 7. AI Verifier decision
+
+- [ ] PASS — all mandatory criteria met with independently checked evidence
 - [ ] FAIL — one or more mandatory criteria failed
 - [ ] BLOCKED — evidence/environment/decision missing
-- Summary:
+- Verifier role/model and validation method:
+- Findings and unresolved risks:
 
-## 8. Project owner decision
-- [ ] ACCEPT — unlock next milestone
-- [ ] REJECT — remain in current milestone
+## 8. AI Gate Manager decision
+
+- [ ] ACCEPTED — unlock next milestone
+- [ ] REJECTED — remain in current milestone
 - [ ] BLOCKED — no progression
-- [ ] RESEARCH_HYPOTHESIS_NOT_SUPPORTED — accept research result only, not capability
+- [ ] RESEARCH_HYPOTHESIS_NOT_SUPPORTED — research result accepted, capability not accepted
 
-Owner comments:
+Gate Manager rationale and evidence links:
+- Decision commit:
+- Date:
 
-Owner approval / date:
-
-> The AI implementation agent cannot fill in or grant the owner approval on its own. An unchecked or missing owner decision means the next milestone remains locked.
+> Under GOV-AUTONOMY-001, AI Gate Manager may ACCEPT only after all mandatory criteria pass and the AI Verifier confirms the evidence. No owner signature is required.

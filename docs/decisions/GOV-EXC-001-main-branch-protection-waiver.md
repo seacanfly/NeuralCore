@@ -23,17 +23,17 @@ This is an explicit owner-approved exception to the platform-level branch-protec
 
 1. Every AI or automated implementation task must use a dedicated task branch (and isolated worktree/clone where appropriate).
 2. AI agents must not directly edit, commit to, push to, or merge `main`.
-3. Every proposed change must be presented through a Pull Request. For local/offline work, provide a patch and complete review evidence instead.
-4. The owner must inspect the complete diff and task scope before merging.
-5. Applicable CI must complete successfully before a PR is merged. CI status is a manual merge condition, not a GitHub-enforced required check.
-6. No auto-merge or automated main-branch writes are permitted.
+3. Every proposed change must be presented through a Pull Request. For local/offline work, provide a patch and complete machine-readable validation evidence instead.
+4. AI Verifier inspects the complete diff, task scope, tests and risks.
+5. Applicable CI must complete successfully for the exact PR head SHA before merge. CI status is not a GitHub-enforced required check.
+6. AI Integrator may merge the PR when GOV-AUTONOMY-001 conditions pass; no owner review or per-PR approval is required. AI must not write directly to `main` or use auto-merge bypass.
 7. Keep independent backups and verify restoration before milestone acceptance and before high-risk changes.
 8. If a future owner decision enables branch protection, update this record and verify the actual GitHub API/UI state; do not infer activation from documentation.
 
 ## Consequences and accepted risks
 
 - GitHub will technically permit direct pushes, force pushes and branch deletion subject to ordinary permissions.
-- The manual workflow depends on the owner and all contributors following repository instructions. It is not equivalent to platform enforcement.
+- The AI-managed workflow depends on contributors following repository instructions and the Verifier/Integrator performing accurate evidence checks. It is not equivalent to platform enforcement.
 - This choice avoids changing repository privacy or paying for a feature the owner does not want.
 - Other M00 controls (CI evidence, backup/recovery, project ledger, explicit owner Gate Review) remain applicable.
 
@@ -41,4 +41,4 @@ This is an explicit owner-approved exception to the platform-level branch-protec
 
 The branch-protection criterion is considered **satisfied by an owner-approved exception and documented compensating workflow**, not by an enabled GitHub setting. The actual platform state must continue to be reported as `protected: false`.
 
-This exception does not waive the independent-backup and owner Gate Review requirements. M01 remains LOCKED until the remaining M00 criteria are verified and the owner records M00 as ACCEPTED.
+This exception does not waive independent-backup and AI Gate Review requirements. M01 remains LOCKED until all M00 criteria are verified and AI Gate Manager records M00 as ACCEPTED.
