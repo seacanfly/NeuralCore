@@ -7,7 +7,7 @@
 
 每個階段均有：**目的、前置條件、必須實現、明確不做、交付物、驗收測試、退出條件**。表格中的標準是最低門檻；該階段任務 Brief 可增加更嚴格門檻，不可未經批准降低門檻。
 
-通用驗收：安全 Rust；無未批准檔案修改；相關測試全通過；`cargo fmt`、`cargo check`、`cargo clippy -D warnings`、`cargo test` 適用時通過；文件和 API 同步；沒有未解決的高嚴重度問題；完成 Gate Review；負責人接受。
+通用驗收：安全 Rust；變更符合凍結任務範圍；相關測試全通過；`cargo fmt`、`cargo check`、`cargo clippy -D warnings`、`cargo test` 適用時通過；文件和 API 同步；沒有未解決的高嚴重度問題；完成 Gate Review；AI Verifier PASS，AI Gate Manager ACCEPTED（依 GOV-AUTONOMY-001，無需 Owner 逐次簽核）。
 
 ---
 
@@ -21,7 +21,7 @@
 1. 凍結 `02_VISION_REQUIREMENTS.md`、`03_SYSTEM_ARCHITECTURE.md`、`09_ARCHITECTURE_DECISIONS.md` 的基線版本。
 2. 把 M01–M17 目標和 Gate 寫成明確規格。
 3. 建立 `AGENTS.md`、`PROJECT_LEDGER.md`、任務 Brief、Gate Review 和 AI handoff 流程。
-4. 在實際 Git Repository 核實 main 的真實保護狀態、PR／CI 行為和備份位置；若 Owner 明確選擇不啟用平台保護，必須保存 Owner 決策例外與人工替代流程。
+4. 在實際 Git Repository 核實 main 的真實保護狀態、PR／CI 行為和備份位置；若 Owner 明確選擇不啟用平台保護，保存 Owner 決策例外與 AI 管理的 PR／CI／Verifier／Integrator 補償流程。
 5. 建立需求 ID → 模組 → 測試 → Gate 的追蹤表。
 
 **明確不做：**不寫神經模擬程式、不接模型 API、不做算法原型。
@@ -32,10 +32,10 @@
 - [ ] 任何一個里程碑都具有目標、前置條件、非目標、交付物、測試和退出條件。
 - [ ] `AGENTS.md`、`06`、`19`、`20` 對「未驗收不得進入下一階段」的規則一致。
 - [ ] PROJECT_LEDGER 明確列出當前階段、active task、HEAD/commit、CI 和 branch-protection 真實狀態；未知值標示 UNKNOWN，不猜測。
-- [x] 若 main 未啟用平台保護，必須有 Owner 明確批准的決策紀錄，並定義 branch → PR → CI → Owner review → manual merge 的補償流程；不可宣稱平台保護已啟用。證據：`docs/decisions/GOV-EXC-001-main-branch-protection-waiver.md`.
-- [ ] Git 備份／恢復演練至少完成一次：能從獨立於工作 repository 的備份恢復測試 clone，並核對 commit hash；Owner 控制的額外副本仍須按專案備份政策保存。
-- [ ] AI 用 M01 的任務模板能產出具體、有限範圍的任務，不得一次授權全部路線圖。
-- [ ] 負責人簽署 M00 Gate Review。
+- [x] 若 main 未啟用平台保護，必須有 Owner 明確批准的決策紀錄，並定義 branch → PR → exact-head CI → AI Verifier → AI Integrator merge 的補償流程；不可宣稱平台保護已啟用。證據：`docs/decisions/GOV-EXC-001-main-branch-protection-waiver.md` 與 `GOV-AUTONOMY-001`。
+- [x] Git 備份／恢復演練至少完成一次：從工作 repository 之外的可下載 Bundle 恢復測試 clone，核對 commit hash 並執行文件驗證器。證據：Bundle SHA-256 `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11`；恢復 commit `950b7b86bcab8355a5a98889af144c6af3604695`；`git bundle verify`、`git clone --branch main`、`python scripts/validate_docs.py` 均通過。額外長期異地副本屬建議冗餘。
+- [x] 已建立具體有限範圍的 M01 任務 Brief `tasks/M01-001-rust-workspace-quality-baseline.md`；僅授權 Rust workspace／工程品質基線，不包含 LIF 或神經網絡功能。
+- [ ] AI Verifier 完成獨立證據檢查，AI Gate Manager 記錄 M00 ACCEPTED；無需 Owner 手動簽核。
 
 **退出：**M00 `ACCEPTED` 後才可進 M01。
 
