@@ -1,7 +1,8 @@
 //! NeuralCore public library entry point.
 //!
 //! M02 adds a deterministic single-neuron LIF model and replaceable model
-//! contract. Synapses, graph processing, learning and hot-swap are not implemented.
+//! contract. M03 adds sparse graph identity and deterministic delayed event
+//! delivery; learning, persistence and hot-swap are not implemented.
 
 #![forbid(unsafe_code)]
 
