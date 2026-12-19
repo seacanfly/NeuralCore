@@ -2,9 +2,10 @@
 
 - Task ID: M00-003
 - Milestone: M00 / V0.0 — specification, governance and engineering readiness
-- Status: IN_PROGRESS
+- Status: VERIFIED / MERGED — PR #5
 - Risk: R2 — cross-document governance and planning policy; no runtime code
 - Base commit: cc15ad6efc217cd38119e38f9b876234e450b0ab
+- Merge commit: bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff
 - Branch: docs/ai-owned-git-adaptive-plan
 
 ## Objective
@@ -50,3 +51,20 @@ Make the owner's standing delegation operational and consistent across the entir
 - Run python scripts/validate_docs.py and verify all local Markdown links.
 - Check exact-head Documentation CI on Ubuntu and Windows.
 - Confirm main branch remains private, protected:false, unchanged by this task.
+
+
+## Completion and verification report
+
+- PR: [#5](https://github.com/seacanfly/NeuralCore/pull/5), squash merged.
+- Verified PR head: `e0bc4b21da50bf5c4c936bec43eafca89556dba8`.
+- AI Verifier: PASS, read-only review ID `6425753675`.
+- PR exact-head Documentation CI: Run `50526926199`; Windows and Ubuntu both completed/success.
+- Main merge commit: `bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff`.
+- Main push Documentation CI: Run `50527229776`; Windows and Ubuntu both completed/success.
+- Main backup workflow: Run `50527229691`; completed/success.
+- Downloadable artifact: ID `17324609397`; ZIP SHA-256 `0bd22ed6a075abb262999c727e24b3bf11c8dc9f90865d15c73695226750a21c`.
+- Embedded Bundle SHA-256: `ec5887335a9f428df6dbac1d64e83c6ef9b7a7dc4351d0d4a899c5df69d7a4e3`.
+- Post-download verification: artifact ZIP digest, embedded Bundle checksum, `git bundle verify`, clean restore, exact restored HEAD and restored `python scripts/validate_docs.py` all PASS.
+- Scope remained docs/governance/templates/validator/backup workflow; no Rust core, neural behavior or high-impact account/repository setting change.
+
+M00-003 is VERIFIED / MERGED. Overall M00 is ACCEPTED in the Gate Review after all mandatory evidence passed. M01 is now READY; its exact stable toolchain and OS/target matrix must be frozen before Rust implementation starts.
