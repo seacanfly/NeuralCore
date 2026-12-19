@@ -12,7 +12,7 @@ NeuralCore needs a reproducible Rust baseline that can be built and tested on Wi
 
 ### Toolchain and target matrix
 
-- Rust stable toolchain: **1.100.0**, pinned in `rust-toolchain.toml`.
+- Rust stable toolchain: **1.100.1**, pinned in `rust-toolchain.toml`.
 - Edition: **2024**.
 - Declared minimum Rust version: **1.100** for this initial package; dependencies must not require a newer compiler without a separately verified decision.
 - Toolchain profile: `minimal`, with `rustfmt` and `clippy` components.
@@ -64,6 +64,6 @@ The crate layout is intentionally small. Later milestones may split modules into
 
 ## References
 
-- Rust 1.100.0 stable release (2026-11-12): https://blog.rust-lang.org/releases/latest/
+- Rust 1.100.1 stable release (2026-11-12): https://blog.rust-lang.org/releases/latest/
 - Rust and GitHub Actions build/test guidance: https://docs.github.com/en/actions/tutorials/build-and-test-code/rust
 - Cargo workspace and lockfile concepts: https://doc.rust-lang.org/stable/cargo/appendix/glossary.html and https://doc.rust-lang.org/stable/cargo/faq.html
