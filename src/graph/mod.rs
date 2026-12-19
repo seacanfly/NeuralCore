@@ -1,6 +1,6 @@
 //! Sparse graph storage and event propagation.
 
-mod graph;
+mod sparse;
 mod ids;
 
-pub use graph::SparseGraph;
+pub use sparse::SparseGraph;
