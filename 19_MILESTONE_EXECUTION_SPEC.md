@@ -195,7 +195,7 @@
 
 **目的：**在不改變圖結構的前提下，驗證權重會按預期增強、削弱並保持穩定。
 
-**前置條件：**M05 `ACCEPTED`；STDP 時間差正負慣例、時間常數、權重上下限、Hebbian 規則和 homeostasis 更新次序凍結。
+**前置條件：**M03、M05 均 `ACCEPTED`；STDP 時間差正負慣例、時間常數、權重上下限、Hebbian 規則和 homeostasis 更新次序凍結。M03 提供突觸／spike event，M05 提供可恢復的持久狀態基礎。
 
 **必須實現：**
 1. STDP pre/post traces 及衰減。
@@ -317,7 +317,7 @@
 
 **目的：**輸入部分線索時，透過已形成表示和連接召回相關記憶，而不是逐字搜尋或全圖激活。
 
-**前置條件：**M09 `ACCEPTED`；query contract、relevance label、Top-K、budget 和回憶評估集凍結。
+**前置條件：**M04、M08、M09 均 `ACCEPTED`；query contract、relevance label、Top-K、budget 和回憶評估集凍結。M04 提供稀疏激活，M08 提供知識／來源記錄，M09 提供概念與 assembly 映射。
 
 **必須實現：**
 1. cue-based recall API。
@@ -346,7 +346,7 @@
 
 **目的：**讓網絡根據結果修正之前形成的連接和預測，而不只是記錄共同出現。
 
-**前置條件：**M10 `ACCEPTED`；prediction task、baseline、誤差函數、feedback timing 和 reward scale 凍結。
+**前置條件：**M06、M10 均 `ACCEPTED`；prediction task、baseline、誤差函數、feedback timing 和 reward scale 凍結。M06 提供可塑性規則，M10 提供可追溯回憶路徑。
 
 **必須實現：**
 1. 明確的預測任務接口（例如下一事件／下一狀態）。
@@ -376,7 +376,7 @@
 
 **目的：**連續接觸新知識時仍能保留重要舊知識，並證明重放實際有幫助。
 
-**前置條件：**M11 `ACCEPTED`；任務 A/B/C、資料切分、memory budget、replay policy 和基線方法凍結。
+**前置條件：**M05、M08、M11 均 `ACCEPTED`；任務 A/B/C、資料切分、memory budget、replay policy 和基線方法凍結。M05 提供快照／恢復，M08 提供 provenance，M11 提供 prediction/reward 信號。
 
 **必須實現：**
 1. replay buffer／可重建的情節記憶索引。
@@ -570,7 +570,7 @@
 | M06 | M03、M05 ACCEPTED | M07 結構可塑性及 M11 預測回饋依賴的學習規則 |
 | M07 | M06 ACCEPTED | M13 整合所需的動態結構能力 |
 | M08 | M01、M05 的資料／事件基礎 ACCEPTED | M09 概念形成、M10 回憶和 M11 預測的知識輸入 |
-| M09 | M08 ACCEPTED | M10 回憶、M15 自監督概念形成整合 |
+| M09 | M03、M08 ACCEPTED | M10 回憶、M15 自監督概念形成整合 |
 | M10 | M04、M08、M09 ACCEPTED | M11 預測與 M12 replay 的回憶能力 |
 | M11 | M06、M10 ACCEPTED | M12 持續學習和 M13 整合 |
 | M12 | M05、M08、M11 ACCEPTED | M13 第一個完整整合核心 |
