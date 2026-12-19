@@ -19,7 +19,7 @@
 | main branch protection | 未啟用；GitHub API 回報 `protected: false`；GOV-EXC-001 記錄 Owner 豁免，GOV-AUTONOMY-001 授權 AI 執行精確 head CI／Verifier／Integrator 流程 |
 | 已完成的 main CI | [Run 50520259956](https://github.com/seacanfly/NeuralCore/actions/runs/50520259956)，commit `76fb19098a071df06a1460103fb6003513a53218`，Ubuntu／Windows jobs success |
 | PR #1 最終 head CI | [Run 50520201234](https://github.com/seacanfly/NeuralCore/actions/runs/50520201234)，head `b80c0a68e8881f9e9712327dc42980ef9d9f331c`，Ubuntu／Windows jobs success |
-| PR #2 latest CI | 必須在整合前依 [PR #2 Checks](https://github.com/seacanfly/NeuralCore/pull/2) 重新讀取最新 head SHA，確認 Ubuntu／Windows 所有 jobs completed/success；不得沿用舊 head 結果 |
+| PR #2 latest CI | Architecture content head `6f88d40590faaeeb8367445650bb7f03c04ef48f` Run `50521695028` Ubuntu／Windows success；後續 audit/status-only commit 的 exact-head CI 必須在整合前重新核對 [PR #2 Checks](https://github.com/seacanfly/NeuralCore/pull/2) |
 | 最近更新 | 2026-12-20：PR #1 已合併；M00-002 已加入全系統模組化／熱替換規範和 ADR-011，PR #2 等待 CI／AI Verifier |
 
 ## 2. 目前已確認
@@ -58,7 +58,7 @@
 | Base commit | `76fb19098a071df06a1460103fb6003513a53218` |
 | 風險級別 | R2 architecture/interface contract; documentation-only change under GOV-AUTONOMY-001 |
 | 允許修改路徑 | Task brief、21、02、03、05、06、09、12、19、AGENTS、README、00_START_HERE、01、PROJECT_LEDGER、M00 Gate Review、M01 brief、docs validator |
-| 狀態 | 規格已提交 PR #2；最新 exact-head CI 與獨立 Verifier 尚待完成；未合併、未宣稱 runtime 已實作 |
+| 狀態 | 架構內容已由 AI Verifier PASS（content head `6f88d40590faaeeb8367445650bb7f03c04ef48f`，Run `50521695028`）；後續 audit/status-only commits 的 exact-head CI 待確認；未合併、未宣稱 runtime 已實作 |
 
 ## 5. 已驗收功能登記
 
@@ -88,7 +88,7 @@
 | 欄位 | 值 |
 |---|---|
 | Current milestone | M00 / V0.0 |
-| Current milestone status | IN_PROGRESS — PR #1 merged; M00-002 architecture spec/ADR-011 proposed in PR #2; awaiting exact-head CI, independent verification and current-main backup/restore refresh |
+| Current milestone status | IN_PROGRESS — PR #1 merged; M00-002 architecture spec/ADR-011 proposed in PR #2; architecture verifier PASS; awaiting final exact-head CI and current-main backup/restore refresh |
 | Previous milestone | N/A |
 | Next milestone | M01 / V0.1，LOCKED |
 | Next milestone unlock condition | M00 全部 Gate criteria 通過，AI Verifier PASS，AI Gate Manager 記錄 ACCEPTED |
