@@ -3,7 +3,7 @@
 > 文件版本：0.4.0  
 > 狀態基準日：2026-12-20  
 > 規範等級：**強制**  
-> 當前軟體階段：**M01 / V0.1 — Rust 工程品質基線（IN_PROGRESS；workspace／CLI／tests／Rust CI 已 IMPLEMENTED，exact-head CI 與 Gate 驗收待完成）；M00 / V0.0 已 ACCEPTED；尚無已驗收 neural-core 功能**
+> 當前軟體階段：**M01 / V0.1 — Rust 工程品質基線（IN_PROGRESS；workspace／CLI／tests／Rust CI 已 IMPLEMENTED，PR #7 exact-head Documentation CI／Rust CI 已在 Windows／Linux PASS；Verifier／Gate 待完成）；M00 / V0.0 已 ACCEPTED；尚無已驗收 neural-core 功能**
 
 ## 1. 本文件的目的
 
@@ -110,7 +110,7 @@
 
 ## 7. 目前真正允許做什麼
 
-M00 已 ACCEPTED。M01 / V0.1 已進入實作：Rust 1.100.1、Edition 2024 與 Windows/Linux target matrix 已凍結；workspace、library/CLI、deterministic tests、Rust CI、build guide、ADR-013 和 frozen baseline 已在 `feat/M01-001-rust-workspace-quality-baseline` 分支 IMPLEMENTED。當前 branch HEAD 為 `632fdcd34c9435367352aa327efbe9c358d6edfa`；該 exact commit 尚無 PR，因此 exact-head CI 尚未觸發，亦未完成 clean-clone evidence、AI Verifier 或 M01 Gate。M01 狀態是 IN_PROGRESS，不是 READY、VERIFIED 或 ACCEPTED。
+M00 已 ACCEPTED。M01 / V0.1 已進入實作：Rust 1.100.1、Edition 2024 與 Windows/Linux target matrix 已凍結；workspace、library/CLI、deterministic tests、Rust CI、build guide、ADR-013 和 frozen baseline 已在 `feat/M01-001-rust-workspace-quality-baseline` 分支 IMPLEMENTED。當前 branch HEAD 為 `632fdcd34c9435367352aa327efbe9c358d6edfa`；PR #7 的 CI 已 checkout 此 exact head，並在 Windows／Linux 通過文件驗證、Rust fmt/check/Clippy/test/doc/build/CLI smoke。CI runner 使用乾淨的 exact-head checkout；尚待獨立 AI Verifier 與 M01 Gate。M01 狀態仍是 IN_PROGRESS，不是 ACCEPTED。
 
 當前允許：
 - 完成 M01 的精確提交 CI（Windows／Linux）與 clean-clone reproducibility；
