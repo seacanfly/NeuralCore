@@ -26,7 +26,7 @@ Requirements: FR-004, FR-015; NFR-001, NFR-002, NFR-003, NFR-005, NFR-006, NFR-0
 - A stateless-per-episode `ActivationEngine` that operates on `&mut SparseGraph`; it does not own the graph or concrete `NeuronModel` instances.
 - An active frontier / active queue that schedules only accepted seeds and event-reached candidates.
 - `RegionId` and an external region assignment map; missing assignments resolve to a documented default region.
-- Configurable maximum propagation depth, events processed per simulation step, total activations, activations per region and simulation-step advances.
+- Configurable maximum propagation depth, events processed per simulation step, total activations, activations per region and step advances per run/resume call.
 - A replaceable `ActivationPolicy` contract with deterministic built-in `TopKPerRegionPolicy` and `ThresholdInhibitionPolicy`.
 - A replaceable `InputGate` contract with an explicit allow-all default.
 - Deterministic candidate score aggregation from M03 signed current contributions; inhibitory input reduces the candidate score.
@@ -38,7 +38,7 @@ Requirements: FR-004, FR-015; NFR-001, NFR-002, NFR-003, NFR-005, NFR-006, NFR-0
 - STDP, Hebbian learning, eligibility traces, homeostasis or any weight updates.
 - Structural plasticity, automatic edge creation/deletion or graph rewiring.
 - Knowledge, concept semantics, memory, retrieval, encoder/model adapters or claims of cognition.
-- Persistence of an in-progress activation episode; the engine is stateless between completed episodes and M05 snapshots only at quiescent episode boundaries.
+- Persistence of an in-progress activation episode; continuation state is explicit and resumable in memory, but M05 v1.0 snapshots only completed, quiescent episodes.
 - Parallel/distributed activation scheduling or GPU execution.
 
 ## 4. Frozen episode semantics
@@ -52,7 +52,7 @@ Requirements: FR-004, FR-015; NFR-001, NFR-002, NFR-003, NFR-005, NFR-006, NFR-0
 7. A neuron may activate at most once per episode. A candidate with non-finite score, score not greater than zero, depth above the configured maximum, a rejecting input gate, or an exhausted budget is not activated and receives an explicit trace decision.
 8. The policy receives candidates in deterministic order. Top-K ranks by descending score then ascending `NeuronId`, independently per region. Threshold inhibition admits only candidates whose score is strictly greater than its finite non-negative threshold. The engine additionally enforces global and per-region limits.
 9. Accepted candidates are scheduled in ascending `NeuronId` order for the current completed step. Their resulting M03 events can activate the next frontier at their due steps.
-10. The episode stops when no pending events remain or the configured simulation-step budget is exhausted. If the step budget is exhausted, pending M03 events remain in the graph and are reported; they are not silently discarded.
+10. The episode completes when no pending events remain. If the per-call step-advance budget is exhausted first, return `Suspended(ActivationContinuation)`; pending M03 events remain in the graph and are resumed explicitly. M05 v1.0 snapshots are allowed only after the episode completes and no continuation exists.
 
 ## 5. Allowed paths
 
