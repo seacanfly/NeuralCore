@@ -41,7 +41,7 @@ Spike semantics are discrete: compare the resulting endpoint voltage with the th
 | Case | Initial V (mV) | Current (nA) | Active interval (ms) | Expected V before threshold handling (mV) | Expected spike |
 |---|---:|---:|---:|---:|---|
 | Rest at equilibrium | -65.0 | 0.0 | 1.0 | -65.000000000000000 | No |
-| Leak toward rest | -50.0 | 0.0 | 1.0 | -51.427438729460604 | No |
+| Leak toward rest | -52.0 | 0.0 | 1.0 | -53.237113565532525 | No |
 | Small depolarizing current | -65.0 | 0.05 | 1.0 | -64.524187090179800 | No |
 | Small hyperpolarizing current | -65.0 | -0.05 | 1.0 | -65.475812909820200 | No |
 | Constant depolarizing current | -65.0 | 0.2 | 1.0 | -63.096748360719190 | No |
