@@ -47,7 +47,7 @@
 | M02-001 LIF neuron dynamics | FR-002; NFR-001; NFR-002; NFR-005; NFR-006; NFR-008 | `tasks/M02-001-lif-neuron-dynamics.md`; `docs/decisions/ADR-014-lif-discrete-time-semantics.md`; `docs/benchmarks/M02-001-lif-reference-vectors.md` |
 | Explicitly not covered by M02-001 | FR-001 stable neuron ID lifecycle; FR-003 graph/event propagation; FR-005/006 plasticity | These remain mapped to M03, M06 and M07. M02 has one isolated neuron instance and no neuron registry, synapse or graph. |
 
-M02-001 is ACCEPTED by `docs/gates/M02_GATE_REVIEW_2026-12-20.md`; exact-head Windows/Linux CI, AI Verifier and Gate all passed. PR #9 integration is pending.
+M02-001 is ACCEPTED by `docs/gates/M02_GATE_REVIEW_2026-12-20.md`; exact-head Windows/Linux CI, AI Verifier and Gate all passed. PR #9 is merged to main at `47652a6435f17e32b47500f465ce902c9fbcc3eb`; post-merge CI and backup passed.
 
 ## 3. 最終需求（FTS）追蹤
 
