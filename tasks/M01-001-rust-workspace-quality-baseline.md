@@ -82,7 +82,7 @@ M00 is ACCEPTED and M01-001 is IN_PROGRESS. The toolchain, target matrix and eng
 - M00 Gate decision: ACCEPTED.
 - M01-001 is IN_PROGRESS on `feat/M01-001-rust-workspace-quality-baseline`.
 - Rust 1.100.1 stable, Edition 2024, MSRV 1.100; Windows 2025 MSVC x86_64 and Ubuntu 24.04 Linux x86_64 are frozen.
-- Workspace, library/CLI, tests, docs and Rust CI are IMPLEMENTED on the branch; exact-head CI and clean-clone verification are pending.
+- Workspace, library/CLI, tests, docs and Rust CI are IMPLEMENTED on the branch. PR #7 exact-head CI passed on Ubuntu 24.04 and Windows 2025 using fresh runner checkouts; independent AI verification and M01 Gate acceptance remain pending.
 - Rust/Cargo are unavailable in the current local execution environment, so local Rust commands are NOT RUN; CI on both targets is mandatory.
 - Owner code review, routine merge approval and Git commands are not required; AI owns implementation, CI, independent verification, merge and Gate management.
 
