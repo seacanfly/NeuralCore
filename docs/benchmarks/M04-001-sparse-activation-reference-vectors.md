@@ -48,14 +48,20 @@ Expected selected order is A then B. Equal score 0.70 selects slot 1 before slot
 - At the shared due step, D receives both events in M03 order; D's score is +1.25 nA, depth 2, primary path is B→D because the source ID tie-break is lower.
 - With max depth 1, D is traced as `DepthLimit` and is not activated.
 
-## 5. Budget fixtures
+## 5. Input validation and partial-progress fixtures
+
+- Duplicate seed IDs are rejected before any call to M03 graph mutation; graph step, pending-event count and source spike markers remain unchanged.
+- A policy result containing a duplicate ID or an ID not present in its input candidate set is rejected before scheduling any selected candidate from that step.
+- If scheduling a later accepted source fails (for example, M03 event-ID overflow), earlier successful source schedules remain committed, the failing source schedule is transactional, later sources are skipped, and the returned failure includes the partial report/continuation.
+
+## 6. Budget fixtures
 
 - Per-step event budget 1 with two due events: process the first M03-ordered event, trace the second as `BudgetTruncated`, and do not re-enqueue it.
 - Per-region activation budget 2 with three eligible candidates in one region: exactly two activate; the third is `BudgetTruncated`.
 - Global activation budget includes seeds. If exhausted, no additional target is scheduled.
 - Per-call step-advance budget exhaustion returns an explicit continuation; resuming it with the same graph/policy/gate must produce the same final report as an uninterrupted run. M05 v1.0 snapshot attempts while a continuation exists are rejected.
 
-## 6. Sparse scaling fixture
+## 7. Sparse scaling fixture
 
 Build a deterministic directed chain of exactly 100 reachable neurons, starting from one seed, with exactly 99 chain edges and no outgoing edges from the final node.
 
@@ -66,7 +72,7 @@ Build a deterministic directed chain of exactly 100 reachable neurons, starting 
 
 The full-graph-scan counter is exactly zero in both fixtures. Node-visit increase is 0%, below the 1% maximum.
 
-## 7. Recall and false-activation metrics
+## 8. Recall and false-activation metrics
 
 - Relevant target set is the 100 reachable chain neurons excluding the seed.
 - Recall@K = number of relevant activated targets / 99.
@@ -74,15 +80,15 @@ The full-graph-scan counter is exactly zero in both fixtures. Node-visit increas
 - Report both metrics with activated count and node visits; a lower activation count alone is not a pass.
 - Canonical chain fixture with budget sufficient for all 99 targets: Recall@K = 1.0, False Activation Rate = 0.0.
 
-## 8. Determinism fixture
+## 9. Determinism fixture
 
 Run the same small branching/fan-in graph, seeds, region map, Top-K policy, gate and budgets 100 times using a freshly constructed graph each run. The ordered activated IDs, trace records, counters, final graph current step and pending-event count must be identical.
 
-## 9. Continuation fixture
+## 10. Continuation fixture
 
 Run a graph with a delayed event whose due step exceeds the first call's step-advance budget. The first call must return a continuation with the graph's pending event intact. Resume with the same graph, policy and gate using a sufficient additional step budget; the final active IDs, trace, counters, graph step and pending-event count must equal an uninterrupted run. A snapshot attempt while suspended is rejected.
 
-## 10. Trace fixture
+## 11. Trace fixture
 
 Every candidate trace must include:
 - candidate NeuronId and RegionId;
@@ -91,7 +97,7 @@ Every candidate trace must include:
 - depth, score and deterministic primary path;
 - decision and stable reason code (`Activated`, `InhibitedNonPositive`, `InhibitedThreshold`, `GateRejected`, `DepthLimit`, `AlreadyActivated`, `BudgetTruncated`, `InvalidScore`).
 
-## 11. Benchmark procedure
+## 12. Benchmark procedure
 
 - Build the Base and Noise ×10 fixtures from the same deterministic node/edge insertion sequence.
 - Run five repetitions per fixture.
