@@ -77,6 +77,16 @@ NeuralCore 的最終目標是一套可長期運行、具有自組織神經結構
 
 **驗收方式：**以注入錯誤資料、矛盾資料和分布變化的實驗，測試錯誤發現、修正速度、錯誤擴散範圍和回滾能力。
 
+### FTS-008 — 全系統可替換與運行時熱切換
+
+- 所有主要子系統均有穩定、版本化且可獨立實作的能力契約；更換某一實作不要求修改無關呼叫端。
+- 可切換神經網絡實例、神經元模型、圖／計算後端、激活算法、各種學習規則、感知 encoder、資料集、知識／記憶／檢索後端、持久化、排程及外部整合。
+- 在契約與狀態相容的 H0/H1 情況下，切換不重啟 NeuralCore host；H2 有狀態切換透過背景遷移、驗證、原子啟用、舊 generation 排空和 rollback 完成。
+- 切換過程不丟失或重複已接受事件，不產生混合 generation，不破壞學習狀態；不相容的 schema 或 representation space 必須遷移／對齊並保留舊版本。
+- host process / runtime ABI / process-wide dependency 的不相容更新可使用受控重啟或 rolling replacement（H3），不得宣稱其為無重啟熱替換。
+
+**驗收方式：**同一 capability 至少有兩種獨立實作通過共通 conformance suite；對運行中的實際 workload 重複切換，測量切換延遲、服務中斷、吞吐、記憶體峰值、遺失／重複事件、狀態一致性與 rollback；注入 prepare、migration、activation、health-check 和舊 generation drain 故障，驗證舊版本仍可恢復。數值門檻在對應 milestone benchmark 開始前凍結。
+
 ## 3. 最終模組狀態
 
 最終系統應由下列可獨立演進的部分組成：
@@ -94,8 +104,8 @@ NeuralCore 的最終目標是一套可長期運行、具有自組織神經結構
 | Prediction & Evaluation Layer | 預測、誤差、回饋、泛化和自我評估 |
 | Replay & Consolidation Layer | 舊知識重放、鞏固和持續學習 |
 | Persistence Layer | 快照、事件日誌、版本遷移和恢復 |
-| Adapter / Integration Layer | 連接本地模型、外部模型、資料源和其他應用 |
-| Observability Layer | 網絡視覺化、路徑解釋、性能及健康監控 |
+| Adapter / Integration Layer | 連接本地模型、外部模型、資料源和其他應用；由 registry 依版本與 capability 動態選擇 |
+| Observability Layer | 網絡視覺化、路徑解釋、性能及健康監控 |\n| Runtime Host & Module Registry | 能力註冊、版本協商、實例生命週期、運行中原子切換、generation 管理、排空與回滾 |
 
 ## 4. 最終部署與模型可替換要求
 
@@ -140,6 +150,10 @@ NeuralCore 的最終目標是一套可長期運行、具有自組織神經結構
 - [ ] Windows／Linux 支援經過實際測試。
 - [ ] 性能和規模有硬體與數據支持。
 - [ ] 所有主要能力有自動測試、基準和可審查文件。
+
+- [ ] 每種核心能力至少有兩個獨立實作通過同一 contract/conformance suite，且呼叫端不需要針對實作修改源碼。
+- [ ] H0–H2 運行中切換通過原子 generation、狀態一致性、故障注入、排空和回滾測試；H3 host 升級邊界已明確標示。
+- [ ] 網絡、算法、encoder、dataset、memory、retrieval 和 persistence 均具有獨立版本、遷移／相容策略與操作記錄。
 
 ## 7. 永久不可丟失的最終原則
 

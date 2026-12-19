@@ -72,3 +72,21 @@
 **決策：**LLM 可以是可選 encoder、抽取器、教師或評估器，但 NeuralCore 的神經圖、學習狀態和記憶必須獨立保存與運行。  
 **理由：**使用者最終目標是自主改變內部神經連接的系統，而不是只包裝一個現成模型。  
 **限制：**外部模型在初期可大幅提高語義輸入品質；完全自主感知是長期研究事項。
+
+
+## ADR-011：全系統模組化、可替換與運行時熱重配
+
+**狀態：Accepted**
+
+**決策：**採用 `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md` 作為全專案強制架構標準。各主要能力以版本化 contracts/ports 隔離；呼叫方依賴能力而非具體實作。Runtime host 負責 module registry、manifest/capability negotiation、configuration generation、instance lifecycle、atomic activation、drain、audit 和 rollback。網絡、算法、encoder、資料集、記憶／檢索、持久化及其他後端均按契約獨立替換。H0–H2 替換以不重啟 host 為目標；不相容 host/runtime/ABI 升級屬 H3，可採受控重啟或 rolling replacement。
+
+**技術約束：**
+- 穩定的 domain ID、contract、schema、event、representation-space 和 runtime-generation 版本彼此獨立。
+- 狀態與算法實作分離；資料和網絡使用不可變 revision，先準備、遷移、驗證，再原子切換。
+- 不把 Rust 原生 ABI 視為跨獨立編譯動態模組的穩定插件 ABI；優先研究 WASM/隔離 worker；只有性能證據足夠時才考慮受限穩定 C ABI。
+- 熱路徑的抽象／dispatch 成本必須實測；允許把動態選擇放在 module/batch 邊界，避免每個 neuron/synapse 操作都付出不必要的成本。
+- 每種宣稱可替換或熱替換的能力，都必須有獨立實作、共通 conformance tests、狀態遷移、原子切換、故障注入及回滾證據。
+
+**理由：**專案需要能在不重寫呼叫端的前提下替換模型、算法、網絡和資料來源；長期運行的認知核心亦必須可升級、可回退、避免供應商鎖定。僅有 trait/adapter 定義不能保證狀態一致、運行中替換或安全卸載，因此必須規範完整 lifecycle。
+
+**限制與分階段方式：**此決策先凍結介面和驗收標準，不表示 M00 已實現熱替換。M01 只建立 Rust workspace／品質基線與基本邊界；registry、插件載入、state migration 和真正熱切換按 M02–M17 對應任務逐步交付。任何具體 WASM runtime、IPC、資料庫或 crate 選型都需在適用 milestone 以基準測試和安全分析決定。

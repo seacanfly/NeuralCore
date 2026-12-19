@@ -1,7 +1,7 @@
 # M00 Gate Review — 2026-12-20
 
 - Milestone: M00 / V0.0 — Specification freeze and engineering governance
-- Decision: IN_PROGRESS pending this PR's final exact-head CI and independent AI verification
+- Decision: IN_PROGRESS — M00-002 architecture specification independently PASS; awaiting final audit-record exact-head CI and a current-main backup/restore refresh before overall M00 Gate decision.
 - Scope: repository documentation, governance and documentation CI only
 - Neural-core implementation: none; no Rust workspace, LIF, neural graph or learning code is included.
 
@@ -15,6 +15,7 @@
 | Main protection waiver and compensating workflow | GOV-EXC-001 + GOV-AUTONOMY-001 | PASS — GitHub remains `protected: false`; no platform protection is claimed |
 | Backup and restore | Bundle SHA-256 `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11`; `git bundle verify`; `git clone --branch main`; `python scripts/validate_docs.py` | PASS — restored commit `950b7b86bcab8355a5a98889af144c6af3604695`; validator passed 20 files, M00–M17 order and Markdown links |
 | Finite M01 task | `tasks/M01-001-rust-workspace-quality-baseline.md` | PASS — Rust workspace only; excludes LIF/neurons/graphs/learning |
+| Modular and runtime hot-swap architecture | `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`, ADR-011, `02`, `03`, `05`, `06`, `12`, `AGENTS` and M01 brief | PASS — PR #2 content head `6f88d40590faaeeb8367445650bb7f03c04ef48f` independently checked; exact-head Documentation CI Run [50521695028](https://github.com/seacanfly/NeuralCore/actions/runs/50521695028) completed successfully on Ubuntu and Windows. The result applies to M00-002 documentation/architecture, not runtime implementation or overall M00 acceptance. |
 | Gate review and AI roles | This file + AI Verifier/Gate Manager decision | PENDING final exact-head CI and separate validation pass |
 
 ## 2. Backup commands and results
@@ -32,16 +33,16 @@ Commands and outcomes:
 - `git clone --branch main <bundle> <restore-dir>`: PASS; restored HEAD matches recorded commit.
 - `python scripts/validate_docs.py` in restored clone: PASS; 20 required files, M00–M17 sequence and local Markdown links.
 
-A second long-term off-device copy is recommended as additional redundancy; routine task execution does not require the owner to manage each backup manually.
+This historical bundle predates PR #1's merge commit `76fb19098a071df06a1460103fb6003513a53218`; it remains a valid recovery point but is not a full backup of the current main. Before M00 acceptance, AI must create and verify an updated bundle containing the current main revision and record its SHA-256/restore result. A second long-term off-device copy is recommended as additional redundancy; routine task execution does not require the owner to manage each backup manually.
 
 ## 3. AI Verifier decision
 
-- Verifier role/model:
-- Validation pass:
-- Exact PR head:
-- Exact CI run:
-- Findings:
-- Result: PENDING
+- Verifier role/model: AI Verifier — separate read-only verification pass (GPT-6).
+- Validation pass: Reviewed the complete PR #2 changed-file list and cross-document contracts, milestones, status and safety boundaries; independently checked the normative architecture and task acceptance criteria.
+- Exact PR content head: `6f88d40590faaeeb8367445650bb7f03c04ef48f`.
+- Exact CI run: [50521695028](https://github.com/seacanfly/NeuralCore/actions/runs/50521695028); Ubuntu and Windows jobs completed with success; required-file, M00–M17 ordering and Markdown link validation steps passed.
+- Findings: PASS — documentation-only scope; versioned contracts and module manifest; control/data-plane separation; registry/lifecycle; immutable revisions; network/algorithm/data replacement semantics; state migration; generation-safe atomic activation/drain/rollback; Rust ABI/plugin safety; H0–H3 boundary; conformance/fault-injection/performance verification; M01 and all future milestone locks preserved. No Rust implementation or runtime hot-swap claim.
+- Result: **PASS for M00-002 architecture specification.** This is not a decision to accept M00 as a whole; the current-main backup/restore refresh and remaining M00 Gate evidence are still outstanding.
 
 ## 4. AI Gate Manager decision
 

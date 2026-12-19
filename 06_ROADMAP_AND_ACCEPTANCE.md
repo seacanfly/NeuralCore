@@ -95,6 +95,7 @@
 8. 選擇性激活需同時測量相關項目的命中率與無關項目的誤激活率，不能只追求低激活比例。
 9. 學習成效必須以回憶、泛化、預測、抗遺忘等 benchmark 驗證，神經元／突觸數量增加不算學習成功。
 10. 數千萬神經元是長期研究目標，不是未經硬體測試的性能承諾。
+11. 所有主要能力必須遵守 `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`：依賴版本化契約、可獨立替換；H0–H2 以不中止 host 的運行時切換為目標，並具備狀態遷移、atomic activation、generation drain 和 rollback 證據。
 
 ## 6. 階段失敗時的處置
 
@@ -122,6 +123,7 @@
 
 ## 8. 權威文件
 
+- 全系統可替換／熱切換架構：`21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`
 - 階段細節：`19_MILESTONE_EXECUTION_SPEC.md`
 - 評估方法和 Gate 規則：`20_EVALUATION_AND_GATE_POLICY.md`
 - 最終目標：`12_FINAL_TARGET_STATE.md`

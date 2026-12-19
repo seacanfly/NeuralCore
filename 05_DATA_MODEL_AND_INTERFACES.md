@@ -227,3 +227,43 @@ Rust C ABI 可作未來互通方案，但不應在最初版本阻礙內部 API �
 - 對所有 unsafe 邊界進行測試。
 
 Python／C++／Godot 等綁定只屬外層接口，不得成為神經核心的必要依賴。
+
+
+## 8. Versioned module contract and manifest
+
+Every runtime-replaceable implementation must publish a manifest with stable module ID, implementation version, provided/required capabilities, contract IDs and supported versions, config schema version, state/snapshot schema versions, representation-space IDs where relevant, runtime/platform requirements, resource limits, trust/isolation mode and determinism/replay properties.
+
+Do not collapse all version fields into one generic version. Keep independently versioned:
+- module implementation;
+- capability/API contract;
+- configuration schema;
+- persistent-state schema;
+- event schema;
+- representation space and encoder provenance;
+- active runtime generation.
+
+At runtime, the host negotiates capabilities and rejects an unsupported required capability or unknown incompatible major version. Optional fields/capabilities may be ignored only when the contract explicitly defines that behavior.
+
+## 9. Stable IDs, data revisions and generation handles
+
+- Every logical network, dataset, knowledge collection, memory snapshot and persisted state has a stable logical ID and immutable revision.
+- Active datasets/snapshots are selected through a catalog or manifest reference; do not mutate the active revision while readers are using it.
+- Each active module instance has a monotonically increasing `generation_id`. Calls and queued events are pinned to a generation or use an explicit idempotent handoff.
+- Recycled runtime slots and domain entity handles use generation-safe IDs. Never use memory addresses as durable identity.
+- Representation vectors declare `representation_space_id`, encoder ID/version, dimensions, dtype, normalization and relevant semantics. Equal dimensions do not imply compatibility.
+- A state migration records source and target schema/version, source and target revision, migration implementation/version, checksum (where applicable), result and rollback reference.
+
+## 10. Runtime lifecycle contract
+
+The host exposes a versioned lifecycle equivalent to:
+`discover → verify → prepare → import/migrate → validate → shadow/canary → activate → drain → finalize`, with rollback at every pre-finalization failure point.
+
+Preparation and validation must not mutate the active instance's durable state. Activation is atomic: each operation observes a complete old or new generation, never an incompatible mixture. Old generations remain alive until requests, callbacks and queued work have safely drained. An operation ID makes retries idempotent.
+
+Stateful modules must declare whether state is compatible, migratable, explicitly reinitializable or not replaceable live. Reinitialization is not allowed to silently erase learned knowledge, memories or user data. Migrations operate on immutable/recoverable source revisions and are validated before the active pointer changes.
+
+Detailed conformance, compatibility, process isolation, rollback and H0–H3 acceptance requirements are normative in `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`.
+
+## 11. Rust plugin boundary
+
+Rust trait objects and compiler-layout-dependent Rust types are suitable for internal host interfaces compiled with the host, but they are not a stable ABI for independently compiled dynamic plugins. External extensions should use a sandboxed WASM/WASI-style runtime or an isolated worker with a versioned message protocol. A stable C ABI with opaque handles is an exception requiring demonstrated need, explicit ownership/error/threading rules and independent safety testing. No Rust `String`, `Vec`, reference or trait object crosses such a foreign ABI boundary.

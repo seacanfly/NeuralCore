@@ -197,3 +197,29 @@ NeuralCore 採用分層、插件式架構。Rust 核心負責神經模擬、動�
 - 第五階段：網絡分區、分層索引、跨區域訊息和可能的多機分片。
 
 不得在尚無基準數據時承諾特定神經元數量、每秒 spike 數或硬體需求。
+
+
+## 8. Runtime host, module registry and lifecycle
+
+The module diagram above describes domain responsibilities. It must be hosted by a runtime control plane that owns module discovery, capability negotiation, version compatibility, lifecycle, generation IDs, routing, health checks, audit records and rollback. The control plane is separated from the high-throughput neural data plane so that runtime indirection does not impose unmeasured per-neuron/per-synapse overhead.
+
+Every independently replaceable module must expose a versioned contract and manifest. A module may depend only on documented ports/events, never another module's private implementation types. Built-in strategies can be selected as runtime instances behind stable internal interfaces. External models, datasets, storage engines and optional processing components remain adapters.
+
+A candidate replacement is prepared and checked while the current implementation stays active. The host imports or migrates state, runs conformance/health checks and (where safe) shadow validation, atomically activates a new generation, drains work pinned to the old generation, and retains a rollback path. No implementation, network or dataset is overwritten in place as the first step.
+
+## 9. Replaceability of neural and learning components
+
+The following boundaries are mandatory:
+
+- **Neuron model:** model-specific state and update behavior are encapsulated; LIF is the first implementation, not a permanent global assumption.
+- **Graph backend:** stable neuron/synapse IDs and logical graph semantics are independent of adjacency/index storage layout.
+- **Activation strategy:** candidate selection, inhibition, Top-K and budget policy are independent strategies with declared deterministic tie-breaking and budget semantics.
+- **Plasticity/learning rules:** STDP, Hebbian, homeostasis, reward modulation and later rules remain independently composable, configurable and versioned; rule ordering is explicit.
+- **Network instance:** topology and learned state have independent revisions; a replacement network is built/restored and validated before routing switches to it.
+- **Encoder/data/memory/persistence:** each is an adapter or backend behind its contract; representation spaces and state schemas are versioned and migrated, never assumed compatible.
+
+The control plane may select and combine these capabilities. The data plane retains optimized internal layouts and batches work at safe dispatch boundaries.
+
+## 10. Normative hot-swap details
+
+The lifecycle, Rust plugin safety rules, immutable dataset revisions, state migration classes, H0–H3 availability levels, rollback conditions and system acceptance tests are defined in `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`. That document is mandatory and authoritative for replaceability/hot-swap questions. This architecture overview must not be interpreted as evidence that any runtime plugin or hot-swap code has already been implemented.

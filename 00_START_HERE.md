@@ -35,6 +35,7 @@ NeuralCore 是一個以 Rust 建立、可持續學習的動態神經計算核心
 20. `docs/PROTOTYPE_AND_CI_POLICY.md` — 測試原型、CI 和 CD 的建立時機與規則。
 21. `docs/research/TECHNOLOGY_RADAR.md` — 非約束性的技術選項和研究引子。
 22. `docs/REPOSITORY_BOOTSTRAP.md` — 本地 Git、遠端 GitHub、main 保護、備份和 CI 設定步驟。
+23. `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md` — 全系統模組化、插件邊界、運行時熱替換、狀態遷移與回滾的強制架構標準。
 
 不要只讀本檔便直接大幅改動架構。若任務只涉及一個模組，可再讀該模組所屬文件。
 
@@ -56,6 +57,7 @@ NeuralCore 是一個以 Rust 建立、可持續學習的動態神經計算核心
 ## 4. 最重要的設計原則
 
 - **核心與模型供應商分離：**任何外部模型都只能透過 adapter 接口接入；不得把某家模型的 SDK、提示格式或專有資料結構滲入核心。
+- **全系統可替換與熱重配：**功能模組透過版本化契約連接；配置、算法、網絡實例、資料版本和後端應盡可能在不中止 host 的情況下切換，並具備準備、驗證、原子啟用、排空和回滾流程。具體規則以 `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md` 為準。
 - **原始資料可追溯：**每個抽取出的主張、概念及關係都應可追溯來源、時間、處理方法與不確定性。
 - **神經關聯不等於事實：**共同激活、STDP 或權重增加只能表示計算關聯，不能單獨證明語義、真實性或因果性。
 - **稀疏運算優先：**只處理當前活動前沿及其相關連接，不在每個時間步掃描整個網絡。
@@ -101,7 +103,7 @@ NeuralCore 是一個以 Rust 建立、可持續學習的動態神經計算核心
 
 ## 9. 里程碑不可跳階規則（強制）
 
-路線圖按 M00–M17 順序推進。每一階段必須先凍結測試和門檻，再進行實作。通過技術測試只代表 `VERIFIED`；還必須由專案負責人簽核為 `ACCEPTED`，才可解鎖下一階段。未通過時留在當前階段修復，不得由 AI 自行降低門檻、跳過功能或先做後續階段。詳細規格以 `19_MILESTONE_EXECUTION_SPEC.md` 和 `20_EVALUATION_AND_GATE_POLICY.md` 為準。
+路線圖按 M00–M17 順序推進。每一階段必須先凍結測試和門檻，再進行實作。通過技術測試只代表 `VERIFIED`；還必須由 AI Verifier 獨立核驗，並由 AI Gate Manager 記錄 `ACCEPTED` 才可解鎖下一階段。依 GOV-AUTONOMY-001，無需 Owner 逐次手動簽核。未通過時留在當前階段修復，不得由 AI 自行降低門檻、跳過功能或先做後續階段。詳細規格以 `19_MILESTONE_EXECUTION_SPEC.md` 和 `20_EVALUATION_AND_GATE_POLICY.md` 為準。
 
 ## 10. 單檔跨模型上下文
 
@@ -112,11 +114,11 @@ NeuralCore 是一個以 Rust 建立、可持續學習的動態神經計算核心
 
 任何 AI 開始改程式前，必須讀 `PROJECT_LEDGER.md`，檢查真實 Git 狀態，並按照 `13_DEVELOPMENT_WORKFLOW.md` 建立單一任務。AI 只能在任務允許範圍內的隔離分支修改；不得直接修改主分支或覆蓋未提交內容。
 
-`14_CHANGE_CONTROL_AND_AGENT_SAFETY.md` 定義 R0–R3 風險級別和禁止操作。所有 R2/R3 變更必須先提出提案並等待使用者批准。`15_GIT_BRANCH_RELEASE_AND_RECOVERY.md` 定義審查、備份與回滾流程。跨模型交接使用 `16_AI_HANDOFF_AND_TASK_TEMPLATES.md`；實際 repository 安全設定由使用者依 `18_OWNER_SETUP_CHECKLIST.md` 完成並驗證。
+`14_CHANGE_CONTROL_AND_AGENT_SAFETY.md` 定義 R0–R3 風險級別和禁止操作。R2 架構／API／schema／算法變更必須先提出 Change Proposal／ADR，並依 GOV-AUTONOMY-001 由 AI 自主決策、留下證據及獨立驗證；只有 GOV-AUTONOMY-001 保留的 R3／高影響操作才需 Owner 對具體操作授權。`15_GIT_BRANCH_RELEASE_AND_RECOVERY.md` 定義審查、備份與回滾流程。跨模型交接使用 `16_AI_HANDOFF_AND_TASK_TEMPLATES.md`；實際 repository 安全設定由使用者依 `18_OWNER_SETUP_CHECKLIST.md` 完成並驗證。
 
 這些流程是為了降低 AI 誤改風險，不能保證任何工具絕對不會出錯；因此主分支保護、獨立備份、人工審查和可恢復的 commit 必須同時使用。
 
 
 ## 12. 技術探索與原型政策
 
-`docs/research/TECHNOLOGY_RADAR.md` 只提供候選技術、算法和研究方向，不是採用清單或依賴要求。任何候選方案要進入正式架構，必須有當前 milestone 允許的任務、證據、必要 ADR、授權／安全檢查和負責人批准。`docs/PROTOTYPE_AND_CI_POLICY.md` 是測試、原型、CI/CD 的正式政策：M00 只建立文件 CI；M01 才加入 Rust CI；功能測試在相應 milestone 隨實作建立；部署 CD 延後到正式 release 候選階段。
+`docs/research/TECHNOLOGY_RADAR.md` 只提供候選技術、算法和研究方向，不是採用清單或依賴要求。任何候選方案要進入正式架構，必須有當前 milestone 允許的任務、證據、必要 ADR、授權／安全檢查和獨立驗證；R2 常規架構選擇依 GOV-AUTONOMY-001 由 AI 自主決策，保留的高影響事項才需 Owner 授權。`docs/PROTOTYPE_AND_CI_POLICY.md` 是測試、原型、CI/CD 的正式政策：M00 只建立文件 CI；M01 才加入 Rust CI；功能測試在相應 milestone 隨實作建立；部署 CD 延後到正式 release 候選階段。

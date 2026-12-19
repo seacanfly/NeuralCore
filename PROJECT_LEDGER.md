@@ -1,22 +1,26 @@
 # NeuralCore 專案即時狀態帳本
 
 > 此文件是跨 AI 交接的單一狀態摘要。每次接受任務、開始實作、完成驗收或發生事故時更新。
-> 文件基線：0.4.0。軟體 milestone 與文件版本是兩個不同概念。
+> 文件基線：0.5.0。軟體 milestone 與文件版本是兩個不同概念。
 
 ## 1. 當前狀態
 
 | 欄位 | 值 |
 |---|---|
 | 專案階段 | M00 / V0.0 — 規格凍結與工程治理準備 |
-| 核心實作 | 尚無已驗收 Rust 核心實作 |
-| 目前 active task | M00 遠端 Repository 狀態稽核與文件校正；PR 分支：`chore/m00-remote-state-audit` |
+| 核心實作 | 尚無已驗收 Rust 核心實作；熱替換目前是規格，不是程式功能 |
+| 目前 active task | M00-002 — Modular and runtime hot-swap architecture standard |
 | GitHub repository | [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore)，Private |
 | 預設分支 | `main` |
-| 稽核基準 commit | `950b7b86bcab8355a5a98889af144c6af3604695`（2026-12-20 稽核時的 main HEAD） |
-| 本地 clone 的 branch／origin／工作目錄 | UNKNOWN；尚未檢查使用者電腦上的本地 Git 狀態 |
-| main branch protection | 未啟用；GitHub API 回報 `protected: false`；GOV-EXC-001 記錄 Owner 豁免，GOV-AUTONOMY-001 授權 AI 執行 PR 驗證與合併 |
-| 最近成功 CI | main push Run `50513484944`；PR exact-head 驗證在 [PR #1 Checks](https://github.com/seacanfly/NeuralCore/pull/1) 即時核對；不得沿用舊 head 的 CI 結果 |
-| 最近更新 | 2026-12-20：Owner 委派常規技術決策、PR 合併及 evidence-based Gate acceptance 給 AI |
+| PR #1 | 已於 2026-12-20（JST）合併；merge commit `76fb19098a071df06a1460103fb6003513a53218` |
+| M00-002 branch／PR | `docs/m00-modular-hot-swap-architecture` / [PR #2](https://github.com/seacanfly/NeuralCore/pull/2)，OPEN；head SHA 和 exact-head CI 以 live PR 查詢為準 |
+| PR #2 task base main HEAD | `76fb19098a071df06a1460103fb6003513a53218` |
+| 本地 clone 的 branch／origin／工作目錄 | UNKNOWN；尚未檢查 Owner 電腦上的本地 Git 狀態 |
+| main branch protection | 未啟用；GitHub API 回報 `protected: false`；GOV-EXC-001 記錄 Owner 豁免，GOV-AUTONOMY-001 授權 AI 執行精確 head CI／Verifier／Integrator 流程 |
+| 已完成的 main CI | [Run 50520259956](https://github.com/seacanfly/NeuralCore/actions/runs/50520259956)，commit `76fb19098a071df06a1460103fb6003513a53218`，Ubuntu／Windows jobs success |
+| PR #1 最終 head CI | [Run 50520201234](https://github.com/seacanfly/NeuralCore/actions/runs/50520201234)，head `b80c0a68e8881f9e9712327dc42980ef9d9f331c`，Ubuntu／Windows jobs success |
+| PR #2 latest CI | Architecture content head `6f88d40590faaeeb8367445650bb7f03c04ef48f` Run `50521695028` Ubuntu／Windows success；後續 audit/status-only commit 的 exact-head CI 必須在整合前重新核對 [PR #2 Checks](https://github.com/seacanfly/NeuralCore/pull/2) |
+| 最近更新 | 2026-12-20：PR #1 已合併；M00-002 已加入全系統模組化／熱替換規範和 ADR-011，PR #2 等待 CI／AI Verifier |
 
 ## 2. 目前已確認
 
@@ -26,54 +30,50 @@
 - 知識主張需保留來源、上下文、不確定性和矛盾狀態。
 - 神經共同激活不等於事實或因果。
 - AI Technical Lead 可在既定目標內自主作技術／架構決策並記錄 ADR；AI 不可直接寫入 `main`，PR 合併需符合 GOV-AUTONOMY-001。
+- 新增 `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`：強制規定 contracts/ports、module registry、version negotiation、state/data revisions、atomic activation、generation drain、rollback、Rust plugin ABI safety 和 H0–H3 hot-swap availability levels。
+- ADR-011 已接受；主要能力的目標包括 network instance、neuron model、graph/compute backend、activation/plasticity/learning algorithms、encoder、dataset、knowledge/memory/retrieval、persistence、scheduler、I/O 和 observability。
+- H0–H2 以 host process 不重啟為目標；H3 host/runtime/ABI 不相容升級允許受控重啟或 rolling replacement。
+- PR #2 只修改文件和文件驗證器，不包含 Rust 神經引擎、插件載入器或熱替換執行碼。
 
-## 3. 目前未完成
+## 3. 目前未完成／不可宣稱已完成
 
+- M00-002 PR #2 的最新 exact-head CI、獨立 AI Verifier 檢查和整合。
+- 更新到包含目前 main HEAD 的最新 Git bundle，並重新驗證 restore clone；現有 Bundle 是歷史恢復點，不是目前 main 的最新完整備份。
+- 完成 M00 AI Gate Review；所有 mandatory criteria 通過後由 AI Gate Manager 記錄 ACCEPTED。
 - 建立 Rust workspace／工程品質基線（M01；M00 Gate 尚未接受）。
-- LIF、稀疏神經圖、STDP、結構可塑性、知識輸入、記憶、adapter 和持久化均未實作。
-- 完成本次 AI autonomy policy PR 的 exact-head CI 與獨立 Verifier 檢查。
-- 完成 M00 AI Gate Review；所有硬性條件通過後由 AI Gate Manager 記錄 ACCEPTED。
+- LIF、稀疏神經圖、STDP、結構可塑性、知識輸入、記憶、encoder、runtime module registry、真正的 hot-swap 和持久化均未實作。
 - 大規模神經元效能和學習 benchmark 屬於未來階段。
 
 ## 4. Active Task 登記
 
 | 欄位 | 值 |
 |---|---|
-| Task ID | M00-REPO-AUDIT |
-| Owner | Project owner |
-| AI／工具 | GitHub connector + documentation validation |
+| Task ID | M00-002 |
+| Task | Modular and runtime hot-swap architecture standard |
+| Owner | Project owner；常規架構決策依 GOV-AUTONOMY-001 委派 AI |
+| AI／工具 | AI Technical Lead + GitHub repository integration + independent AI Verifier |
 | Milestone | M00 |
-| Branch／PR | `chore/m00-remote-state-audit` / [PR #1](https://github.com/seacanfly/NeuralCore/pull/1) |
-| PR HEAD | Tracked live in [PR #1](https://github.com/seacanfly/NeuralCore/pull/1); AI Integrator must re-read the current head SHA before merge |
-| 風險級別 | R0 文件校正 + Owner-approved repository policy exception |
-| 狀態 | 文件更新已提交；最新 PR CI Run `50516966636` 已通過（Ubuntu／Windows）；等待 Owner 檢查及整合 |
-
-新任務建立時複製 `templates/TASK_BRIEF.md`，並填入：
-
-- Task ID：
-- Owner：
-- AI／工具：
-- Milestone：
-- Branch／worktree：
-- 允許修改路徑：
-- 風險級別：
-- 使用者批准狀態：
-- 基準 commit：
-- 驗收條件：
-- 預計／實際測試：
+| Branch／PR | `docs/m00-modular-hot-swap-architecture` / [PR #2](https://github.com/seacanfly/NeuralCore/pull/2) |
+| PR HEAD | Tracked live in PR #2; AI Integrator must re-read exact latest head SHA before merge |
+| Base commit | `76fb19098a071df06a1460103fb6003513a53218` |
+| 風險級別 | R2 architecture/interface contract; documentation-only change under GOV-AUTONOMY-001 |
+| 允許修改路徑 | Task brief、21、02、03、05、06、09、12、19、AGENTS、README、00_START_HERE、01、PROJECT_LEDGER、M00 Gate Review、M01 brief、docs validator |
+| 狀態 | 架構內容已由 AI Verifier PASS（content head `6f88d40590faaeeb8367445650bb7f03c04ef48f`，Run `50521695028`）；後續 audit/status-only commits 的 exact-head CI 待確認；未合併、未宣稱 runtime 已實作 |
 
 ## 5. 已驗收功能登記
 
-目前沒有已驗收的 Rust 功能。之後只登記狀態為 `VERIFIED` 的成果，並附測試證據和 commit hash。
+目前沒有已驗收的 Rust 功能。之後只登記狀態為 `VERIFIED` 的成果，並附測試證據和 commit hash。Architecture specification/ADR 是文件交付，不代表對應 runtime capability 已 implemented 或 hot-swappable。
 
 ## 6. 未解決問題／風險
 
 - main 目前沒有平台層保護，GitHub branch API 明確回報 `protected: false`；GOV-EXC-001 與 GOV-AUTONOMY-001 定義 AI 管理的 task branch → PR → exact-head CI → AI verification → AI merge 補償流程。這不是平台技術防護。
 - GitHub Rulesets API 的方案限制僅作背景記錄；不升級方案、不改變 Private visibility。
-- PR CI 曾在 Ubuntu／Windows 成功；checks 不設為平台 required status checks，AI Integrator 必須對最新 exact PR head 核驗所有 workflow jobs success 後才能合併。
-- Bundle 已在 GitHub 工作倉庫之外保存為可下載恢復 artifact，SHA-256／bundle verify／restore clone／文件驗證器均通過；第二份異地副本為建議冗餘。
+- PR CI checks 不設為平台 required status checks；AI Integrator 必須對最新 exact PR head 核驗所有 workflow jobs success 後才能合併。
+- 現有 Bundle：`/mnt/data/NeuralCore_backups/NeuralCore-main-2026-12-20.bundle`，SHA-256 `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11`，恢復 commit `950b7b86bcab8355a5a98889af144c6af3604695`。它早於 PR #1 merge commit `76fb19098a071df06a1460103fb6003513a53218`，僅可作歷史恢復點；Gate 接受前需更新並驗證涵蓋 current main 的 Bundle。
 - 本地 clone 的 `origin`、未提交變更與目前 branch 尚未從 Owner 電腦確認。
-- 初期知識表示和 encoder 的選擇仍應透過獨立實驗比較，不應視為永久固定。
+- 不同 encoder 的 representation space 不可僅憑相同維度視為相容；新模型替換需 alignment 或 migration。
+- Rust native ABI 不穩定；尚未選定具體 WASM runtime、IPC framework 或 plugin host。選型留給適用 milestone 的 benchmark/security review。
+- 熱切換的 latency、throughput、memory overhead 和可接受 cutover 需要在相應 benchmark 凍結後實測，不能預設性能數字。
 - 大規模神經元效能仍屬待測研究目標。
 
 ## 7. 更新規則
@@ -83,18 +83,17 @@
 - 換 AI 前更新 active task、branch、HEAD、未完成項目和失敗測試。
 - 若文件狀態與實際 Git／測試不同，以實際檢查結果為準，並立刻修正帳本。
 
-
 ## 8. 強制里程碑鎖狀態
 
 | 欄位 | 值 |
 |---|---|
 | Current milestone | M00 / V0.0 |
-| Current milestone status | IN_PROGRESS — GOV-EXC-001 和 GOV-AUTONOMY-001 已記錄；Bundle 已驗證；待 autonomy policy PR CI、獨立驗證、M01 Brief 和 AI Gate Review 完成 |
+| Current milestone status | IN_PROGRESS — PR #1 merged; M00-002 architecture spec/ADR-011 proposed in PR #2; architecture verifier PASS; awaiting final exact-head CI and current-main backup/restore refresh |
 | Previous milestone | N/A |
 | Next milestone | M01 / V0.1，LOCKED |
 | Next milestone unlock condition | M00 全部 Gate criteria 通過，AI Verifier PASS，AI Gate Manager 記錄 ACCEPTED |
-| Frozen benchmark spec | M00 文件一致性、AI 委派政策、CI／PR 流程、分支保護例外及 backup recovery evidence；待 AI Gate Review |
-| AI Gate Manager acceptance record | 待 M00 Gate Review 完成後記錄；不需 Owner 逐次簽核 |
+| Frozen benchmark/spec | M00 文件一致性、AI 委派政策、CI／PR 流程、分支保護例外、backup recovery evidence 和 modular/runtime hot-swap architecture |
+| AI Gate Manager acceptance record | PENDING；待 M00 Gate Review 完成，不需 Owner 逐次手動簽核 |
 
 ## 9. 里程碑規則
 
@@ -104,35 +103,34 @@
 - 每個 Gate Review 和 Benchmark Spec 保存於 repository，並關聯 commit/hash。
 - 如果 Gate 失敗，保持在同一 milestone，記錄根因並修復；不跳階。
 
-
 ## 10. GitHub 遠端、CI 與備份稽核（2026-12-20）
 
 | 項目 | 實際狀態／證據 |
 |---|---|
 | GitHub repository | [https://github.com/seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore)，Private |
 | Default branch | `main` |
-| 稽核基準 main HEAD | `950b7b86bcab8355a5a98889af144c6af3604695` |
-| Repository object format | SHA-1；本地 backup bundle 亦明確記錄 SHA-1 |
+| PR #1 merge commit／M00-002 base | `76fb19098a071df06a1460103fb6003513a53218` |
+| Repository object format | SHA-1；歷史 backup bundle 亦明確記錄 SHA-1 |
 | Owner 電腦上的 local `origin` | UNKNOWN；需要在 Owner 本地 clone 執行 `git remote -v` 核實 |
-| Branch protection | **未啟用**；`GET /repos/seacanfly/NeuralCore/branches/main` 回傳 `protected: false` |
-| Rulesets | API 讀取回傳 403，訊息為需升級 GitHub Pro 或將 repository 公開；官方方案說明：Free 僅對 Public repository 提供 protected branches / rulesets，Private repository 需 Pro、Team 或 Enterprise |
+| Branch protection | **未啟用**；GitHub API 回傳 `protected: false` |
+| Rulesets | API 讀取回傳 403；依先前已核實之方案限制，目前不升級方案、不公開 repository |
 | Documentation workflow | `.github/workflows/docs-ci.yml`，狀態 `active`；權限 `contents: read`，checkout action 固定至完整 commit SHA |
-| 最近成功 CI | [Run 50513484944](https://github.com/seacanfly/NeuralCore/actions/runs/50513484944)，push 事件，commit `950b7b86bcab8355a5a98889af144c6af3604695` |
-| CI jobs | main push Run `50513484944` 的 Ubuntu／Windows jobs success；每次 PR merge 必須核對目前 head 的 Ubuntu／Windows jobs |
+| 最新已完成 main CI | [Run 50520259956](https://github.com/seacanfly/NeuralCore/actions/runs/50520259956)，push 事件，commit `76fb19098a071df06a1460103fb6003513a53218`；Ubuntu／Windows success |
+| PR #1 exact-head CI | [Run 50520201234](https://github.com/seacanfly/NeuralCore/actions/runs/50520201234)，commit `b80c0a68e8881f9e9712327dc42980ef9d9f331c`；Ubuntu／Windows success |
+| PR #2 exact-head CI | [PR #2 Checks](https://github.com/seacanfly/NeuralCore/pull/2)；合併前需對最新 live head 確認所有 jobs success |
 | Required status checks | 平台未設定；依 GOV-AUTONOMY-001，由 AI Integrator 手動核驗 exact-head jobs |
-| Git bundle | `/mnt/data/NeuralCore_backups/NeuralCore-main-2026-12-20.bundle` |
-| Bundle SHA-256 | `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11` |
-| Bundle ref／恢復 commit | `refs/heads/main` → `950b7b86bcab8355a5a98889af144c6af3604695`；恢復後檔案檢查通過 |
-| Bundle restore procedure | `git clone --branch main <bundle-path> <restore-dir>`；已實測成功 |
-| 獨立／異地備份 | GitHub 工作倉庫之外的 Bundle artifact 可下載，已驗證 restore；額外 owner-controlled off-device copy 建議保存作冗餘 |
+| 歷史 Git bundle | `/mnt/data/NeuralCore_backups/NeuralCore-main-2026-12-20.bundle` |
+| 歷史 Bundle SHA-256 | `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11` |
+| 歷史 Bundle ref／恢復 commit | `refs/heads/main` → `950b7b86bcab8355a5a98889af144c6af3604695`；restore 已實測通過，但 Bundle 不包含 PR #1 merge |
+| 最新 main Bundle | 尚未建立／驗證；是 M00 Gate 的未完成項 |
 | Cargo workspace / Rust CI | 未建立，留給 M01（M00 ACCEPTED 後） |
 | Feature prototype | 不提前建立；按 M02 及後續階段規格建立小型、可驗收原型 |
-| CD / release publish | 未建立；待 M13 release gate 與獨立批准 |
+| CD / release publish | 未建立；待 M13 release gate 與必要授權 |
 
 ### M00 Gate 狀態
 
-M00 仍為 `IN_PROGRESS`。GitHub main push／PR 雙平台 CI 已有成功證據；GOV-EXC-001 分支保護例外與 GOV-AUTONOMY-001 AI 整合／Gate 授權已記錄；Bundle 完整性、可下載副本與恢復測試已通過。尚待本次最新 HEAD CI、AI Verifier 的文件一致性檢查、M01 Brief 和 AI Gate Review。M01 維持 LOCKED。
+M00 仍為 `IN_PROGRESS`。PR #1 已合併；main push 和 PR #1 final-head CI 的 Ubuntu／Windows jobs 均成功。M00-002 的規範已加入 PR #2，尚待最新 exact-head CI、獨立 AI Verifier 核對，以及更新至 current main 的 Bundle/restore 證據。M01 維持 LOCKED。
 
 ## 11. 目前 Gate 狀態
 
-M00 目前仍為 `IN_PROGRESS`。已完成分支保護豁免記錄、AI 自主管理政策、main push／PR CI、Bundle SHA-256 和還原 clone 測試。待本次文件更新 CI 通過、AI Verifier 證據核對及 M00 Gate Review；通過後 AI Gate Manager 可記錄 ACCEPTED 並自動開始 M01，不需要 Owner 審查程式碼或批准合併。
+M00 目前仍為 `IN_PROGRESS`。M00-002 的 PR #2 正在進行；待最新 exact-head 雙平台 CI、AI Verifier 對規格和 diff 的獨立核對、最新 main Bundle／restore 證據，以及 Gate Manager 最終記錄。全部 mandatory criteria 通過後可由 AI Gate Manager 記錄 ACCEPTED 並自動開始 M01；無需 Owner 審查程式碼或批准常規合併。
