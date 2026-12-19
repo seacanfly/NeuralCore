@@ -133,7 +133,7 @@ M01 adds Rust build, formatting, Clippy, tests and documentation checks only aft
 - For coding, use a dedicated branch and pull request; avoid granting administrator or ruleset-bypass permission.
 - Do not store personal access tokens in files, prompts, issues, commits or logs.
 - Do not expose secrets to workflows triggered by untrusted pull requests.
-- Any workflow requiring write permissions, release credentials or deployment secrets is R2/R3 and needs a separate approved proposal.
+- AI may maintain routine workflow configuration with least privilege and independent verification. Any workflow requiring new secrets, credential exposure, permission escalation, billing or external deployment remains an Owner-reserved matter.
 
 ## 8. Current status fields to maintain
 
@@ -146,7 +146,7 @@ M01 adds Rust build, formatting, Clippy, tests and documentation checks only aft
 - bundle path, SHA-256, ref, restore commit and exact restore command;
 - owner-controlled independent backup location and restore evidence, or `PENDING`.
 
-A file being present in the repository is not equivalent to a GitHub setting being enabled or a workflow having executed. A successful CI run is not automatically enforced as a merge check. Under the owner's explicit waiver, the owner manually verifies green CI before merging.
+A file being present in the repository is not equivalent to a GitHub setting being enabled or a workflow having executed. A successful CI run is not automatically enforced as a merge check. Under the owner's explicit waiver, AI Integrator manually verifies green exact-head CI before merging; the Owner does not perform routine Git operations or code review.
 ## 9. Official GitHub references
 
 - [Creating a new repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository)
