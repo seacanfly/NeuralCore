@@ -93,7 +93,14 @@ Sequence:
 - Recreate a neuron in the freed slot; the old ID remains stale and cannot receive any event.
 - After any deletion fixture, graph stats and adjacency contain no dangling IDs.
 
-## 6. Frozen invalid-input and transactionality vectors
+## 6. Frozen synapse-update snapshot vector
+
+- Create A→B excitatory 0.5 nA, delay 2; advance/drain to step 1 and schedule A's spike.
+- Update the same SynapseId to inhibitory 0.25 nA, delay 1.
+- Step 2 has no delivery; step 3 delivers the previously scheduled event with the original +0.5 nA contribution and original delivery step 3.
+- A subsequent A spike uses the updated -0.25 nA contribution and delay 1.
+
+## 7. Frozen invalid-input and transactionality vectors
 
 - Unknown/stale source ID: scheduling returns `StaleNeuronId`; queue unchanged.
 - Duplicate source spike at the same completed step: returns `DuplicateSpikeEmission`; queue unchanged.
@@ -104,7 +111,7 @@ Sequence:
 - Drain step out of sequence: returns `OutOfOrderStep`; scheduler state and queued events unchanged.
 - Generation overflow: slot is retired rather than wrapping.
 
-## 7. Determinism fixture
+## 8. Determinism fixture
 
 Repeat the same graph construction and schedule/drain sequence 100 times. Compare:
 - allocated NeuronId and SynapseId values;
