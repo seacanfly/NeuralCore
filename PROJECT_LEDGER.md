@@ -7,7 +7,7 @@
 
 | 欄位 | 值 |
 |---|---|
-| 專案當前階段 | M03 / V0.3 — 稀疏神經圖與脈衝事件傳播（IN_PROGRESS；M03-001 brief、ADR-015、reference vectors v1.0.0 frozen；active implementation branch `feat/M03-001-sparse-graph`） |
+| 專案當前階段 | M03 / V0.3 — 稀疏神經圖與脈衝事件傳播（ACCEPTED by M03 Gate Review；PR #11 integration pending） |
 | M00 Gate | **ACCEPTED**；Gate Review merged in PR #6 |
 | Current main HEAD | `37ce7c3543d1622de52cf96dc05350e1895c728b`；M03 planning PR #10 merged; M02 Gate ACCEPTED and merged |
 | 核心實作 | 尚無已驗收 Rust neural-core 功能；模組化／熱替換目前是正式架構規範，不是已完成的 runtime 功能 |
@@ -143,6 +143,6 @@ M03-001 — sparse graph and deterministic spike-event propagation is IN_PROGRES
 
 The M03 contract freezes generation-safe slot/generation IDs, sparse directed adjacency, one edge per ordered pair, allowed self-edges, non-negative nA weight with separate polarity, positive integer step delays, deterministic event ordering, transactional fan-out scheduling, sequential drains, and deletion cancellation. The graph returns ordered delivery records; it does not own or step concrete neuron models. M03 does not include plasticity, structural growth/pruning, sparse activation policy, persistence, knowledge, memory, distributed scheduling or hot swap.
 
-Implementation updated code head `8804c06915b742a89405b77ad5661efacdadd305` passed exact-head Documentation CI `50538477269` and Rust CI `50538477293` on Windows/Linux. All 58 tests passed per OS (0 failures); formatting, check, Clippy, docs, build, CLI smoke, LIF demo/benchmark, graph demo and graph benchmark passed. Graph demo ended with 4 neurons, 4 synapses, 0 pending events at step 4. The 5-run informational benchmark passed with exact frozen event counts (5,750/57,500 scheduled and delivered); no performance threshold is claimed. Next evidence: docs-only clean-checkout repeat on the identical updated code tree, final AI Verifier confirmation and M03 Gate Review before M04/M05 work is unlocked.
+Implementation updated code head `8804c06915b742a89405b77ad5661efacdadd305` passed exact-head Documentation CI `50538477269` and Rust CI `50538477293` on Windows/Linux; clean-checkout repeat on docs-only head `e2d410b9d8de551718d330075d76f2d0cb991714` passed Documentation CI `50538626314` and Rust CI `50538626426`. All 58 tests passed per OS (0 failures); formatting, check, Clippy, docs, build, CLI smoke, LIF demo/benchmark, graph demo and graph benchmark passed. Graph demo ended with 4 neurons, 4 synapses, 0 pending events at step 4. The 5-run informational benchmark passed with exact frozen event counts (5,750/57,500 scheduled and delivered); no performance threshold is claimed. M03 Gate Review ACCEPTED; PR #11 is ready for integration. Next evidence after merge: post-merge Documentation CI, Rust CI and Repository Backup on the exact main HEAD. M04 sparse activation and M05 persistence work are unlocked by the M03 Gate.
 
 The AI Technical Lead owns implementation and technical choices. The Owner does not review source code or perform routine Git operations/merge approvals.
