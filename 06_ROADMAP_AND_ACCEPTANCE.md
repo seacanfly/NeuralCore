@@ -110,10 +110,10 @@
 
 ## 7. 目前真正允許做什麼
 
-目前為 M00。2026-12-20 已核實 GitHub Private repository、main HEAD、Documentation CI 的 Ubuntu／Windows 成功紀錄，以及可恢復至相同 commit 的 Git bundle。main branch API 回報 `protected: false`；目前 Private 方案無法使用 branch protection／rulesets，需 Owner 決定是否升級，不能擅自改成 Public。Owner 控制的異地備份副本與 M00 Gate Review 仍待完成。當前允許：
+目前為 M00。2026-12-20 已核實 GitHub Private repository、main HEAD、main push 與 PR 的 Ubuntu／Windows Documentation CI 成功紀錄，以及可恢復至相同 commit 的 Git bundle。main branch API 回報 `protected: false`；Owner 已批准不啟用平台保護，決策及人工補償流程見 GOV-EXC-001。Owner 控制的獨立備份副本與 M00 Gate Review 仍待完成。當前允許：
 
 - 審閱、修正和凍結 M00 規格；
-- 檢查並配置實際 Git Repository 保護；
+- 維持 GOV-EXC-001 中的人工分支／PR／CI／Owner review 補償流程，不要求啟用平台 branch protection；
 - 建立 M01 任務 Brief 和預先驗收方案；
 - 在 M00 被接受後，開始 M01。
 

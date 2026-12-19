@@ -14,9 +14,9 @@
 | 預設分支 | `main` |
 | 稽核基準 commit | `950b7b86bcab8355a5a98889af144c6af3604695`（2026-12-20 稽核時的 main HEAD） |
 | 本地 clone 的 branch／origin／工作目錄 | UNKNOWN；尚未檢查使用者電腦上的本地 Git 狀態 |
-| main branch protection | 未啟用；GitHub branch API 回報 `protected: false` |
-| 最近成功 CI | Documentation CI，Run `50513484944`；Ubuntu 與 Windows jobs 均成功 |
-| 最近更新 | 2026-12-20：確認 GitHub 遠端、main 保護狀態、雙平台文件 CI 與 Git bundle 恢復 |
+| main branch protection | 未啟用；GitHub branch API 回報 `protected: false`；Owner 已明確批准例外 GOV-EXC-001，採人工 PR 流程 |
+| 最近成功 CI | main push Run `50513484944`；PR run `50515593449`；Ubuntu 與 Windows jobs 均成功 |
+| 最近更新 | 2026-12-20：記錄 Owner 不啟用分支保護的決定、人工替代流程、雙平台 PR CI 與 Git bundle 恢復 |
 
 ## 2. 目前已確認
 
@@ -33,14 +33,24 @@
 - M01 Rust workspace／CI 基線；M02 LIF 神經元核心；
 - 稀疏突觸圖、STDP、結構可塑性；
 - 知識輸入、記憶、adapter、持久化；
-- **啟用 main 分支的 GitHub 平台保護與 required status checks**：目前為 Private repository；GitHub 官方方案說明指出，Private repository 的 protected branches / rulesets 需要 Pro、Team 或 Enterprise。Owner 尚未決定升級方案；不得擅自將 repository 改為 Public；
 - **Owner 自行保存一份獨立備份**：目前可用 bundle 已在本執行環境驗證，但 Owner 的電腦／外部磁碟／獨立雲端位置是否已有副本 UNKNOWN；
 - 完成 M00 Gate Review 與 Owner 明確 ACCEPTED；
 - 所有性能及學習能力 benchmark。
 
 ## 4. Active Task 登記
 
-沒有 active task。建立任務時複製 `templates/TASK_BRIEF.md`，並填入：
+| 欄位 | 值 |
+|---|---|
+| Task ID | M00-REPO-AUDIT |
+| Owner | Project owner |
+| AI／工具 | GitHub connector + documentation validation |
+| Milestone | M00 |
+| Branch／PR | `chore/m00-remote-state-audit` / [PR #1](https://github.com/seacanfly/NeuralCore/pull/1) |
+| Commit | `5790772f80db73f307b59fd0cecc6e4558bd6bcd` |
+| 風險級別 | R0 文件校正 + Owner-approved repository policy exception |
+| 狀態 | 文件更新已提交；PR CI 待重新執行；等待 Owner 檢查及整合 |
+
+新任務建立時複製 `templates/TASK_BRIEF.md`，並填入：
 
 - Task ID：
 - Owner：
@@ -60,9 +70,9 @@
 
 ## 6. 未解決問題／風險
 
-- main 目前沒有平台層保護，GitHub branch API 明確回報 `protected: false`；在保護啟用前，文件中的 PR-only 規則只是協作政策，不能技術性阻止直接 push。
-- GitHub Rulesets API 對此 Private repository 回傳 403，訊息要求升級 GitHub Pro 或將 repository 公開；官方文件亦列明 Private repository 的 branch protection / rulesets 需 Pro、Team 或 Enterprise。**不得為了啟用保護而自行更改 Private visibility**；由 Owner 決定是否升級。
-- Documentation CI 已有 main push 成功紀錄，但該 status check 尚未被設定為 required check；亦尚未看到 PR 事件的 CI 執行證據。
+- main 目前沒有平台層保護，GitHub branch API 明確回報 `protected: false`；Owner 已明確決定不啟用，並接受由人工 PR 流程補償。這是已記錄的風險例外，不是技術防護。
+- GitHub Rulesets API 的方案限制僅作背景記錄；不升級方案、不改變 Private visibility。
+- PR CI 已實際通過 Ubuntu／Windows；checks 不設為平台 required status checks，合併前由 Owner 手動確認 CI 成功結果。
 - 備份 bundle 在目前工作環境可恢復，Owner 是否已保存至獨立裝置／帳戶仍 UNKNOWN。
 - 本地 clone 的 `origin`、未提交變更與目前 branch 尚未從 Owner 電腦確認。
 - 初期知識表示和 encoder 的選擇仍應透過獨立實驗比較，不應視為永久固定。
@@ -81,11 +91,11 @@
 | 欄位 | 值 |
 |---|---|
 | Current milestone | M00 / V0.0 |
-| Current milestone status | IN_PROGRESS — 文件規格已建立，實際 Repository 保護設定和備份演練待驗證 |
+| Current milestone status | IN_PROGRESS — Owner 已批准不啟用平台 branch protection，GOV-EXC-001 與人工 PR 補償流程已記錄；Owner 獨立備份副本和 Gate Review 待完成 |
 | Previous milestone | N/A |
 | Next milestone | M01 / V0.1，LOCKED |
 | Next milestone unlock condition | M00 全部 Gate criteria 通過，Gate Review 完成，Owner 明確 ACCEPTED |
-| Frozen benchmark spec | M00 文件一致性與 repository protection / recovery evidence，待建立 Gate Review |
+| Frozen benchmark spec | M00 文件一致性、CI／PR 流程、Owner 分支保護例外與 backup recovery evidence；待 Owner Gate Review |
 | Owner acceptance record | 尚無 |
 
 ## 9. 里程碑規則
@@ -111,7 +121,7 @@
 | Documentation workflow | `.github/workflows/docs-ci.yml`，狀態 `active`；權限 `contents: read`，checkout action 固定至完整 commit SHA |
 | 最近成功 CI | [Run 50513484944](https://github.com/seacanfly/NeuralCore/actions/runs/50513484944)，push 事件，commit `950b7b86bcab8355a5a98889af144c6af3604695` |
 | CI jobs | `Validate project specifications (ubuntu-latest)`：success；`Validate project specifications (windows-latest)`：success |
-| Required status checks | 尚未設定／無法由未受保護的 main 證明為強制條件 |
+| Required status checks | 平台未設定；Owner 明確接受此狀態，PR 合併前由 Owner 手動檢查 CI 成功結果 |
 | Git bundle | `/mnt/data/NeuralCore_backups/NeuralCore-main-2026-12-20.bundle` |
 | Bundle SHA-256 | `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11` |
 | Bundle ref／恢復 commit | `refs/heads/main` → `950b7b86bcab8355a5a98889af144c6af3604695`；恢復後檔案檢查通過 |
@@ -123,8 +133,8 @@
 
 ### M00 Gate 狀態
 
-M00 仍為 `IN_PROGRESS`，不是 `VERIFIED` 或 `ACCEPTED`。文件基線、GitHub 遠端、雙平台 Documentation CI 與 bundle 恢復已取得證據；但 main branch protection / required checks 未啟用、Owner 的獨立備份副本未核實、Owner Gate Review 尚未簽核。M01 維持 LOCKED。
+M00 仍為 `IN_PROGRESS`，不是 `VERIFIED` 或 `ACCEPTED`。文件基線、GitHub 遠端、雙平台 main push CI、雙平台 PR CI、Owner 分支保護例外決策與 bundle 恢復已取得證據。GitHub `main` 仍為 `protected: false`，這是 Owner 明確批准的例外，不列為未完成阻塞項；Owner 的獨立備份副本尚未核實，Owner Gate Review 尚未簽核。M01 維持 LOCKED。
 
 ## 11. 目前 Gate 狀態
 
-M00 為 `IN_PROGRESS`，不是 `ACCEPTED`。目前已確認：GitHub Private repository 與 main HEAD；Documentation CI 在 Ubuntu／Windows 的 push run 成功；可從 bundle 恢復出相同 main commit。尚待處理：Private repository 的 GitHub branch protection entitlement（需要 Owner 決定是否升級方案）、將 bundle 保存到 Owner 控制的獨立位置並做恢復演練，以及 Owner 完成 M00 Gate Review。M01 保持 LOCKED。
+M00 為 `IN_PROGRESS`，不是 `ACCEPTED`。目前已確認：GitHub Private repository 與 main HEAD；Documentation CI 的 main push run 和本次 PR run 均在 Ubuntu／Windows 成功；Bundle 完整性及恢復 commit 已核驗；Owner 已批准不啟用 main branch protection，並以 GOV-EXC-001 記錄人工 PR 補償流程。尚待處理：Owner 將 Bundle 保存到自己控制的獨立位置並完成該位置的恢復演練，以及 Owner 完成 M00 Gate Review。M01 保持 LOCKED。

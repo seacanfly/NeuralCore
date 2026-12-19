@@ -19,7 +19,7 @@ This is a research and engineering goal. Do not claim that the design already re
 
 As of 2026-12-20, the project is at **M00 / V0.0: specification freeze and engineering governance preparation**. The design document pack exists, but there is no verified Rust neural-core implementation yet. LIF simulation, sparse propagation, STDP, structural plasticity, knowledge ingestion, memory replay, adapters, persistence, and benchmarks are planned, not completed.
 
-The current active stage is M00 / V0.0 and it is not yet ACCEPTED. M01 is LOCKED. The current audit has verified the remote CI run and bundle recovery, but GitHub main protection is not enabled for this Private repository under the current plan; the owner must decide whether to upgrade the plan (do not change visibility automatically). The owner-controlled independent backup copy and owner Gate Review remain outstanding. After M00 is accepted, M01 creates only the Rust workspace, toolchain and CI baseline. LIF neuron dynamics belong to M02 and cannot begin until M01 is accepted. Follow the detailed milestone specifications; never combine stages for convenience.
+The current active stage is M00 / V0.0 and it is not yet ACCEPTED. M01 is LOCKED. The owner has explicitly waived GitHub platform branch protection; use the documented manual branch → PR → CI → owner review → manual merge process (GOV-EXC-001). Complete the owner-controlled independent backup and M00 Gate Review first. After M00 is accepted, M01 creates only the Rust workspace, toolchain and CI baseline. After M00 is accepted, M01 creates only the Rust workspace, toolchain and CI baseline. LIF neuron dynamics belong to M02 and cannot begin until M01 is accepted. Follow the detailed milestone specifications; never combine stages for convenience.
 
 ## Accepted baseline decisions
 
@@ -127,12 +127,12 @@ Risk classes: R0 documentation-only; R1 local reversible implementation; R2 API/
 
 Every task must have a brief, acceptance criteria, validation plan, implementation report and ledger update. Report exact commands and real test results; mark unrun tests as NOT RUN. Use the templates in `templates/`. For multi-AI handoff, use commits/diffs and `PROJECT_LEDGER.md`, not chat memory. If scope, repository state or safety is uncertain, stop at read-only inspection and ask the user.
 
-The governance pack does not guarantee absolute safety: the owner must also protect the main branch on the hosting platform, keep an independent backup, and review every merge. See `13_DEVELOPMENT_WORKFLOW.md` through `17_REPOSITORY_GOVERNANCE.md`.
+The governance pack does not guarantee absolute safety. For NeuralCore, the owner has explicitly waived platform-level main protection; all contributors must therefore follow GOV-EXC-001's manual PR workflow, keep an independent backup, and require owner review before merge. See `13_DEVELOPMENT_WORKFLOW.md` through `17_REPOSITORY_GOVERNANCE.md`.
 
 
 ## Current milestone lock
 
-As of documentation baseline 0.4.0, the project is at M00 / V0.0. M00 is not yet ACCEPTED: actual repository branch protection, CI evidence and backup recovery rehearsal remain to be verified. M01 is LOCKED. Do not start Rust implementation until M00 owner acceptance is recorded in PROJECT_LEDGER.md.
+As of documentation baseline 0.4.0, the project is at M00 / V0.0. M00 is not yet ACCEPTED: the owner has waived platform branch protection with documented manual compensating controls; CI evidence is green; the owner-controlled independent backup and Gate Review remain outstanding. M01 is LOCKED. Do not start Rust implementation until M00 owner acceptance is recorded in PROJECT_LEDGER.md.
 
 
 ## Repository / workflow update (audit 2026-12-20)
@@ -141,4 +141,4 @@ The remote repository is [seacanfly/NeuralCore](https://github.com/seacanfly/Neu
 
 A Git bundle at `/mnt/data/NeuralCore_backups/NeuralCore-main-2026-12-20.bundle` has SHA-256 `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11` and has been restored to the same main commit in the current execution environment. The owner-controlled off-device copy is not yet verified. Use `git clone --branch main <bundle-path> <restore-dir>` when restoring; the bundle has a `main` ref but no default HEAD symref.
 
-M00 remains IN_PROGRESS and M01 remains LOCKED. Do not start Rust implementation until branch protection / required checks are resolved through an owner-approved path, the owner-controlled independent backup is stored and tested, and the owner records M00 ACCEPTED. The task/governance templates exist under `templates/`; the technology radar remains non-binding. Feature-level prototypes are created only alongside their approved milestones; CD remains deferred until an M13 release candidate and separate approval.
+M00 remains IN_PROGRESS and M01 remains LOCKED. The owner-approved branch-protection waiver is recorded in GOV-EXC-001; do not re-open the plan/visibility question unless the owner changes the decision. Do not start Rust implementation until the owner-controlled independent backup is stored and tested and the owner records M00 ACCEPTED. The task/governance templates exist under `templates/`; the technology radar remains non-binding. Feature-level prototypes are created only alongside their approved milestones; CD remains deferred until an M13 release candidate and separate approval.
