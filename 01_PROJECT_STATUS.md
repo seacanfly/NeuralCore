@@ -77,8 +77,7 @@ M00 被接受後，下一步只允許執行 **M01：建立 Rust workspace、工�
 
 路線圖已細化為 M00–M17，明確規定每階段的前置條件、必做項目、禁止提前實作的範圍、交付物和量化驗收標準。每階段必須先凍結 Benchmark Specification；全部 mandatory criteria 通過後才可標記 VERIFIED，再由專案負責人接受為 ACCEPTED。未接受前下一階段鎖定。詳細資料見 `06_ROADMAP_AND_ACCEPTANCE.md`、`19_MILESTONE_EXECUTION_SPEC.md` 和 `20_EVALUATION_AND_GATE_POLICY.md`。
 
-**目前階段仍是 M00。** GitHub 遠端、雙平台 main push 與 PR CI、Bundle 恢復，以及 Owner 對不啟用平台分支保護的正式例外決定均已記錄。Owner 的獨立備份副本尚未核實，亦尚無 Owner Gate Review。不可將文件或 CI 通過誤報為 M00 ACCEPTED。
-
+**目前階段仍是 M00。** 文件治理已委派 AI 自主管理；GitHub main push 與 PR CI 有成功證據；Bundle 已完成 SHA-256、bundle verify、restore clone 和 docs validator 測試。本次 autonomy PR 最終 HEAD CI、AI Verifier 和 M00 Gate Review 尚待完成。M01 保持 LOCKED。
 
 ## 8. 2026-12-20 GitHub 遠端與備份稽核
 
@@ -86,13 +85,13 @@ M00 被接受後，下一步只允許執行 **M01：建立 Rust workspace、工�
 |---|---|
 | GitHub repository | [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore)，Private |
 | Default branch / audit HEAD | `main` / `950b7b86bcab8355a5a98889af144c6af3604695` |
-| Owner 本地 clone 的 origin | UNKNOWN，需在 Owner 電腦檢查 |
-| GitHub main branch protection | 未啟用；Owner 已批准例外 GOV-EXC-001，採人工 PR／CI／Owner review 流程 |
-| GitHub Rulesets | 目前 Private repository entitlement 不允許；API 回覆需升級 GitHub Pro 或公開 repository。不得擅自改變 visibility |
-| Documentation CI | main push Run `50513484944`、PR Run `50515593449` 均成功；Ubuntu 與 Windows jobs 均通過 |
-| Required status checks | 不設定為平台強制條件；Owner 接受以人工方式檢查 PR CI 成功 |
-| Git bundle | `/mnt/data/NeuralCore_backups/NeuralCore-main-2026-12-20.bundle`；SHA-256 `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11` |
-| Bundle restore | `git clone --branch main <bundle-path> <restore-dir>` 已實測恢復到相同 commit |
-| Owner 獨立備份 | 尚未核實，Owner 需下載後保存至自己的電腦以外／帳戶以外的位置 |
+| Owner 本地 clone 的 origin | UNKNOWN；未檢查 Owner 電腦上的 local clone |
+| GitHub main branch protection | 未啟用；GOV-EXC-001 豁免；依 GOV-AUTONOMY-001 由 AI Integrator 合併 PR |
+| Documentation CI | main push Run `50513484944` 成功；本次 autonomy PR exact-head CI 待驗證 |
+| Required status checks | 不設為平台強制條件；AI Integrator 手動檢查 exact-head workflow jobs |
+| Git bundle | `/mnt/data/NeuralCore_backups/NeuralCore-main-2026-12-20.bundle` |
+| Bundle SHA-256 | `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11` |
+| Bundle restore | `git bundle verify`、`git clone --branch main`、恢復後 `python scripts/validate_docs.py` 均通過 |
+| Cargo workspace / Rust CI | 未建立；屬 M01，需 M00 AI Gate acceptance 後開始 |
 
-Rust workspace / Cargo CI 不存在；屬於 M01，必須等待 M00 被 Owner 接受後再開始。M02 LIF、神經圖與學習功能均維持未實作。M00 狀態仍是 `IN_PROGRESS`。
+Rust workspace / Cargo CI 不存在；屬於 M01。M02 LIF、神經圖與學習功能均維持未實作。M00 狀態仍是 `IN_PROGRESS`。

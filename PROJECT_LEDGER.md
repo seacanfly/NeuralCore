@@ -14,9 +14,9 @@
 | 預設分支 | `main` |
 | 稽核基準 commit | `950b7b86bcab8355a5a98889af144c6af3604695`（2026-12-20 稽核時的 main HEAD） |
 | 本地 clone 的 branch／origin／工作目錄 | UNKNOWN；尚未檢查使用者電腦上的本地 Git 狀態 |
-| main branch protection | 未啟用；GitHub branch API 回報 `protected: false`；Owner 已明確批准例外 GOV-EXC-001，採人工 PR 流程 |
-| 最近成功 CI | main push Run `50513484944`；PR run `50516966636`（PR HEAD `47ac107295754b71961358f4e50e7690f4272ff6`；Ubuntu／Windows jobs 均成功） |
-| 最近更新 | 2026-12-20：記錄 Owner 不啟用分支保護的決定、人工替代流程、雙平台 PR CI 與 Git bundle 恢復 |
+| main branch protection | 未啟用；GitHub API 回報 `protected: false`；GOV-EXC-001 記錄 Owner 豁免，GOV-AUTONOMY-001 授權 AI 執行 PR 驗證與合併 |
+| 最近成功 CI | main push Run `50513484944`；本次 autonomy PR exact-head CI 待驗證（既有 PR CI `50517051649` Ubuntu／Windows success） |
+| 最近更新 | 2026-12-20：Owner 委派常規技術決策、PR 合併及 evidence-based Gate acceptance 給 AI |
 
 ## 2. 目前已確認
 
@@ -25,17 +25,15 @@
 - 外部模型只透過可替換 adapter 接入；不把供應商 SDK 寫入核心。
 - 知識主張需保留來源、上下文、不確定性和矛盾狀態。
 - 神經共同激活不等於事實或因果。
-- AI 協作者不得未經批准改變架構、API、schema、依賴、資料或主分支。
+- AI Technical Lead 可在既定目標內自主作技術／架構決策並記錄 ADR；AI 不可直接寫入 `main`，PR 合併需符合 GOV-AUTONOMY-001。
 
 ## 3. 目前未完成
 
-- 建立實際 Rust workspace；（M01）
-- M01 Rust workspace／CI 基線；M02 LIF 神經元核心；
-- 稀疏突觸圖、STDP、結構可塑性；
-- 知識輸入、記憶、adapter、持久化；
-- **Owner 自行保存一份獨立備份**：目前可用 bundle 已在本執行環境驗證，但 Owner 的電腦／外部磁碟／獨立雲端位置是否已有副本 UNKNOWN；
-- 完成 M00 Gate Review 與 Owner 明確 ACCEPTED；
-- 所有性能及學習能力 benchmark。
+- 建立 Rust workspace／工程品質基線（M01；M00 Gate 尚未接受）。
+- LIF、稀疏神經圖、STDP、結構可塑性、知識輸入、記憶、adapter 和持久化均未實作。
+- 完成本次 AI autonomy policy PR 的 exact-head CI 與獨立 Verifier 檢查。
+- 完成 M00 AI Gate Review；所有硬性條件通過後由 AI Gate Manager 記錄 ACCEPTED。
+- 大規模神經元效能和學習 benchmark 屬於未來階段。
 
 ## 4. Active Task 登記
 
@@ -91,18 +89,18 @@
 | 欄位 | 值 |
 |---|---|
 | Current milestone | M00 / V0.0 |
-| Current milestone status | IN_PROGRESS — Owner 已批准不啟用平台 branch protection，GOV-EXC-001 與人工 PR 補償流程已記錄；Owner 獨立備份副本和 Gate Review 待完成 |
+| Current milestone status | IN_PROGRESS — GOV-EXC-001 和 GOV-AUTONOMY-001 已記錄；Bundle 已驗證；待 autonomy policy PR CI、獨立驗證、M01 Brief 和 AI Gate Review 完成 |
 | Previous milestone | N/A |
 | Next milestone | M01 / V0.1，LOCKED |
-| Next milestone unlock condition | M00 全部 Gate criteria 通過，Gate Review 完成，Owner 明確 ACCEPTED |
+| Next milestone unlock condition | M00 全部 Gate criteria 通過，AI Verifier PASS，AI Gate Manager 記錄 ACCEPTED |
 | Frozen benchmark spec | M00 文件一致性、CI／PR 流程、Owner 分支保護例外與 backup recovery evidence；待 Owner Gate Review |
-| Owner acceptance record | 尚無 |
+| AI Gate Manager acceptance record | 待 M00 Gate Review 完成後記錄；不需 Owner 逐次簽核 |
 
 ## 9. 里程碑規則
 
 - 一次只允許一個 active milestone。
 - 任何 AI 不可提前實作 LOCKED milestone。
-- `VERIFIED` 不等於 `ACCEPTED`；只有 Owner 可以接受 Gate。
+- `VERIFIED` 不等於 `ACCEPTED`；AI Verifier 確認證據後，只有 AI Gate Manager 可記錄 Gate `ACCEPTED`。
 - 每個 Gate Review 和 Benchmark Spec 保存於 repository，並關聯 commit/hash。
 - 如果 Gate 失敗，保持在同一 milestone，記錄根因並修復；不跳階。
 
@@ -133,8 +131,8 @@
 
 ### M00 Gate 狀態
 
-M00 仍為 `IN_PROGRESS`，不是 `VERIFIED` 或 `ACCEPTED`。文件基線、GitHub 遠端、雙平台 main push CI、雙平台 PR CI、Owner 分支保護例外決策與 bundle 恢復已取得證據。GitHub `main` 仍為 `protected: false`，這是 Owner 明確批准的例外，不列為未完成阻塞項；Owner 的獨立備份副本尚未核實，Owner Gate Review 尚未簽核。M01 維持 LOCKED。
+M00 仍為 `IN_PROGRESS`。GitHub main push／PR 雙平台 CI 已有成功證據；GOV-EXC-001 分支保護例外與 GOV-AUTONOMY-001 AI 整合／Gate 授權已記錄；Bundle 完整性、可下載副本與恢復測試已通過。尚待本次最新 HEAD CI、AI Verifier 的文件一致性檢查、M01 Brief 和 AI Gate Review。M01 維持 LOCKED。
 
 ## 11. 目前 Gate 狀態
 
-M00 為 `IN_PROGRESS`，不是 `ACCEPTED`。目前已確認：GitHub Private repository 與 main HEAD；Documentation CI 的 main push run 和本次 PR run 均在 Ubuntu／Windows 成功；Bundle 完整性及恢復 commit 已核驗；Owner 已批准不啟用 main branch protection，並以 GOV-EXC-001 記錄人工 PR 補償流程。尚待處理：Owner 將 Bundle 保存到自己控制的獨立位置並完成該位置的恢復演練，以及 Owner 完成 M00 Gate Review。M01 保持 LOCKED。
+M00 目前仍為 `IN_PROGRESS`。已完成分支保護豁免記錄、AI 自主管理政策、main push／PR CI、Bundle SHA-256 和還原 clone 測試。待本次文件更新 CI 通過、AI Verifier 證據核對及 M00 Gate Review；通過後 AI Gate Manager 可記錄 ACCEPTED 並自動開始 M01，不需要 Owner 審查程式碼或批准合併。
