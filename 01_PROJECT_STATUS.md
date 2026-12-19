@@ -35,6 +35,8 @@ M01 workspace、engineering library/CLI smoke API 和測試已 ACCEPTED 並合�
 | M01 Rust CI / clean-checkout repeat | Run 50532117464；Ubuntu／Windows success on M01 merge tree；same tree as tested PR head |
 | M02 exact-head Documentation CI | Run 50534950527；Ubuntu／Windows success on `84652b6b6fd9338a7ccc16ac1373f8345d5ad206` |
 | M02 exact-head Rust CI | Run 50534950415；Ubuntu／Windows success on `84652b6b6fd9338a7ccc16ac1373f8345d5ad206` |
+| M02 final PR-head Documentation CI | Run 50535585853；Ubuntu／Windows success on `394d0eb487c447e4500e4edb7b1e75286c9dcbf2` |
+| M02 final PR-head Rust CI | Run 50535585872；Ubuntu／Windows success on `394d0eb487c447e4500e4edb7b1e75286c9dcbf2` |
 | Latest main Documentation CI | Run 50533147961；Ubuntu／Windows success on `3359de5639bbf5da4b532b7f77847f472f94f901` |
 | Latest main Rust CI | Run 50533147951；Ubuntu／Windows success on `3359de5639bbf5da4b532b7f77847f472f94f901` |
 | Release / tags | 尚無正式產品 release |
