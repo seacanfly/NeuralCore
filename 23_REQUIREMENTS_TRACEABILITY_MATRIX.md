@@ -47,7 +47,15 @@
 | M02-001 LIF neuron dynamics | FR-002; NFR-001; NFR-002; NFR-005; NFR-006; NFR-008 | `tasks/M02-001-lif-neuron-dynamics.md`; `docs/decisions/ADR-014-lif-discrete-time-semantics.md`; `docs/benchmarks/M02-001-lif-reference-vectors.md` |
 | Explicitly not covered by M02-001 | FR-001 stable neuron ID lifecycle; FR-003 graph/event propagation; FR-005/006 plasticity | These remain mapped to M03, M06 and M07. M02 has one isolated neuron instance and no neuron registry, synapse or graph. |
 
-M02-001 is ACCEPTED by `docs/gates/M02_GATE_REVIEW_2026-12-20.md`; exact-head Windows/Linux CI, AI Verifier and Gate all passed. PR #9 integration is pending.
+M02-001 is ACCEPTED and merged by PR #9 at `47652a6435f17e32b47500f465ce902c9fbcc3eb`; exact-head Windows/Linux CI, AI Verifier, Gate, post-merge CI and Repository Backup all passed.
+
+## 2.2 M03-001 task-level traceability
+
+| Task | Requirement coverage | Frozen implementation / test evidence |
+|---|---|---|
+| M03-001 sparse graph and deterministic spike-event propagation | FR-001; FR-003; FR-015; NFR-001; NFR-002; NFR-003; NFR-005; NFR-006; NFR-008 | tasks/M03-001-sparse-graph-and-event-propagation.md; docs/decisions/ADR-015-sparse-graph-and-event-semantics.md; docs/benchmarks/M03-001-sparse-graph-reference-vectors.md v1.0.0 |
+
+M03-001 is READY for implementation planning handoff: M02 is ACCEPTED and merged; the task brief, ADR-015, reference vectors and benchmark procedure are frozen. No M03 implementation code exists yet. FR-001/FR-003 remain NOT IMPLEMENTED until M03 implementation and Gate acceptance.
 
 ## 3. 最終需求（FTS）追蹤
 
