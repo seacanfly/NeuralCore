@@ -242,9 +242,9 @@ mod tests {
     #[test]
     fn passive_leak_matches_analytic_reference() {
         let mut model =
-            LifNeuron::new(canonical_parameters(), -50.0, 0.0).expect("valid LIF neuron");
+            LifNeuron::new(canonical_parameters(), -52.0, 0.0).expect("valid LIF neuron");
         let report = model.step(0.0).expect("valid step");
-        assert_close(report.membrane_potential_mv, -51.427438729460604);
+        assert_close(report.membrane_potential_mv, -53.237113565532525);
     }
 
     #[test]
