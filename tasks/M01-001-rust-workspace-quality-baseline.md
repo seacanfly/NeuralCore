@@ -20,7 +20,7 @@ Create a reproducible, cross-platform Rust engineering foundation that can build
 ## Prerequisites
 
 - M00 is ACCEPTED by AI Gate Manager under GOV-AUTONOMY-001 (Gate Review `docs/gates/M00_GATE_REVIEW_2026-12-20.md`).
-- Frozen before implementation: Rust stable 1.100.0, Edition 2024, `windows-2025` / `x86_64-pc-windows-msvc`, `ubuntu-24.04` / `x86_64-unknown-linux-gnu`; see the M01-001 benchmark specification.
+- Frozen before implementation: Rust stable 1.100.1, Edition 2024, `windows-2025` / `x86_64-pc-windows-msvc`, `ubuntu-24.04` / `x86_64-unknown-linux-gnu`; see the M01-001 benchmark specification.
 - Existing documentation CI must remain green.
 - All changes use a fresh isolated task branch.
 
@@ -59,7 +59,7 @@ Create a reproducible, cross-platform Rust engineering foundation that can build
 
 ## Frozen environment and validation specification
 
-- Toolchain: Rust 1.100.0 stable, Edition 2024, MSRV 1.100.
+- Toolchain: Rust 1.100.1 stable, Edition 2024, MSRV 1.100.
 - Windows: `windows-2025`, `x86_64-pc-windows-msvc`.
 - Linux: `ubuntu-24.04`, `x86_64-unknown-linux-gnu`.
 - Rust dependencies: zero in M01.
