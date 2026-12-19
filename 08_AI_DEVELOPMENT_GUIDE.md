@@ -14,9 +14,9 @@ AI 助手是工程協作者，不是系統運行時必須依賴的元件。不�
 2. 讀取任務涉及的架構、學習、接口和驗收文件。
 3. 查看 repository 的實際程式碼、測試、Cargo 設定和 Git 狀態；不可假設文件中的未來架構已實作。
 4. 確認目前 milestone 和相關模組狀態。
-5. 閱讀 `06_ROADMAP_AND_ACCEPTANCE.md`、`19_MILESTONE_EXECUTION_SPEC.md` 和 `20_EVALUATION_AND_GATE_POLICY.md`；未經前一階段 ACCEPTED，不得實作下一階段。
-5. 閱讀 `06_ROADMAP_AND_ACCEPTANCE.md`、`19_MILESTONE_EXECUTION_SPEC.md` 和 `20_EVALUATION_AND_GATE_POLICY.md`；未經前一階段 ACCEPTED，不得實作下一階段。
-5. 如實列出任務範圍、會改動的文件／模組和不會處理的項目。
+5. 閱讀 `06_ROADMAP_AND_ACCEPTANCE.md`、`19_MILESTONE_EXECUTION_SPEC.md` 和 `20_EVALUATION_AND_GATE_POLICY.md`；依實際依賴 Gate 決定可開工範圍，不以階段編號機械限制無關任務。
+6. 閱讀 `22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md` 和 `23_REQUIREMENTS_TRACEABILITY_MATRIX.md`。
+7. 如實列出任務範圍、會改動的文件／模組和不會處理的項目。
 
 ## 3. 不可違反的規則
 
