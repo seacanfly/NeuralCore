@@ -44,6 +44,7 @@ REQUIRED_FILES = (
     "tasks/M02-001-lif-neuron-dynamics.md",
     "docs/decisions/ADR-014-lif-discrete-time-semantics.md",
     "docs/benchmarks/M02-001-lif-reference-vectors.md",
+    "docs/gates/M02_GATE_REVIEW_2026-12-20.md",
     "src/domain/neuron.rs",
     "src/contracts/neuron.rs",
     "src/neuron/lif.rs",
@@ -167,7 +168,7 @@ def main() -> int:
         for required in ("M02-001", "1e-5 mV", "f64", "transactional"):
             if required not in task_text:
                 errors.append("M02 task brief is missing frozen requirement: " + required)
-        if not any(status in task_text for status in ("Status: READY", "Status: IN_PROGRESS")):
+        if not any(status in task_text for status in ("Status: READY", "Status: IN_PROGRESS", "Status: ACCEPTED")):
             errors.append("M02 task brief must have an explicit READY or IN_PROGRESS status")
         for required in ("exact exponential", "exp(-h / tau_m)", "step endpoint", "transactional", "not whole-batch atomic", "f64 resolution"):
             if required not in adr_text:
@@ -175,6 +176,12 @@ def main() -> int:
         for required in ("Version: 1.0.0", "1e-5 mV", "threshold", "refractory", "100", "pattern[n % 4]", "cargo bench --bench lif_baseline --locked", "failing index"):
             if required not in vector_text:
                 errors.append("M02 reference vectors are missing frozen test coverage: " + required)
+        gate_review_file = ROOT / "docs/gates/M02_GATE_REVIEW_2026-12-20.md"
+        if gate_review_file.is_file():
+            gate_review = gate_review_file.read_text(encoding="utf-8")
+            for required in ("Decision: ACCEPTED", "AI Verifier: PASS", "50534950415", "50534950527"):
+                if required not in gate_review:
+                    errors.append("M02 Gate Review is missing acceptance evidence: " + required)
 
     # Validate requirement IDs and AI delegation/traceability baselines.
     matrix_file = ROOT / "23_REQUIREMENTS_TRACEABILITY_MATRIX.md"
