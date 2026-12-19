@@ -118,7 +118,7 @@ M00 與 M01 / V0.1 均已 ACCEPTED。M01-001 已由 PR #7 合併至 main commit 
 - M03 Gate ACCEPTED 前不得開始依賴 graph 的 M04/M05 implementation；
 - 依 GOV-AUTONOMY-001 執行後續任務分支、PR、CI、Verifier 和 Gate。
 
-M02-001 LIF implementation 已 ACCEPTED 並合併至 main；post-merge Documentation CI、Rust CI 和 Repository Backup 均 PASS。M03-001 task brief、ADR-015、reference vectors v1.0.0 已凍結；M03 implementation is IN_PROGRESS and not yet VERIFIED／ACCEPTED.學習算法、知識、記憶、模型整合和認知功能尚未實作。
+M02-001 LIF implementation 已 ACCEPTED 並合併至 main；post-merge Documentation CI、Rust CI 和 Repository Backup 均 PASS。M03-001 task brief、ADR-015、reference vectors v1.0.0 已凍結；M03 implementation is IN_PROGRESS and not yet VERIFIED／ACCEPTED. 學習算法、知識、記憶、模型整合和認知功能尚未實作。
 
 ## 8. 權威文件
 
