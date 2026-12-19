@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 — M03 sparse graph (Gate ACCEPTED; PR integration pending)
+## 0.3.0 — M03 sparse graph (Gate ACCEPTED and merged)
 
 - M02 / V0.2 LIF capability accepted and merged in PR #9 at `47652a6435f17e32b47500f465ce902c9fbcc3eb`.
 - Post-merge Windows/Linux Documentation CI and Rust CI passed; Repository Backup verified/restored the exact main commit (artifact `17327794960`).
