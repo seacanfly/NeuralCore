@@ -90,3 +90,13 @@
 **理由：**專案需要能在不重寫呼叫端的前提下替換模型、算法、網絡和資料來源；長期運行的認知核心亦必須可升級、可回退、避免供應商鎖定。僅有 trait/adapter 定義不能保證狀態一致、運行中替換或安全卸載，因此必須規範完整 lifecycle。
 
 **限制與分階段方式：**此決策先凍結介面和驗收標準，不表示 M00 已實現熱替換。M01 只建立 Rust workspace／品質基線與基本邊界；registry、插件載入、state migration 和真正熱切換按 M02–M17 對應任務逐步交付。任何具體 WASM runtime、IPC、資料庫或 crate 選型都需在適用 milestone 以基準測試和安全分析決定。
+
+## ADR-012：AI 全權負責日常 Git／整合，規劃以最終成果和依賴為準
+
+**狀態：Accepted under GOV-AUTONOMY-001**
+
+**決策：**AI 負責所有例行 Git/GitHub 操作、開發、測試、備份／恢復、PR、exact-head CI、獨立驗證、合併和 Gate。Owner 不需審查 source diff、不需執行 Git 命令、不需批准常規 merge 或 Gate。AI Technical Lead 可在保留全部最終需求的條件下重排、拆分、合併或並行規劃；真實依賴和 Gate 而非階段編號決定解鎖。
+
+**使用者回報：**進度、已實現功能、測試內容／方法／環境／實際結果、證據、必要的手動驗證步驟和風險。
+
+**限制：**不允許 AI 直接寫 main；整合需 task branch → PR → exact-head CI → independent AI Verifier → AI Integrator merge。改變最終目標、公開／權限／憑證／billing、法律授權、不可逆資料或共享歷史破壞及外部副作用仍為 Owner 保留事項。詳細規範見 `22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md`。
