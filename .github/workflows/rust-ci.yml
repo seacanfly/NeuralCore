@@ -39,7 +39,7 @@ jobs:
           set -euo pipefail
           rustc --version --verbose
           cargo --version
-          rustc --version | grep -F "rustc 1.100.0"
+          rustc --version | grep -F "rustc 1.100.1"
           actual_target="$(rustc -vV | sed -n 's/^host: //p')"
           test "$actual_target" = "$EXPECTED_TARGET"
 
