@@ -7,6 +7,12 @@
 - Risk: R1 baseline implementation; material R2 decisions must be recorded as ADRs and independently verified
 - Allowed scope: Rust workspace/toolchain, minimal library/CLI example, M01 CI and build documentation
 
+## Architecture references
+
+- Follow `09_ARCHITECTURE_DECISIONS.md` ADR-011 and `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md` for logical boundaries and interface direction.
+- The starter workspace should keep contracts/domain/runtime/adapters logically separate without creating empty crates merely for appearance; AI Technical Lead records the selected minimal crate layout in an ADR.
+- M01 does **not** implement the runtime registry, plugin loader, hot-swap engine, neuron model, neural network or state migration engine.
+
 ## Objective
 
 Create a reproducible, cross-platform Rust engineering foundation that can build, test, lint and document a minimal callable library. This task establishes no neural behavior.
@@ -20,7 +26,7 @@ Create a reproducible, cross-platform Rust engineering foundation that can build
 
 ## In scope
 
-1. Establish a Rust stable workspace and minimum crate layout chosen by AI Technical Lead, with a concise ADR for module boundaries.
+1. Establish a Rust stable workspace and minimum crate layout chosen by AI Technical Lead, with a concise ADR for module boundaries and explicit conformity to ADR-011's ports/adapters direction.
 2. Pin the exact Rust toolchain used by the task and commit appropriate toolchain/lock files.
 3. Define minimal error handling, configuration and logging/tracing only as needed for the starter API.
 4. Provide a small public library API and a minimal CLI or example that creates a library context and runs a smoke operation.
