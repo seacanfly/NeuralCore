@@ -47,7 +47,7 @@
 | M02-001 LIF neuron dynamics | FR-002; NFR-001; NFR-002; NFR-005; NFR-006; NFR-008 | `tasks/M02-001-lif-neuron-dynamics.md`; `docs/decisions/ADR-014-lif-discrete-time-semantics.md`; `docs/benchmarks/M02-001-lif-reference-vectors.md` |
 | Explicitly not covered by M02-001 | FR-001 stable neuron ID lifecycle; FR-003 graph/event propagation; FR-005/006 plasticity | These remain mapped to M03, M06 and M07. M02 has one isolated neuron instance and no neuron registry, synapse or graph. |
 
-M02-001 is READY; its task brief, numerical ADR, reference vectors and thresholds are frozen. READY is a planning/implementation gate, not evidence that LIF code already exists.
+M02-001 is IN_PROGRESS; its task brief, numerical ADR, reference vectors and thresholds remain frozen. Implementation is confined to the task branch until exact-head CI, Verifier and Gate acceptance.
 
 ## 3. 最終需求（FTS）追蹤
 
