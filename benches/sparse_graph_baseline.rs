@@ -88,7 +88,7 @@ fn run_once(neuron_count: usize) -> Result<Measurement, Box<dyn Error>> {
         let delivered = graph.drain_due(SimStep::new(step))?;
         delivered_events += delivered.len();
 
-        if step <= LAST_SPIKE_STEP && step % 4 == 0 {
+        if step <= LAST_SPIKE_STEP && step.is_multiple_of(4) {
             for source in neurons.iter().step_by(20).copied() {
                 scheduled_events += graph.schedule_spike(source, SimStep::new(step))?.len();
             }
@@ -124,7 +124,7 @@ fn build_fixture(neuron_count: usize) -> Result<(SparseGraph, Vec<NeuronId>), Bo
         for offset in 1..=OUTGOING_OFFSETS {
             let target_index = (source_index + offset) % neuron_count;
             let weight = (((source_index * 7 + offset * 3) % 100) + 1) as f64 / 100.0;
-            let polarity = if (source_index + offset) % 2 == 0 {
+            let polarity = if (source_index + offset).is_multiple_of(2) {
                 SynapsePolarity::Excitatory
             } else {
                 SynapsePolarity::Inhibitory
