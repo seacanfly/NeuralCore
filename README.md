@@ -2,7 +2,7 @@
 
 NeuralCore is a Rust-first research and engineering project for a sparse, dynamic, plastic neural-computation core. Its long-term goal is a continuously learning system that can form and revise associations, selectively activate relevant neural assemblies, preserve traceable knowledge, and progressively develop recall, prediction, generalization, and autonomous learning capabilities.
 
-> **Current project state:** M00 / V0.0 has been ACCEPTED. M01 / V0.1 Rust workspace and engineering quality baseline is ACCEPTED by Gate Review on PR #7. Rust 1.100.1 and the Windows/Linux target matrix are frozen; exact-PR-head Documentation CI and Rust CI passed on Ubuntu and Windows; AI Verifier and M01 Gate Review recorded ACCEPTED on PR #7. No neural-core behavior is yet implemented; M02 LIF work is now unlocked but not yet implemented.
+> **Current project state:** M00 / V0.0 has been ACCEPTED. M01 / V0.1 Rust workspace and engineering quality baseline is ACCEPTED by Gate Review on PR #7. Rust 1.100.1 and the Windows/Linux target matrix are frozen; exact-PR-head Documentation CI and Rust CI passed on Ubuntu and Windows for tested commit `788ee85e1ac71645a73efb3bb85f8a0d763a4c1c`; AI Verifier and M01 Gate Review recorded ACCEPTED on PR #7. Later Gate/status documentation commits require a final CI rerun before merge. No neural-core behavior is yet implemented; M02 LIF work is unlocked but not yet implemented.
 
 ## Start here
 
