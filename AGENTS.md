@@ -17,20 +17,22 @@ These rules apply to every AI model, coding agent, automation and human contribu
 11. `19_MILESTONE_EXECUTION_SPEC.md`
 12. `20_EVALUATION_AND_GATE_POLICY.md`
 13. `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`
+14. `22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md`
+15. `23_REQUIREMENTS_TRACEABILITY_MATRIX.md`
 
 ## Milestone gate lock (highest priority after owner instructions)
 
 - Read `06_ROADMAP_AND_ACCEPTANCE.md`, `19_MILESTONE_EXECUTION_SPEC.md` and `20_EVALUATION_AND_GATE_POLICY.md` before planning implementation.
-- Read the current milestone from `PROJECT_LEDGER.md`; do not infer it from the newest code or chat.
-- Implement only tasks belonging to the single current active milestone recorded in `PROJECT_LEDGER.md`; its predecessor must already be `ACCEPTED` (M00 has no predecessor). Do not implement future milestone code early.
-- A milestone must have a frozen brief, benchmark specification, tests, metrics and thresholds before implementation starts.
+- Read current tasks, capability states and dependency prerequisites from `PROJECT_LEDGER.md`; do not infer them from the newest code or chat.
+- Implement only work whose actual dependency prerequisites and safety gates are satisfied. Milestone numbers are planning identifiers, not a mandatory linear order; use `22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md` and the dependency map in the ledger. Independent tasks may proceed in isolated branches/worktrees. Never consume an upstream capability that has not passed its required Gate.
+- Each capability/task must have a frozen brief, benchmark specification, tests, metrics and thresholds before implementation starts. A Gate unlocks dependent work only; it does not block unrelated work.
 - The AI Gate Manager may set `ACCEPTED` without human sign-off only after all mandatory criteria pass and the AI Verifier independently confirms evidence, according to GOV-AUTONOMY-001. The next milestone stays locked until that evidence-backed decision is recorded.
 - Never weaken acceptance criteria after seeing results, edit holdout labels to pass, remove failing tests or claim a research hypothesis succeeded without evidence.
 - If a required gate fails, mark the milestone `BLOCKED`, preserve evidence and fix the current milestone only.
 
 ## Non-negotiable rules
 
-- The owner has delegated routine development, technical decisions, PR integration/merge, and evidence-based milestone acceptance to AI under GOV-AUTONOMY-001. The owner retains authority over the ultimate objective and explicitly reserved high-impact actions.
+- The owner has delegated all routine Git/GitHub operations, development, technical decisions, PR integration/merge, backup/restore maintenance and evidence-based Gate acceptance to AI under GOV-AUTONOMY-001. The owner does not perform code review or routine merge/Gate approval. The owner retains authority over the ultimate objective and explicitly reserved high-impact actions.
 - Inspect the real repository, Git state, current branch, HEAD, uncommitted changes, code and tests before editing.
 - Work on an isolated task branch/worktree. Never directly edit or merge `main`.
 - Never overwrite, reset, clean, delete or format unrelated/uncommitted user work.
@@ -61,7 +63,7 @@ If the repository contains another contributor's uncommitted changes, stop and i
 
 ## Source of truth
 
-- `PROJECT_LEDGER.md` and `01_PROJECT_STATUS.md`: current implementation state.
+- `PROJECT_LEDGER.md`, `01_PROJECT_STATUS.md` and `23_REQUIREMENTS_TRACEABILITY_MATRIX.md`: current implementation state and requirement coverage.
 - `09_ARCHITECTURE_DECISIONS.md`: accepted architecture choices.
 - `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`: binding cross-system modularity, hot-swap, versioning, migration and rollback standard.
 - `02_VISION_REQUIREMENTS.md` and `12_FINAL_TARGET_STATE.md`: long-term requirements and target.
