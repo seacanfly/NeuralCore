@@ -193,23 +193,43 @@ impl Display for GraphError {
             Self::StaleNeuronId(id) => write!(formatter, "stale neuron ID: {id:?}"),
             Self::StaleSynapseId(id) => write!(formatter, "stale synapse ID: {id:?}"),
             Self::DuplicateSynapse { source, target } => {
-                write!(formatter, "duplicate directed synapse {source:?} -> {target:?}")
+                write!(
+                    formatter,
+                    "duplicate directed synapse {source:?} -> {target:?}"
+                )
             }
-            Self::InvalidWeight => write!(formatter, "synapse weight must be finite and non-negative"),
-            Self::InvalidDelay => write!(formatter, "synapse delay must be at least one simulation step"),
+            Self::InvalidWeight => {
+                write!(formatter, "synapse weight must be finite and non-negative")
+            }
+            Self::InvalidDelay => write!(
+                formatter,
+                "synapse delay must be at least one simulation step"
+            ),
             Self::DuplicateSpikeEmission { source, step } => {
-                write!(formatter, "neuron {source:?} already emitted a spike at step {step:?}")
+                write!(
+                    formatter,
+                    "neuron {source:?} already emitted a spike at step {step:?}"
+                )
             }
             Self::SpikeStepMismatch { expected, actual } => {
-                write!(formatter, "spike step {actual:?} does not match current graph step {expected:?}")
+                write!(
+                    formatter,
+                    "spike step {actual:?} does not match current graph step {expected:?}"
+                )
             }
             Self::StepOverflow => write!(formatter, "simulation step overflow"),
             Self::EventIdOverflow => write!(formatter, "event ID space exhausted"),
             Self::OutOfOrderStep { expected, actual } => {
-                write!(formatter, "expected to drain step {expected:?}, received {actual:?}")
+                write!(
+                    formatter,
+                    "expected to drain step {expected:?}, received {actual:?}"
+                )
             }
             Self::DanglingEvent { event_id } => {
-                write!(formatter, "queued event {event_id} references a removed graph entity")
+                write!(
+                    formatter,
+                    "queued event {event_id} references a removed graph entity"
+                )
             }
         }
     }
