@@ -42,9 +42,9 @@ M03-001 is ACCEPTED and merged. The M03 graph provides generation-safe IDs, spar
 
 - Documentation CI: [50540784802](https://github.com/seacanfly/NeuralCore/actions/runs/50540784802), Ubuntu/Windows PASS.
 - Rust CI: [50540784786](https://github.com/seacanfly/NeuralCore/actions/runs/50540784786), Ubuntu/Windows PASS.
-- AI Verifier planning review: PASS, PR comment `7874875287`.
+- AI Verifier planning review: PASS, PR comment `7874875287`; final planning Gate confirmation: PASS, PR comment `7874899883`.
 
-The final PR head, including this planning review and READY status, must also pass Documentation and Rust CI before merge.
+The final PR head including this planning review and READY status `5f1449b84992939272f99e999039598e2b371bfc` passed Documentation CI `50540963376` and Rust CI `50540963303` on Ubuntu 24.04 and Windows 2025.
 
 ## 6. Scope guard
 
