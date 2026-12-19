@@ -9,9 +9,9 @@
 |---|---|
 | 專案當前階段 | M03 / V0.3 — 稀疏神經圖與脈衝事件傳播（ACCEPTED by M03 Gate Review；PR #11 integration pending） |
 | M00 Gate | **ACCEPTED**；Gate Review merged in PR #6 |
-| Current main HEAD | `37ce7c3543d1622de52cf96dc05350e1895c728b`；M03 planning PR #10 merged; M02 Gate ACCEPTED and merged |
+| Current main HEAD | `f5537ed2581bad56cc1555b5d57c4946ad346d1c`；M03 implementation PR #11 merged; M03 Gate ACCEPTED |
 | 核心實作 | 尚無已驗收 Rust neural-core 功能；模組化／熱替換目前是正式架構規範，不是已完成的 runtime 功能 |
-| Active capability task | M03-001 sparse graph and deterministic event propagation；ACCEPTED by M03 Gate Review; PR #11 integration pending |
+| Active capability task | M03-001 sparse graph and deterministic event propagation；ACCEPTED and merged in PR #11; next unlocked work is M04 sparse activation / M05 persistence planning |
 | GitHub repository | [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore)，Private |
 | 預設分支 | `main` |
 | M00-003 / PR #5 | **VERIFIED / MERGED**；[PR #5](https://github.com/seacanfly/NeuralCore/pull/5)；merge commit `bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff` |
@@ -19,9 +19,9 @@
 | PR #5 AI Verifier | PASS；review record ID `6425753675` |
 | PR #5 exact-head CI | [Run 50526926199](https://github.com/seacanfly/NeuralCore/actions/runs/50526926199)；Ubuntu／Windows 均 success |
 | PR #5 merge commit push CI | [Run 50527229776](https://github.com/seacanfly/NeuralCore/actions/runs/50527229776)；Ubuntu／Windows 均 success |
-| Latest main backup | [Run 50536560875](https://github.com/seacanfly/NeuralCore/actions/runs/50536560875)；artifact `17329246137`；restored to `37ce7c3543d1622de52cf96dc05350e1895c728b` |
-| Latest main Documentation CI | [Run 50536560257](https://github.com/seacanfly/NeuralCore/actions/runs/50536560257)；Ubuntu／Windows success on `37ce7c3543d1622de52cf96dc05350e1895c728b` |
-| Latest main Rust CI | [Run 50536560221](https://github.com/seacanfly/NeuralCore/actions/runs/50536560221)；Ubuntu／Windows success on `37ce7c3543d1622de52cf96dc05350e1895c728b` |
+| Latest main backup | [Run 50539177249](https://github.com/seacanfly/NeuralCore/actions/runs/50539177249)；artifact `17330263047`；restored to `f5537ed2581bad56cc1555b5d57c4946ad346d1c` |
+| Latest main Documentation CI | [Run 50539177281](https://github.com/seacanfly/NeuralCore/actions/runs/50539177281)；Ubuntu／Windows success on `f5537ed2581bad56cc1555b5d57c4946ad346d1c` |
+| Latest main Rust CI | [Run 50539177331](https://github.com/seacanfly/NeuralCore/actions/runs/50539177331)；Ubuntu／Windows success on `f5537ed2581bad56cc1555b5d57c4946ad346d1c` |
 | M02 exact-head Rust CI | [Run 50534950415](https://github.com/seacanfly/NeuralCore/actions/runs/50534950415)；Ubuntu + Windows success on `84652b6b6fd9338a7ccc16ac1373f8345d5ad206` |
 | M02 exact-head Documentation CI | [Run 50534950527](https://github.com/seacanfly/NeuralCore/actions/runs/50534950527)；Ubuntu + Windows success on the same PR head |
 | M01 PR-head Rust CI | [Run 50532012808](https://github.com/seacanfly/NeuralCore/actions/runs/50532012808)；Ubuntu 24.04 + Windows 2025；both success；PR head `fdc0f53eafc514e3f155a044d57ed75f7766a872` |
@@ -30,6 +30,7 @@
 | M02 implementation exact-head Rust CI | [Run 50534950415](https://github.com/seacanfly/NeuralCore/actions/runs/50534950415)；Ubuntu／Windows PASS; 41 tests passed, 0 failed per OS; demo and benchmark PASS |
 | M02 PR #9 integration | Merged at `47652a6435f17e32b47500f465ce902c9fbcc3eb`; final PR-head CI and post-merge Documentation/Rust CI/Backup all PASS |
 | M03 planning PR #10 | Merged at `37ce7c3543d1622de52cf96dc05350e1895c728b`; exact-head Documentation CI `50536471365` and Rust CI `50536471372` passed on Windows/Linux |
+| M03 implementation PR #11 | Merged at `f5537ed2581bad56cc1555b5d57c4946ad346d1c`; exact-head, fresh-checkout repeat, AI Verifier and Gate all PASS |
 | M03 implementation exact-head Documentation CI | [Run 50538133183](https://github.com/seacanfly/NeuralCore/actions/runs/50538133183); Ubuntu/Windows PASS on code head `33694931c38721119b4d3c644a785a591dc62933` |
 | M03 implementation exact-head Rust CI | [Run 50538133141](https://github.com/seacanfly/NeuralCore/actions/runs/50538133141); Ubuntu/Windows PASS on code head `33694931c38721119b4d3c644a785a591dc62933`; 58 tests per OS, 0 failures; demo and benchmark PASS |
 | 本地 clone 的 branch／origin／working tree | UNKNOWN；未連線 Owner 電腦，AI 使用遠端 GitHub 狀態和隔離任務分支維護 |
@@ -143,6 +144,6 @@ M03-001 — sparse graph and deterministic spike-event propagation is ACCEPTED b
 
 The M03 contract freezes generation-safe slot/generation IDs, sparse directed adjacency, one edge per ordered pair, allowed self-edges, non-negative nA weight with separate polarity, positive integer step delays, deterministic event ordering, transactional fan-out scheduling, sequential drains, and deletion cancellation. The graph returns ordered delivery records; it does not own or step concrete neuron models. M03 does not include plasticity, structural growth/pruning, sparse activation policy, persistence, knowledge, memory, distributed scheduling or hot swap.
 
-Implementation updated code head `8804c06915b742a89405b77ad5661efacdadd305` passed exact-head Documentation CI `50538477269` and Rust CI `50538477293` on Windows/Linux; clean-checkout repeat on docs-only head `e2d410b9d8de551718d330075d76f2d0cb991714` passed Documentation CI `50538626314` and Rust CI `50538626426`. All 58 tests passed per OS (0 failures); formatting, check, Clippy, docs, build, CLI smoke, LIF demo/benchmark, graph demo and graph benchmark passed. Graph demo ended with 4 neurons, 4 synapses, 0 pending events at step 4. The 5-run informational benchmark passed with exact frozen event counts (5,750/57,500 scheduled and delivered); no performance threshold is claimed. M03 Gate Review ACCEPTED; PR #11 is ready for integration. Next evidence after merge: post-merge Documentation CI, Rust CI and Repository Backup on the exact main HEAD. M04 sparse activation and M05 persistence work are unlocked by the M03 Gate.
+Implementation updated code head `8804c06915b742a89405b77ad5661efacdadd305` passed exact-head Documentation CI `50538477269` and Rust CI `50538477293` on Windows/Linux; clean-checkout repeat on docs-only head `e2d410b9d8de551718d330075d76f2d0cb991714` passed Documentation CI `50538626314` and Rust CI `50538626426`. All 58 tests passed per OS (0 failures); formatting, check, Clippy, docs, build, CLI smoke, LIF demo/benchmark, graph demo and graph benchmark passed. Graph demo ended with 4 neurons, 4 synapses, 0 pending events at step 4. The 5-run informational benchmark passed with exact frozen event counts (5,750/57,500 scheduled and delivered); no performance threshold is claimed. M03 Gate Review ACCEPTED and PR #11 merged at `f5537ed2581bad56cc1555b5d57c4946ad346d1c`. Post-merge Documentation CI `50539177281`, Rust CI `50539177331` and Repository Backup `50539177249` all passed on the exact main HEAD; artifact `17330263047` restored to the exact commit and restored docs validation passed. M04 sparse activation and M05 persistence work are unlocked by the M03 Gate.
 
 The AI Technical Lead owns implementation and technical choices. The Owner does not review source code or perform routine Git operations/merge approvals.
