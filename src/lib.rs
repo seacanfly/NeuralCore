@@ -16,7 +16,7 @@ pub mod simulation;
 
 pub use contracts::NeuronModel;
 pub use domain::{
-    CancelledSynapticEvent, CancellationReason, CoreConfig, CoreError, DeliveredSynapticEvent,
+    CancellationReason, CancelledSynapticEvent, CoreConfig, CoreError, DeliveredSynapticEvent,
     GraphError, GraphStats, HealthReport, HealthStatus, LifParameters, NeuronError, NeuronId,
     NeuronModelDescriptor, NeuronRemovalReport, NeuronState, NeuronStep, NeuronSummary,
     ScheduledSynapticEvent, SimStep, SpikeEvent, Synapse, SynapseId, SynapsePolarity,
