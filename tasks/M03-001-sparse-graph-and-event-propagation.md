@@ -124,9 +124,9 @@ No benchmark performance threshold is claimed in M03.
 
 ## 11. Current implementation evidence
 
-- Tested code head: `33694931c38721119b4d3c644a785a591dc62933`.
-- Exact-head Documentation CI: run `50538133183`; Ubuntu／Windows PASS.
-- Exact-head Rust CI: run `50538133141`; Ubuntu／Windows PASS; 58 tests passed per OS, 0 failed.
+- Tested code head: `8804c06915b742a89405b77ad5661efacdadd305`.
+- Exact-head Documentation CI: run `50538477269`; Ubuntu／Windows PASS.
+- Exact-head Rust CI: run `50538477293`; Ubuntu／Windows PASS; 58 tests passed per OS, 0 failed.
 - Formatting, check, Clippy, docs, build, CLI smoke, LIF demo/benchmark, graph demo and graph benchmark all passed.
 - Graph benchmark event counts: 5,750／57,500 scheduled and delivered for the small／medium fixtures; results are informational only.
-- Fresh-checkout repeat, independent AI Verifier and M03 Gate Review are still pending; M03 remains IN_PROGRESS and is not yet accepted.
+- Fresh-checkout repeat on this updated code head, final AI Verifier confirmation and M03 Gate Review are still pending; M03 remains IN_PROGRESS and is not yet accepted.
