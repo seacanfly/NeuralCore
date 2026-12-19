@@ -53,7 +53,7 @@ Expected selected order is A then B. Equal score 0.70 selects slot 1 before slot
 - Per-step event budget 1 with two due events: process the first M03-ordered event, trace the second as `BudgetTruncated`, and do not re-enqueue it.
 - Per-region activation budget 2 with three eligible candidates in one region: exactly two activate; the third is `BudgetTruncated`.
 - Global activation budget includes seeds. If exhausted, no additional target is scheduled.
-- Simulation-step budget exhaustion returns a report with remaining M03 pending-event count; pending graph events remain available for later continuation.
+- Per-call step-advance budget exhaustion returns an explicit continuation; resuming it with the same graph/policy/gate must produce the same final report as an uninterrupted run. M05 v1.0 snapshot attempts while a continuation exists are rejected.
 
 ## 6. Sparse scaling fixture
 
@@ -70,7 +70,7 @@ The full-graph-scan counter is exactly zero in both fixtures. Node-visit increas
 
 - Relevant target set is the 100 reachable chain neurons excluding the seed.
 - Recall@K = number of relevant activated targets / 99.
-- False Activation Rate = number of activated nodes outside the relevant set / number of unrelated isolated nodes.
+- False Activation Rate = number of activated non-seed nodes outside the relevant set / number of unrelated isolated nodes.
 - Report both metrics with activated count and node visits; a lower activation count alone is not a pass.
 - Canonical chain fixture with budget sufficient for all 99 targets: Recall@K = 1.0, False Activation Rate = 0.0.
 
@@ -78,7 +78,11 @@ The full-graph-scan counter is exactly zero in both fixtures. Node-visit increas
 
 Run the same small branching/fan-in graph, seeds, region map, Top-K policy, gate and budgets 100 times using a freshly constructed graph each run. The ordered activated IDs, trace records, counters, final graph current step and pending-event count must be identical.
 
-## 9. Trace fixture
+## 9. Continuation fixture
+
+Run a graph with a delayed event whose due step exceeds the first call's step-advance budget. The first call must return a continuation with the graph's pending event intact. Resume with the same graph, policy and gate using a sufficient additional step budget; the final active IDs, trace, counters, graph step and pending-event count must equal an uninterrupted run. A snapshot attempt while suspended is rejected.
+
+## 10. Trace fixture
 
 Every candidate trace must include:
 - candidate NeuronId and RegionId;
@@ -87,7 +91,7 @@ Every candidate trace must include:
 - depth, score and deterministic primary path;
 - decision and stable reason code (`Activated`, `InhibitedNonPositive`, `InhibitedThreshold`, `GateRejected`, `DepthLimit`, `AlreadyActivated`, `BudgetTruncated`, `InvalidScore`).
 
-## 10. Benchmark procedure
+## 11. Benchmark procedure
 
 - Build the Base and Noise ×10 fixtures from the same deterministic node/edge insertion sequence.
 - Run five repetitions per fixture.
