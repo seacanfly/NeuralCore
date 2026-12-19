@@ -2,7 +2,7 @@
 
 - Task ID: M02-001
 - Milestone: M02 / V0.2
-- Status: READY — M01 ACCEPTED and merged; equations, units, integration semantics, reference vectors and acceptance thresholds frozen in ADR-014 and the M02 benchmark specification.
+- Status: IN_PROGRESS — M01 ACCEPTED and merged; equations, units, integration semantics, reference vectors and acceptance thresholds frozen in ADR-014 and the M02 benchmark specification.
 - Owner: Project owner (routine execution delegated to AI by GOV-AUTONOMY-001)
 - Risk: R2 numerical/API contract; AI Technical Lead owns the delegated design, AI Verifier checks the frozen reference behavior.
 - Allowed scope: one isolated neuron model, its replaceable public contract, single-step/batch simulation helper, deterministic tests, a small reproducible demo and an informational performance baseline.
@@ -100,4 +100,4 @@ Run the M01 frozen commands plus all M02 unit/integration tests. Run the demo an
 
 ## Execution protocol
 
-M02 is READY for implementation because M01 is ACCEPTED and all M02 reference equations, units, numerical vectors and pass thresholds are frozen. Implementation must remain within this brief. Do not add graph, synapse, learning or cognition code; those are later milestones.
+M02-001 implementation is IN_PROGRESS on `feat/M02-001-lif-neuron-dynamics`; the frozen equations, units, numerical vectors and pass thresholds remain unchanged. Implementation must remain within this brief. Do not add graph, synapse, learning or cognition code; those are later milestones.
