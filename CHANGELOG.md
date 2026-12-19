@@ -2,7 +2,7 @@
 
 ## Documentation Pack 0.4.0 — 2026-12-20
 
-- Prepared the local repository baseline; actual Git initialization, commit hash, bundle creation and restore evidence are recorded in `PROJECT_LEDGER.md` only after execution.
+- Initialized the local Git repository on `main`; created initial documentation baseline commit `46fd8039eb709a0c078031f48f474a502f6f8ee1`.
 - Added root repository metadata: `.gitignore`, `.gitattributes`, `.editorconfig`, PR/Issue templates and root `AGENTS.md`.
 - Added the missing task, change proposal, implementation, handoff, ADR, benchmark and incident templates.
 - Added a dependency-free documentation validation script and minimal Windows/Ubuntu GitHub Actions documentation CI.

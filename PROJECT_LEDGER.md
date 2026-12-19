@@ -11,11 +11,11 @@
 | 核心實作 | 尚無已驗收 Rust 核心實作 |
 | 目前 active task | 無 |
 | 當前主分支 | `main`（本地；以 `git branch --show-current` 驗證） |
-| 安全基線 commit | 初始文件基線 commit：待初始化後記錄；遠端 origin 未設定 |
+| 安全基線 commit | 初始文件基線 commit：`46fd8039eb709a0c078031f48f474a502f6f8ee1`；遠端 origin 未設定 |
 | 最近驗證 commit | N/A |
 | 最近測試結果 | 尚無 Rust workspace，因此無核心測試結果 |
 | 活躍 AI 分支 | 無已知活躍分支；以實際 Git 狀態為準 |
-| 最近更新 | 2026-12-20：v0.4.0 文件基線、Repository bootstrap 檢查、文件 CI、技術雷達和 prototype/CI/CD 政策 |
+| 最近更新 | 2026-12-20：v0.4.0 本地 Git 初始化、初始 commit、文件 CI、技術雷達和 prototype/CI/CD 政策 |
 
 ## 2. 目前已確認
 
@@ -94,12 +94,12 @@
 
 | 項目 | 實際狀態 |
 |---|---|
-| 本地 repository | 尚待本次初始化；完成後記錄 `main` |
-| 初始 commit | 尚待本次初始化；完成後記錄實際 hash |
+| 本地 repository | 已初始化，分支 `main` |
+| 初始 commit | `46fd8039eb709a0c078031f48f474a502f6f8ee1` (`chore: establish NeuralCore documentation baseline`) |
 | 遠端 origin | 未設定；建立前須確認 GitHub 帳戶、repository 名稱及 visibility |
-| Git bundle | 尚未建立；初始化後建立並執行獨立 clone/restore 驗證 |
+| Git bundle | 建立與還原驗證待本次執行完成後填寫；bundle 僅為 repository 外的本地備份 |
 | 文件 CI workflow | `.github/workflows/docs-ci.yml` 已建立於工作目錄 |
-| 文件驗證 | `python scripts/validate_docs.py` 本地執行通過 |
+| 文件驗證 | `python scripts/validate_docs.py` 本地執行通過（20 required files、M00–M17 順序、Markdown 本地連結） |
 | 遠端 workflow run | 未執行，因尚未推送遠端 |
 | Branch protection | 未設定；需在 GitHub repository 建立後設定 ruleset |
 | Rust workspace / Cargo CI | 未建立，留給 M01（M00 ACCEPTED 後） |
@@ -109,4 +109,4 @@
 Git bundle 僅是可驗證的本地備份；完成後必須另存至 repository 以外的位置。它不是異地備份或雲端備份。
 ## 11. 目前 Gate 狀態
 
-M00 仍為 `IN_PROGRESS`，不是 `ACCEPTED`。本地 Git 初始 commit、文件 CI 和 bundle 還原是 M00 的部分證據；GitHub remote、main ruleset、遠端 CI 綠燈、真正的異地備份及 owner Gate Review 尚未完成。
+M00 仍為 `IN_PROGRESS`，不是 `ACCEPTED`。本地 Git 初始 commit、文件 CI workflow 和文件驗證是 M00 的部分證據；GitHub remote、main ruleset、遠端 CI 綠燈、真正的異地備份及 owner Gate Review 尚未完成。Git bundle 的建立和還原驗證結果須在本次實際執行後更新。

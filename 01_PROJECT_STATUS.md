@@ -6,11 +6,12 @@
 
 ## 1. 目前已完成
 
-- 已建立本地 Git repository，預設分支 `main`，包含初始文件基線 commit；沒有設定遠端 `origin`。
+- 已建立本地 Git repository，預設分支 `main`；初始文件基線 commit 為 `46fd8039eb709a0c078031f48f474a502f6f8ee1`；沒有設定遠端 `origin`。
 - 已建立 `.gitignore`、`.gitattributes`、`.editorconfig`、根目錄 `AGENTS.md`、PR/Issue 模板。
 - 已補齊所有流程引用的任務、變更、交接、ADR、Benchmark、事故和 Gate Review 模板。
 - 已新增非約束性技術探索雷達，以及原型／測試／CI/CD 時機政策。
 - 已建立 GitHub Actions 文件驗證 workflow（Ubuntu + Windows）；workflow 尚未在遠端實際執行。
+- `python scripts/validate_docs.py` 本地通過：20 個必需文件、M00–M17 階段順序、Markdown 本地連結。
 
 - 已確定專案方向：建立可持續學習、能自行調整神經元連接的動態神經計算系統。
 - 已選定 Rust 作為核心實作語言，理由是執行效率、無 GC 的可預測性，以及編譯期記憶體安全檢查。
@@ -84,8 +85,8 @@ M00 被接受後，下一步只允許執行 **M01：建立 Rust workspace、工�
 | 項目 | 狀態 |
 |---|---|
 | 本地 Git repository / `main` | 已建立 |
-| 初始 commit | 已建立；以實際 `git rev-parse HEAD` 為準 |
-| Git bundle 備份 | 已建立並以 clone 還原測試驗證 |
+| 初始 commit | `46fd8039eb709a0c078031f48f474a502f6f8ee1` |
+| Git bundle 備份 | 待本次 bundle 建立及 restore 驗證完成後更新 |
 | GitHub remote | 未設定 |
 | GitHub branch ruleset / PR protection | 未設定，因尚無遠端 repository |
 | 文件 CI workflow | 已寫入本地 `.github/workflows/docs-ci.yml` |
