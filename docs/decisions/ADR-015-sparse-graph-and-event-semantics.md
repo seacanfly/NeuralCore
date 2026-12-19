@@ -18,7 +18,7 @@ M02 provides an accepted single-neuron LIF capability. M03 adds the first graph-
 - Initial generation is 1. Removing an entity invalidates its handle and advances the slot generation before reuse.
 - If a slot's generation is already `u32::MAX`, retire the slot permanently; never wrap.
 - Slot reuse is permitted and tested. Stale IDs must never resolve to a new entity.
-- IDs are stable only for the lifetime of the in-memory graph in M03. Durable identity/revisions and snapshot compatibility are M05 scope.
+- IDs and event IDs are scoped to one in-memory graph instance in M03. SparseGraph is intentionally not Clone so an identity namespace cannot be duplicated implicitly. Durable identity/revisions and snapshot compatibility are M05 scope.
 
 ### 2. Sparse directed graph
 
