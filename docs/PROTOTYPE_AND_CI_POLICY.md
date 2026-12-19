@@ -60,7 +60,7 @@ Tests should use small deterministic fixtures in pull-request CI. Large benchmar
 
 The only workflow is `.github/workflows/docs-ci.yml`. It validates required documents, M00–M17 ordering and local Markdown links on Ubuntu and Windows. It has read-only repository permissions, does not expose secrets, and pins `actions/checkout` to a full commit SHA.
 
-This workflow has been authored locally. It is not considered an executed remote CI check until the repository is pushed to GitHub and a workflow run succeeds.
+This workflow is enabled on the GitHub repository. The 2026-12-20 main push run 50513484944 succeeded on both `ubuntu-latest` and `windows-latest` for commit `950b7b86bcab8355a5a98889af144c6af3604695`. It is a successful push run; do not assume the checks are required for pull-request merges until main branch protection is enabled and the exact checks are configured as required.
 
 ### 4.2 M01: mandatory Rust CI
 
@@ -116,7 +116,7 @@ CD requires a separate R2 proposal/ADR and owner approval. Do not add deployment
 
 ## 7. Completion evidence
 
-For each CI change, record workflow path, expected triggers, permission set, action commit SHAs, successful run URL/ID (once remote exists), runner OS and exact checks. A local YAML file is not proof that CI has run.
+For each CI change, record workflow path, expected triggers, permission set, action commit SHAs, successful run URL/ID, runner OS and exact checks. A local YAML file is not proof that CI has run; a successful run is not a required merge gate unless repository protection enforces it.
 
 
 ## 8. Official GitHub references

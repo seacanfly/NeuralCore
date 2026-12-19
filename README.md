@@ -39,9 +39,17 @@ python scripts/validate_docs.py
 
 This checks required governance files and the M00–M17 milestone map. It does **not** validate neural behavior, compile Rust, or prove that remote GitHub protection is configured.
 
-## Git baseline
+## GitHub repository and safety baseline
 
-The local repository baseline is initialized on `main`. The exact initial commit and backup evidence are recorded in `PROJECT_LEDGER.md`. No remote is configured in this delivery. Create the GitHub remote only after verifying the intended account, repository name and visibility; Private is recommended until the owner explicitly chooses otherwise. Do not push secrets or private datasets. Follow `docs/REPOSITORY_BOOTSTRAP.md`.
+The remote repository is [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore), currently **Private**, with `main` as its default branch. The latest audited `main` commit is `950b7b86bcab8355a5a98889af144c6af3604695` (audit date: 2026-12-20).
+
+**Important: `main` is not protected yet.** GitHub's branch endpoint reports `protected: false`. The current Private-repository entitlement does not expose branch protection / repository rulesets: GitHub's official documentation says protected branches and rulesets are available for public repositories on Free, and for private repositories on Pro, Team, or Enterprise. Do not assume that the PR-only rule in `AGENTS.md` is technically enforced; direct pushes are not currently blocked by GitHub. Keep this repository Private unless the owner explicitly chooses otherwise. See `docs/REPOSITORY_BOOTSTRAP.md` and `docs/M00_REPOSITORY_AUDIT_2026-12-20.md`.
+
+The Documentation CI workflow is active. Its latest audited push run (`50513484944`) succeeded on both Ubuntu and Windows for commit `950b7b86bcab8355a5a98889af144c6af3604695`. This does not yet mean those checks are required for merging, because branch protection is not active. Rust CI remains an M01 deliverable.
+
+A Git bundle matching the audited `main` commit was verified and restored successfully in the current working environment. It is not yet confirmed to exist in the owner's independent storage. Download and store a copy outside this environment before treating the off-device backup requirement as complete. The SHA-256 checksum and restore command are recorded in `PROJECT_LEDGER.md`.
+
+The local clone's own `origin` URL and working-tree state must be checked on the owner's machine; remote repository access does not prove local Git configuration.
 
 ## License
 

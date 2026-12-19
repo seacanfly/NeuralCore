@@ -1,14 +1,15 @@
 # Repository Bootstrap and Remote Setup
 
-> Current baseline: documentation pack 0.4.0. This file describes the local repository bootstrap and the remaining remote setup. Every status must be verified against the real Git repository and GitHub settings.
+> Current baseline: documentation pack 0.4.0; remote audit: 2026-12-20. The GitHub remote already exists. This file records its verified state and the remaining owner-side setup. Every status must be verified against actual GitHub settings.
 
 ## 1. Repository identity
 
 - Repository folder: `NeuralCore/`
 - Local default branch: `main`
 - Local object format: `sha1` (verify with `git rev-parse --show-object-format`).
-- Suggested GitHub repository name: `NeuralCore`
-- Recommended initial visibility: **Private**, unless the owner explicitly chooses Public.
+- GitHub repository: [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore)
+- Current visibility: **Private** (do not change without explicit owner approval).
+- Default branch: `main`; audited HEAD on 2026-12-20: `950b7b86bcab8355a5a98889af144c6af3604695`.
 - License: **not selected**. Do not add a license or describe the project as open source without explicit owner approval.
 - Rust source workspace: intentionally absent until M01 is unlocked.
 
@@ -54,67 +55,72 @@ Create a Git bundle outside the repository directory and verify it by cloning th
 ```bash
 git bundle create ../NeuralCore-main.bundle main
 git bundle verify ../NeuralCore-main.bundle
-git clone ../NeuralCore-main.bundle ../NeuralCore-restore-check
+git clone --branch main ../NeuralCore-main.bundle ../NeuralCore-restore-check
 ```
 
 Then run the document validator in the restored clone. Record the bundle path, commit hash, verification output and restore-check result in `PROJECT_LEDGER.md`.
 
-A bundle stored on the same disk or in the same runtime is only a local recovery artifact. It is not an independent/off-site backup. Before M00 can be ACCEPTED, make at least one independent backup outside the working machine/account and perform a restore drill.
+A bundle stored on the same disk or in the same runtime is only a local recovery artifact. It is not an independent/off-site backup. The currently verified bundle is `/mnt/data/NeuralCore_backups/NeuralCore-main-2026-12-20.bundle`, SHA-256 `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11`, ref `refs/heads/main` at commit `950b7b86bcab8355a5a98889af144c6af3604695`. Restore using `git clone --branch main <bundle-path> <restore-dir>`; plain `git clone <bundle-path>` may warn because the bundle does not provide a default HEAD symref. The owner must save a copy outside this execution environment and complete a restore drill before M00 can be ACCEPTED.
 
-## 4. Create the GitHub remote
+## 4. Existing GitHub remote
 
-Remote creation requires an authenticated GitHub account and explicit confirmation of the repository name and visibility. Do not create a public repository by default.
+The remote repository has already been created and verified:
 
-**Hash-format compatibility is mandatory.** This local repository is SHA-1. Create the GitHub remote as SHA-1 too (the GitHub default), then verify the remote hash algorithm before pushing. GitHub SHA-256 repositories are currently marked public preview; Git cannot push or fetch between SHA-1 and SHA-256 repositories, and the repository format cannot be converted in place. If the owner explicitly chooses SHA-256, stop before creating the remote and recreate the local repository from the working tree with SHA-256 instead of attempting a conversion.
+- URL: [https://github.com/seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore)
+- Visibility: Private
+- Default branch: `main`
+- Audited `main` HEAD (2026-12-20): `950b7b86bcab8355a5a98889af144c6af3604695`
+- GitHub API reports repository hash-format-compatible history matching the SHA-1 backup bundle.
 
-When the owner has created the empty GitHub repository (do not initialize it with a README, `.gitignore`, or License because the local baseline already contains them), configure it locally:
+Do not create another repository or overwrite an existing local `origin`. On the owner's workstation, inspect first:
 
 ```bash
-git remote add origin https://github.com/OWNER/NeuralCore.git
 git remote -v
-git push -u origin main
-```
-
-Replace `OWNER` only with the verified account or organization. Never guess it. Verify the remote URL before pushing. If an `origin` already exists, inspect it and ask before replacing it.
-
-After pushing, confirm:
-
-```bash
-git ls-remote --heads origin main
 git status --short --branch
+git branch --show-current
+git rev-parse HEAD
+git rev-parse --show-object-format
 ```
 
-Record the exact remote URL, visibility, default branch and push result in `PROJECT_LEDGER.md`.
+If `origin` is absent, add the verified URL and fetch before making changes. If an `origin` exists but points elsewhere, stop and ask before replacing it. The GitHub connector cannot verify the owner's local clone configuration or uncommitted files.
+## 5. Protect `main` — current blocker
 
-## 5. Protect `main`
+The current GitHub API response for `GET /repos/seacanfly/NeuralCore/branches/main` includes `protected: false`. Therefore `main` is **not protected** and GitHub does not currently enforce PR-only changes, required checks, force-push blocking, or deletion blocking.
 
-Create a GitHub branch ruleset or branch protection rule targeting `main`. Recommended controls:
+GitHub's current official plan documentation states:
 
-- require changes to enter through pull requests;
+- Protected branches and repository rulesets are available in public repositories on GitHub Free.
+- For private repositories, those features require GitHub Pro, GitHub Team, or GitHub Enterprise Cloud / Server.
+
+The Rulesets API for this Private repository also returned HTTP 403 with the message that GitHub Pro upgrade or public visibility is required. This is consistent with the documented plan limits.
+
+**Owner decision required:** keep the repository Private and upgrade to a plan that supports private branch protection, or explicitly choose to make the repository Public. NeuralCore currently has no selected open-source license; do not make it Public just to obtain branch protection. The AI must not change repository visibility or paid plan settings.
+
+After the owner resolves that decision, configure a rule targeting `main` with:
+- require pull requests before merging;
 - block force pushes and branch deletion;
-- require all conversations to be resolved;
-- require the successful documentation CI status check after its first remote run;
-- do not allow routine bypass of the rules;
-- restrict repository administration and write access to the minimum necessary;
-- keep GitHub Actions permissions read-only unless a separately approved workflow needs more.
+- require the Ubuntu and Windows documentation checks listed below;
+- require conversation resolution;
+- disable routine bypass where practical;
+- for a solo owner, do not set an approval count that makes self-merging impossible; perform a deliberate manual review and add an independent reviewer when available.
 
-For a solo owner, GitHub may not allow the PR author to approve their own pull request. Do not configure an impossible approval count. The owner should still perform an explicit review of every PR; add a required independent approval if a second trusted reviewer becomes available. The absence of a second reviewer must not be represented as an independent review.
-
-GitHub feature availability differs by plan and repository visibility. Check the actual account plan and the ruleset UI; do not claim a private-repository rule is active until GitHub confirms it.
-
+Official references:
+- [About protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
+- [Managing a branch protection rule](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/managing-a-branch-protection-rule)
+- [Available rules for rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)
 ## 6. CI status
 
-M00 enables documentation-only CI. It validates required documents, milestone sequence and local Markdown links on Ubuntu and Windows. Its workflow file is not proof of a remote run.
+The GitHub Actions workflow `.github/workflows/docs-ci.yml` is enabled (`active`) and currently validates required documents, milestone sequence and local Markdown links on Ubuntu and Windows.
 
-After the first successful push-triggered or pull-request run:
+Verified main push run:
+- [Run 50513484944](https://github.com/seacanfly/NeuralCore/actions/runs/50513484944)
+- Commit: `950b7b86bcab8355a5a98889af144c6af3604695`
+- `Validate project specifications (ubuntu-latest)`: success
+- `Validate project specifications (windows-latest)`: success
 
-1. Record the workflow run URL and run ID.
-2. Identify the exact check name exposed by GitHub.
-3. Add that check as a required status check on `main`.
-4. Verify that a deliberately failing documentation change is blocked from merging, then restore the file and verify green status.
+This is evidence of a successful **push** run. It does not prove a pull-request run has occurred, and the checks are not required for merge because main protection is not enabled. Once branch protection is available and configured, add both exact job names as required status checks and verify the resulting PR gate.
 
 M01 adds Rust build, formatting, Clippy, tests and documentation checks only after M00 is ACCEPTED. No Rust workflow is required in M00 because no Cargo workspace exists yet.
-
 ## 7. AI and automation access
 
 - Give AI tools the least repository permission compatible with their task.
@@ -127,17 +133,15 @@ M01 adds Rust build, formatting, Clippy, tests and documentation checks only aft
 ## 8. Current status fields to maintain
 
 `PROJECT_LEDGER.md` must record, without guessing:
+- GitHub repository URL, visibility, default branch and audited HEAD;
+- owner's local branch, `origin`, current HEAD and working-tree state, or `UNKNOWN` if not inspected;
+- main protection state and exact evidence (`protected: false` until verified otherwise);
+- ruleset / branch-protection plan availability and owner decision;
+- workflow run URL/ID, event, commit, exact jobs and results;
+- bundle path, SHA-256, ref, restore commit and exact restore command;
+- owner-controlled independent backup location and restore evidence, or `PENDING`.
 
-- local branch and current HEAD;
-- initial/bootstrap commit hash;
-- bundle path and restore-check commit;
-- remote URL and visibility, or `not configured`;
-- branch ruleset state and evidence URL, or `not configured`;
-- workflow run URL/ID, or `not run`;
-- independent backup and restore evidence, or `pending`.
-
-A file being present in the repository is not equivalent to a GitHub setting being enabled or a workflow having executed.
-
+A file being present in the repository is not equivalent to a GitHub setting being enabled or a workflow having executed. A successful CI run is not a required merge check unless branch protection makes it required.
 ## 9. Official GitHub references
 
 - [Creating a new repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository)

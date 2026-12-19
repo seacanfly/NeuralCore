@@ -6,11 +6,11 @@
 
 ## 1. 目前已完成
 
-- 已建立本地 Git repository，預設分支 `main`，object format 為 `sha1`；初始文件基線 commit 為 `46fd8039eb709a0c078031f48f474a502f6f8ee1`；沒有設定遠端 `origin`。
+- 已建立 GitHub repository [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore)，visibility 為 Private，預設分支為 `main`；2026-12-20 稽核時 main HEAD 為 `950b7b86bcab8355a5a98889af144c6af3604695`。Owner 電腦上的 local `origin` 與 working tree 尚未核實。
 - 已建立 `.gitignore`、`.gitattributes`、`.editorconfig`、根目錄 `AGENTS.md`、PR/Issue 模板。
 - 已補齊所有流程引用的任務、變更、交接、ADR、Benchmark、事故和 Gate Review 模板。
 - 已新增非約束性技術探索雷達，以及原型／測試／CI/CD 時機政策。
-- 已建立 GitHub Actions 文件驗證 workflow（Ubuntu + Windows）；workflow 尚未在遠端實際執行。
+- GitHub Actions 文件驗證 workflow 已啟用；Run [50513484944](https://github.com/seacanfly/NeuralCore/actions/runs/50513484944) 在 Ubuntu 與 Windows 均成功。這是 push run；目前尚未把 checks 設成 required status checks。
 - `python scripts/validate_docs.py` 本地通過：20 個必需文件、M00–M17 階段順序、Markdown 本地連結。
 
 - 已確定專案方向：建立可持續學習、能自行調整神經元連接的動態神經計算系統。
@@ -64,7 +64,7 @@
 
 ## 5. 開發治理基線
 
-已新增跨 AI 任務流程、風險分級、主分支保護建議、備份／恢復、交接模板和 repository 治理文件。這些是文件規範，**不代表 GitHub branch protection、CI 或備份已在實際程式碼倉庫啟用**。實際配置狀態記錄於 `PROJECT_LEDGER.md`，並需由使用者檢查。
+已新增跨 AI 任務流程、風險分級、主分支保護建議、備份／恢復、交接模板和 repository 治理文件。2026-12-20 稽核確認 Documentation CI 已在 GitHub 遠端通過；但 `main` 的 GitHub branch API 回報 `protected: false`，所以 PR-only、禁止 force push／刪除等要求尚未在平台層強制執行。Private repository 的 branch protection / rulesets 方案限制與恢復證據記錄於 `PROJECT_LEDGER.md`。
 
 ## 6. 下一個允許的開發任務
 
@@ -77,22 +77,22 @@ M00 被接受後，下一步只允許執行 **M01：建立 Rust workspace、工�
 
 路線圖已細化為 M00–M17，明確規定每階段的前置條件、必做項目、禁止提前實作的範圍、交付物和量化驗收標準。每階段必須先凍結 Benchmark Specification；全部 mandatory criteria 通過後才可標記 VERIFIED，再由專案負責人接受為 ACCEPTED。未接受前下一階段鎖定。詳細資料見 `06_ROADMAP_AND_ACCEPTANCE.md`、`19_MILESTONE_EXECUTION_SPEC.md` 和 `20_EVALUATION_AND_GATE_POLICY.md`。
 
-**目前階段仍是 M00。** 文檔已新增階段規格，但尚未完成實際 Git Repository 的 branch protection／CI／備份演練，也沒有 Rust 實作；不可將文件完成誤報為 M00 ACCEPTED。
+**目前階段仍是 M00。** GitHub 遠端與雙平台 Documentation CI 已核實，Git bundle 亦已可恢復至遠端相同 commit；但 main branch protection 未啟用、Owner 的獨立備份副本尚未核實，而且尚無 Owner Gate Review。不可將文件或 CI 通過誤報為 M00 ACCEPTED。
 
 
-## 7. 0.4.0 Repository bootstrap 狀態
+## 8. 2026-12-20 GitHub 遠端與備份稽核
 
 | 項目 | 狀態 |
 |---|---|
-| 本地 Git repository / `main` | 已建立 |
-| 初始 commit | `46fd8039eb709a0c078031f48f474a502f6f8ee1` |
-| Git bundle 備份 | 已建立；verify 和 restore clone 的文件檢查通過；不等於異地備份 |
-| GitHub remote | 未設定 |
-| GitHub branch ruleset / PR protection | 未設定，因尚無遠端 repository |
-| 文件 CI workflow | 已寫入本地 `.github/workflows/docs-ci.yml` |
-| 遠端 CI run | 未執行／未驗證 |
-| Cargo workspace / Rust CI | 不存在；屬 M01，M00 接受後建立 |
-| 神經元算法原型 | 未建立；依 M02+ 階段按需建立 |
-| Continuous Delivery | 未啟用；待 M13 release gate 與獨立批准 |
+| GitHub repository | [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore)，Private |
+| Default branch / audit HEAD | `main` / `950b7b86bcab8355a5a98889af144c6af3604695` |
+| Owner 本地 clone 的 origin | UNKNOWN，需在 Owner 電腦檢查 |
+| GitHub main branch protection | 未啟用，branch API 回報 `protected: false` |
+| GitHub Rulesets | 目前 Private repository entitlement 不允許；API 回覆需升級 GitHub Pro 或公開 repository。不得擅自改變 visibility |
+| Documentation CI | Run `50513484944` 成功；Ubuntu 與 Windows jobs 均通過 |
+| Required status checks | 尚未設定 |
+| Git bundle | `/mnt/data/NeuralCore_backups/NeuralCore-main-2026-12-20.bundle`；SHA-256 `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11` |
+| Bundle restore | `git clone --branch main <bundle-path> <restore-dir>` 已實測恢復到相同 commit |
+| Owner 獨立備份 | 尚未核實，Owner 需下載後保存至自己的電腦以外／帳戶以外的位置 |
 
-本文件不把本地 workflow 文件等同於已執行的 GitHub CI，也不把本地 Git bundle 等同於異地備份。
+Rust workspace / Cargo CI 不存在；屬於 M01，必須等待 M00 被 Owner 接受後再開始。M02 LIF、神經圖與學習功能均維持未實作。M00 狀態仍是 `IN_PROGRESS`。

@@ -4,15 +4,15 @@
 
 ## A. 建立安全基線
 
-- [ ] 在正式 Git repository 中放入整套 NeuralCore 文件。
-- [ ] 將文件包本身建立第一個 commit，記錄該 commit hash。
-- [ ] 將遠端 repository 設為符合專案隱私需求的存取權限。
-- [ ] 設定 `main` 為預設分支。
-- [ ] 保護 `main`：禁止直接 push、禁止 force push、禁止刪除主分支。
-- [ ] 要求 Pull Request／Merge Request 和人工審查。
-- [ ] 對必要 CI checks 設為合併前必須通過。
-- [ ] 確認 AI／自動化帳號沒有不必要的管理員權限。
-- [ ] 建立 repository 外的獨立備份；至少做一次還原測試。
+- [x] 在正式 Git repository 中放入整套 NeuralCore 文件。
+- [x] 將文件包建立 commit，並已有可核對的 commit history。
+- [x] 將遠端 repository 設為符合專案隱私需求的存取權限（目前為 Private）。
+- [x] 設定 `main` 為預設分支。
+- [ ] 保護 `main`：禁止直接 push、禁止 force push、禁止刪除主分支。**目前未啟用；Private repository 需 GitHub Pro／Team／Enterprise 才能使用 protected branches / rulesets。**
+- [ ] 要求 Pull Request 和人工審查；需與 branch protection 一起設定，否則不具平台強制力。
+- [ ] 將 Ubuntu／Windows 文件 CI checks 設為合併前必須通過；目前 CI 已成功，但 checks 尚未設為 required。
+- [ ] 審查 AI／自動化帳號的實際權限，避免不必要的管理員或 bypass 權限。
+- [ ] 將 Git bundle 保存到 Owner 控制的獨立備份位置，並在該位置做還原測試；目前只在本執行環境通過恢復測試。
 - [ ] 確認沒有把 API key、token、密碼或私密資料放入 Git。
 
 ## B. 開始 Rust 開發前（M00 ACCEPTED 後；按 M01 執行）
@@ -55,8 +55,10 @@
 - [ ] 定期檢查資料格式遷移、checkpoint 讀取和恢復能力。
 - [ ] 審查 benchmark，避免沒有數據支撐的性能／智能宣稱。
 
-## 初始狀態紀錄
+## 目前已核實的狀態（2026-12-20）
 
-截至文件基線 0.4.0，本地 Git repository 已初始化於 `main`，初始文件基線 commit 為 `46fd8039eb709a0c078031f48f474a502f6f8ee1`。交付目錄包含 `.gitignore`、`.gitattributes`、`.editorconfig`、文件驗證腳本、最小 GitHub Actions 文件 CI、PR/Issue 模板及技術探索資料。已建立 `/mnt/data/NeuralCore_backups/NeuralCore-main-2026-12-20.bundle`，通過 bundle verify、獨立 clone 和還原 clone 的文件驗證；該備份仍位於同一執行環境，不是異地備份。
+GitHub repository 為 [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore)，Private，預設分支 `main`，稽核時的 main HEAD 為 `950b7b86bcab8355a5a98889af144c6af3604695`。Documentation CI Run `50513484944` 已在 Ubuntu 與 Windows 成功。GitHub branch API 回報 `protected: false`；Rulesets API 提示需升級 GitHub Pro 或將 repository 設為 Public。官方方案文件指出 Private repository 的 protected branches／rulesets 需要 Pro、Team 或 Enterprise。**請勿為了啟用保護而自行把 repository 改成 Public。**
 
-建議 GitHub 遠端在負責人另行決定公開前先設為 Private；目前未選定 License，不應自行添加 License 或對外宣稱開源。建立遠端後，請更新 `PROJECT_LEDGER.md`，記錄 repository URL、visibility、branch protection/ruleset 證據、CI run URL/ID 和獨立備份還原證據。
+已驗證的 bundle 位於目前工作環境的 `/mnt/data/NeuralCore_backups/NeuralCore-main-2026-12-20.bundle`，SHA-256 為 `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11`；可透過 `git clone --branch main <bundle-path> <restore-dir>` 恢復到相同 commit。Owner 仍需把 bundle 下載並保存在自己的獨立位置，且確認還原測試。Owner 電腦上的本地 `origin` 和工作目錄狀態尚未核實。
+
+目前 M00 仍為 `IN_PROGRESS`；branch protection、required CI checks、Owner 獨立備份副本及 Owner Gate Review 尚未完成。M01 Rust 開發保持 LOCKED。

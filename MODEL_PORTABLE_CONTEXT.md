@@ -19,7 +19,7 @@ This is a research and engineering goal. Do not claim that the design already re
 
 As of 2026-12-20, the project is at **M00 / V0.0: specification freeze and engineering governance preparation**. The design document pack exists, but there is no verified Rust neural-core implementation yet. LIF simulation, sparse propagation, STDP, structural plasticity, knowledge ingestion, memory replay, adapters, persistence, and benchmarks are planned, not completed.
 
-The current active stage is M00 / V0.0 and it is not yet ACCEPTED. M01 is LOCKED. Complete M00 repository protection, CI/recovery evidence and owner Gate Review first. After M00 is accepted, M01 creates only the Rust workspace, toolchain and CI baseline. LIF neuron dynamics belong to M02 and cannot begin until M01 is accepted. Follow the detailed milestone specifications; never combine stages for convenience.
+The current active stage is M00 / V0.0 and it is not yet ACCEPTED. M01 is LOCKED. The current audit has verified the remote CI run and bundle recovery, but GitHub main protection is not enabled for this Private repository under the current plan; the owner must decide whether to upgrade the plan (do not change visibility automatically). The owner-controlled independent backup copy and owner Gate Review remain outstanding. After M00 is accepted, M01 creates only the Rust workspace, toolchain and CI baseline. LIF neuron dynamics belong to M02 and cannot begin until M01 is accepted. Follow the detailed milestone specifications; never combine stages for convenience.
 
 ## Accepted baseline decisions
 
@@ -135,6 +135,10 @@ The governance pack does not guarantee absolute safety: the owner must also prot
 As of documentation baseline 0.4.0, the project is at M00 / V0.0. M00 is not yet ACCEPTED: actual repository branch protection, CI evidence and backup recovery rehearsal remain to be verified. M01 is LOCKED. Do not start Rust implementation until M00 owner acceptance is recorded in PROJECT_LEDGER.md.
 
 
-## Repository / workflow update (0.4.0)
+## Repository / workflow update (audit 2026-12-20)
 
-The delivered local repository has a `main` branch and initial commit, root `AGENTS.md`, missing task/governance templates, a dependency-free documentation validator, and `.github/workflows/docs-ci.yml`. No remote `origin`, GitHub branch ruleset or successful remote workflow run is claimed. M00 remains IN_PROGRESS. M01 Rust workspace and Rust CI are still locked until the owner accepts M00. Feature-level test fixtures/prototypes are built with their corresponding milestones, not as a broad speculative prototype now. CD is deferred until an M13 release candidate and explicit approval. The technology radar is non-binding and does not authorize dependencies or architecture changes.
+The remote repository is [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore), Private, with `main` as the default branch. The audited main HEAD is `950b7b86bcab8355a5a98889af144c6af3604695`. GitHub Actions Documentation CI is active; push run `50513484944` succeeded on both Ubuntu and Windows. The GitHub branch endpoint reports `protected: false`; repository rulesets are not available for the current Private-repository entitlement (GitHub reports that GitHub Pro or Public visibility is required). Never make the repository public without explicit owner approval.
+
+A Git bundle at `/mnt/data/NeuralCore_backups/NeuralCore-main-2026-12-20.bundle` has SHA-256 `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11` and has been restored to the same main commit in the current execution environment. The owner-controlled off-device copy is not yet verified. Use `git clone --branch main <bundle-path> <restore-dir>` when restoring; the bundle has a `main` ref but no default HEAD symref.
+
+M00 remains IN_PROGRESS and M01 remains LOCKED. Do not start Rust implementation until branch protection / required checks are resolved through an owner-approved path, the owner-controlled independent backup is stored and tested, and the owner records M00 ACCEPTED. The task/governance templates exist under `templates/`; the technology radar remains non-binding. Feature-level prototypes are created only alongside their approved milestones; CD remains deferred until an M13 release candidate and separate approval.

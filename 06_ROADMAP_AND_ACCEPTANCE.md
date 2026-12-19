@@ -46,7 +46,7 @@
 
 | 順序 | 階段 | 主要成果 | 狀態 |
 |---:|---|---|---|
-| 00 | M00 / V0.0 規格凍結與治理準備 | 單一目標、決策記錄、可保護的 Git 基線、驗收制度 | `IN_PROGRESS`（文件已建立，實際 Repository 設定待確認） |
+| 00 | M00 / V0.0 規格凍結與治理準備 | 單一目標、決策記錄、可保護的 Git 基線、驗收制度 | `IN_PROGRESS`（遠端 CI 已通過；main 保護未啟用；Owner 獨立備份及 Gate Review 待完成） |
 | 01 | M01 / V0.1 Rust 工程與品質基線 | 可重現、可測試、跨平台的 Rust workspace | `PLANNED` |
 | 02 | M02 / V0.2 單神經元動力學 | 正確、確定性的 LIF 神經元 | `PLANNED` |
 | 03 | M03 / V0.3 稀疏神經圖與脈衝傳播 | 有向突觸圖、事件佇列、延遲傳播 | `PLANNED` |
@@ -110,7 +110,7 @@
 
 ## 7. 目前真正允許做什麼
 
-目前為 M00。文件已形成初版，但實際程式碼 Repository 的 main branch protection、CI、備份和權限設定尚未由本文件證實。當前允許：
+目前為 M00。2026-12-20 已核實 GitHub Private repository、main HEAD、Documentation CI 的 Ubuntu／Windows 成功紀錄，以及可恢復至相同 commit 的 Git bundle。main branch API 回報 `protected: false`；目前 Private 方案無法使用 branch protection／rulesets，需 Owner 決定是否升級，不能擅自改成 Public。Owner 控制的異地備份副本與 M00 Gate Review 仍待完成。當前允許：
 
 - 審閱、修正和凍結 M00 規格；
 - 檢查並配置實際 Git Repository 保護；
