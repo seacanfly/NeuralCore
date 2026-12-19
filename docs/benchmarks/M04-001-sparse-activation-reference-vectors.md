@@ -18,7 +18,7 @@
 - Top-K ranks descending score then ascending NeuronId; threshold policy requires score strictly greater than threshold.
 - A neuron activates at most once per episode.
 - Missing region assignment maps to `RegionId::DEFAULT`.
-- The active queue is episode-local; M05 snapshots only after an episode returns.
+- The active queue is episode-local; a per-call step-budget suspension returns an in-memory continuation; M05 snapshots only after the episode completes.
 
 ## 2. Top-K and tie-break fixture
 
