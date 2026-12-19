@@ -179,7 +179,7 @@ def main() -> int:
         gate_review_file = ROOT / "docs/gates/M02_GATE_REVIEW_2026-12-20.md"
         if gate_review_file.is_file():
             gate_review = gate_review_file.read_text(encoding="utf-8")
-            for required in ("Decision: ACCEPTED", "AI Verifier: PASS", "50534950415", "50534950527"):
+            for required in ("Decision: ACCEPTED", "AI Verifier: PASS", "50534950415", "50534950527", "50535585872", "50535585853"):
                 if required not in gate_review:
                     errors.append("M02 Gate Review is missing acceptance evidence: " + required)
 
