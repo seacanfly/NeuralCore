@@ -9,9 +9,9 @@
 |---|---|
 | 專案當前階段 | M01 / V0.1 — Rust workspace 與工程品質基線 |
 | M00 Gate | **ACCEPTED**；Gate Review merged in PR #6 |
-| Current M01 branch | `feat/M01-001-rust-workspace-quality-baseline`；PR #7 open；base `7e428a98c6a35688c3415479620bf9ea6975dfc7`；last tested head `5cd463a76d04fb91457f884ee7697f5874705a6d` (later commits are status-only documentation updates and require a final rerun) |
+| Current M01 branch | `feat/M01-001-rust-workspace-quality-baseline`；PR #7 open；base `7e428a98c6a35688c3415479620bf9ea6975dfc7`；M01 Gate ACCEPTED；last fully tested head `788ee85e1ac71645a73efb3bb85f8a0d763a4c1c`; later Gate/status documentation commits require final CI rerun |
 | 核心實作 | 尚無已驗收 Rust neural-core 功能；模組化／熱替換目前是正式架構規範，不是已完成的 runtime 功能 |
-| Active capability task | M01-001 Rust workspace / quality baseline；IN_PROGRESS on `feat/M01-001-rust-workspace-quality-baseline`；Rust 1.100.1／Edition 2024／Windows/Linux matrix frozen；workspace/CLI/tests/Rust CI implemented on branch; PR #7 exact-head CI PASS on Windows/Linux; latest status-only commits awaiting final CI rerun |
+| Active capability task | M01-001 Rust workspace / quality baseline；ACCEPTED by Gate Review；PR #7 pending final exact-head CI rerun and merge; M02 LIF is unlocked for planning |
 | GitHub repository | [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore)，Private |
 | 預設分支 | `main` |
 | M00-003 / PR #5 | **VERIFIED / MERGED**；[PR #5](https://github.com/seacanfly/NeuralCore/pull/5)；merge commit `bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff` |
@@ -21,8 +21,8 @@
 | PR #5 merge commit push CI | [Run 50527229776](https://github.com/seacanfly/NeuralCore/actions/runs/50527229776)；Ubuntu／Windows 均 success |
 | Latest main backup workflow before M01 branch | [Run 50528020249](https://github.com/seacanfly/NeuralCore/actions/runs/50528020249)；artifact `17326185320`；restored to `7e428a98c6a35688c3415479620bf9ea6975dfc7` |
 | Latest main Documentation CI | Run `50528019992`；Ubuntu／Windows success |
-| M01 exact-head Rust CI | [Run 50530862209](https://github.com/seacanfly/NeuralCore/actions/runs/50530862209)；Ubuntu 24.04 + Windows 2025；all steps success on both; tested head `5cd463a76d04fb91457f884ee7697f5874705a6d` |
-| M01 exact-head Documentation CI | [Run 50530862207](https://github.com/seacanfly/NeuralCore/actions/runs/50530862207)；Ubuntu + Windows；both success on tested head `5cd463a76d04fb91457f884ee7697f5874705a6d` |
+| M01 exact-head Rust CI | [Run 50531239600](https://github.com/seacanfly/NeuralCore/actions/runs/50531239600)；Ubuntu 24.04 + Windows 2025；all steps success on both; tested head `788ee85e1ac71645a73efb3bb85f8a0d763a4c1c` |
+| M01 exact-head Documentation CI | [Run 50531239552](https://github.com/seacanfly/NeuralCore/actions/runs/50531239552)；Ubuntu + Windows；both success on tested head `788ee85e1ac71645a73efb3bb85f8a0d763a4c1c` |
 | 本地 clone 的 branch／origin／working tree | UNKNOWN；未連線 Owner 電腦，AI 使用遠端 GitHub 狀態和隔離任務分支維護 |
 | main branch protection | 未啟用；GitHub API 回報 `protected: false`；GOV-EXC-001 豁免，AI 必須走 PR／CI／Verifier／Integrator 補償流程 |
 | Release / tags | 尚無正式產品 release |
@@ -100,9 +100,9 @@ The backup workflow restored the bundle to the exact source commit. Artifact ret
 - AI Verifier: PASS for M00 mandatory criteria; the read-only pass checked M00-002 architecture, M00-003 policy and traceability, repository settings, exact-head and main CI, backup workflow, downloaded artifact and clean restore evidence.
 - Verifier limitation: no separate second-model/agent execution environment was available; verification was performed as a separate read-only evidence pass against GitHub PR, CI and artifact evidence.
 - Acceptance record: `docs/gates/M00_GATE_REVIEW_2026-12-20.md`; this Ledger/Gate acceptance update is integrated by its own PR. No Owner code review or routine Gate sign-off is required.
-- M01 is active: M01-001 IN_PROGRESS on `feat/M01-001-rust-workspace-quality-baseline`; Rust 1.100.1 / Edition 2024 and Windows/Linux target matrix frozen.
+- M01-001 is ACCEPTED by `docs/gates/M01_GATE_REVIEW_2026-12-20.md`; PR #7 is awaiting final CI rerun after Gate/status documentation updates and integration into main.
 - M01 branch IMPLEMENTED artifacts: Cargo workspace, pinned toolchain, library/CLI smoke API, validated config/error, health contract, deterministic unit/integration tests, Rust CI workflow, build guide, ADR-013 and frozen benchmark v1.0.0.
-- M01 exact-head Documentation CI and Rust CI passed on the tested PR head `5cd463a76d04fb91457f884ee7697f5874705a6d`: Documentation CI run `50530862207` (Ubuntu/Windows both success); Rust CI run `50530862209` (Ubuntu/Windows both success). Both workflows explicitly checked out the exact PR head into fresh GitHub-hosted runner workspaces. Each OS ran `cargo fmt`, `check`, `clippy`, `test`, `doc`, `build` and CLI smoke successfully; tests reported 9 passed and 0 failed per OS. Rust/Cargo are not installed in the current agent runtime, so local Rust commands are NOT RUN; CI is the execution evidence.
+- M01 exact-head Documentation CI and Rust CI passed on tested PR head `788ee85e1ac71645a73efb3bb85f8a0d763a4c1c`: Documentation CI run `50531239552` (Ubuntu/Windows both success); Rust CI run `50531239600` (Ubuntu/Windows both success). Both workflows checked out the exact PR head into fresh GitHub-hosted runner workspaces. Each OS ran `cargo fmt`, `check`, `clippy`, `test`, `doc`, `build` and CLI smoke successfully; tests reported 9 passed and 0 failed per OS. Rust/Cargo are not installed in the current agent runtime, so local Rust commands are NOT RUN; CI is the execution evidence. Gate Review `docs/gates/M01_GATE_REVIEW_2026-12-20.md` records M01 ACCEPTED; final CI rerun on the Gate/status-only update commits remains required before merge.
 - M02 LIF remains downstream of M01 acceptance; do not implement it inside M01.
 
 ## 7. Owner reporting and AI operating model
@@ -123,7 +123,7 @@ Owner-reserved actions remain as defined in GOV-AUTONOMY-001: final-goal changes
 
 ## 8. Active work and next evidence
 
-M01-001 — Rust workspace and engineering quality baseline is IN_PROGRESS. The branch contains:
+M01-001 — Rust workspace and engineering quality baseline is ACCEPTED by Gate Review; PR #7 is awaiting final CI rerun and merge. The branch contains:
 - Rust 1.100.1 stable / Edition 2024 / MSRV 1.100 pin and frozen Windows/Linux target matrix;
 - one root Cargo workspace/package with logical contracts/domain/runtime/adapters modules;
 - public library context, validated config, typed error and health capability;
@@ -131,6 +131,6 @@ M01-001 — Rust workspace and engineering quality baseline is IN_PROGRESS. The 
 - deterministic unit and integration tests for the public API, CLI success and invalid exit codes;
 - Windows/Linux Rust quality CI, build/test guide, ADR-013 and frozen benchmark specification.
 
-Next evidence required: final CI rerun on the current PR head after the status-document updates; independent read-only AI Verifier review of scope, code, tests and exact-head CI evidence; record M01 Gate Review. AI Integrator merges only after all mandatory criteria pass. M01 Gate acceptance is still pending. Do not implement LIF, graph, spikes, plasticity, knowledge, memory or hot-swap runtime inside M01.
+Next evidence required: final CI rerun on the current PR head after Gate/status documentation updates; AI Integrator merges PR #7 only after all mandatory checks pass. M01 Gate is ACCEPTED. M02 LIF task brief, reference equations, numeric tests and acceptance thresholds must be frozen before implementation. Do not implement graph, plasticity, knowledge, memory or hot-swap runtime as part of M01.
 
 The AI Technical Lead owns implementation and technical choices. The Owner does not review source code or perform routine Git operations/merge approvals.
