@@ -1,109 +1,124 @@
 # NeuralCore 專案即時狀態帳本
 
-> 跨 AI 交接的單一狀態摘要。文件基線 0.6.0；軟體 milestone 與文件版本是不同概念。
+> 跨 AI 交接的單一狀態摘要。文件基線 0.6.1；軟體能力狀態與文件版本是不同概念。
+> 每次 Git 操作都必須先 fetch live main ref；本文中的 commit 均為可追溯的歷史證據，不作永久 live pointer。
 
 ## 1. 當前狀態
 
 | 欄位 | 值 |
 |---|---|
-| 專案階段 | M00 / V0.0 — 規格凍結與工程治理準備 |
-| 核心實作 | 尚無已驗收 Rust 核心程式碼；模組化／熱替換目前是正式架構規範，不是已完成的 runtime 功能 |
-| 目前 active milestone task | M00-003 AI-operated Git／adaptive roadmap／owner reporting docs task；另需 current-main backup/restore 證據完成 M00 Gate |
+| 專案當前階段 | M01 / V0.1 — Rust workspace 與工程品質基線 |
+| M00 Gate | **ACCEPTED**；Gate Review 更新於本 PR，合併後生效 |
+| 核心實作 | 尚無已驗收 Rust neural-core 功能；模組化／熱替換目前是正式架構規範，不是已完成的 runtime 功能 |
+| Active capability task | M01-001 Rust workspace / quality baseline；READY，開始實作前先凍結 exact stable toolchain、OS/target matrix 和 clean-build 基線 |
 | GitHub repository | [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore)，Private |
 | 預設分支 | `main` |
-| PR #1 | 已合併；commit `76fb19098a071df06a1460103fb6003513a53218` |
-| M00-002 / PR #2 | **VERIFIED / MERGED**；[PR #2](https://github.com/seacanfly/NeuralCore/pull/2)，merge commit `f46124649eca5610001f692078c1a081fcd367de` |
-| PR #2 exact-head | `42b46496ca190d19c5d88e7df5c60b543f3fb0f2` |
-| PR #2 exact-head CI | [Run 50521886175](https://github.com/seacanfly/NeuralCore/actions/runs/50521886175)；Ubuntu／Windows 均 completed/success |
-| PR #2 merge commit push CI | [Run 50521947610](https://github.com/seacanfly/NeuralCore/actions/runs/50521947610)；Ubuntu／Windows jobs completed/success |
-| PR #3 ledger-sync merge push CI | [Run 50522385758](https://github.com/seacanfly/NeuralCore/actions/runs/50522385758)；狀態以 live run 為準 |
-| 本地 clone 的 branch／origin／工作目錄 | UNKNOWN；未檢查 Owner 電腦上的本地 clone |
-| main branch protection | 未啟用；GitHub API 回報 `protected: false`；GOV-EXC-001 記錄 Owner 豁免，GOV-AUTONOMY-001 授權 AI 依 exact-head CI／Verifier／Integrator 流程整合 |
-| M00 狀態 | IN_PROGRESS；M00-003 文件整頓待 exact-head CI／Verifier／merge；current-main Bundle／restore 仍 PENDING，Gate Manager 尚未 ACCEPTED |
-| 下一階段 | M01 / V0.1，**LOCKED** |
+| M00-003 / PR #5 | **VERIFIED / MERGED**；[PR #5](https://github.com/seacanfly/NeuralCore/pull/5)；merge commit `bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff` |
+| PR #5 exact head | `e0bc4b21da50bf5c4c936bec43eafca89556dba8` |
+| PR #5 AI Verifier | PASS；review record ID `6425753675` |
+| PR #5 exact-head CI | [Run 50526926199](https://github.com/seacanfly/NeuralCore/actions/runs/50526926199)；Ubuntu／Windows 均 success |
+| PR #5 merge commit push CI | [Run 50527229776](https://github.com/seacanfly/NeuralCore/actions/runs/50527229776)；Ubuntu／Windows 均 success |
+| Current-main backup workflow | [Run 50527229691](https://github.com/seacanfly/NeuralCore/actions/runs/50527229691)；completed/success |
+| 本地 clone 的 branch／origin／working tree | UNKNOWN；未連線 Owner 電腦，AI 使用遠端 GitHub 狀態和隔離任務分支維護 |
+| main branch protection | 未啟用；GitHub API 回報 `protected: false`；GOV-EXC-001 豁免，AI 必須走 PR／CI／Verifier／Integrator 補償流程 |
+| Release / tags | 尚無正式產品 release |
+| License | 未選擇；不得自行新增或宣稱開源 |
 
-## 2. 已確認的架構基線
+## 2. 最終目標與已接受架構基線
 
-- 核心語言為 Rust stable；初始神經元模型採 LIF，但模型必須可替換。
-- 系統目標是稀疏、動態、可塑神經圖與持續學習。
-- 外部 AI／模型供應商只可透過版本化 adapter 接入，不能把供應商 SDK 或專有資料型別滲入核心。
+- 核心語言：Rust stable；第一個神經元模型為可替換的 LIF 基線。
+- 系統目標：稀疏、動態、可塑神經圖與持續學習；最終能力涵蓋概念形成、回憶、預測、泛化、多模態和受控自主評估。
+- 外部 AI／模型供應商只可透過版本化 adapter 接入；不可把供應商 SDK 或專有資料型別滲入核心。
 - 知識主張保留來源、上下文、不確定性和矛盾狀態；共同激活不等於事實或因果。
-- ADR-011 與 `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md` 已成為正式架構標準：依賴版本化 capability contracts；runtime host/registry 管理版本、生命週期和 routing；狀態／資料使用獨立 revisions；替換採 prepare → validate/migrate → shadow → atomic activate → drain → rollback。
-- 規範涵蓋 network instances、neuron models、graph/compute backends、activation/plasticity/learning algorithms、encoders、datasets、knowledge/memory/retrieval、persistence、schedulers、I/O 和 observability。
-- H0–H2 相容替換以不中斷 host process 為目標；H3 host/runtime/ABI 不相容更新可採受控重啟或 rolling replacement。
-- Rust 原生 ABI 不被視為獨立編譯插件的穩定 ABI；外部插件優先評估 sandboxed WASM/WASI 或隔離 worker。
-- 「可替換」至少需兩個獨立實作通過同一 conformance suite；「熱替換」還需證明原子切換、generation drain、state migration、故障回滾與 host 不重啟。
-- M00-002 只凍結規範，未實作 registry、plugin loader 或 hot-swap engine。
-- ADR-012、`22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md` 和 M00-003 任務正式委派例行 Git/GitHub、開發、PR、合併、備份／恢復和 Gate 給 AI；Owner 只接收進度、功能、測試、證據及必要的手動驗證說明。
-- `23_REQUIREMENTS_TRACEABILITY_MATRIX.md` 追蹤 FR-001..017、FTS-001..008、NFR-001..010，並連接責任模組、依賴能力、測試方向和最終證據。
-- M00-003 正在將嚴格線性 milestone 改為依賴式 Gate，允許互不依賴工作流並行；新增的 least-privilege Repository Backup workflow 尚在 PR #5，未合併／執行，不宣稱已有 current-main artifact。
+- ADR-011 與 `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md` 是全系統模組化／熱替換標準；registry、plugin loader、state migration 和 hot-swap runtime 尚未實作。
+- H0–H2 相容替換以不中止 host process 為目標；H3 host/runtime/ABI 不相容更新可採受控重啟或 rolling replacement。
+- ADR-012、`22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md` 委派所有日常 Git/GitHub、開發整合、備份／恢復和 evidence-based Gate 給 AI；Owner 只接收進度、功能、測試、證據、手動驗證和風險報告。
+- `23_REQUIREMENTS_TRACEABILITY_MATRIX.md` 追蹤 FR-001..017、FTS-001..008、NFR-001..010，連接模組、依賴、測試和最終 Gate。
+- M00–M17 是可調整的規劃索引，不是固定線性合同；真實依賴決定 Gate 解鎖，互不依賴的工作可隔離並行。
 
-## 3. M00-002 完成證據
+## 3. M00-002 / 模組化熱替換架構完成證據
 
 | 項目 | 證據／結果 |
 |---|---|
 | Task | `tasks/M00-002-modular-hot-swap-architecture.md` — VERIFIED / MERGED |
-| PR | [PR #2](https://github.com/seacanfly/NeuralCore/pull/2) — merged |
+| PR | [PR #2](https://github.com/seacanfly/NeuralCore/pull/2) |
 | Merge commit | `f46124649eca5610001f692078c1a081fcd367de` |
-| Changed files | 18 paths；規格、ADR、需求、架構、介面、最終目標、AI 指引、狀態文件、任務文件和 docs validator |
-| Independent AI Verifier | PASS for M00-002 architecture content; findings recorded in `docs/gates/M00_GATE_REVIEW_2026-12-20.md` |
-| Verified content head | `6f88d40590faaeeb8367445650bb7f03c04ef48f` |
-| Content-head CI | [Run 50521695028](https://github.com/seacanfly/NeuralCore/actions/runs/50521695028) — Ubuntu／Windows success |
-| Final PR exact-head | `42b46496ca190d19c5d88e7df5c60b543f3fb0f2` |
-| Final PR CI | [Run 50521886175](https://github.com/seacanfly/NeuralCore/actions/runs/50521886175) — Ubuntu／Windows success |
-| Test content | Docs validator: required files, exact M00–M17 milestone order, local Markdown links |
-| Scope | Documentation and docs validator only; no Rust code, dependencies, CI workflow permissions, secrets, deployments or repository settings changed |
+| Final PR head | `42b46496ca190d19c5d88e7df5c60b543f3fb0f2` |
+| AI Verifier | PASS for architecture specification |
+| Exact-head CI | Run `50521886175`；Ubuntu／Windows success |
+| Main push CI | Run `50521947610`；Ubuntu／Windows success |
+| Scope | Documentation and docs validator only; runtime hot-swap not implemented |
 
-## 4. 尚未完成／不可宣稱已完成
+## 4. M00-003 / AI-owned Git、adaptive roadmap 和需求追蹤完成證據
 
-- Refresh a Git bundle that contains the live current main revision and perform bundle verification + clean restore + docs validation; the historical Bundle below does **not** contain PR #1/#2 merges.
-- M00-003 governance/docs and backup automation PR must pass exact-head CI and independent Verifier before integration. The first post-merge main backup run and artifact restore must be verified before marking the M00 backup criterion PASS.
-- Complete the overall M00 Gate Review and have AI Gate Manager record ACCEPTED after all mandatory criteria pass.
-- Create the Rust workspace and engineering quality baseline (M01; locked until M00 acceptance).
-- LIF, neural graph, spike propagation, plasticity, structural growth/pruning, encoding, memory, persistence, module registry, plugin loader, runtime hot swap and cognition remain unimplemented.
-- No performance or availability claim is made for runtime hot replacement; thresholds must be frozen and measured in the appropriate milestones.
-
-## 5. Active task / next action
-
-| 欄位 | 值 |
+| 項目 | 證據／結果 |
 |---|---|
-| Current milestone | M00 |
-| Completed task | M00-002 modular hot-swap architecture; PR #2 merged and independently verified |
-| Outstanding gate item | M00-003 docs integration plus current-main backup/restore evidence |
-| Next-stage lock | M01 LOCKED |
-| Unlock condition | All M00 mandatory criteria pass; AI Verifier PASS; AI Gate Manager records ACCEPTED under GOV-AUTONOMY-001 |
-| Owner code review | Not required for routine delegated work |
+| Task | `tasks/M00-003-ai-owned-git-and-adaptive-roadmap.md` — VERIFIED / MERGED |
+| PR | [PR #5](https://github.com/seacanfly/NeuralCore/pull/5) |
+| Merge commit | `bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff` |
+| Final PR head | `e0bc4b21da50bf5c4c936bec43eafca89556dba8` |
+| AI Verifier | PASS；review record `6425753675` |
+| Exact-head CI | [Run 50526926199](https://github.com/seacanfly/NeuralCore/actions/runs/50526926199)；Ubuntu／Windows success |
+| Main push CI | [Run 50527229776](https://github.com/seacanfly/NeuralCore/actions/runs/50527229776)；Ubuntu／Windows success |
+| Delivered | AI-owned Git lifecycle, owner progress/test/manual-validation report contract, adaptive dependency Gates, FR/FTS/NFR traceability, synchronized templates/docs, read-only repository backup automation |
+| Scope | Documentation, governance, templates, validator and GitHub Actions workflow; no Rust or neural feature implementation |
 
-M00 Gate is not accepted merely because architecture documents are merged. Do not start M01 until the gate record explicitly says ACCEPTED.
+## 5. Current-main backup and recovery evidence
 
-## 6. Backup / recovery state
-
-| 項目 | 狀態 |
+| 項目 | 已驗證結果 |
 |---|---|
-| Historical Bundle path | `/mnt/data/NeuralCore_backups/NeuralCore-main-2026-12-20.bundle` (from a prior environment; not present in the current execution filesystem) |
-| Historical Bundle SHA-256 | `caeb75ce2c15547592b57b3519a58e215873f647d3164b7f7419e9a06805dc11` |
-| Historical restored commit | `950b7b86bcab8355a5a98889af144c6af3604695` |
-| Historical restore verification | Previously passed `git bundle verify`, `git clone --branch main`, and `python scripts/validate_docs.py`; validator was then at 20 required files |
-| PR #3 ledger-sync merge commit | `0e3a81defdf463ec852ce2e3efbe8df298be21d4` (historical audit anchor, not a live main pointer) |
-| Current main HEAD | Always fetch the live GitHub `main` ref before operations; never treat a ledger SHA as a timeless live pointer |
-| Current-main Bundle | NOT CREATED / NOT VERIFIED in this execution |
-| Gate consequence | Historical Bundle remains a valid old recovery point, but cannot satisfy current-main backup/restore evidence |
+| Workflow | `.github/workflows/repository-backup.yml` |
+| Run | [50527229691](https://github.com/seacanfly/NeuralCore/actions/runs/50527229691)；completed/success |
+| Source main commit | `bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff` |
+| Artifact ID | `17324609397` |
+| Artifact name | `NeuralCore-main-backup-bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff` |
+| Artifact ZIP SHA-256 | `0bd22ed6a075abb262999c727e24b3bf11c8dc9f90865d15c73695226750a21c` |
+| Artifact expiry | 2027-03-19；90-day retention |
+| Embedded Bundle | `NeuralCore-main-bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff.bundle` |
+| Bundle SHA-256 | `ec5887335a9f428df6dbac1d64e83c6ef9b7a7dc4351d0d4a899c5df69d7a4e3` |
+| Bundle refs | `refs/heads/main` |
+| Bundle format | complete history; SHA-1 object format |
+| `git bundle verify` | PASS |
+| Clean restore | `git clone --branch main <bundle> <restore-dir>` PASS |
+| Restored HEAD | `bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff` — exact match |
+| Restored docs validator | PASS: 26 required files; M00–M17 heading sequence; local Markdown links |
 
-The previous Bundle is older than the current main. It must not be described as an up-to-date backup. This execution does not have an accessible local clone or bundle file to refresh it; do not fabricate a checksum or restore result.
+AI downloaded the Actions artifact itself and verified its ZIP digest against the artifact API, checked the embedded Bundle SHA-256, ran `git bundle verify`, restored it in a clean directory, compared the restored HEAD and executed the validator inside the restored clone. All passed.
 
-## 7. Repository governance
+This artifact is a separate downloadable recovery copy stored within GitHub Actions (90-day retention). It is not a cross-provider/offline disaster-recovery copy; that optional redundancy tier is not claimed. The older Bundle restoring to `950b7b86bcab8355a5a98889af144c6af3604695` remains a historical recovery point only.
 
-- GitHub repository remains Private.
-- GitHub `main` branch protection is intentionally waived and remains `protected: false`.
-- AI must use task branch → PR → exact-head CI → independent AI Verifier → AI Integrator merge. Never write directly to `main`.
-- Before merge, inspect current PR head SHA and verify every applicable CI job on that exact SHA.
-- No owner per-PR source review or routine merge approval is required under GOV-AUTONOMY-001.
-- Reserved high-impact actions remain owner-approval-only, as defined in GOV-AUTONOMY-001.
+## 6. M00 Gate and AI decision record
 
-## 8. Updating this ledger
+- Overall M00: **ACCEPTED** by AI Gate Manager under GOV-AUTONOMY-001.
+- AI Verifier: PASS for M00 mandatory criteria; the read-only pass checked M00-002 architecture, M00-003 policy and traceability, repository settings, exact-head and main CI, backup workflow, downloaded artifact and clean restore evidence.
+- Verifier limitation: no separate second-model/agent execution environment was available; verification was performed as a separate read-only evidence pass against GitHub PR, CI and artifact evidence.
+- Acceptance record: `docs/gates/M00_GATE_REVIEW_2026-12-20.md`; this Ledger/Gate acceptance update is integrated by its own PR. No Owner code review or routine Gate sign-off is required.
+- M01 is unlocked. M01-001 is READY; freeze exact stable toolchain and Windows/Linux target matrix before implementation.
+- M02 LIF remains downstream of M01 acceptance; do not implement it inside M01.
 
-- Record exact branch/head/commit/run IDs and actual outcomes; do not infer or invent them.
-- Clearly distinguish architecture specification from implemented/verified runtime functionality.
-- Record AI-operated Git operations, current dependency graph, active tasks/workstreams and requirement-matrix links; no owner code review or routine merge approval is required.
-- Mark unrun tests as NOT RUN and unavailable evidence as BLOCKED.
-- A merged PR does not by itself accept the milestone.
+## 7. Owner reporting and AI operating model
+
+Owner does not review source diffs, run Git commands, create branches, commit, push, open/merge PRs or approve routine technical/Gate decisions.
+
+AI owns daily Git/GitHub: live ref inspection, isolated branches/worktrees, commit, task-branch push, PR lifecycle, exact-head CI, independent verification, merge, post-merge CI, backup/restore and ledger/status maintenance. AI never writes directly to main. Platform protection remains waived, `protected: false`.
+
+Reports must prioritize:
+1. current progress and actual working features;
+2. status: PLANNED / IMPLEMENTED / VERIFIED / ACCEPTED / BLOCKED;
+3. test content, purpose, fixtures/data/seeds, exact commands, OS/toolchain/hardware;
+4. PASS / FAIL / BLOCKED / NOT RUN, exit codes, measurements and evidence links;
+5. practical manual validation steps and expected results only when real user device/GUI/external environment testing is necessary;
+6. limitations, risks and next action.
+
+Owner-reserved actions remain as defined in GOV-AUTONOMY-001: final-goal changes, visibility/access/credentials/secrets, billing, licensing/legal, irreversible destruction of unique data/backups, shared-history rewrite and external side effects.
+
+## 8. Next allowed work
+
+M01-001 — Rust workspace and engineering quality baseline:
+- freeze exact Rust stable toolchain, supported OS/target matrix and clean-build procedure;
+- establish minimal Rust workspace and logical contracts/domain/runtime/adapters boundaries;
+- add format/check/Clippy/test/doc CI for Windows and Linux;
+- provide a minimal callable library and CLI/example;
+- do not implement LIF, graph, spikes, plasticity, knowledge or hot-swap runtime in M01.
+
+The AI Technical Lead may refine the crate layout and select dependencies within the approved final objective, recording evidence and ADRs. Owner is not asked to review code or approve routine merge.
