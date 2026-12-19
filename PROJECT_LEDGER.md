@@ -34,6 +34,7 @@
 - Rust 原生 ABI 不被視為獨立編譯插件的穩定 ABI；外部插件優先評估 sandboxed WASM/WASI 或隔離 worker。
 - 「可替換」至少需兩個獨立實作通過同一 conformance suite；「熱替換」還需證明原子切換、generation drain、state migration、故障回滾與 host 不重啟。
 - M00-002 只凍結規範，未實作 registry、plugin loader 或 hot-swap engine。
+- M00-003 branch adds AI-owned Git/reporting rules, dependency-based planning, FR/FTS/NFR traceability, and a least-privilege Repository Backup workflow. The workflow is not on main or executed yet; no artifact is claimed until its post-merge run succeeds.
 - ADR-012 和 22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md 委派日常 Git/GitHub、開發、PR、合併、備份／恢復和 Gate 給 AI；Owner 只接收功能、進度、測試和手動驗證報告。
 - M00-003 正在將嚴格線性 milestone 改為依賴式 Gate，允許互不依賴工作流並行；23_REQUIREMENTS_TRACEABILITY_MATRIX.md 建立 FR／FTS／模組／測試／Gate 追蹤。
 
