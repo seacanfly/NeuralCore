@@ -22,6 +22,25 @@ REQUIRED_FILES = (
     "docs/decisions/ADR-012-ai-operated-git-and-adaptive-roadmap.md",
     "tasks/M00-003-ai-owned-git-and-adaptive-roadmap.md",
     ".github/workflows/repository-backup.yml",
+    ".github/workflows/rust-ci.yml",
+    "Cargo.toml",
+    "Cargo.lock",
+    "rust-toolchain.toml",
+    "rustfmt.toml",
+    "src/lib.rs",
+    "src/main.rs",
+    "src/contracts/health.rs",
+    "src/domain/config.rs",
+    "src/domain/error.rs",
+    "src/domain/health.rs",
+    "src/runtime/core.rs",
+    "src/adapters/cli.rs",
+    "tests/public_api.rs",
+    "tests/cli.rs",
+    "docs/BUILDING_AND_TESTING.md",
+    "docs/decisions/ADR-013-minimal-rust-workspace-layout.md",
+    "docs/benchmarks/M01-001-frozen-quality-baseline.md",
+    "tasks/M01-001-rust-workspace-quality-baseline.md",
     "PROJECT_LEDGER.md",
     "MODEL_PORTABLE_CONTEXT.md",
     "templates/TASK_BRIEF.md",
@@ -59,6 +78,56 @@ def main() -> int:
                 "milestone headings must appear exactly once and in order M00..M17; "
                 f"found: {found}"
             )
+
+    # Validate the frozen M01 Rust workspace/toolchain and CI contract.
+    manifest_file = ROOT / "Cargo.toml"
+    toolchain_file = ROOT / "rust-toolchain.toml"
+    rust_workflow_file = ROOT / ".github/workflows/rust-ci.yml"
+    if manifest_file.is_file():
+        manifest = manifest_file.read_text(encoding="utf-8")
+        for required in (
+            'name = "neuralcore"',
+            'version = "0.1.0"',
+            'edition = "2024"',
+            'rust-version = "1.100"',
+            'members = ["."]',
+            'resolver = "3"',
+        ):
+            if required not in manifest:
+                errors.append("Cargo.toml is missing frozen M01 setting: " + required)
+        if "[dependencies]" in manifest or "[dev-dependencies]" in manifest:
+            errors.append(
+                "M01 baseline must remain free of third-party Rust dependencies; update ADR/benchmark/validator together if this changes"
+            )
+
+    if toolchain_file.is_file():
+        toolchain = toolchain_file.read_text(encoding="utf-8")
+        for required in ('channel = "1.100.0"', 'profile = "minimal"', '"rustfmt"', '"clippy"'):
+            if required not in toolchain:
+                errors.append("rust-toolchain.toml is missing frozen setting: " + required)
+
+    if rust_workflow_file.is_file():
+        workflow = rust_workflow_file.read_text(encoding="utf-8")
+        for required in (
+            "contents: read",
+            "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "ubuntu-24.04",
+            "windows-2025",
+            "x86_64-unknown-linux-gnu",
+            "x86_64-pc-windows-msvc",
+            "rustc 1.100.0",
+            "cargo fmt --all -- --check",
+            "cargo check --workspace --all-targets --locked",
+            "cargo clippy --workspace --all-targets --locked -- -D warnings",
+            "cargo test --workspace --locked",
+            "cargo doc --workspace --no-deps --locked",
+            "cargo build --workspace --all-targets --locked",
+            "cargo run --locked -- health ci-smoke",
+        ):
+            if required not in workflow:
+                errors.append("Rust CI is missing frozen M01 check: " + required)
+        if "contents: write" in workflow or "secrets." in workflow:
+            errors.append("Rust CI must remain read-only and must not access secrets")
 
     # Validate requirement IDs and AI delegation/traceability baselines.
     matrix_file = ROOT / "23_REQUIREMENTS_TRACEABILITY_MATRIX.md"
