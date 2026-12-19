@@ -56,7 +56,7 @@
 ## 4. 尚未完成／不可宣稱已完成
 
 - Refresh a Git bundle that contains the live current main revision and perform bundle verification + clean restore + docs validation; the historical Bundle below does **not** contain PR #1/#2 merges.
-- M00-003 governance/docs PR must pass exact-head CI and independent Verifier before integration.
+- M00-003 governance/docs and backup automation PR must pass exact-head CI and independent Verifier before integration. The first post-merge main backup run and artifact restore must be verified before marking the M00 backup criterion PASS.
 - Complete the overall M00 Gate Review and have AI Gate Manager record ACCEPTED after all mandatory criteria pass.
 - Create the Rust workspace and engineering quality baseline (M01; locked until M00 acceptance).
 - LIF, neural graph, spike propagation, plasticity, structural growth/pruning, encoding, memory, persistence, module registry, plugin loader, runtime hot swap and cognition remain unimplemented.
