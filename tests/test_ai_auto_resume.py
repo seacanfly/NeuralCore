@@ -245,7 +245,7 @@ class RecoveryPatchGuardTests(unittest.TestCase):
             Path(__file__).resolve().parents[1]
             / ".github/workflows/ai-auto-resume.yml"
         ).read_text(encoding="utf-8")
-        verify = workflow.split("  verify:\\n", 1)[1].split("\\n  review:\\n", 1)[0]
+        verify = workflow.split("  verify:\n", 1)[1].split("\n  review:\n", 1)[0]
         self.assertIn("path: trusted", verify)
         self.assertIn("path: source", verify)
         self.assertIn('os.path.join(os.environ["GITHUB_WORKSPACE"], "trusted", "scripts")', verify)
