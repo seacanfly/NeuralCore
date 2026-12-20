@@ -23,7 +23,7 @@
 2. Read the referenced \`workstreams/<TASK-ID>.md\` checkpoint.
 3. Fetch current GitHub main/task branch refs, PR and Actions runs.
 4. Reconcile the actual remote state with the checkpoint before writing.
-5. Confirm no unexpired task lease exists; acquire/renew the lease before editing.
+5. Acquire the task-scoped atomic lease with `python scripts/ai_task_lease.py acquire`; renew every 15 minutes with `heartbeat`, then release it when finished. A tool-only agent must perform the same fast-forward-only compare-and-swap against `locks/<TASK-ID>`.
 6. Continue only from the checkpoint's single next allowed action. The receiving AI may be a different provider/model.
 
 A handoff pointer is not proof that local uncommitted work was saved. The receiving AI must distinguish remote commits from local-only or unknown changes.

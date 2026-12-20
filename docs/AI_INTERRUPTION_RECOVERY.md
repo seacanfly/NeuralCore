@@ -146,6 +146,7 @@ Workstream checkpoint 使用以下執行狀態：
 自動續跑不得把任何任務綁定到特定 AI 廠商、模型名稱、聊天產品或模型記憶。唯一連續性邊界是 GitHub 遠端 checkpoint、Task Brief、Ledger、精確 commit／PR／CI 證據和本文件定義的 provider-neutral handoff。
 
 - 所有 AI、IDE agent、CLI agent 和自動化都必須使用同一個 Task ID、同一份 `workstreams/<TASK-ID>.md` checkpoint，不得建立供自己專用的第二份進度文件。
+- 編輯前必須取得 task-scoped 原子 lease：`scripts/ai_task_lease.py acquire`；長任務每 15 分鐘 heartbeat；完成後 release。Lease 儲存在獨立的 `locks/<TASK-ID>` Git ref，採 fast-forward-only compare-and-swap；同一時刻只允許一個 holder。TTL 預設 90 分鐘，舊 AI 中斷後過期即可由新 AI 接手。
 - 新 AI 接手不需要舊 AI 的聊天記錄或隱藏推理；必須重新查 GitHub live refs，檢查 checkpoint commit 及其後所有 commits，再依唯一下一步續接。
 - 自動代理透過 `docs/AI_AGENT_PROVIDER_PROTOCOL.md` 的版本化 HTTPS request/response contract 接入。可由任何廠商模型、私有部署模型或自建 agent gateway 實作；更換 provider 不改變 checkpoint 或任務格式。
 - 實作者和唯讀 Verifier 必須是分開配置的角色，provider ID 不同；實作者只回傳 bounded patch，Verifier 只回傳 PASS／FAIL，不持有 GitHub write token。

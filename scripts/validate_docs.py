@@ -46,6 +46,8 @@ REQUIRED_FILES = (
     "tests/test_ai_auto_resume.py",
     "scripts/ai_provider_protocol.py",
     "tests/test_ai_provider_protocol.py",
+    "scripts/ai_task_lease.py",
+    "tests/test_ai_task_lease.py",
     "docs/AI_AGENT_PROVIDER_PROTOCOL.md",
     "docs/schemas/ai-agent-request-v1.schema.json",
     "docs/schemas/ai-agent-response-v1.schema.json",
@@ -389,6 +391,10 @@ def main() -> int:
             "NEURALCORE_VERIFIER_PROVIDER_ID",
             "ai_provider_protocol.py invoke --role implement",
             "ai_provider_protocol.py invoke --role verify",
+            "ai_task_lease.py acquire --ttl-minutes 90",
+            "ai_task_lease.py release",
+            "lease:",
+            "release_lease:",
             "failed_ci_is_actionable",
             "jobs_show_runner_execution",
             "gzip.GzipFile",
@@ -451,6 +457,30 @@ def main() -> int:
         ):
             if required.casefold() not in auto_resume_doc.casefold():
                 errors.append("AI auto-resume documentation is missing limitation or setup: " + required)
+    lease_script_file = ROOT / "scripts/ai_task_lease.py"
+    lease_tests_file = ROOT / "tests/test_ai_task_lease.py"
+    if lease_script_file.is_file() and lease_tests_file.is_file():
+        lease_script = lease_script_file.read_text(encoding="utf-8")
+        lease_tests = lease_tests_file.read_text(encoding="utf-8")
+        for required in (
+            "lease_is_active",
+            "build_lease_record",
+            "ensure_branch",
+            "write_lease",
+            "force",
+            "lease compare-and-swap",
+        ):
+            if required not in lease_script:
+                errors.append("AI task lease is missing safeguard: " + required)
+        for required in (
+            "test_lease_expires_and_released_lease_is_inactive",
+            "test_renewal_preserves_original_acquired_at_and_updates_expiry",
+            "test_lease_branch_is_task_scoped_and_task_id_is_validated",
+            "test_rejects_invalid_ttl_or_missing_identity",
+        ):
+            if required not in lease_tests:
+                errors.append("AI task lease tests are missing case: " + required)
+
     provider_protocol_file = ROOT / "scripts/ai_provider_protocol.py"
     provider_tests_file = ROOT / "tests/test_ai_provider_protocol.py"
     if provider_protocol_file.is_file() and provider_tests_file.is_file():

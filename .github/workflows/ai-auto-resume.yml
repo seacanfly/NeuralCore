@@ -73,9 +73,36 @@ jobs:
           AUTO_RESUME_ENABLED: ${{ vars.NEURALCORE_AGENT_ENDPOINT != '' && vars.NEURALCORE_VERIFIER_ENDPOINT != '' && vars.NEURALCORE_AGENT_PROVIDER_ID != '' && vars.NEURALCORE_VERIFIER_PROVIDER_ID != '' && vars.NEURALCORE_AGENT_PROVIDER_ID != vars.NEURALCORE_VERIFIER_PROVIDER_ID && secrets.NEURALCORE_AGENT_TOKEN != '' && secrets.NEURALCORE_VERIFIER_TOKEN != '' }}
         run: python scripts/ai_auto_resume.py detect --mode "$GITHUB_EVENT_NAME" --stale-minutes 90
 
-  agent:
+  lease:
     needs: detect
     if: needs.detect.outputs.should_resume == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      acquired: ${{ steps.acquire.outputs.acquired }}
+      holder_id: ${{ steps.acquire.outputs.holder_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Acquire atomic task lease
+        id: acquire
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          TASK_ID: ${{ needs.detect.outputs.task_id }}
+          TASK_BRANCH: ${{ needs.detect.outputs.branch }}
+          TASK_SHA: ${{ needs.detect.outputs.sha }}
+          LEASE_HOLDER_ID: github-actions:${{ github.run_id }}:${{ github.run_attempt }}
+          LEASE_PROVIDER_ID: neuralcore-provider-bridge
+        run: python scripts/ai_task_lease.py acquire --ttl-minutes 90
+
+  agent:
+    needs: [detect, lease]
+    if: needs.detect.outputs.should_resume == 'true' && needs.lease.outputs.acquired == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     permissions:
@@ -159,7 +186,7 @@ jobs:
         with:
           ref: ${{ needs.detect.outputs.sha }}
           persist-credentials: false
-      - name: Decode bounded Codex patch output
+      - name: Decode bounded provider patch output
         id: unpack
         env:
           AGENT_PATCH_GZIP_BASE64: ${{ needs.agent.outputs.patch_gzip_base64 }}
@@ -186,7 +213,7 @@ jobs:
           if not encoded:
               with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
                   output.write("has_patch=false\n")
-              print("Codex reported that no safe patch is needed.")
+              print("Provider reported that no safe patch is needed.")
               raise SystemExit(0)
 
           compressed = base64.b64decode(encoded, validate=True)
@@ -325,7 +352,7 @@ jobs:
         run: python scripts/ai_provider_protocol.py invoke --role verify
 
   publish:
-    needs: [detect, agent, verify, review]
+    needs: [detect, lease, agent, verify, review]
     if: "${{ needs.detect.outputs.should_resume == 'true' && needs.verify.outputs.has_patch == 'true' && needs.verify.result == 'success' && startsWith(needs.review.outputs.verdict, 'VERDICT: PASS') }}"
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -333,6 +360,8 @@ jobs:
       contents: write
       pull-requests: write
       actions: write
+    outputs:
+      recovery_pr_created: ${{ steps.publish.outputs.recovery_pr_created }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -356,8 +385,10 @@ jobs:
           test "$live_sha" = "$SOURCE_SHA"
           test "$live_main_sha" = "$MAIN_SHA"
       - name: Publish recovery PR and dispatch exact-head CI
+        id: publish
         env:
           GH_TOKEN: ${{ github.token }}
+          LEASE_HOLDER_ID: ${{ needs.lease.outputs.holder_id }}
           TASK_ID: ${{ needs.detect.outputs.task_id }}
           TASK_BRANCH: ${{ needs.detect.outputs.branch }}
           TASK_PR_NUMBER: ${{ needs.detect.outputs.pr_number }}
@@ -384,12 +415,14 @@ jobs:
             echo "Source task HEAD: $SOURCE_SHA"
             echo "Source main SHA: $MAIN_SHA"
             echo "Resume reason: $RESUME_REASON"
+            echo "Lease holder: $LEASE_HOLDER_ID"
             echo
             echo "Patch passed isolated docs/Rust tests and an independent read-only verifier."
             echo "Auto-merge requires both exact-head GitHub CI workflows to pass and the"
             echo "task branch to remain at the source SHA."
           } > "$RUNNER_TEMP/recovery-pr-body.md"
           gh pr create --repo "$GITHUB_REPOSITORY" --base "$TASK_BRANCH" --head "$bot_branch" --title "fix(recovery): auto-resume $TASK_ID" --body-file "$RUNNER_TEMP/recovery-pr-body.md"
+          echo "recovery_pr_created=true" >> "$GITHUB_OUTPUT"
 
           # GITHUB_TOKEN-created pull_request events require approval; dispatch
           # both exact-head CI workflows explicitly so recovery remains unattended.
@@ -397,8 +430,8 @@ jobs:
           gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/docs-ci.yml/dispatches" -f ref="$bot_branch"
 
   record_attempt:
-    needs: [detect, agent, verify, review, publish]
-    # Do not consume the source-SHA retry marker when Codex itself failed to start or finish.
+    needs: [detect, lease, agent, verify, review, publish]
+    # Do not consume the source-SHA retry marker when the provider failed to start or finish.
     # A later watchdog pass may retry transient API/runner failures; completed agent runs
     # still get exactly one attempt marker even if validation or review rejects the patch.
     if: always() && needs.detect.outputs.should_resume == 'true' && needs.agent.result == 'success'
@@ -423,6 +456,26 @@ jobs:
           REVIEW_RESULT: ${{ needs.review.result }}
           PUBLISH_RESULT: ${{ needs.publish.result }}
         run: python scripts/ai_auto_resume.py record-attempt
+
+  release_lease:
+    needs: [detect, lease, agent, verify, review, publish, record_attempt]
+    if: always() && needs.lease.outputs.acquired == 'true' && needs.publish.outputs.recovery_pr_created != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Release lease when no recovery PR is awaiting CI/integration
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          TASK_ID: ${{ needs.detect.outputs.task_id }}
+          LEASE_HOLDER_ID: ${{ needs.lease.outputs.holder_id }}
+        run: python scripts/ai_task_lease.py release
 
   integrate_recovery:
     if: github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_branch, 'bot/auto-resume/') && github.event.workflow_run.conclusion == 'success'

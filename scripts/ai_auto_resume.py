@@ -11,6 +11,7 @@ import os
 import re
 import sys
 import time
+import subprocess
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -633,6 +634,23 @@ def integrate_recovery_pr(
             {"ref": base_branch},
         )
 
+    lease_task_match = re.search(r"(?m)^Task ID:\\s*([A-Z]\\d{2}-\\d{3})\\s*$", body)
+    lease_holder_match = re.search(r"(?m)^Lease holder:\\s*(.+)\\s*$", body)
+    if lease_task_match and lease_holder_match:
+        lease_env = dict(os.environ)
+        lease_env["TASK_ID"] = lease_task_match.group(1)
+        lease_env["LEASE_HOLDER_ID"] = lease_holder_match.group(1)
+        lease_script = os.path.join(os.path.dirname(__file__), "ai_task_lease.py")
+        released = subprocess.run(
+            [sys.executable, lease_script, "release"],
+            env=lease_env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if released.returncode != 0:
+            print("WARNING: recovery merged but task lease release failed; it will expire by TTL.")
+            print(released.stderr[:1000])
     gh.comment(
         task_pr_number,
         (

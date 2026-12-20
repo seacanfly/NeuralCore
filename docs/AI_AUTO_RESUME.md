@@ -72,7 +72,11 @@ The receiver must read AGENTS.md, 00_START_HERE.md, PROJECT_LEDGER.md, docs/AI_I
 
 The portable checkpoint, not the AI vendor, is the continuity boundary. A provider can be replaced at any point by another provider implementing protocol v1.0 or by a human/AI manually following the same handoff contract.
 
-## 6. Platform and privacy limitations
+## 6. Atomic task lease
+
+Before editing, every automated or manual agent must acquire the task-scoped lease using `scripts/ai_task_lease.py acquire`. The lease is stored as a small append-only commit history on `locks/<TASK-ID>`, separate from the task branch. Updates are fast-forward-only; competing agents that race from the same lease head cannot both win. The default lease lasts 90 minutes and must be renewed with `heartbeat` while work continues. Release it when the agent finishes. If an agent disappears, the lease expires and another agent may acquire it. The recovery workflow acquires the lease before invoking a provider and retains it until its recovery PR is integrated; failed/no-patch transactions release it. An abandoned recovery PR is still a blocker and must be reconciled before a new agent edits the task branch.
+
+## 7. Platform and privacy limitations
 
 - GitHub Actions cannot observe the private ChatGPT UI's `Message delivery timed out` event or awaken the same conversation. The watchdog detects remote inactivity; it cannot know with certainty that a remote AI is still thinking.
 - A task can only resume from pushed commits and remote checkpoint data. Unpushed local changes in a vanished environment are not recoverable.
@@ -80,7 +84,7 @@ The portable checkpoint, not the AI vendor, is the continuity boundary. A provid
 - GitHub Actions runner allocation, account billing, repository Actions policy and external provider availability are infrastructure dependencies, not code-level recovery problems.
 - The workflow file must be merged into the default branch before schedule and workflow_run triggers become active.
 
-## 7. Failure handling
+## 8. Failure handling
 
 - Missing provider config, multiple active tasks, inconsistent Ledger/checkpoint, missing checkpoint, fork PR, branch mismatch, stale/missing CI, unclassified runner failure or existing recovery PR: fail closed.
 - Invalid/oversized provider response, protected-path patch, tests failure or verifier FAIL: do not publish.
