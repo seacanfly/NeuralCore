@@ -41,6 +41,10 @@ REQUIRED_FILES = (
     "docs/FEATURE_VERIFICATION_CATALOG.md",
     "docs/FEATURE_VERIFICATION_STANDARD.md",
     "docs/AI_INTERRUPTION_RECOVERY.md",
+    "docs/AI_AUTO_RESUME.md",
+    "scripts/ai_auto_resume.py",
+    "tests/test_ai_auto_resume.py",
+    ".github/workflows/ai-auto-resume.yml",
     "docs/changes/CP-M04-001-001-topk-seed-inclusive-budget.md",
     "docs/changes/CP-M04-001-002-continuation-integrity.md",
     "docs/changes/CP-M04-001-003-immutable-region-assignments.md",
@@ -333,6 +337,78 @@ def main() -> int:
             errors.append(
                 "repository backup workflow must remain read-only and must not access secrets"
             )
+
+    # Validate the guarded, checkpoint-based AI auto-resume runner.
+    auto_resume_workflow_file = ROOT / ".github/workflows/ai-auto-resume.yml"
+    auto_resume_doc_file = ROOT / "docs/AI_AUTO_RESUME.md"
+    auto_resume_script_file = ROOT / "scripts/ai_auto_resume.py"
+    auto_resume_tests_file = ROOT / "tests/test_ai_auto_resume.py"
+    if auto_resume_workflow_file.is_file():
+        workflow = auto_resume_workflow_file.read_text(encoding="utf-8")
+        for required in (
+            "workflow_run:",
+            "schedule:",
+            'cron: "*/15 * * * *"',
+            "workflow_dispatch:",
+            "--stale-minutes 90",
+            "openai/codex-action@72a8252ca7bc8723ad872daa57b92783c378dc11",
+            "permission-profile: \":workspace\"",
+            "permission-profile: \":read-only\"",
+            "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+            "actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131",
+            "neuralcore-recovery-",
+            "integrate_recovery:",
+            "report_recovery_failure:",
+            "record_attempt:",
+            "Source task HEAD",
+            "VERDICT: PASS",
+        ):
+            if required not in workflow:
+                errors.append("AI auto-resume workflow is missing safeguard: " + required)
+        global_permissions = workflow.partition("jobs:")[0]
+        if any(
+            permission in global_permissions
+            for permission in ("contents: write", "pull-requests: write", "issues: write", "actions: write")
+        ):
+            errors.append("AI auto-resume workflow global permissions must remain read-only")
+        if "OPENAI_API_KEY:" in workflow:
+            errors.append("AI auto-resume must not expose OPENAI_API_KEY as an environment variable")
+        if workflow.count("openai-api-key: ${{ secrets.OPENAI_API_KEY }}") != 2:
+            errors.append("AI auto-resume must pass the API key only through the two Codex Action inputs")
+    if auto_resume_doc_file.is_file():
+        auto_resume_doc = auto_resume_doc_file.read_text(encoding="utf-8")
+        for required in (
+            "last pushed",
+            "90 minutes",
+            "read-only",
+            "OPENAI_API_KEY",
+            "ChatGPT UI",
+            "cannot",
+        ):
+            if required.casefold() not in auto_resume_doc.casefold():
+                errors.append("AI auto-resume documentation is missing limitation or setup: " + required)
+    if auto_resume_script_file.is_file() and auto_resume_tests_file.is_file():
+        script = auto_resume_script_file.read_text(encoding="utf-8")
+        tests = auto_resume_tests_file.read_text(encoding="utf-8")
+        for required in (
+            "exact_ci_state",
+            "has_attempt_marker",
+            "has_open_recovery_pr",
+            "is_stale",
+            "branch_sha",
+            "mergeable",
+        ):
+            if required not in script:
+                errors.append("AI auto-resume coordinator is missing guard: " + required)
+        for required in (
+            "test_finds_exactly_the_active_task_row",
+            "test_does_not_invent_task_when_index_is_ambiguous",
+            "test_attempt_marker_is_specific_to_task_and_sha",
+            "test_exact_head_ci_requires_both_workflows_and_green_conclusions",
+            "test_pending_or_failed_ci_never_counts_as_pass",
+        ):
+            if required not in tests:
+                errors.append("AI auto-resume unit tests are missing case: " + required)
 
     # Reject a few known obsolete routine-owner-approval statements that
     # contradict GOV-AUTONOMY-001. Reserved owner-only actions remain allowed.
