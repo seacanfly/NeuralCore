@@ -1,6 +1,6 @@
 # M05-001 Versioned Snapshot and Restore — Verification Guide
 
-> **Status: implementation in progress; this guide verifies the current M05-001 snapshot codec only.**
+> **Status: M05-001 implementation and exact-head CI passed; independent Verifier and task Gate pending. This guide verifies the in-memory M05-001 slice only.**
 > Passing these commands does not mean M05 as a whole is accepted. Atomic disk storage (M05-002) and schema migration (M05-003) are not implemented in this slice.
 
 ## 1. 測試這個切片
@@ -27,7 +27,7 @@ Preconditions and exact source revision
 - **必要工具：**Git; Rustup; Rust 1.100.1 stable; Cargo; rustfmt; Clippy. The repository rust-toolchain.toml selects the toolchain and components.
 - Public repository read access: https://github.com/seacanfly/NeuralCore.
 - No GPU, API key, external dataset or environment variable is required.
-- M05-001 source/test baseline: `bc97f0c145cd13aa3ae06b196ebfaeed628359ba` (source/test changes are pinned; documentation-only commits may follow).
+- M05-001 source/test baseline: `486a5938502a9694f7c40e2ee77c1370975e764d` (source/test changes are pinned; documentation-only commits may follow).
 - **工作目錄：Repository 根目錄** (`NeuralCore/`). All commands run from the repository root.
 
 Fresh clone (PowerShell or Bash):
@@ -59,6 +59,8 @@ For an existing clone, run git status --short first. If it prints anything, save
 
 Both encode and decode reject caller-supplied limits above these ceilings before processing the snapshot.
 
+**Frozen M05-SNAP-001 reference fingerprint:** 62-byte header; 2,660-byte payload; 2,722-byte total envelope; payload SHA-256 `ff643344ae9ac49ac345b0e224512045959fd73fe1376b1945103b1467e4108d`. The canonical golden test asserts this fingerprint.
+
 ## 3. 執行
 
 M05-001 focused tests
@@ -71,9 +73,13 @@ cargo test --lib graph::sparse::tests::graph_snapshot_rejects_stale_synapse_endp
 cargo test --lib graph::sparse::tests::restored_graph_has_new_identity_and_zero_mutation_revision --locked
 cargo test --lib graph::sparse::snapshot_tests::graph_snapshot_rejects_duplicate_ids_edges_events_and_invalid_pending_values --locked
 cargo test --lib persistence::snapshot::tests --locked
+cargo test --lib graph::sparse::snapshot_tests::canonical_m05_snap_001_fixture_round_trips_with_frozen_digest --locked
+cargo test --lib neuron::lif::tests::snapshot_restore_rejects_non_finite_dynamic_state --locked
+cargo test --lib persistence::snapshot::tests::decoder_rejects_unknown_mandatory_fields_after_checksum_passes --locked
+cargo test --lib persistence::snapshot::tests::decoder_rejects_non_numeric_lif_state_after_checksum_passes --locked
 ```
 
-Every command must exit 0. The integration target currently contains six M05 snapshot tests; the unit tests cover allocator free-list/retired-slot fidelity, graph validation, duplicate entity/edge/event rejection, identity reset, invalid LIF state, unsupported model descriptors, and pre-allocation collection-limit rejection.
+Every command must exit 0. The integration target contains six M05 snapshot tests. Unit tests additionally cover the frozen canonical fingerprint, allocator free-list/retired-slot fidelity, invalid event references/order/IDs, unknown mandatory fields, non-numeric and non-finite LIF restore state, identity reset, unsupported model descriptors, and pre-allocation collection-limit rejection.
 
 ## 4. 每項測試在驗證什麼
 
@@ -86,14 +92,18 @@ What each focused test checks
 | configured_limits_cannot_exceed_documented_safety_ceilings | Rejects caller-supplied limits above the documented absolute payload/entity ceilings on both encode and decode paths. |
 | snapshot_round_trip_preserves_graph_allocators_events_and_lif_state | Encode/decode a graph with three neurons, excitatory/inhibitory synapses, pending events and three LIF models; compare IDs, stats, topology, state and subsequent event delivery order. |
 | snapshot_rejects_active_activation_continuation_but_allows_dropped_one | An outstanding continuation blocks capture; dropping it releases the lease, and the pending graph event queue remains snapshot-able. |
-| snapshot_rejects_checksum_magic_length_and_trailing_data_corruption | Reject wrong magic, truncated header, checksum mismatch, declared payload length mismatch and trailing bytes. |
+| snapshot_rejects_checksum_magic_length_and_trailing_data_corruption | Reject wrong magic, truncated header and payload, checksum mismatch, declared payload length mismatch and trailing bytes. |
 | snapshot_rejects_unsupported_versions_and_resource_limits | Reject unsupported format/schema versions and configured payload-size overflow. |
 | snapshot_round_trip_preserves_free_list_order_and_retired_slots | Preserve allocator LIFO reuse order, incremented generations and retired slots across restore. |
 | snapshot_rejects_duplicate_or_invalid_free_slots | Reject duplicate free-list entries and allocator inconsistencies. |
 | graph_snapshot_rejects_stale_synapse_endpoint_and_invalid_weight | Reject stale graph references and NaN/invalid synapse weights before restore. |
-| graph_snapshot_rejects_duplicate_ids_edges_events_and_invalid_pending_values | Reject duplicate neuron/synapse IDs, duplicate directed edges, duplicate pending event IDs, zero delay and non-finite queued current before returning a restored graph. |
+| graph_snapshot_rejects_duplicate_ids_edges_events_and_invalid_pending_values | Reject duplicate neuron/synapse IDs, duplicate directed edges/events, mismatched pending-event references, non-future delivery order, zero event ID, zero delay and non-finite queued current before returning a restored graph. |
 | restored_graph_has_new_identity_and_zero_mutation_revision | Restored graph receives a new process-local identity and zero mutation revision; old continuations cannot be reused. |
-| decoder_rejects_non_finite_or_invalid_lif_state_after_checksum_passes | Recompute a valid checksum around an invalid LIF voltage and ensure domain validation still rejects it. |
+| decoder_rejects_non_finite_or_invalid_lif_state_after_checksum_passes | Recompute a valid checksum around an invalid finite LIF voltage and ensure domain validation still rejects it. |
+| decoder_rejects_unknown_mandatory_fields_after_checksum_passes | Reject an unknown mandatory top-level payload field even when the checksum is recomputed correctly. |
+| decoder_rejects_non_numeric_lif_state_after_checksum_passes | Reject a non-numeric LIF state field after a valid checksum is recomputed. |
+| snapshot_restore_rejects_non_finite_dynamic_state | Reject NaN/infinite membrane voltage, simulation time and refractory deadline through the LIF snapshot-restore validator. |
+| canonical_m05_snap_001_fixture_round_trips_with_frozen_digest | Freeze the canonical v1 fixture at 2,660 payload bytes and SHA-256 `ff643344ae9ac49ac345b0e224512045959fd73fe1376b1945103b1467e4108d`; verify bit-exact LIF state, allocator reuse/retirement, pending event order and deterministic repeated encoding. |
 | decoder_rejects_unsupported_neuron_model_descriptor | Reject unsupported model IDs even when the envelope checksum is valid. |
 | decoder_enforces_collection_limits_before_typed_vector_materialization | Run a streaming preflight over JSON arrays before typed DTO vectors are allocated; reject oversized neuron, allocator-slot and LIF-model collections even when their entries are malformed. |
 
@@ -118,9 +128,10 @@ Every command must exit 0. The full workspace test protects M00–M04 behavior a
 ```bash
 cargo run --example sparse_activation_demo --locked
 cargo bench --bench sparse_activation_baseline --locked
+cargo bench --bench persistence_snapshot_baseline --locked
 ```
 
-The M04 demo and benchmark are regression checks; they are not M05 persistence performance evidence. A dedicated snapshot encode/decode benchmark and disk-store benchmark will be added in the appropriate later slice.
+The M04 demo and benchmark are regression checks. `persistence_snapshot_baseline` is an informational in-memory encode/decode benchmark (1k and 10k neuron fixtures); it has no performance threshold and performs no disk I/O. A disk-store benchmark belongs to M05-002.
 
 ## 7. Exit codes and failure reporting
 

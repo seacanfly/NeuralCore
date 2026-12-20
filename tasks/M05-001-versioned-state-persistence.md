@@ -1,7 +1,7 @@
 # M05-001 — Versioned State Snapshot and Restore
 
 - Milestone: M05 — Persistence, Snapshot, Recovery and Migration
-- Status: IN_PROGRESS — M05-001 snapshot codec and graph/LIF round-trip implementation underway
+- Status: IN_PROGRESS — M05-001 implementation and exact-head CI complete; independent Verifier and task Gate pending. M05 overall remains IN_PROGRESS because M05-002/003/004 are not implemented.
 - Requirements: FR-013; FR-017 foundation; NFR-002; NFR-005; NFR-006; NFR-008
 - Dependencies: M02-001 LIF dynamics; M03-001 sparse graph/event propagation; M04-001 accepted selective activation
 - Parent: `06_ROADMAP_AND_ACCEPTANCE.md`; `23_REQUIREMENTS_TRACEABILITY_MATRIX.md`
@@ -102,14 +102,17 @@ Define and implement a portable, versioned snapshot of a NeuralCore simulation s
 
 ## 8. Current implementation checkpoint — 2026-12-21
 
-Implemented in the current M05-001 branch, pending exact-head CI and Verifier:
+Implemented in the current M05-001 branch; exact-head CI passed on Windows 2025 and Ubuntu 24.04. Independent read-only Verifier and M05-001 Implementation Gate remain pending:
 - Versioned envelope and bounded deterministic JSON payload encoder/decoder.
 - SHA-256 checksum, magic/version/generation/length validation and typed errors.
 - SparseGraph authoritative state capture/restore, allocator generation/free-list validation, pending-event preservation, derived-index rebuild and new graph identity.
 - LIF model parameter/state capture and domain-validated restore.
 - RAII continuation lease prevents capture while M04 ActivationContinuation is outstanding.
-- Four integration tests plus focused unit tests for round-trip, event continuation, corruption, resource limits, allocator fidelity, graph references, identity reset and model validation.
+- Six integration tests plus focused unit tests for round-trip, event continuation, corruption, resource limits, allocator fidelity, graph references, identity reset and model validation.
 - Cargo.lock generated with serde, serde_json and sha2; the temporary lockfile workflow was removed from the final candidate branch.
-- Verification guide: docs/verification/M05-001-versioned-snapshot.md, pinned to code/test revision bc97f0c145cd13aa3ae06b196ebfaeed628359ba.
+- Verification guide: docs/verification/M05-001-versioned-snapshot.md, pinned to source/test revision `486a5938502a9694f7c40e2ee77c1370975e764d`.
+- Golden reference fixture: payload SHA-256 `ff643344ae9ac49ac345b0e224512045959fd73fe1376b1945103b1467e4108d`, 2,660-byte payload / 2,722-byte envelope.
+- Exact-head CI: Documentation #50677001766 and Rust #50677001762 PASS on Windows and Ubuntu; 99 tests passed on each platform.
+- Implementation report: `docs/verification/M05-001-implementation-report-2026-12-21.md`.
 
 Implemented in this slice: an informational in-memory snapshot benchmark (`benches/persistence_snapshot_baseline.rs`) with CI smoke execution. Not yet implemented: atomic disk writes/two-slot recovery (M05-002), schema migration (M05-003), runtime migration integration (M05-004), disk-persistence benchmarks, final M05 Gate.
