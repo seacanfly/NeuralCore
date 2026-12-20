@@ -140,8 +140,8 @@ fn run_fixture(
         ActivationOutcome::Completed(report) => *report,
         ActivationOutcome::Suspended { .. } => panic!("fixture should complete"),
     };
-    let metrics = ActivationQualityMetrics::calculate(&report, &relevant, total_neurons - 100);
     let activation_elapsed = activation_started.elapsed().as_micros();
+    let metrics = ActivationQualityMetrics::calculate(&report, &relevant, total_neurons - 100);
 
     assert_eq!(report.stats.visited_active_nodes, 100);
     assert_eq!(report.stats.processed_edges, 99);
