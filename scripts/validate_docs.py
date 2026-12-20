@@ -420,6 +420,7 @@ def main() -> int:
             "test_does_not_invent_task_when_index_is_ambiguous",
             "test_attempt_marker_is_specific_to_task_and_sha",
             "test_auto_resume_rejects_fork_pull_requests",
+            "test_recovery_pr_lookup_rejects_fork_owned_branch",
             "test_exact_head_ci_requires_both_workflows_and_green_conclusions",
             "test_pending_or_failed_ci_never_counts_as_pass",
             "test_slash_in_git_branch_is_url_encoded_for_branch_api",
