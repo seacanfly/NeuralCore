@@ -21,7 +21,7 @@ M03 已能讓神經元透過稀疏圖傳遞延遲事件，但不會決定哪些�
 git clone https://github.com/seacanfly/NeuralCore.git
 cd NeuralCore
 git fetch origin
-git switch --detach 97b0a924c431859d055b5b55422c1c0f68b53323
+git switch --detach d8443facca1ff5edf065ecbe000c6e227ae9bca0
 git status --short
 git rev-parse HEAD
 rustc --version --verbose
