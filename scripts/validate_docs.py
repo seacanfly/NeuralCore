@@ -41,13 +41,6 @@ REQUIRED_FILES = (
     "docs/FEATURE_VERIFICATION_CATALOG.md",
     "docs/FEATURE_VERIFICATION_STANDARD.md",
     "templates/FEATURE_VERIFICATION_CARD.md",
-    "docs/verification/M00-documentation-governance.md",
-    "docs/verification/M01-engineering-cli.md",
-    "docs/verification/M02-lif-neuron.md",
-    "docs/verification/M02-model-batch.md",
-    "docs/verification/M03-generation-safe-ids.md",
-    "docs/verification/M03-sparse-graph-scheduler.md",
-    "docs/verification/M04-selective-activation.md",
     "docs/decisions/ADR-013-minimal-rust-workspace-layout.md",
     "docs/benchmarks/M01-001-frozen-quality-baseline.md",
     "tasks/M01-001-rust-workspace-quality-baseline.md",
@@ -353,24 +346,49 @@ def main() -> int:
                     f"obsolete owner-approval policy remains in {markdown.relative_to(ROOT)}: {phrase}"
                 )
 
-    # Enforce a single feature progress table and self-contained per-feature operation guides.
+    # Enforce one canonical progress table and dynamically validate its linked guides.
     catalog_file = ROOT / "docs/FEATURE_VERIFICATION_CATALOG.md"
+    guide_paths: set[str] = set()
     if catalog_file.is_file():
         catalog = catalog_file.read_text(encoding="utf-8")
-        required_catalog_sections = (
+        for required in (
             "## 2. 功能進度與驗收總表",
             "## 3. 唯一來源的維護規則",
-            "verification/M00-documentation-governance.md",
-            "verification/M01-engineering-cli.md",
-            "verification/M02-lif-neuron.md",
-            "verification/M02-model-batch.md",
-            "verification/M03-generation-safe-ids.md",
-            "verification/M03-sparse-graph-scheduler.md",
-            "verification/M04-selective-activation.md",
-        )
-        for required in required_catalog_sections:
+        ):
             if required not in catalog:
-                errors.append("feature catalog is missing canonical content/link: " + required)
+                errors.append("feature catalog is missing canonical section: " + required)
+
+        feature_section = catalog.partition("## 2. 功能進度與驗收總表")[2]
+        feature_section = feature_section.partition("\n## ")[0]
+        for line in feature_section.splitlines():
+            if not line.lstrip().startswith("|"):
+                continue
+            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+            if len(cells) < 7 or cells[0] == "功能":
+                continue
+            status = cells[1]
+            if not any(token in status for token in ("✅", "🧪", "🔄", "❌")):
+                continue
+            links = re.findall(r"\[[^\]]+\]\(([^)]+)\)", line)
+            guides = [
+                target.split("#", 1)[0]
+                for target in links
+                if target.startswith("verification/")
+            ]
+            if not guides:
+                errors.append("implemented/in-progress catalog row has no standalone guide: " + line)
+                continue
+            for target in guides:
+                candidate = (catalog_file.parent / target).resolve()
+                try:
+                    relative = candidate.relative_to(ROOT.resolve()).as_posix()
+                except ValueError:
+                    errors.append("catalog guide link escapes repository: " + target)
+                    continue
+                if not candidate.is_file():
+                    errors.append("catalog guide file missing: " + target)
+                    continue
+                guide_paths.add(relative)
 
     canonical_catalog = ROOT / "docs/FEATURE_VERIFICATION_CATALOG.md"
     duplicate_headings = (
@@ -379,26 +397,29 @@ def main() -> int:
         "## 功能進度與驗收總表",
         "## 功能驗收總表",
     )
+    duplicate_table_headers = (
+        re.compile(r"^\s*\|\s*(?:功能|領域|capability\s*/\s*function)\s*\|\s*(?:狀態|目前狀態|status)\s*\|", re.IGNORECASE),
+    )
     for markdown in ROOT.rglob("*.md"):
         if ".git" in markdown.parts or markdown.resolve() == canonical_catalog.resolve():
             continue
         content = markdown.read_text(encoding="utf-8")
-        for heading in duplicate_headings:
-            if heading in content:
+        if any(heading in content for heading in duplicate_headings):
+            errors.append(
+                f"duplicate feature-progress section outside canonical catalog: {markdown.relative_to(ROOT)}"
+            )
+        for line in content.splitlines():
+            if any(pattern.search(line) for pattern in duplicate_table_headers):
                 errors.append(
-                    f"duplicate feature-progress section outside canonical catalog: {markdown.relative_to(ROOT)}"
+                    f"duplicate feature-progress table outside canonical catalog: {markdown.relative_to(ROOT)}"
                 )
                 break
 
-    guide_paths = (
-        "docs/verification/M00-documentation-governance.md",
-        "docs/verification/M01-engineering-cli.md",
-        "docs/verification/M02-lif-neuron.md",
-        "docs/verification/M02-model-batch.md",
-        "docs/verification/M03-generation-safe-ids.md",
-        "docs/verification/M03-sparse-graph-scheduler.md",
-        "docs/verification/M04-selective-activation.md",
-    )
+    if readme_file.is_file():
+        readme = readme_file.read_text(encoding="utf-8")
+        if re.search(r"^\s*(?:cargo\s+(?:test|run|bench)|python\s+scripts/validate_docs\.py)\b", readme, re.MULTILINE):
+            errors.append("README must link to test guides instead of containing runnable test procedures")
+
     required_guide_sections = (
         "## 1. 測試這",
         "## 2. 前置條件和完整起點",
@@ -406,11 +427,8 @@ def main() -> int:
         "## 4. 每項測試在驗證什麼",
         "## 5. 預期結果與錯誤回報",
     )
-    for relative in guide_paths:
+    for relative in sorted(guide_paths):
         guide = ROOT / relative
-        if not guide.is_file():
-            errors.append("required self-contained test guide missing: " + relative)
-            continue
         guide_text = guide.read_text(encoding="utf-8")
         for heading in required_guide_sections:
             if heading not in guide_text:
