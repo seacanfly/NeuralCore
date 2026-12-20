@@ -46,6 +46,8 @@ jobs:
       task_id: ${{ steps.detect.outputs.task_id }}
       branch: ${{ steps.detect.outputs.branch }}
       sha: ${{ steps.detect.outputs.sha }}
+      main_sha: ${{ steps.detect.outputs.main_sha }}
+      checkpoint_sha: ${{ steps.detect.outputs.checkpoint_sha }}
       pr_number: ${{ steps.detect.outputs.pr_number }}
       reason: ${{ steps.detect.outputs.reason }}
     steps:
@@ -81,6 +83,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.detect.outputs.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - name: Retrieve CI failure logs for the exact source SHA
         env:
@@ -127,10 +130,15 @@ jobs:
             Task PR: #${{ needs.detect.outputs.pr_number }}
             Branch: ${{ needs.detect.outputs.branch }}
             Exact source SHA: ${{ needs.detect.outputs.sha }}
+            Live main SHA at detection: ${{ needs.detect.outputs.main_sha }}
+            Last durable checkpoint SHA: ${{ needs.detect.outputs.checkpoint_sha }}
             Reason: ${{ needs.detect.outputs.reason }}
             Read .ai-auto-resume-ci-context.md for logs from failed workflows on this exact SHA.
             This file is transient evidence and must never be committed.
 
+            The checkout has full git history. Compare the checkpoint to HEAD with
+            git log and git diff; inspect all commits after the checkpoint. Do not assume
+            the checkpoint is the latest branch commit merely because it is canonical.
             First read AGENTS.md, 00_START_HERE.md, PROJECT_LEDGER.md,
             docs/AI_INTERRUPTION_RECOVERY.md, docs/FEATURE_VERIFICATION_STANDARD.md,
             the task brief and unique workstreams/<TASK-ID>.md checkpoint.
