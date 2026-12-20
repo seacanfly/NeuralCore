@@ -1,6 +1,7 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
+use neuralcore::activation::ActivationErrorKind;
 use neuralcore::{
     ActivationBudget, ActivationEngine, ActivationOutcome, AllowAllGate, CoreConfig,
     GraphSnapshotError, LifNeuron, LifParameters, NeuronId, NeuronModel, RegionAssignments,
@@ -167,6 +168,8 @@ fn snapshot_rejects_active_activation_continuation_but_allows_dropped_one() {
     graph
         .add_synapse(seed, target, SynapsePolarity::Excitatory, 0.75, 2)
         .unwrap();
+    let baseline_encoded =
+        SnapshotCodec::encode(&config, &graph, &BTreeMap::new(), 1).unwrap();
     let regions: RegionAssignments = Arc::new(BTreeMap::new());
     let budget = ActivationBudget {
         max_step_advances_per_call: 0,
@@ -197,6 +200,51 @@ fn snapshot_rejects_active_activation_continuation_but_allows_dropped_one() {
     let encoded = SnapshotCodec::encode(&config, &graph, &BTreeMap::new(), 1).unwrap();
     let restored = SnapshotCodec::decode(&encoded).unwrap();
     assert_eq!(restored.graph.stats().pending_event_count, 1);
+
+    let mut continuation_source = SnapshotCodec::decode(&baseline_encoded).unwrap().graph;
+    let mut restored_target = SnapshotCodec::decode(&baseline_encoded).unwrap().graph;
+    let stale_run_budget = ActivationBudget {
+        max_step_advances_per_call: 0,
+        ..ActivationBudget::default()
+    };
+    let stale_continuation = match ActivationEngine::run(
+        &mut continuation_source,
+        &[seed],
+        &regions,
+        &TopKPerRegionPolicy::new(4),
+        &AllowAllGate,
+        stale_run_budget,
+    )
+    .unwrap()
+    {
+        ActivationOutcome::Suspended { continuation, .. } => continuation,
+        ActivationOutcome::Completed(_) => panic!("expected suspended activation"),
+    };
+    let neurons_before = restored_target.stats().neuron_count;
+    let synapses_before = restored_target.stats().synapse_count;
+    let events_before = restored_target.stats().pending_event_count;
+    let step_before = restored_target.current_step();
+    let failure = ActivationEngine::resume(
+        &mut restored_target,
+        *stale_continuation,
+        &regions,
+        &TopKPerRegionPolicy::new(4),
+        &AllowAllGate,
+        ActivationBudget {
+            max_step_advances_per_call: 0,
+            ..ActivationBudget::default()
+        },
+    )
+    .unwrap_err();
+    assert!(matches!(
+        failure.kind,
+        ActivationErrorKind::ContinuationGraphMismatch
+    ));
+    assert_eq!(restored_target.stats().neuron_count, neurons_before);
+    assert_eq!(restored_target.stats().synapse_count, synapses_before);
+    assert_eq!(restored_target.stats().pending_event_count, events_before);
+    assert_eq!(restored_target.current_step(), step_before);
+    drop(failure);
 }
 
 #[test]
