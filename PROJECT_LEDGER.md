@@ -5,14 +5,14 @@
 | 項目 | 本次已核實結果 |
 |---|---|
 | Repository | seacanfly/NeuralCore（Private），default branch main |
-| Main SHA after M04 merge (2026-12-21) | ce733cda74b59abf6f1c3c9fa0b15ed43ed0f667；每次任務開始仍須 fetch live main |
+| Main SHA after M04 closeout (2026-12-21) | 0fa305e9103385e0237c95b83ad73b6a57507ad2；每次任務開始仍須 fetch live main |
 | Main branch protection | protected=false；依 GOV-EXC-001 豁免，必須執行 PR／CI／Verifier／Integrator 補償流程 |
-| Latest main Documentation CI | [Run 50643688296](https://github.com/seacanfly/NeuralCore/actions/runs/50643688296)；Windows／Ubuntu PASS，main ce733cda |
-| Latest main Rust CI | [Run 50643688300](https://github.com/seacanfly/NeuralCore/actions/runs/50643688300)；Windows／Ubuntu PASS，所有 workspace checks／tests／demo／benchmark steps 完成 |
-| Latest main Repository Backup | [Run 50643688280](https://github.com/seacanfly/NeuralCore/actions/runs/50643688280)；bundle verify、clean restore PASS；artifact 17372424897；SHA-256 `561a3679b6d720d0d1de8941ab686c93659033bcd5f89e5f64956a63f30a70e0` |
-| Active workstream | 無；M04-001 已 COMPLETE；下一個工作為 M05 persistence planning |
-| Active PR | 無；PR #45 已合併，merge commit ce733cda74b59abf6f1c3c9fa0b15ed43ed0f667 |
-| PR #14 historical integration | histories diverged；原 PR／branch 保留且未合併；PR #45 已合併；PR #37、#39–#44 均關閉且分支保留，不可另行合併 |
+| Latest main Documentation CI | [Run 50644490010](https://github.com/seacanfly/NeuralCore/actions/runs/50644490010)；Windows／Ubuntu PASS，main 0fa305e |
+| Latest main Rust CI | [Run 50644490088](https://github.com/seacanfly/NeuralCore/actions/runs/50644490088)；Windows／Ubuntu PASS，所有 workspace checks／tests／demo／benchmark steps 完成 |
+| Latest main Repository Backup | [Run 50644490038](https://github.com/seacanfly/NeuralCore/actions/runs/50644490038)；bundle verify、clean restore PASS；artifact 17373004390；SHA-256 `252a3239135fab1ea0088bc167474d47dce56928e302f5bfccdeb9d574a7fd07` |
+| Active workstream | M05-001；唯一執行 checkpoint：workstreams/M05-001.md；Planning Gate READY，implementation 尚未開始 |
+| Active PR | PR #48；plan/M05-001-versioned-snapshots；M05-001 planning package，等待 exact-head CI |
+| PR #14 historical integration | histories diverged；原 PR／branch 保留且未合併；PR #45 已合併；PR #37、#39–#44 均關閉且分支保留，不可另行合併；PR #47 closeout docs merged |
 | M04 exact-head CI | PR #44 exact head cdf65d2: Docs #50642924793、Rust #50642924727 Windows／Ubuntu PASS；PR #45 final head e729b57: Docs #50643383164、Rust #50643383064 Windows／Ubuntu PASS；21 tests、Demo、Benchmark PASS；post-merge main CI／Backup 全部 PASS |
 | Local Owner clone／working tree | UNKNOWN；AI 不可推斷 Owner 電腦的未提交狀態 |
 | Release / tags | 尚無正式產品 release |
@@ -20,13 +20,17 @@
 
 ### Active task pointer
 
-- **M04-001** — COMPLETE / ACCEPTED / MERGED（PR #45；merge commit ce733cda；post-merge Documentation CI、Rust CI、Repository Backup 均 PASS）。
+- **M04-001** — COMPLETE / ACCEPTED / MERGED（PR #45；merge commit ce733cda；post-merge Documentation/Rust CI and Repository Backup PASS）。
+- **M05-001** — READY（Planning Gate PASS；Task Brief／ADR-017／reference fixture v1.0.0 ready；implementation NOT STARTED）。
 - Checkpoint：workstreams/M04-001.md
 - Recovery policy：docs/AI_INTERRUPTION_RECOVERY.md
 - Task Brief：tasks/M04-001-sparse-activation.md
 - Final merged PR：https://github.com/seacanfly/NeuralCore/pull/45
 - Historical PR #14：https://github.com/seacanfly/NeuralCore/pull/14 (diverged; do not merge as-is)
-- 下一個動作：建立 M05 persistence Task Brief、ADR、reference fixtures 和 Planning Gate；Gate 通過前不開始 persistence implementation。
+- M05 checkpoint：workstreams/M05-001.md；Task Brief：tasks/M05-001-versioned-state-persistence.md；ADR：docs/decisions/ADR-017-versioned-snapshots-and-atomic-commit.md。
+- M05 Planning Gate：docs/gates/M05_PLANNING_GATE_REVIEW_2026-12-21.md — READY。
+- Active PR：https://github.com/seacanfly/NeuralCore/pull/48
+- 下一個動作：完成 PR #48 exact-head Docs/Rust CI 並合併；再開始 M05-001 implementation branch。
 
 ## 2. 最終目標與已接受架構基線
 
