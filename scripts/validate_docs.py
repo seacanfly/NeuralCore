@@ -130,12 +130,12 @@ def main() -> int:
             if required not in manifest:
                 errors.append("Cargo.toml is missing frozen M01 setting: " + required)
         dependencies_match = re.search(
-            r"(?ms)^\\[dependencies\\]\\s*(.*?)(?=^\\[|\\Z)", manifest
+            r"(?ms)^\[dependencies\]\s*(.*?)(?=^\[|\Z)", manifest
         )
         dependency_names = set()
         if dependencies_match:
             dependency_names = set(
-                re.findall(r"^([A-Za-z0-9_-]+)\\s*=", dependencies_match.group(1), flags=re.MULTILINE)
+                re.findall(r"^([A-Za-z0-9_-]+)\s*=", dependencies_match.group(1), flags=re.MULTILINE)
             )
         allowed_m05_dependencies = {"serde", "serde_json", "sha2"}
         adr_file = ROOT / "docs/decisions/ADR-017-versioned-snapshots-and-atomic-commit.md"
