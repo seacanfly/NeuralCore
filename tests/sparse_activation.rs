@@ -402,7 +402,7 @@ fn continuation_resume_matches_uninterrupted_episode() {
     let (partial, continuation) = match ActivationEngine::run(
         &mut resumed_graph,
         &[resumed_seed],
-        &BTreeMap::new(),
+        &regions,
         &TopKPerRegionPolicy::new(4),
         &AllowAllGate,
         first_call_budget,
