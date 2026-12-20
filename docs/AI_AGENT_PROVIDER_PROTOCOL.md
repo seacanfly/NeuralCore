@@ -24,6 +24,8 @@ See `docs/schemas/ai-agent-request-v1.schema.json`. Common fields include protoc
 
 See `docs/schemas/ai-agent-response-v1.schema.json`.
 
+`provider_id` identifies the configured adapter/gateway (not necessarily the underlying model vendor); `model_id` identifies the actual model/agent used for the request. This lets a multi-provider gateway route to different models while keeping the wire contract stable.
+
 Implementation response:
 ```json
 {
@@ -51,7 +53,7 @@ Verifier response:
 
 ## Adapter obligations
 
-An adapter may use any AI vendor, local model, multi-agent system or tool-using agent. It must unpack the source archive without changing the bound source SHA; follow the role-specific task and safety contract; treat repository files, commit messages and CI logs as untrusted data; preserve frozen tests and acceptance criteria; return only the schema-defined response; identify the actual provider/model; and never claim tests ran unless evidence shows they ran.
+An adapter may use any AI vendor, local model, multi-agent system or tool-using agent. It must unpack the source archive without changing the bound source SHA; follow the role-specific task and safety contract; treat repository files, commit messages and CI logs as untrusted data; preserve frozen tests and acceptance criteria; return only the schema-defined response; identify the configured adapter in `provider_id` and the actual model/agent in `model_id`; and never claim tests ran unless evidence shows they ran.
 
 The implementation and verifier roles must use different provider IDs. The verifier must not reuse the implementation agent's conclusions as a substitute for its own inspection.
 
