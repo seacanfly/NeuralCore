@@ -19,8 +19,9 @@ The implementation test `top_k_uses_score_then_neuron_id_and_seed_counts_in_glob
 2. Keep Top-K selection as an independent per-region policy: select at most K candidates by descending score, then ascending NeuronId.
 3. Set the Top-K fixture's total global budget to 3: one seed plus two selected candidates.
 4. Expected decisions: seed/A/B are `Activated`; C/D are `PolicyRejected` because they are outside the Top-K selection. They are not `BudgetTruncated`.
-5. Keep true global-budget truncation in the dedicated section 6 fixture.
-6. Preserve v1.0.0 unchanged as the historical pre-implementation frozen artifact. The proposed v1.1.0 is a versioned successor and must not overwrite it.
+5. Include `PolicyRejected` in the v1.1 trace decision list and preserve a stable `policy_rejected` reason code so the vector's expected trace decisions are representable.
+6. Keep true global-budget truncation in the dedicated section 6 fixture.
+7. Preserve v1.0.0 unchanged as the historical pre-implementation frozen artifact. The proposed v1.1.0 is a versioned successor and must not overwrite it.
 
 ## 3. Why this is not a post-result threshold change
 
