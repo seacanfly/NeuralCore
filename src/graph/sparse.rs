@@ -646,6 +646,14 @@ impl SparseGraph {
         self.pending.values().map(Vec::len).sum()
     }
 
+    pub(crate) fn snapshot_counts(&self) -> (usize, usize, usize) {
+        (
+            self.neurons.len(),
+            self.synapses.len(),
+            self.pending_event_count(),
+        )
+    }
+
     fn ensure_neuron(&self, id: NeuronId) -> Result<(), GraphError> {
         if self.neurons.contains_key(&id) {
             Ok(())
