@@ -1,6 +1,6 @@
 # ADR-017 — Versioned Snapshots, Atomic Two-Slot Persistence and Recovery
 
-- Status: PROPOSED — pending M05 Planning Gate
+- Status: ACCEPTED for M05-001 planning — M05 Planning Gate PASS
 - Date: 2026-12-21
 - Scope: M05 persistence foundation
 - Requirements: FR-013; FR-017 foundation; NFR-002; NFR-005; NFR-006; NFR-008
