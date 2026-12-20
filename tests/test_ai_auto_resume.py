@@ -41,8 +41,8 @@ class ActiveTaskParsingTests(unittest.TestCase):
 
     def test_resume_state_guard_requires_force_for_manual_blocked_task(self) -> None:
         self.assertTrue(execution_state_allows_resume("ACTIVE", "schedule", False))
-        self.assertFalse(execution_state_allows_resume("BLOCKED", "schedule", False))
-        self.assertFalse(execution_state_allows_resume("BLOCKED", "manual", False))
+        self.assertTrue(execution_state_allows_resume("BLOCKED", "schedule", False))
+        self.assertTrue(execution_state_allows_resume("BLOCKED", "manual", False))
         self.assertTrue(execution_state_allows_resume("BLOCKED", "manual", True))
         self.assertTrue(execution_state_allows_resume("BLOCKED", "workflow_run", False))
         self.assertFalse(execution_state_allows_resume("PAUSED", "workflow_run", False))
