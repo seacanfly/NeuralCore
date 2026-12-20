@@ -25,7 +25,7 @@ A recovery attempt is a bounded transaction:
 4. A separate job applies that patch to a clean checkout and runs the documentation validator, recovery unit tests and the full Rust quality/regression suite.
 5. A separate Codex verifier runs in read-only mode. It checks the actual patch, frozen requirements, checkpoint and test evidence. It must return an explicit PASS.
 6. A write-scoped publisher checks that the original task branch has not advanced, creates a new bot recovery branch and opens a PR targeting that task branch. It dispatches Rust CI and Documentation CI for the recovery PR.
-7. The recovery PR is merged only after both required workflows succeed for the exact recovery head and the original task branch still points to the recorded source SHA. The task branch CI is then dispatched again.
+7. Opening the recovery PR automatically starts the repository's pull-request CI workflows. The PR is merged only after both required workflows succeed for the exact recovery head and the original task branch still points to the recorded source SHA. After merge, Rust CI and Documentation CI are explicitly dispatched on the updated task branch.
 8. One attempt marker per task-head SHA prevents retry loops. A failed recovery PR stays open for diagnosis; it is never auto-merged. A new task commit or an explicit manual force-resume can start another attempt.
 
 No recovery job force-pushes, rebases, resets, cleans, deletes a task branch, or modifies main directly. The original task PR and branch remain intact.
