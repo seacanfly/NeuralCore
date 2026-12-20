@@ -23,6 +23,7 @@ from ai_auto_resume import (  # noqa: E402
     is_recovery_branch,
     is_same_repository_pr,
     is_stale,
+    protected_recovery_paths,
     select_unique_candidate,
 )
 
@@ -116,6 +117,37 @@ class ActiveTaskParsingTests(unittest.TestCase):
         self.assertEqual(
             checkpoint_field(checkpoint, "Task branch"),
             "feat/M05-001-snapshot-roundtrip-ready",
+        )
+
+
+class RecoveryPatchGuardTests(unittest.TestCase):
+    def test_recovery_controls_and_transient_ci_context_are_protected(self) -> None:
+        paths = [
+            ".github/workflows/ai-auto-resume.yml",
+            "scripts/ai_auto_resume.py",
+            "scripts/validate_docs.py",
+            "docs/AI_INTERRUPTION_RECOVERY.md",
+            ".ai-auto-resume-ci-context-123.md",
+            "src/persistence/snapshot.rs",
+            "workstreams/M05-001.md",
+        ]
+        self.assertEqual(
+            protected_recovery_paths(paths),
+            [
+                ".ai-auto-resume-ci-context-123.md",
+                ".github/workflows/ai-auto-resume.yml",
+                "docs/AI_INTERRUPTION_RECOVERY.md",
+                "scripts/ai_auto_resume.py",
+                "scripts/validate_docs.py",
+            ],
+        )
+
+    def test_task_code_and_workstream_checkpoint_remain_editable(self) -> None:
+        self.assertEqual(
+            protected_recovery_paths(
+                ["src/persistence/snapshot.rs", "workstreams/M05-001.md"]
+            ),
+            [],
         )
 
 
