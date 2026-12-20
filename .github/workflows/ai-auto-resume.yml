@@ -497,6 +497,27 @@ jobs:
           WORKFLOW_RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: python scripts/ai_auto_resume.py integrate
 
+  # Periodically reconcile bot recovery PRs in case a workflow_run event or
+  # GitHub API response was lost after both exact-head checks completed.
+  reconcile_recovery:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python scripts/ai_auto_resume.py reconcile
+
   report_recovery_failure:
     if: github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_branch, 'bot/auto-resume/') && (github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.conclusion == 'cancelled' || github.event.workflow_run.conclusion == 'timed_out')
     runs-on: ubuntu-latest
