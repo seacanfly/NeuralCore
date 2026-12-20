@@ -21,14 +21,14 @@ M03 已能讓神經元透過稀疏圖傳遞延遲事件，但不會決定哪些�
 git clone https://github.com/seacanfly/NeuralCore.git
 cd NeuralCore
 git fetch origin
-git switch --detach 96bb1d298b9bfcf9ecffe4eecd11f97ed50f2645
+git switch --detach 6d81e9fbb914f7d988df1fb5c6f8bed440fdfecc
 git status --short
 git rev-parse HEAD
 rustc --version --verbose
 cargo --version
 ```
 
-本手冊的程式碼基準 commit 是 `96bb1d298b9bfcf9ecffe4eecd11f97ed50f2645`，包含 M04 程式碼、16 項 integration tests 和 benchmark metadata 改善。執行 `git rev-parse HEAD` 必須得到同一 SHA。若未來程式碼改變，必須同步更新本手冊 SHA；不能把舊 commit 的結果當成新程式碼的證據。
+本手冊的程式碼基準 commit 是 `6d81e9fbb914f7d988df1fb5c6f8bed440fdfecc`，包含 M04 程式碼、16 項 integration tests 和 benchmark metadata 改善。執行 `git rev-parse HEAD` 必須得到同一 SHA。若未來程式碼改變，必須同步更新本手冊 SHA；不能把舊 commit 的結果當成新程式碼的證據。
 
 ## 3. 自動化測試
 
