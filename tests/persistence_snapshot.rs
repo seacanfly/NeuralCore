@@ -62,7 +62,7 @@ fn snapshot_round_trip_preserves_graph_allocators_events_and_lif_state() {
     assert_eq!(restored.config, config);
     assert_eq!(restored.graph.current_step(), graph.current_step());
     assert_eq!(restored.graph.stats(), graph.stats());
-    assert_eq!(restored.graph.pending_event_count(), 2);
+    assert_eq!(restored.graph.stats().pending_event_count, 2);
 
     for id in ids {
         assert_eq!(
