@@ -231,6 +231,7 @@ jobs:
       - if: always()
         env:
           SOURCE_SHA: ${{ needs.detect.outputs.sha }}
+          MAIN_SHA: ${{ needs.detect.outputs.main_sha }}
           TASK_ID: ${{ needs.detect.outputs.task_id }}
           TASK_BRANCH: ${{ needs.detect.outputs.branch }}
           JOB_RESULT: ${{ job.status }}
@@ -334,7 +335,9 @@ jobs:
         run: |
           set -euo pipefail
           live_sha="$(gh api "repos/$GITHUB_REPOSITORY/branches/$TASK_BRANCH" --jq .commit.sha)"
+          live_main_sha="$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)"
           test "$live_sha" = "$SOURCE_SHA"
+          test "$live_main_sha" = "$MAIN_SHA"
       - name: Publish recovery PR and dispatch exact-head CI
         env:
           GH_TOKEN: ${{ github.token }}
@@ -361,6 +364,7 @@ jobs:
             echo "Task PR: #$TASK_PR_NUMBER"
             echo "Task branch: $TASK_BRANCH"
             echo "Source task HEAD: $SOURCE_SHA"
+            echo "Source main SHA: $MAIN_SHA"
             echo "Resume reason: $RESUME_REASON"
             echo
             echo "Patch passed isolated docs/Rust tests and an independent read-only verifier."
