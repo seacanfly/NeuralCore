@@ -262,7 +262,7 @@ impl ActivationEngine {
             ));
         }
 
-        let pending = graph.stats().pending_event_count;
+        let pending = graph.pending_event_count();
         if pending != 0 {
             return Err(failure(
                 ActivationErrorKind::GraphNotQuiescent {
@@ -405,7 +405,7 @@ impl ActivationEngine {
                 continuation,
             ));
         }
-        if graph.stats().pending_event_count == 0 {
+        if !graph.has_pending_events() {
             return Err(failure_with_continuation(
                 ActivationErrorKind::ContinuationSettingsMismatch("no pending event remains"),
                 continuation,
@@ -456,7 +456,7 @@ fn run_loop<P: ActivationPolicy, G: InputGate>(
     max_step_advances: usize,
 ) -> Result<ActivationOutcome, ActivationFailure> {
     let mut advances = 0usize;
-    while graph.stats().pending_event_count > 0 {
+    while graph.has_pending_events() {
         if advances >= max_step_advances {
             let report = continuation.report.clone();
             return Ok(ActivationOutcome::Suspended {
