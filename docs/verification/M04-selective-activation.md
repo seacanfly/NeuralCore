@@ -116,7 +116,7 @@ cargo bench --bench sparse_activation_baseline --locked
 - Noise ×10：1,000,000 neurons；仍只有 100 reachable nodes 和 99 chain edges；999,900 isolated nodes。
 - 每組 5 次，輸出所有單次耗時和 median。
 - 兩組都必須得到 visited=100、processed edges/events=99、activated=100、Recall@K=1.0、False Activation Rate=0.0、full graph scans=0。
-- 輸出 OS、CPU model、architecture、Rust toolchain version，以及平台可取得的 process peak working set。
+- 輸出 OS、CPU model、architecture、Rust 和 Cargo toolchain version，以及平台可取得的 process peak working set。
 - 時間與記憶體會隨硬體／OS／負載變化，不設絕對速度門檻；fixture 行為或稀疏工作量 assertion 失敗時必須以非零 exit code 結束。
 
 ## 8. Exit code 與失敗回報
