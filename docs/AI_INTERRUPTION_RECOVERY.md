@@ -64,6 +64,8 @@ AI 必須在以下時點更新並持久化：
 
 ## 5. 收到「AI 無回應／Message delivery timed out」後的恢復順序
 
+**Owner 的固定恢復口令：**「上次中斷了，現在繼續」。只要 Owner 說出這句，AI 就必須把它視為恢復既有 active task 的明確指令；不要求 Owner 重述任務、不另開新任務、不從聊天最後一句猜測程式位置，也不先詢問要做哪個里程碑。AI 自行依本節完成唯讀核對，確認唯一 active checkpoint 與 GitHub live refs 後，從 checkpoint 的唯一下一步續做。若存在多個互相衝突的 active task、未知遠端操作或無法確認的狀態，先停止寫入並釐清，不得猜測。
+
 接手 AI 必須先做唯讀核對，不可一開始就重跑上一條指令或直接修改程式。
 
 ### 步驟 A：確認 repository 和所有 live refs
