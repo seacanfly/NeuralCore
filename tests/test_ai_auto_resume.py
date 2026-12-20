@@ -73,9 +73,6 @@ class ActiveTaskParsingTests(unittest.TestCase):
     def test_resume_state_guard_allows_active_and_blocked_but_not_paused(self) -> None:
         self.assertTrue(execution_state_allows_resume("ACTIVE"))
         self.assertTrue(execution_state_allows_resume("BLOCKED"))
-        self.assertTrue(execution_state_allows_resume("BLOCKED"))
-        self.assertTrue(execution_state_allows_resume("BLOCKED"))
-        self.assertTrue(execution_state_allows_resume("BLOCKED"))
         self.assertFalse(execution_state_allows_resume("PAUSED"))
 
     def test_finds_exactly_the_active_task_row(self) -> None:
@@ -121,12 +118,29 @@ class ActiveTaskParsingTests(unittest.TestCase):
 
 
 class RecoveryPatchGuardTests(unittest.TestCase):
+    def test_codex_actions_are_last_steps_and_share_global_lock(self) -> None:
+        workflow = (
+            Path(__file__).resolve().parents[1]
+            / ".github/workflows/ai-auto-resume.yml"
+        ).read_text(encoding="utf-8")
+        self.assertIn("group: neuralcore-auto-resume-global", workflow)
+        agent = workflow.split("  agent:\\n", 1)[1].split("\\n  verify:\\n", 1)[0]
+        review = workflow.split("  review:\\n", 1)[1].split("\\n  publish:\\n", 1)[0]
+        for job, step_id in ((agent, "id: codex"), (review, "id: verifier")):
+            self.assertIn(step_id, job)
+            after_codex = job.split(step_id, 1)[1]
+            self.assertNotRegex(after_codex, r"(?m)^      - ")
+            self.assertNotIn("output-file:", job)
+
     def test_recovery_controls_and_transient_ci_context_are_protected(self) -> None:
         paths = [
             ".github/workflows/ai-auto-resume.yml",
             "scripts/ai_auto_resume.py",
             "scripts/validate_docs.py",
             "docs/AI_INTERRUPTION_RECOVERY.md",
+            "docs/AI_AUTO_RESUME.md",
+            "AGENTS.md",
+            "tests/test_ai_auto_resume.py",
             ".ai-auto-resume-ci-context-123.md",
             "src/persistence/snapshot.rs",
             "workstreams/M05-001.md",
@@ -136,9 +150,12 @@ class RecoveryPatchGuardTests(unittest.TestCase):
             [
                 ".ai-auto-resume-ci-context-123.md",
                 ".github/workflows/ai-auto-resume.yml",
+                "AGENTS.md",
+                "docs/AI_AUTO_RESUME.md",
                 "docs/AI_INTERRUPTION_RECOVERY.md",
                 "scripts/ai_auto_resume.py",
                 "scripts/validate_docs.py",
+                "tests/test_ai_auto_resume.py",
             ],
         )
 
