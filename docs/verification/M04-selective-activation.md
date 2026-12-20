@@ -21,14 +21,14 @@ M03 已能讓神經元透過稀疏圖傳遞延遲事件，但不會決定哪些�
 git clone https://github.com/seacanfly/NeuralCore.git
 cd NeuralCore
 git fetch origin
-git switch --detach f352e40fc831711a06af7f9af8d0e1f6a38fb9cc
+git switch --detach 2aaf3000f1b3e15bbf94130c4d3cf2a5311e186f
 git status --short
 git rev-parse HEAD
 rustc --version --verbose
 cargo --version
 ```
 
-本手冊的程式碼基準 commit 是 `f352e40fc831711a06af7f9af8d0e1f6a38fb9cc`，包含 M04 程式碼、19 項 integration tests 和 benchmark metadata 改善。執行 `git rev-parse HEAD` 必須得到同一 SHA。若未來程式碼改變，必須同步更新本手冊 SHA；不能把舊 commit 的結果當成新程式碼的證據。
+本手冊的程式碼基準 commit 是 `2aaf3000f1b3e15bbf94130c4d3cf2a5311e186f`，包含 M04 程式碼、21 項 integration tests 和 benchmark metadata 改善。執行 `git rev-parse HEAD` 必須得到同一 SHA。若未來程式碼改變，必須同步更新本手冊 SHA；不能把舊 commit 的結果當成新程式碼的證據。
 
 若使用既有 clone，先從 Repository 根目錄執行 `git status --short`。只要有任何輸出，就先保存／提交自己的工作並停止，不可直接切換分支或覆蓋檔案；只有輸出為空時，才可執行 `git fetch origin`，再按本節指定 SHA checkout。
 
@@ -40,7 +40,7 @@ M04 專項：
 cargo test --test sparse_activation --locked
 ```
 
-預期 19 passed、0 failed、exit code 0。
+預期 21 passed、0 failed、exit code 0。
 
 Workspace 回歸：
 
@@ -77,6 +77,8 @@ cargo build --workspace --all-targets --locked
 | `duplicate_policy_output_is_rejected_and_partial_report_is_preserved` | Policy 重複回傳候選者時拒絕非法輸出，保留已完成進度。 |
 | `policy_failure_preserves_partial_report_and_continuation` | Policy 執行失敗時保留 partial report 和 continuation。 |
 | `continuation_rejects_external_graph_mutation_before_resume` | 同一 graph 實例在暫停後新增 neuron／synapse，resume 必須以 `ContinuationGraphModified` 拒絕，避免沿用已改變的拓撲或事件狀態。 |
+| `continuation_rejects_synapse_parameter_update_after_suspend` | 暫停後修改既有突觸的 polarity／weight／delay，resume 必須拒絕。 |
+| `continuation_rejects_synapse_removal_after_suspend` | 暫停後刪除已排程事件所依賴的突觸，resume 必須拒絕，不可繼續使用已變更的事件佇列。 |
 | `continuation_rejects_changed_touched_region_assignment` | 暫停後修改同一 region map 中已觸及 neuron 的 RegionId，resume 必須拒絕。 |
 | `failed_graph_mutation_does_not_invalidate_continuation` | 無效的 synapse 更新不得增加 graph mutation revision；原 continuation 仍可正常恢復。 |
 
@@ -88,7 +90,7 @@ cargo test --test sparse_activation <精確測試名稱> --locked -- --exact --n
 
 ## 5. 預期結果與錯誤回報
 
-- M04 專項測試應為 19 passed、0 failed，exit code 0。
+- M04 專項測試應為 21 passed、0 failed，exit code 0。
 - Workspace 的 fmt、check、Clippy、test、doc 和 build 命令均應 exit code 0。
 - 若任一命令非 0，視為該項驗證 FAIL；不要以後續命令成功掩蓋前一項失敗。
 - Demo 與 Benchmark 的可觀察預期值列在下一節和 Benchmark 節；耗時及記憶體是環境依賴數值，不是固定門檻。
