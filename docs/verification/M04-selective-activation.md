@@ -5,7 +5,7 @@
 
 ## 1. 測試這項功能在做什麼
 
-M03 已能讓神經元透過稀疏圖傳遞延遲事件，但不會決定哪些接收端應真正激活。M04 只處理事件觸及的 active frontier，透過 Top-K／threshold policy、InputGate 和資源預算選擇候選者，並在 trace 中保留來源、突觸、事件和決策理由。這避免每輪掃描整張圖，也讓激活與抑制可被稽核。
+M03 已能讓神經元透過稀疏圖傳遞延遲事件，但不會決定哪些接收端應真正激活。M04 只處理事件觸及的 active frontier，透過 Top-K／threshold policy、InputGate 和資源預算選擇候選者，並在 trace 中保留來源、突觸、事件和決策理由。這避免每輪掃描整張圖，也讓激活與抑制可被稽核。引擎熱路徑使用 O(1) pending-event presence，不呼叫會遍歷整張 adjacency map 計算最大度數的 `SparseGraph::stats()`。
 
 ## 2. 前置條件和完整起點
 
@@ -21,14 +21,14 @@ M03 已能讓神經元透過稀疏圖傳遞延遲事件，但不會決定哪些�
 git clone https://github.com/seacanfly/NeuralCore.git
 cd NeuralCore
 git fetch origin
-git switch --detach 77074e3138196bab600407316dd11b874f557009
+git switch --detach 0a62f6c43b5f66f448fe527aec5ebc34cdc80493
 git status --short
 git rev-parse HEAD
 rustc --version --verbose
 cargo --version
 ```
 
-本手冊的程式碼基準 commit 是 `d8443facca1ff5edf065ecbe000c6e227ae9bca0`，包含 M04 程式碼、16 項 integration tests 和 benchmark metadata 改善。執行 `git rev-parse HEAD` 必須得到同一 SHA。若未來程式碼改變，必須同步更新本手冊 SHA；不能把舊 commit 的結果當成新程式碼的證據。
+本手冊的程式碼基準 commit 是 `0a62f6c43b5f66f448fe527aec5ebc34cdc80493`，包含 M04 程式碼、16 項 integration tests 和 benchmark metadata 改善。執行 `git rev-parse HEAD` 必須得到同一 SHA。若未來程式碼改變，必須同步更新本手冊 SHA；不能把舊 commit 的結果當成新程式碼的證據。
 
 若使用既有 clone，先從 Repository 根目錄執行 `git status --short`。只要有任何輸出，就先保存／提交自己的工作並停止，不可直接切換分支或覆蓋檔案；只有輸出為空時，才可執行 `git fetch origin`，再按本節指定 SHA checkout。
 
