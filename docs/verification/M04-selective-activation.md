@@ -10,7 +10,7 @@ M03 會傳遞事件，但不會決定收到訊號的候選神經元中哪些值�
 ## 2. 前置條件和完整起點
 
 - 作業系統：Windows 10／11 或 Ubuntu 24.04。
-- 必要工具：Git、Rustup；Rust 1.100.1 stable、Cargo、rustfmt、Clippy。
+- 必要工具：Git（[官方下載](https://git-scm.com/downloads)）、Rustup（[官方安裝](https://rustup.rs/)）；Rust 1.100.1 stable、Cargo、rustfmt、Clippy。
 - 必須有私有 Repository seacanfly/NeuralCore 的讀取權。
 - 不需要外部 API key 或外部資料集。
 - 所有命令從 Repository 根目錄執行。
@@ -24,16 +24,27 @@ cd NeuralCore
 git fetch origin
 git switch --track origin/feat/M04-001-sparse-activation
 git rev-parse HEAD
+git --version
 rustc --version
 cargo --version
 ~~~
 
-若本機已存在該分支，使用：
+若本機已存在該分支，先從 Repository 根目錄確認沒有未提交工作：
 
 ~~~bash
+git status --short
+~~~
+
+如果有任何輸出，先停止並保存工作，不要切換分支覆蓋它。若輸出為空，再執行：
+
+~~~bash
+git fetch origin
 git switch feat/M04-001-sparse-activation
+git pull --ff-only origin feat/M04-001-sparse-activation
 git rev-parse HEAD
 ~~~
+
+最後一行是本次測試的 exact commit SHA。不要用 reset --hard 或 git clean 清除工作。
 
 確認 HEAD 是 PR #14 當前 head。若不是，先重新讀 PR #14 live 狀態；不要把舊 CI 當成新 commit 的測試證據。若分支需要同步 main，必須先保存現有工作並走安全同步流程，不可 force-push 或 reset。
 

@@ -7,7 +7,7 @@ M01 建立可在不同電腦重現的 Rust 工程底座，以及一個可查詢�
 ## 2. 前置條件和完整起點
 
 - 作業系統：Windows 10／11 或 Ubuntu 24.04。GitHub CI 的 Windows runner 為 windows-2025。
-- 必要工具：Git、Rustup；Rust toolchain 由 Repository 的 rust-toolchain.toml 固定為 Rust 1.100.1 stable，包含 Cargo、rustfmt、Clippy。
+- 必要工具：Git（[官方下載](https://git-scm.com/downloads)）、Rustup（[官方安裝](https://rustup.rs/)）；Rust toolchain 由 Repository 的 rust-toolchain.toml 固定為 Rust 1.100.1 stable，包含 Cargo、rustfmt、Clippy。
 - 不需要額外 Rust crate、API 金鑰、資料集或環境變數。
 - Repository：seacanfly/NeuralCore；本功能已合併 main。
 - 所有命令從 Repository 根目錄執行。
@@ -19,9 +19,27 @@ git clone https://github.com/seacanfly/NeuralCore.git
 cd NeuralCore
 git switch main
 git pull --ff-only origin main
+git rev-parse HEAD
+git --version
 rustc --version
 cargo --version
 ~~~
+
+如已經有本機 clone，必須從 Repository 根目錄執行以下命令。先看工作目錄是否乾淨：
+
+~~~bash
+git status --short
+~~~
+
+如果有任何輸出，先停止，不要切分支或覆蓋檔案；先自行保存未提交工作。只有輸出為空時才執行：
+
+~~~bash
+git switch main
+git pull --ff-only origin main
+git rev-parse HEAD
+~~~
+
+最後一行顯示本次測試實際使用的 commit SHA。不要用 reset --hard 或 git clean 清除工作。
 
 預期 Rust 輸出以 rustc 1.100.1 開頭。第一次執行時 rustup 可能會先安裝 Repository 指定工具鏈。
 

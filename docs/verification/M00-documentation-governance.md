@@ -7,7 +7,7 @@
 ## 2. 前置條件和完整起點
 
 - 作業系統：Windows 10／11 PowerShell，或 Linux Bash。
-- 必要工具：Git、Python 3.9 或更新版本（驗證器使用 Python 3.9 開始支援的內建泛型型別語法）。
+- 必要工具：Git（[官方下載](https://git-scm.com/downloads)）、Python 3.9 或更新版本（[官方下載](https://www.python.org/downloads/)；驗證器使用 Python 3.9 開始支援的內建泛型型別語法）。
 - Python 只使用標準函式庫，不需要額外 pip 套件；此測試不需要 Rust／Cargo。
 - 必須能讀取私有 Repository：seacanfly/NeuralCore。
 - 所有命令從 Repository 根目錄執行。
@@ -19,10 +19,26 @@ git clone https://github.com/seacanfly/NeuralCore.git
 cd NeuralCore
 git switch main
 git pull --ff-only origin main
+git rev-parse HEAD
+git --version
 python --version
 ~~~
 
-若已有本機 clone，先進入該目錄，確認沒有需要保留的未提交工作，再切換 main 並 fast-forward 更新。不要用 reset／clean 清除工作。
+如已經有本機 clone，必須從 Repository 根目錄執行以下命令。先看工作目錄是否乾淨：
+
+~~~bash
+git status --short
+~~~
+
+如果有任何輸出，先停止，不要切分支或覆蓋檔案；先自行保存未提交工作。只有輸出為空時才執行：
+
+~~~bash
+git switch main
+git pull --ff-only origin main
+git rev-parse HEAD
+~~~
+
+最後一行顯示本次測試實際使用的 commit SHA。不要用 reset --hard 或 git clean 清除工作。
 
 ## 3. 執行測試
 

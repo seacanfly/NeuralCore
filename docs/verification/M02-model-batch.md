@@ -17,11 +17,27 @@ git clone https://github.com/seacanfly/NeuralCore.git
 cd NeuralCore
 git switch main
 git pull --ff-only origin main
+git rev-parse HEAD
+git --version
 rustc --version
 cargo --version
 ~~~
 
-Rust 版本應為 1.100.1。已有 clone 時，進入 Repository 根目錄並確保沒有未提交工作，再 fast-forward 更新 main。
+Rust 版本應為 1.100.1。如已經有本機 clone，必須從 Repository 根目錄執行以下命令。先看工作目錄是否乾淨：
+
+~~~bash
+git status --short
+~~~
+
+如果有任何輸出，先停止，不要切分支或覆蓋檔案；先自行保存未提交工作。只有輸出為空時才執行：
+
+~~~bash
+git switch main
+git pull --ff-only origin main
+git rev-parse HEAD
+~~~
+
+最後一行顯示本次測試實際使用的 commit SHA。不要用 reset --hard 或 git clean 清除工作。
 
 ## 3. 執行完整測試
 

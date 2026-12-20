@@ -435,6 +435,10 @@ def main() -> int:
                 errors.append(f"test guide {relative} is missing self-contained section: {heading}")
         if "git clone https://github.com/seacanfly/NeuralCore.git" not in guide_text:
             errors.append("test guide must include a complete repository starting point: " + relative)
+        if "git status --short" not in guide_text:
+            errors.append("test guide must explain safe handling of an existing local clone: " + relative)
+        if "git rev-parse HEAD" not in guide_text:
+            errors.append("test guide must identify the exact commit being tested: " + relative)
         if "作業系統" not in guide_text:
             errors.append("test guide must state supported operating systems: " + relative)
         if "必要工具" not in guide_text:
