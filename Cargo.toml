@@ -24,3 +24,7 @@ harness = false
 [[bench]]
 name = "sparse_graph_baseline"
 harness = false
+
+[[bench]]
+name = "sparse_activation_baseline"
+harness = false
