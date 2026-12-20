@@ -1,14 +1,14 @@
 # NeuralCore — Portable Project Context
 
-As of 2026-12-20, **M00 / V0.0, M01 / V0.1 and M02 / V0.2 are ACCEPTED by their Gate Reviews**. M02 PR #9 is merged at `47652a6435f17e32b47500f465ce902c9fbcc3eb`; post-merge Documentation CI, Rust CI and Repository Backup passed. M03-001 sparse graph task brief, ADR-015 and reference vectors v1.0.0 are frozen; M03 implementation is ACCEPTED and merged by PR #11 at `f5537ed2581bad56cc1555b5d57c4946ad346d1c`; post-merge Documentation CI, Rust CI and Repository Backup passed.
+As of 2026-12-20, **M00 / V0.0 through M03 / V0.3 are ACCEPTED and merged**. M04-001 selective sparse activation planning is READY and merged by PR #13 at `d6046cf5dce47a503d79c029f7bcbc266eceb28a`; its task brief, ADR-016 and reference vectors v1.0.0 are frozen and final Windows/Linux planning CI plus AI Verifier passed. M04 implementation has not started. M05 persistence remains PLANNED without an accepted task brief/ADR/reference-vector set.
 
 ## Current repository state
 
 - Repository: `seacanfly/NeuralCore` (private).
-- Main HEAD after M03 implementation merge: `f5537ed2581bad56cc1555b5d57c4946ad346d1c` (PR #11 merged).
-- Latest main Documentation CI: run `50539177281`, Ubuntu／Windows PASS.
-- Latest main Rust CI: run `50539177331`, Ubuntu／Windows PASS; 58 tests per OS.
-- Latest main Repository Backup: run `50539177249`, artifact `17330263047`, restored to the exact main HEAD above.
+- Main HEAD after M04 planning PR #13 merge: `d6046cf5dce47a503d79c029f7bcbc266eceb28a`.
+- Latest main Documentation CI: run `50541246356`, Ubuntu／Windows PASS.
+- Latest main Rust CI: run `50541246312`, Ubuntu／Windows PASS; 58 tests per OS.
+- Latest main Repository Backup: run `50607779068`, artifact `17358528023`, restored to the exact main HEAD above; bundle SHA-256 `f38c4f4b5ae88cae4d5d673099f3d1d4e84baa705e28edbdbf499fc240c1df71`.
 - M01 accepted merge: PR #7, commit `e12782434aad2f23e4991b818457162fd6c47c1b`.
 - M02 accepted implementation: PR #9, branch `feat/M02-001-lif-neuron-dynamics`.
 - M02 tested implementation head: `84652b6b6fd9338a7ccc16ac1373f8345d5ad206`.
@@ -42,12 +42,11 @@ Accepted by Gate Review and merged in PR #9; post-merge CI and backup passed.
 - Exact-head Windows/Linux CI: 30 unit + 3 CLI + 6 neuron/batch + 2 public API tests per OS; all passed.
 - Benchmark: 1,000,000 steps × 5 repetitions; median throughput is informational only and no performance threshold is claimed.
 
-## Current accepted capability and next planning
+## Current accepted capabilities and next work
 
-M03-001 sparse graph implementation is ACCEPTED and merged by PR #11 at `f5537ed2581bad56cc1555b5d57c4946ad346d1c`. The task brief, ADR-015 and reference vectors/benchmark v1.0.0 are frozen; exact-head and fresh-checkout Windows/Linux CI and AI Verifier passed. Post-merge Documentation CI, Rust CI and Repository Backup also passed. M03 unlocks M04 sparse activation and M05 persistence; the AI Technical Lead will sequence these according to dependency analysis.
+M03-001 sparse graph implementation is ACCEPTED and merged by PR #11 at `f5537ed2581bad56cc1555b5d57c4946ad346d1c`. M04-001 is READY for implementation after its planning PR #13 merge. The frozen contract requires active-frontier-only processing, deterministic score aggregation using M03 event order, replaceable Top-K/threshold policy and input gate, budgets, complete path trace, resumable in-memory continuation, Recall@K and False Activation Rate measurement. No M04 source code/tests/demo/benchmark exist on main yet.
 
-M02 does **not** include synapses, graph propagation, event networks, STDP, plasticity, learning, knowledge, memory, cognition or hot-swap runtime. Those remain future milestones.
-
+M05 persistence remains PLANNED and must receive its own task brief, ADR, reference vectors and planning Gate before implementation. M05 v1.0 is specified to snapshot only completed quiescent M04 episodes, not live continuations.
 ## AI delegation and owner boundaries
 
 The owner waived GitHub platform branch protection (GOV-EXC-001) and delegated routine Git/GitHub operations, technical decisions within the approved goals, implementation, testing, PR creation, exact-head CI verification, independent Verifier, Gate review, merge, changelog, ledger and backup/restore to AI (GOV-AUTONOMY-001 / ADR-012).
