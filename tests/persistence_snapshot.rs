@@ -107,8 +107,10 @@ fn snapshot_rejects_active_activation_continuation_but_allows_dropped_one() {
         .add_synapse(seed, target, SynapsePolarity::Excitatory, 0.75, 2)
         .unwrap();
     let regions: RegionAssignments = Arc::new(BTreeMap::new());
-    let mut budget = ActivationBudget::default();
-    budget.max_step_advances_per_call = 0;
+    let budget = ActivationBudget {
+        max_step_advances_per_call: 0,
+        ..ActivationBudget::default()
+    };
 
     let continuation = match ActivationEngine::run(
         &mut graph,
