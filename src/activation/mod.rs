@@ -466,7 +466,7 @@ fn validate_budget(budget: ActivationBudget) -> Result<(), ActivationFailure> {
 fn run_loop<P: ActivationPolicy, G: InputGate>(
     graph: &mut SparseGraph,
     mut continuation: ActivationContinuation,
-    regions: &BTreeMap<NeuronId, RegionId>,
+    regions: &RegionAssignments,
     policy: &P,
     gate: &G,
     max_step_advances: usize,
