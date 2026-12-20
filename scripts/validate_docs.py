@@ -364,6 +364,8 @@ def main() -> int:
             "actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131",
             "neuralcore-recovery-",
             "integrate_recovery:",
+            "actions/workflows/rust-ci.yml/dispatches",
+            "actions/workflows/docs-ci.yml/dispatches",
             "report_recovery_failure:",
             "record_attempt:",
             "Source task HEAD",
