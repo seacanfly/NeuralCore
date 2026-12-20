@@ -8,6 +8,8 @@ use std::error::Error;
 use std::fmt::{Display, Formatter};
 use std::io::{self, Write};
 
+use serde::de::{self, DeserializeSeed, IgnoredAny, MapAccess, SeqAccess, Visitor};
+
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
@@ -306,6 +308,7 @@ impl SnapshotCodec {
             return Err(SnapshotError::ChecksumMismatch);
         }
 
+        preflight_payload(payload_bytes, limits)?;
         let payload: SnapshotPayloadV1 = serde_json::from_slice(payload_bytes)
             .map_err(|error| SnapshotError::InvalidPayload(error.to_string()))?;
         validate_graph_counts(&payload.graph, limits)?;
@@ -342,6 +345,278 @@ impl SnapshotCodec {
             graph,
             lif_neurons,
         })
+    }
+}
+
+
+// Preflight array lengths with IgnoredAny before serde allocates the typed DTO
+// vectors. The payload byte limit bounds the input itself; this pass enforces
+// entity and allocator limits before materializing potentially large arrays.
+fn preflight_payload(payload_bytes: &[u8], limits: SnapshotLimits) -> Result<(), SnapshotError> {
+    let mut deserializer = serde_json::Deserializer::from_slice(payload_bytes);
+    let result = PayloadPreflightSeed { limits }
+        .deserialize(&mut deserializer)
+        .and_then(|()| deserializer.end());
+
+    if let Err(error) = result {
+        let message = error.to_string();
+        for resource in [
+            "neuron count",
+            "synapse count",
+            "pending event count",
+            "LIF model count",
+            "neuron allocator slot count",
+            "neuron allocator free-list count",
+            "synapse allocator slot count",
+            "synapse allocator free-list count",
+        ] {
+            if message.contains(&format!("M05_RESOURCE_LIMIT:{resource}")) {
+                return Err(SnapshotError::ResourceLimitExceeded(resource));
+            }
+        }
+        return Err(SnapshotError::InvalidPayload(message));
+    }
+    Ok(())
+}
+
+struct CountSeed {
+    limit: usize,
+    resource: &'static str,
+}
+
+impl<'de> DeserializeSeed<'de> for CountSeed {
+    type Value = usize;
+
+    fn deserialize<D>(self, deserializer: D) -> Result<Self::Value, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        deserializer.deserialize_seq(CountVisitor {
+            limit: self.limit,
+            resource: self.resource,
+        })
+    }
+}
+
+struct CountVisitor {
+    limit: usize,
+    resource: &'static str,
+}
+
+impl<'de> Visitor<'de> for CountVisitor {
+    type Value = usize;
+
+    fn expecting(&self, formatter: &mut Formatter<'_>) -> std::fmt::Result {
+        write!(formatter, "an array containing at most {} elements", self.limit)
+    }
+
+    fn visit_seq<A>(self, mut sequence: A) -> Result<Self::Value, A::Error>
+    where
+        A: SeqAccess<'de>,
+    {
+        let mut count = 0usize;
+        while sequence.next_element::<IgnoredAny>()?.is_some() {
+            count = count
+                .checked_add(1)
+                .ok_or_else(|| de::Error::custom("M05_RESOURCE_LIMIT:array length overflow"))?;
+            if count > self.limit {
+                return Err(de::Error::custom(format!(
+                    "M05_RESOURCE_LIMIT:{}",
+                    self.resource
+                )));
+            }
+        }
+        Ok(count)
+    }
+}
+
+struct PayloadPreflightSeed {
+    limits: SnapshotLimits,
+}
+
+impl<'de> DeserializeSeed<'de> for PayloadPreflightSeed {
+    type Value = ();
+
+    fn deserialize<D>(self, deserializer: D) -> Result<Self::Value, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        deserializer.deserialize_map(PayloadPreflightVisitor {
+            limits: self.limits,
+        })
+    }
+}
+
+struct PayloadPreflightVisitor {
+    limits: SnapshotLimits,
+}
+
+impl<'de> Visitor<'de> for PayloadPreflightVisitor {
+    type Value = ();
+
+    fn expecting(&self, formatter: &mut Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str("a versioned snapshot payload object")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: MapAccess<'de>,
+    {
+        while let Some(key) = map.next_key::<String>()? {
+            match key.as_str() {
+                "graph" => {
+                    map.next_value_seed(GraphPreflightSeed {
+                        limits: self.limits,
+                    })?;
+                }
+                "lif_neurons" => {
+                    map.next_value_seed(CountSeed {
+                        limit: self.limits.max_lif_models,
+                        resource: "LIF model count",
+                    })?;
+                }
+                _ => {
+                    let _: IgnoredAny = map.next_value()?;
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+struct GraphPreflightSeed {
+    limits: SnapshotLimits,
+}
+
+impl<'de> DeserializeSeed<'de> for GraphPreflightSeed {
+    type Value = ();
+
+    fn deserialize<D>(self, deserializer: D) -> Result<Self::Value, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        deserializer.deserialize_map(GraphPreflightVisitor {
+            limits: self.limits,
+        })
+    }
+}
+
+struct GraphPreflightVisitor {
+    limits: SnapshotLimits,
+}
+
+impl<'de> Visitor<'de> for GraphPreflightVisitor {
+    type Value = ();
+
+    fn expecting(&self, formatter: &mut Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str("a sparse graph snapshot object")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: MapAccess<'de>,
+    {
+        while let Some(key) = map.next_key::<String>()? {
+            match key.as_str() {
+                "neurons" => {
+                    map.next_value_seed(CountSeed {
+                        limit: self.limits.max_neurons,
+                        resource: "neuron count",
+                    })?;
+                }
+                "synapses" => {
+                    map.next_value_seed(CountSeed {
+                        limit: self.limits.max_synapses,
+                        resource: "synapse count",
+                    })?;
+                }
+                "pending_events" => {
+                    map.next_value_seed(CountSeed {
+                        limit: self.limits.max_pending_events,
+                        resource: "pending event count",
+                    })?;
+                }
+                "neuron_allocator" => {
+                    map.next_value_seed(AllocatorPreflightSeed {
+                        limit: self.limits.max_neurons,
+                        slots_resource: "neuron allocator slot count",
+                        free_resource: "neuron allocator free-list count",
+                    })?;
+                }
+                "synapse_allocator" => {
+                    map.next_value_seed(AllocatorPreflightSeed {
+                        limit: self.limits.max_synapses,
+                        slots_resource: "synapse allocator slot count",
+                        free_resource: "synapse allocator free-list count",
+                    })?;
+                }
+                _ => {
+                    let _: IgnoredAny = map.next_value()?;
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+struct AllocatorPreflightSeed {
+    limit: usize,
+    slots_resource: &'static str,
+    free_resource: &'static str,
+}
+
+impl<'de> DeserializeSeed<'de> for AllocatorPreflightSeed {
+    type Value = ();
+
+    fn deserialize<D>(self, deserializer: D) -> Result<Self::Value, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        deserializer.deserialize_map(AllocatorPreflightVisitor {
+            limit: self.limit,
+            slots_resource: self.slots_resource,
+            free_resource: self.free_resource,
+        })
+    }
+}
+
+struct AllocatorPreflightVisitor {
+    limit: usize,
+    slots_resource: &'static str,
+    free_resource: &'static str,
+}
+
+impl<'de> Visitor<'de> for AllocatorPreflightVisitor {
+    type Value = ();
+
+    fn expecting(&self, formatter: &mut Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str("a slot allocator snapshot object")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: MapAccess<'de>,
+    {
+        while let Some(key) = map.next_key::<String>()? {
+            match key.as_str() {
+                "slots" => {
+                    map.next_value_seed(CountSeed {
+                        limit: self.limit,
+                        resource: self.slots_resource,
+                    })?;
+                }
+                "free" => {
+                    map.next_value_seed(CountSeed {
+                        limit: self.limit,
+                        resource: self.free_resource,
+                    })?;
+                }
+                _ => {
+                    let _: IgnoredAny = map.next_value()?;
+                }
+            }
+        }
+        Ok(())
     }
 }
 
