@@ -7,8 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::env;
 #[cfg(target_os = "linux")]
 use std::fs;
-#[cfg(windows)]
-use std::process::{self, Command};
+use std::process::Command;
 use std::time::Instant;
 
 use neuralcore::{
@@ -17,11 +16,7 @@ use neuralcore::{
 };
 
 fn cpu_model() -> String {
-    if let Ok(value) = env::var("PROCESSOR_IDENTIFIER") {
-        if !value.trim().is_empty() {
-            return value;
-        }
-    }
+    #[cfg(target_os = "linux")]
     if let Ok(contents) = fs::read_to_string("/proc/cpuinfo") {
         if let Some(value) = contents.lines().find_map(|line| {
             let (key, value) = line.split_once(':')?;
@@ -42,7 +37,26 @@ fn cpu_model() -> String {
             }
         }
     }
+    if let Ok(value) = env::var("PROCESSOR_IDENTIFIER") {
+        if !value.trim().is_empty() {
+            return value;
+        }
+    }
     "unavailable".to_owned()
+}
+
+fn rustc_version() -> String {
+    if let Ok(value) = env::var("NEURALCORE_RUSTC_VERSION") {
+        return value;
+    }
+    Command::new("rustc")
+        .arg("--version")
+        .output()
+        .ok()
+        .filter(|output| output.status.success())
+        .map(|output| String::from_utf8_lossy(&output.stdout).trim().to_owned())
+        .filter(|value| !value.is_empty())
+        .unwrap_or_else(|| "unavailable".to_owned())
 }
 
 fn peak_working_set_bytes() -> Option<u64> {
@@ -59,7 +73,7 @@ fn peak_working_set_bytes() -> Option<u64> {
     {
         let script = format!(
             "(Get-Process -Id {}).PeakWorkingSet64",
-            process::id()
+            std::process::id()
         );
         let output = Command::new("powershell")
             .args(["-NoProfile", "-Command", &script])
@@ -137,7 +151,7 @@ fn main() {
         env::consts::OS,
         env::consts::ARCH,
         cpu_model(),
-        env::var("NEURALCORE_RUSTC_VERSION").unwrap_or_else(|_| "not-provided".to_owned())
+        rustc_version()
     );
     for (label, total) in [("base", 100_000), ("noise_x10", 1_000_000)] {
         let mut elapsed = Vec::new();
