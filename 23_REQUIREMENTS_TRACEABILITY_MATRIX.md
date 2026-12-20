@@ -34,11 +34,11 @@
 | FR-010 | 舊經驗可抽取重放並測量遺忘 | Episodic Memory、Replay Scheduler | M12 | A/B/C continual-learning sequence、no-replay control、recovery tests |
 | FR-011 | 部分線索可召回候選及激活路徑 | Recall Engine、Memory Index、Sparse Activation | M10 | holdout/paraphrase queries、Recall@K、Precision@K、ablation/path trace |
 | FR-012 | 記錄預測、結果、誤差及對局部學習的影響 | Prediction / Feedback / Reward Plasticity | M11 | sequence holdout、reward controls、eligibility decay、calibration |
-| FR-013 | 保存、載入、校驗及遷移持久狀態 | Persistence、Snapshot、Migration | M05 | round-trip、corruption rejection、interrupted-write、restore-continuation |
+| FR-013 | 保存、載入、校驗及遷移持久狀態 | Persistence、Snapshot、Migration | M05-001 snapshot/restore；M05-002 atomic two-slot store；M05-003 schema migration | round-trip、corruption rejection、interrupted-write、restore-continuation、migration、rollback |
 | FR-014 | 替換 encoder 不需修改神經核心 | Encoder Contract、Adapter Registry | M08、M14 | two independent adapters、shared conformance and failure-isolation tests |
 | FR-015 | 可檢查網絡、來源、活動和學習事件 | Observability、Trace、Metrics | M03 起逐步；M13 整合 | trace completeness、metrics correctness、CLI/API smoke and export |
 | FR-016 | 至少兩個獨立實作遵守同一契約，呼叫端不改 | Capability Contracts、Registry、Adapters | M01 契約基礎；各能力階段；M13 整合 | shared contract conformance suite for each capability |
-| FR-017 | H0–H2 相容切換不重啟 host；有狀態遷移、原子啟用、drain、rollback | Runtime Host、Module Registry、State Migration | M01 邊界；M05 基礎；M13/M14 整合證明 | live-workload switch, mixed-generation, migration, fault-injection, rollback, no-host-restart tests |
+| FR-017 | H0–H2 相容切換不重啟 host；有狀態遷移、原子啟用、drain、rollback | Runtime Host、Module Registry、State Migration | M01 邊界；M05-003 migration foundation；M13/M14 整合證明 | live-workload switch, mixed-generation, migration, fault-injection, rollback, no-host-restart tests |
 
 ## 2.1 M02-001 task-level traceability
 
@@ -63,7 +63,16 @@ M03-001 is ACCEPTED by `docs/gates/M03_GATE_REVIEW_2026-12-20.md` and merged in 
 |---|---|---|
 | M04-001 selective sparse activation and competitive inhibition | FR-004; FR-015; NFR-001; NFR-002; NFR-003; NFR-005; NFR-006; NFR-008 | `tasks/M04-001-sparse-activation.md`; `docs/decisions/ADR-016-sparse-activation-frontier-and-selection.md`; `docs/benchmarks/M04-001-sparse-activation-reference-vectors.md` v1.0.0; `docs/gates/M04_PLANNING_GATE_REVIEW_2026-12-20.md` |
 
-M04-001 planning is READY and merged in PR #13 at `d6046cf5dce47a503d79c029f7bcbc266eceb28a`. Its final planning head `063b58534fcd9e656c62f46f70c0469ca2a2b8a1` passed Windows/Linux Documentation CI `50541120645` and Rust CI `50541120650`; AI Verifier planning review PASS. This is planning acceptance only. No `src/activation`, `tests/sparse_activation.rs`, demo or benchmark implementation exists on main yet; FR-004 remains NOT IMPLEMENTED until M04 implementation and its own Gate acceptance.
+M04-001 is ACCEPTED and merged in PR #45 at `ce733cda74b59abf6f1c3c9fa0b15ed43ed0f667`. The final implementation has 21 integration tests, Windows/Linux exact-head CI, Verifier PASS and accepted Gate; post-merge Documentation CI, Rust CI and Repository Backup all passed. See `docs/gates/M04_IMPLEMENTATION_GATE_REVIEW_2026-12-21.md`.
+
+
+## 2.5 M05-001 task-level traceability
+
+| Task | Requirement coverage | Planning / frozen implementation evidence |
+|---|---|---|
+| M05-001 versioned snapshot model and restore | FR-013; FR-017 foundation; NFR-002; NFR-005; NFR-006; NFR-008 | `tasks/M05-001-versioned-state-persistence.md`; `docs/decisions/ADR-017-versioned-snapshots-and-atomic-commit.md`; `docs/benchmarks/M05-001-persistence-reference-vectors.md` v1.0.0; `docs/gates/M05_PLANNING_GATE_REVIEW_2026-12-21.md` |
+
+M05 Planning Gate is READY for M05-001 implementation only. M05-002 atomic two-slot persistence, M05-003 schema migration and M05-004 future FR-017 runtime foundation remain planned; M05 is NOT ACCEPTED until all implementation tasks and the final Gate pass.
 
 ## 3. 最終需求（FTS）追蹤
 
