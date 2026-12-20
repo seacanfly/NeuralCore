@@ -9,7 +9,7 @@ M03 已能讓神經元透過稀疏圖傳遞延遲事件，但不會決定哪些�
 
 ## 2. 前置條件和完整起點
 
-- 支援 OS：Windows 2025（x86_64-pc-windows-msvc）及 Ubuntu 24.04（x86_64-unknown-linux-gnu）；CI 在兩者執行。
+- 支援的作業系統：Windows 2025（x86_64-pc-windows-msvc）及 Ubuntu 24.04（x86_64-unknown-linux-gnu）；CI 在兩者執行。
 - 必要工具及版本：Git；Rustup；Rust 1.100.1 stable；Cargo；rustfmt；Clippy。Repository 的 `rust-toolchain.toml` 自動選擇版本並安裝所需元件。
 - 私有倉庫讀取權限：`https://github.com/seacanfly/NeuralCore`。
 - 不需要 GPU、外部 API key、資料集、額外環境變數或第三方 Rust crate。
@@ -83,7 +83,15 @@ cargo build --workspace --all-targets --locked
 cargo test --test sparse_activation <精確測試名稱> --locked -- --exact --nocapture
 ```
 
-## 5. Demo（示例，不是 correctness test）
+## 5. 預期結果與錯誤回報
+
+- M04 專項測試應為 16 passed、0 failed，exit code 0。
+- Workspace 的 fmt、check、Clippy、test、doc 和 build 命令均應 exit code 0。
+- 若任一命令非 0，視為該項驗證 FAIL；不要以後續命令成功掩蓋前一項失敗。
+- Demo 與 Benchmark 的可觀察預期值列在下一節和 Benchmark 節；耗時及記憶體是環境依賴數值，不是固定門檻。
+- 失敗時保存完整命令、輸出、exact commit SHA、OS 和工具版本；Benchmark 另提供完整 per-run 結果。
+
+## 6. Demo（示例，不是 correctness test）
 
 ```bash
 cargo run --example sparse_activation_demo --locked
@@ -97,7 +105,7 @@ summary activated=4 visited_nodes=4 edges=4 events=4 full_graph_scans=0 pending_
 
 Demo 只展示使用方式和可讀 trace，不取代自動化測試。
 
-## 6. Benchmark（性能觀察，不是 correctness test）
+## 7. Benchmark（性能觀察，不是 correctness test）
 
 ```bash
 cargo bench --bench sparse_activation_baseline --locked
@@ -111,7 +119,7 @@ cargo bench --bench sparse_activation_baseline --locked
 - 輸出 OS、CPU model、architecture、Rust toolchain version，以及平台可取得的 process peak working set。
 - 時間與記憶體會隨硬體／OS／負載變化，不設絕對速度門檻；fixture 行為或稀疏工作量 assertion 失敗時必須以非零 exit code 結束。
 
-## 7. Exit code 與失敗回報
+## 8. Exit code 與失敗回報
 
 PowerShell 每條命令後立即查看 `$LASTEXITCODE`；Bash 每條命令後立即查看 `echo $?`。0 表示成功，非 0 表示失敗。不要只看終端最後一行。
 
