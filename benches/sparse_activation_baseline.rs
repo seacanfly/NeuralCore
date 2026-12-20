@@ -26,19 +26,18 @@ fn cpu_model() -> String {
         return value;
     }
     #[cfg(windows)]
+    if let Ok(output) = Command::new("powershell")
+        .args([
+            "-NoProfile",
+            "-Command",
+            "Get-CimInstance Win32_Processor | Select-Object -First 1 -ExpandProperty Name",
+        ])
+        .output()
+        && output.status.success()
     {
-        if let Ok(output) = Command::new("powershell")
-            .args([
-                "-NoProfile",
-                "-Command",
-                "Get-CimInstance Win32_Processor | Select-Object -First 1 -ExpandProperty Name",
-            ])
-            .output()
-        {
-            let value = String::from_utf8_lossy(&output.stdout).trim().to_owned();
-            if !value.is_empty() {
-                return value;
-            }
+        let value = String::from_utf8_lossy(&output.stdout).trim().to_owned();
+        if !value.is_empty() {
+            return value;
         }
     }
     if let Ok(value) = env::var("PROCESSOR_IDENTIFIER")
@@ -49,11 +48,11 @@ fn cpu_model() -> String {
     "unavailable".to_owned()
 }
 
-fn rustc_version() -> String {
-    if let Ok(value) = env::var("NEURALCORE_RUSTC_VERSION") {
+fn tool_version(environment_key: &str, command: &str) -> String {
+    if let Ok(value) = env::var(environment_key) {
         return value;
     }
-    Command::new("rustc")
+    Command::new(command)
         .arg("--version")
         .output()
         .ok()
@@ -86,7 +85,9 @@ fn peak_working_set_bytes() -> Option<u64> {
     None
 }
 
-fn run_fixture(total_neurons: usize) -> (usize, usize, usize, f64, f64, u128, Option<u64>) {
+fn run_fixture(
+    total_neurons: usize,
+) -> (usize, usize, usize, usize, usize, f64, f64, u128, Option<u64>) {
     let started = Instant::now();
     let mut graph = SparseGraph::new();
     let mut neurons: Vec<NeuronId> = Vec::with_capacity(total_neurons);
@@ -138,7 +139,10 @@ fn run_fixture(total_neurons: usize) -> (usize, usize, usize, f64, f64, u128, Op
     (
         report.stats.visited_active_nodes,
         report.stats.processed_edges,
+        report.stats.processed_events,
         report.stats.activated,
+        report.stats.inhibited,
+        report.stats.budget_truncated,
         metrics.recall_at_k.unwrap(),
         metrics.false_activation_rate.unwrap(),
         elapsed,
@@ -148,11 +152,12 @@ fn run_fixture(total_neurons: usize) -> (usize, usize, usize, f64, f64, u128, Op
 
 fn main() {
     println!(
-        "environment os={} arch={} cpu_model={} rustc_version={}",
+        "environment os={} arch={} cpu_model={} rustc_version={} cargo_version={}",
         env::consts::OS,
         env::consts::ARCH,
         cpu_model(),
-        rustc_version()
+        tool_version("NEURALCORE_RUSTC_VERSION", "rustc"),
+        tool_version("NEURALCORE_CARGO_VERSION", "cargo")
     );
     for (label, total) in [("base", 100_000), ("noise_x10", 1_000_000)] {
         let mut elapsed = Vec::new();
@@ -160,8 +165,8 @@ fn main() {
         let mut peak = None;
         for repetition in 1..=5 {
             let measurement = run_fixture(total);
-            elapsed.push(measurement.5);
-            peak = match (peak, measurement.6) {
+            elapsed.push(measurement.8);
+            peak = match (peak, measurement.9) {
                 (Some(current), Some(next)) => Some(current.max(next)),
                 (None, value) | (value, None) => value,
             };
@@ -169,9 +174,9 @@ fn main() {
                 "run fixture={} repetition={} elapsed_us={} peak_working_set_bytes={}",
                 label,
                 repetition,
-                measurement.5,
+                measurement.8,
                 measurement
-                    .6
+                    .9
                     .map_or_else(|| "unavailable".to_owned(), |v| v.to_string())
             );
             result = Some(measurement);
@@ -179,16 +184,18 @@ fn main() {
         elapsed.sort_unstable();
         let measurement = result.expect("five repetitions");
         println!(
-            "summary fixture={} total_neurons={} reachable_nodes=100 isolated_nodes={} visited_nodes={} processed_edges={} processed_events={} activated={} recall_at_k={:.3} false_activation_rate={:.6} median_us={} peak_working_set_bytes={}",
+            "summary fixture={} total_neurons={} reachable_nodes=100 isolated_nodes={} visited_nodes={} processed_edges={} processed_events={} activated={} inhibited={} budget_truncated={} recall_at_k={:.3} false_activation_rate={:.6} median_us={} peak_working_set_bytes={}",
             label,
             total,
             total - 100,
             measurement.0,
             measurement.1,
-            measurement.1,
             measurement.2,
             measurement.3,
             measurement.4,
+            measurement.5,
+            measurement.6,
+            measurement.7,
             elapsed[2],
             peak.map_or_else(|| "unavailable".to_owned(), |v| v.to_string())
         );
