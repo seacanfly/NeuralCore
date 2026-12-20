@@ -4,7 +4,7 @@
 
 | 項目 | 本次已核實結果 |
 |---|---|
-| Repository | seacanfly/NeuralCore（Private），default branch main |
+| Repository | seacanfly/NeuralCore（Public），default branch main |
 | Main SHA after M04 closeout (2026-12-21) | 0fa305e9103385e0237c95b83ad73b6a57507ad2；每次任務開始仍須 fetch live main |
 | Main branch protection | protected=false；依 GOV-EXC-001 豁免，必須執行 PR／CI／Verifier／Integrator 補償流程 |
 | Latest main Documentation CI | [Run 50644490010](https://github.com/seacanfly/NeuralCore/actions/runs/50644490010)；Windows／Ubuntu PASS，main 0fa305e |
