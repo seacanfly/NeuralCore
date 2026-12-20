@@ -99,7 +99,7 @@ impl SparseGraph {
         self.active_continuations.load(Ordering::Acquire)
     }
     /// Capture the authoritative graph state. Derived indexes are rebuilt on restore.
-    pub fn snapshot(&self) -> Result<SparseGraphSnapshot, GraphSnapshotError> {
+    pub(crate) fn snapshot(&self) -> Result<SparseGraphSnapshot, GraphSnapshotError> {
         if self.active_continuation_count() != 0 {
             return Err(GraphSnapshotError::ActiveContinuation);
         }
@@ -178,7 +178,7 @@ impl SparseGraph {
     }
 
     /// Restore a new graph from validated authoritative records.
-    pub fn from_snapshot(snapshot: SparseGraphSnapshot) -> Result<Self, GraphSnapshotError> {
+    pub(crate) fn from_snapshot(snapshot: SparseGraphSnapshot) -> Result<Self, GraphSnapshotError> {
         let neuron_ids = SlotAllocator::from_snapshot(snapshot.neuron_allocator)?;
         let synapse_ids = SlotAllocator::from_snapshot(snapshot.synapse_allocator)?;
         let current_step = SimStep::new(snapshot.current_step);
