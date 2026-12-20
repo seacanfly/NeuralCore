@@ -396,6 +396,8 @@ def main() -> int:
             "has_open_recovery_pr",
             "is_stale",
             "branch_sha",
+            "branch_endpoint_path",
+            "execution_state_allows_resume",
             "mergeable",
         ):
             if required not in script:
@@ -407,6 +409,8 @@ def main() -> int:
             "test_auto_resume_rejects_fork_pull_requests",
             "test_exact_head_ci_requires_both_workflows_and_green_conclusions",
             "test_pending_or_failed_ci_never_counts_as_pass",
+            "test_slash_in_git_branch_is_url_encoded_for_branch_api",
+            "test_resume_state_guard_requires_force_for_manual_blocked_task",
         ):
             if required not in tests:
                 errors.append("AI auto-resume unit tests are missing case: " + required)
