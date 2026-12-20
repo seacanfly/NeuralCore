@@ -97,7 +97,7 @@ jobs:
           TASK_BRANCH: ${{ needs.detect.outputs.branch }}
           TASK_SHA: ${{ needs.detect.outputs.sha }}
           LEASE_HOLDER_ID: github-actions:${{ github.run_id }}:${{ github.run_attempt }}
-          LEASE_PROVIDER_ID: neuralcore-provider-bridge
+          LEASE_PROVIDER_ID: ${{ vars.NEURALCORE_AGENT_PROVIDER_ID }}
         run: python scripts/ai_task_lease.py acquire --ttl-minutes 90
 
   agent:

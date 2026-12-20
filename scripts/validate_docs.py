@@ -464,6 +464,7 @@ def main() -> int:
         lease_tests = lease_tests_file.read_text(encoding="utf-8")
         for required in (
             "lease_is_active",
+            "lease_owned_by",
             "build_lease_record",
             "ensure_branch",
             "write_lease",
@@ -476,6 +477,8 @@ def main() -> int:
             "test_lease_expires_and_released_lease_is_inactive",
             "test_renewal_preserves_original_acquired_at_and_updates_expiry",
             "test_lease_branch_is_task_scoped_and_task_id_is_validated",
+            "test_malformed_active_lease_fails_closed",
+            "test_heartbeat_requires_a_live_lease_owned_by_the_same_agent",
             "test_rejects_invalid_ttl_or_missing_identity",
         ):
             if required not in lease_tests:

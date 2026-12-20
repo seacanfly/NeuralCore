@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from ai_task_lease import build_lease_record, lease_branch, lease_is_active
+from ai_task_lease import build_lease_record, lease_branch, lease_is_active, lease_owned_by
 
 
 class TaskLeaseTests(unittest.TestCase):
@@ -27,6 +27,18 @@ class TaskLeaseTests(unittest.TestCase):
         self.assertEqual(renewed["acquired_at"], first["acquired_at"])
         self.assertGreater(renewed["expires_at"], first["expires_at"])
         self.assertEqual(renewed["task_sha"], "b" * 40)
+
+    def test_malformed_active_lease_fails_closed(self) -> None:
+        with self.assertRaises(ValueError):
+            lease_is_active({"schema_version": 1, "status": "active"}, self.now)
+        with self.assertRaises(ValueError):
+            lease_is_active({"schema_version": 99, "status": "active", "expires_at": "2026-12-22T00:00:00Z"}, self.now)
+
+    def test_heartbeat_requires_a_live_lease_owned_by_the_same_agent(self) -> None:
+        record = build_lease_record("M05-001", "agent-a", "provider-a", "feat/task", "a" * 40, 90, self.now)
+        self.assertTrue(lease_owned_by(record, "agent-a", self.now))
+        self.assertFalse(lease_owned_by(record, "agent-b", self.now))
+        self.assertFalse(lease_owned_by(record, "agent-a", self.now + timedelta(minutes=91)))
 
     def test_lease_branch_is_task_scoped_and_task_id_is_validated(self) -> None:
         self.assertEqual(lease_branch("M05-001"), "locks/M05-001")

@@ -136,12 +136,18 @@ def parse_time(value: str) -> dt.datetime:
 
 
 def lease_is_active(record: dict[str, Any] | None, now: dt.datetime) -> bool:
-    if not record or record.get("schema_version") != 1 or record.get("status") != "active":
+    if not record or record.get("status") != "active":
         return False
+    if record.get("schema_version") != 1:
+        raise ValueError("Unknown active lease schema; refusing takeover")
     try:
         return parse_time(str(record["expires_at"])) > now
-    except (KeyError, TypeError, ValueError):
-        return False
+    except (KeyError, TypeError, ValueError) as error:
+        raise ValueError("Malformed active lease; refusing takeover") from error
+
+
+def lease_owned_by(record: dict[str, Any] | None, holder_id: str, now: dt.datetime) -> bool:
+    return lease_is_active(record, now) and record.get("holder_id") == holder_id
 
 
 def lease_branch(task_id: str) -> str:
@@ -206,7 +212,8 @@ def acquire_or_heartbeat(gh: GitHub, operation: str, ttl_minutes: int) -> bool:
         head = gh.ensure_branch(branch)
         previous = gh.read_lease(branch)
         now = utc_now()
-        if lease_is_active(previous, now) and previous.get("holder_id") != holder_id:
+        active = lease_is_active(previous, now)
+        if active and previous.get("holder_id") != holder_id:
             print(json.dumps({
                 "acquired": False,
                 "reason": "lease is held by another agent",
@@ -215,8 +222,8 @@ def acquire_or_heartbeat(gh: GitHub, operation: str, ttl_minutes: int) -> bool:
             }))
             _outputs({"acquired": "false", "holder_id": holder_id})
             return False
-        if operation == "heartbeat" and previous and previous.get("holder_id") != holder_id:
-            print("Cannot renew a lease owned by another agent.")
+        if operation == "heartbeat" and not lease_owned_by(previous, holder_id, now):
+            print("Cannot renew a missing, expired or differently owned lease.")
             _outputs({"acquired": "false", "holder_id": holder_id})
             return False
         record = build_lease_record(
