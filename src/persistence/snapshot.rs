@@ -453,7 +453,6 @@ mod tests {
     use std::collections::BTreeMap;
 
     use super::*;
-    use crate::domain::SynapsePolarity;
     use crate::neuron::LifNeuron;
 
     fn encoded_fixture() -> Vec<u8> {
@@ -471,7 +470,6 @@ mod tests {
         };
         let model = LifNeuron::new(parameters, -65.0, 0.0).unwrap();
         let models = BTreeMap::from([(neuron, model)]);
-        let _ = SynapsePolarity::Excitatory;
         SnapshotCodec::encode(&config, &graph, &models, 1).unwrap()
     }
 
