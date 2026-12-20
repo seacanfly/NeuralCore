@@ -1,6 +1,7 @@
 //! Deterministic selective sparse-activation demonstration.
 
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
 use neuralcore::{
     ActivationBudget, ActivationEngine, ActivationOutcome, AllowAllGate, SimStep, SparseGraph,
@@ -31,7 +32,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let outcome = ActivationEngine::run(
         &mut graph,
         &[seed],
-        &BTreeMap::new(),
+        &Arc::new(BTreeMap::new()),
         &TopKPerRegionPolicy::new(8),
         &AllowAllGate,
         budget,
