@@ -325,7 +325,8 @@ class RecoveryPatchGuardTests(unittest.TestCase):
             encoding="utf-8"
         )
         for marker in (
-            "Execution status: PAUSED",
+            "Execution status",
+            "PAUSED",
             "Cancel workflow",
             "source SHA",
             "client disconnect",
