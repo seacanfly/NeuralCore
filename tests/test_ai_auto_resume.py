@@ -35,6 +35,7 @@ from ai_auto_resume import (  # noqa: E402
     ledger_checkpoint_state_matches,
     protected_recovery_paths,
     recovery_pr_candidates,
+    recovery_lease_details,
     select_unique_candidate,
 )
 
@@ -180,6 +181,25 @@ class ActiveTaskParsingTests(unittest.TestCase):
 
 
 class RecoveryPRReconciliationTests(unittest.TestCase):
+    def test_recovery_pr_body_parses_lease_metadata_for_release(self) -> None:
+        body = (
+            "Task ID: M05-001\\n"
+            "Task PR: #50\\n"
+            "Lease holder: github-actions:123456:1\\n"
+        )
+        self.assertEqual(
+            recovery_lease_details(body),
+            ("M05-001", "github-actions:123456:1"),
+        )
+
+    def test_recovery_pr_body_rejects_missing_or_malformed_lease_metadata(self) -> None:
+        self.assertIsNone(recovery_lease_details("Task ID: M05-001\\n"))
+        self.assertIsNone(
+            recovery_lease_details(
+                "Task ID: invalid\\nLease holder: github-actions:123456:1\\n"
+            )
+        )
+
     def test_reconcile_candidates_only_include_same_repository_bot_prs(self) -> None:
         pull_requests = [
             {
