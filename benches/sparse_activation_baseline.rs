@@ -84,21 +84,21 @@ fn peak_working_set_bytes() -> Option<u64> {
     None
 }
 
-fn run_fixture(
-    total_neurons: usize,
-) -> (
-    usize,
-    usize,
-    usize,
-    usize,
-    usize,
-    usize,
-    f64,
-    f64,
-    u128,
-    u128,
-    Option<u64>,
-) {
+struct FixtureMeasurement {
+    visited_nodes: usize,
+    processed_edges: usize,
+    processed_events: usize,
+    activated: usize,
+    inhibited: usize,
+    budget_truncated: usize,
+    recall_at_k: f64,
+    false_activation_rate: f64,
+    fixture_build_us: u128,
+    activation_us: u128,
+    peak_working_set_bytes: Option<u64>,
+}
+
+fn run_fixture(total_neurons: usize) -> FixtureMeasurement {
     let build_started = Instant::now();
     let mut graph = SparseGraph::new();
     let mut neurons: Vec<NeuronId> = Vec::with_capacity(total_neurons);
@@ -149,19 +149,19 @@ fn run_fixture(
     assert_eq!(report.stats.full_graph_scan_count, 0);
     assert_eq!(metrics.recall_at_k, Some(1.0));
     assert_eq!(metrics.false_activation_rate, Some(0.0));
-    (
-        report.stats.visited_active_nodes,
-        report.stats.processed_edges,
-        report.stats.processed_events,
-        report.stats.activated,
-        report.stats.inhibited,
-        report.stats.budget_truncated,
-        metrics.recall_at_k.unwrap(),
-        metrics.false_activation_rate.unwrap(),
-        fixture_build_elapsed,
-        activation_elapsed,
-        peak_working_set_bytes(),
-    )
+    FixtureMeasurement {
+        visited_nodes: report.stats.visited_active_nodes,
+        processed_edges: report.stats.processed_edges,
+        processed_events: report.stats.processed_events,
+        activated: report.stats.activated,
+        inhibited: report.stats.inhibited,
+        budget_truncated: report.stats.budget_truncated,
+        recall_at_k: metrics.recall_at_k.unwrap(),
+        false_activation_rate: metrics.false_activation_rate.unwrap(),
+        fixture_build_us: fixture_build_elapsed,
+        activation_us: activation_elapsed,
+        peak_working_set_bytes: peak_working_set_bytes(),
+    }
 }
 
 fn main() {
@@ -180,9 +180,9 @@ fn main() {
         let mut peak = None;
         for repetition in 1..=5 {
             let measurement = run_fixture(total);
-            build_elapsed.push(measurement.8);
-            activation_elapsed.push(measurement.9);
-            peak = match (peak, measurement.10) {
+            build_elapsed.push(measurement.fixture_build_us);
+            activation_elapsed.push(measurement.activation_us);
+            peak = match (peak, measurement.peak_working_set_bytes) {
                 (Some(current), Some(next)) => Some(current.max(next)),
                 (None, value) | (value, None) => value,
             };
@@ -190,10 +190,10 @@ fn main() {
                 "run fixture={} repetition={} fixture_build_us={} activation_us={} peak_working_set_bytes={}",
                 label,
                 repetition,
-                measurement.8,
-                measurement.9,
+                measurement.fixture_build_us,
+                measurement.activation_us,
                 measurement
-                    .10
+                    .peak_working_set_bytes
                     .map_or_else(|| "unavailable".to_owned(), |v| v.to_string())
             );
             result = Some(measurement);
@@ -206,14 +206,14 @@ fn main() {
             label,
             total,
             total - 100,
-            measurement.0,
-            measurement.1,
-            measurement.2,
-            measurement.3,
-            measurement.4,
-            measurement.5,
-            measurement.6,
-            measurement.7,
+            measurement.visited_nodes,
+            measurement.processed_edges,
+            measurement.processed_events,
+            measurement.activated,
+            measurement.inhibited,
+            measurement.budget_truncated,
+            measurement.recall_at_k,
+            measurement.false_activation_rate,
             build_elapsed[2],
             activation_elapsed[2],
             peak.map_or_else(|| "unavailable".to_owned(), |v| v.to_string())
