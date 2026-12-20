@@ -10,8 +10,12 @@ pub struct RegionId(u32);
 
 impl RegionId {
     pub const DEFAULT: Self = Self(0);
-    pub const fn new(value: u32) -> Self { Self(value) }
-    pub const fn value(self) -> u32 { self.0 }
+    pub const fn new(value: u32) -> Self {
+        Self(value)
+    }
+    pub const fn value(self) -> u32 {
+        self.0
+    }
 }
 
 /// Per-call and per-episode activation limits.
@@ -132,7 +136,9 @@ impl ActivationQualityMetrics {
         let mut false_activations = 0usize;
 
         for id in &report.activated_ids {
-            if seeds.contains(id) { continue; }
+            if seeds.contains(id) {
+                continue;
+            }
             if relevant_targets.contains(id) {
                 relevant_activated += 1;
             } else {

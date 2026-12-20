@@ -59,10 +59,18 @@ fn active_frontier_propagates_and_records_auditable_paths() {
     let b = node(&mut graph);
     let c = node(&mut graph);
     let d = node(&mut graph);
-    graph.add_synapse(seed, b, SynapsePolarity::Excitatory, 0.5, 1).unwrap();
-    graph.add_synapse(seed, c, SynapsePolarity::Excitatory, 0.25, 1).unwrap();
-    graph.add_synapse(b, d, SynapsePolarity::Excitatory, 0.75, 1).unwrap();
-    graph.add_synapse(c, d, SynapsePolarity::Excitatory, 0.5, 1).unwrap();
+    graph
+        .add_synapse(seed, b, SynapsePolarity::Excitatory, 0.5, 1)
+        .unwrap();
+    graph
+        .add_synapse(seed, c, SynapsePolarity::Excitatory, 0.25, 1)
+        .unwrap();
+    graph
+        .add_synapse(b, d, SynapsePolarity::Excitatory, 0.75, 1)
+        .unwrap();
+    graph
+        .add_synapse(c, d, SynapsePolarity::Excitatory, 0.5, 1)
+        .unwrap();
 
     let report = completed(
         ActivationEngine::run(
@@ -81,8 +89,11 @@ fn active_frontier_propagates_and_records_auditable_paths() {
     assert_eq!(report.stats.processed_edges, 4);
     assert_eq!(report.stats.processed_events, 4);
     assert_eq!(report.stats.full_graph_scan_count, 0);
-    let d_trace = report.trace.iter().find(|entry| entry.neuron_id == d
-        && entry.decision == ActivationDecision::Activated).unwrap();
+    let d_trace = report
+        .trace
+        .iter()
+        .find(|entry| entry.neuron_id == d && entry.decision == ActivationDecision::Activated)
+        .unwrap();
     assert_eq!(d_trace.depth, 2);
     assert_eq!(d_trace.score_na, Some(1.25));
     assert_eq!(d_trace.primary_path, vec![seed, b, d]);
@@ -98,10 +109,18 @@ fn top_k_uses_score_then_neuron_id_and_seed_counts_in_global_budget() {
     let c = node(&mut graph); // slot 2 loses the equal-score tie
     let a = node(&mut graph);
     let d = node(&mut graph);
-    graph.add_synapse(seed, a, SynapsePolarity::Excitatory, 0.9, 1).unwrap();
-    graph.add_synapse(seed, b, SynapsePolarity::Excitatory, 0.7, 1).unwrap();
-    graph.add_synapse(seed, c, SynapsePolarity::Excitatory, 0.7, 1).unwrap();
-    graph.add_synapse(seed, d, SynapsePolarity::Excitatory, 0.2, 1).unwrap();
+    graph
+        .add_synapse(seed, a, SynapsePolarity::Excitatory, 0.9, 1)
+        .unwrap();
+    graph
+        .add_synapse(seed, b, SynapsePolarity::Excitatory, 0.7, 1)
+        .unwrap();
+    graph
+        .add_synapse(seed, c, SynapsePolarity::Excitatory, 0.7, 1)
+        .unwrap();
+    graph
+        .add_synapse(seed, d, SynapsePolarity::Excitatory, 0.2, 1)
+        .unwrap();
 
     let mut limits = budget();
     limits.max_total_activations = 3; // one seed + two selected candidates
@@ -118,14 +137,32 @@ fn top_k_uses_score_then_neuron_id_and_seed_counts_in_global_budget() {
     );
 
     assert_eq!(report.stats.activated, 3);
-    assert!(report.trace.iter().any(|entry| entry.neuron_id == a
-        && entry.decision == ActivationDecision::Activated));
-    assert!(report.trace.iter().any(|entry| entry.neuron_id == b
-        && entry.decision == ActivationDecision::Activated));
-    assert!(report.trace.iter().any(|entry| entry.neuron_id == c
-        && entry.decision == ActivationDecision::PolicyRejected));
-    assert!(report.trace.iter().any(|entry| entry.neuron_id == d
-        && entry.decision == ActivationDecision::PolicyRejected));
+    assert!(
+        report
+            .trace
+            .iter()
+            .any(|entry| entry.neuron_id == a && entry.decision == ActivationDecision::Activated)
+    );
+    assert!(
+        report
+            .trace
+            .iter()
+            .any(|entry| entry.neuron_id == b && entry.decision == ActivationDecision::Activated)
+    );
+    assert!(
+        report
+            .trace
+            .iter()
+            .any(|entry| entry.neuron_id == c
+                && entry.decision == ActivationDecision::PolicyRejected)
+    );
+    assert!(
+        report
+            .trace
+            .iter()
+            .any(|entry| entry.neuron_id == d
+                && entry.decision == ActivationDecision::PolicyRejected)
+    );
 }
 
 #[test]
@@ -136,10 +173,18 @@ fn signed_inhibition_and_strict_threshold_match_reference_vectors() {
         let inhibitory = node(&mut graph);
         let x = node(&mut graph);
         let y = node(&mut graph);
-        graph.add_synapse(excitatory, x, SynapsePolarity::Excitatory, 0.6, 1).unwrap();
-        graph.add_synapse(inhibitory, x, SynapsePolarity::Inhibitory, 0.8, 1).unwrap();
-        graph.add_synapse(excitatory, y, SynapsePolarity::Excitatory, 0.6, 1).unwrap();
-        graph.add_synapse(inhibitory, y, SynapsePolarity::Inhibitory, 0.1, 1).unwrap();
+        graph
+            .add_synapse(excitatory, x, SynapsePolarity::Excitatory, 0.6, 1)
+            .unwrap();
+        graph
+            .add_synapse(inhibitory, x, SynapsePolarity::Inhibitory, 0.8, 1)
+            .unwrap();
+        graph
+            .add_synapse(excitatory, y, SynapsePolarity::Excitatory, 0.6, 1)
+            .unwrap();
+        graph
+            .add_synapse(inhibitory, y, SynapsePolarity::Inhibitory, 0.1, 1)
+            .unwrap();
 
         let report = completed(
             ActivationEngine::run(
@@ -152,18 +197,30 @@ fn signed_inhibition_and_strict_threshold_match_reference_vectors() {
             )
             .unwrap(),
         );
-        let decision = |id| report.trace.iter().find(|entry| entry.neuron_id == id
-            && entry.depth == 1).unwrap().decision;
+        let decision = |id| {
+            report
+                .trace
+                .iter()
+                .find(|entry| entry.neuron_id == id && entry.depth == 1)
+                .unwrap()
+                .decision
+        };
         (decision(x), decision(y))
     }
 
     assert_eq!(
         run_with_threshold(0.25),
-        (ActivationDecision::InhibitedNonPositive, ActivationDecision::Activated)
+        (
+            ActivationDecision::InhibitedNonPositive,
+            ActivationDecision::Activated
+        )
     );
     assert_eq!(
         run_with_threshold(0.50),
-        (ActivationDecision::InhibitedNonPositive, ActivationDecision::InhibitedThreshold)
+        (
+            ActivationDecision::InhibitedNonPositive,
+            ActivationDecision::InhibitedThreshold
+        )
     );
 }
 
@@ -173,8 +230,12 @@ fn input_gate_rejection_is_traced_with_stable_reason() {
     let seed = node(&mut graph);
     let allowed = node(&mut graph);
     let rejected = node(&mut graph);
-    graph.add_synapse(seed, allowed, SynapsePolarity::Excitatory, 0.5, 1).unwrap();
-    graph.add_synapse(seed, rejected, SynapsePolarity::Excitatory, 0.5, 1).unwrap();
+    graph
+        .add_synapse(seed, allowed, SynapsePolarity::Excitatory, 0.5, 1)
+        .unwrap();
+    graph
+        .add_synapse(seed, rejected, SynapsePolarity::Excitatory, 0.5, 1)
+        .unwrap();
 
     let report = completed(
         ActivationEngine::run(
@@ -188,7 +249,11 @@ fn input_gate_rejection_is_traced_with_stable_reason() {
         .unwrap(),
     );
 
-    let trace = report.trace.iter().find(|entry| entry.neuron_id == rejected).unwrap();
+    let trace = report
+        .trace
+        .iter()
+        .find(|entry| entry.neuron_id == rejected)
+        .unwrap();
     assert_eq!(trace.decision, ActivationDecision::GateRejected);
     assert_eq!(trace.reason_code, "fixture_rejected");
     assert!(report.activated_ids.contains(&allowed));
@@ -201,7 +266,9 @@ fn duplicate_seeds_and_non_quiescent_graph_are_rejected_before_mutation() {
     let mut graph = graph();
     let seed = node(&mut graph);
     let target = node(&mut graph);
-    graph.add_synapse(seed, target, SynapsePolarity::Excitatory, 0.5, 1).unwrap();
+    graph
+        .add_synapse(seed, target, SynapsePolarity::Excitatory, 0.5, 1)
+        .unwrap();
 
     let duplicate = ActivationEngine::run(
         &mut graph,
@@ -237,8 +304,12 @@ fn per_step_event_budget_traces_discarded_due_events() {
     let seed = node(&mut graph);
     let first = node(&mut graph);
     let second = node(&mut graph);
-    graph.add_synapse(seed, first, SynapsePolarity::Excitatory, 0.5, 1).unwrap();
-    graph.add_synapse(seed, second, SynapsePolarity::Excitatory, 0.5, 1).unwrap();
+    graph
+        .add_synapse(seed, first, SynapsePolarity::Excitatory, 0.5, 1)
+        .unwrap();
+    graph
+        .add_synapse(seed, second, SynapsePolarity::Excitatory, 0.5, 1)
+        .unwrap();
 
     let mut limits = budget();
     limits.max_events_per_step = 1;
@@ -256,8 +327,10 @@ fn per_step_event_budget_traces_discarded_due_events() {
 
     assert_eq!(report.stats.processed_events, 1);
     assert_eq!(report.stats.budget_truncated, 1);
-    assert!(report.trace.iter().any(|entry| entry.neuron_id == second
-        && entry.decision == ActivationDecision::BudgetTruncated));
+    assert!(
+        report.trace.iter().any(|entry| entry.neuron_id == second
+            && entry.decision == ActivationDecision::BudgetTruncated)
+    );
 }
 
 #[test]
@@ -266,8 +339,12 @@ fn depth_limit_and_region_budget_are_enforced() {
     let seed = node(&mut graph);
     let first = node(&mut graph);
     let second = node(&mut graph);
-    graph.add_synapse(seed, first, SynapsePolarity::Excitatory, 0.5, 1).unwrap();
-    graph.add_synapse(first, second, SynapsePolarity::Excitatory, 0.5, 1).unwrap();
+    graph
+        .add_synapse(seed, first, SynapsePolarity::Excitatory, 0.5, 1)
+        .unwrap();
+    graph
+        .add_synapse(first, second, SynapsePolarity::Excitatory, 0.5, 1)
+        .unwrap();
 
     let mut limits = budget();
     limits.max_depth = 1;
@@ -283,8 +360,13 @@ fn depth_limit_and_region_budget_are_enforced() {
         )
         .unwrap(),
     );
-    assert!(report.trace.iter().any(|entry| entry.neuron_id == second
-        && entry.decision == ActivationDecision::DepthLimit));
+    assert!(
+        report
+            .trace
+            .iter()
+            .any(|entry| entry.neuron_id == second
+                && entry.decision == ActivationDecision::DepthLimit)
+    );
     assert_eq!(report.stats.activated, 2);
 }
 
@@ -294,7 +376,9 @@ fn continuation_resume_matches_uninterrupted_episode() {
         let mut graph = graph();
         let seed = node(&mut graph);
         let target = node(&mut graph);
-        graph.add_synapse(seed, target, SynapsePolarity::Excitatory, 0.75, 3).unwrap();
+        graph
+            .add_synapse(seed, target, SynapsePolarity::Excitatory, 0.75, 3)
+            .unwrap();
         (graph, seed, target)
     }
 
@@ -321,8 +405,13 @@ fn continuation_resume_matches_uninterrupted_episode() {
         &TopKPerRegionPolicy::new(4),
         &AllowAllGate,
         first_call_budget,
-    ).unwrap() {
-        ActivationOutcome::Suspended { report, continuation } => (report, continuation),
+    )
+    .unwrap()
+    {
+        ActivationOutcome::Suspended {
+            report,
+            continuation,
+        } => (report, continuation),
         ActivationOutcome::Completed(_) => panic!("expected suspension"),
     };
     assert_eq!(partial.stats.step_advances, 1);
@@ -336,10 +425,14 @@ fn continuation_resume_matches_uninterrupted_episode() {
             &TopKPerRegionPolicy::new(4),
             &AllowAllGate,
             budget(),
-        ).unwrap(),
+        )
+        .unwrap(),
     );
     assert_eq!(resumed, uninterrupted);
-    assert_eq!(resumed_graph.current_step(), uninterrupted_graph.current_step());
+    assert_eq!(
+        resumed_graph.current_step(),
+        uninterrupted_graph.current_step()
+    );
     assert_eq!(resumed_graph.stats().pending_event_count, 0);
 }
 
@@ -351,10 +444,18 @@ fn one_hundred_fresh_runs_have_identical_activation_reports() {
         let b = node(&mut graph);
         let c = node(&mut graph);
         let d = node(&mut graph);
-        graph.add_synapse(a, b, SynapsePolarity::Excitatory, 0.5, 2).unwrap();
-        graph.add_synapse(a, c, SynapsePolarity::Excitatory, 0.25, 1).unwrap();
-        graph.add_synapse(c, d, SynapsePolarity::Excitatory, 0.5, 2).unwrap();
-        graph.add_synapse(b, d, SynapsePolarity::Excitatory, 0.75, 1).unwrap();
+        graph
+            .add_synapse(a, b, SynapsePolarity::Excitatory, 0.5, 2)
+            .unwrap();
+        graph
+            .add_synapse(a, c, SynapsePolarity::Excitatory, 0.25, 1)
+            .unwrap();
+        graph
+            .add_synapse(c, d, SynapsePolarity::Excitatory, 0.5, 2)
+            .unwrap();
+        graph
+            .add_synapse(b, d, SynapsePolarity::Excitatory, 0.75, 1)
+            .unwrap();
         completed(
             ActivationEngine::run(
                 &mut graph,
@@ -379,7 +480,9 @@ fn quality_metrics_report_recall_and_false_activation_rate() {
     let seed = node(&mut graph);
     let relevant = node(&mut graph);
     let irrelevant = node(&mut graph);
-    graph.add_synapse(seed, relevant, SynapsePolarity::Excitatory, 0.5, 1).unwrap();
+    graph
+        .add_synapse(seed, relevant, SynapsePolarity::Excitatory, 0.5, 1)
+        .unwrap();
     // The irrelevant node is intentionally isolated and must not be visited.
 
     let report = completed(
@@ -408,7 +511,9 @@ fn zero_step_budget_suspends_and_resume_with_wrong_graph_is_rejected() {
     let mut graph = graph();
     let seed = node(&mut graph);
     let target = node(&mut graph);
-    graph.add_synapse(seed, target, SynapsePolarity::Excitatory, 0.5, 2).unwrap();
+    graph
+        .add_synapse(seed, target, SynapsePolarity::Excitatory, 0.5, 2)
+        .unwrap();
 
     let mut limits = budget();
     limits.max_step_advances_per_call = 0;
@@ -419,7 +524,9 @@ fn zero_step_budget_suspends_and_resume_with_wrong_graph_is_rejected() {
         &TopKPerRegionPolicy::new(4),
         &AllowAllGate,
         limits,
-    ).unwrap() {
+    )
+    .unwrap()
+    {
         ActivationOutcome::Suspended { continuation, .. } => continuation,
         ActivationOutcome::Completed(_) => panic!("expected suspension"),
     };
@@ -433,6 +540,10 @@ fn zero_step_budget_suspends_and_resume_with_wrong_graph_is_rejected() {
         &TopKPerRegionPolicy::new(4),
         &AllowAllGate,
         budget(),
-    ).unwrap_err();
-    assert_eq!(error.kind, neuralcore::ActivationErrorKind::ContinuationGraphMismatch);
+    )
+    .unwrap_err();
+    assert_eq!(
+        error.kind,
+        neuralcore::ActivationErrorKind::ContinuationGraphMismatch
+    );
 }

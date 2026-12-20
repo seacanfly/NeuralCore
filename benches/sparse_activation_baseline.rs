@@ -7,8 +7,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::time::Instant;
 
 use neuralcore::{
-    ActivationBudget, ActivationEngine, ActivationOutcome, ActivationQualityMetrics,
-    AllowAllGate, NeuronId, SparseGraph, SynapsePolarity, TopKPerRegionPolicy,
+    ActivationBudget, ActivationEngine, ActivationOutcome, ActivationQualityMetrics, AllowAllGate,
+    NeuronId, SparseGraph, SynapsePolarity, TopKPerRegionPolicy,
 };
 
 fn run_fixture(total_neurons: usize) -> (usize, usize, usize, f64, f64, u128) {
@@ -19,13 +19,15 @@ fn run_fixture(total_neurons: usize) -> (usize, usize, usize, f64, f64, u128) {
         neurons.push(graph.add_neuron().expect("fixture neuron"));
     }
     for index in 0..99 {
-        graph.add_synapse(
-            neurons[index],
-            neurons[index + 1],
-            SynapsePolarity::Excitatory,
-            0.5,
-            1,
-        ).expect("chain edge");
+        graph
+            .add_synapse(
+                neurons[index],
+                neurons[index + 1],
+                SynapsePolarity::Excitatory,
+                0.5,
+                1,
+            )
+            .expect("chain edge");
     }
 
     let relevant: BTreeSet<_> = neurons[1..100].iter().copied().collect();
@@ -43,7 +45,9 @@ fn run_fixture(total_neurons: usize) -> (usize, usize, usize, f64, f64, u128) {
         &TopKPerRegionPolicy::new(100),
         &AllowAllGate,
         budget,
-    ).expect("activation benchmark run") {
+    )
+    .expect("activation benchmark run")
+    {
         ActivationOutcome::Completed(report) => report,
         ActivationOutcome::Suspended { .. } => panic!("fixture should complete"),
     };
@@ -79,8 +83,14 @@ fn main() {
         let measurement = result.expect("five repetitions");
         println!(
             "fixture={} total_neurons={} visited_nodes={} processed_edges={} activated={} recall_at_k={:.3} false_activation_rate={:.6} median_us={}",
-            label, total, measurement.0, measurement.1, measurement.2,
-            measurement.3, measurement.4, elapsed[2]
+            label,
+            total,
+            measurement.0,
+            measurement.1,
+            measurement.2,
+            measurement.3,
+            measurement.4,
+            elapsed[2]
         );
     }
 }

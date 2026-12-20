@@ -6,7 +6,8 @@ use std::fmt::{Display, Formatter};
 use std::sync::Arc;
 
 use crate::domain::{
-    ActivationBudget, ActivationCandidate, ActivationDecision, ActivationReport, ActivationTraceRecord, GateDecision, GraphError, NeuronId, RegionId,
+    ActivationBudget, ActivationCandidate, ActivationDecision, ActivationReport,
+    ActivationTraceRecord, GateDecision, GraphError, NeuronId, RegionId,
 };
 use crate::graph::SparseGraph;
 
@@ -29,14 +30,26 @@ impl Display for ActivationErrorKind {
             Self::InvalidBudget(reason) => write!(f, "invalid activation budget: {reason}"),
             Self::DuplicateSeed(id) => write!(f, "duplicate activation seed: {id:?}"),
             Self::GraphNotQuiescent { pending_events } => {
-                write!(f, "activation episode requires an empty event queue ({pending_events} pending)")
+                write!(
+                    f,
+                    "activation episode requires an empty event queue ({pending_events} pending)"
+                )
             }
-            Self::SeedAlreadyEmitted(id) => write!(f, "seed {id:?} already emitted at the current graph step"),
+            Self::SeedAlreadyEmitted(id) => {
+                write!(f, "seed {id:?} already emitted at the current graph step")
+            }
             Self::Graph(error) => Display::fmt(error, f),
             Self::Policy(reason) => write!(f, "activation policy failed: {reason}"),
-            Self::InvalidPolicyOutput => write!(f, "activation policy returned a duplicate or unknown candidate"),
-            Self::ContinuationGraphMismatch => write!(f, "continuation belongs to a different graph instance"),
-            Self::ContinuationSettingsMismatch(reason) => write!(f, "continuation settings changed: {reason}"),
+            Self::InvalidPolicyOutput => write!(
+                f,
+                "activation policy returned a duplicate or unknown candidate"
+            ),
+            Self::ContinuationGraphMismatch => {
+                write!(f, "continuation belongs to a different graph instance")
+            }
+            Self::ContinuationSettingsMismatch(reason) => {
+                write!(f, "continuation settings changed: {reason}")
+            }
         }
     }
 }
@@ -130,7 +143,9 @@ pub trait InputGate {
 pub struct AllowAllGate;
 
 impl InputGate for AllowAllGate {
-    fn fingerprint(&self) -> String { "allow-all:v1".to_owned() }
+    fn fingerprint(&self) -> String {
+        "allow-all:v1".to_owned()
+    }
 
     fn evaluate(&self, _candidate: &ActivationCandidate) -> GateDecision {
         GateDecision::Accept
@@ -143,25 +158,39 @@ pub struct TopKPerRegionPolicy {
 }
 
 impl TopKPerRegionPolicy {
-    pub const fn new(k: usize) -> Self { Self { k } }
+    pub const fn new(k: usize) -> Self {
+        Self { k }
+    }
 }
 
 impl ActivationPolicy for TopKPerRegionPolicy {
-    fn fingerprint(&self) -> String { format!("top-k-per-region:v1:k={}", self.k) }
+    fn fingerprint(&self) -> String {
+        format!("top-k-per-region:v1:k={}", self.k)
+    }
 
     fn select(&self, candidates: &[ActivationCandidate]) -> Result<Vec<NeuronId>, String> {
         let mut regions: BTreeMap<RegionId, Vec<&ActivationCandidate>> = BTreeMap::new();
         for candidate in candidates {
-            regions.entry(candidate.region_id).or_default().push(candidate);
+            regions
+                .entry(candidate.region_id)
+                .or_default()
+                .push(candidate);
         }
 
         let mut selected = Vec::new();
         for group in regions.values_mut() {
             group.sort_by(|left, right| {
-                right.score_na.total_cmp(&left.score_na)
+                right
+                    .score_na
+                    .total_cmp(&left.score_na)
                     .then_with(|| left.neuron_id.cmp(&right.neuron_id))
             });
-            selected.extend(group.iter().take(self.k).map(|candidate| candidate.neuron_id));
+            selected.extend(
+                group
+                    .iter()
+                    .take(self.k)
+                    .map(|candidate| candidate.neuron_id),
+            );
         }
         Ok(selected)
     }
@@ -190,10 +219,13 @@ impl ThresholdInhibitionPolicy {
 }
 
 impl ActivationPolicy for ThresholdInhibitionPolicy {
-    fn fingerprint(&self) -> String { format!("threshold-inhibition:v1:{:.17}", self.threshold_na) }
+    fn fingerprint(&self) -> String {
+        format!("threshold-inhibition:v1:{:.17}", self.threshold_na)
+    }
 
     fn select(&self, candidates: &[ActivationCandidate]) -> Result<Vec<NeuronId>, String> {
-        Ok(candidates.iter()
+        Ok(candidates
+            .iter()
             .filter(|candidate| candidate.score_na > self.threshold_na)
             .map(|candidate| candidate.neuron_id)
             .collect())
@@ -230,7 +262,9 @@ impl ActivationEngine {
         let pending = graph.stats().pending_event_count;
         if pending != 0 {
             return Err(failure(
-                ActivationErrorKind::GraphNotQuiescent { pending_events: pending },
+                ActivationErrorKind::GraphNotQuiescent {
+                    pending_events: pending,
+                },
                 ActivationReport::default(),
             ));
         }
@@ -238,12 +272,22 @@ impl ActivationEngine {
         let mut unique = BTreeSet::new();
         for seed in seeds {
             if !unique.insert(*seed) {
-                return Err(failure(ActivationErrorKind::DuplicateSeed(*seed), ActivationReport::default()));
+                return Err(failure(
+                    ActivationErrorKind::DuplicateSeed(*seed),
+                    ActivationReport::default(),
+                ));
             }
-            let summary = graph.query_neuron(*seed)
-                .map_err(|error| failure(ActivationErrorKind::Graph(error), ActivationReport::default()))?;
+            let summary = graph.query_neuron(*seed).map_err(|error| {
+                failure(
+                    ActivationErrorKind::Graph(error),
+                    ActivationReport::default(),
+                )
+            })?;
             if summary.last_spike_step == Some(graph.current_step()) {
-                return Err(failure(ActivationErrorKind::SeedAlreadyEmitted(*seed), ActivationReport::default()));
+                return Err(failure(
+                    ActivationErrorKind::SeedAlreadyEmitted(*seed),
+                    ActivationReport::default(),
+                ));
             }
         }
 
@@ -280,7 +324,12 @@ impl ActivationEngine {
             match gate.evaluate(&candidate) {
                 GateDecision::Accept => seed_candidates.push(candidate),
                 GateDecision::Reject { reason_code } => {
-                    push_trace(&mut continuation.report, &candidate, ActivationDecision::GateRejected, reason_code);
+                    push_trace(
+                        &mut continuation.report,
+                        &candidate,
+                        ActivationDecision::GateRejected,
+                        reason_code,
+                    );
                     continuation.report.stats.gate_rejected += 1;
                 }
             }
@@ -288,7 +337,12 @@ impl ActivationEngine {
 
         for candidate in seed_candidates {
             if !has_budget(&continuation, candidate.region_id, budget) {
-                push_trace(&mut continuation.report, &candidate, ActivationDecision::BudgetTruncated, "seed_activation_budget");
+                push_trace(
+                    &mut continuation.report,
+                    &candidate,
+                    ActivationDecision::BudgetTruncated,
+                    "seed_activation_budget",
+                );
                 continuation.report.stats.budget_truncated += 1;
                 continue;
             }
@@ -297,7 +351,13 @@ impl ActivationEngine {
             }
         }
 
-        run_loop(graph, continuation, policy, gate, budget.max_step_advances_per_call)
+        run_loop(
+            graph,
+            continuation,
+            policy,
+            gate,
+            budget.max_step_advances_per_call,
+        )
     }
 
     pub fn resume<P: ActivationPolicy, G: InputGate>(
@@ -308,27 +368,52 @@ impl ActivationEngine {
         gate: &G,
         budget: ActivationBudget,
     ) -> Result<ActivationOutcome, ActivationFailure> {
-        validate_budget(budget).map_err(|error| failure_with_continuation(error.kind, &continuation))?;
+        validate_budget(budget)
+            .map_err(|error| failure_with_continuation(error.kind, &continuation))?;
         if !Arc::ptr_eq(&continuation.graph_identity, &graph.identity_token()) {
-            return Err(failure_with_continuation(ActivationErrorKind::ContinuationGraphMismatch, &continuation));
+            return Err(failure_with_continuation(
+                ActivationErrorKind::ContinuationGraphMismatch,
+                &continuation,
+            ));
         }
         if &continuation.regions != regions {
-            return Err(failure_with_continuation(ActivationErrorKind::ContinuationSettingsMismatch("region map"), &continuation));
+            return Err(failure_with_continuation(
+                ActivationErrorKind::ContinuationSettingsMismatch("region map"),
+                &continuation,
+            ));
         }
         if continuation.policy_fingerprint != policy.fingerprint() {
-            return Err(failure_with_continuation(ActivationErrorKind::ContinuationSettingsMismatch("activation policy"), &continuation));
+            return Err(failure_with_continuation(
+                ActivationErrorKind::ContinuationSettingsMismatch("activation policy"),
+                &continuation,
+            ));
         }
         if continuation.gate_fingerprint != gate.fingerprint() {
-            return Err(failure_with_continuation(ActivationErrorKind::ContinuationSettingsMismatch("input gate"), &continuation));
+            return Err(failure_with_continuation(
+                ActivationErrorKind::ContinuationSettingsMismatch("input gate"),
+                &continuation,
+            ));
         }
         if continuation.limits != EpisodeLimits::from(budget) {
-            return Err(failure_with_continuation(ActivationErrorKind::ContinuationSettingsMismatch("episode budgets"), &continuation));
+            return Err(failure_with_continuation(
+                ActivationErrorKind::ContinuationSettingsMismatch("episode budgets"),
+                &continuation,
+            ));
         }
         if graph.stats().pending_event_count == 0 {
-            return Err(failure_with_continuation(ActivationErrorKind::ContinuationSettingsMismatch("no pending event remains"), &continuation));
+            return Err(failure_with_continuation(
+                ActivationErrorKind::ContinuationSettingsMismatch("no pending event remains"),
+                &continuation,
+            ));
         }
 
-        run_loop(graph, continuation, policy, gate, budget.max_step_advances_per_call)
+        run_loop(
+            graph,
+            continuation,
+            policy,
+            gate,
+            budget.max_step_advances_per_call,
+        )
     }
 }
 
@@ -347,7 +432,9 @@ fn validate_budget(budget: ActivationBudget) -> Result<(), ActivationFailure> {
     }
     if budget.max_activations_per_region == 0 {
         return Err(failure(
-            ActivationErrorKind::InvalidBudget("max_activations_per_region must be greater than zero"),
+            ActivationErrorKind::InvalidBudget(
+                "max_activations_per_region must be greater than zero",
+            ),
             ActivationReport::default(),
         ));
     }
@@ -365,21 +452,34 @@ fn run_loop<P: ActivationPolicy, G: InputGate>(
     while graph.stats().pending_event_count > 0 {
         if advances >= max_step_advances {
             let report = continuation.report.clone();
-            return Ok(ActivationOutcome::Suspended { report, continuation });
+            return Ok(ActivationOutcome::Suspended {
+                report,
+                continuation,
+            });
         }
         let next = match graph.current_step().checked_next() {
             Some(step) => step,
-            None => return Err(failure_with_continuation(
-                ActivationErrorKind::Graph(GraphError::StepOverflow), &continuation)),
+            None => {
+                return Err(failure_with_continuation(
+                    ActivationErrorKind::Graph(GraphError::StepOverflow),
+                    &continuation,
+                ));
+            }
         };
         let due = match graph.drain_due(next) {
             Ok(due) => due,
-            Err(error) => return Err(failure_with_continuation(
-                ActivationErrorKind::Graph(error), &continuation)),
+            Err(error) => {
+                return Err(failure_with_continuation(
+                    ActivationErrorKind::Graph(error),
+                    &continuation,
+                ));
+            }
         };
         advances += 1;
         continuation.report.stats.step_advances += 1;
-        if due.is_empty() { continue; }
+        if due.is_empty() {
+            continue;
+        }
 
         let processed_count = due.len().min(continuation.limits.max_events_per_step);
         continuation.report.stats.processed_events += processed_count;
@@ -391,14 +491,28 @@ fn run_loop<P: ActivationPolicy, G: InputGate>(
             let candidate = ActivationCandidate {
                 neuron_id: event.target,
                 region_id: region_of(&continuation.regions, event.target),
-                depth: continuation.depths.get(&event.source).copied().unwrap_or(0).saturating_add(1),
+                depth: continuation
+                    .depths
+                    .get(&event.source)
+                    .copied()
+                    .unwrap_or(0)
+                    .saturating_add(1),
                 score_na: event.signed_current_na,
                 event_ids: vec![event.event_id],
                 sources: vec![event.source],
                 synapse_ids: vec![event.synapse_id],
-                primary_path: continuation.paths.get(&event.source).cloned().unwrap_or_default(),
+                primary_path: continuation
+                    .paths
+                    .get(&event.source)
+                    .cloned()
+                    .unwrap_or_default(),
             };
-            push_trace(&mut continuation.report, &candidate, ActivationDecision::BudgetTruncated, "per_step_event_budget");
+            push_trace(
+                &mut continuation.report,
+                &candidate,
+                ActivationDecision::BudgetTruncated,
+                "per_step_event_budget",
+            );
             continuation.report.stats.budget_truncated += 1;
         }
 
@@ -415,7 +529,12 @@ fn run_loop<P: ActivationPolicy, G: InputGate>(
                 event_ids.push(event.event_id);
                 sources.push(event.source);
                 synapse_ids.push(event.synapse_id);
-                let depth = continuation.depths.get(&event.source).copied().unwrap_or(0).saturating_add(1);
+                let depth = continuation
+                    .depths
+                    .get(&event.source)
+                    .copied()
+                    .unwrap_or(0)
+                    .saturating_add(1);
                 let key = (depth, event.source, event.synapse_id, event.event_id);
                 if primary.as_ref().is_none_or(|current| key < *current) {
                     primary = Some(key);
@@ -437,59 +556,106 @@ fn run_loop<P: ActivationPolicy, G: InputGate>(
             };
 
             if continuation.activated.contains(&target) {
-                push_trace(&mut continuation.report, &candidate, ActivationDecision::AlreadyActivated, "already_activated");
+                push_trace(
+                    &mut continuation.report,
+                    &candidate,
+                    ActivationDecision::AlreadyActivated,
+                    "already_activated",
+                );
                 continue;
             }
             if !score.is_finite() {
-                push_trace(&mut continuation.report, &candidate, ActivationDecision::InvalidScore, "non_finite_score");
+                push_trace(
+                    &mut continuation.report,
+                    &candidate,
+                    ActivationDecision::InvalidScore,
+                    "non_finite_score",
+                );
                 continuation.report.stats.inhibited += 1;
                 continue;
             }
             if score <= 0.0 {
-                push_trace(&mut continuation.report, &candidate, ActivationDecision::InhibitedNonPositive, "non_positive_score");
+                push_trace(
+                    &mut continuation.report,
+                    &candidate,
+                    ActivationDecision::InhibitedNonPositive,
+                    "non_positive_score",
+                );
                 continuation.report.stats.inhibited += 1;
                 continue;
             }
             if depth > continuation.limits.max_depth {
-                push_trace(&mut continuation.report, &candidate, ActivationDecision::DepthLimit, "maximum_depth");
+                push_trace(
+                    &mut continuation.report,
+                    &candidate,
+                    ActivationDecision::DepthLimit,
+                    "maximum_depth",
+                );
                 continuation.report.stats.inhibited += 1;
                 continue;
             }
             match gate.evaluate(&candidate) {
                 GateDecision::Accept => eligible.push(candidate),
                 GateDecision::Reject { reason_code } => {
-                    push_trace(&mut continuation.report, &candidate, ActivationDecision::GateRejected, reason_code);
+                    push_trace(
+                        &mut continuation.report,
+                        &candidate,
+                        ActivationDecision::GateRejected,
+                        reason_code,
+                    );
                     continuation.report.stats.gate_rejected += 1;
                 }
             }
         }
 
-        continuation.report.stats.maximum_frontier = continuation.report.stats.maximum_frontier.max(eligible.len());
+        continuation.report.stats.maximum_frontier = continuation
+            .report
+            .stats
+            .maximum_frontier
+            .max(eligible.len());
         let selected = match policy.select(&eligible) {
             Ok(selected) => selected,
-            Err(reason) => return Err(failure_with_continuation(
-                ActivationErrorKind::Policy(reason), &continuation)),
+            Err(reason) => {
+                return Err(failure_with_continuation(
+                    ActivationErrorKind::Policy(reason),
+                    &continuation,
+                ));
+            }
         };
-        let available: BTreeSet<_> = eligible.iter().map(|candidate| candidate.neuron_id).collect();
+        let available: BTreeSet<_> = eligible
+            .iter()
+            .map(|candidate| candidate.neuron_id)
+            .collect();
         let mut selected_set = BTreeSet::new();
         for id in &selected {
             if !available.contains(id) || !selected_set.insert(*id) {
-                return Err(failure_with_continuation(ActivationErrorKind::InvalidPolicyOutput, &continuation));
+                return Err(failure_with_continuation(
+                    ActivationErrorKind::InvalidPolicyOutput,
+                    &continuation,
+                ));
             }
         }
 
         for candidate in &eligible {
             if !selected_set.contains(&candidate.neuron_id) {
                 let decision = policy.rejection_decision();
-                push_trace(&mut continuation.report, candidate, decision, decision_code(decision));
+                push_trace(
+                    &mut continuation.report,
+                    candidate,
+                    decision,
+                    decision_code(decision),
+                );
                 match decision {
-                    ActivationDecision::BudgetTruncated => continuation.report.stats.budget_truncated += 1,
+                    ActivationDecision::BudgetTruncated => {
+                        continuation.report.stats.budget_truncated += 1
+                    }
                     _ => continuation.report.stats.inhibited += 1,
                 }
             }
         }
 
-        let mut chosen: Vec<_> = eligible.into_iter()
+        let mut chosen: Vec<_> = eligible
+            .into_iter()
             .filter(|candidate| selected_set.contains(&candidate.neuron_id))
             .collect();
         chosen.sort_by_key(|candidate| candidate.neuron_id);
@@ -502,7 +668,12 @@ fn run_loop<P: ActivationPolicy, G: InputGate>(
                 max_step_advances_per_call: max_step_advances,
             };
             if !has_budget(&continuation, candidate.region_id, current_budget) {
-                push_trace(&mut continuation.report, &candidate, ActivationDecision::BudgetTruncated, "activation_budget");
+                push_trace(
+                    &mut continuation.report,
+                    &candidate,
+                    ActivationDecision::BudgetTruncated,
+                    "activation_budget",
+                );
                 continuation.report.stats.budget_truncated += 1;
                 continue;
             }
@@ -520,19 +691,33 @@ fn activate_one(
     continuation: &mut ActivationContinuation,
     candidate: &ActivationCandidate,
 ) -> Result<(), ActivationErrorKind> {
-    let outgoing = graph.outgoing_synapses(candidate.neuron_id)
+    let outgoing = graph
+        .outgoing_synapses(candidate.neuron_id)
         .map_err(ActivationErrorKind::Graph)?;
-    graph.schedule_spike(candidate.neuron_id, graph.current_step())
+    graph
+        .schedule_spike(candidate.neuron_id, graph.current_step())
         .map_err(ActivationErrorKind::Graph)?;
     continuation.report.stats.visited_active_nodes += 1;
     continuation.report.stats.processed_edges += outgoing.len();
     continuation.report.stats.activated += 1;
     continuation.report.activated_ids.push(candidate.neuron_id);
     continuation.activated.insert(candidate.neuron_id);
-    continuation.depths.insert(candidate.neuron_id, candidate.depth);
-    continuation.paths.insert(candidate.neuron_id, candidate.primary_path.clone());
-    *continuation.region_counts.entry(candidate.region_id).or_default() += 1;
-    push_trace(&mut continuation.report, candidate, ActivationDecision::Activated, "activated");
+    continuation
+        .depths
+        .insert(candidate.neuron_id, candidate.depth);
+    continuation
+        .paths
+        .insert(candidate.neuron_id, candidate.primary_path.clone());
+    *continuation
+        .region_counts
+        .entry(candidate.region_id)
+        .or_default() += 1;
+    push_trace(
+        &mut continuation.report,
+        candidate,
+        ActivationDecision::Activated,
+        "activated",
+    );
     Ok(())
 }
 
@@ -542,7 +727,12 @@ fn has_budget(
     budget: ActivationBudget,
 ) -> bool {
     continuation.report.stats.activated < budget.max_total_activations
-        && continuation.region_counts.get(&region).copied().unwrap_or(0) < budget.max_activations_per_region
+        && continuation
+            .region_counts
+            .get(&region)
+            .copied()
+            .unwrap_or(0)
+            < budget.max_activations_per_region
 }
 
 fn region_of(regions: &BTreeMap<NeuronId, RegionId>, id: NeuronId) -> RegionId {
@@ -584,7 +774,11 @@ fn decision_code(decision: ActivationDecision) -> &'static str {
 }
 
 fn failure(kind: ActivationErrorKind, report: ActivationReport) -> ActivationFailure {
-    ActivationFailure { kind, report, continuation: None }
+    ActivationFailure {
+        kind,
+        report,
+        continuation: None,
+    }
 }
 
 fn failure_with_continuation(
