@@ -62,7 +62,7 @@ Payload records are explicit DTOs with arrays sorted by stable IDs. Do not seria
   - all validated LifParameters;
   - membrane voltage, simulation time, refractory deadline and spike count.
 
-Restore rebuilds outgoing/incoming adjacency, edge index, event-id lookup, pending count and other derived counters from validated records. The restored graph receives a new in-memory identity and mutation revision; stale pre-restore continuations cannot be reused.
+Restore rebuilds outgoing/incoming adjacency, edge index, pending-event count and other derived counters from validated records. The restored graph receives a new in-memory identity and mutation revision; stale pre-restore continuations cannot be reused.
 
 ### 3.3 Validation invariants
 
