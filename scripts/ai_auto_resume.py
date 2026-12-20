@@ -474,6 +474,20 @@ def integrate(gh: GitHub) -> int:
             print(f"STOP: {workflow_name} did not pass")
             return 0
 
+    # Recheck both sides immediately before the merge mutation to narrow the
+    # race window after CI completion and mergeability calculation.
+    if gh.branch_sha(base_branch) != source_sha:
+        print("SKIP: task branch advanced before recovery integration")
+        return 0
+    task_pr = gh.request("GET", f"/pulls/{task_pr_number}")
+    if (
+        task_pr.get("state") != "open"
+        or task_pr.get("head", {}).get("ref") != base_branch
+        or task_pr.get("head", {}).get("sha") != source_sha
+    ):
+        print("SKIP: source task PR changed before recovery integration")
+        return 0
+
     result = gh.request(
         "PUT",
         f"/pulls/{int(pr['number'])}/merge",
