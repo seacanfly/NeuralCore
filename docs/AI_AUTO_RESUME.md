@@ -66,7 +66,7 @@ No recovery job force-pushes, rebases, resets, cleans, deletes a task branch or 
 
 ## 5. Cross-provider handoff
 
-Any AI can continue a task if it can read the private GitHub repository and follow the common protocol. It does not need the previous provider's chat history, hidden reasoning, local cache or model-specific memory.
+Any AI can continue a task if it can read the GitHub repository and follow the common protocol. It does not need the previous provider's chat history, hidden reasoning, local cache or model-specific memory.
 
 The receiver must read AGENTS.md, 00_START_HERE.md, PROJECT_LEDGER.md, docs/AI_INTERRUPTION_RECOVERY.md, the active Task Brief and the unique workstream checkpoint; fetch live main/task refs, open PRs, exact-head CI and backup state; compare the checkpoint commit with the live branch and inspect every later commit; distinguish pushed work from local-only/uncommitted work; and continue only from the checkpoint's single next allowed action.
 
