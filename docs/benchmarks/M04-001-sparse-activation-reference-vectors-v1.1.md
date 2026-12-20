@@ -1,7 +1,7 @@
 # M04-001 Sparse Activation Reference Vectors
 
 - Version: 1.1.0
-- Status: PROPOSED versioned clarification; pending independent Verifier
+- Status: FROZEN v1.1.0 after CP-M04-001-001 Verifier PASS (see `docs/gates/M04_IMPLEMENTATION_VERIFIER_REVIEW_2026-12-20.md`)
 - Task: M04-001
 - ADR: ADR-016
 - Units: signed synaptic contribution in nA; depth and budgets are integer counts
