@@ -1,7 +1,7 @@
 # M05-001 — Versioned State Snapshot and Restore
 
 - Milestone: M05 — Persistence, Snapshot, Recovery and Migration
-- Status: READY FOR IMPLEMENTATION after M05 Planning Gate
+- Status: IN_PROGRESS — M05-001 snapshot codec and graph/LIF round-trip implementation underway
 - Requirements: FR-013; FR-017 foundation; NFR-002; NFR-005; NFR-006; NFR-008
 - Dependencies: M02-001 LIF dynamics; M03-001 sparse graph/event propagation; M04-001 accepted selective activation
 - Parent: `06_ROADMAP_AND_ACCEPTANCE.md`; `23_REQUIREMENTS_TRACEABILITY_MATRIX.md`
@@ -98,3 +98,18 @@ Define and implement a portable, versioned snapshot of a NeuralCore simulation s
 - M05-003: golden schema migration fixtures, migration chain validation, rollback and old-slot preservation.
 - M05-004: contract-level state migration tests only; runtime no-host-restart proof is deferred to M13/M14.
 - Every command, expected output and exact commit will be recorded in a self-contained M05 verification guide before implementation acceptance.
+
+
+## 8. Current implementation checkpoint — 2026-12-21
+
+Implemented in the current M05-001 branch, pending exact-head CI and Verifier:
+- Versioned envelope and bounded deterministic JSON payload encoder/decoder.
+- SHA-256 checksum, magic/version/generation/length validation and typed errors.
+- SparseGraph authoritative state capture/restore, allocator generation/free-list validation, pending-event preservation, derived-index rebuild and new graph identity.
+- LIF model parameter/state capture and domain-validated restore.
+- RAII continuation lease prevents capture while M04 ActivationContinuation is outstanding.
+- Four integration tests plus focused unit tests for round-trip, event continuation, corruption, resource limits, allocator fidelity, graph references, identity reset and model validation.
+- Cargo.lock generated with serde, serde_json and sha2; the temporary lockfile workflow was removed from the final candidate branch.
+- Verification guide: docs/verification/M05-001-versioned-snapshot.md, pinned to code/test revision f7405ac4ebb97654d95bb77ff901a33cd90f83ae.
+
+Not yet implemented: atomic disk writes/two-slot recovery (M05-002), schema migration (M05-003), runtime migration integration (M05-004), persistence benchmarks, final M05 Gate.
