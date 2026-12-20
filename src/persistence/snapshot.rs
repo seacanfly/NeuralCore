@@ -528,4 +528,57 @@ mod tests {
             Err(SnapshotError::InvalidNeuronModel(_))
         ));
     }
+
+    #[test]
+    fn decoder_enforces_collection_limits_before_typed_vector_materialization() {
+        let encoded = encoded_fixture();
+        let header = encoded[..HEADER_LEN].to_vec();
+        let limits = SnapshotLimits {
+            max_neurons: 1,
+            max_lif_models: 1,
+            ..SnapshotLimits::default()
+        };
+
+        let mut neuron_payload: serde_json::Value =
+            serde_json::from_slice(&encoded[HEADER_LEN..]).unwrap();
+        neuron_payload["graph"]["neurons"]
+            .as_array_mut()
+            .unwrap()
+            .push(serde_json::json!("not a neuron DTO"));
+        let bytes = serde_json::to_vec(&neuron_payload).unwrap();
+        let corrupted = rebuild_with_payload(header.clone(), &bytes);
+        assert!(matches!(
+            SnapshotCodec::decode_with_limits(&corrupted, limits),
+            Err(SnapshotError::ResourceLimitExceeded("neuron count"))
+        ));
+
+        let mut allocator_payload: serde_json::Value =
+            serde_json::from_slice(&encoded[HEADER_LEN..]).unwrap();
+        allocator_payload["graph"]["neuron_allocator"]["slots"]
+            .as_array_mut()
+            .unwrap()
+            .push(serde_json::json!("not a slot DTO"));
+        let bytes = serde_json::to_vec(&allocator_payload).unwrap();
+        let corrupted = rebuild_with_payload(header.clone(), &bytes);
+        assert!(matches!(
+            SnapshotCodec::decode_with_limits(&corrupted, limits),
+            Err(SnapshotError::ResourceLimitExceeded(
+                "neuron allocator slot count"
+            ))
+        ));
+
+        let mut model_payload: serde_json::Value =
+            serde_json::from_slice(&encoded[HEADER_LEN..]).unwrap();
+        model_payload["lif_neurons"]
+            .as_array_mut()
+            .unwrap()
+            .push(serde_json::json!("not a LIF model DTO"));
+        let bytes = serde_json::to_vec(&model_payload).unwrap();
+        let corrupted = rebuild_with_payload(header, &bytes);
+        assert!(matches!(
+            SnapshotCodec::decode_with_limits(&corrupted, limits),
+            Err(SnapshotError::ResourceLimitExceeded("LIF model count"))
+        ));
+    }
+
 }
