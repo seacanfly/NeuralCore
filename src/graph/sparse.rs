@@ -1252,7 +1252,10 @@ mod snapshot_tests {
         assert_eq!(step_eight[0].signed_current_na, -0.25);
 
         assert_eq!(encoded.len(), 2_722);
-        assert_eq!(format!("{digest}:{payload_length}"), "ff643344ae9ac49ac345b0e224512045959fd73fe1376b1945103b1467e4108d:2660");
+        assert_eq!(
+            format!("{digest}:{payload_length}"),
+            "ff643344ae9ac49ac345b0e224512045959fd73fe1376b1945103b1467e4108d:2660"
+        );
     }
 
     #[test]
