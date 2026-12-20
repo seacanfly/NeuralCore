@@ -11,6 +11,10 @@ use crate::domain::{
 };
 
 use super::ids::SlotAllocator;
+use super::snapshot::{
+    GraphSnapshotError, IdSnapshot, NeuronSnapshot, PendingEventSnapshot, SnapshotPolarity,
+    SparseGraphSnapshot, SynapseSnapshot,
+};
 
 #[derive(Debug, Clone, Copy, Default)]
 struct NeuronRecord {
@@ -93,6 +97,241 @@ impl SparseGraph {
 
     pub(crate) fn active_continuation_count(&self) -> usize {
         self.active_continuations.load(Ordering::Acquire)
+    }
+    /// Capture the authoritative graph state. Derived indexes are rebuilt on restore.
+    pub fn snapshot(&self) -> Result<SparseGraphSnapshot, GraphSnapshotError> {
+        if self.active_continuation_count() != 0 {
+            return Err(GraphSnapshotError::ActiveContinuation);
+        }
+
+        let neurons = self
+            .neurons
+            .iter()
+            .map(|(id, record)| NeuronSnapshot {
+                id: IdSnapshot {
+                    slot: id.slot(),
+                    generation: id.generation(),
+                },
+                last_spike_step: record.last_spike_step.map(SimStep::value),
+            })
+            .collect();
+
+        let synapses = self
+            .synapses
+            .values()
+            .map(|synapse| SynapseSnapshot {
+                id: IdSnapshot {
+                    slot: synapse.id.slot(),
+                    generation: synapse.id.generation(),
+                },
+                source: IdSnapshot {
+                    slot: synapse.source.slot(),
+                    generation: synapse.source.generation(),
+                },
+                target: IdSnapshot {
+                    slot: synapse.target.slot(),
+                    generation: synapse.target.generation(),
+                },
+                polarity: match synapse.polarity {
+                    SynapsePolarity::Excitatory => SnapshotPolarity::Excitatory,
+                    SynapsePolarity::Inhibitory => SnapshotPolarity::Inhibitory,
+                },
+                weight_na: synapse.weight_na,
+                delay_steps: synapse.delay_steps,
+            })
+            .collect();
+
+        let mut pending_events = Vec::with_capacity(self.pending_event_count());
+        for events in self.pending.values() {
+            for event in events {
+                pending_events.push(PendingEventSnapshot {
+                    event_id: event.event_id,
+                    source: IdSnapshot {
+                        slot: event.source.slot(),
+                        generation: event.source.generation(),
+                    },
+                    target: IdSnapshot {
+                        slot: event.target.slot(),
+                        generation: event.target.generation(),
+                    },
+                    synapse_id: IdSnapshot {
+                        slot: event.synapse_id.slot(),
+                        generation: event.synapse_id.generation(),
+                    },
+                    emitted_at_step: event.emitted_at_step.value(),
+                    delivery_step: event.delivery_step.value(),
+                    signed_current_na: event.signed_current_na,
+                });
+            }
+        }
+        pending_events.sort_by_key(|event| (event.delivery_step, event.event_id));
+
+        Ok(SparseGraphSnapshot {
+            current_step: self.current_step.value(),
+            next_event_id: self.next_event_id,
+            neurons,
+            synapses,
+            pending_events,
+            neuron_allocator: self.neuron_ids.snapshot(),
+            synapse_allocator: self.synapse_ids.snapshot(),
+        })
+    }
+
+    /// Restore a new graph from validated authoritative records.
+    pub fn from_snapshot(snapshot: SparseGraphSnapshot) -> Result<Self, GraphSnapshotError> {
+        let neuron_ids = SlotAllocator::from_snapshot(snapshot.neuron_allocator)?;
+        let synapse_ids = SlotAllocator::from_snapshot(snapshot.synapse_allocator)?;
+        let current_step = SimStep::new(snapshot.current_step);
+
+        if snapshot.next_event_id == 0 {
+            return Err(GraphSnapshotError::InvalidEventId);
+        }
+        if neuron_ids.occupied_count() != snapshot.neurons.len() {
+            return Err(GraphSnapshotError::InvalidAllocatorState(
+                "occupied neuron slots do not match neuron records",
+            ));
+        }
+        if synapse_ids.occupied_count() != snapshot.synapses.len() {
+            return Err(GraphSnapshotError::InvalidAllocatorState(
+                "occupied synapse slots do not match synapse records",
+            ));
+        }
+
+        let mut neurons = BTreeMap::new();
+        let mut outgoing = BTreeMap::new();
+        let mut incoming = BTreeMap::new();
+        for neuron in snapshot.neurons {
+            let id = NeuronId::new(neuron.id.slot, neuron.id.generation);
+            if !neuron_ids.is_live(id.slot(), id.generation()) {
+                return Err(GraphSnapshotError::InvalidAllocatorState(
+                    "neuron record does not match a live allocator slot",
+                ));
+            }
+            let last_spike_step = neuron.last_spike_step.map(SimStep::new);
+            if last_spike_step.is_some_and(|step| step > current_step) {
+                return Err(GraphSnapshotError::InvalidReference(
+                    "neuron last-spike step is after graph current step",
+                ));
+            }
+            if neurons
+                .insert(id, NeuronRecord { last_spike_step })
+                .is_some()
+            {
+                return Err(GraphSnapshotError::DuplicateNeuron);
+            }
+            outgoing.insert(id, BTreeSet::new());
+            incoming.insert(id, BTreeSet::new());
+        }
+
+        let mut synapses = BTreeMap::new();
+        let mut edge_index = BTreeMap::new();
+        for record in snapshot.synapses {
+            let id = crate::domain::SynapseId::new(record.id.slot, record.id.generation);
+            let source = NeuronId::new(record.source.slot, record.source.generation);
+            let target = NeuronId::new(record.target.slot, record.target.generation);
+            if !synapse_ids.is_live(id.slot(), id.generation()) {
+                return Err(GraphSnapshotError::InvalidAllocatorState(
+                    "synapse record does not match a live allocator slot",
+                ));
+            }
+            if !neurons.contains_key(&source) || !neurons.contains_key(&target) {
+                return Err(GraphSnapshotError::InvalidReference(
+                    "synapse endpoint does not reference a live neuron",
+                ));
+            }
+            if !record.weight_na.is_finite() || record.weight_na < 0.0 {
+                return Err(GraphSnapshotError::InvalidWeight);
+            }
+            if record.delay_steps == 0 {
+                return Err(GraphSnapshotError::InvalidDelay);
+            }
+            let polarity = match record.polarity {
+                SnapshotPolarity::Excitatory => SynapsePolarity::Excitatory,
+                SnapshotPolarity::Inhibitory => SynapsePolarity::Inhibitory,
+            };
+            let synapse = Synapse {
+                id,
+                source,
+                target,
+                polarity,
+                weight_na: record.weight_na,
+                delay_steps: record.delay_steps,
+            };
+            if synapses.insert(id, synapse).is_some() {
+                return Err(GraphSnapshotError::DuplicateSynapse);
+            }
+            if edge_index.insert((source, target), id).is_some() {
+                return Err(GraphSnapshotError::DuplicateEdge);
+            }
+            outgoing.entry(source).or_default().insert(id);
+            incoming.entry(target).or_default().insert(id);
+        }
+
+        let mut pending = BTreeMap::<SimStep, Vec<ScheduledSynapticEvent>>::new();
+        let mut event_ids = BTreeSet::new();
+        for record in snapshot.pending_events {
+            if record.event_id == 0
+                || record.event_id >= snapshot.next_event_id
+                || !event_ids.insert(record.event_id)
+            {
+                return Err(GraphSnapshotError::InvalidEventId);
+            }
+            let source = NeuronId::new(record.source.slot, record.source.generation);
+            let target = NeuronId::new(record.target.slot, record.target.generation);
+            let synapse_id =
+                crate::domain::SynapseId::new(record.synapse_id.slot, record.synapse_id.generation);
+            let Some(synapse) = synapses.get(&synapse_id) else {
+                return Err(GraphSnapshotError::InvalidPendingEvent(record.event_id));
+            };
+            if synapse.source != source || synapse.target != target {
+                return Err(GraphSnapshotError::InvalidPendingEvent(record.event_id));
+            }
+            if !record.signed_current_na.is_finite()
+                || record.signed_current_na.to_bits() != synapse.signed_current_na().to_bits()
+            {
+                return Err(GraphSnapshotError::InvalidPendingEvent(record.event_id));
+            }
+            let emitted_at_step = SimStep::new(record.emitted_at_step);
+            let delivery_step = SimStep::new(record.delivery_step);
+            let expected_delivery = record
+                .emitted_at_step
+                .checked_add(u64::from(synapse.delay_steps))
+                .ok_or(GraphSnapshotError::InvalidPendingEvent(record.event_id))?;
+            if record.emitted_at_step > snapshot.current_step
+                || record.delivery_step <= snapshot.current_step
+                || record.delivery_step != expected_delivery
+            {
+                return Err(GraphSnapshotError::InvalidPendingEvent(record.event_id));
+            }
+            pending.entry(delivery_step).or_default().push(ScheduledSynapticEvent {
+                event_id: record.event_id,
+                source,
+                target,
+                synapse_id,
+                emitted_at_step,
+                delivery_step,
+                signed_current_na: record.signed_current_na,
+            });
+        }
+        for events in pending.values_mut() {
+            events.sort_by_key(|event| event.event_id);
+        }
+
+        Ok(Self {
+            neuron_ids,
+            synapse_ids,
+            neurons,
+            synapses,
+            outgoing,
+            incoming,
+            edge_index,
+            pending,
+            current_step,
+            next_event_id: snapshot.next_event_id,
+            identity: Arc::new(0),
+            mutation_revision: 0,
+            active_continuations: Arc::new(AtomicUsize::new(0)),
+        })
     }
 
     pub fn add_neuron(&mut self) -> Result<NeuronId, GraphError> {
