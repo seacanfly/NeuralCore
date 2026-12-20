@@ -76,4 +76,4 @@ Use the live GitHub PR head and workflow results as the source of truth. Do not 
 
 ## Owner-facing feature reporting policy
 
-The normative feature explanation, test-purpose mapping and manual reproduction policy is `docs/FEATURE_VERIFICATION_STANDARD.md`; the current Owner-facing index is `docs/FEATURE_VERIFICATION_CATALOG.md`; new capabilities use `templates/FEATURE_VERIFICATION_CARD.md`. Production implementation uses test-first TDD (freeze acceptance cases, RED → GREEN → REFACTOR). See `AGENTS.md` and `13_DEVELOPMENT_WORKFLOW.md`.
+The sole per-feature progress table is `docs/FEATURE_VERIFICATION_CATALOG.md`. Each implemented/in-progress row links to one self-contained test operation guide under `docs/verification/`; the guide includes all prerequisites and steps. No README, Ledger, Status or Roadmap may duplicate the feature table. Binding rules are in `docs/FEATURE_VERIFICATION_STANDARD.md`; create guides from `templates/FEATURE_VERIFICATION_CARD.md`. Production implementation uses test-first TDD (freeze acceptance cases, RED → GREEN → REFACTOR). See `AGENTS.md` and `13_DEVELOPMENT_WORKFLOW.md`.

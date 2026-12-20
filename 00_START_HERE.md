@@ -11,7 +11,7 @@ NeuralCore 是一個以 Rust 建立、可持續學習的動態神經計算核心
 
 ## 2. 給任何 AI 開發助手的第一段指示
 
-請先閱讀本檔案，再查看 `README.md` 的功能狀態圖示，並讀 `docs/FEATURE_VERIFICATION_CATALOG.md`（每個功能做什麼、為什麼做、測什麼、怎麼手動重現）和 `docs/FEATURE_VERIFICATION_STANDARD.md`（後續所有 AI 任務的強制規則）；之後再依序閱讀：
+請先閱讀本檔案，再讀 `docs/FEATURE_VERIFICATION_CATALOG.md`（唯一功能進度表；每個功能做什麼、為什麼做、測什麼，以及完整測試操作手冊連結）和 `docs/FEATURE_VERIFICATION_STANDARD.md`（後續所有 AI 任務的強制規則）。README 只提供入口連結，不是進度來源；之後再依序閱讀：
 
 1. `AGENTS.md` — 所有 AI／貢獻者必須遵守的規則。
 2. `PROJECT_LEDGER.md` — 即時狀態、active task、commit 與測試紀錄。
@@ -38,9 +38,9 @@ NeuralCore 是一個以 Rust 建立、可持續學習的動態神經計算核心
 23. `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md` — 全系統模組化、插件邊界、運行時熱替換、狀態遷移與回滾的強制架構標準。
 24. `22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md` — AI 全權開發、Git 維護、規劃自主權及使用者回報規範。
 25. `23_REQUIREMENTS_TRACEABILITY_MATRIX.md` — 最終需求至模組、測試、Gate 和證據的追蹤矩陣。
-26. `docs/FEATURE_VERIFICATION_STANDARD.md` — 每個功能的白話表格、測試先行／TDD 和手動重現強制標準。
-27. `docs/FEATURE_VERIFICATION_CATALOG.md` — Owner 可直接查看的功能／測試／手動操作總表。
-28. `templates/FEATURE_VERIFICATION_CARD.md` — 每項新功能的驗收卡模板。
+26. `docs/FEATURE_VERIFICATION_STANDARD.md` — 唯一進度來源、自足測試操作手冊、測試先行／TDD 強制標準。
+27. `docs/FEATURE_VERIFICATION_CATALOG.md` — 全 Repository 唯一功能進度表；從每列直接進入該功能的完整手冊。
+28. `templates/FEATURE_VERIFICATION_CARD.md` — 建立自足測試操作手冊的模板。
 
 不要只讀本檔便直接大幅改動架構。若任務只涉及一個模組，可再讀該模組所屬文件。
 
@@ -118,7 +118,7 @@ M00–M17 是目前的規劃索引，不是不可調整的線性合同。AI Tech
 
 ## 11. 跨 AI 開發保護流程（強制）
 
-任何 AI 開始改程式前，必須讀 `PROJECT_LEDGER.md` 和 `23_REQUIREMENTS_TRACEABILITY_MATRIX.md`，檢查真實 Git／workstream 狀態，按照 `13_DEVELOPMENT_WORKFLOW.md` 建立任務，並遵守 TDD 和功能驗收卡規則。AI 只能在任務允許範圍內的隔離分支/worktree 修改；不得直接修改主分支或覆蓋未提交內容。互不依賴的任務可由多個 AI 在獨立分支並行。
+任何 AI 開始改程式前，必須讀 `PROJECT_LEDGER.md` 和 `23_REQUIREMENTS_TRACEABILITY_MATRIX.md`，檢查真實 Git／workstream 狀態，按照 `13_DEVELOPMENT_WORKFLOW.md` 建立任務，並遵守 TDD、Catalog 唯一進度來源和自足測試操作手冊規則。AI 只能在任務允許範圍內的隔離分支/worktree 修改；不得直接修改主分支或覆蓋未提交內容。互不依賴的任務可由多個 AI 在獨立分支並行。
 
 `14_CHANGE_CONTROL_AND_AGENT_SAFETY.md` 定義 R0–R3 風險級別和禁止操作。R2 架構／API／schema／算法變更必須先提出 Change Proposal／ADR，並依 GOV-AUTONOMY-001 由 AI 自主決策、留下證據及獨立驗證；只有 GOV-AUTONOMY-001 保留的 R3／高影響操作才需 Owner 對具體操作授權。`15_GIT_BRANCH_RELEASE_AND_RECOVERY.md` 定義審查、備份與回滾流程。跨模型交接使用 `16_AI_HANDOFF_AND_TASK_TEMPLATES.md`；實際 repository 設定與 Git 日常維護由 AI 檢查和管理；只有設定變更觸及 Owner 保留事項時才請求逐項授權。`18_OWNER_SETUP_CHECKLIST.md` 定義 Owner 保留事項及報告責任。
 

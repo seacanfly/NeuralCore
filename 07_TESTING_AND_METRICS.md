@@ -145,6 +145,6 @@
 
 不是一次寫完全部測試才開工；完整驗收矩陣先凍結，再逐個小行為循環。未知算法可先做隔離研究原型，但正式版本在 production implementation 前必須凍結測試。舊程式先做 characterization tests。
 
-每個功能需在 README 功能表與 `docs/FEATURE_VERIFICATION_CATALOG.md` 對應一列，並提供 `templates/FEATURE_VERIFICATION_CARD.md` 實例。每列必須能回答：**為什麼做、完成了什麼、測試在防什麼錯、如何手動執行、預期結果、實際測試狀態和證據**。詳見 `docs/FEATURE_VERIFICATION_STANDARD.md`。
+每項功能只允許在 `docs/FEATURE_VERIFICATION_CATALOG.md` 有一列，這是全 Repository 唯一功能進度表。該列必須說明功能目的、實際交付、測試目的和證據，並直接連到使用 `templates/FEATURE_VERIFICATION_CARD.md` 建立的自足操作手冊。README、Ledger、Status、Roadmap 和報告不得複製功能表；操作手冊必須完整包含前置、版本、branch、目錄、命令、每項測試目的、預期結果和 exit code。詳見 `docs/FEATURE_VERIFICATION_STANDARD.md`。
 
 測試 PASS 不代表 feature ACCEPTED；功能狀態、測試狀態、PR merge、AI Verifier 和 Gate 必須分別記錄。Demo／Benchmark 不得冒充 correctness test。

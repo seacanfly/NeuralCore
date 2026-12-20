@@ -1,52 +1,69 @@
-# Building and Testing NeuralCore
+# Building and CI for NeuralCore
 
-## M01 engineering baseline, M02 LIF model, M03 sparse graph and M04 planning
+## Purpose and scope
 
-The initial engineering baseline is pinned to Rust **1.100.1 stable** (Edition 2024, MSRV 1.100). The supported CI targets for M01 are:
+This document covers the shared Rust toolchain and repository-wide build-quality checks only. It is **not** a feature test manual.
 
-- Windows 2025, `x86_64-pc-windows-msvc`
-- Ubuntu 24.04, `x86_64-unknown-linux-gnu`
+The only feature progress table is [FEATURE_VERIFICATION_CATALOG.md](FEATURE_VERIFICATION_CATALOG.md). For a feature's purpose, prerequisites, exact test commands, per-test rationale, expected results and failure reporting, open the standalone operation guide linked from that feature's row. Do not copy those commands into this build guide.
 
-M01, M02 and M03 use no third-party Rust dependencies. M04-001 planning is READY, but there is no activation implementation, test, example or benchmark command on main yet; do not run or report M04 verification until those artifacts exist. The repository commits `Cargo.lock` and CI uses locked builds. M02 adds a deterministic single-neuron LIF model using f64 exact exponential integration. M03 adds generation-safe graph IDs, sparse directed adjacency and deterministic delayed event delivery; the graph returns delivery records and does not step concrete neuron models.
+## Supported toolchain
 
-Install Rust using the [official rustup instructions](https://rustup.rs/), then clone the repository and run from the repository root. The repository's `rust-toolchain.toml` selects the pinned 1.100.1 toolchain automatically:
+The Rust engineering baseline is pinned to **Rust 1.100.1 stable** (Edition 2024, MSRV 1.100). The repository commits Cargo.lock and uses locked dependency resolution.
 
-```bash
+Supported CI targets:
+
+- Windows 2025, x86_64-pc-windows-msvc
+- Ubuntu 24.04, x86_64-unknown-linux-gnu
+
+Install Git and Rustup using the [official Rust installation instructions](https://rustup.rs/). The repository's rust-toolchain.toml selects Rust 1.100.1 automatically and requests rustfmt and Clippy components.
+
+For a clean checkout, start at the repository root:
+
+~~~bash
+git clone https://github.com/seacanfly/NeuralCore.git
+cd NeuralCore
+git switch main
+git pull --ff-only origin main
 rustc --version --verbose
 cargo --version
+~~~
+
+The Rust version should report 1.100.1. On first use, rustup may download the pinned toolchain and requested components.
+
+## Repository-wide build-quality checks
+
+Run these from the repository root when changing shared build configuration or before submitting a Rust implementation:
+
+~~~bash
 cargo fmt --all -- --check
 cargo check --workspace --all-targets --locked
 cargo clippy --workspace --all-targets --locked -- -D warnings
-cargo test --workspace --locked
 cargo doc --workspace --no-deps --locked
 cargo build --workspace --all-targets --locked
-cargo run --locked -- health local-smoke
-cargo run --example lif_demo --locked
-cargo bench --bench lif_baseline --locked
-cargo run --example sparse_graph_demo --locked
-cargo bench --bench sparse_graph_baseline --locked
-```
+~~~
 
-The CLI smoke command should print:
+These checks cover formatting, type-checking/compilation, Clippy warnings, documentation compilation and buildability. They do not replace feature-specific correctness tests, manual smoke checks or performance benchmarks.
 
-```text
-status=ready instance=local-smoke version=0.1.0
-```
+## Feature tests, demos and benchmarks
 
-The following command must return exit code 2 and print usage/error text:
+Feature-specific procedures are deliberately kept out of this document:
 
-```bash
-cargo run --locked -- unknown-command
-```
+- Automated tests and each test's purpose.
+- Manual smoke operations and expected output.
+- Demo commands and output interpretation.
+- Benchmark fixtures, metrics and environment requirements.
+- Feature-specific prerequisites, branch selection and failure-report instructions.
 
-The CLI remains a smoke adapter over the public library. The LIF demonstration is a separate example and should report exactly one spike at 14.0 ms for its frozen 20-step input sequence. The M02 informational benchmark runs 1,000,000 steps with the frozen four-value current pattern for five repetitions and reports median throughput. The M03 graph demonstration prints a deterministic delayed-event trace; the M03 informational benchmark builds 1k/5k and 10k/50k neuron/synapse fixtures, schedules/delivers a frozen event pattern, and reports median construction/propagation throughput plus process peak working set where available. No performance threshold is claimed.
+All of those belong in the self-contained guide linked from the relevant row of [FEATURE_VERIFICATION_CATALOG.md](FEATURE_VERIFICATION_CATALOG.md). Each linked guide must be runnable without consulting this document or another file for missing prerequisites.
 
-Owner-facing function-level explanations, test purposes and manual reproduction commands are consolidated in [FEATURE_VERIFICATION_CATALOG.md](FEATURE_VERIFICATION_CATALOG.md). The mandatory format and TDD rules are in [FEATURE_VERIFICATION_STANDARD.md](FEATURE_VERIFICATION_STANDARD.md). README must link to this catalog and keep its feature index/status synchronized. A planning Gate, a passing test suite and an accepted capability are three different states.
+M04 selective activation is still an unaccepted implementation on PR #14, not an accepted capability on main. Its guide clearly identifies the feature branch and must be checked against the live PR head before use.
 
 ## Reproducible CI
 
-GitHub Actions runs format, check, Clippy, test, documentation, build, CLI smoke, the LIF demonstration and the informational benchmark on both frozen OS targets. The exact Rust toolchain is selected through `rust-toolchain.toml`. CI is an automated evidence source; each PR must be checked against its exact head SHA because platform-required checks are waived under GOV-EXC-001.
+GitHub Actions runs formatting, compilation, Clippy, automated tests, documentation build, workspace build, smoke operations, demonstrations and informational benchmarks on the supported Windows and Ubuntu targets. The workflow checks out the exact PR head SHA. A CI result only proves the commit that was actually tested; after a new commit, the new head requires its own CI.
+
+CI is engineering evidence, not a substitute for the feature status and Gate recorded in the canonical catalog.
 
 ## Scope boundary
 
-A passing M02 build proves the isolated LIF implementation and its numerical contract are reproducible. M03 adds only graph identity and delayed event delivery. M04 is planning-only on main until the activation engine, tests, demo, benchmark and Gate are merged; no M04 manual test command is available yet. These milestones do not prove learning, cognition, persistence, or runtime hot swapping.
+A successful workspace build proves that the current source tree compiles for the CI targets. It does not prove that every planned capability exists or is accepted. Learning, persistence, knowledge, recall, prediction, multimodal processing and runtime hot-swap must be described according to their actual status in the canonical feature catalog.

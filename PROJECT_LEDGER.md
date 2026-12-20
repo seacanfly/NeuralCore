@@ -167,8 +167,9 @@ The AI Technical Lead owns implementation and technical choices. The Owner does 
 
 - Purpose: make every function understandable and manually reproducible without requiring the Owner to read source code.
 - Normative standard: `docs/FEATURE_VERIFICATION_STANDARD.md`.
-- Owner-facing function/test/manual table: `docs/FEATURE_VERIFICATION_CATALOG.md`.
-- Reusable per-feature template: `templates/FEATURE_VERIFICATION_CARD.md`.
+- Sole per-feature progress table and owner-facing index: `docs/FEATURE_VERIFICATION_CATALOG.md` (no other file may duplicate its status matrix).
+- Self-contained operation guides: `docs/verification/`; each guide includes all prerequisites and steps.
+- Reusable complete operation-guide template: `templates/FEATURE_VERIFICATION_CARD.md`.
 - Enforced in: `AGENTS.md`, `13_DEVELOPMENT_WORKFLOW.md`, `14_CHANGE_CONTROL_AND_AGENT_SAFETY.md`, `20_EVALUATION_AND_GATE_POLICY.md`, `07_TESTING_AND_METRICS.md`, Task Brief and Implementation Report templates.
 - Decision: production feature development uses test-first TDD by default (frozen acceptance matrix → RED → GREEN → REFACTOR → regression). Exploratory spikes remain isolated and must freeze production tests before implementation.
 - Scope of this documentation task: documentation, templates and owner-facing reporting only. No neural feature source code changed.
@@ -179,6 +180,6 @@ The AI Technical Lead owns implementation and technical choices. The Owner does 
 
 - Main HEAD: `e85639c3f45242d2fd35bfc5ff2985377bd366fc`.
 - Owner-readable feature verification and TDD rules are mandatory via `AGENTS.md`, `13_DEVELOPMENT_WORKFLOW.md`, `14_CHANGE_CONTROL_AND_AGENT_SAFETY.md`, `20_EVALUATION_AND_GATE_POLICY.md`, `07_TESTING_AND_METRICS.md`, Task Brief and Implementation Report templates.
-- Catalog: `docs/FEATURE_VERIFICATION_CATALOG.md`; normative standard: `docs/FEATURE_VERIFICATION_STANDARD.md`; reusable template: `templates/FEATURE_VERIFICATION_CARD.md`.
+- Sole feature progress source: `docs/FEATURE_VERIFICATION_CATALOG.md`; mandatory rules: `docs/FEATURE_VERIFICATION_STANDARD.md`; full standalone test guides: `docs/verification/`; guide template: `templates/FEATURE_VERIFICATION_CARD.md`. README links only to the catalog and must not contain a second feature table or manual test steps.
 - PR #14 remains IN_PROGRESS, head `bc35bc5`, base `8c21632`; comparison shows it is 1 commit behind current main `e85639c`. No force-push or implementation change was performed in this documentation task. Before resuming M04, synchronize safely with current main, resolve overlapping README／Ledger docs, then rerun exact-head CI.
 - This task changed documentation/templates/governance only; no neural source code, feature behavior or tests were modified.
