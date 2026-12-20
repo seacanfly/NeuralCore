@@ -286,9 +286,11 @@ impl SparseGraph {
             if synapse.source != source || synapse.target != target {
                 return Err(GraphSnapshotError::InvalidPendingEvent(record.event_id));
             }
-            if !record.signed_current_na.is_finite()
-                || record.signed_current_na.to_bits() != synapse.signed_current_na().to_bits()
-            {
+            // A queued event captures the synapse current at emission time.
+            // The live synapse may have been updated since then, so only validate
+            // that the persisted event payload is finite; do not compare it with
+            // the synapse's current weight or polarity.
+            if !record.signed_current_na.is_finite() {
                 return Err(GraphSnapshotError::InvalidPendingEvent(record.event_id));
             }
             let emitted_at_step = SimStep::new(record.emitted_at_step);
@@ -299,13 +301,10 @@ impl SparseGraph {
             if source_last_spike.is_none_or(|last_spike| last_spike < emitted_at_step) {
                 return Err(GraphSnapshotError::InvalidPendingEvent(record.event_id));
             }
-            let expected_delivery = record
-                .emitted_at_step
-                .checked_add(u64::from(synapse.delay_steps))
-                .ok_or(GraphSnapshotError::InvalidPendingEvent(record.event_id))?;
+            // Delivery time is also captured when the event is scheduled.
+            // A later synapse delay update must not rewrite an already queued event.
             if record.emitted_at_step > snapshot.current_step
                 || record.delivery_step <= snapshot.current_step
-                || record.delivery_step != expected_delivery
             {
                 return Err(GraphSnapshotError::InvalidPendingEvent(record.event_id));
             }

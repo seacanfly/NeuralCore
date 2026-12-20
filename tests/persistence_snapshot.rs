@@ -98,6 +98,41 @@ fn snapshot_round_trip_preserves_graph_allocators_events_and_lif_state() {
 }
 
 #[test]
+fn snapshot_preserves_pending_event_values_after_synapse_update() {
+    let config = CoreConfig::new("pending-event-after-synapse-update").unwrap();
+    let mut graph = SparseGraph::new();
+    let source = graph.add_neuron().unwrap();
+    let target = graph.add_neuron().unwrap();
+    let synapse = graph
+        .add_synapse(source, target, SynapsePolarity::Excitatory, 0.5, 2)
+        .unwrap();
+
+    let scheduled = graph.schedule_spike(source, SimStep::ZERO).unwrap();
+    assert_eq!(scheduled.len(), 1);
+    assert_eq!(scheduled[0].delivery_step, SimStep::new(2));
+    assert_eq!(scheduled[0].signed_current_na, 0.5);
+
+    // The pending event keeps the old current and due step even though the
+    // live synapse changes its polarity, weight and delay.
+    graph
+        .update_synapse(synapse, SynapsePolarity::Inhibitory, 0.25, 1)
+        .unwrap();
+
+    let encoded = SnapshotCodec::encode(&config, &graph, &BTreeMap::new(), 7).unwrap();
+    let mut restored = SnapshotCodec::decode(&encoded).unwrap();
+    assert_eq!(
+        restored.graph.synapse(synapse).unwrap().signed_current_na(),
+        -0.25
+    );
+
+    for step in [1, 2] {
+        let expected = graph.drain_due(SimStep::new(step)).unwrap();
+        let actual = restored.graph.drain_due(SimStep::new(step)).unwrap();
+        assert_eq!(actual, expected);
+    }
+}
+
+#[test]
 fn snapshot_rejects_active_activation_continuation_but_allows_dropped_one() {
     let config = CoreConfig::new("continuation-guard").unwrap();
     let mut graph = SparseGraph::new();
