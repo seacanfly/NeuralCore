@@ -44,7 +44,8 @@ fn lif_models(ids: [NeuronId; 3]) -> BTreeMap<NeuronId, LifNeuron> {
     first.step(0.2).unwrap();
     let mut second = LifNeuron::new(parameters(), -65.0, 0.0).unwrap();
     second.step(2.0).unwrap();
-    let third = LifNeuron::new(parameters(), -65.0, 0.0).unwrap();
+    let mut third = LifNeuron::new(parameters(), -65.0, 0.0).unwrap();
+    third.step(0.0).unwrap();
     BTreeMap::from([(ids[0], first), (ids[1], second), (ids[2], third)])
 }
 
