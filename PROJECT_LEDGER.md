@@ -11,7 +11,7 @@
 | Latest main Rust CI | [Run 50645476920](https://github.com/seacanfly/NeuralCore/actions/runs/50645476920)；Windows／Ubuntu PASS，所有 workspace checks／tests／demo／benchmark steps 完成 |
 | Latest main Repository Backup | [Run 50645476890](https://github.com/seacanfly/NeuralCore/actions/runs/50645476890)；bundle verify、clean restore PASS |
 | Active workstream | M05-001；唯一執行 checkpoint：workstreams/M05-001.md；Planning Gate PASS；implementation IN_PROGRESS；每次任務開始須 live-fetch PR #50 head 與 exact-head CI；independent Verifier/Gate pending |
-| Active PR | PR #50；feat/M05-001-snapshot-roundtrip-ready；latest checked head `70fc6d6e271ac88156fbfa66de86864f342f7cf6`；Documentation CI #50676426098 PASS；Rust CI #50676426079 僅兩處 event assertion rustfmt 失敗，compile/test 未執行；格式修正後需跑 canonical fixture 取得 digest；獨立 Verifier／Gate pending |
+| Active PR | PR #50；feat/M05-001-snapshot-roundtrip-ready；latest checked head `c4d5ba7d2929191e1333a557869dcfb921bdc1d8`；Documentation CI #50676531184 PASS；Rust CI #50676531208 compile failed on missing `NeuronModel` trait import in canonical test, no tests ran；本 commit adds test-only import，之後需跑 canonical fixture 取得 digest；獨立 Verifier／Gate pending |
 | PR #14 historical integration | histories diverged；原 PR／branch 保留且未合併；PR #45 已合併；PR #37、#39–#44 均關閉且分支保留，不可另行合併；PR #47 closeout docs merged |
 | M04 exact-head CI | PR #44 exact head cdf65d2: Docs #50642924793、Rust #50642924727 Windows／Ubuntu PASS；PR #45 final head e729b57: Docs #50643383164、Rust #50643383064 Windows／Ubuntu PASS；21 tests、Demo、Benchmark PASS；post-merge main CI／Backup 全部 PASS |
 | Local Owner clone／working tree | UNKNOWN；AI 不可推斷 Owner 電腦的未提交狀態 |

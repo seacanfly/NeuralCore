@@ -853,6 +853,7 @@ impl Drop for ContinuationLease {
 mod snapshot_tests {
     use super::super::snapshot::{SlotAllocatorSnapshot, SlotSnapshot};
     use super::*;
+    use crate::contracts::NeuronModel;
     use crate::domain::{CoreConfig, LifParameters, NeuronState};
     use crate::neuron::LifNeuron;
     use crate::persistence::SnapshotCodec;
