@@ -21,6 +21,8 @@ pub use activation::{
 };
 pub use contracts::NeuronModel;
 pub use domain::{
+    ActivationBudget, ActivationCandidate, ActivationDecision, ActivationQualityMetrics,
+    ActivationReport, ActivationStats, ActivationTraceRecord, GateDecision, RegionId,
     CancellationReason, CancelledSynapticEvent, CoreConfig, CoreError, DeliveredSynapticEvent,
     GraphError, GraphStats, HealthReport, HealthStatus, LifParameters, NeuronError, NeuronId,
     NeuronModelDescriptor, NeuronRemovalReport, NeuronState, NeuronStep, NeuronSummary,

@@ -6,7 +6,7 @@ use neuralcore::{
     SparseGraph, SynapsePolarity, ThresholdInhibitionPolicy, TopKPerRegionPolicy,
 };
 
-fn graph() -> SparseGraph {
+fn new_graph() -> SparseGraph {
     SparseGraph::new()
 }
 
@@ -54,7 +54,7 @@ impl InputGate for RejectOne {
 
 #[test]
 fn active_frontier_propagates_and_records_auditable_paths() {
-    let mut graph = graph();
+    let mut graph = new_graph();
     let seed = node(&mut graph);
     let b = node(&mut graph);
     let c = node(&mut graph);
@@ -103,7 +103,7 @@ fn active_frontier_propagates_and_records_auditable_paths() {
 
 #[test]
 fn top_k_uses_score_then_neuron_id_and_seed_counts_in_global_budget() {
-    let mut graph = graph();
+    let mut graph = new_graph();
     let seed = node(&mut graph);
     let b = node(&mut graph); // slot 1 wins the equal-score tie
     let c = node(&mut graph); // slot 2 loses the equal-score tie
@@ -168,7 +168,7 @@ fn top_k_uses_score_then_neuron_id_and_seed_counts_in_global_budget() {
 #[test]
 fn signed_inhibition_and_strict_threshold_match_reference_vectors() {
     fn run_with_threshold(threshold: f64) -> (ActivationDecision, ActivationDecision) {
-        let mut graph = graph();
+        let mut graph = new_graph();
         let excitatory = node(&mut graph);
         let inhibitory = node(&mut graph);
         let x = node(&mut graph);
@@ -226,7 +226,7 @@ fn signed_inhibition_and_strict_threshold_match_reference_vectors() {
 
 #[test]
 fn input_gate_rejection_is_traced_with_stable_reason() {
-    let mut graph = graph();
+    let mut graph = new_graph();
     let seed = node(&mut graph);
     let allowed = node(&mut graph);
     let rejected = node(&mut graph);
@@ -263,7 +263,7 @@ fn input_gate_rejection_is_traced_with_stable_reason() {
 
 #[test]
 fn duplicate_seeds_and_non_quiescent_graph_are_rejected_before_mutation() {
-    let mut graph = graph();
+    let mut graph = new_graph();
     let seed = node(&mut graph);
     let target = node(&mut graph);
     graph
@@ -300,7 +300,7 @@ fn duplicate_seeds_and_non_quiescent_graph_are_rejected_before_mutation() {
 
 #[test]
 fn per_step_event_budget_traces_discarded_due_events() {
-    let mut graph = graph();
+    let mut graph = new_graph();
     let seed = node(&mut graph);
     let first = node(&mut graph);
     let second = node(&mut graph);
@@ -335,7 +335,7 @@ fn per_step_event_budget_traces_discarded_due_events() {
 
 #[test]
 fn depth_limit_and_region_budget_are_enforced() {
-    let mut graph = graph();
+    let mut graph = new_graph();
     let seed = node(&mut graph);
     let first = node(&mut graph);
     let second = node(&mut graph);
@@ -373,7 +373,7 @@ fn depth_limit_and_region_budget_are_enforced() {
 #[test]
 fn continuation_resume_matches_uninterrupted_episode() {
     fn make_graph() -> (SparseGraph, NeuronId, NeuronId) {
-        let mut graph = graph();
+        let mut graph = new_graph();
         let seed = node(&mut graph);
         let target = node(&mut graph);
         graph
@@ -439,7 +439,7 @@ fn continuation_resume_matches_uninterrupted_episode() {
 #[test]
 fn one_hundred_fresh_runs_have_identical_activation_reports() {
     fn once() -> neuralcore::ActivationReport {
-        let mut graph = graph();
+        let mut graph = new_graph();
         let a = node(&mut graph);
         let b = node(&mut graph);
         let c = node(&mut graph);
@@ -476,7 +476,7 @@ fn one_hundred_fresh_runs_have_identical_activation_reports() {
 
 #[test]
 fn quality_metrics_report_recall_and_false_activation_rate() {
-    let mut graph = graph();
+    let mut graph = new_graph();
     let seed = node(&mut graph);
     let relevant = node(&mut graph);
     let irrelevant = node(&mut graph);
@@ -508,7 +508,7 @@ fn quality_metrics_report_recall_and_false_activation_rate() {
 
 #[test]
 fn zero_step_budget_suspends_and_resume_with_wrong_graph_is_rejected() {
-    let mut graph = graph();
+    let mut graph = new_graph();
     let seed = node(&mut graph);
     let target = node(&mut graph);
     graph
@@ -531,7 +531,7 @@ fn zero_step_budget_suspends_and_resume_with_wrong_graph_is_rejected() {
         ActivationOutcome::Completed(_) => panic!("expected suspension"),
     };
 
-    let mut other_graph = graph();
+    let mut other_graph = new_graph();
     node(&mut other_graph);
     let error = ActivationEngine::resume(
         &mut other_graph,
