@@ -270,11 +270,11 @@ impl SparseGraph {
         let mut pending = BTreeMap::<SimStep, Vec<ScheduledSynapticEvent>>::new();
         let mut event_ids = BTreeSet::new();
         for record in snapshot.pending_events {
-            if record.event_id == 0
-                || record.event_id >= snapshot.next_event_id
-                || !event_ids.insert(record.event_id)
-            {
+            if record.event_id == 0 || record.event_id >= snapshot.next_event_id {
                 return Err(GraphSnapshotError::InvalidEventId);
+            }
+            if !event_ids.insert(record.event_id) {
+                return Err(GraphSnapshotError::DuplicateEventId(record.event_id));
             }
             let source = NeuronId::new(record.source.slot, record.source.generation);
             let target = NeuronId::new(record.target.slot, record.target.generation);
