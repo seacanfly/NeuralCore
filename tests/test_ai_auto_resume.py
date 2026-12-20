@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from ai_auto_resume import (  # noqa: E402
     active_task_ids,
     branch_endpoint_path,
+    comparison_allows_resume,
     attempt_marker,
     checkpoint_field,
     checkpoint_status,
@@ -29,6 +30,14 @@ class ActiveTaskParsingTests(unittest.TestCase):
             branch_endpoint_path("feat/M05-001-snapshot-roundtrip-ready"),
             "/branches/feat%2FM05-001-snapshot-roundtrip-ready",
         )
+
+    def test_branch_comparison_rejects_behind_or_diverged_history(self) -> None:
+        self.assertTrue(comparison_allows_resume({"status": "ahead", "behind_by": 0}))
+        self.assertTrue(comparison_allows_resume({"status": "identical", "behind_by": 0}))
+        self.assertFalse(comparison_allows_resume({"status": "behind", "behind_by": 1}))
+        self.assertFalse(comparison_allows_resume({"status": "diverged", "behind_by": 2}))
+        self.assertFalse(comparison_allows_resume({"status": "ahead", "behind_by": 1}))
+        self.assertFalse(comparison_allows_resume({"status": "ahead"}))
 
     def test_resume_state_guard_requires_force_for_manual_blocked_task(self) -> None:
         self.assertTrue(execution_state_allows_resume("ACTIVE", "schedule", False))
