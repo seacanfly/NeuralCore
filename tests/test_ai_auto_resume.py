@@ -240,6 +240,17 @@ class RecoveryPatchGuardTests(unittest.TestCase):
             self.assertNotIn("openai/codex-action@", job)
             self.assertIn("ai_provider_protocol.py invoke", job)
 
+    def test_recovery_patch_policy_uses_trusted_main_checkout(self) -> None:
+        workflow = (
+            Path(__file__).resolve().parents[1]
+            / ".github/workflows/ai-auto-resume.yml"
+        ).read_text(encoding="utf-8")
+        verify = workflow.split("  verify:\\n", 1)[1].split("\\n  review:\\n", 1)[0]
+        self.assertIn("path: trusted", verify)
+        self.assertIn("path: source", verify)
+        self.assertIn('os.path.join(os.environ["GITHUB_WORKSPACE"], "trusted", "scripts")', verify)
+        self.assertIn('protected_recovery_paths(paths, os.environ["TASK_ID"])', verify)
+
     def test_provider_calls_use_trusted_main_scripts_and_isolated_task_source(self) -> None:
         workflow = (
             Path(__file__).resolve().parents[1]

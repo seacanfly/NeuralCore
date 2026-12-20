@@ -582,6 +582,7 @@ def main() -> int:
             "test_task_code_and_only_active_checkpoint_remain_editable",
             "test_provider_calls_are_final_steps_and_share_global_lock",
             "test_provider_calls_use_trusted_main_scripts_and_isolated_task_source",
+            "test_recovery_patch_policy_uses_trusted_main_checkout",
             "test_runner_allocation_failure_is_not_an_actionable_code_failure",
             "test_failed_ci_is_actionable_only_after_a_runner_executes_steps",
             "test_reconcile_candidates_only_include_same_repository_bot_prs",

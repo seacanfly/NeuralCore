@@ -206,8 +206,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: main
+          path: trusted
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
           ref: ${{ needs.detect.outputs.sha }}
           path: source
+          fetch-depth: 0
           persist-credentials: false
       - name: Decode bounded provider patch output
         id: unpack
@@ -252,6 +259,8 @@ jobs:
           PY
       - name: Apply and constrain recovery patch
         if: steps.unpack.outputs.has_patch == 'true'
+        env:
+          TASK_ID: ${{ needs.detect.outputs.task_id }}
         shell: bash
         run: |
           set -euo pipefail
@@ -260,9 +269,10 @@ jobs:
           git apply --index "$patch"
           git diff --cached --check
           python - <<'PY'
+          import os
           import subprocess
           import sys
-          sys.path.insert(0, "scripts")
+          sys.path.insert(0, os.path.join(os.environ["GITHUB_WORKSPACE"], "trusted", "scripts"))
           from ai_auto_resume import protected_recovery_paths
 
           paths = subprocess.check_output(
