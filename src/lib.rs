@@ -31,7 +31,7 @@ pub use domain::{
     ScheduledSynapticEvent, SimStep, SpikeEvent, Synapse, SynapseId, SynapsePolarity,
     SynapseRemovalReport,
 };
-pub use graph::{GraphSnapshotError, SparseGraph, SparseGraphSnapshot};
+pub use graph::{GraphSnapshotError, SparseGraph};
 pub use persistence::{RestoredNetwork, SnapshotCodec, SnapshotError, SnapshotLimits};
 pub use neuron::LifNeuron;
 pub use runtime::NeuralCore;
