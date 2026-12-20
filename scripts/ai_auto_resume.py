@@ -253,6 +253,7 @@ def is_recovery_branch(branch: str) -> bool:
     return branch.startswith(RECOVERY_PREFIX)
 
 def recovery_lease_details(body: str) -> tuple[str, str] | None:
+    """Extract the task-scoped lease owner from a recovery PR body."""
     task_match = re.search(r"(?m)^Task ID:\s*([A-Z]\d{2}-\d{3})\s*$", body)
     holder_match = re.search(r"(?m)^Lease holder:\s*(.+)\s*$", body)
     if not task_match or not holder_match:
