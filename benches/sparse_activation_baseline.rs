@@ -4,11 +4,11 @@
 //! 99,900 or 999,900 unrelated isolated neurons. Five repetitions per size.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::sync::Arc;
 use std::env;
 #[cfg(target_os = "linux")]
 use std::fs;
 use std::process::Command;
+use std::sync::Arc;
 use std::time::Instant;
 
 use neuralcore::{
