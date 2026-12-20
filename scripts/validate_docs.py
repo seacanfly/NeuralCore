@@ -369,6 +369,7 @@ def main() -> int:
             "report_recovery_failure:",
             "record_attempt:",
             "Source task HEAD",
+            "Source main SHA",
             "VERDICT: PASS",
         ):
             if required not in workflow:
