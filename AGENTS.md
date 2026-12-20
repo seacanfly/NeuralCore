@@ -22,6 +22,9 @@ These rules apply to every AI model, coding agent, automation and human contribu
 16. `docs/FEATURE_VERIFICATION_STANDARD.md`
 17. `docs/FEATURE_VERIFICATION_CATALOG.md`
 18. `templates/FEATURE_VERIFICATION_CARD.md`
+19. `docs/AI_INTERRUPTION_RECOVERY.md`
+20. `templates/WORKSTREAM_CHECKPOINT.md`
+21. The active task checkpoint `workstreams/<TASK-ID>.md` (if a task is already active)
 
 ## Milestone gate lock (highest priority after owner instructions)
 
@@ -29,6 +32,7 @@ These rules apply to every AI model, coding agent, automation and human contribu
 - Read current tasks, capability states and dependency prerequisites from `PROJECT_LEDGER.md`; do not infer them from the newest code or chat.
 - Implement only work whose actual dependency prerequisites and safety gates are satisfied. Milestone numbers are planning identifiers, not a mandatory linear order; use `22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md` and the dependency map in the ledger. Independent tasks may proceed in isolated branches/worktrees. Never consume an upstream capability that has not passed its required Gate.
 - Each capability/task must have a frozen brief, benchmark specification, test cases, metrics and thresholds before implementation starts. **Use TDD by default: define acceptance cases first, add a failing test for the next small behavior, implement the minimum, then refactor and rerun regressions.** A research spike is the only normal exception; it must remain explicitly experimental and be converted into frozen acceptance cases before production implementation.
+- Every active task MUST have exactly one persistent, pushed execution checkpoint at `workstreams/<TASK-ID>.md`, created from `templates/WORKSTREAM_CHECKPOINT.md`. Follow `docs/AI_INTERRUPTION_RECOVERY.md` for timeouts, tool delivery failures and model handoff. A chat summary or local-only file is not a durable checkpoint.
 - Every independently verifiable function has exactly one live status row in `docs/FEATURE_VERIFICATION_CATALOG.md`; this is the repository's only function-progress table. README, PROJECT_LEDGER, 01_PROJECT_STATUS, Roadmap, Task Briefs and reports MUST NOT duplicate the feature-status matrix. Every implemented/in-progress feature row links to a self-contained test operation guide under `docs/verification/`; that guide includes all prerequisites, tool versions, repository/branch, working directory, exact commands, each test's purpose, expected output, exit code and failure-report instructions. A milestone label alone is never a sufficient progress report.
 - The AI Gate Manager may set `ACCEPTED` without human sign-off only after all mandatory criteria for that capability pass and the AI Verifier independently confirms evidence, according to GOV-AUTONOMY-001. Work that depends on it stays locked until that evidence-backed decision is recorded.
 - Never weaken acceptance criteria after seeing results, edit holdout labels to pass, remove failing tests or claim a research hypothesis succeeded without evidence.
@@ -57,14 +61,15 @@ These rules apply to every AI model, coding agent, automation and human contribu
 - Keep feature status and test execution status separate: a task may be IN_PROGRESS while individual tests are PASS. A green CI run does not itself mean a feature is merged or Gate-ACCEPTED.
 - A test name without its purpose, a command without its expected result, or a Demo presented as an acceptance test is incomplete documentation.
 - Keep `PLANNED`, `IN_PROGRESS`, `IMPLEMENTED`, and `VERIFIED` distinct.
-- Update `PROJECT_LEDGER.md`, `01_PROJECT_STATUS.md`, relevant milestone documents and ADRs after accepted work.
+- Update `PROJECT_LEDGER.md` as an index of active tasks, dependencies, PR/CI/Gate/backup events and workstream checkpoint links. Update `01_PROJECT_STATUS.md` only when stable engineering baseline or owner-delegation policy changes; never copy feature status or live HEAD/CI snapshots into it.
+- Update the active workstream checkpoint after each complete logical slice, before long/risky operations, after test/CI/PR changes, and before a likely timeout/context switch. Commit and push the checkpoint to the task branch whenever safe.
 - Complete `templates/MILESTONE_GATE_REVIEW.md` at every milestone boundary. AI Gate Manager may set `ACCEPTED` only after mandatory criteria and independent verification pass; no next-stage code before that recorded decision.
 
 ## Required task behavior
 
-Before writing, record in the task brief: repository state, task ID, milestone, risk level, allowed files, planned changes, acceptance criteria and verification plan. Do not interrupt the owner for routine choices covered by GOV-AUTONOMY-001.
+Before writing, record in the task brief: repository state, task ID, milestone, risk level, allowed files, planned changes, acceptance criteria, verification plan and the unique workstream checkpoint path. Commit/push the initial checkpoint before substantive implementation. Do not interrupt the owner for routine choices covered by GOV-AUTONOMY-001.
 
-After writing, report: exact changed paths, diff summary, exact commands run, actual pass/fail/not-run results, commit hash (if any), known limitations, risks and updated project state.
+After writing, report: exact changed paths, diff summary, exact commands run, actual pass/fail/not-run results, commit hash (if any), known limitations, risks and updated project state. The durable task state belongs in the pushed workstream checkpoint, not only in the report or chat.
 
 If the repository contains another contributor's uncommitted changes, stop and isolate the task. If a reserved owner-only action or irreversible data-loss risk appears, preserve state and request operation-specific authorization; do not improvise destructive recovery.
 
@@ -80,5 +85,6 @@ If the repository contains another contributor's uncommitted changes, stop and i
 - `docs/FEATURE_VERIFICATION_STANDARD.md`: binding single-source and self-contained test-guide rules.
 - `docs/FEATURE_VERIFICATION_CATALOG.md`: the only per-feature progress table.
 - `docs/verification/*.md`: one complete, self-contained test operation guide per implemented/in-progress feature or closely related feature group.
+- `docs/AI_INTERRUPTION_RECOVERY.md` and `workstreams/<TASK-ID>.md`: mandatory procedures and durable execution checkpoint for safe resumption.
 
 When these disagree, do not silently choose; record the conflict and request a decision or create a scoped reconciliation task.

@@ -108,3 +108,16 @@
 - Implementation Report 只提供本次變更摘要和 Catalog／操作手冊連結，不再建立第二份 Owner progress table。
 
 Owner-facing 文字先用簡單中文，必要時再附 API／算法術語。不得要求 Owner 閱讀原始碼才能理解功能價值或測試方法。
+
+
+## 9. AI 任務中斷與續接
+
+功能進度唯一來源不變；工作執行狀態另由每個 Task ID 唯一的 pushed checkpoint 保存，兩者不可混用。
+
+- 每個 active task 必須有一份 workstreams/<TASK-ID>.md，從 templates/WORKSTREAM_CHECKPOINT.md 建立。
+- 任務開始、每個完整邏輯切片、長時間／高風險操作前、測試／CI／PR 狀態更新後及模型切換／context limit 前，都要更新 checkpoint。
+- Checkpoint 應記錄 live main SHA、task branch/head、PR base/head、ahead／behind、mergeability、最後已 push commit、未提交／local-only 狀態、exact-head CI、阻塞和唯一下一步。
+- AI timeout 或訊息送達失敗後，接手 AI 必須先查 GitHub live refs、commit、PR 和 Actions runs；工具回覆失敗不代表遠端操作失敗。
+- 未 commit／未 push 的工作不保證能在原執行環境消失後恢復；不得宣稱本地 stash 是遠端持久化備份。
+- 若 branch diverged／PR mergeable=false，先保存現場並安全同步，不可直接疊加 feature code 或用 reset／rebase／force push 修補。
+- 完整恢復步驟唯一見 docs/AI_INTERRUPTION_RECOVERY.md；PROJECT_LEDGER.md 只索引 checkpoint，不複製完整執行進度。

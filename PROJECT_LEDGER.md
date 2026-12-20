@@ -1,44 +1,35 @@
-# NeuralCore 專案即時狀態帳本
+## 1. 當前 repository 與 active workstream 索引
 
-> 跨 AI 交接的單一狀態摘要。文件基線 0.6.1；軟體能力狀態與文件版本是不同概念。
-> 每次 Git 操作都必須先 fetch live main ref；本文中的 commit 均為可追溯的歷史證據，不作永久 live pointer。
+> 本表只索引工程狀態與持久化 task checkpoint，不是功能進度表。功能狀態唯一見 docs/FEATURE_VERIFICATION_CATALOG.md。每次任務開始都要重新 fetch live refs；這裡記錄的 SHA／CI 是本次更新時核實的快照，不可未核對就複用。
 
-## 1. 當前狀態
-
-| 欄位 | 值 |
+| 項目 | 本次已核實結果 |
 |---|---|
-| 專案當前階段 | M04 / V0.4 — 選擇性稀疏激活（IN_PROGRESS；Planning Gate READY；implementation PR #14 active） |
-| M00 Gate | **ACCEPTED**；Gate Review merged in PR #6 |
-| Current main HEAD | `e85639c3f45242d2fd35bfc5ff2985377bd366fc`；PR #16 feature-verification／TDD standard merged; M00–M03 accepted |
-| 核心實作 | M00–M03 are ACCEPTED and merged; M04 first implementation slice is in PR #14, 15 integration tests passed on Windows/Linux exact head, but PR/Gate are not accepted yet; M05 remains PLANNED. Modular hot-swap remains architecture specification only. |
-| Active capability task | M04-001 selective sparse activation；IN_PROGRESS on [PR #14](https://github.com/seacanfly/NeuralCore/pull/14), head `bc35bc520d6d557d8766e40c57966a854817024e`; 15 tests PASS, final Gate pending. |
-| GitHub repository | [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore)，Private |
-| 預設分支 | `main` |
-| M00-003 / PR #5 | **VERIFIED / MERGED**；[PR #5](https://github.com/seacanfly/NeuralCore/pull/5)；merge commit `bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff` |
-| PR #5 exact head | `e0bc4b21da50bf5c4c936bec43eafca89556dba8` |
-| PR #5 AI Verifier | PASS；review record ID `6425753675` |
-| PR #5 exact-head CI | [Run 50526926199](https://github.com/seacanfly/NeuralCore/actions/runs/50526926199)；Ubuntu／Windows 均 success |
-| PR #5 merge commit push CI | [Run 50527229776](https://github.com/seacanfly/NeuralCore/actions/runs/50527229776)；Ubuntu／Windows 均 success |
-| Latest main backup | [Run 50619529428](https://github.com/seacanfly/NeuralCore/actions/runs/50619529428)；artifact `17362824461`；restored to `e85639c3f45242d2fd35bfc5ff2985377bd366fc`；bundle verify／clean restore PASS |
-| Latest main Documentation CI | [Run 50619529479](https://github.com/seacanfly/NeuralCore/actions/runs/50619529479)；Ubuntu／Windows success on `e85639c3f45242d2fd35bfc5ff2985377bd366fc` |
-| Latest main Rust CI | [Run 50619529457](https://github.com/seacanfly/NeuralCore/actions/runs/50619529457)；Ubuntu／Windows success on `e85639c3f45242d2fd35bfc5ff2985377bd366fc`；58 tests per OS |
-| M02 exact-head Rust CI | [Run 50534950415](https://github.com/seacanfly/NeuralCore/actions/runs/50534950415)；Ubuntu + Windows success on `84652b6b6fd9338a7ccc16ac1373f8345d5ad206` |
-| M02 exact-head Documentation CI | [Run 50534950527](https://github.com/seacanfly/NeuralCore/actions/runs/50534950527)；Ubuntu + Windows success on the same PR head |
-| M01 PR-head Rust CI | [Run 50532012808](https://github.com/seacanfly/NeuralCore/actions/runs/50532012808)；Ubuntu 24.04 + Windows 2025；both success；PR head `fdc0f53eafc514e3f155a044d57ed75f7766a872` |
-| M01 PR-head Documentation CI | [Run 50532012945](https://github.com/seacanfly/NeuralCore/actions/runs/50532012945)；Ubuntu + Windows；both success；PR head `fdc0f53eafc514e3f155a044d57ed75f7766a872` |
-| M02 implementation exact-head Documentation CI | [Run 50534950527](https://github.com/seacanfly/NeuralCore/actions/runs/50534950527)；Ubuntu／Windows PASS on tested code head `84652b6b6fd9338a7ccc16ac1373f8345d5ad206` |
-| M02 implementation exact-head Rust CI | [Run 50534950415](https://github.com/seacanfly/NeuralCore/actions/runs/50534950415)；Ubuntu／Windows PASS; 41 tests passed, 0 failed per OS; demo and benchmark PASS |
-| M02 PR #9 integration | Merged at `47652a6435f17e32b47500f465ce902c9fbcc3eb`; final PR-head CI and post-merge Documentation/Rust CI/Backup all PASS |
-| M03 planning PR #10 | Merged at `37ce7c3543d1622de52cf96dc05350e1895c728b`; exact-head Documentation CI `50536471365` and Rust CI `50536471372` passed on Windows/Linux |
-| M03 implementation PR #11 | Merged at `f5537ed2581bad56cc1555b5d57c4946ad346d1c`; exact-head, fresh-checkout repeat, AI Verifier and Gate all PASS |
-| M03 implementation exact-head Documentation CI | [Run 50538133183](https://github.com/seacanfly/NeuralCore/actions/runs/50538133183); Ubuntu/Windows PASS on code head `33694931c38721119b4d3c644a785a591dc62933` |
-| M03 implementation exact-head Rust CI | [Run 50538133141](https://github.com/seacanfly/NeuralCore/actions/runs/50538133141); Ubuntu/Windows PASS on code head `33694931c38721119b4d3c644a785a591dc62933`; 58 tests per OS, 0 failures; demo and benchmark PASS |
-| 本地 clone 的 branch／origin／working tree | UNKNOWN；未連線 Owner 電腦，AI 使用遠端 GitHub 狀態和隔離任務分支維護 |
-| main branch protection | 未啟用；GitHub API 回報 `protected: false`；GOV-EXC-001 豁免，AI 必須走 PR／CI／Verifier／Integrator 補償流程 |
+| Repository | seacanfly/NeuralCore（Private），default branch main |
+| Main HEAD（本次核對） | fc39ff587d352739b8af94414f1efd86a6c6d015 |
+| Main branch protection | protected=false；依 GOV-EXC-001 豁免，必須執行 PR／CI／Verifier／Integrator 補償流程 |
+| Latest main Documentation CI | Run 50624629347；Windows／Ubuntu PASS，測試合併後 main fc39ff5 |
+| Latest main Rust CI | Run 50624629369；Windows／Ubuntu PASS，所有 workspace checks／tests／demo／benchmark steps 完成 |
+| Latest main Repository Backup | Run 50624629442；bundle verify、clean restore 和恢復副本文件驗證 PASS |
+| Active workstream | M04-001；唯一執行 checkpoint：workstreams/M04-001.md |
+| Active PR | PR #14；feat/M04-001-sparse-activation；head bc35bc520d6d557d8766e40c57966a854817024e |
+| PR #14 live integration | 13 commits ahead／3 commits behind current main；GitHub mergeable=false；禁止直接合併或堆疊新功能程式碼 |
+| M04 exact-head historical CI | Docs CI #50616938272、Rust CI #50616938288 曾在 PR head bc35bc5 的 Windows／Ubuntu 通過；不代表同步後的新 head 已通過 |
+| Local Owner clone／working tree | UNKNOWN；AI 不可推斷 Owner 電腦的未提交狀態 |
 | Release / tags | 尚無正式產品 release |
 | License | 未選擇；不得自行新增或宣稱開源 |
 
+### Active task pointer
+
+- **M04-001** — BLOCKED（整合同步與 frozen reference-vector 歧義待解）。
+- Checkpoint：workstreams/M04-001.md
+- Recovery policy：docs/AI_INTERRUPTION_RECOVERY.md
+- Task Brief：tasks/M04-001-sparse-activation.md
+- PR：https://github.com/seacanfly/NeuralCore/pull/14
+- 下一個動作：按 checkpoint 在隔離 worktree 檢查 main/feature merge-base 和衝突；先同步並處理規格版本問題，不開始新 feature slice。
+
 ## 2. 最終目標與已接受架構基線
+
+
 
 - 核心語言：Rust stable；第一個神經元模型為可替換的 LIF 基線。
 - 系統目標：稀疏、動態、可塑神經圖與持續學習；最終能力涵蓋概念形成、回憶、預測、泛化、多模態和受控自主評估。
@@ -132,54 +123,37 @@ Reports must prioritize:
 
 Owner-reserved actions remain as defined in GOV-AUTONOMY-001: final-goal changes, visibility/access/credentials/secrets, billing, licensing/legal, irreversible destruction of unique data/backups, shared-history rewrite and external side effects.
 
-## 8. Active work and next evidence
+## 8. Active workstreams and next evidence
 
-### M04-001 — Selective sparse activation and competitive inhibition
+### M04-001 — Selective sparse activation
 
-- Planning Status: READY (Planning Gate only). Implementation Status: IN_PROGRESS on PR #14; exact-head CI for 15 tests／OS PASS; final Verifier／Gate pending.
-- Planning PR #13 and docs PR #15 merged before standards PR #16; current main is `e85639c3f45242d2fd35bfc5ff2985377bd366fc`.
-- Frozen task: `tasks/M04-001-sparse-activation.md`.
-- Frozen decision: `docs/decisions/ADR-016-sparse-activation-frontier-and-selection.md`.
-- Frozen reference vectors: `docs/benchmarks/M04-001-sparse-activation-reference-vectors.md` v1.0.0.
-- Planning Gate Review: `docs/gates/M04_PLANNING_GATE_REVIEW_2026-12-20.md` — READY.
-- Final planning PR head: `063b58534fcd9e656c62f46f70c0469ca2a2b8a1`.
-- Exact-head Documentation CI: run `50541120645`, Ubuntu/Windows PASS.
-- Exact-head Rust CI: run `50541120650`, Ubuntu/Windows PASS.
-- AI Verifier planning review: PASS; PR comments `7874875287` and `7874899883`.
-- Implementation PR #14: `feat/M04-001-sparse-activation`, head `bc35bc520d6d557d8766e40c57966a854817024e`; exact-head Rust CI `50616938288` and Docs CI `50616938272` pass on Ubuntu／Windows. PR #14 still targets base `8c21632`; main `e85639c` is one commit ahead, so the PR is not currently mergeable until safely synchronized.
-- PR #14 contains active-frontier-only event processing, M03 scheduler reuse, Top-K／threshold policies, input gates, budgets, trace, continuation, Recall@K／False Activation Rate, 15 integration tests, Demo and benchmark. Current CI is green; PR is still open and Gate is not ACCEPTED. Additional trace/topology assertions and benchmark environment metadata remain evidence gaps for Verifier review.
+所有詳細執行狀態、分支／PR compare、已完成工作、驗收缺口和下一個安全動作只記錄在 workstreams/M04-001.md；本節只作索引。
 
-### Accepted capability history
-
-- M00–M03 are ACCEPTED and merged. M03 PR #11 merge: `f5537ed2581bad56cc1555b5d57c4946ad346d1c`.
-- M03 exact-head and fresh-checkout Windows/Linux CI, 58 tests per OS, AI Verifier, Gate and post-merge CI/backup all passed; details are in `docs/gates/M03_GATE_REVIEW_2026-12-20.md`.
-- Latest main Documentation CI after standards PR #16: `50619529479`; Rust CI: `50619529457`; both Windows/Ubuntu PASS on `e85639c3f45242d2fd35bfc5ff2985377bd366fc`.
-- Latest main Repository Backup after standards PR #16: `50619529428`; artifact `17362824461`; restored HEAD is `e85639c`; bundle verification and clean restore PASS.
+- Execution status: BLOCKED，因 PR #14 與 live main 分岔且 mergeable=false，另有 frozen Top-K/global-budget vector 不一致。
+- Feature status: 以 docs/FEATURE_VERIFICATION_CATALOG.md 的 M04-001 唯一列為準；目前仍未合併／接受。
+- PR #14 exact head: bc35bc520d6d557d8766e40c57966a854817024e。
+- Historical exact-head CI：Rust #50616938288、Docs #50616938272 在該 head 的 Windows／Ubuntu PASS。這些結果不可用來替同步後的新 head 背書。
+- Next action: 只讀核對 branch／merge-base，建立隔離恢復分支，以一般 merge 同步 main；規格歧義透過 versioned Change Proposal／ADR／reference vector 修正，之後重新跑 exact-head CI。
+- 不得在同步和規格歧義處理前繼續新增 M04 功能程式碼。
 
 ### M05 — Persistence
 
-M05 remains PLANNED. There is no accepted M05 task brief, ADR, reference-vector set or planning Gate on main. The older `planning/M05-001-state-persistence` branch is stale (behind main by one commit) and is not treated as an active workstream. Re-audit and freeze M05 planning separately before any implementation.
+M05 remains PLANNED. 正式實作前仍需獨立 Task Brief、ADR、reference vectors、benchmark／acceptance matrix 和 Planning Gate。不要因 M04 的狀態而假設 M05 已 READY。
 
-The AI Technical Lead owns implementation and technical choices. The Owner does not review source code or perform routine Git operations/merge approvals.
+## 9. AI task checkpoint 與交接政策
 
+- 每個 active task 只有一份 workstream checkpoint：workstreams/<TASK-ID>.md。
+- 任務開始、每個完整邏輯切片、長時間／高風險操作前、測試／CI／PR 狀態變化後、上下文將滿或可能 timeout 前，都要更新並 push checkpoint。
+- Checkpoint 保存最後安全 commit、遠端 branch／PR、exact-head CI、已完成工作、未提交／local-only 狀態、阻塞和唯一下一步。
+- PROJECT_LEDGER 只索引 active checkpoint、依賴、PR／CI／Gate／backup 事件，不複製完整任務執行紀錄。
+- HANDOFF 模板只指向 checkpoint。聊天摘要不構成持久化證據。
+- 工具/API timeout 後先查 GitHub live refs、PR 和 Actions，確認遠端是否已完成操作，再決定重試。
+- 詳細程序見 docs/AI_INTERRUPTION_RECOVERY.md。
 
-## 9. GOV-STD-001 — owner-readable feature verification and TDD standard
+## 10. Historical accepted capability and CI evidence
 
-- Purpose: make every function understandable and manually reproducible without requiring the Owner to read source code.
-- Normative standard: `docs/FEATURE_VERIFICATION_STANDARD.md`.
-- Sole per-feature progress table and owner-facing index: `docs/FEATURE_VERIFICATION_CATALOG.md` (no other file may duplicate its status matrix).
-- Self-contained operation guides: `docs/verification/`; each guide includes all prerequisites and steps.
-- Reusable complete operation-guide template: `templates/FEATURE_VERIFICATION_CARD.md`.
-- Enforced in: `AGENTS.md`, `13_DEVELOPMENT_WORKFLOW.md`, `14_CHANGE_CONTROL_AND_AGENT_SAFETY.md`, `20_EVALUATION_AND_GATE_POLICY.md`, `07_TESTING_AND_METRICS.md`, Task Brief and Implementation Report templates.
-- Decision: production feature development uses test-first TDD by default (frozen acceptance matrix → RED → GREEN → REFACTOR → regression). Exploratory spikes remain isolated and must freeze production tests before implementation.
-- Scope of this documentation task: documentation, templates and owner-facing reporting only. No neural feature source code changed.
-- PR #16 feature-verification／TDD standard: merged to main at `e85639c3f45242d2fd35bfc5ff2985377bd366fc`; PR-head Documentation CI `50619319136` and Rust CI `50619319124` passed on Windows／Ubuntu; post-merge main Documentation CI `50619529479`, Rust CI `50619529457`, and Repository Backup `50619529428` all passed.
+- M00–M03 capabilities are ACCEPTED and merged. 各能力功能範圍、現行狀態及測試入口只看 docs/FEATURE_VERIFICATION_CATALOG.md。
+- M01/M02/M03 的歷史 Gate Review、exact-head CI、post-merge CI 和 Backup 證據保留於對應 docs/gates/ 和歷史 PR／Actions URL；不把歷史 run 當作當前 main 的 CI。
+- Latest main CI／backup 的即時 pointer 在本 Ledger 第 1 節，下一次任務開始仍必須重新從 GitHub 讀取。
+- AI Technical Lead owns implementation and technical choices within the delegated scope. Owner does not review source code or perform routine Git operations/merge approvals.
 
-
-## 10. Post-standards-merge live-state checkpoint
-
-- Main HEAD: `e85639c3f45242d2fd35bfc5ff2985377bd366fc`.
-- Owner-readable feature verification and TDD rules are mandatory via `AGENTS.md`, `13_DEVELOPMENT_WORKFLOW.md`, `14_CHANGE_CONTROL_AND_AGENT_SAFETY.md`, `20_EVALUATION_AND_GATE_POLICY.md`, `07_TESTING_AND_METRICS.md`, Task Brief and Implementation Report templates.
-- Sole feature progress source: `docs/FEATURE_VERIFICATION_CATALOG.md`; mandatory rules: `docs/FEATURE_VERIFICATION_STANDARD.md`; full standalone test guides: `docs/verification/`; guide template: `templates/FEATURE_VERIFICATION_CARD.md`. README links only to the catalog and must not contain a second feature table or manual test steps.
-- PR #14 remains IN_PROGRESS, head `bc35bc5`, base `8c21632`; comparison shows it is 1 commit behind current main `e85639c`. No force-push or implementation change was performed in this documentation task. Before resuming M04, synchronize safely with current main, resolve overlapping README／Ledger docs, then rerun exact-head CI.
-- This task changed documentation/templates/governance only; no neural source code, feature behavior or tests were modified.

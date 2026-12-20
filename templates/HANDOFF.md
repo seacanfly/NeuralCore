@@ -1,42 +1,22 @@
-# AI / Contributor Handoff
+# AI / Contributor Handoff Pointer
 
-- Handoff ID:
-- From AI/tool:
-- To AI/tool:
-- Date:
-- Active task:
-- Milestone and status:
+> 跨 AI 交接只指向 workstream checkpoint；不得在此複製一份可能過期的進度紀錄。
 
-## Canonical state
-- Repository path / remote:
-- Branch / worktree:
-- HEAD commit:
-- Working tree status:
-- Last accepted milestone:
-- Next milestone and lock status:
+- Task ID:
+- Checkpoint path: \`workstreams/<TASK-ID>.md\`
+- Last verified remote task branch:
+- Last verified task branch HEAD:
+- Last verified main SHA:
+- PR URL:
+- Why handoff is happening: completed slice / timeout / model switch / tool failure / context limit / other.
+- Known blocker requiring immediate attention:
 
-## Read before continuing
-- `AGENTS.md`
-- `PROJECT_LEDGER.md`
-- Active Task Brief:
-- Relevant specifications / ADRs:
+## Receiver must do first
 
-## Completed
+1. Read \`AGENTS.md\` and \`docs/AI_INTERRUPTION_RECOVERY.md\`.
+2. Read the referenced \`workstreams/<TASK-ID>.md\` checkpoint.
+3. Fetch current GitHub main/task branch refs, PR and Actions runs.
+4. Reconcile the actual remote state with the checkpoint before writing.
+5. Continue only from the checkpoint's single next allowed action.
 
-## In progress
-
-## Not completed / known failing tests
-
-## Exact changed paths and uncommitted diff
-
-## Last commands run and actual results
-
-## Decisions made (link ADRs); suggestions not yet approved
-
-## Risks / data / backup status
-
-## Next single allowed action
-
-## Explicitly forbidden next actions
-
-The receiving AI must inspect the actual repository and Git state. This handoff is context, not authorization to exceed the active task scope.
+A handoff pointer is not proof that local uncommitted work was saved. The receiving AI must distinguish remote commits from local-only or unknown changes.

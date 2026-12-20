@@ -140,4 +140,4 @@ AI 負責：
 
 本文件與 GOV-AUTONOMY-001、GOV-EXC-001 一起定義 AI 權限。若其他文件仍要求 Owner 審查一般程式碼、按 Merge、批准常規 R2 方案或人工接受 Gate，該舊文字必須修正，不得拿來阻止已委派的日常操作。
 
-最終目標和保留事項由 Owner 決定；具體規劃、技術實現及日常 Git 操作由 AI 自主負責。實作事實以 source code、測試和 CI 證據為準；進度以 PROJECT_LEDGER.md 和需求追蹤矩陣為準。
+最終目標和保留事項由 Owner 決定；具體規劃、技術實現及日常 Git 操作由 AI 自主負責。實作事實以 source code、測試和 exact-head CI 證據為準；逐功能狀態唯一以 `docs/FEATURE_VERIFICATION_CATALOG.md` 為準；active task 的持久化執行狀態以 `workstreams/<TASK-ID>.md` 為準；`PROJECT_LEDGER.md` 只索引 active tasks、依賴、PR／CI／Gate／backup 事件，不複製功能狀態表。中斷／逾時恢復必須遵守 `docs/AI_INTERRUPTION_RECOVERY.md`。

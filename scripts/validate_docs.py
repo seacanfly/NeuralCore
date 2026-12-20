@@ -40,6 +40,9 @@ REQUIRED_FILES = (
     "docs/BUILDING_AND_TESTING.md",
     "docs/FEATURE_VERIFICATION_CATALOG.md",
     "docs/FEATURE_VERIFICATION_STANDARD.md",
+    "docs/AI_INTERRUPTION_RECOVERY.md",
+    "templates/WORKSTREAM_CHECKPOINT.md",
+    "workstreams/M04-001.md",
     "templates/FEATURE_VERIFICATION_CARD.md",
     "docs/decisions/ADR-013-minimal-rust-workspace-layout.md",
     "docs/benchmarks/M01-001-frozen-quality-baseline.md",
@@ -449,6 +452,101 @@ def main() -> int:
             errors.append("test guide must specify expected exit codes: " + relative)
         if "PowerShell" not in guide_text:
             errors.append("test guide must explain exit-code handling for PowerShell: " + relative)
+
+    # Validate durable AI workstream checkpoint and interruption recovery policy.
+    recovery_file = ROOT / "docs/AI_INTERRUPTION_RECOVERY.md"
+    checkpoint_template = ROOT / "templates/WORKSTREAM_CHECKPOINT.md"
+    m04_checkpoint = ROOT / "workstreams/M04-001.md"
+    handoff_template = ROOT / "templates/HANDOFF.md"
+    task_template = ROOT / "templates/TASK_BRIEF.md"
+    report_template = ROOT / "templates/IMPLEMENTATION_REPORT.md"
+    ledger_file = ROOT / "PROJECT_LEDGER.md"
+    agents_file = ROOT / "AGENTS.md"
+    status_file = ROOT / "01_PROJECT_STATUS.md"
+
+    if recovery_file.is_file():
+        recovery_text = recovery_file.read_text(encoding="utf-8")
+        for required in (
+            "Message delivery timed out",
+            "workstreams/<TASK-ID>.md",
+            "遠端操作可能已成功",
+            "mergeable=false",
+            "最後持久化 commit",
+            "唯一下一個安全動作",
+        ):
+            if required not in recovery_text:
+                errors.append("interruption recovery policy is missing mandatory rule: " + required)
+
+    if checkpoint_template.is_file():
+        checkpoint_text = checkpoint_template.read_text(encoding="utf-8")
+        for required in (
+            "## 1. Identity and live refs",
+            "## 4. Completed work",
+            "## 5. Current work in progress",
+            "## 6. Tests and CI evidence",
+            "## 8. Next single allowed action",
+            "## 9. Explicitly forbidden next actions",
+            "## 10. Recovery integrity",
+        ):
+            if required not in checkpoint_text:
+                errors.append("workstream checkpoint template is missing section: " + required)
+
+    if m04_checkpoint.is_file():
+        checkpoint_text = m04_checkpoint.read_text(encoding="utf-8")
+        for required in (
+            "Execution status: BLOCKED",
+            "Live main SHA:",
+            "Task branch live HEAD:",
+            "mergeable: false",
+            "Frozen Top-K vector inconsistency",
+            "Next single allowed action",
+        ):
+            if required not in checkpoint_text:
+                errors.append("active M04 workstream checkpoint is missing verified handoff state: " + required)
+
+    if ledger_file.is_file():
+        ledger_text = ledger_file.read_text(encoding="utf-8")
+        if "workstreams/M04-001.md" not in ledger_text:
+            errors.append("PROJECT_LEDGER must index the active M04 workstream checkpoint")
+
+    if agents_file.is_file():
+        agents_text = agents_file.read_text(encoding="utf-8")
+        if "docs/AI_INTERRUPTION_RECOVERY.md" not in agents_text or "workstreams/<TASK-ID>.md" not in agents_text:
+            errors.append("AGENTS.md must make interruption recovery and pushed workstream checkpoints mandatory")
+
+    if task_template.is_file() and "workstreams/<TASK-ID>.md" not in task_template.read_text(encoding="utf-8"):
+        errors.append("Task Brief template must record the unique workstream checkpoint path")
+
+    if report_template.is_file():
+        report_text = report_template.read_text(encoding="utf-8")
+        if "## Owner-facing feature verification (required)" in report_text:
+            errors.append("Implementation Report must not create a second feature progress table")
+        for required in (
+            "docs/FEATURE_VERIFICATION_CATALOG.md",
+            "docs/verification/",
+            "workstreams/<TASK-ID>.md",
+        ):
+            if required not in report_text:
+                errors.append("Implementation Report must point to canonical feature docs and workstream checkpoint: " + required)
+
+    if handoff_template.is_file():
+        handoff_text = handoff_template.read_text(encoding="utf-8")
+        if "workstreams/<TASK-ID>.md" not in handoff_text or "docs/AI_INTERRUPTION_RECOVERY.md" not in handoff_text:
+            errors.append("HANDOFF template must point to the unique workstream checkpoint and recovery policy")
+
+    if status_file.is_file():
+        status_text = status_file.read_text(encoding="utf-8")
+        for obsolete in ("Live main HEAD", "Latest main Documentation CI", "Latest main Rust CI", "當前能力階段："):
+            if obsolete in status_text:
+                errors.append("01_PROJECT_STATUS must not store volatile feature/HEAD/CI snapshot: " + obsolete)
+
+    # Historical changelog entries may describe a past planning release, but must date the statement.
+    changelog_file = ROOT / "CHANGELOG.md"
+    if changelog_file.is_file():
+        changelog = changelog_file.read_text(encoding="utf-8")
+        for line in changelog.splitlines():
+            if "M04 implementation has not started" in line and "at the time of this planning release" not in line:
+                errors.append("CHANGELOG M04 planning note must be explicitly historical, not current status")
 
     # Validate local Markdown links. External URLs and in-page anchors are not fetched.
     for markdown in ROOT.rglob("*.md"):

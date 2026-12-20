@@ -9,6 +9,8 @@
 - Status: `PROPOSED | APPROVED | IN_PROGRESS | BLOCKED | IMPLEMENTED | VERIFIED | ACCEPTED`
 - Baseline branch and commit:
 - Working branch/worktree:
+- Unique durable workstream checkpoint path: `workstreams/<TASK-ID>.md`
+- Last pushed checkpoint commit:
 
 ## 1. Problem
 Describe the observed problem or unmet requirement. Link requirement IDs and source evidence.
@@ -25,6 +27,8 @@ Describe one measurable outcome. Do not combine unrelated goals.
 
 ## 4. Pre-conditions
 - Required dependency capabilities and their Gate states:
+- Confirm dependency/Gate state from the canonical feature catalog and live GitHub evidence.
+- Create and push the initial workstream checkpoint before substantive implementation.
 - Required ADRs/specifications:
 - Required fixtures/data:
 - Required benchmark specification:
@@ -90,3 +94,5 @@ Describe one measurable outcome. Do not combine unrelated goals.
 - Known limitations:
 - Ledger/status files updated: YES / NO
 - Gate review required: YES / NO
+- Workstream checkpoint updated and pushed: YES / NO
+- Exact last durable checkpoint commit:
