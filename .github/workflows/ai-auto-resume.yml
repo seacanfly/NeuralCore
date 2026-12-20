@@ -94,7 +94,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          context_file="$RUNNER_TEMP/.ai-auto-resume-ci-context.md"
+          context_file=".ai-auto-resume-ci-context-${GITHUB_RUN_ID}.md"
+          if [ -e "$context_file" ]; then
+            echo "Refusing to overwrite an existing workspace file: $context_file"
+            exit 1
+          fi
           {
             echo "# Exact-head CI context"
             echo "Task branch: $TASK_BRANCH"
@@ -134,7 +138,7 @@ jobs:
             Live main SHA at detection: ${{ needs.detect.outputs.main_sha }}
             Last durable checkpoint SHA: ${{ needs.detect.outputs.checkpoint_sha }}
             Reason: ${{ needs.detect.outputs.reason }}
-            Read ${{ runner.temp }}/.ai-auto-resume-ci-context.md for logs from failed workflows on this exact SHA.
+            Read .ai-auto-resume-ci-context-${{ github.run_id }}.md for logs from failed workflows on this exact SHA.
             This file is transient evidence and must never be committed.
 
             The checkout has full git history. Compare the checkpoint to HEAD with
@@ -153,7 +157,7 @@ jobs:
             workspace for isolated tests and independent review. If unsafe, do nothing.
           codex-args: '["--ephemeral"]'
       - name: Remove transient CI logs before exporting the patch
-        run: rm -f "$RUNNER_TEMP/.ai-auto-resume-ci-context.md"
+        run: rm -f ".ai-auto-resume-ci-context-${{ github.run_id }}.md"
       - id: patch
         shell: bash
         run: |
