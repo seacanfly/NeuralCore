@@ -1226,11 +1226,20 @@ mod snapshot_tests {
 
         let step_six = restored.graph.drain_due(SimStep::new(6)).unwrap();
         assert_eq!(
-            step_six.iter().map(|event| event.event_id).collect::<Vec<_>>(),
+            step_six
+                .iter()
+                .map(|event| event.event_id)
+                .collect::<Vec<_>>(),
             vec![12]
         );
         assert_eq!(step_six[0].signed_current_na, 0.75);
-        assert!(restored.graph.drain_due(SimStep::new(7)).unwrap().is_empty());
+        assert!(
+            restored
+                .graph
+                .drain_due(SimStep::new(7))
+                .unwrap()
+                .is_empty()
+        );
         let step_eight = restored.graph.drain_due(SimStep::new(8)).unwrap();
         assert_eq!(
             step_eight
