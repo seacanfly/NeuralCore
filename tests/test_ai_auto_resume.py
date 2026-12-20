@@ -153,14 +153,39 @@ class ResumeGuardTests(unittest.TestCase):
     def test_only_bot_recovery_pr_for_same_base_blocks_another_attempt(self) -> None:
         prs = [
             {
-                "head": {"ref": "bot/auto-resume/M05-001-123"},
+                "head": {
+                    "ref": "bot/auto-resume/M05-001-123",
+                    "repo": {"full_name": "seacanfly/NeuralCore"},
+                },
                 "base": {"ref": "feat/M05-001-snapshot-roundtrip-ready"},
             }
         ]
         self.assertTrue(
-            has_open_recovery_pr(prs, "feat/M05-001-snapshot-roundtrip-ready")
+            has_open_recovery_pr(
+                prs,
+                "feat/M05-001-snapshot-roundtrip-ready",
+                "seacanfly/NeuralCore",
+            )
         )
-        self.assertFalse(has_open_recovery_pr(prs, "feat/M05-002-example"))
+        self.assertFalse(
+            has_open_recovery_pr(prs, "feat/M05-002-example", "seacanfly/NeuralCore")
+        )
+        fork_prs = [
+            {
+                "head": {
+                    "ref": "bot/auto-resume/M05-001-124",
+                    "repo": {"full_name": "contributor/NeuralCore"},
+                },
+                "base": {"ref": "feat/M05-001-snapshot-roundtrip-ready"},
+            }
+        ]
+        self.assertFalse(
+            has_open_recovery_pr(
+                fork_prs,
+                "feat/M05-001-snapshot-roundtrip-ready",
+                "seacanfly/NeuralCore",
+            )
+        )
         self.assertTrue(is_recovery_branch("bot/auto-resume/M05-001-123"))
         self.assertFalse(is_recovery_branch("feat/M05-001-example"))
 
