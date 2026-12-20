@@ -6,6 +6,9 @@ on:
     types: [completed]
   schedule:
     - cron: "*/15 * * * *"
+  pull_request:
+    paths:
+      - .github/workflows/ai-auto-resume.yml
   workflow_dispatch:
     inputs:
       task_id:
@@ -30,6 +33,7 @@ concurrency:
 
 jobs:
   detect:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
