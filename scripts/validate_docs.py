@@ -481,6 +481,7 @@ def main() -> int:
             "build_lease_record",
             "ensure_branch",
             "write_lease",
+            "update_ref_path",
             "force",
             "lease compare-and-swap",
         ):
@@ -490,11 +491,11 @@ def main() -> int:
             "test_lease_expires_and_released_lease_is_inactive",
             "test_renewal_preserves_original_acquired_at_and_updates_expiry",
             "test_lease_branch_is_task_scoped_and_task_id_is_validated",
+            "test_read_and_update_reference_use_correct_git_api_paths",
             "test_malformed_active_lease_fails_closed",
             "test_heartbeat_requires_a_live_lease_owned_by_the_same_agent",
             "test_rejects_invalid_ttl_or_missing_identity",
-            "test_malformed_active_lease_fails_closed",
-            "test_heartbeat_requires_a_live_lease_owned_by_the_same_agent",
+            "test_rejects_control_characters_in_holder_identity",
         ):
             if required not in lease_tests:
                 errors.append("AI task lease tests are missing case: " + required)

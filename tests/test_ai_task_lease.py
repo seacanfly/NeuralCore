@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from ai_task_lease import build_lease_record, lease_branch, lease_is_active, lease_owned_by
+from ai_task_lease import GitHub, build_lease_record, lease_branch, lease_is_active, lease_owned_by
 
 
 class TaskLeaseTests(unittest.TestCase):
@@ -39,6 +39,17 @@ class TaskLeaseTests(unittest.TestCase):
         self.assertTrue(lease_owned_by(record, "agent-a", self.now))
         self.assertFalse(lease_owned_by(record, "agent-b", self.now))
         self.assertFalse(lease_owned_by(record, "agent-a", self.now + timedelta(minutes=91)))
+
+    def test_read_and_update_reference_use_correct_git_api_paths(self) -> None:
+        gh = GitHub("owner/repo", "test-token")
+        self.assertEqual(
+            gh.ref_path("locks/M05-001"),
+            "/git/ref/heads%2Flocks%2FM05-001",
+        )
+        self.assertEqual(
+            gh.update_ref_path("locks/M05-001"),
+            "/git/refs/heads%2Flocks%2FM05-001",
+        )
 
     def test_lease_branch_is_task_scoped_and_task_id_is_validated(self) -> None:
         self.assertEqual(lease_branch("M05-001"), "locks/M05-001")

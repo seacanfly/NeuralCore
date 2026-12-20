@@ -64,6 +64,9 @@ class GitHub:
     def ref_path(self, branch: str) -> str:
         return "/git/ref/" + urllib.parse.quote("heads/" + branch, safe="")
 
+    def update_ref_path(self, branch: str) -> str:
+        return "/git/refs/" + urllib.parse.quote("heads/" + branch, safe="")
+
     def get_ref_sha(self, branch: str) -> str:
         result = self.request("GET", self.ref_path(branch))
         return result["object"]["sha"]
@@ -116,7 +119,7 @@ class GitHub:
             "tree": tree["sha"],
             "parents": [parent_sha],
         })
-        self.request("PATCH", self.ref_path(branch), {
+        self.request("PATCH", self.update_ref_path(branch), {
             "sha": commit["sha"],
             "force": False,
         })
