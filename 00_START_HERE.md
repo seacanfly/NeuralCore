@@ -11,40 +11,37 @@ NeuralCore 是一個以 Rust 建立、可持續學習的動態神經計算核心
 
 ## 2. 給任何 AI 開發助手的第一段指示
 
-請先閱讀本檔案，再讀 `docs/FEATURE_VERIFICATION_CATALOG.md`（唯一功能進度表；每個功能做什麼、為什麼做、測什麼，以及完整測試操作手冊連結）和 `docs/FEATURE_VERIFICATION_STANDARD.md`（後續所有 AI 任務的強制規則）。README 只提供入口連結，不是進度來源；之後再依序閱讀：
+先讀完下列**固定核心文件**，再按任務類型載入專用規格。不要每次把整個文件庫讀完；閱讀與任務無關的文件會消耗上下文，增加中斷機率，並不會自動提高驗收品質。
 
-1. `AGENTS.md` — 所有 AI／貢獻者必須遵守的規則。
-2. `PROJECT_LEDGER.md` — 即時狀態、active task、commit 與測試紀錄。
-3. `01_PROJECT_STATUS.md` — 專案實作成熟度。
-4. `02_VISION_REQUIREMENTS.md` — 長期需求。
-5. `03_SYSTEM_ARCHITECTURE.md` — 系統架構。
-6. `04_LEARNING_AND_TRAINING.md` — 學習與訓練機制。
-7. `05_DATA_MODEL_AND_INTERFACES.md` — 資料模型與接口。
-8. `06_ROADMAP_AND_ACCEPTANCE.md` — 開發里程碑與驗收。
-9. `07_TESTING_AND_METRICS.md` — 測試與指標。
-10. `08_AI_DEVELOPMENT_GUIDE.md` — AI 協作指南。
-11. `09_ARCHITECTURE_DECISIONS.md` — 已接受架構決策。
-12. `13_DEVELOPMENT_WORKFLOW.md` — 任務開發流程。
-13. `14_CHANGE_CONTROL_AND_AGENT_SAFETY.md` — 變更風險與安全規則。
-14. `15_GIT_BRANCH_RELEASE_AND_RECOVERY.md` — Git、發布、備份與恢復。
-15. `16_AI_HANDOFF_AND_TASK_TEMPLATES.md` — 跨 AI 交接與模板。
-16. `17_REPOSITORY_GOVERNANCE.md` — Repository 與 CI 治理。
-17. `12_FINAL_TARGET_STATE.md` — 最終目標與驗收條件。
-18. `19_MILESTONE_EXECUTION_SPEC.md` — M00–M17 階段詳細規格。
-19. `20_EVALUATION_AND_GATE_POLICY.md` — 評估、Benchmark 與強制 Gate 證據政策。
-20. `docs/PROTOTYPE_AND_CI_POLICY.md` — 測試原型、CI 和 CD 的建立時機與規則。
-21. `docs/research/TECHNOLOGY_RADAR.md` — 非約束性的技術選項和研究引子。
-22. `docs/REPOSITORY_BOOTSTRAP.md` — 本地 Git、遠端 GitHub、main 保護、備份和 CI 設定步驟。
-23. `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md` — 全系統模組化、插件邊界、運行時熱替換、狀態遷移與回滾的強制架構標準。
-24. `22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md` — AI 全權開發、Git 維護、規劃自主權及使用者回報規範。
-25. `23_REQUIREMENTS_TRACEABILITY_MATRIX.md` — 最終需求至模組、測試、Gate 和證據的追蹤矩陣。
-26. `docs/FEATURE_VERIFICATION_STANDARD.md` — 唯一進度來源、自足測試操作手冊、測試先行／TDD 強制標準。
-27. `docs/FEATURE_VERIFICATION_CATALOG.md` — 全 Repository 唯一功能進度表；從每列直接進入該功能的完整手冊。
-28. `templates/FEATURE_VERIFICATION_CARD.md` — 建立自足測試操作手冊的模板。
-29. `docs/AI_INTERRUPTION_RECOVERY.md` — AI 無回應、超時、工具失敗和跨模型安全續接的強制流程。
-30. `templates/WORKSTREAM_CHECKPOINT.md` — 每個 active task 的唯一持久化執行檢查點。
+### 每個任務都必須讀
 
-不要只讀本檔便直接大幅改動架構。若任務只涉及一個模組，可再讀該模組所屬文件。
+1. \`AGENTS.md\` — 強制規則與安全邊界。
+2. \`PROJECT_LEDGER.md\` — active task、依賴、checkpoint、PR／CI／Gate 事件索引；live refs 仍須從 GitHub 重新查詢。
+3. \`docs/AI_INTERRUPTION_RECOVERY.md\` — timeout、無回應、上下文耗盡和跨模型安全續接。
+4. \`docs/FEATURE_VERIFICATION_STANDARD.md\` — 唯一進度來源、自足測試手冊和 TDD 規則。
+5. \`docs/FEATURE_VERIFICATION_CATALOG.md\` — 當任務涉及功能狀態、依賴或驗收時。
+6. 當前 Task Brief 和唯一的 \`workstreams/<TASK-ID>.md\`（如果是既有任務）。
+
+### 按任務類型選擇文件
+
+| 任務 | 必須再讀 |
+|---|---|
+| 修 bug／新增功能／重構 | \`13_DEVELOPMENT_WORKFLOW.md\`、\`14_CHANGE_CONTROL_AND_AGENT_SAFETY.md\)、受影響模組文件、相關 ADR、測試操作手冊 |
+| 算法／里程碑實作 | \`06_ROADMAP_AND_ACCEPTANCE.md\)、\`19_MILESTONE_EXECUTION_SPEC.md\)、\`20_EVALUATION_AND_GATE_POLICY.md\) 的相關部分，凍結 reference vectors、\`23_REQUIREMENTS_TRACEABILITY_MATRIX.md\) 對應需求 |
+| 架構／依賴／重新規劃 | \`03_SYSTEM_ARCHITECTURE.md\)、\`09_ARCHITECTURE_DECISIONS.md\)、\`21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md\)、\`22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md\) 相關部分 |
+| Git／PR／branch／backup／恢復 | \`15_GIT_BRANCH_RELEASE_AND_RECOVERY.md\)、\`17_REPOSITORY_GOVERNANCE.md\)、\`docs/AI_INTERRUPTION_RECOVERY.md\) 和 active checkpoint |
+| 測試／指標／手動測試文件 | \`07_TESTING_AND_METRICS.md\)、\`20_EVALUATION_AND_GATE_POLICY.md\) 相關部分、該功能的完整 runbook |
+| AI 模型交接／Owner 報告 | \`16_AI_HANDOFF_AND_TASK_TEMPLATES.md\)、\`18_OWNER_SETUP_CHECKLIST.md\) 和 active checkpoint |
+| 學習／資料／感知功能 | \`04_LEARNING_AND_TRAINING.md\)、\`05_DATA_MODEL_AND_INTERFACES.md\) 和相關 ADR |
+
+### 閱讀原則
+
+- 大型規格文件先讀與任務直接相關的章節及其引用；不是每次都讀完所有章節。
+- 若要改公開 API、凍結算法、reference vector、benchmark 門檻、資料遷移格式或 Gate 條件，必須完整讀取該項權威規格與已接受 ADR。
+- 任務範圍擴大時，只增加新涉及的文件，並將原因記入 Task Brief／checkpoint。
+- \`MODEL_PORTABLE_CONTEXT.md\` 和聊天摘要只能幫助快速定位，不能取代 live GitHub refs、凍結規格或 workstream checkpoint。
+- 發現權威文件互相矛盾，先停止受影響的實作切片，記錄精確衝突，再走變更控制流程。
+
 
 ## 3. 已確定的總體方向
 
