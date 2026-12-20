@@ -404,6 +404,7 @@ def main() -> int:
             "test_finds_exactly_the_active_task_row",
             "test_does_not_invent_task_when_index_is_ambiguous",
             "test_attempt_marker_is_specific_to_task_and_sha",
+            "test_auto_resume_rejects_fork_pull_requests",
             "test_exact_head_ci_requires_both_workflows_and_green_conclusions",
             "test_pending_or_failed_ci_never_counts_as_pass",
         ):
