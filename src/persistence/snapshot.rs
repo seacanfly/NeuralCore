@@ -6,6 +6,7 @@
 use std::collections::BTreeMap;
 use std::error::Error;
 use std::fmt::{Display, Formatter};
+use std::io::{self, Write};
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -211,11 +212,14 @@ impl SnapshotCodec {
             graph: graph_snapshot,
             lif_neurons: model_records,
         };
-        let payload_bytes = serde_json::to_vec(&payload)
-            .map_err(|error| SnapshotError::InvalidPayload(error.to_string()))?;
-        if payload_bytes.len() > limits.max_payload_bytes {
-            return Err(SnapshotError::ResourceLimitExceeded("payload bytes"));
+        let mut payload_writer = BoundedVecWriter::new(limits.max_payload_bytes);
+        if let Err(error) = serde_json::to_writer(&mut payload_writer, &payload) {
+            if payload_writer.limit_exceeded {
+                return Err(SnapshotError::ResourceLimitExceeded("payload bytes"));
+            }
+            return Err(SnapshotError::InvalidPayload(error.to_string()));
         }
+        let payload_bytes = payload_writer.into_inner();
         let payload_len = u64::try_from(payload_bytes.len())
             .map_err(|_| SnapshotError::ResourceLimitExceeded("payload bytes"))?;
         let digest = Sha256::digest(&payload_bytes);
@@ -318,6 +322,51 @@ impl SnapshotCodec {
             graph,
             lif_neurons,
         })
+    }
+}
+
+struct BoundedVecWriter {
+    bytes: Vec<u8>,
+    limit: usize,
+    limit_exceeded: bool,
+}
+
+impl BoundedVecWriter {
+    fn new(limit: usize) -> Self {
+        Self {
+            bytes: Vec::with_capacity(limit.min(64 * 1024)),
+            limit,
+            limit_exceeded: false,
+        }
+    }
+
+    fn into_inner(self) -> Vec<u8> {
+        self.bytes
+    }
+}
+
+impl Write for BoundedVecWriter {
+    fn write(&mut self, buffer: &[u8]) -> io::Result<usize> {
+        let Some(next_len) = self.bytes.len().checked_add(buffer.len()) else {
+            self.limit_exceeded = true;
+            return Err(io::Error::new(
+                io::ErrorKind::Other,
+                "snapshot payload length overflow",
+            ));
+        };
+        if next_len > self.limit {
+            self.limit_exceeded = true;
+            return Err(io::Error::new(
+                io::ErrorKind::Other,
+                "snapshot payload exceeds configured limit",
+            ));
+        }
+        self.bytes.extend_from_slice(buffer);
+        Ok(buffer.len())
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
     }
 }
 
