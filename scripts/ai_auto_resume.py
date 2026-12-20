@@ -84,6 +84,12 @@ class GitHub:
         )
         return result["commit"]["sha"]
 
+    def compare_commits(self, base: str, head: str) -> dict[str, Any]:
+        base_ref = urllib.parse.quote(base, safe="")
+        head_ref = urllib.parse.quote(head, safe="")
+        result = self.request("GET", f"/compare/{base_ref}...{head_ref}")
+        return result if isinstance(result, dict) else {}
+
     def commit_time(self, sha: str) -> dt.datetime:
         result = self.request("GET", "/commits/" + urllib.parse.quote(sha))
         timestamp = (
@@ -125,6 +131,13 @@ def active_task_ids(ledger: str) -> list[str]:
         if match:
             found.append(match.group(1))
     return found
+
+
+def comparison_allows_resume(result: dict[str, Any]) -> bool:
+    return (
+        result.get("status") in ("ahead", "identical")
+        and result.get("behind_by") == 0
+    )
 
 
 def execution_state_allows_resume(status: str | None, mode: str, force: bool) -> bool:
@@ -234,10 +247,19 @@ def candidate_from_pr(
     number = int(pr["number"])
     if pr.get("base", {}).get("ref") != "main":
         return None
+    if pr.get("mergeable") is None:
+        pr = gh.request("GET", f"/pulls/{number}")
+    if pr.get("mergeable") is not True:
+        return None
     # Never expose the OpenAI credential to pull requests from forks.
     if not is_same_repository_pr(pr, gh.repository):
         return None
     if not branch or not sha or is_recovery_branch(branch):
+        return None
+    if gh.branch_sha(branch) != sha:
+        return None
+    main_sha = gh.branch_sha("main")
+    if not comparison_allows_resume(gh.compare_commits(main_sha, sha)):
         return None
     if has_open_recovery_pr(all_open_prs, branch):
         return None
@@ -261,7 +283,12 @@ def candidate_from_pr(
         return None
     status = checkpoint_status(checkpoint)
     recorded_branch = checkpoint_field(checkpoint, "Task branch")
-    if recorded_branch and recorded_branch != branch:
+    if recorded_branch != branch:
+        return None
+    last_checkpoint_sha = checkpoint_field(checkpoint, "Last durable checkpoint commit")
+    if not last_checkpoint_sha or not re.fullmatch(r"[0-9a-f]{40}", last_checkpoint_sha):
+        return None
+    if not comparison_allows_resume(gh.compare_commits(last_checkpoint_sha, sha)):
         return None
     if not execution_state_allows_resume(status, mode, force):
         return None
