@@ -21,7 +21,7 @@ M03 已能讓神經元透過稀疏圖傳遞延遲事件，但不會決定哪些�
 git clone https://github.com/seacanfly/NeuralCore.git
 cd NeuralCore
 git fetch origin
-git switch --detach e57035d71c838a0019f0bd4b2f6645b887294f9a
+git switch --detach 3b036d5e4e253dfc4347fcf0f6cee10af52ab055
 git status --short
 git rev-parse HEAD
 rustc --version --verbose
@@ -114,7 +114,7 @@ cargo bench --bench sparse_activation_baseline --locked
 固定 workload：
 - Base：100,000 neurons；100 reachable nodes；99 chain edges；99,900 isolated nodes。
 - Noise ×10：1,000,000 neurons；仍只有 100 reachable nodes 和 99 chain edges；999,900 isolated nodes。
-- 每組 5 次，輸出所有單次耗時和 median。
+- 每組 5 次，分開輸出 fixture 建置耗時與純 ActivationEngine 執行耗時，兩者各自輸出所有單次數值和 median；ActivationEngine 計時不包含 graph fixture 建置或品質指標計算。
 - 兩組都必須得到 visited=100、processed edges/events=99、activated=100、Recall@K=1.0、False Activation Rate=0.0、full graph scans=0。
 - 輸出 OS、CPU model、architecture、Rust 和 Cargo toolchain version，以及平台可取得的 process peak working set，並列出 activated、inhibited 和 budget-truncated counts。
 - 時間與記憶體會隨硬體／OS／負載變化，不設絕對速度門檻；fixture 行為或稀疏工作量 assertion 失敗時必須以非零 exit code 結束。
