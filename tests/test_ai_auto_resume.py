@@ -132,6 +132,24 @@ class ResumeGuardTests(unittest.TestCase):
         self.assertFalse(is_same_repository_pr(fork, "seacanfly/NeuralCore"))
         self.assertFalse(is_same_repository_pr({}, "seacanfly/NeuralCore"))
 
+    def test_recovery_pr_lookup_rejects_fork_owned_branch(self) -> None:
+        fork_pr = {
+            "head": {
+                "ref": "bot/auto-resume/M05-001-123",
+                "repo": {"full_name": "contributor/NeuralCore"},
+            },
+            "base": {"ref": "feat/M05-001-snapshot-roundtrip-ready"},
+        }
+        same_repo_pr = {
+            "head": {
+                "ref": "bot/auto-resume/M05-001-124",
+                "repo": {"full_name": "seacanfly/NeuralCore"},
+            },
+            "base": {"ref": "feat/M05-001-snapshot-roundtrip-ready"},
+        }
+        self.assertFalse(is_same_repository_pr(fork_pr, "seacanfly/NeuralCore"))
+        self.assertTrue(is_same_repository_pr(same_repo_pr, "seacanfly/NeuralCore"))
+
     def test_only_bot_recovery_pr_for_same_base_blocks_another_attempt(self) -> None:
         prs = [
             {
