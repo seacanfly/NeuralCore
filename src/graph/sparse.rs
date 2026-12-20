@@ -878,6 +878,70 @@ mod snapshot_tests {
     }
 
     #[test]
+    fn graph_snapshot_rejects_duplicate_ids_edges_events_and_invalid_pending_values() {
+        let mut graph = SparseGraph::new();
+        let source = graph.add_neuron().unwrap();
+        let middle = graph.add_neuron().unwrap();
+        let target = graph.add_neuron().unwrap();
+        graph
+            .add_synapse(source, middle, SynapsePolarity::Excitatory, 0.5, 2)
+            .unwrap();
+        graph
+            .add_synapse(middle, target, SynapsePolarity::Inhibitory, 0.25, 3)
+            .unwrap();
+        graph.schedule_spike(source, SimStep::ZERO).unwrap();
+        graph.schedule_spike(middle, SimStep::ZERO).unwrap();
+        let baseline = graph.snapshot().unwrap();
+        assert_eq!(baseline.neurons.len(), 3);
+        assert_eq!(baseline.synapses.len(), 2);
+        assert_eq!(baseline.pending_events.len(), 2);
+
+        let mut duplicate_neuron = baseline.clone();
+        duplicate_neuron.neurons[1].id = duplicate_neuron.neurons[0].id;
+        assert!(matches!(
+            SparseGraph::from_snapshot(duplicate_neuron),
+            Err(GraphSnapshotError::DuplicateNeuron)
+        ));
+
+        let mut duplicate_synapse = baseline.clone();
+        duplicate_synapse.synapses[1].id = duplicate_synapse.synapses[0].id;
+        assert!(matches!(
+            SparseGraph::from_snapshot(duplicate_synapse),
+            Err(GraphSnapshotError::DuplicateSynapse)
+        ));
+
+        let mut duplicate_edge = baseline.clone();
+        duplicate_edge.synapses[1].source = duplicate_edge.synapses[0].source;
+        duplicate_edge.synapses[1].target = duplicate_edge.synapses[0].target;
+        assert!(matches!(
+            SparseGraph::from_snapshot(duplicate_edge),
+            Err(GraphSnapshotError::DuplicateEdge)
+        ));
+
+        let mut duplicate_event = baseline.clone();
+        duplicate_event.pending_events[1].event_id =
+            duplicate_event.pending_events[0].event_id;
+        assert!(matches!(
+            SparseGraph::from_snapshot(duplicate_event),
+            Err(GraphSnapshotError::DuplicateEventId(_))
+        ));
+
+        let mut invalid_delay = baseline.clone();
+        invalid_delay.synapses[0].delay_steps = 0;
+        assert!(matches!(
+            SparseGraph::from_snapshot(invalid_delay),
+            Err(GraphSnapshotError::InvalidDelay)
+        ));
+
+        let mut invalid_pending_value = baseline;
+        invalid_pending_value.pending_events[0].signed_current_na = f64::NAN;
+        assert!(matches!(
+            SparseGraph::from_snapshot(invalid_pending_value),
+            Err(GraphSnapshotError::InvalidPendingEvent(_))
+        ));
+    }
+
+    #[test]
     fn restored_graph_has_new_identity_and_zero_mutation_revision() {
         let mut graph = SparseGraph::new();
         let neuron = graph.add_neuron().unwrap();

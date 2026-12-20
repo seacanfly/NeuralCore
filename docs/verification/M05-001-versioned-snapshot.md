@@ -69,10 +69,11 @@ cargo test --lib graph::ids::tests::snapshot_round_trip_preserves_free_list_orde
 cargo test --lib graph::ids::tests::snapshot_rejects_duplicate_or_invalid_free_slots --locked
 cargo test --lib graph::sparse::tests::graph_snapshot_rejects_stale_synapse_endpoint_and_invalid_weight --locked
 cargo test --lib graph::sparse::tests::restored_graph_has_new_identity_and_zero_mutation_revision --locked
+cargo test --lib graph::sparse::snapshot_tests::graph_snapshot_rejects_duplicate_ids_edges_events_and_invalid_pending_values --locked
 cargo test --lib persistence::snapshot::tests --locked
 ```
 
-Every command must exit 0. The integration target currently contains six M05 snapshot tests; the unit tests cover allocator free-list/retired-slot fidelity, graph validation, identity reset, invalid LIF state, unsupported model descriptors, and pre-allocation collection-limit rejection.
+Every command must exit 0. The integration target currently contains six M05 snapshot tests; the unit tests cover allocator free-list/retired-slot fidelity, graph validation, duplicate entity/edge/event rejection, identity reset, invalid LIF state, unsupported model descriptors, and pre-allocation collection-limit rejection.
 
 ## 4. 每項測試在驗證什麼
 
@@ -90,6 +91,7 @@ What each focused test checks
 | snapshot_round_trip_preserves_free_list_order_and_retired_slots | Preserve allocator LIFO reuse order, incremented generations and retired slots across restore. |
 | snapshot_rejects_duplicate_or_invalid_free_slots | Reject duplicate free-list entries and allocator inconsistencies. |
 | graph_snapshot_rejects_stale_synapse_endpoint_and_invalid_weight | Reject stale graph references and NaN/invalid synapse weights before restore. |
+| graph_snapshot_rejects_duplicate_ids_edges_events_and_invalid_pending_values | Reject duplicate neuron/synapse IDs, duplicate directed edges, duplicate pending event IDs, zero delay and non-finite queued current before returning a restored graph. |
 | restored_graph_has_new_identity_and_zero_mutation_revision | Restored graph receives a new process-local identity and zero mutation revision; old continuations cannot be reused. |
 | decoder_rejects_non_finite_or_invalid_lif_state_after_checksum_passes | Recompute a valid checksum around an invalid LIF voltage and ensure domain validation still rejects it. |
 | decoder_rejects_unsupported_neuron_model_descriptor | Reject unsupported model IDs even when the envelope checksum is valid. |
