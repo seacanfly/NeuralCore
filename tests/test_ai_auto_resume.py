@@ -24,6 +24,7 @@ from ai_auto_resume import (  # noqa: E402
     is_same_repository_pr,
     is_stale,
     protected_recovery_paths,
+    recovery_pr_candidates,
     select_unique_candidate,
 )
 
@@ -114,6 +115,50 @@ class ActiveTaskParsingTests(unittest.TestCase):
         self.assertEqual(
             checkpoint_field(checkpoint, "Task branch"),
             "feat/M05-001-snapshot-roundtrip-ready",
+        )
+
+
+class RecoveryPRReconciliationTests(unittest.TestCase):
+    def test_reconcile_candidates_only_include_same_repository_bot_prs(self) -> None:
+        pull_requests = [
+            {
+                "number": 1,
+                "head": {
+                    "ref": "bot/auto-resume/M05-001-123",
+                    "repo": {"full_name": "seacanfly/NeuralCore"},
+                },
+                "base": {"ref": "feat/M05-001-snapshot-roundtrip-ready"},
+            },
+            {
+                "number": 2,
+                "head": {
+                    "ref": "bot/auto-resume/M05-001-124",
+                    "repo": {"full_name": "attacker/NeuralCore"},
+                },
+                "base": {"ref": "feat/M05-001-snapshot-roundtrip-ready"},
+            },
+            {
+                "number": 3,
+                "head": {
+                    "ref": "bot/auto-resume/M05-001-125",
+                    "repo": {"full_name": "seacanfly/NeuralCore"},
+                },
+                "base": {"ref": "main"},
+            },
+            {
+                "number": 4,
+                "head": {
+                    "ref": "feature/unrelated",
+                    "repo": {"full_name": "seacanfly/NeuralCore"},
+                },
+                "base": {"ref": "feat/M05-001-snapshot-roundtrip-ready"},
+            },
+        ]
+        self.assertEqual(
+            [pr["number"] for pr in recovery_pr_candidates(
+                pull_requests, "seacanfly/NeuralCore"
+            )],
+            [1],
         )
 
 
