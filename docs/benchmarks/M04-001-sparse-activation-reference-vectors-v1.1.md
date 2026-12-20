@@ -96,7 +96,8 @@ Every candidate trace must include:
 - ordered triggering event IDs;
 - source NeuronId and SynapseId for each trigger;
 - depth, score and deterministic primary path;
-- decision and stable reason code (`Activated`, `InhibitedNonPositive`, `InhibitedThreshold`, `GateRejected`, `DepthLimit`, `AlreadyActivated`, `BudgetTruncated`, `InvalidScore`).
+- decision enum includes `Activated`, `InhibitedNonPositive`, `InhibitedThreshold`, `GateRejected`, `DepthLimit`, `AlreadyActivated`, `BudgetTruncated`, `InvalidScore` and `PolicyRejected`.
+- Stable `reason_code` strings distinguish the decision cause (for example `activated`, `non_positive_score`, `threshold`, `gate_rejected`, `maximum_depth`, `already_activated`, `activation_budget`, `policy_rejected`, `invalid_score`).
 
 ## 12. Benchmark procedure
 
