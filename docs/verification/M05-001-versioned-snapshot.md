@@ -27,7 +27,7 @@ Preconditions and exact source revision
 - **必要工具：**Git; Rustup; Rust 1.100.1 stable; Cargo; rustfmt; Clippy. The repository rust-toolchain.toml selects the toolchain and components.
 - Public repository read access: https://github.com/seacanfly/NeuralCore.
 - No GPU, API key, external dataset or environment variable is required.
-- M05-001 source/test baseline: `54ac843886c2a2f40a8b61039cb18065c7af36b9` (source/test changes are pinned; documentation-only commits may follow).
+- M05-001 source/test baseline: `a3c77f7a1aafc88730a9300a9e36c2ec0dfa39fa` (source/test changes are pinned; documentation-only commits may follow).
 - **工作目錄：Repository 根目錄** (`NeuralCore/`). All commands run from the repository root.
 
 Fresh clone (PowerShell or Bash):
@@ -36,7 +36,7 @@ Fresh clone (PowerShell or Bash):
 git clone https://github.com/seacanfly/NeuralCore.git
 cd NeuralCore
 git fetch origin
-git switch --detach 54ac843886c2a2f40a8b61039cb18065c7af36b9
+git switch --detach a3c77f7a1aafc88730a9300a9e36c2ec0dfa39fa
 git status --short
 git rev-parse HEAD
 rustc --version --verbose
@@ -90,7 +90,7 @@ What each focused test checks
 | snapshot_preserves_pending_event_values_after_synapse_update | A queued event retains the signed current and delivery step captured at emission even if the live synapse polarity, weight and delay change before delivery; snapshot round-trip must preserve that original event. |
 | snapshot_decode_enforces_synapse_and_pending_event_preflight_limits | Rejects oversized synapse and pending-event arrays during the streaming preflight pass, before typed DTO vectors are materialized. |
 | configured_limits_cannot_exceed_documented_safety_ceilings | Rejects caller-supplied limits above the documented absolute payload/entity ceilings on both encode and decode paths. |
-| snapshot_round_trip_preserves_graph_allocators_events_and_lif_state | Encode/decode a graph with three neurons, excitatory/inhibitory synapses, pending events and three LIF models; compare IDs, stats, topology, state and subsequent event delivery order. |
+| snapshot_round_trip_preserves_graph_allocators_events_and_lif_state | Compare original and restored graph/model state, drain due events at the same steps and assert identical delivery order; apply each delivered current to both LIF model maps and assert exact subsequent model states, then compare the next scheduled event. |
 | snapshot_rejects_active_activation_continuation_but_allows_dropped_one | An outstanding continuation blocks capture; dropping it releases the lease and the pending event queue remains snapshot-able. A continuation created on a different graph instance is rejected against the restored graph with `ContinuationGraphMismatch`; the restored graph's stats and current step remain unchanged. |
 | snapshot_rejects_checksum_magic_length_and_trailing_data_corruption | Reject wrong magic, truncated header and payload, checksum mismatch, declared payload length mismatch and trailing bytes. |
 | snapshot_rejects_unsupported_versions_and_resource_limits | Reject unsupported format/schema versions and configured payload-size overflow. |

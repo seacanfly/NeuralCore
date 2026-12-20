@@ -15,8 +15,8 @@
 | PR | #50 |
 | Branch | `feat/M05-001-snapshot-roundtrip-ready` |
 | Base main SHA | `ea3c6eaf492ad471542caf514de52dd15b5a7a15` |
-| Exact source/test baseline | `54ac843886c2a2f40a8b61039cb18065c7af36b9` |
-| Previous durable checkpoint | `54ac843886c2a2f40a8b61039cb18065c7af36b9` |
+| Exact source/test baseline | `a3c77f7a1aafc88730a9300a9e36c2ec0dfa39fa` |
+| Previous durable checkpoint | `a3c77f7a1aafc88730a9300a9e36c2ec0dfa39fa` |
 | Task Brief | `tasks/M05-001-versioned-state-persistence.md` |
 | Verification guide | `docs/verification/M05-001-versioned-snapshot.md` |
 | Workstream checkpoint | `workstreams/M05-001.md` |
@@ -67,10 +67,10 @@ The report/checkpoint synchronization is documentation-only; the source/test bas
 
 ## 5. Verification evidence
 
-Exact source/test SHA `54ac843886c2a2f40a8b61039cb18065c7af36b9`:
+Exact source/test SHA `a3c77f7a1aafc88730a9300a9e36c2ec0dfa39fa`:
 
-- Documentation CI #50677966866: **PASS** on Windows 2025 and Ubuntu 24.04.
-- Rust CI #50677966858: **PASS** on Windows 2025 and Ubuntu 24.04.
+- Documentation CI #50678813603: **PASS** on Windows 2025 and Ubuntu 24.04.
+- Rust CI #50678813624: **PASS** on Windows 2025 and Ubuntu 24.04.
 - Workspace test result: **99 tests passed on each platform**.
 - Formatting, workspace check, both Clippy modes, documentation build, all-target build, demos and benchmark smoke steps passed on both platforms.
 - No local test execution is claimed; the evidence above is from the exact-head GitHub Actions runs.
@@ -96,7 +96,7 @@ cargo bench --bench sparse_activation_baseline --locked
 cargo bench --bench persistence_snapshot_baseline --locked
 ```
 
-Focused M05 evidence includes six integration tests and unit tests for the canonical fixture fingerprint, malformed/truncated envelopes, checksum and version rejection, resource preflight, duplicate IDs/edges/events, invalid pending-event references/order, unknown mandatory fields, LIF restore validation, allocator fidelity, active continuation snapshot guard and stale continuation rejection against a restored graph with no target mutation.
+Focused M05 evidence includes six integration tests and unit tests for the canonical fixture fingerprint, malformed/truncated envelopes, checksum and version rejection, resource preflight, duplicate IDs/edges/events, invalid pending-event references/order, unknown mandatory fields, LIF restore validation, allocator fidelity, active continuation snapshot guard, stale continuation rejection against a restored graph with no target mutation, and original/restored LIF models applying identical delivered events and ending in exact equal states.
 
 ## 6. Frozen canonical snapshot fingerprint
 
@@ -114,10 +114,10 @@ The benchmark is an in-memory encode/decode smoke benchmark, not a disk-persiste
 
 | OS / CPU | Neurons / synapses / LIF models | Encoded bytes | Median encode | Median decode | Peak working set |
 |---|---:|---:|---:|---:|---:|
-| Ubuntu 24.04 / AMD EPYC 9V45 96-Core | 1,000 / 1,000 / 1,000 | 713,928 | 1,688 µs | 2,102 µs | 5,570,560 B |
-| Ubuntu 24.04 / AMD EPYC 9V45 96-Core | 10,000 / 10,000 / 10,000 | 7,184,929 | 19,852 µs | 22,304 µs | 29,200,384 B |
-| Windows 2025 / AMD EPYC 7763 64-Core | 1,000 / 1,000 / 1,000 | 713,928 | 3,564 µs | 4,068 µs | 7,770,112 B |
-| Windows 2025 / AMD EPYC 7763 64-Core | 10,000 / 10,000 / 10,000 | 7,184,929 | 33,188 µs | 40,751 µs | 32,362,496 B |
+| Ubuntu 24.04 / Intel Xeon 6975P-C | 1,000 / 1,000 / 1,000 | 713,928 | 2,045 µs | 2,679 µs | 5,562,368 B |
+| Ubuntu 24.04 / Intel Xeon 6975P-C | 10,000 / 10,000 / 10,000 | 7,184,929 | 25,152 µs | 27,518 µs | 29,175,808 B |
+| Windows 2025 / AMD EPYC 9V45 96-Core | 1,000 / 1,000 / 1,000 | 713,928 | 2,073 µs | 2,754 µs | 7,970,816 B |
+| Windows 2025 / AMD EPYC 9V45 96-Core | 10,000 / 10,000 / 10,000 | 7,184,929 | 20,183 µs | 27,762 µs | 32,976,896 B |
 
 Different runner CPUs mean cross-OS timing comparisons are not controlled performance comparisons. Treat these values as first implementation reference data only.
 
@@ -160,4 +160,4 @@ SHA-256 provides corruption detection, not authenticity or protection against a 
 - PR #50: **OPEN / NOT MERGED**.
 - M05 overall: **IN_PROGRESS**.
 
-Next action: run exact-head Documentation/Rust CI for the documentation synchronization and consistency-correction commit, then perform the separate read-only Verifier review. Merge PR #50 only after the Verifier and M05-001 Gate pass.
+Next action: run exact-head Documentation/Rust CI for the updated source/test baseline and report synchronization commit, then perform the separate read-only Verifier review. Merge PR #50 only after the Verifier and M05-001 Gate pass.

@@ -108,11 +108,11 @@ Implemented in the current M05-001 branch; exact-head CI passed on Windows 2025 
 - SparseGraph authoritative state capture/restore, allocator generation/free-list validation, pending-event preservation, derived-index rebuild and new graph identity.
 - LIF model parameter/state capture and domain-validated restore.
 - RAII continuation lease prevents capture while M04 ActivationContinuation is outstanding.
-- Six integration tests plus focused unit tests for round-trip, event continuation, corruption, resource limits, allocator fidelity, graph references, identity reset, model validation, and rejection of stale pre-restore continuations without mutating the restored graph.
+- Six integration tests plus focused unit tests for round-trip, event continuation, corruption, resource limits, allocator fidelity, graph references, identity reset, model validation, rejection of stale pre-restore continuations without mutating the restored graph, and exact subsequent LIF model-state equality after applying the same delivered events to original and restored executions.
 - Cargo.lock generated with serde, serde_json and sha2; the temporary lockfile workflow was removed from the final candidate branch.
-- Verification guide: docs/verification/M05-001-versioned-snapshot.md, pinned to source/test revision `54ac843886c2a2f40a8b61039cb18065c7af36b9`.
+- Verification guide: docs/verification/M05-001-versioned-snapshot.md, pinned to source/test revision `a3c77f7a1aafc88730a9300a9e36c2ec0dfa39fa`.
 - Golden reference fixture: payload SHA-256 `ff643344ae9ac49ac345b0e224512045959fd73fe1376b1945103b1467e4108d`, 2,660-byte payload / 2,722-byte envelope.
-- Exact-head CI: Documentation #50677966866 and Rust #50677966858 PASS on Windows and Ubuntu; 99 tests passed on each platform.
+- Exact-head CI: Documentation #50678813603 and Rust #50678813624 PASS on Windows and Ubuntu; 99 tests passed on each platform.
 - Implementation report: `docs/verification/M05-001-implementation-report-2026-12-21.md`.
 
 Implemented in this slice: an informational in-memory snapshot benchmark (`benches/persistence_snapshot_baseline.rs`) with CI smoke execution. Not yet implemented: atomic disk writes/two-slot recovery (M05-002), schema migration (M05-003), runtime migration integration (M05-004), disk-persistence benchmarks, final M05 Gate.
