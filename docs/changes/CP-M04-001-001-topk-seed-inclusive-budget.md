@@ -4,7 +4,7 @@
 - Date: 2026-12-20
 - Scope: M04-001 frozen reference-vector clarification only
 - Affected baseline: `docs/benchmarks/M04-001-sparse-activation-reference-vectors.md` v1.0.0
-- Proposed successor: `docs/benchmarks/M04-001-sparse-activation-reference-vectors-v1.1.md`
+- Frozen successor: `docs/benchmarks/M04-001-sparse-activation-reference-vectors-v1.1.md`
 - Implementation currently under verification: `feat/M04-001-sparse-activation` first slice, synchronized on `recovery/M04-001-resume-ready`
 
 ## 1. Problem
