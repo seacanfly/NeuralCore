@@ -352,14 +352,26 @@ impl SparseGraph {
             .collect())
     }
 
+    /// Return a complete graph snapshot. Computing maximum degrees scans the
+    /// node adjacency maps, so this is not a hot-path query for sparse traversal.
     pub fn stats(&self) -> GraphStats {
         GraphStats {
             neuron_count: self.neurons.len(),
             synapse_count: self.synapses.len(),
-            pending_event_count: self.pending.values().map(Vec::len).sum(),
+            pending_event_count: self.pending_event_count(),
             max_in_degree: self.incoming.values().map(BTreeSet::len).max().unwrap_or(0),
             max_out_degree: self.outgoing.values().map(BTreeSet::len).max().unwrap_or(0),
         }
+    }
+
+    /// O(1) event-queue presence check for active-frontier execution.
+    pub(crate) fn has_pending_events(&self) -> bool {
+        !self.pending.is_empty()
+    }
+
+    /// Count queued events without scanning graph nodes or adjacency maps.
+    pub(crate) fn pending_event_count(&self) -> usize {
+        self.pending.values().map(Vec::len).sum()
     }
 
     fn ensure_neuron(&self, id: NeuronId) -> Result<(), GraphError> {
@@ -438,6 +450,35 @@ fn validate_delay(delay_steps: u32) -> Result<(), GraphError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn pending_event_helpers_track_schedule_drain_and_cancellation() {
+        let mut graph = SparseGraph::new();
+        let source = graph.add_neuron().expect("source");
+        let target = graph.add_neuron().expect("target");
+        let synapse = graph
+            .add_synapse(source, target, SynapsePolarity::Excitatory, 0.5, 1)
+            .expect("synapse");
+
+        assert!(!graph.has_pending_events());
+        assert_eq!(graph.pending_event_count(), 0);
+        graph.schedule_spike(source, SimStep::ZERO).expect("schedule");
+        assert!(graph.has_pending_events());
+        assert_eq!(graph.pending_event_count(), 1);
+        assert_eq!(graph.stats().pending_event_count, 1);
+
+        graph.drain_due(SimStep::new(1)).expect("drain");
+        assert!(!graph.has_pending_events());
+        assert_eq!(graph.pending_event_count(), 0);
+
+        graph
+            .schedule_spike(source, SimStep::new(1))
+            .expect("schedule again");
+        assert!(graph.has_pending_events());
+        assert_eq!(graph.remove_synapse(synapse).expect("remove").cancelled_events.len(), 1);
+        assert!(!graph.has_pending_events());
+        assert_eq!(graph.pending_event_count(), 0);
+    }
 
     #[test]
     fn event_id_overflow_does_not_partially_schedule_fan_out() {
