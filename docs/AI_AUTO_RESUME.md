@@ -24,7 +24,7 @@ A recovery attempt is a bounded transaction:
 3. Codex may edit the workspace only. It cannot push, create branches, create/merge PRs or change GitHub settings. Its changes are exported as an immutable patch artifact.
 4. A separate job applies that patch to a clean checkout and runs the documentation validator, recovery unit tests and the full Rust quality/regression suite.
 5. A separate Codex verifier runs in read-only mode. It checks the actual patch, frozen requirements, checkpoint and test evidence. It must return an explicit PASS.
-6. A write-scoped publisher checks that the original task branch has not advanced, creates a new bot recovery branch and opens a PR targeting that task branch. It dispatches Rust CI and Documentation CI for the recovery PR.
+6. A write-scoped publisher checks that the original task branch has not advanced, creates a new bot recovery branch and opens a PR targeting that task branch. The PR event starts Rust CI and Documentation CI automatically; the publisher does not issue duplicate dispatches.
 7. Opening the recovery PR automatically starts the repository's pull-request CI workflows. The PR is merged only after both required workflows succeed for the exact recovery head and the original task branch still points to the recorded source SHA. After merge, Rust CI and Documentation CI are explicitly dispatched on the updated task branch.
 8. One attempt marker per task-head SHA prevents retry loops. A failed recovery PR stays open for diagnosis; it is never auto-merged. A new task commit or an explicit manual force-resume can start another attempt.
 
@@ -40,7 +40,7 @@ Add an OpenAI API key as a GitHub Actions repository secret:
 
 The workflow references the secret only as the dedicated \`openai-api-key\` input to the pinned Codex Action. It is not written into the repository, patch artifact, checkpoint, command line or job-level environment. The Codex action uses isolated workspace/read-only permission profiles. Recovery jobs do not receive contents-write permission until the patch has passed tests and independent review.
 
-Without this secret, watchdog detection can run, but the Codex agent/verifier jobs cannot execute. This repository cannot create or inspect the secret value through Git commits or normal contents APIs.
+Without this secret, watchdog detection can run in read-only mode, but no Codex agent/verifier job starts and no attempt marker is consumed. After the secret is added, the next 15-minute schedule can resume an eligible task without a manual reset. If a prior run did consume a marker after the secret was present but the agent failed, a maintainer can use workflow_dispatch with force=true; this still cannot bypass any branch, checkpoint or CI safety guard. This repository cannot create or inspect the secret value through Git commits or normal contents APIs.
 
 The action is pinned to a full commit SHA. Review action updates through an isolated change; do not switch to a mutable tag without verifying the new source.
 
