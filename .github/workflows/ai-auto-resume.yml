@@ -111,6 +111,17 @@ jobs:
           set -euo pipefail
           git add --all
           git diff --cached --check
+          protected_paths=(
+            ".github/workflows/ai-auto-resume.yml"
+            "scripts/ai_auto_resume.py"
+            "tests/test_ai_auto_resume.py"
+          )
+          for protected_path in "${protected_paths[@]}"; do
+            if git diff --cached --name-only -- "$protected_path" | grep -Fxq "$protected_path"; then
+              echo "Automated agent attempted to modify protected recovery control: $protected_path"
+              exit 1
+            fi
+          done
           if git diff --cached --quiet; then
             echo "has_patch=false" >> "$GITHUB_OUTPUT"
             exit 0
@@ -308,8 +319,6 @@ jobs:
             echo "task branch to remain at the source SHA."
           } > "$RUNNER_TEMP/recovery-pr-body.md"
           gh pr create --repo "$GITHUB_REPOSITORY" --base "$TASK_BRANCH" --head "$bot_branch" --title "fix(recovery): auto-resume $TASK_ID" --body-file "$RUNNER_TEMP/recovery-pr-body.md"
-          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/rust-ci.yml/dispatches" -f ref="$bot_branch"
-          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/docs-ci.yml/dispatches" -f ref="$bot_branch"
 
   record_attempt:
     needs: [detect, agent, verify, review, publish]
