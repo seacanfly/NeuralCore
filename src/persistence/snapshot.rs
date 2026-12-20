@@ -349,17 +349,11 @@ impl Write for BoundedVecWriter {
     fn write(&mut self, buffer: &[u8]) -> io::Result<usize> {
         let Some(next_len) = self.bytes.len().checked_add(buffer.len()) else {
             self.limit_exceeded = true;
-            return Err(io::Error::new(
-                io::ErrorKind::Other,
-                "snapshot payload length overflow",
-            ));
+            return Err(io::Error::other("snapshot payload length overflow"));
         };
         if next_len > self.limit {
             self.limit_exceeded = true;
-            return Err(io::Error::new(
-                io::ErrorKind::Other,
-                "snapshot payload exceeds configured limit",
-            ));
+            return Err(io::Error::other("snapshot payload exceeds configured limit"));
         }
         self.bytes.extend_from_slice(buffer);
         Ok(buffer.len())
