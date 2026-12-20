@@ -70,18 +70,18 @@ Requirements: FR-004, FR-015; NFR-001, NFR-002, NFR-003, NFR-005, NFR-006, NFR-0
 
 ## 6. Acceptance criteria (frozen before implementation)
 
-- [ ] The engine uses only the active frontier and M03 outgoing/event APIs; it exposes no full-graph scan path and reports `full_graph_scan_count = 0`.
-- [ ] On a 100,000-neuron fixture with exactly 100 reachable active nodes, visited active nodes and processed edges remain bounded by the reachable subgraph and the frozen fixture's explicit upper bounds.
-- [ ] Increasing unrelated isolated neurons from 99,900 to 999,900 changes node-visit count by no more than 1% (the expected result is identical visit count).
-- [ ] Duplicate seeds are rejected before graph mutation; Top-K selection obeys per-region K and global/per-region budgets; equal scores use ascending `NeuronId` as deterministic tie-break.
-- [ ] Threshold inhibition rejects candidates at or below threshold; inhibitory signed currents reduce score and cannot create positive activation by themselves.
-- [ ] InputGate allow/reject decisions are deterministic and appear in the trace with the gate reason.
-- [ ] Maximum depth, per-step event budget, total activation budget, per-region budget and per-call step-advance budget are enforced; a suspended episode resumes to the same final report as an uninterrupted run.
-- [ ] Recall@K and False Activation Rate are both reported on frozen relevant/irrelevant target fixtures; lowering activation count alone is not a pass.
-- [ ] Every activation trace record identifies trigger event(s), source, synapse, target, depth/path, score and decision/reason.
-- [ ] The same graph fixture, seeds, policy, gate and budgets produce identical active set, trace ordering and counters in 100 fresh runs.
-- [ ] M03 graph state is unchanged by the activation policy except for the documented scheduler step, last-spike markers and event queue changes.
-- [ ] Windows/Linux exact-head CI, fresh-checkout repeat, AI Verifier and M04 Gate all pass; demo and informational benchmark run on both OS.
+- [x] The engine uses only the active frontier and M03 outgoing/event APIs; it exposes no full-graph scan path and reports `full_graph_scan_count = 0`.
+- [x] On a 100,000-neuron fixture with exactly 100 reachable active nodes, visited active nodes and processed edges remain bounded by the reachable subgraph and the frozen fixture's explicit upper bounds.
+- [x] Increasing unrelated isolated neurons from 99,900 to 999,900 changes node-visit count by no more than 1% (the expected result is identical visit count).
+- [x] Duplicate seeds are rejected before graph mutation; Top-K selection obeys per-region K and global/per-region budgets; equal scores use ascending `NeuronId` as deterministic tie-break.
+- [x] Threshold inhibition rejects candidates at or below threshold; inhibitory signed currents reduce score and cannot create positive activation by themselves.
+- [x] InputGate allow/reject decisions are deterministic and appear in the trace with the gate reason.
+- [x] Maximum depth, per-step event budget, total activation budget, per-region budget and per-call step-advance budget are enforced; a suspended episode resumes to the same final report as an uninterrupted run.
+- [x] Recall@K and False Activation Rate are both reported on frozen relevant/irrelevant target fixtures; lowering activation count alone is not a pass.
+- [x] Every activation trace record identifies trigger event(s), source, synapse, target, depth/path, score and decision/reason.
+- [x] The same graph fixture, seeds, policy, gate and budgets produce identical active set, trace ordering and counters in 100 fresh runs.
+- [x] M03 graph state is unchanged by the activation policy except for the documented scheduler step, last-spike markers and event queue changes.
+- [x] Windows/Linux exact-head CI, fresh-checkout repeat, AI Verifier and M04 Gate all pass; demo and informational benchmark run on both OS.
 
 ## 7. Frozen test and benchmark commands
 
@@ -107,3 +107,9 @@ The benchmark uses the frozen 100k/100-reachable and 1M/100-reachable fixtures, 
 - AI Technical Lead decision: READY for implementation; PR #13 is merged and final PR-head Windows/Linux Documentation/Rust CI passed.
 - AI Verifier: planning review required.
 - Owner authorization required: NO (routine R2 technical work is delegated).
+
+
+## Implementation acceptance record — 2026-12-21
+
+All 12 frozen acceptance criteria above are checked against `docs/gates/M04_IMPLEMENTATION_GATE_REVIEW_2026-12-21.md`. Exact-head Documentation/Rust CI passed on Windows 2025 and Ubuntu 24.04; the 21-test M04 integration suite, demo, benchmark and read-only Verifier all passed. CP-M04-001-002 and CP-M04-001-003 are approved implementation clarifications; M04 v1.0 reference vectors remain unchanged and v1.1 is frozen.
+

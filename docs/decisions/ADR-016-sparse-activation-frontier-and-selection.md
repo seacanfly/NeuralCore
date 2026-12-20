@@ -59,3 +59,14 @@ M03 supplies generation-safe graph identities, directed sparse adjacency and a d
 ## Revisit conditions
 
 Revisit only if frozen tests show that one-activation-per-episode, left-to-right score aggregation or event-budget truncation prevents the required Recall@K / False Activation Rate behavior. Any change requires a versioned proposal and new reference vectors before implementation.
+
+
+## Implementation clarification — continuation integrity (CP-M04-001-002)
+
+The accepted rule in Decision 7 that forbids external graph or region-map mutation between suspension and resume is enforced as follows:
+
+- `SparseGraph` maintains an internal O(1) mutation revision. Successful graph topology, synapse-parameter, spike-scheduling and step-drain mutations advance it; failed operations do not.
+- `ActivationContinuation` captures the expected graph revision after every engine-owned graph mutation. Resume rejects if the same graph instance has since changed.
+- Region assignments use the immutable, cloneable `RegionAssignments` handle backed by `Arc<BTreeMap<NeuronId, RegionId>>`. The continuation retains the same shared allocation; resume requires pointer identity. Safe Rust cannot mutate the shared map in place, and constructing a changed map produces a different handle that cannot resume the old episode.
+- This enforces the no-change contract in O(1) without scanning or cloning the full map. It does not change activation scoring, candidate selection, event ordering, budgets, trace results or persistence scope.
+- Graph mutation enforcement: `docs/changes/CP-M04-001-002-continuation-integrity.md`; immutable region-map enforcement: `docs/changes/CP-M04-001-003-immutable-region-assignments.md`.

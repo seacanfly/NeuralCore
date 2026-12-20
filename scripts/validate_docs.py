@@ -41,6 +41,9 @@ REQUIRED_FILES = (
     "docs/FEATURE_VERIFICATION_CATALOG.md",
     "docs/FEATURE_VERIFICATION_STANDARD.md",
     "docs/AI_INTERRUPTION_RECOVERY.md",
+    "docs/changes/CP-M04-001-001-topk-seed-inclusive-budget.md",
+    "docs/changes/CP-M04-001-002-continuation-integrity.md",
+    "docs/changes/CP-M04-001-003-immutable-region-assignments.md",
     "templates/WORKSTREAM_CHECKPOINT.md",
     "workstreams/M04-001.md",
     "templates/FEATURE_VERIFICATION_CARD.md",
@@ -493,8 +496,15 @@ def main() -> int:
 
     if m04_checkpoint.is_file():
         checkpoint_text = m04_checkpoint.read_text(encoding="utf-8")
-        for required in (
+        valid_execution_states = (
+            "Execution status: ACTIVE",
             "Execution status: BLOCKED",
+            "Execution status: PAUSED",
+            "Execution status: COMPLETE",
+        )
+        if not any(state in checkpoint_text for state in valid_execution_states):
+            errors.append("active M04 workstream checkpoint is missing a recognized execution status")
+        for required in (
             "Live main SHA:",
             "Task branch live HEAD:",
             "mergeable: false",
