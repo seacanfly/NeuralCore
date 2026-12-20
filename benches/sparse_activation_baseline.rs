@@ -86,7 +86,18 @@ fn peak_working_set_bytes() -> Option<u64> {
 
 fn run_fixture(
     total_neurons: usize,
-) -> (usize, usize, usize, usize, usize, usize, f64, f64, u128, Option<u64>) {
+) -> (
+    usize,
+    usize,
+    usize,
+    usize,
+    usize,
+    usize,
+    f64,
+    f64,
+    u128,
+    Option<u64>,
+) {
     let started = Instant::now();
     let mut graph = SparseGraph::new();
     let mut neurons: Vec<NeuronId> = Vec::with_capacity(total_neurons);
