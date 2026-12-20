@@ -59,6 +59,10 @@ impl SlotAllocator {
         })
     }
 
+    pub(crate) fn occupied_count(&self) -> usize {
+        self.slots.iter().filter(|state| state.occupied).count()
+    }
+
     pub(crate) fn snapshot(&self) -> SlotAllocatorSnapshot {
         SlotAllocatorSnapshot {
             slots: self
