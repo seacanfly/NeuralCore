@@ -24,7 +24,7 @@ Repository Actions secrets:
 
 The two provider IDs must differ. Endpoint URLs must be HTTPS. Tokens are sent only as bearer authorization to the configured endpoint; they are never included in the prompt or source archive. The bridge receives the tracked repository source archive, task/checkpoint metadata, and (when relevant) CI diagnostics.
 
-**Privacy boundary:** this sends tracked private repository source and diagnostics to the two explicitly configured provider endpoints. Do not configure an endpoint unless its operator and data handling are trusted. No endpoint or secret is configured by this PR. Until both roles are configured, detection remains read-only and automatic model execution stays disabled. This repository cannot silently select a third-party provider or create credentials on the Owner's behalf.
+**Privacy boundary:** this sends tracked repository source and diagnostics to the two explicitly configured provider endpoints. Do not configure an endpoint unless its operator and data handling are trusted. No endpoint or secret is configured by this PR. Until both roles are configured, detection remains read-only and automatic model execution stays disabled. This repository cannot silently select a third-party provider or create credentials on the Owner's behalf.
 
 ## 2. Stable request/response contract
 
