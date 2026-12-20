@@ -5,7 +5,8 @@
 - Planning decision: READY
 - Review date: 2026-12-20
 - PR: #13 — `docs: freeze M04 sparse activation contract and reference vectors`
-- Planning branch: `planning/M04-001-sparse-activation`
+- Planning branch: `planning/M04-001-sparse-activation` (merged via PR #13).
+- Main merge commit: `d6046cf5dce47a503d79c029f7bcbc266eceb28a`.
 - Planning PR head tested: `e05c9e6aa203369cfae89337d128067daea23bf9`
 - Dependency: M03-001 ACCEPTED and merged at `f5537ed2581bad56cc1555b5d57c4946ad346d1c`
 - Frozen ADR: ADR-016
@@ -13,7 +14,7 @@
 
 ## 1. Planning decision
 
-**READY FOR IMPLEMENTATION after PR #13 merges and final PR-head CI passes.**
+**READY FOR IMPLEMENTATION.** PR #13 is merged; final PR-head CI and main push CI passed.
 
 This is a planning gate, not M04 implementation acceptance. No M04 source code is included in PR #13.
 
@@ -44,7 +45,7 @@ M03-001 is ACCEPTED and merged. The M03 graph provides generation-safe IDs, spar
 - Rust CI: [50540784786](https://github.com/seacanfly/NeuralCore/actions/runs/50540784786), Ubuntu/Windows PASS.
 - AI Verifier planning review: PASS, PR comment `7874875287`; final planning Gate confirmation: PASS, PR comment `7874899883`.
 
-The final PR head including this planning review and READY status `5f1449b84992939272f99e999039598e2b371bfc` passed Documentation CI `50540963376` and Rust CI `50540963303` on Ubuntu 24.04 and Windows 2025.
+The final PR head including this planning review and READY status `5f1449b84992939272f99e999039598e2b371bfc` passed Documentation CI `50540963376` and Rust CI `50540963303` on Ubuntu 24.04 and Windows 2025. The final task/Gate documentation head `063b58534fcd9e656c62f46f70c0469ca2a2b8a1` also passed exact-head Documentation CI `50541120645` and Rust CI `50541120650` on Ubuntu/Windows. PR #13 merged to main at `d6046cf5dce47a503d79c029f7bcbc266eceb28a`; main push Documentation CI `50541246356` and Rust CI `50541246312` passed.
 
 ## 6. Scope guard
 
@@ -52,4 +53,4 @@ No M04 implementation code, third-party dependency, plasticity, learning, knowle
 
 ## 7. Next step
 
-After PR #13 merges and final CI passes, M04-001 is READY on `feat/M04-001-sparse-activation`. Implementation must follow the frozen task/ADR/vectors; no scope expansion without a versioned change proposal.
+M04-001 is READY for implementation on `feat/M04-001-sparse-activation`. The branch must be based on current main `d6046cf5dce47a503d79c029f7bcbc266eceb28a`. Implementation must follow the frozen task/ADR/vectors; no scope expansion without a versioned change proposal. M04 implementation is not yet present on main.
