@@ -12,7 +12,7 @@
 | Latest main Repository Backup | Run 50628961750；bundle verify、clean restore 和恢復副本文件驗證 PASS |
 | Active workstream | M04-001；唯一執行 checkpoint：workstreams/M04-001.md |
 | Active PR | PR #14；feat/M04-001-sparse-activation；head bc35bc520d6d557d8766e40c57966a854817024e |
-| PR #14 live integration | 13 commits ahead／4 commits behind current main；GitHub mergeable=false；禁止直接合併或堆疊新功能程式碼 |
+| PR #14 live integration | histories diverged；GitHub mergeable=false；ahead／behind 必須每次從 live compare 重查；禁止直接合併或堆疊新功能程式碼 |
 | M04 exact-head historical CI | Docs CI #50616938272、Rust CI #50616938288 曾在 PR head bc35bc5 的 Windows／Ubuntu 通過；不代表同步後的新 head 已通過 |
 | Local Owner clone／working tree | UNKNOWN；AI 不可推斷 Owner 電腦的未提交狀態 |
 | Release / tags | 尚無正式產品 release |
