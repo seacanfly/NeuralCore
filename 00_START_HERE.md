@@ -2,7 +2,7 @@
 
 > 文件版本：0.4.0  
 > 文件日期：2026-12-20  
-> 專案狀態：M00–M03 已 ACCEPTED 並合併；M04 planning Gate 已 READY，M04-001 實作正在進行。遠端 main HEAD：`d6046cf5dce47a503d79c029f7bcbc266eceb28a`；main 的 Documentation CI、Rust CI 和 Repository Backup 均成功  
+> 專案狀態：M00–M03 已 ACCEPTED 並合併；M04-001 planning Gate READY；M04 runtime implementation 正在 PR #14（head `e40c241c3a42ff0c2c0076168afaf0c655788a4f`）開發，尚未通過驗收或合併。README 單獨列出具體功能狀態、測試及手動重現手順  
 > 暫定專案名稱：NeuralCore（可在不改變架構的前提下更名）
 
 ## 1. 專案一句話定義
@@ -11,9 +11,7 @@ NeuralCore 是一個以 Rust 建立、可持續學習的動態神經計算核心
 
 ## 2. 給任何 AI 開發助手的第一段指示
 
-Owner 的功能狀態、測試結果與手動重現步驟以 [README.md](README.md) 為第一個閱讀入口；README 的 ✅／🔄／❌／⏳ 圖示規則不得混淆 Gate 狀態。
-
-請先閱讀本檔案，再依序閱讀：
+請先閱讀本檔案，再查看 `README.md` 的功能狀態圖示、已完成內容、自動測試和手動重現手順；之後再依序閱讀：
 
 1. `AGENTS.md` — 所有 AI／貢獻者必須遵守的規則。
 2. `PROJECT_LEDGER.md` — 即時狀態、active task、commit 與測試紀錄。

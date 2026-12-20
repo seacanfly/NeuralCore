@@ -3,11 +3,13 @@
 - Task ID: `M04-001`
 - Milestone: M04 / V0.4
 - Risk level: R2
-- Planning Gate: READY (PR #13 merged)
-- Implementation Status: IN_PROGRESS
-- Implementation baseline branch and commit: `main` at `d6046cf5dce47a503d79c029f7bcbc266eceb28a`
-- Planning branch: `planning/M04-001-sparse-activation`
-- Implementation branch: `feat/M04-001-sparse-activation`
+- Planning Status: READY (Planning Gate only)
+- Implementation Status: IN_PROGRESS — PR #14
+- Planning baseline: `main` at `d6046cf5dce47a503d79c029f7bcbc266eceb28a` (PR #13 merged).
+- Current main after docs PR #15: `8c21632c510f9019ded452ede8dd5de5244a258f`.
+- Current implementation PR #14 head: `e40c241c3a42ff0c2c0076168afaf0c655788a4f`; exact-head CI pending.
+- Planning branch: `planning/M04-001-sparse-activation` (merged into main via PR #13).
+- Implementation branch: `feat/M04-001-sparse-activation` (PR #14; first implementation slice committed; exact-head verification pending).
 - Previous dependency: M03-001 ACCEPTED and merged at `f5537ed2581bad56cc1555b5d57c4946ad346d1c`
 - Frozen ADR: `docs/decisions/ADR-016-sparse-activation-frontier-and-selection.md`
 - Frozen reference vectors: `docs/benchmarks/M04-001-sparse-activation-reference-vectors.md` v1.0.0
@@ -105,23 +107,17 @@ The benchmark uses the frozen 100k/100-reachable and 1M/100-reachable fixtures, 
 ## 9. Planning decision
 
 - Planning Gate Review: `docs/gates/M04_PLANNING_GATE_REVIEW_2026-12-20.md` — READY.
-- AI Technical Lead decision: READY for implementation after PR #13 merges and final PR-head Documentation/Rust CI passes.
+- AI Technical Lead decision: READY for implementation; PR #13 is merged and final PR-head Windows/Linux Documentation/Rust CI passed.
 - AI Verifier: planning review required.
 - Owner authorization required: NO (routine R2 technical work is delegated).
 
 
-## 10. Implementation progress (2026-12-20)
+## 10. Implementation progress and verification checkpoint
 
-Current state: **IN_PROGRESS — not yet VERIFIED or ACCEPTED**.
+State: **IN_PROGRESS — not yet VERIFIED or ACCEPTED**.
 
-The initial implementation slice contains:
-- `src/activation/mod.rs`: activation engine, policy and gate contracts, Top-K and threshold policies, budget enforcement, trace, suspension and resume.
-- `src/domain/activation.rs`: public activation domain contracts, budgets, trace/report/stats and Recall@K / False Activation Rate calculation.
-- `tests/sparse_activation.rs`: deterministic integration tests for frontier/path, Top-K tie-break, inhibition/threshold, gate, validation, budgets, continuation and metrics.
-- `examples/sparse_activation_demo.rs`: deterministic human-readable activation trace.
-- `benches/sparse_activation_baseline.rs`: frozen 100k/1M sparse scaling fixtures and five repetitions.
-- M03 graph instance identity token to bind an in-memory continuation to its originating graph.
+The initial slice contains `src/activation/mod.rs` (engine, policies, gate, budgets, trace and continuation), `src/domain/activation.rs` (public contracts and Recall/FAR), `tests/sparse_activation.rs` (11 integration test cases), `examples/sparse_activation_demo.rs`, and `benches/sparse_activation_baseline.rs`. `src/graph/sparse.rs` includes a graph identity token for continuation binding.
 
-These files have been authored but no exact-head CI result is claimed yet. The tests/Demo/benchmark must be executed by Windows/Linux CI; fresh-checkout repeat, Verifier, Gate and the final README/ledger evidence remain pending.
+CI on superseded head `b943d75` exposed root API re-export errors and a shadowed test helper. Both were fixed in `e40c241c3a42ff0c2c0076168afaf0c655788a4f`; the new exact-head CI has not yet confirmed the fix. No M04 test is claimed PASS before new Ubuntu/Windows CI, fresh-checkout repeat, independent Verifier and implementation Gate.
 
-Specification reconciliation note: reference vector section 2 says global budget 2 while section 6 says global activation budget includes seeds. This implementation follows the seed-inclusive rule; for one seed plus two non-seed Top-K winners the engine budget is 3. This is disclosed and must be reviewed by Verifier/Gate without silently changing the frozen acceptance threshold.
+Specification reconciliation: reference vector section 2 says global budget 2 while section 6 says global activation budget includes seeds. Implementation follows the explicit seed-inclusive rule; one seed plus two non-seed winners needs total budget 3. This conflict remains disclosed for Verifier/Gate review.

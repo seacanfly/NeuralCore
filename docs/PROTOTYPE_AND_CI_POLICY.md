@@ -1,6 +1,6 @@
 # Prototype, Testing, CI and CD Policy
 
-> Binding repository policy. Current baseline: M00, M01 and M02 / V0.2 single-neuron LIF dynamics are ACCEPTED and merged; M02 post-merge Windows/Linux CI and Repository Backup passed. M03-001 task brief, ADR-015 and reference vectors v1.0.0 are frozen; M03 implementation is ACCEPTED and merged by PR #11; post-merge Windows/Linux CI and Repository Backup passed.
+> Binding repository policy. Current baseline: M00–M03 are ACCEPTED and merged. M04-001 planning Gate is READY and PR #13 is merged at `d6046cf5dce47a503d79c029f7bcbc266eceb28a`; final Windows/Linux Documentation/Rust CI and AI planning verifier passed. M04 implementation is IN_PROGRESS on PR #14; source/tests/demo/benchmark exist on that branch but exact-head CI and implementation Gate are pending. M05 remains PLANNED.
 
 
 ## 1. Decision summary
@@ -16,7 +16,7 @@
 
 ### 2.1 Do not build a speculative full prototype now
 
-M00 was documentation/governance only and M01 established engineering infrastructure. M02-001 is the first accepted feature-level prototype and is deliberately limited to one deterministic LIF neuron plus a replaceable model contract. M03-001 graph/event fixtures were frozen before implementation; graph implementation is ACCEPTED and merged, with post-merge CI and Repository Backup verified. Learning/plasticity prototypes remain deferred.
+M00 was documentation/governance only and M01 established engineering infrastructure. M02-001 is the first accepted feature-level prototype and is deliberately limited to one deterministic LIF neuron plus a replaceable model contract. M03-001 graph/event fixtures were frozen before implementation; graph implementation is ACCEPTED and merged, with post-merge CI and Repository Backup verified. M04-001 activation fixtures, ADR-016 and reference vectors v1.0.0 are frozen; its planning Gate is READY, but implementation/test/demo/benchmark are not yet on main. Learning/plasticity prototypes remain deferred.
 
 ### 2.2 Build a small proof at the right milestone
 

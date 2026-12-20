@@ -2,13 +2,19 @@
 
 ## Unreleased — M04 selective sparse activation (IN_PROGRESS)
 
-- M04 planning Gate READY; implementation started on isolated task branch `feat/M04-001-sparse-activation`.
-- Added the first implementation slice for model-agnostic active-frontier propagation, replaceable Top-K/threshold policies and InputGate, activation budgets, decision/path trace, in-memory continuation and quality metric calculation.
-- Added M04 integration tests, deterministic demonstration and 100k/1M sparse-scaling benchmark harness.
-- Added M04 build/CI commands and owner-facing manual reproduction instructions to README.
-- **Not yet accepted:** exact-head Windows/Linux CI, fresh-checkout repeat, AI Verifier and M04 Gate are still required. Do not treat this entry as a release or completed capability.
+- Implementation PR #14 adds the first active-frontier activation slice, policies/gate, budgets, trace, continuation, metrics, integration tests, Demo and sparse-scaling benchmark.
+- M04 exact-head Windows/Linux CI, fresh-checkout repeat, independent Verifier and implementation Gate remain pending; no M04 capability is marked accepted.
+- README separates accepted main coverage from the M04 implementation branch and includes manual commands and expected output.
 
-# Changelog
+
+## 0.4.0 planning baseline — M04 selective sparse activation (READY)
+
+- M04-001 planning brief, ADR-016 and reference vectors/benchmark v1.0.0 frozen before implementation.
+- Planning Gate Review is READY; AI Verifier planning review PASS.
+- Planning PR #13 merged to main at `d6046cf5dce47a503d79c029f7bcbc266eceb28a`.
+- Final planning head `063b58534fcd9e656c62f46f70c0469ca2a2b8a1` passed Windows/Linux Documentation CI `50541120645` and Rust CI `50541120650`.
+- M04 implementation has not started; no activation source, feature tests, demo or benchmark is included in this planning release.
+
 
 ## 0.3.0 — M03 sparse graph (Gate ACCEPTED and merged)
 
