@@ -1,0 +1,108 @@
+# M05-001 Versioned Snapshot and Restore — Verification Guide
+
+> **Status: implementation in progress; this guide verifies the current M05-001 snapshot codec only.**
+> Passing these commands does not mean M05 as a whole is accepted. Atomic disk storage (M05-002) and schema migration (M05-003) are not implemented in this slice.
+
+## 1. What this slice verifies
+
+M05-001 adds a versioned in-memory snapshot codec for CoreConfig, SparseGraph and supported LIF model state.
+
+- Fixed binary envelope: magic, format version, schema version, generation, payload length and SHA-256.
+- UTF-8 JSON payload with explicit DTOs; live runtime objects are not serialized directly.
+- SparseGraph restore preserves neuron/synapse IDs, slot generations, retired slots, free-list order, pending event IDs, delivery steps, signed currents, current step and next event ID.
+- Derived adjacency, incoming/outgoing indexes and event queue structures are rebuilt from authoritative records.
+- LIF parameters and dynamic state are validated and restored.
+- An outstanding M04 ActivationContinuation lease blocks snapshot capture. Pending graph events remain snapshot-able after the continuation is completed or dropped.
+- Restore builds a new state and never mutates an existing live graph on decode/validation failure.
+
+Disk I/O, atomic two-slot storage, file-system durability, corruption fallback and schema migration are explicitly deferred.
+
+## 2. Preconditions and exact source revision
+
+- Supported CI platforms: Windows 2025 (x86_64-pc-windows-msvc) and Ubuntu 24.04 (x86_64-unknown-linux-gnu).
+- Required tools: Git; Rustup; Rust 1.100.1 stable; Cargo; rustfmt; Clippy. The repository rust-toolchain.toml selects the toolchain and components.
+- Private repository read access: https://github.com/seacanfly/NeuralCore.
+- No GPU, API key, external dataset or environment variable is required.
+- M05-001 source/test baseline: f7405ac4ebb97654d95bb77ff901a33cd90f83ae.
+- All commands run from the repository root.
+
+Fresh clone (PowerShell or Bash):
+
+```bash
+git clone https://github.com/seacanfly/NeuralCore.git
+cd NeuralCore
+git fetch origin
+git switch --detach f7405ac4ebb97654d95bb77ff901a33cd90f83ae
+git status --short
+git rev-parse HEAD
+rustc --version --verbose
+cargo --version
+```
+
+The git rev-parse HEAD output must equal the exact source/test SHA above. If the code changes, update this guide's SHA and rerun all exact-head checks; do not reuse old test results.
+
+For an existing clone, run git status --short first. If it prints anything, save/commit your own work and stop. Do not switch branches, reset, clean or overwrite a dirty working tree. Only when the output is empty, fetch origin and checkout the pinned SHA.
+
+## 3. M05-001 focused tests
+
+```bash
+cargo test --test persistence_snapshot --locked
+cargo test --lib graph::ids::tests::snapshot_round_trip_preserves_free_list_order_and_retired_slots --locked
+cargo test --lib graph::ids::tests::snapshot_rejects_duplicate_or_invalid_free_slots --locked
+cargo test --lib graph::sparse::tests::graph_snapshot_rejects_stale_synapse_endpoint_and_invalid_weight --locked
+cargo test --lib graph::sparse::tests::restored_graph_has_new_identity_and_zero_mutation_revision --locked
+cargo test --lib persistence::snapshot::tests --locked
+```
+
+Every command must exit 0. The integration target currently contains four M05 snapshot tests; the unit tests cover allocator free-list/retired-slot fidelity, graph validation, identity reset, invalid LIF state and unsupported model descriptors.
+
+## 4. What each focused test checks
+
+| Test | Purpose |
+|---|---|
+| snapshot_round_trip_preserves_graph_allocators_events_and_lif_state | Encode/decode a graph with three neurons, excitatory/inhibitory synapses, pending events and three LIF models; compare IDs, stats, topology, state and subsequent event delivery order. |
+| snapshot_rejects_active_activation_continuation_but_allows_dropped_one | An outstanding continuation blocks capture; dropping it releases the lease, and the pending graph event queue remains snapshot-able. |
+| snapshot_rejects_checksum_magic_length_and_trailing_data_corruption | Reject wrong magic, truncated header, checksum mismatch, declared payload length mismatch and trailing bytes. |
+| snapshot_rejects_unsupported_versions_and_resource_limits | Reject unsupported format/schema versions and configured payload-size overflow. |
+| snapshot_round_trip_preserves_free_list_order_and_retired_slots | Preserve allocator LIFO reuse order, incremented generations and retired slots across restore. |
+| snapshot_rejects_duplicate_or_invalid_free_slots | Reject duplicate free-list entries and allocator inconsistencies. |
+| graph_snapshot_rejects_stale_synapse_endpoint_and_invalid_weight | Reject stale graph references and NaN/invalid synapse weights before restore. |
+| restored_graph_has_new_identity_and_zero_mutation_revision | Restored graph receives a new process-local identity and zero mutation revision; old continuations cannot be reused. |
+| decoder_rejects_non_finite_or_invalid_lif_state_after_checksum_passes | Recompute a valid checksum around an invalid LIF voltage and ensure domain validation still rejects it. |
+| decoder_rejects_unsupported_neuron_model_descriptor | Reject unsupported model IDs even when the envelope checksum is valid. |
+
+## 5. Full workspace regression
+
+```bash
+cargo fmt --all -- --check
+cargo check --workspace --all-targets --locked
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+cargo test --workspace --locked
+cargo doc --workspace --no-deps --locked
+cargo build --workspace --all-targets --locked
+```
+
+Every command must exit 0. The full workspace test protects M00–M04 behavior as well as M05-001.
+
+## 6. Demo and existing benchmark regression
+
+```bash
+cargo run --example sparse_activation_demo --locked
+cargo bench --bench sparse_activation_baseline --locked
+```
+
+The M04 demo and benchmark are regression checks; they are not M05 persistence performance evidence. A dedicated snapshot encode/decode benchmark and disk-store benchmark will be added in the appropriate later slice.
+
+## 7. Exit codes and failure reporting
+
+Check the exit code immediately after every command. In PowerShell inspect $LASTEXITCODE; in Bash run echo $?. Zero means pass; non-zero means fail. Do not hide an earlier failure behind a later successful command.
+
+For a failure, preserve:
+1. exact git rev-parse HEAD;
+2. OS version, CPU model, rustc --version --verbose and cargo --version;
+3. full command and full output;
+4. exact test name and assertion;
+5. whether the failure occurred on Windows, Ubuntu or both.
+
+Do not remove tests, change frozen expected values or weaken validation to make CI green. M05-001 is only the in-memory snapshot/restore slice; M05-002 and M05-003 still require their own tests, Verifier and Gate.
