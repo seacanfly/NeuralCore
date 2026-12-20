@@ -11,7 +11,7 @@
 | Latest main Rust CI | Run 50631614744；Windows／Ubuntu PASS，所有 workspace checks／tests／demo／benchmark steps 完成 |
 | Latest main Repository Backup | Run 50631614738；bundle verify、clean restore 和恢復副本文件驗證 PASS |
 | Active workstream | M04-001；唯一執行 checkpoint：workstreams/M04-001.md |
-| Active PR | PR #36；recovery/M04-001-resume-final；code-verification parent head c6f852e2049cb534bf1f22abd616504690ba30fe |
+| Active PR | PR #37；recovery/M04-001-resume-final-2；checkpoint/catalog parent head 3907a34a91ebff9e4796ce1bcf8110ae0a3fa17c; verified code head c6f852e2049cb534bf1f22abd616504690ba30fe |
 | PR #14 historical integration | histories diverged；GitHub mergeable=false；保留原 PR／branch，不可直接合併。PR #35 continues from the clean main-based, zero-behind code-verification branch; re-fetch live compare |
 | M04 exact-head CI | PR #34 Docs #50636618036、Rust #50636618105 PASS on Windows／Ubuntu at exact head c6f852e; PR #36 contains the corrected checkpoint labels and requires its own exact-head CI |
 | Local Owner clone／working tree | UNKNOWN；AI 不可推斷 Owner 電腦的未提交狀態 |
@@ -24,7 +24,7 @@
 - Checkpoint：workstreams/M04-001.md
 - Recovery policy：docs/AI_INTERRUPTION_RECOVERY.md
 - Task Brief：tasks/M04-001-sparse-activation.md
-- Active PR：https://github.com/seacanfly/NeuralCore/pull/36
+- Active PR：https://github.com/seacanfly/NeuralCore/pull/37
 - Historical PR #14：https://github.com/seacanfly/NeuralCore/pull/14 (diverged; do not merge as-is)
 - 下一個動作：按 checkpoint 在 PR #35 分支開始下一個已規劃的 M04 implementation slice；先 fetch live refs 並更新 checkpoint。
 
