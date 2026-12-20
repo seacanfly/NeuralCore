@@ -16,6 +16,7 @@ from ai_auto_resume import (  # noqa: E402
     has_attempt_marker,
     has_open_recovery_pr,
     is_recovery_branch,
+    is_same_repository_pr,
     is_stale,
 )
 
@@ -69,6 +70,13 @@ class ResumeGuardTests(unittest.TestCase):
         self.assertTrue(has_attempt_marker(comments, "M05-001", sha))
         self.assertFalse(has_attempt_marker(comments, "M05-002", sha))
         self.assertFalse(has_attempt_marker(comments, "M05-001", "b" * 40))
+
+    def test_auto_resume_rejects_fork_pull_requests(self) -> None:
+        same_repo = {"head": {"repo": {"full_name": "seacanfly/NeuralCore"}}}
+        fork = {"head": {"repo": {"full_name": "contributor/NeuralCore"}}}
+        self.assertTrue(is_same_repository_pr(same_repo, "seacanfly/NeuralCore"))
+        self.assertFalse(is_same_repository_pr(fork, "seacanfly/NeuralCore"))
+        self.assertFalse(is_same_repository_pr({}, "seacanfly/NeuralCore"))
 
     def test_only_bot_recovery_pr_for_same_base_blocks_another_attempt(self) -> None:
         prs = [
