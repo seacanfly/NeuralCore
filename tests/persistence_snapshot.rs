@@ -52,7 +52,7 @@ fn lif_models(ids: [NeuronId; 3]) -> BTreeMap<NeuronId, LifNeuron> {
 #[test]
 fn snapshot_round_trip_preserves_graph_allocators_events_and_lif_state() {
     let config = CoreConfig::new("m05-roundtrip").unwrap();
-    let (graph, ids) = graph_fixture();
+    let (mut graph, ids) = graph_fixture();
     let models = lif_models(ids);
 
     let encoded = SnapshotCodec::encode(&config, &graph, &models, 42).unwrap();
@@ -133,7 +133,7 @@ fn snapshot_rejects_active_activation_continuation_but_allows_dropped_one() {
     drop(continuation);
     let encoded = SnapshotCodec::encode(&config, &graph, &BTreeMap::new(), 1).unwrap();
     let restored = SnapshotCodec::decode(&encoded).unwrap();
-    assert_eq!(restored.graph.pending_event_count(), 1);
+    assert_eq!(restored.graph.stats().pending_event_count, 1);
 }
 
 #[test]
