@@ -7,6 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
+from validate_docs import active_workstream_ids_from_ledger  # noqa: E402
 from ai_auto_resume import (  # noqa: E402
     active_task_ids,
     auto_resume_configured,
@@ -26,6 +27,26 @@ from ai_auto_resume import (  # noqa: E402
 
 
 class ActiveTaskParsingTests(unittest.TestCase):
+    def test_docs_validator_parses_active_workstream_markdown(self) -> None:
+        ledger = """
+- **M04-001** — COMPLETE / ACCEPTED / MERGED
+- **M05-001** — IN_PROGRESS (implementation active)
+- **M06-001** — PLANNED
+"""
+        self.assertEqual(active_workstream_ids_from_ledger(ledger), ["M05-001"])
+
+    def test_docs_validator_finds_blocked_workstream_and_rejects_ambiguity(self) -> None:
+        blocked = "- **M05-001** — BLOCKED (awaiting exact-head CI)"
+        self.assertEqual(active_workstream_ids_from_ledger(blocked), ["M05-001"])
+        ambiguous = (
+            "- **M05-001** — IN_PROGRESS\n"
+            "- **M05-002** — BLOCKED\n"
+        )
+        self.assertEqual(
+            active_workstream_ids_from_ledger(ambiguous),
+            ["M05-001", "M05-002"],
+        )
+
     def test_auto_resume_requires_explicit_secret_configured_flag(self) -> None:
         self.assertTrue(auto_resume_configured("true"))
         self.assertTrue(auto_resume_configured(" TRUE "))
