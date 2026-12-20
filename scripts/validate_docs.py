@@ -459,6 +459,7 @@ def main() -> int:
             "test_branch_comparison_rejects_behind_or_diverged_history",
             "test_recovery_controls_and_transient_ci_context_are_protected",
             "test_task_code_and_workstream_checkpoint_remain_editable",
+            "test_codex_actions_are_last_steps_and_share_global_lock",
         ):
             if required not in tests:
                 errors.append("AI auto-resume unit tests are missing case: " + required)
