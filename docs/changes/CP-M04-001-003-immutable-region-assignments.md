@@ -1,7 +1,7 @@
 # CP-M04-001-003 — Make continuation region assignments immutable
 
 - Task: M04-001
-- Status: APPROVED FOR IMPLEMENTATION by delegated AI Technical Lead
+- Status: IMPLEMENTED AND VERIFIED by exact-head Windows/Ubuntu CI and M04 Verifier
 - Date: 2026-12-21
 - Scope: M04 pre-acceptance API hardening
 - Related: ADR-016 §5 and §7; CP-M04-001-002
