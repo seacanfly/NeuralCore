@@ -38,7 +38,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     )?;
 
     let report = match outcome {
-        ActivationOutcome::Completed(report) => report,
+        ActivationOutcome::Completed(report) => *report,
         ActivationOutcome::Suspended { .. } => {
             return Err("demo unexpectedly suspended".into());
         }

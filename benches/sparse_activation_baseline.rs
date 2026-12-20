@@ -48,7 +48,7 @@ fn run_fixture(total_neurons: usize) -> (usize, usize, usize, f64, f64, u128) {
     )
     .expect("activation benchmark run")
     {
-        ActivationOutcome::Completed(report) => report,
+        ActivationOutcome::Completed(report) => *report,
         ActivationOutcome::Suspended { .. } => panic!("fixture should complete"),
     };
     let metrics = ActivationQualityMetrics::calculate(&report, &relevant, total_neurons - 100);

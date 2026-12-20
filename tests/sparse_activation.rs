@@ -26,7 +26,7 @@ fn budget() -> ActivationBudget {
 
 fn completed(outcome: ActivationOutcome) -> neuralcore::ActivationReport {
     match outcome {
-        ActivationOutcome::Completed(report) => report,
+        ActivationOutcome::Completed(report) => *report,
         ActivationOutcome::Suspended { .. } => panic!("episode should complete"),
     }
 }
@@ -527,7 +527,7 @@ fn zero_step_budget_suspends_and_resume_with_wrong_graph_is_rejected() {
     )
     .unwrap()
     {
-        ActivationOutcome::Suspended { continuation, .. } => continuation,
+        ActivationOutcome::Suspended { continuation, .. } => *continuation,
         ActivationOutcome::Completed(_) => panic!("expected suspension"),
     };
 

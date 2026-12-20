@@ -61,8 +61,8 @@ impl Error for ActivationErrorKind {}
 #[derive(Debug)]
 pub struct ActivationFailure {
     pub kind: ActivationErrorKind,
-    pub report: ActivationReport,
-    pub continuation: Option<ActivationContinuation>,
+    pub report: Box<ActivationReport>,
+    pub continuation: Option<Box<ActivationContinuation>>,
 }
 
 impl Display for ActivationFailure {
@@ -75,10 +75,10 @@ impl Error for ActivationFailure {}
 
 #[derive(Debug)]
 pub enum ActivationOutcome {
-    Completed(ActivationReport),
+    Completed(Box<ActivationReport>),
     Suspended {
-        report: ActivationReport,
-        continuation: ActivationContinuation,
+        report: Box<ActivationReport>,
+        continuation: Box<ActivationContinuation>,
     },
 }
 
@@ -453,8 +453,8 @@ fn run_loop<P: ActivationPolicy, G: InputGate>(
         if advances >= max_step_advances {
             let report = continuation.report.clone();
             return Ok(ActivationOutcome::Suspended {
-                report,
-                continuation,
+                report: Box::new(report),
+                continuation: Box::new(continuation),
             });
         }
         let next = match graph.current_step().checked_next() {
@@ -683,7 +683,7 @@ fn run_loop<P: ActivationPolicy, G: InputGate>(
         }
     }
 
-    Ok(ActivationOutcome::Completed(continuation.report))
+    Ok(ActivationOutcome::Completed(Box::new(continuation.report)))
 }
 
 fn activate_one(
@@ -776,7 +776,7 @@ fn decision_code(decision: ActivationDecision) -> &'static str {
 fn failure(kind: ActivationErrorKind, report: ActivationReport) -> ActivationFailure {
     ActivationFailure {
         kind,
-        report,
+        report: Box::new(report),
         continuation: None,
     }
 }
@@ -787,7 +787,7 @@ fn failure_with_continuation(
 ) -> ActivationFailure {
     ActivationFailure {
         kind,
-        report: continuation.report.clone(),
-        continuation: Some(continuation.clone()),
+        report: Box::new(continuation.report.clone()),
+        continuation: Some(Box::new(continuation.clone())),
     }
 }
