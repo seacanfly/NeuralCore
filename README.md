@@ -1,6 +1,6 @@
 # NeuralCore
 
-Rust-first neural computation core. M00–M03 provide an engineering/runtime baseline, a replaceable single-neuron LIF model, and a sparse directed graph with deterministic delayed event delivery. M04 selective sparse activation is in PR #14; its 15 integration tests pass on Windows／Ubuntu, but the PR and final Gate are not yet accepted. Learning, persistence and cognition-related capabilities remain unimplemented.
+Rust-first neural computation core. M00–M03 provide an engineering/runtime baseline, a replaceable single-neuron LIF model, and a sparse directed graph with deterministic delayed event delivery. M04 implementation has started on PR #14 for selective sparse activation; its 15 integration tests pass on Windows／Ubuntu, but the PR and final Gate are not yet accepted. Learning, persistence and cognition-related capabilities remain unimplemented.
 
 > **Status snapshot — 2026-12-20**  
 > Main: `e85639c3f45242d2fd35bfc5ff2985377bd366fc` · Private GitHub repository · Default branch: `main`  
