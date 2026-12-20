@@ -9,10 +9,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from ai_auto_resume import (  # noqa: E402
     active_task_ids,
+    branch_endpoint_path,
     attempt_marker,
     checkpoint_field,
     checkpoint_status,
     exact_ci_state,
+    execution_state_allows_resume,
     has_attempt_marker,
     has_open_recovery_pr,
     is_recovery_branch,
@@ -22,6 +24,20 @@ from ai_auto_resume import (  # noqa: E402
 
 
 class ActiveTaskParsingTests(unittest.TestCase):
+    def test_slash_in_git_branch_is_url_encoded_for_branch_api(self) -> None:
+        self.assertEqual(
+            branch_endpoint_path("feat/M05-001-snapshot-roundtrip-ready"),
+            "/branches/feat%2FM05-001-snapshot-roundtrip-ready",
+        )
+
+    def test_resume_state_guard_requires_force_for_manual_blocked_task(self) -> None:
+        self.assertTrue(execution_state_allows_resume("ACTIVE", "schedule", False))
+        self.assertFalse(execution_state_allows_resume("BLOCKED", "schedule", False))
+        self.assertFalse(execution_state_allows_resume("BLOCKED", "manual", False))
+        self.assertTrue(execution_state_allows_resume("BLOCKED", "manual", True))
+        self.assertTrue(execution_state_allows_resume("BLOCKED", "workflow_run", False))
+        self.assertFalse(execution_state_allows_resume("PAUSED", "workflow_run", False))
+
     def test_finds_exactly_the_active_task_row(self) -> None:
         ledger = """
 - **M04-001** — COMPLETE / ACCEPTED / MERGED
