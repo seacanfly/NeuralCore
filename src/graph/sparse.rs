@@ -1,6 +1,7 @@
 //! Sparse directed graph and deterministic delayed spike-event scheduler.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
 use crate::domain::{
@@ -35,6 +36,7 @@ pub struct SparseGraph {
     next_event_id: u64,
     identity: Arc<u8>,
     mutation_revision: u128,
+    active_continuations: Arc<AtomicUsize>,
 }
 
 impl Default for SparseGraph {
@@ -52,6 +54,7 @@ impl Default for SparseGraph {
             next_event_id: 1,
             identity: Arc::new(0),
             mutation_revision: 0,
+            active_continuations: Arc::new(AtomicUsize::new(0)),
         }
     }
 }
@@ -80,6 +83,16 @@ impl SparseGraph {
     fn mark_mutated(&mut self) {
         // A u128 revision cannot realistically wrap during the lifetime of a graph.
         self.mutation_revision = self.mutation_revision.wrapping_add(1);
+    }
+
+    /// Acquire an RAII lease for an outstanding in-memory activation continuation.
+    /// Snapshot capture is forbidden while this counter is non-zero.
+    pub(crate) fn acquire_continuation_lease(&self) -> ContinuationLease {
+        ContinuationLease::new(Arc::clone(&self.active_continuations))
+    }
+
+    pub(crate) fn active_continuation_count(&self) -> usize {
+        self.active_continuations.load(Ordering::Acquire)
     }
 
     pub fn add_neuron(&mut self) -> Result<NeuronId, GraphError> {
@@ -558,5 +571,25 @@ mod tests {
             graph.query_neuron(source).expect("source").last_spike_step,
             None
         );
+    }
+}
+
+/// RAII marker that prevents persistence snapshots while an activation
+/// continuation is outstanding. Dropping the continuation releases the lease.
+#[derive(Debug)]
+pub(crate) struct ContinuationLease {
+    active: Arc<AtomicUsize>,
+}
+
+impl ContinuationLease {
+    fn new(active: Arc<AtomicUsize>) -> Self {
+        active.fetch_add(1, Ordering::AcqRel);
+        Self { active }
+    }
+}
+
+impl Drop for ContinuationLease {
+    fn drop(&mut self) {
+        self.active.fetch_sub(1, Ordering::AcqRel);
     }
 }
