@@ -13,7 +13,7 @@ It has three entry points:
 2. **Stale active work:** every 15 minutes, the watchdog scans open same-repository task PRs. It may resume one ACTIVE or BLOCKED task only when its latest commit is at least 90 minutes old, both required exact-head CI workflows have completed, and no prior-attempt marker or recovery PR blocks it.
 3. **Manual recovery:** a repository maintainer may dispatch the workflow with an optional Task ID. The force input bypasses the inactivity delay and prior-attempt marker, but never bypasses branch identity, exact-head CI completion, unique checkpoint, or open-recovery-PR checks.
 
-A CI cancellation is not a pass. The watchdog will not resume while either required workflow is pending or running. A single repository-wide Actions concurrency lock serializes schedule, CI-completion and manual triggers so they cannot launch competing recovery agents.
+A CI cancellation is not a pass. The watchdog will not resume while either required workflow is pending or running. A single repository-wide Actions concurrency lock serializes schedule, CI-completion and manual triggers so they cannot launch competing recovery agents. GitHub Actions keeps up to 100 pending runs in this group (`queue: max`) rather than replacing an older pending CI-completion event with a newer schedule/manual event; excess beyond that bounded queue is still subject to GitHub's queue limit.
 
 ## 2. Recovery transaction
 
