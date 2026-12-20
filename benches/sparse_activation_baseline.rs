@@ -4,6 +4,7 @@
 //! 99,900 or 999,900 unrelated isolated neurons. Five repetitions per size.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 use std::env;
 #[cfg(target_os = "linux")]
 use std::fs;
@@ -130,7 +131,7 @@ fn run_fixture(total_neurons: usize) -> FixtureMeasurement {
     let report = match ActivationEngine::run(
         &mut graph,
         &[neurons[0]],
-        &BTreeMap::new(),
+        &Arc::new(BTreeMap::new()),
         &TopKPerRegionPolicy::new(100),
         &AllowAllGate,
         budget,
