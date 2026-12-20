@@ -462,7 +462,9 @@ mod tests {
 
         assert!(!graph.has_pending_events());
         assert_eq!(graph.pending_event_count(), 0);
-        graph.schedule_spike(source, SimStep::ZERO).expect("schedule");
+        graph
+            .schedule_spike(source, SimStep::ZERO)
+            .expect("schedule");
         assert!(graph.has_pending_events());
         assert_eq!(graph.pending_event_count(), 1);
         assert_eq!(graph.stats().pending_event_count, 1);
@@ -475,7 +477,14 @@ mod tests {
             .schedule_spike(source, SimStep::new(1))
             .expect("schedule again");
         assert!(graph.has_pending_events());
-        assert_eq!(graph.remove_synapse(synapse).expect("remove").cancelled_events.len(), 1);
+        assert_eq!(
+            graph
+                .remove_synapse(synapse)
+                .expect("remove")
+                .cancelled_events
+                .len(),
+            1
+        );
         assert!(!graph.has_pending_events());
         assert_eq!(graph.pending_event_count(), 0);
     }
