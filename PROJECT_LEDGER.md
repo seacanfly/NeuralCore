@@ -5,28 +5,28 @@
 | 項目 | 本次已核實結果 |
 |---|---|
 | Repository | seacanfly/NeuralCore（Private），default branch main |
-| Main SHA at latest recorded sync (2026-12-20) | 350dddf1f6b1e9436b5f7959d268a50556c8234b；每次任務開始仍須 fetch live main |
+| Main SHA after M04 merge (2026-12-21) | ce733cda74b59abf6f1c3c9fa0b15ed43ed0f667；每次任務開始仍須 fetch live main |
 | Main branch protection | protected=false；依 GOV-EXC-001 豁免，必須執行 PR／CI／Verifier／Integrator 補償流程 |
-| Latest main Documentation CI | Run 50631614778；Windows／Ubuntu PASS，測試 main 350dddf |
-| Latest main Rust CI | Run 50631614744；Windows／Ubuntu PASS，所有 workspace checks／tests／demo／benchmark steps 完成 |
-| Latest main Repository Backup | Run 50631614738；bundle verify、clean restore 和恢復副本文件驗證 PASS |
-| Active workstream | M04-001；唯一執行 checkpoint：workstreams/M04-001.md |
-| Active PR | PR #45；gate/M04-001-accepted；M04 implementation Gate accepted, final docs+code exact-head CI pending |
-| PR #14 historical integration | histories diverged；原 PR／branch 保留且未合併；PR #45 supersedes all intermediate recovery PRs and carries the accepted M04 implementation on a clean main-based branch |
-| M04 exact-head CI | PR #44 exact head cdf65d2: Docs #50642924793、Rust #50642924727 PASS on Windows 2025／Ubuntu 24.04; 21 M04 tests, Demo and Benchmark PASS on both OS. PR #45 repeats exact-head CI for final Gate docs |
+| Latest main Documentation CI | [Run 50643688296](https://github.com/seacanfly/NeuralCore/actions/runs/50643688296)；Windows／Ubuntu PASS，main ce733cda |
+| Latest main Rust CI | [Run 50643688300](https://github.com/seacanfly/NeuralCore/actions/runs/50643688300)；Windows／Ubuntu PASS，所有 workspace checks／tests／demo／benchmark steps 完成 |
+| Latest main Repository Backup | [Run 50643688280](https://github.com/seacanfly/NeuralCore/actions/runs/50643688280)；bundle verify、clean restore PASS；artifact 17372424897；SHA-256 `561a3679b6d720d0d1de8941ab686c93659033bcd5f89e5f64956a63f30a70e0` |
+| Active workstream | 無；M04-001 已 COMPLETE；下一個工作為 M05 persistence planning |
+| Active PR | 無；PR #45 已合併，merge commit ce733cda74b59abf6f1c3c9fa0b15ed43ed0f667 |
+| PR #14 historical integration | histories diverged；原 PR／branch 保留且未合併；PR #45 已合併；PR #37、#39–#44 均關閉且分支保留，不可另行合併 |
+| M04 exact-head CI | PR #44 exact head cdf65d2: Docs #50642924793、Rust #50642924727 Windows／Ubuntu PASS；PR #45 final head e729b57: Docs #50643383164、Rust #50643383064 Windows／Ubuntu PASS；21 tests、Demo、Benchmark PASS；post-merge main CI／Backup 全部 PASS |
 | Local Owner clone／working tree | UNKNOWN；AI 不可推斷 Owner 電腦的未提交狀態 |
 | Release / tags | 尚無正式產品 release |
 | License | 未選擇；不得自行新增或宣稱開源 |
 
 ### Active task pointer
 
-- **M04-001** — GATE ACCEPTED（PR #44 exact-head CI PASS；21 tests PASS；Verifier PASS；M04 Implementation Gate ACCEPTED；PR #45 final integration/merge pending）。
+- **M04-001** — COMPLETE / ACCEPTED / MERGED（PR #45；merge commit ce733cda；post-merge Documentation CI、Rust CI、Repository Backup 均 PASS）。
 - Checkpoint：workstreams/M04-001.md
 - Recovery policy：docs/AI_INTERRUPTION_RECOVERY.md
 - Task Brief：tasks/M04-001-sparse-activation.md
-- Active PR：https://github.com/seacanfly/NeuralCore/pull/37
+- Final merged PR：https://github.com/seacanfly/NeuralCore/pull/45
 - Historical PR #14：https://github.com/seacanfly/NeuralCore/pull/14 (diverged; do not merge as-is)
-- 下一個動作：完成 PR #45 final exact-head CI，合併 M04，執行 main push CI／backup，再啟動 M05 persistence planning。
+- 下一個動作：建立 M05 persistence Task Brief、ADR、reference fixtures 和 Planning Gate；Gate 通過前不開始 persistence implementation。
 
 ## 2. 最終目標與已接受架構基線
 
@@ -130,12 +130,12 @@ Owner-reserved actions remain as defined in GOV-AUTONOMY-001: final-goal changes
 
 所有詳細執行狀態、分支／PR compare、已完成工作、驗收缺口和下一個安全動作只記錄在 workstreams/M04-001.md；本節只作索引。
 
-- Execution status: GATE ACCEPTED；PR #44 exact-head Docs/Rust CI PASS on Windows／Ubuntu; 21 tests PASS; CP-M04-001-001／002／003 complete; v1.1.0 frozen; final Gate review ACCEPTED. PR #45 carries the final durable checkpoint, Gate record and canonical Catalog update.
-- Feature status: 以 docs/FEATURE_VERIFICATION_CATALOG.md 的 M04-001 唯一列為準；Gate 已 ACCEPTED，PR #45 merge pending。
+- Execution status: COMPLETE；M04 Gate ACCEPTED and PR #45 merged to main at ce733cda74b59abf6f1c3c9fa0b15ed43ed0f667. Post-merge Documentation CI #50643688296、Rust CI #50643688300、Repository Backup #50643688280 all PASS. 21 tests, demo and benchmark passed on Windows/Ubuntu.
+- Feature status: 以 docs/FEATURE_VERIFICATION_CATALOG.md 的 M04-001 唯一列為準；ACCEPTED／MERGED。
 - PR #14 historical head: bc35bc520d6d557d8766e40c57966a854817024e；不可直接合併。
 - PR #34 code-verification head: c6f852e2049cb534bf1f22abd616504690ba30fe；based on main 350dddf with 0 behind at verification.
 - Historical exact-head CI：Rust #50616938288、Docs #50616938272 在該 head 的 Windows／Ubuntu PASS。這些結果不可用來替同步後的新 head 背書。
-- Next action: merge PR #45 after exact-head CI／Verifier confirmation, verify main push CI and backup, then start M05 persistence planning.
+- Next action: start M05 persistence planning; no persistence code before M05 Planning Gate.
 - Do not mark M04 VERIFIED／ACCEPTED before its final implementation Gate.
 
 ### M05 — Persistence
