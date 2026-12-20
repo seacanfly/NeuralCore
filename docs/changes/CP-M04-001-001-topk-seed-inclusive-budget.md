@@ -1,6 +1,6 @@
 # Change Proposal CP-M04-001-001 — Clarify seed-inclusive Top-K fixture
 
-- Status: PROPOSED — pending independent Verifier
+- Status: APPROVED — separate read-only Verifier PASS (see `docs/gates/M04_IMPLEMENTATION_VERIFIER_REVIEW_2026-12-20.md`)
 - Date: 2026-12-20
 - Scope: M04-001 frozen reference-vector clarification only
 - Affected baseline: `docs/benchmarks/M04-001-sparse-activation-reference-vectors.md` v1.0.0
