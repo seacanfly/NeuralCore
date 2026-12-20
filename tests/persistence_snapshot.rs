@@ -158,8 +158,15 @@ fn snapshot_rejects_checksum_magic_length_and_trailing_data_corruption() {
         Err(SnapshotError::ChecksumMismatch)
     ));
 
+    let mut truncated = encoded[..10].to_vec();
+    assert!(matches!(
+        SnapshotCodec::decode(&truncated),
+        Err(SnapshotError::TruncatedHeader)
+    ));
+
     let mut bad_length = encoded.clone();
-    bad_length[22..30].copy_from_slice(&1u64.to_le_bytes());
+    let declared_len = (encoded.len() - 62) as u64 + 1;
+    bad_length[22..30].copy_from_slice(&declared_len.to_le_bytes());
     assert!(matches!(
         SnapshotCodec::decode(&bad_length),
         Err(SnapshotError::PayloadLengthMismatch)
