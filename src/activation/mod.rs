@@ -104,10 +104,10 @@ impl From<ActivationBudget> for EpisodeLimits {
 /// In-memory continuation. It is intentionally not serializable; M05 persists
 /// only completed, quiescent episodes. The caller must not mutate the graph
 /// between suspension and resume.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct ActivationContinuation {
     graph_identity: Arc<u8>,
-    regions: BTreeMap<NeuronId, RegionId>,
+    region_map_identity: usize,
     policy_fingerprint: String,
     gate_fingerprint: String,
     limits: EpisodeLimits,
@@ -293,7 +293,7 @@ impl ActivationEngine {
 
         let mut continuation = ActivationContinuation {
             graph_identity: graph.identity_token(),
-            regions: regions.clone(),
+            region_map_identity: std::ptr::from_ref(regions) as usize,
             policy_fingerprint,
             gate_fingerprint,
             limits: budget.into(),
@@ -354,6 +354,7 @@ impl ActivationEngine {
         run_loop(
             graph,
             continuation,
+            regions,
             policy,
             gate,
             budget.max_step_advances_per_call,
@@ -368,18 +369,19 @@ impl ActivationEngine {
         gate: &G,
         budget: ActivationBudget,
     ) -> Result<ActivationOutcome, ActivationFailure> {
-        validate_budget(budget)
-            .map_err(|error| failure_with_continuation(error.kind, &continuation))?;
+        if let Err(error) = validate_budget(budget) {
+            return Err(failure_with_continuation(error.kind, continuation));
+        }
         if !Arc::ptr_eq(&continuation.graph_identity, &graph.identity_token()) {
             return Err(failure_with_continuation(
                 ActivationErrorKind::ContinuationGraphMismatch,
-                &continuation,
+                continuation,
             ));
         }
-        if &continuation.regions != regions {
+        if continuation.region_map_identity != std::ptr::from_ref(regions) as usize {
             return Err(failure_with_continuation(
-                ActivationErrorKind::ContinuationSettingsMismatch("region map"),
-                &continuation,
+                ActivationErrorKind::ContinuationSettingsMismatch("region map instance"),
+                continuation,
             ));
         }
         if continuation.policy_fingerprint != policy.fingerprint() {
@@ -410,6 +412,7 @@ impl ActivationEngine {
         run_loop(
             graph,
             continuation,
+            regions,
             policy,
             gate,
             budget.max_step_advances_per_call,
@@ -444,6 +447,7 @@ fn validate_budget(budget: ActivationBudget) -> Result<(), ActivationFailure> {
 fn run_loop<P: ActivationPolicy, G: InputGate>(
     graph: &mut SparseGraph,
     mut continuation: ActivationContinuation,
+    regions: &BTreeMap<NeuronId, RegionId>,
     policy: &P,
     gate: &G,
     max_step_advances: usize,
@@ -462,7 +466,7 @@ fn run_loop<P: ActivationPolicy, G: InputGate>(
             None => {
                 return Err(failure_with_continuation(
                     ActivationErrorKind::Graph(GraphError::StepOverflow),
-                    &continuation,
+                    continuation,
                 ));
             }
         };
@@ -490,7 +494,7 @@ fn run_loop<P: ActivationPolicy, G: InputGate>(
         for event in due.iter().skip(processed_count) {
             let candidate = ActivationCandidate {
                 neuron_id: event.target,
-                region_id: region_of(&continuation.regions, event.target),
+                region_id: region_of(regions, event.target),
                 depth: continuation
                     .depths
                     .get(&event.source)
@@ -546,7 +550,7 @@ fn run_loop<P: ActivationPolicy, G: InputGate>(
             path.push(target);
             let candidate = ActivationCandidate {
                 neuron_id: target,
-                region_id: region_of(&continuation.regions, target),
+                region_id: region_of(regions, target),
                 depth,
                 score_na: score,
                 event_ids,
