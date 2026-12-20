@@ -1,4 +1,5 @@
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 use neuralcore::{
     ActivationBudget, ActivationCandidate, ActivationDecision, ActivationEngine, ActivationOutcome,
@@ -76,7 +77,7 @@ fn active_frontier_propagates_and_records_auditable_paths() {
         ActivationEngine::run(
             &mut graph,
             &[seed],
-            &BTreeMap::new(),
+            &Arc::new(BTreeMap::new()),
             &TopKPerRegionPolicy::new(8),
             &AllowAllGate,
             budget(),
@@ -129,7 +130,7 @@ fn activation_preserves_graph_topology_and_synapse_identity() {
         ActivationEngine::run(
             &mut graph,
             &[seed],
-            &BTreeMap::new(),
+            &Arc::new(BTreeMap::new()),
             &TopKPerRegionPolicy::new(8),
             &AllowAllGate,
             budget(),
@@ -177,7 +178,7 @@ fn top_k_uses_score_then_neuron_id_and_seed_counts_in_global_budget() {
         ActivationEngine::run(
             &mut graph,
             &[seed],
-            &BTreeMap::new(),
+            &Arc::new(BTreeMap::new()),
             &TopKPerRegionPolicy::new(2),
             &AllowAllGate,
             limits,
@@ -240,7 +241,7 @@ fn signed_inhibition_and_strict_threshold_match_reference_vectors() {
             ActivationEngine::run(
                 &mut graph,
                 &[excitatory, inhibitory],
-                &BTreeMap::new(),
+                &Arc::new(BTreeMap::new()),
                 &ThresholdInhibitionPolicy::new(threshold).unwrap(),
                 &AllowAllGate,
                 budget(),
@@ -291,7 +292,7 @@ fn input_gate_rejection_is_traced_with_stable_reason() {
         ActivationEngine::run(
             &mut graph,
             &[seed],
-            &BTreeMap::new(),
+            &Arc::new(BTreeMap::new()),
             &TopKPerRegionPolicy::new(8),
             &RejectOne { rejected },
             budget(),
@@ -323,7 +324,7 @@ fn duplicate_seeds_and_non_quiescent_graph_are_rejected_before_mutation() {
     let duplicate = ActivationEngine::run(
         &mut graph,
         &[seed, seed],
-        &BTreeMap::new(),
+        &Arc::new(BTreeMap::new()),
         &TopKPerRegionPolicy::new(4),
         &AllowAllGate,
         budget(),
@@ -338,7 +339,7 @@ fn duplicate_seeds_and_non_quiescent_graph_are_rejected_before_mutation() {
     let rejected = ActivationEngine::run(
         &mut graph,
         &[target],
-        &BTreeMap::new(),
+        &Arc::new(BTreeMap::new()),
         &TopKPerRegionPolicy::new(4),
         &AllowAllGate,
         budget(),
@@ -367,7 +368,7 @@ fn per_step_event_budget_traces_discarded_due_events() {
         ActivationEngine::run(
             &mut graph,
             &[seed],
-            &BTreeMap::new(),
+            &Arc::new(BTreeMap::new()),
             &TopKPerRegionPolicy::new(8),
             &AllowAllGate,
             limits,
@@ -403,7 +404,7 @@ fn depth_limit_and_region_budget_are_enforced() {
         ActivationEngine::run(
             &mut graph,
             &[seed],
-            &BTreeMap::new(),
+            &Arc::new(BTreeMap::new()),
             &TopKPerRegionPolicy::new(8),
             &AllowAllGate,
             limits,
@@ -432,7 +433,7 @@ fn continuation_resume_matches_uninterrupted_episode() {
         (graph, seed, target)
     }
 
-    let regions = BTreeMap::new();
+    let regions = Arc::new(BTreeMap::new());
     let (mut uninterrupted_graph, seed, _) = make_graph();
     let uninterrupted = completed(
         ActivationEngine::run(
@@ -511,7 +512,7 @@ fn one_hundred_fresh_runs_have_identical_activation_reports() {
             ActivationEngine::run(
                 &mut graph,
                 &[a],
-                &BTreeMap::new(),
+                &Arc::new(BTreeMap::new()),
                 &TopKPerRegionPolicy::new(8),
                 &AllowAllGate,
                 budget(),
@@ -540,7 +541,7 @@ fn quality_metrics_report_recall_and_false_activation_rate() {
         ActivationEngine::run(
             &mut graph,
             &[seed],
-            &BTreeMap::new(),
+            &Arc::new(BTreeMap::new()),
             &TopKPerRegionPolicy::new(8),
             &AllowAllGate,
             budget(),
@@ -566,12 +567,13 @@ fn zero_step_budget_suspends_and_resume_with_wrong_graph_is_rejected() {
         .add_synapse(seed, target, SynapsePolarity::Excitatory, 0.5, 2)
         .unwrap();
 
+    let regions = Arc::new(BTreeMap::new());
     let mut limits = budget();
     limits.max_step_advances_per_call = 0;
     let continuation = match ActivationEngine::run(
         &mut graph,
         &[seed],
-        &BTreeMap::new(),
+        &regions,
         &TopKPerRegionPolicy::new(4),
         &AllowAllGate,
         limits,
@@ -587,7 +589,7 @@ fn zero_step_budget_suspends_and_resume_with_wrong_graph_is_rejected() {
     let error = ActivationEngine::resume(
         &mut other_graph,
         continuation,
-        &BTreeMap::new(),
+        &regions,
         &TopKPerRegionPolicy::new(4),
         &AllowAllGate,
         budget(),
@@ -612,9 +614,11 @@ fn per_region_budget_limits_each_region_independently() {
         .add_synapse(seed, second, SynapsePolarity::Excitatory, 0.8, 1)
         .unwrap();
 
-    let regions: BTreeMap<_, _> = [(first, RegionId::new(7)), (second, RegionId::new(7))]
-        .into_iter()
-        .collect();
+    let regions = Arc::new(
+        [(first, RegionId::new(7)), (second, RegionId::new(7))]
+            .into_iter()
+            .collect(),
+    );
     let mut limits = budget();
     limits.max_activations_per_region = 1;
     let report = completed(
@@ -658,7 +662,7 @@ fn global_activation_budget_includes_seed_and_traces_excess_candidate() {
         ActivationEngine::run(
             &mut graph,
             &[seed],
-            &BTreeMap::new(),
+            &Arc::new(BTreeMap::new()),
             &TopKPerRegionPolicy::new(8),
             &AllowAllGate,
             limits,
@@ -720,7 +724,7 @@ fn duplicate_policy_output_is_rejected_and_partial_report_is_preserved() {
     let failure = ActivationEngine::run(
         &mut graph,
         &[seed],
-        &BTreeMap::new(),
+        &Arc::new(BTreeMap::new()),
         &DuplicateSelectionPolicy,
         &AllowAllGate,
         budget(),
@@ -741,7 +745,7 @@ fn policy_failure_preserves_partial_report_and_continuation() {
     let failure = ActivationEngine::run(
         &mut graph,
         &[seed],
-        &BTreeMap::new(),
+        &Arc::new(BTreeMap::new()),
         &FailingSelectionPolicy,
         &AllowAllGate,
         budget(),
@@ -765,12 +769,13 @@ fn continuation_rejects_external_graph_mutation_before_resume() {
         .add_synapse(seed, target, SynapsePolarity::Excitatory, 0.75, 2)
         .unwrap();
 
+    let regions = Arc::new(BTreeMap::new());
     let mut first_call_budget = budget();
     first_call_budget.max_step_advances_per_call = 1;
     let continuation = match ActivationEngine::run(
         &mut graph,
         &[seed],
-        &BTreeMap::new(),
+        &regions,
         &TopKPerRegionPolicy::new(4),
         &AllowAllGate,
         first_call_budget,
@@ -789,7 +794,7 @@ fn continuation_rejects_external_graph_mutation_before_resume() {
     let failure = ActivationEngine::resume(
         &mut graph,
         continuation,
-        &BTreeMap::new(),
+        &regions,
         &TopKPerRegionPolicy::new(4),
         &AllowAllGate,
         budget(),
@@ -802,7 +807,7 @@ fn continuation_rejects_external_graph_mutation_before_resume() {
 }
 
 #[test]
-fn continuation_rejects_changed_touched_region_assignment() {
+fn continuation_rejects_changed_future_region_assignment() {
     let mut graph = new_graph();
     let seed = node(&mut graph);
     let target = node(&mut graph);
@@ -810,7 +815,7 @@ fn continuation_rejects_changed_touched_region_assignment() {
         .add_synapse(seed, target, SynapsePolarity::Excitatory, 0.75, 2)
         .unwrap();
 
-    let mut regions = BTreeMap::from([(seed, RegionId::new(7))]);
+    let regions = Arc::new(BTreeMap::from([(target, RegionId::new(7))]));
     let mut first_call_budget = budget();
     first_call_budget.max_step_advances_per_call = 0;
     let continuation = match ActivationEngine::run(
@@ -827,7 +832,7 @@ fn continuation_rejects_changed_touched_region_assignment() {
         ActivationOutcome::Completed(_) => panic!("expected suspension"),
     };
 
-    regions.insert(seed, RegionId::new(8));
+    let changed_regions = Arc::new(BTreeMap::from([(target, RegionId::new(8))]));
     let failure = ActivationEngine::resume(
         &mut graph,
         continuation,
@@ -852,7 +857,7 @@ fn failed_graph_mutation_does_not_invalidate_continuation() {
         .add_synapse(seed, target, SynapsePolarity::Excitatory, 0.75, 2)
         .unwrap();
 
-    let regions = BTreeMap::new();
+    let regions = Arc::new(BTreeMap::new());
     let mut first_call_budget = budget();
     first_call_budget.max_step_advances_per_call = 1;
     let continuation = match ActivationEngine::run(
@@ -898,12 +903,13 @@ fn continuation_rejects_synapse_parameter_update_after_suspend() {
         .add_synapse(seed, target, SynapsePolarity::Excitatory, 0.75, 2)
         .unwrap();
 
+    let regions = Arc::new(BTreeMap::new());
     let mut first_call_budget = budget();
     first_call_budget.max_step_advances_per_call = 1;
     let continuation = match ActivationEngine::run(
         &mut graph,
         &[seed],
-        &BTreeMap::new(),
+        &regions,
         &TopKPerRegionPolicy::new(4),
         &AllowAllGate,
         first_call_budget,
@@ -920,7 +926,7 @@ fn continuation_rejects_synapse_parameter_update_after_suspend() {
     let failure = ActivationEngine::resume(
         &mut graph,
         continuation,
-        &BTreeMap::new(),
+        &regions,
         &TopKPerRegionPolicy::new(4),
         &AllowAllGate,
         budget(),
@@ -941,12 +947,13 @@ fn continuation_rejects_synapse_removal_after_suspend() {
         .add_synapse(seed, target, SynapsePolarity::Excitatory, 0.75, 2)
         .unwrap();
 
+    let regions = Arc::new(BTreeMap::new());
     let mut first_call_budget = budget();
     first_call_budget.max_step_advances_per_call = 1;
     let continuation = match ActivationEngine::run(
         &mut graph,
         &[seed],
-        &BTreeMap::new(),
+        &regions,
         &TopKPerRegionPolicy::new(4),
         &AllowAllGate,
         first_call_budget,
@@ -961,7 +968,7 @@ fn continuation_rejects_synapse_removal_after_suspend() {
     let failure = ActivationEngine::resume(
         &mut graph,
         continuation,
-        &BTreeMap::new(),
+        &regions,
         &TopKPerRegionPolicy::new(4),
         &AllowAllGate,
         budget(),
