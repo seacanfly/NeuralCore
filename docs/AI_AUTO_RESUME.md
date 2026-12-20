@@ -10,7 +10,7 @@ The AI Auto Resume workflow is designed to start a new Codex run from the last p
 It has three automatic entry points:
 
 1. **CI failure:** when Rust CI or Documentation CI completes on a task PR, the detector waits until both required workflows for that exact head SHA have completed. If either failed, it may resume an ACTIVE or BLOCKED task.
-2. **Stale active work:** every 15 minutes, the watchdog scans open same-repository task PRs. It may resume one ACTIVE task only when its latest commit is at least 90 minutes old, both required exact-head CI workflows have completed, and no prior attempt marker or recovery PR blocks it.
+2. **Stale active work:** every 15 minutes, the watchdog scans open same-repository task PRs. It may resume one ACTIVE or BLOCKED task only when its latest commit is at least 90 minutes old, both required exact-head CI workflows have completed, and no prior attempt marker or recovery PR blocks it.
 3. **Manual recovery:** a repository maintainer may dispatch this workflow with an optional Task ID. The force input bypasses the inactivity delay and prior-attempt marker, but never bypasses branch identity, exact-head CI completion, unique checkpoint, or open-recovery-PR checks.
 
 A CI cancellation is not a pass. The watchdog will not resume while either required CI workflow is still pending or running.
