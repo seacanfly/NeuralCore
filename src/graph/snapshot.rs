@@ -17,6 +17,7 @@ pub enum GraphSnapshotError {
     InvalidDelay,
     InvalidPendingEvent(u64),
     InvalidEventId,
+    DuplicateEventId(u64),
     ResourceLimitExceeded(&'static str),
 }
 
@@ -33,6 +34,7 @@ impl Display for GraphSnapshotError {
             Self::InvalidDelay => write!(f, "snapshot synapse delay must be greater than zero"),
             Self::InvalidPendingEvent(id) => write!(f, "snapshot pending event {id} is invalid"),
             Self::InvalidEventId => write!(f, "snapshot next event ID is invalid"),
+            Self::DuplicateEventId(id) => write!(f, "snapshot contains duplicate pending event ID {id}"),
             Self::ResourceLimitExceeded(name) => write!(f, "snapshot resource limit exceeded: {name}"),
         }
     }
