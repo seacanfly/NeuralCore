@@ -147,7 +147,7 @@ Owner-reserved actions remain as defined in GOV-AUTONOMY-001: final-goal changes
 - Exact-head Rust CI: run `50541120650`, Ubuntu/Windows PASS.
 - AI Verifier planning review: PASS; PR comments `7874875287` and `7874899883`.
 - Implementation PR #14: `feat/M04-001-sparse-activation` head `e40c241c3a42ff0c2c0076168afaf0c655788a4f`; branch was based on pre-docs main `d6046cf` and is being synchronized with current main `8c21632` before exact-head retest.
-- PR #14 first slice adds active-frontier-only event processing, M03 scheduler reuse, deterministic scoring and paths, Top-K/threshold policies, input gates, depth/event/activation/region/step budgets, trace, continuation, Recall@K and False Activation Rate. Exact-head CI is pending; it is not accepted.
+- PR #14 first slice adds active-frontier-only event processing, M03 scheduler reuse, deterministic scoring and paths, Top-K/threshold policies, input gates, depth/event/activation/region/step budgets, trace, single-use continuation bound to the same live region-map instance, Recall@K and False Activation Rate. Exact-head CI is pending; it is not accepted.
 
 ### Accepted capability history
 

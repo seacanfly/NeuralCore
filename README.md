@@ -231,7 +231,7 @@ cargo fmt --all -- --check
 cargo test --test sparse_activation --locked -- --nocapture
 ~~~
 
-The 15 current test cases cover active-frontier propagation and paths; Top-K ordering and ID tie-break; signed inhibition and strict threshold; InputGate rejection; duplicate seeds and non-quiescent graph validation; per-step event budget; depth, global activation and per-region budgets; invalid/duplicate policy output and policy-failure partial reports; continuation equivalence; 100-run determinism; Recall@K/False Activation Rate; and zero-step suspension / wrong-graph resume rejection.
+The 15 current test cases cover active-frontier propagation and paths; Top-K ordering and ID tie-break; signed inhibition and strict threshold; InputGate rejection; duplicate seeds and non-quiescent graph validation; per-step event budget; depth, global activation and per-region budgets; invalid/duplicate policy output and policy-failure partial reports; continuation equivalence; 100-run determinism; Recall@K/False Activation Rate; and zero-step suspension / wrong-graph resume rejection. A continuation is single-use; the caller must keep the exact same region-map object alive and unchanged between `run` and `resume`.
 
 Run the trace Demo:
 

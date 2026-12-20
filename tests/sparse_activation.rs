@@ -382,12 +382,13 @@ fn continuation_resume_matches_uninterrupted_episode() {
         (graph, seed, target)
     }
 
+    let regions = BTreeMap::new();
     let (mut uninterrupted_graph, seed, _) = make_graph();
     let uninterrupted = completed(
         ActivationEngine::run(
             &mut uninterrupted_graph,
             &[seed],
-            &BTreeMap::new(),
+            &regions,
             &TopKPerRegionPolicy::new(4),
             &AllowAllGate,
             budget(),
@@ -421,7 +422,7 @@ fn continuation_resume_matches_uninterrupted_episode() {
         ActivationEngine::resume(
             &mut resumed_graph,
             continuation,
-            &BTreeMap::new(),
+            &regions,
             &TopKPerRegionPolicy::new(4),
             &AllowAllGate,
             budget(),

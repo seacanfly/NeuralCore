@@ -105,6 +105,9 @@ impl From<ActivationBudget> for EpisodeLimits {
 /// only completed, quiescent episodes. The caller must not mutate the graph
 /// between suspension and resume.
 #[derive(Debug)]
+/// A suspended episode is single-use. The caller must keep the same region-map
+/// object alive and unchanged until resume; its address is used as an identity
+/// token so the large map does not need to be cloned into the continuation.
 pub struct ActivationContinuation {
     graph_identity: Arc<u8>,
     region_map_identity: usize,
@@ -347,7 +350,7 @@ impl ActivationEngine {
                 continue;
             }
             if let Err(kind) = activate_one(graph, &mut continuation, &candidate) {
-                return Err(failure_with_continuation(kind, &continuation));
+                return Err(failure_with_continuation(kind, continuation));
             }
         }
 
@@ -475,7 +478,7 @@ fn run_loop<P: ActivationPolicy, G: InputGate>(
             Err(error) => {
                 return Err(failure_with_continuation(
                     ActivationErrorKind::Graph(error),
-                    &continuation,
+                    continuation,
                 ));
             }
         };
@@ -622,7 +625,7 @@ fn run_loop<P: ActivationPolicy, G: InputGate>(
             Err(reason) => {
                 return Err(failure_with_continuation(
                     ActivationErrorKind::Policy(reason),
-                    &continuation,
+                    continuation,
                 ));
             }
         };
@@ -635,7 +638,7 @@ fn run_loop<P: ActivationPolicy, G: InputGate>(
             if !available.contains(id) || !selected_set.insert(*id) {
                 return Err(failure_with_continuation(
                     ActivationErrorKind::InvalidPolicyOutput,
-                    &continuation,
+                    continuation,
                 ));
             }
         }
@@ -682,7 +685,7 @@ fn run_loop<P: ActivationPolicy, G: InputGate>(
                 continue;
             }
             if let Err(kind) = activate_one(graph, &mut continuation, &candidate) {
-                return Err(failure_with_continuation(kind, &continuation));
+                return Err(failure_with_continuation(kind, continuation));
             }
         }
     }
@@ -787,11 +790,11 @@ fn failure(kind: ActivationErrorKind, report: ActivationReport) -> ActivationFai
 
 fn failure_with_continuation(
     kind: ActivationErrorKind,
-    continuation: &ActivationContinuation,
+    continuation: ActivationContinuation,
 ) -> ActivationFailure {
     ActivationFailure {
         kind,
         report: Box::new(continuation.report.clone()),
-        continuation: Some(Box::new(continuation.clone())),
+        continuation: Some(Box::new(continuation)),
     }
 }
