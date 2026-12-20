@@ -150,7 +150,7 @@ Workstream checkpoint 使用以下執行狀態：
 - 新 AI 接手不需要舊 AI 的聊天記錄或隱藏推理；必須重新查 GitHub live refs，檢查 checkpoint commit 及其後所有 commits，再依唯一下一步續接。
 - 自動代理透過 `docs/AI_AGENT_PROVIDER_PROTOCOL.md` 的版本化 HTTPS request/response contract 接入。可由任何廠商模型、私有部署模型或自建 agent gateway 實作；更換 provider 不改變 checkpoint 或任務格式。
 - 實作者和唯讀 Verifier 必須是分開配置的角色，provider ID 不同；實作者只回傳 bounded patch，Verifier 只回傳 PASS／FAIL，不持有 GitHub write token。
-- GitHub Actions 的 provider endpoint 只有在 Owner 明確配置 Repository Variables 和 Actions Secrets 後才啟用。這會把 tracked private repository source archive 傳送給所配置的 endpoint；未信任的 endpoint 不得配置。
+- GitHub Actions 的 provider endpoint 只有在 Owner 明確配置 Repository Variables 和 Actions Secrets 後才啟用。這會把 tracked repository source archive 傳送給所配置的 endpoint；未信任的 endpoint 不得配置。
 - 沒有已配置的 endpoint 時，任何有 repository access 的 AI 仍可依本文件手動接手，但不能宣稱自動模型執行已啟用。
 - CI 只有在 Runner 確實被分配且至少一個 job step 已執行後，才可將 failure 當成程式修復觸發條件。Runner ID 為 0、steps 為空或 job 證據不完整時必須 fail closed，不得啟動修復 agent 或消耗重試標記。
 - 定時 watchdog 只能偵測遠端提交停滯，無法確定原 AI 是否仍在長時間思考；所有 agent 應在每個完整工作切片後及長時間操作前推送 checkpoint。消失環境中未 push 的本地修改無法被其他 AI 還原。
