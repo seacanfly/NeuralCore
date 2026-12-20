@@ -1,5 +1,7 @@
 //! Generation-safe slot allocation for graph entity handles.
 
+use super::snapshot::{GraphSnapshotError, SlotAllocatorSnapshot, SlotSnapshot};
+
 #[derive(Debug, Clone, Copy)]
 struct SlotState {
     generation: u32,
@@ -49,6 +51,91 @@ impl SlotAllocator {
             self.free.push(slot);
         }
         true
+    }
+
+    pub(crate) fn is_live(&self, slot: u32, generation: u32) -> bool {
+        self.slots.get(slot as usize).is_some_and(|state| {
+            state.occupied && !state.retired && state.generation == generation
+        })
+    }
+
+    pub(crate) fn snapshot(&self) -> SlotAllocatorSnapshot {
+        SlotAllocatorSnapshot {
+            slots: self
+                .slots
+                .iter()
+                .map(|state| SlotSnapshot {
+                    generation: state.generation,
+                    occupied: state.occupied,
+                    retired: state.retired,
+                })
+                .collect(),
+            free: self.free.clone(),
+        }
+    }
+
+    pub(crate) fn from_snapshot(
+        snapshot: SlotAllocatorSnapshot,
+    ) -> Result<Self, GraphSnapshotError> {
+        let mut seen = std::collections::BTreeSet::new();
+        for slot in &snapshot.free {
+            if !seen.insert(*slot) {
+                return Err(GraphSnapshotError::InvalidAllocatorState(
+                    "free list contains a duplicate slot",
+                ));
+            }
+            let Some(state) = snapshot.slots.get(*slot as usize) else {
+                return Err(GraphSnapshotError::InvalidAllocatorState(
+                    "free list references an out-of-range slot",
+                ));
+            };
+            if state.occupied || state.retired {
+                return Err(GraphSnapshotError::InvalidAllocatorState(
+                    "free list references an occupied or retired slot",
+                ));
+            }
+        }
+
+        for (index, state) in snapshot.slots.iter().enumerate() {
+            if state.generation == 0 {
+                return Err(GraphSnapshotError::InvalidAllocatorState(
+                    "slot generation must be non-zero",
+                ));
+            }
+            if state.occupied && state.retired {
+                return Err(GraphSnapshotError::InvalidAllocatorState(
+                    "slot cannot be both occupied and retired",
+                ));
+            }
+            if state.retired && state.generation != u32::MAX {
+                return Err(GraphSnapshotError::InvalidAllocatorState(
+                    "retired slot must have maximum generation",
+                ));
+            }
+            if !state.occupied && !state.retired && !seen.contains(&(index as u32)) {
+                return Err(GraphSnapshotError::InvalidAllocatorState(
+                    "reusable slot is missing from free list",
+                ));
+            }
+            if state.occupied && seen.contains(&(index as u32)) {
+                return Err(GraphSnapshotError::InvalidAllocatorState(
+                    "occupied slot appears in free list",
+                ));
+            }
+        }
+
+        Ok(Self {
+            slots: snapshot
+                .slots
+                .into_iter()
+                .map(|state| SlotState {
+                    generation: state.generation,
+                    occupied: state.occupied,
+                    retired: state.retired,
+                })
+                .collect(),
+            free: snapshot.free,
+        })
     }
 
     #[cfg(test)]
