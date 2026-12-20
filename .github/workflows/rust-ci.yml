@@ -44,6 +44,10 @@ jobs:
           actual_target="$(rustc -vV | sed -n 's/^host: //p')"
           test "$actual_target" = "$EXPECTED_TARGET"
 
+      - name: Export Rust toolchain metadata for benchmarks
+        shell: bash
+        run: echo "NEURALCORE_RUSTC_VERSION=$(rustc --version)" >> "$GITHUB_ENV"
+
       - name: Check formatting
         run: cargo fmt --all -- --check
 
@@ -52,6 +56,9 @@ jobs:
 
       - name: Run Clippy with warnings denied
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: Run all-features Clippy with warnings denied
+        run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 
       - name: Run unit and integration tests
         run: cargo test --workspace --locked
@@ -76,3 +83,9 @@ jobs:
 
       - name: Run informational sparse graph benchmark smoke
         run: cargo bench --bench sparse_graph_baseline --locked
+
+      - name: Run deterministic sparse activation demonstration
+        run: cargo run --example sparse_activation_demo --locked
+
+      - name: Run informational sparse activation benchmark
+        run: cargo bench --bench sparse_activation_baseline --locked
