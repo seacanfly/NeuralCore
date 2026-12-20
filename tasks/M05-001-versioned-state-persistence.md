@@ -108,7 +108,7 @@ Implemented in the current M05-001 branch; exact-head CI passed on Windows 2025 
 - SparseGraph authoritative state capture/restore, allocator generation/free-list validation, pending-event preservation, derived-index rebuild and new graph identity.
 - LIF model parameter/state capture and domain-validated restore.
 - RAII continuation lease prevents capture while M04 ActivationContinuation is outstanding.
-- Six integration tests plus focused unit tests for round-trip, event continuation, corruption, resource limits, allocator fidelity, graph references, identity reset and model validation.
+- Six integration tests plus focused unit tests for round-trip, event continuation, corruption, resource limits, allocator fidelity, graph references, identity reset, model validation, and rejection of stale pre-restore continuations without mutating the restored graph.
 - Cargo.lock generated with serde, serde_json and sha2; the temporary lockfile workflow was removed from the final candidate branch.
 - Verification guide: docs/verification/M05-001-versioned-snapshot.md, pinned to source/test revision `54ac843886c2a2f40a8b61039cb18065c7af36b9`.
 - Golden reference fixture: payload SHA-256 `ff643344ae9ac49ac345b0e224512045959fd73fe1376b1945103b1467e4108d`, 2,660-byte payload / 2,722-byte envelope.
