@@ -145,7 +145,7 @@ Workstream checkpoint 使用以下執行狀態：
 
 本倉庫啟用 \`.github/workflows/ai-auto-resume.yml\` 後，AI 接手不再只依賴人工貼上第 8 節提示詞。該工作流會：
 
-- 每 15 分鐘檢查一次遠端任務；只有 ACTIVE checkpoint、最新提交至少 90 分鐘未更新、Rust CI 和 Documentation CI 均已在同一 SHA 完成、且沒有既有恢復 PR／重複嘗試標記時，才自動啟動。
+- 每 15 分鐘檢查一次遠端任務；只有 ACTIVE／BLOCKED checkpoint、最新提交至少 90 分鐘未更新、Rust CI 和 Documentation CI 均已在同一 SHA 完成、且沒有既有恢復 PR／重複嘗試標記時，才自動啟動。
 - 當 Rust CI 或 Documentation CI 完成時，若該 exact-head CI 已全部結束且至少一項失敗，對相符的 ACTIVE／BLOCKED 任務啟動恢復。
 - 由全新的 Codex 執行環境讀取遠端 checkpoint，產生 patch；獨立工作執行完整測試；另一個唯讀 Codex verifier 審查；全部通過後才建立針對原 task branch 的恢復 PR。
 - 恢復 PR 的 Rust／Documentation exact-head CI 全部成功，且原 task branch 仍在記錄的 source SHA，才允許自動合併。其後重新派發原 task branch CI。
