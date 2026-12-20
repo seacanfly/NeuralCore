@@ -18,7 +18,7 @@ pub mod simulation;
 
 pub use activation::{
     ActivationEngine, ActivationErrorKind, ActivationFailure, ActivationOutcome, ActivationPolicy,
-    AllowAllGate, InputGate, ThresholdInhibitionPolicy, TopKPerRegionPolicy,
+    AllowAllGate, InputGate, RegionAssignments, ThresholdInhibitionPolicy, TopKPerRegionPolicy,
 };
 pub use contracts::NeuronModel;
 pub use domain::{
