@@ -11,7 +11,7 @@
 | Latest main Rust CI | Run 50631614744；Windows／Ubuntu PASS，所有 workspace checks／tests／demo／benchmark steps 完成 |
 | Latest main Repository Backup | Run 50631614738；bundle verify、clean restore 和恢復副本文件驗證 PASS |
 | Active workstream | M04-001；唯一執行 checkpoint：workstreams/M04-001.md |
-| Active PR | PR #31；recovery/M04-001-active-frontier-ready；head 50e0276e458ea9637b7606df13b02c33bb7ce45a |
+| Active PR | PR #32；recovery/M04-001-final-ready；head 50e0276e458ea9637b7606df13b02c33bb7ce45a |
 | PR #14 historical integration | histories diverged；GitHub mergeable=false；保留原 PR／branch，不可直接合併。Clean PR #25 is based on main with 0 behind at capture; always re-fetch live compare |
 | M04 exact-head CI | PR #25 Docs #50634085911、Rust #50634085929 were IN_PROGRESS on head e19be03 at capture; earlier failed candidate runs are recorded in workstreams/M04-001.md |
 | Local Owner clone／working tree | UNKNOWN；AI 不可推斷 Owner 電腦的未提交狀態 |
@@ -24,7 +24,7 @@
 - Checkpoint：workstreams/M04-001.md
 - Recovery policy：docs/AI_INTERRUPTION_RECOVERY.md
 - Task Brief：tasks/M04-001-sparse-activation.md
-- Active PR：https://github.com/seacanfly/NeuralCore/pull/31
+- Active PR：https://github.com/seacanfly/NeuralCore/pull/32
 - Historical PR #14：https://github.com/seacanfly/NeuralCore/pull/14 (diverged; do not merge as-is)
 - 下一個動作：按 checkpoint 核對 PR #25 exact-head CI；通過後做獨立 read-only Verifier，再恢復 M04 feature development。
 
@@ -133,7 +133,7 @@ Owner-reserved actions remain as defined in GOV-AUTONOMY-001: final-goal changes
 - Execution status: BLOCKED，PR #14 舊分支已由乾淨 PR #25 取代；PR #25 exact-head CI 和獨立 Verifier 尚未完成，CP-M04-001-001／v1.1.0 尚待獨立驗證。
 - Feature status: 以 docs/FEATURE_VERIFICATION_CATALOG.md 的 M04-001 唯一列為準；目前仍未合併／接受。
 - PR #14 historical head: bc35bc520d6d557d8766e40c57966a854817024e；不可直接合併。
-- PR #25 clean sync head at capture: 35ea23870f1d84cbe9e94debdb008cc1ef626688；based on main 350dddf with 0 behind.
+- PR #25 clean sync head at capture: f9a9b2ce0d15620ce773db228ab55a97984da24f；based on main 350dddf with 0 behind.
 - Historical exact-head CI：Rust #50616938288、Docs #50616938272 在該 head 的 Windows／Ubuntu PASS。這些結果不可用來替同步後的新 head 背書。
 - Next action: 核對 PR #25 exact-head CI；完成獨立 Verifier 對程式、trace/topology tests、benchmark metadata 和 CP/vector 的審查；通過後即可在 PR #25 上繼續 M04 開發。
 - 不得在 PR #25 exact-head CI 與獨立 Verifier 通過前開始新的 M04 feature slice。
