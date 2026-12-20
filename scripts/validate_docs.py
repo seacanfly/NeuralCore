@@ -402,6 +402,7 @@ def main() -> int:
             "exact_ci_state",
             "has_attempt_marker",
             "has_open_recovery_pr",
+            "is_same_repository_pr",
             "is_stale",
             "branch_sha",
             "branch_endpoint_path",
