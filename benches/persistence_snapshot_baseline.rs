@@ -11,7 +11,9 @@ use std::time::Instant;
 #[cfg(target_os = "linux")]
 use std::fs;
 
-use neuralcore::{CoreConfig, LifNeuron, LifParameters, SimStep, SnapshotCodec, SparseGraph, SynapsePolarity};
+use neuralcore::{
+    CoreConfig, LifNeuron, LifParameters, SimStep, SnapshotCodec, SparseGraph, SynapsePolarity,
+};
 
 const REPETITIONS: usize = 5;
 
@@ -105,10 +107,7 @@ fn build_fixture(
     };
     let mut models = BTreeMap::new();
     for neuron_id in neuron_ids {
-        models.insert(
-            neuron_id,
-            LifNeuron::new(parameters, -65.0, 0.0)?,
-        );
+        models.insert(neuron_id, LifNeuron::new(parameters, -65.0, 0.0)?);
     }
     Ok((graph, models))
 }
@@ -130,8 +129,7 @@ fn cpu_model() -> String {
         .and_then(|contents| {
             contents.lines().find_map(|line| {
                 let (key, value) = line.split_once(':')?;
-                matches!(key.trim(), "model name" | "Hardware")
-                    .then(|| value.trim().to_owned())
+                matches!(key.trim(), "model name" | "Hardware").then(|| value.trim().to_owned())
             })
         })
         .unwrap_or_else(|| "unavailable".to_owned())
