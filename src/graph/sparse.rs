@@ -34,6 +34,7 @@ pub struct SparseGraph {
     current_step: SimStep,
     next_event_id: u64,
     identity: Arc<u8>,
+    mutation_revision: u128,
 }
 
 impl Default for SparseGraph {
@@ -50,6 +51,7 @@ impl Default for SparseGraph {
             current_step: SimStep::ZERO,
             next_event_id: 1,
             identity: Arc::new(0),
+            mutation_revision: 0,
         }
     }
 }
@@ -69,6 +71,17 @@ impl SparseGraph {
         Arc::clone(&self.identity)
     }
 
+    /// O(1) monotonic revision of all externally observable graph mutations.
+    /// Used to reject activation continuations after out-of-band graph changes.
+    pub(crate) fn mutation_revision(&self) -> u128 {
+        self.mutation_revision
+    }
+
+    fn mark_mutated(&mut self) {
+        // A u128 revision cannot realistically wrap during the lifetime of a graph.
+        self.mutation_revision = self.mutation_revision.wrapping_add(1);
+    }
+
     pub fn add_neuron(&mut self) -> Result<NeuronId, GraphError> {
         let (slot, generation) = self
             .neuron_ids
@@ -78,6 +91,7 @@ impl SparseGraph {
         self.neurons.insert(id, NeuronRecord::default());
         self.outgoing.insert(id, BTreeSet::new());
         self.incoming.insert(id, BTreeSet::new());
+        self.mark_mutated();
         Ok(id)
     }
 
@@ -119,6 +133,7 @@ impl SparseGraph {
         let released = self.neuron_ids.release(id.slot(), id.generation());
         debug_assert!(released, "live neuron ID must be releasable");
         cancelled_events.sort_by_key(|event| event.event.event_id);
+        self.mark_mutated();
 
         Ok(NeuronRemovalReport {
             removed_neuron: id,
@@ -162,6 +177,7 @@ impl SparseGraph {
         self.edge_index.insert((source, target), id);
         self.outgoing.entry(source).or_default().insert(id);
         self.incoming.entry(target).or_default().insert(id);
+        self.mark_mutated();
         Ok(id)
     }
 
@@ -181,7 +197,9 @@ impl SparseGraph {
         synapse.polarity = polarity;
         synapse.weight_na = weight_na;
         synapse.delay_steps = delay_steps;
-        Ok(*synapse)
+        let updated = *synapse;
+        self.mark_mutated();
+        Ok(updated)
     }
 
     pub fn synapse(&self, id: SynapseId) -> Result<Synapse, GraphError> {
@@ -300,6 +318,7 @@ impl SparseGraph {
             record.last_spike_step = Some(emitted_at_step);
         }
         self.next_event_id = next_event_id;
+        self.mark_mutated();
         Ok(scheduled)
     }
 
@@ -336,6 +355,7 @@ impl SparseGraph {
         let mut due = self.pending.remove(&step).unwrap_or_default();
         due.sort_by_key(|event| (event.target, event.source, event.synapse_id, event.event_id));
         self.current_step = step;
+        self.mark_mutated();
 
         Ok(due
             .into_iter()
@@ -417,6 +437,7 @@ impl SparseGraph {
             !events.is_empty()
         });
         cancelled.sort_by_key(|event| event.event.event_id);
+        self.mark_mutated();
         Ok(cancelled)
     }
 
