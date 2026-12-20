@@ -919,8 +919,7 @@ mod snapshot_tests {
         ));
 
         let mut duplicate_event = baseline.clone();
-        duplicate_event.pending_events[1].event_id =
-            duplicate_event.pending_events[0].event_id;
+        duplicate_event.pending_events[1].event_id = duplicate_event.pending_events[0].event_id;
         assert!(matches!(
             SparseGraph::from_snapshot(duplicate_event),
             Err(GraphSnapshotError::DuplicateEventId(_))
