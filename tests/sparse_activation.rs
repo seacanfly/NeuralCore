@@ -887,3 +887,88 @@ fn failed_graph_mutation_does_not_invalidate_continuation() {
     );
     assert_eq!(resumed.stats.activated, 2);
 }
+
+
+#[test]
+fn continuation_rejects_synapse_parameter_update_after_suspend() {
+    let mut graph = new_graph();
+    let seed = node(&mut graph);
+    let target = node(&mut graph);
+    let synapse = graph
+        .add_synapse(seed, target, SynapsePolarity::Excitatory, 0.75, 2)
+        .unwrap();
+
+    let mut first_call_budget = budget();
+    first_call_budget.max_step_advances_per_call = 1;
+    let continuation = match ActivationEngine::run(
+        &mut graph,
+        &[seed],
+        &BTreeMap::new(),
+        &TopKPerRegionPolicy::new(4),
+        &AllowAllGate,
+        first_call_budget,
+    )
+    .unwrap()
+    {
+        ActivationOutcome::Suspended { continuation, .. } => *continuation,
+        ActivationOutcome::Completed(_) => panic!("expected suspension"),
+    };
+
+    graph
+        .update_synapse(synapse, SynapsePolarity::Inhibitory, 0.25, 2)
+        .unwrap();
+    let failure = ActivationEngine::resume(
+        &mut graph,
+        continuation,
+        &BTreeMap::new(),
+        &TopKPerRegionPolicy::new(4),
+        &AllowAllGate,
+        budget(),
+    )
+    .unwrap_err();
+    assert_eq!(
+        failure.kind,
+        neuralcore::ActivationErrorKind::ContinuationGraphModified
+    );
+}
+
+#[test]
+fn continuation_rejects_synapse_removal_after_suspend() {
+    let mut graph = new_graph();
+    let seed = node(&mut graph);
+    let target = node(&mut graph);
+    let synapse = graph
+        .add_synapse(seed, target, SynapsePolarity::Excitatory, 0.75, 2)
+        .unwrap();
+
+    let mut first_call_budget = budget();
+    first_call_budget.max_step_advances_per_call = 1;
+    let continuation = match ActivationEngine::run(
+        &mut graph,
+        &[seed],
+        &BTreeMap::new(),
+        &TopKPerRegionPolicy::new(4),
+        &AllowAllGate,
+        first_call_budget,
+    )
+    .unwrap()
+    {
+        ActivationOutcome::Suspended { continuation, .. } => *continuation,
+        ActivationOutcome::Completed(_) => panic!("expected suspension"),
+    };
+
+    graph.remove_synapse(synapse).unwrap();
+    let failure = ActivationEngine::resume(
+        &mut graph,
+        continuation,
+        &BTreeMap::new(),
+        &TopKPerRegionPolicy::new(4),
+        &AllowAllGate,
+        budget(),
+    )
+    .unwrap_err();
+    assert_eq!(
+        failure.kind,
+        neuralcore::ActivationErrorKind::ContinuationGraphModified
+    );
+}
