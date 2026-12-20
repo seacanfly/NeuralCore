@@ -55,7 +55,7 @@ A global Actions concurrency group serializes watchdog, workflow-run and manual 
 1. Read live PRs, branch heads, Ledger, unique checkpoint, exact-head CI and compare ancestry.
 2. Require exactly one eligible same-repository task PR, a consistent Ledger/checkpoint state, and a checkpoint commit that is an ancestor of the exact source SHA.
 3. Send a tracked-source archive and task packet to the configured implementation endpoint. It returns a bounded patch only; no GitHub token is supplied.
-4. Apply the patch in a clean verification job. Reject recovery-control, workflow, validator, test-control and transient-context paths. Run docs validator, both recovery test suites and the full Rust CI command set.
+4. Apply the patch in a clean verification job. Reject recovery-control, workflow, validator, test-control, Ledger/catalog, Task Brief, ADR, gate, benchmark and verification-specification paths; only the current task checkpoint may be updated. Run docs validator, both recovery test suites and the full Rust CI command set.
 5. Send the exact base archive, proposed patch, implementation summary and test evidence to the separately configured read-only verifier.
 6. Require verifier PASS, unchanged task branch and unchanged main before publishing a bot recovery PR.
 7. Explicitly dispatch Rust CI and Documentation CI on the recovery branch. Merge only after both exact-head checks pass and the source task branch remains unchanged.

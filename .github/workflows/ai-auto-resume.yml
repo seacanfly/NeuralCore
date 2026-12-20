@@ -268,7 +268,7 @@ jobs:
           paths = subprocess.check_output(
               ["git", "diff", "--cached", "--name-only"], text=True
           ).splitlines()
-          blocked = protected_recovery_paths(paths)
+          blocked = protected_recovery_paths(paths, os.environ["TASK_ID"])
           if blocked:
               raise SystemExit(
                   "Recovery patch attempted to modify protected controls or retain transient CI logs: "

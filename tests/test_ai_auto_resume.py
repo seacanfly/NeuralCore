@@ -260,6 +260,12 @@ class RecoveryPatchGuardTests(unittest.TestCase):
             "docs/AI_AUTO_RESUME.md",
             "AGENTS.md",
             "tests/test_ai_auto_resume.py",
+            "PROJECT_LEDGER.md",
+            "docs/FEATURE_VERIFICATION_CATALOG.md",
+            "tasks/M05-001-versioned-state-persistence.md",
+            "docs/decisions/ADR-017-versioned-snapshots-and-atomic-commit.md",
+            "docs/benchmarks/M05-001-persistence-reference-vectors.md",
+            "docs/verification/M05-001-versioned-snapshot.md",
             "scripts/ai_provider_protocol.py",
             "scripts/ai_task_lease.py",
             "tests/test_ai_provider_protocol.py",
@@ -279,11 +285,16 @@ class RecoveryPatchGuardTests(unittest.TestCase):
                 ".ai-auto-resume-ci-context-123.md",
                 ".github/workflows/ai-auto-resume.yml",
                 "AGENTS.md",
+                "PROJECT_LEDGER.md",
+                "docs/FEATURE_VERIFICATION_CATALOG.md",
                 "docs/AI_AGENT_PROVIDER_PROTOCOL.md",
                 "docs/AI_AUTO_RESUME.md",
                 "docs/AI_INTERRUPTION_RECOVERY.md",
                 "docs/schemas/ai-agent-request-v1.schema.json",
                 "docs/schemas/ai-agent-response-v1.schema.json",
+                "docs/benchmarks/M05-001-persistence-reference-vectors.md",
+                "docs/decisions/ADR-017-versioned-snapshots-and-atomic-commit.md",
+                "docs/verification/M05-001-versioned-snapshot.md",
                 "scripts/ai_auto_resume.py",
                 "scripts/ai_provider_protocol.py",
                 "scripts/ai_task_lease.py",
@@ -293,15 +304,21 @@ class RecoveryPatchGuardTests(unittest.TestCase):
                 "tests/test_ai_auto_resume.py",
                 "tests/test_ai_provider_protocol.py",
                 "tests/test_ai_task_lease.py",
+                "tasks/M05-001-versioned-state-persistence.md",
             ],
         )
 
-    def test_task_code_and_workstream_checkpoint_remain_editable(self) -> None:
+    def test_task_code_and_only_active_checkpoint_remain_editable(self) -> None:
         self.assertEqual(
             protected_recovery_paths(
-                ["src/persistence/snapshot.rs", "workstreams/M05-001.md"]
+                ["src/persistence/snapshot.rs", "workstreams/M05-001.md"],
+                "M05-001",
             ),
             [],
+        )
+        self.assertEqual(
+            protected_recovery_paths(["workstreams/M04-001.md"], "M05-001"),
+            ["workstreams/M04-001.md"],
         )
 
 

@@ -24,6 +24,8 @@ MARKER_PREFIX = "<!-- neuralcore-auto-resume:"
 DEFAULT_STALE_MINUTES = 90
 PROTECTED_RECOVERY_PATHS = frozenset({
     "AGENTS.md",
+    "PROJECT_LEDGER.md",
+    "docs/FEATURE_VERIFICATION_CATALOG.md",
     "scripts/ai_auto_resume.py",
     "scripts/ai_provider_protocol.py",
     "scripts/ai_task_lease.py",
@@ -39,16 +41,30 @@ PROTECTED_RECOVERY_PATHS = frozenset({
     "templates/HANDOFF.md",
     "templates/WORKSTREAM_CHECKPOINT.md",
 })
+PROTECTED_RECOVERY_PREFIXES = (
+    "tasks/",
+    "docs/decisions/",
+    "docs/benchmarks/",
+    "docs/gates/",
+    "docs/verification/",
+)
 
 
-def protected_recovery_paths(paths: list[str]) -> list[str]:
-    """Reject patches that modify automatic recovery or trust-boundary controls."""
+
+def protected_recovery_paths(
+    paths: list[str], active_task_id: str | None = None
+) -> list[str]:
+    """Protect governance/specs and allow only the active task checkpoint."""
+    active_checkpoint = f"workstreams/{active_task_id}.md" if active_task_id else None
     return sorted(
         path for path in paths
         if path in PROTECTED_RECOVERY_PATHS
         or path.startswith(".github/workflows/")
         or path.startswith(".ai-auto-resume-ci-context-")
+        or path.startswith(PROTECTED_RECOVERY_PREFIXES)
+        or (path.startswith("workstreams/") and path != active_checkpoint)
     )
+
 
 
 class GitHub:
