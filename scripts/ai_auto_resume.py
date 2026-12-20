@@ -217,6 +217,9 @@ def candidate_from_pr(
     number = int(pr["number"])
     if pr.get("base", {}).get("ref") != "main":
         return None
+    # Never expose the OpenAI credential to pull requests from forks.
+    if pr.get("head", {}).get("repo", {}).get("full_name") != gh.repository:
+        return None
     if not branch or not sha or is_recovery_branch(branch):
         return None
     if has_open_recovery_pr(all_open_prs, branch):
