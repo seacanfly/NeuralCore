@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from ai_auto_resume import (  # noqa: E402
     active_task_ids,
+    auto_resume_configured,
     branch_endpoint_path,
     comparison_allows_resume,
     attempt_marker,
@@ -25,6 +26,13 @@ from ai_auto_resume import (  # noqa: E402
 
 
 class ActiveTaskParsingTests(unittest.TestCase):
+    def test_auto_resume_requires_explicit_secret_configured_flag(self) -> None:
+        self.assertTrue(auto_resume_configured("true"))
+        self.assertTrue(auto_resume_configured(" TRUE "))
+        self.assertFalse(auto_resume_configured("false"))
+        self.assertFalse(auto_resume_configured(""))
+        self.assertFalse(auto_resume_configured(None))
+
     def test_slash_in_git_branch_is_url_encoded_for_branch_api(self) -> None:
         self.assertEqual(
             branch_endpoint_path("feat/M05-001-snapshot-roundtrip-ready"),
