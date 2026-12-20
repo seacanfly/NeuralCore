@@ -848,6 +848,11 @@ impl Drop for ContinuationLease {
     fn drop(&mut self) {
         self.active.fetch_sub(1, Ordering::AcqRel);
     }
+}
+
+#[cfg(test)]
+mod snapshot_tests {
+    use super::*;
 
     #[test]
     fn graph_snapshot_rejects_stale_synapse_endpoint_and_invalid_weight() {
