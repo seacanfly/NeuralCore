@@ -19,13 +19,17 @@ These rules apply to every AI model, coding agent, automation and human contribu
 13. `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`
 14. `22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md`
 15. `23_REQUIREMENTS_TRACEABILITY_MATRIX.md`
+16. `docs/FEATURE_VERIFICATION_STANDARD.md`
+17. `docs/FEATURE_VERIFICATION_CATALOG.md`
+18. `templates/FEATURE_VERIFICATION_CARD.md`
 
 ## Milestone gate lock (highest priority after owner instructions)
 
 - Read `06_ROADMAP_AND_ACCEPTANCE.md`, `19_MILESTONE_EXECUTION_SPEC.md` and `20_EVALUATION_AND_GATE_POLICY.md` before planning implementation.
 - Read current tasks, capability states and dependency prerequisites from `PROJECT_LEDGER.md`; do not infer them from the newest code or chat.
 - Implement only work whose actual dependency prerequisites and safety gates are satisfied. Milestone numbers are planning identifiers, not a mandatory linear order; use `22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md` and the dependency map in the ledger. Independent tasks may proceed in isolated branches/worktrees. Never consume an upstream capability that has not passed its required Gate.
-- Each capability/task must have a frozen brief, benchmark specification, tests, metrics and thresholds before implementation starts. A Gate unlocks dependent work only; it does not block unrelated work.
+- Each capability/task must have a frozen brief, benchmark specification, test cases, metrics and thresholds before implementation starts. **Use TDD by default: define acceptance cases first, add a failing test for the next small behavior, implement the minimum, then refactor and rerun regressions.** A research spike is the only normal exception; it must remain explicitly experimental and be converted into frozen acceptance cases before production implementation.
+- Every independently verifiable function must have an owner-readable feature verification card and a row in `docs/FEATURE_VERIFICATION_CATALOG.md`; the README feature table must link to that catalog/card. Each row/card must say why the feature exists, what is actually delivered, which tests cover it and why, exact manual reproduction commands, expected outputs, test status and evidence. A milestone label alone is never a sufficient progress report.
 - The AI Gate Manager may set `ACCEPTED` without human sign-off only after all mandatory criteria for that capability pass and the AI Verifier independently confirms evidence, according to GOV-AUTONOMY-001. Work that depends on it stays locked until that evidence-backed decision is recorded.
 - Never weaken acceptance criteria after seeing results, edit holdout labels to pass, remove failing tests or claim a research hypothesis succeeded without evidence.
 - If a required Gate fails, mark that capability/task `BLOCKED`, preserve evidence and fix it; unrelated workstreams may continue when they do not depend on the blocked capability.
@@ -49,6 +53,9 @@ These rules apply to every AI model, coding agent, automation and human contribu
 - Keep structural growth bounded, graph updates controlled and persistent data versioned/recoverable.
 - Do not remove tests, weaken checks, hardcode expected answers or use placeholders to fake completion.
 - Do not claim tests, benchmarks, implementation or acceptance that were not actually completed.
+- Do not report only milestone IDs or completion percentages to the Owner. Report concrete functions in plain Chinese, their purpose, actual delivered behavior, test purpose/results and copyable manual reproduction steps.
+- Keep feature status and test execution status separate: a task may be IN_PROGRESS while individual tests are PASS. A green CI run does not itself mean a feature is merged or Gate-ACCEPTED.
+- A test name without its purpose, a command without its expected result, or a Demo presented as an acceptance test is incomplete documentation.
 - Keep `PLANNED`, `IN_PROGRESS`, `IMPLEMENTED`, and `VERIFIED` distinct.
 - Update `PROJECT_LEDGER.md`, `01_PROJECT_STATUS.md`, relevant milestone documents and ADRs after accepted work.
 - Complete `templates/MILESTONE_GATE_REVIEW.md` at every milestone boundary. AI Gate Manager may set `ACCEPTED` only after mandatory criteria and independent verification pass; no next-stage code before that recorded decision.
@@ -68,5 +75,6 @@ If the repository contains another contributor's uncommitted changes, stop and i
 - `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`: binding cross-system modularity, hot-swap, versioning, migration and rollback standard.
 - `02_VISION_REQUIREMENTS.md` and `12_FINAL_TARGET_STATE.md`: long-term requirements and target.
 - Actual code/tests/CI: evidence of what exists and works.
+- `docs/FEATURE_VERIFICATION_STANDARD.md` and `docs/FEATURE_VERIFICATION_CATALOG.md`: mandatory Owner-facing explanation, test mapping and manual reproduction source of truth.
 
 When these disagree, do not silently choose; record the conflict and request a decision or create a scoped reconciliation task.

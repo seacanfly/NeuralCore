@@ -241,4 +241,7 @@ CI runs formatting, all-target check, Clippy with warnings denied, tests, rustdo
 - [Requirement traceability](23_REQUIREMENTS_TRACEABILITY_MATRIX.md)
 - [M04 task brief](tasks/M04-001-sparse-activation.md)
 - [M04 planning Gate](docs/gates/M04_PLANNING_GATE_REVIEW_2026-12-20.md)
+- [Owner-facing feature/test/manual reproduction catalog](docs/FEATURE_VERIFICATION_CATALOG.md)
+- [Mandatory feature verification and TDD standard](docs/FEATURE_VERIFICATION_STANDARD.md)
+- [Feature verification card template](templates/FEATURE_VERIFICATION_CARD.md)
 - [Build and testing guide](docs/BUILDING_AND_TESTING.md)
