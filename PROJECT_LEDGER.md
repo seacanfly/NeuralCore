@@ -10,8 +10,8 @@
 | Latest main Documentation CI | [Run 50645476960](https://github.com/seacanfly/NeuralCore/actions/runs/50645476960)；Windows／Ubuntu PASS，main ea3c6ea |
 | Latest main Rust CI | [Run 50645476920](https://github.com/seacanfly/NeuralCore/actions/runs/50645476920)；Windows／Ubuntu PASS，所有 workspace checks／tests／demo／benchmark steps 完成 |
 | Latest main Repository Backup | [Run 50645476890](https://github.com/seacanfly/NeuralCore/actions/runs/50645476890)；bundle verify、clean restore PASS |
-| Active workstream | M05-001；唯一執行 checkpoint：workstreams/M05-001.md；Planning Gate PASS，M05-001 implementation ACTIVE; exact-head CI PASS; independent Verifier/Gate pending |
-| Active PR | PR #50；feat/M05-001-snapshot-roundtrip-ready；snapshot codec／graph+LIF restore／continuation lease；current source/test HEAD ea2b5dc exact-head Documentation CI #50658487020 and Rust CI #50658486964 PASS on Windows/Ubuntu; independent Verifier/Gate pending |
+| Active workstream | M05-001；唯一執行 checkpoint：workstreams/M05-001.md；Planning Gate PASS；source/test SHA ea2b5dc exact-head CI PASS；current checkpoint-only successor CI pending；independent Verifier/Gate pending |
+| Active PR | PR #50；feat/M05-001-snapshot-roundtrip-ready；snapshot codec／graph+LIF restore／continuation lease；source/test SHA ea2b5dc exact-head Documentation CI #50658487020 and Rust CI #50658486964 PASS on Windows/Ubuntu；later checkpoint-only successors require fresh exact-head CI；independent Verifier/Gate pending |
 | PR #14 historical integration | histories diverged；原 PR／branch 保留且未合併；PR #45 已合併；PR #37、#39–#44 均關閉且分支保留，不可另行合併；PR #47 closeout docs merged |
 | M04 exact-head CI | PR #44 exact head cdf65d2: Docs #50642924793、Rust #50642924727 Windows／Ubuntu PASS；PR #45 final head e729b57: Docs #50643383164、Rust #50643383064 Windows／Ubuntu PASS；21 tests、Demo、Benchmark PASS；post-merge main CI／Backup 全部 PASS |
 | Local Owner clone／working tree | UNKNOWN；AI 不可推斷 Owner 電腦的未提交狀態 |
@@ -34,8 +34,8 @@
 - Recovery audit: policy document and checkpoint template are sound; validator previously checked only historical M04, not the active workstream. PR #50 now validates the unique active checkpoint, required fields, and Ledger/checkpoint execution-state consistency.
 - Validated source/test head: bc97f0c145cd13aa3ae06b196ebfaeed628359ba; exact-head compare was ahead 65 / behind 0, mergeable true. Latest recovery policy/template/validator commit at last check: 47ed3d1d46e06225cd38a61b4815acde3b9bcdb8; ahead 76 / behind 0; mergeable true. This is a capture-time value; re-fetch live.
 - Validated source/test CI: [Documentation CI #50656380864](https://github.com/seacanfly/NeuralCore/actions/runs/50656380864) PASS on bc97f0c; [Rust CI #50656380870](https://github.com/seacanfly/NeuralCore/actions/runs/50656380870) PASS on bc97f0c. After recovery policy/template/validator hardening, [Documentation CI #50656894567](https://github.com/seacanfly/NeuralCore/actions/runs/50656894567) and [Rust CI #50656894593](https://github.com/seacanfly/NeuralCore/actions/runs/50656894593) both PASS on exact head 6883831420cc3830f128780a33daefbd82950a49. The final checkpoint-sync head [Documentation CI #50657213769](https://github.com/seacanfly/NeuralCore/actions/runs/50657213769) and [Rust CI #50657213739](https://github.com/seacanfly/NeuralCore/actions/runs/50657213739) both PASS on exact head 93fa741470c5ed9c3b13a1152d593c8076c61614 (Windows 2025 and Ubuntu 24.04). Earlier failures/cancellations are retained in workstreams/M05-001.md as recovery history; they are not current results.
-- Recovery source/test and validator/runbook fixes have been pushed. The current PR #50 source/test HEAD is `ea2b5dc301fd0e5f120fbff22f1cdc102e88f86c`; exact-head Documentation CI #50658487020 and Rust CI #50658486964 PASS on Windows 2025 and Ubuntu 24.04. Current comparison against main `ea3c6eaf` is ahead 90 / behind 0; PR mergeable=true. This metadata synchronization creates a checkpoint-only successor that must be re-fetched and re-tested before the Verifier review.
-- 下一個動作：核對本次 checkpoint／Ledger／Catalog 同步後的 checkpoint-only successor exact-head Docs/Rust CI；通過後執行獨立唯讀 Verifier，再由 Gate Manager 評估 M05-001。不得提前開始 M05-002。
+- Recovery source/test and validator/runbook fixes have been pushed. Source/test SHA `ea2b5dc301fd0e5f120fbff22f1cdc102e88f86c` passed exact-head Documentation CI #50658487020 and Rust CI #50658486964 on Windows 2025 and Ubuntu 24.04. Later commits are checkpoint/Ledger metadata only; they do not inherit that PASS. Re-fetch the live PR #50 head, compare it with live main and require new exact-head CI before Verifier/Gate. Latest observed run at the previous checkpoint successor failed before runner allocation (`runner_id=0`, `steps=[]`); no tests executed on that head. PR #51 cross-provider recovery is still open and not active on main.
+- 下一個動作：重新抓取 PR #50 live head/main、核對 exact-head Documentation/Rust CI 並先解除 runner allocation 阻塞；兩平台 CI PASS 後才執行獨立唯讀 Verifier 與 Gate。不得提前開始 M05-002。
 
 ## 2. 最終目標與已接受架構基線
 
@@ -144,7 +144,7 @@ Owner-reserved actions remain as defined in GOV-AUTONOMY-001: final-goal changes
 - PR #14 historical head: bc35bc520d6d557d8766e40c57966a854817024e；不可直接合併。
 - PR #34 code-verification head: c6f852e2049cb534bf1f22abd616504690ba30fe；based on main 350dddf with 0 behind at verification.
 - Historical exact-head CI：Rust #50616938288、Docs #50616938272 在該 head 的 Windows／Ubuntu PASS。這些結果不可用來替同步後的新 head 背書。
-- Next action: start M05 persistence planning; no persistence code before M05 Planning Gate.
+- Next action: finish M05-001 independent verification and Gate before starting M05-002; Planning Gate has already passed.
 - Do not mark M04 VERIFIED／ACCEPTED before its final implementation Gate.
 
 ### M05 — Persistence
