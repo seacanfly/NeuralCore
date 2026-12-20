@@ -28,7 +28,11 @@ fn cpu_model() -> String {
     #[cfg(windows)]
     {
         if let Ok(output) = Command::new("powershell")
-            .args(["-NoProfile", "-Command", "Get-CimInstance Win32_Processor | Select-Object -First 1 -ExpandProperty Name"])
+            .args([
+                "-NoProfile",
+                "-Command",
+                "Get-CimInstance Win32_Processor | Select-Object -First 1 -ExpandProperty Name",
+            ])
             .output()
         {
             let value = String::from_utf8_lossy(&output.stdout).trim().to_owned();
@@ -71,10 +75,7 @@ fn peak_working_set_bytes() -> Option<u64> {
     }
     #[cfg(windows)]
     {
-        let script = format!(
-            "(Get-Process -Id {}).PeakWorkingSet64",
-            std::process::id()
-        );
+        let script = format!("(Get-Process -Id {}).PeakWorkingSet64", std::process::id());
         let output = Command::new("powershell")
             .args(["-NoProfile", "-Command", &script])
             .output()
@@ -169,7 +170,9 @@ fn main() {
                 label,
                 repetition,
                 measurement.5,
-                measurement.6.map_or_else(|| "unavailable".to_owned(), |v| v.to_string())
+                measurement
+                    .6
+                    .map_or_else(|| "unavailable".to_owned(), |v| v.to_string())
             );
             result = Some(measurement);
         }
