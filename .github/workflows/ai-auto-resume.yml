@@ -1,0 +1,378 @@
+name: AI Auto Resume
+
+on:
+  workflow_run:
+    workflows: [Rust CI, Documentation CI]
+    types: [completed]
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      task_id:
+        description: "Optional active Task ID"
+        required: false
+        type: string
+      force:
+        description: "Ignore inactivity delay and prior-attempt marker, but not safety checks"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+  issues: read
+
+concurrency:
+  group: neuralcore-auto-resume-${{ github.event.workflow_run.head_branch || inputs.task_id || 'watchdog' }}
+  cancel-in-progress: false
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+      issues: read
+    outputs:
+      should_resume: ${{ steps.detect.outputs.should_resume }}
+      task_id: ${{ steps.detect.outputs.task_id }}
+      branch: ${{ steps.detect.outputs.branch }}
+      sha: ${{ steps.detect.outputs.sha }}
+      pr_number: ${{ steps.detect.outputs.pr_number }}
+      reason: ${{ steps.detect.outputs.reason }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - id: detect
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          WORKFLOW_RUN_HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          WORKFLOW_RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          WORKFLOW_RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          TASK_ID: ${{ inputs.task_id }}
+          FORCE_RESUME: ${{ inputs.force }}
+        run: python scripts/ai_auto_resume.py detect --mode "$GITHUB_EVENT_NAME" --stale-minutes 90
+
+  agent:
+    needs: detect
+    if: needs.detect.outputs.should_resume == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+      issues: read
+    outputs:
+      has_patch: ${{ steps.patch.outputs.has_patch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.detect.outputs.sha }}
+          persist-credentials: false
+      - uses: openai/codex-action@72a8252ca7bc8723ad872daa57b92783c378dc11 # v1
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          permission-profile: ":workspace"
+          safety-strategy: drop-sudo
+          allow-bots: true
+          output-file: ${{ runner.temp }}/neuralcore-agent-summary.md
+          prompt: |
+            Resume the NeuralCore task from this exact durable remote checkpoint.
+            Task: ${{ needs.detect.outputs.task_id }}
+            Task PR: #${{ needs.detect.outputs.pr_number }}
+            Branch: ${{ needs.detect.outputs.branch }}
+            Exact source SHA: ${{ needs.detect.outputs.sha }}
+            Reason: ${{ needs.detect.outputs.reason }}
+
+            First read AGENTS.md, 00_START_HERE.md, PROJECT_LEDGER.md,
+            docs/AI_INTERRUPTION_RECOVERY.md, docs/FEATURE_VERIFICATION_STANDARD.md,
+            the task brief and unique workstreams/<TASK-ID>.md checkpoint.
+            Follow the one next safe action. For a failed CI trigger inspect its exact failure
+            and fix the root cause. Keep the patch small and task-scoped. Preserve accepted
+            ADRs, frozen reference vectors, thresholds and tests. Never delete assertions,
+            weaken validation, skip checks, rewrite history, or touch main. Update the
+            checkpoint and Ledger when task state changes. No commits, pushes, branches,
+            PR creation/merge, GitHub settings, secrets, or changes to this workflow,
+            scripts/ai_auto_resume.py, or tests/test_ai_auto_resume.py. Leave edits in the
+            workspace for isolated tests and independent review. If unsafe, do nothing.
+          codex-args: '["--ephemeral"]'
+      - id: patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add --all
+          git diff --cached --check
+          if git diff --cached --quiet; then
+            echo "has_patch=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git diff --cached --binary HEAD > "$RUNNER_TEMP/neuralcore-recovery.patch"
+          test -s "$RUNNER_TEMP/neuralcore-recovery.patch"
+          echo "has_patch=true" >> "$GITHUB_OUTPUT"
+      - if: steps.patch.outputs.has_patch == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: neuralcore-recovery-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/neuralcore-recovery.patch
+            ${{ runner.temp }}/neuralcore-agent-summary.md
+          if-no-files-found: error
+          retention-days: 7
+
+  verify:
+    needs: [detect, agent]
+    if: needs.detect.outputs.should_resume == 'true' && needs.agent.outputs.has_patch == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.detect.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: neuralcore-recovery-${{ github.run_id }}
+          path: ${{ runner.temp }}/neuralcore-recovery
+      - run: git apply --index --check "$RUNNER_TEMP/neuralcore-recovery/neuralcore-recovery.patch" && git apply --index "$RUNNER_TEMP/neuralcore-recovery/neuralcore-recovery.patch"
+      - name: Documentation and recovery unit tests
+        run: |
+          set -euo pipefail
+          python scripts/validate_docs.py
+          python -m unittest discover -s tests -p "test_ai_auto_resume.py" -v
+      - name: Full Rust regression suite
+        run: |
+          set -euo pipefail
+          cargo fmt --all -- --check
+          cargo check --workspace --all-targets --locked
+          cargo clippy --workspace --all-targets --locked -- -D warnings
+          cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+          cargo test --workspace --locked
+          cargo doc --workspace --no-deps --locked
+          cargo build --workspace --all-targets --locked
+          cargo run --locked -- health ci-smoke
+          cargo run --example lif_demo --locked
+          cargo bench --bench lif_baseline --locked
+          cargo run --example sparse_graph_demo --locked
+          cargo bench --bench sparse_graph_baseline --locked
+          cargo run --example sparse_activation_demo --locked
+          cargo bench --bench sparse_activation_baseline --locked
+      - if: always()
+        env:
+          SOURCE_SHA: ${{ needs.detect.outputs.sha }}
+          TASK_ID: ${{ needs.detect.outputs.task_id }}
+          TASK_BRANCH: ${{ needs.detect.outputs.branch }}
+          JOB_RESULT: ${{ job.status }}
+        run: |
+          {
+            echo "source_sha=$SOURCE_SHA"
+            echo "task_id=$TASK_ID"
+            echo "task_branch=$TASK_BRANCH"
+            echo "verification_job_status=$JOB_RESULT"
+          } > "$RUNNER_TEMP/neuralcore-verification.txt"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: neuralcore-verification-${{ github.run_id }}
+          path: ${{ runner.temp }}/neuralcore-verification.txt
+          if-no-files-found: warn
+          retention-days: 7
+
+  review:
+    needs: [detect, agent, verify]
+    if: needs.detect.outputs.should_resume == 'true' && needs.agent.outputs.has_patch == 'true' && needs.verify.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      verdict: ${{ steps.verdict.outputs.verdict }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.detect.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: neuralcore-recovery-${{ github.run_id }}
+          path: ${{ runner.temp }}/neuralcore-recovery
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: neuralcore-verification-${{ github.run_id }}
+          path: ${{ runner.temp }}/neuralcore-verification
+      - run: |
+          git apply --index --check "$RUNNER_TEMP/neuralcore-recovery/neuralcore-recovery.patch"
+          git apply --index "$RUNNER_TEMP/neuralcore-recovery/neuralcore-recovery.patch"
+          git diff --cached --check
+          git diff --cached --stat
+          cat "$RUNNER_TEMP/neuralcore-verification/neuralcore-verification.txt"
+      - uses: openai/codex-action@72a8252ca7bc8723ad872daa57b92783c378dc11 # v1
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          permission-profile: ":read-only"
+          safety-strategy: drop-sudo
+          allow-bots: true
+          output-file: ${{ runner.temp }}/neuralcore-verifier.md
+          prompt: |
+            Independently verify the staged recovery patch. Read-only: do not modify files.
+            Inspect git diff --cached, the task brief, accepted ADRs, frozen vectors,
+            PROJECT_LEDGER, unique checkpoint, and verification evidence at
+            ${{ runner.temp }}/neuralcore-verification/neuralcore-verification.txt.
+            Check scope, invariants, test adequacy, consistency, no weakened tests,
+            no secret exposure and no unsupported claims.
+            First output line must be exactly VERDICT: PASS or VERDICT: FAIL.
+            On FAIL, list concrete blockers. A green CI alone is not sufficient.
+      - id: verdict
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s "$RUNNER_TEMP/neuralcore-verifier.md"
+          first_line="$(head -n 1 "$RUNNER_TEMP/neuralcore-verifier.md")"
+          if [ "$first_line" = "VERDICT: PASS" ]; then
+            echo "verdict=PASS" >> "$GITHUB_OUTPUT"
+          else
+            echo "verdict=FAIL" >> "$GITHUB_OUTPUT"
+            cat "$RUNNER_TEMP/neuralcore-verifier.md"
+            exit 1
+          fi
+
+  publish:
+    needs: [detect, agent, verify, review]
+    if: needs.detect.outputs.should_resume == 'true' && needs.agent.outputs.has_patch == 'true' && needs.verify.result == 'success' && needs.review.outputs.verdict == 'PASS'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.detect.outputs.sha }}
+          persist-credentials: true
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: neuralcore-recovery-${{ github.run_id }}
+          path: ${{ runner.temp }}/neuralcore-recovery
+      - name: Confirm source branch has not advanced
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TASK_BRANCH: ${{ needs.detect.outputs.branch }}
+          SOURCE_SHA: ${{ needs.detect.outputs.sha }}
+        run: |
+          set -euo pipefail
+          live_sha="$(gh api "repos/$GITHUB_REPOSITORY/branches/$TASK_BRANCH" --jq .commit.sha)"
+          test "$live_sha" = "$SOURCE_SHA"
+      - name: Publish recovery PR and dispatch exact-head CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TASK_ID: ${{ needs.detect.outputs.task_id }}
+          TASK_BRANCH: ${{ needs.detect.outputs.branch }}
+          TASK_PR_NUMBER: ${{ needs.detect.outputs.pr_number }}
+          SOURCE_SHA: ${{ needs.detect.outputs.sha }}
+          RESUME_REASON: ${{ needs.detect.outputs.reason }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          bot_branch="bot/auto-resume/$TASK_ID-$GITHUB_RUN_ID"
+          git switch -c "$bot_branch"
+          git apply --index --check "$RUNNER_TEMP/neuralcore-recovery/neuralcore-recovery.patch"
+          git apply --index "$RUNNER_TEMP/neuralcore-recovery/neuralcore-recovery.patch"
+          git diff --cached --check
+          git diff --cached --quiet && { echo "Empty recovery patch"; exit 1; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "fix(recovery): auto-resume $TASK_ID from $SOURCE_SHA"
+          git push origin "$bot_branch"
+          {
+            echo "Task ID: $TASK_ID"
+            echo "Task PR: #$TASK_PR_NUMBER"
+            echo "Task branch: $TASK_BRANCH"
+            echo "Source task HEAD: $SOURCE_SHA"
+            echo "Resume reason: $RESUME_REASON"
+            echo
+            echo "Patch passed isolated docs/Rust tests and an independent read-only verifier."
+            echo "Auto-merge requires both exact-head GitHub CI workflows to pass and the"
+            echo "task branch to remain at the source SHA."
+          } > "$RUNNER_TEMP/recovery-pr-body.md"
+          gh pr create --repo "$GITHUB_REPOSITORY" --base "$TASK_BRANCH" --head "$bot_branch" --title "fix(recovery): auto-resume $TASK_ID" --body-file "$RUNNER_TEMP/recovery-pr-body.md"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/rust-ci.yml/dispatches" -f ref="$bot_branch"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/docs-ci.yml/dispatches" -f ref="$bot_branch"
+
+  record_attempt:
+    needs: [detect, agent, verify, review, publish]
+    if: always() && needs.detect.outputs.should_resume == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          TASK_ID: ${{ needs.detect.outputs.task_id }}
+          TASK_PR_NUMBER: ${{ needs.detect.outputs.pr_number }}
+          TASK_HEAD_SHA: ${{ needs.detect.outputs.sha }}
+          AGENT_RESULT: ${{ needs.agent.result }}
+          VERIFY_RESULT: ${{ needs.verify.result }}
+          REVIEW_RESULT: ${{ needs.review.result }}
+          PUBLISH_RESULT: ${{ needs.publish.result }}
+        run: python scripts/ai_auto_resume.py record-attempt
+
+  integrate_recovery:
+    if: github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_branch, 'bot/auto-resume/') && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          WORKFLOW_RUN_HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          WORKFLOW_RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: python scripts/ai_auto_resume.py integrate
+
+  report_recovery_failure:
+    if: github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_branch, 'bot/auto-resume/') && (github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.conclusion == 'cancelled' || github.event.workflow_run.conclusion == 'timed_out')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          WORKFLOW_RUN_HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          WORKFLOW_RUN_URL: ${{ github.event.workflow_run.html_url }}
+        run: python scripts/ai_auto_resume.py report-failure
