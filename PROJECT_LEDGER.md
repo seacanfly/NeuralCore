@@ -11,22 +11,22 @@
 | Latest main Rust CI | Run 50631614744；Windows／Ubuntu PASS，所有 workspace checks／tests／demo／benchmark steps 完成 |
 | Latest main Repository Backup | Run 50631614738；bundle verify、clean restore 和恢復副本文件驗證 PASS |
 | Active workstream | M04-001；唯一執行 checkpoint：workstreams/M04-001.md |
-| Active PR | PR #37；recovery/M04-001-resume-final-2；checkpoint/catalog parent head 3907a34a91ebff9e4796ce1bcf8110ae0a3fa17c; verified code head c6f852e2049cb534bf1f22abd616504690ba30fe |
-| PR #14 historical integration | histories diverged；GitHub mergeable=false；保留原 PR／branch，不可直接合併。PR #37 continues from the clean main-based, zero-behind code-verification branch; re-fetch live compare |
-| M04 exact-head CI | PR #34 code-verification Docs #50636618036、Rust #50636618105 PASS on Windows／Ubuntu at exact head c6f852e; PR #37 continuation Docs #50637748774、Rust #50637748785 PASS on Windows／Ubuntu at exact head 26cd410a |
+| Active PR | PR #45；gate/M04-001-accepted；M04 implementation Gate accepted, final docs+code exact-head CI pending |
+| PR #14 historical integration | histories diverged；原 PR／branch 保留且未合併；PR #45 supersedes all intermediate recovery PRs and carries the accepted M04 implementation on a clean main-based branch |
+| M04 exact-head CI | PR #44 exact head cdf65d2: Docs #50642924793、Rust #50642924727 PASS on Windows 2025／Ubuntu 24.04; 21 M04 tests, Demo and Benchmark PASS on both OS. PR #45 repeats exact-head CI for final Gate docs |
 | Local Owner clone／working tree | UNKNOWN；AI 不可推斷 Owner 電腦的未提交狀態 |
 | Release / tags | 尚無正式產品 release |
 | License | 未選擇；不得自行新增或宣稱開源 |
 
 ### Active task pointer
 
-- **M04-001** — ACTIVE（PR #34 exact-head code CI and separate read-only Verifier passed; PR #37 exact-head Docs/Rust CI also PASS on Windows／Ubuntu; final implementation Gate remains pending）。
+- **M04-001** — GATE ACCEPTED（PR #44 exact-head CI PASS；21 tests PASS；Verifier PASS；M04 Implementation Gate ACCEPTED；PR #45 final integration/merge pending）。
 - Checkpoint：workstreams/M04-001.md
 - Recovery policy：docs/AI_INTERRUPTION_RECOVERY.md
 - Task Brief：tasks/M04-001-sparse-activation.md
 - Active PR：https://github.com/seacanfly/NeuralCore/pull/37
 - Historical PR #14：https://github.com/seacanfly/NeuralCore/pull/14 (diverged; do not merge as-is)
-- 下一個動作：按 checkpoint 在 PR #37 分支開始下一個已規劃的 M04 implementation slice；先 fetch live refs 並更新 checkpoint。
+- 下一個動作：完成 PR #45 final exact-head CI，合併 M04，執行 main push CI／backup，再啟動 M05 persistence planning。
 
 ## 2. 最終目標與已接受架構基線
 
@@ -130,12 +130,12 @@ Owner-reserved actions remain as defined in GOV-AUTONOMY-001: final-goal changes
 
 所有詳細執行狀態、分支／PR compare、已完成工作、驗收缺口和下一個安全動作只記錄在 workstreams/M04-001.md；本節只作索引。
 
-- Execution status: ACTIVE；PR #34 exact-head CI PASS，separate read-only Verifier PASS；CP-M04-001-001 approved and v1.1.0 frozen. PR #37 carries the durable ACTIVE checkpoint, validator state update and canonical catalog pointer.
-- Feature status: 以 docs/FEATURE_VERIFICATION_CATALOG.md 的 M04-001 唯一列為準；目前仍未合併／接受。
+- Execution status: GATE ACCEPTED；PR #44 exact-head Docs/Rust CI PASS on Windows／Ubuntu; 21 tests PASS; CP-M04-001-001／002／003 complete; v1.1.0 frozen; final Gate review ACCEPTED. PR #45 carries the final durable checkpoint, Gate record and canonical Catalog update.
+- Feature status: 以 docs/FEATURE_VERIFICATION_CATALOG.md 的 M04-001 唯一列為準；Gate 已 ACCEPTED，PR #45 merge pending。
 - PR #14 historical head: bc35bc520d6d557d8766e40c57966a854817024e；不可直接合併。
 - PR #34 code-verification head: c6f852e2049cb534bf1f22abd616504690ba30fe；based on main 350dddf with 0 behind at verification.
 - Historical exact-head CI：Rust #50616938288、Docs #50616938272 在該 head 的 Windows／Ubuntu PASS。這些結果不可用來替同步後的新 head 背書。
-- Next action: continue the next planned M04 slice on PR #37 after re-fetching live refs and updating the checkpoint.
+- Next action: merge PR #45 after exact-head CI／Verifier confirmation, verify main push CI and backup, then start M05 persistence planning.
 - Do not mark M04 VERIFIED／ACCEPTED before its final implementation Gate.
 
 ### M05 — Persistence
