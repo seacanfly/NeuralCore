@@ -27,7 +27,7 @@ Preconditions and exact source revision
 - **必要工具：**Git; Rustup; Rust 1.100.1 stable; Cargo; rustfmt; Clippy. The repository rust-toolchain.toml selects the toolchain and components.
 - Public repository read access: https://github.com/seacanfly/NeuralCore.
 - No GPU, API key, external dataset or environment variable is required.
-- M05-001 source/test baseline: `486a5938502a9694f7c40e2ee77c1370975e764d` (source/test changes are pinned; documentation-only commits may follow).
+- M05-001 source/test baseline: `54ac843886c2a2f40a8b61039cb18065c7af36b9` (source/test changes are pinned; documentation-only commits may follow).
 - **工作目錄：Repository 根目錄** (`NeuralCore/`). All commands run from the repository root.
 
 Fresh clone (PowerShell or Bash):
@@ -36,7 +36,7 @@ Fresh clone (PowerShell or Bash):
 git clone https://github.com/seacanfly/NeuralCore.git
 cd NeuralCore
 git fetch origin
-git switch --detach 486a5938502a9694f7c40e2ee77c1370975e764d
+git switch --detach 54ac843886c2a2f40a8b61039cb18065c7af36b9
 git status --short
 git rev-parse HEAD
 rustc --version --verbose

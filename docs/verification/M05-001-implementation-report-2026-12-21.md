@@ -15,8 +15,8 @@
 | PR | #50 |
 | Branch | `feat/M05-001-snapshot-roundtrip-ready` |
 | Base main SHA | `ea3c6eaf492ad471542caf514de52dd15b5a7a15` |
-| Exact source/test baseline | `486a5938502a9694f7c40e2ee77c1370975e764d` |
-| Previous durable checkpoint | `486a5938502a9694f7c40e2ee77c1370975e764d` |
+| Exact source/test baseline | `54ac843886c2a2f40a8b61039cb18065c7af36b9` |
+| Previous durable checkpoint | `54ac843886c2a2f40a8b61039cb18065c7af36b9` |
 | Task Brief | `tasks/M05-001-versioned-state-persistence.md` |
 | Verification guide | `docs/verification/M05-001-versioned-snapshot.md` |
 | Workstream checkpoint | `workstreams/M05-001.md` |
@@ -67,10 +67,10 @@ The report/checkpoint synchronization is documentation-only; the source/test bas
 
 ## 5. Verification evidence
 
-Exact source/test SHA `486a5938502a9694f7c40e2ee77c1370975e764d`:
+Exact source/test SHA `54ac843886c2a2f40a8b61039cb18065c7af36b9`:
 
-- Documentation CI #50677001766: **PASS** on Windows 2025 and Ubuntu 24.04.
-- Rust CI #50677001762: **PASS** on Windows 2025 and Ubuntu 24.04.
+- Documentation CI #50677966866: **PASS** on Windows 2025 and Ubuntu 24.04.
+- Rust CI #50677966858: **PASS** on Windows 2025 and Ubuntu 24.04.
 - Workspace test result: **99 tests passed on each platform**.
 - Formatting, workspace check, both Clippy modes, documentation build, all-target build, demos and benchmark smoke steps passed on both platforms.
 - No local test execution is claimed; the evidence above is from the exact-head GitHub Actions runs.
@@ -96,7 +96,7 @@ cargo bench --bench sparse_activation_baseline --locked
 cargo bench --bench persistence_snapshot_baseline --locked
 ```
 
-Focused M05 evidence includes six integration tests and unit tests for the canonical fixture fingerprint, malformed/truncated envelopes, checksum and version rejection, resource preflight, duplicate IDs/edges/events, invalid pending-event references/order, unknown mandatory fields, LIF restore validation, allocator fidelity and continuation guards.
+Focused M05 evidence includes six integration tests and unit tests for the canonical fixture fingerprint, malformed/truncated envelopes, checksum and version rejection, resource preflight, duplicate IDs/edges/events, invalid pending-event references/order, unknown mandatory fields, LIF restore validation, allocator fidelity, active continuation snapshot guard and stale continuation rejection against a restored graph with no target mutation.
 
 ## 6. Frozen canonical snapshot fingerprint
 
@@ -114,10 +114,10 @@ The benchmark is an in-memory encode/decode smoke benchmark, not a disk-persiste
 
 | OS / CPU | Neurons / synapses / LIF models | Encoded bytes | Median encode | Median decode | Peak working set |
 |---|---:|---:|---:|---:|---:|
-| Ubuntu 24.04 / Intel Xeon Platinum 8573C | 1,000 / 1,000 / 1,000 | 713,928 | 2,461 µs | 3,095 µs | 5,517,312 B |
-| Ubuntu 24.04 / Intel Xeon Platinum 8573C | 10,000 / 10,000 / 10,000 | 7,184,929 | 28,020 µs | 30,795 µs | 29,184,000 B |
-| Windows 2025 / AMD EPYC 9V45 96-Core | 1,000 / 1,000 / 1,000 | 713,928 | 2,332 µs | 2,735 µs | 7,790,592 B |
-| Windows 2025 / AMD EPYC 9V45 96-Core | 10,000 / 10,000 / 10,000 | 7,184,929 | 19,877 µs | 27,931 µs | 32,382,976 B |
+| Ubuntu 24.04 / AMD EPYC 9V45 96-Core | 1,000 / 1,000 / 1,000 | 713,928 | 1,688 µs | 2,102 µs | 5,570,560 B |
+| Ubuntu 24.04 / AMD EPYC 9V45 96-Core | 10,000 / 10,000 / 10,000 | 7,184,929 | 19,852 µs | 22,304 µs | 29,200,384 B |
+| Windows 2025 / AMD EPYC 7763 64-Core | 1,000 / 1,000 / 1,000 | 713,928 | 3,564 µs | 4,068 µs | 7,770,112 B |
+| Windows 2025 / AMD EPYC 7763 64-Core | 10,000 / 10,000 / 10,000 | 7,184,929 | 33,188 µs | 40,751 µs | 32,362,496 B |
 
 Different runner CPUs mean cross-OS timing comparisons are not controlled performance comparisons. Treat these values as first implementation reference data only.
 
