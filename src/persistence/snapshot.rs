@@ -13,7 +13,7 @@ use sha2::{Digest, Sha256};
 use crate::contracts::NeuronModel;
 use crate::domain::{CoreConfig, LifParameters, NeuronId, NeuronState, NeuronError};
 use crate::graph::{GraphSnapshotError, SparseGraph, SparseGraphSnapshot};
-use crate::graph::snapshot::IdSnapshot;
+use crate::graph::IdSnapshot;
 use crate::neuron::LifNeuron;
 
 const MAGIC: [u8; 10] = *b"NCORE\0SNAP";
