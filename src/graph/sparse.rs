@@ -839,4 +839,41 @@ impl Drop for ContinuationLease {
     fn drop(&mut self) {
         self.active.fetch_sub(1, Ordering::AcqRel);
     }
+
+    #[test]
+    fn graph_snapshot_rejects_stale_synapse_endpoint_and_invalid_weight() {
+        let mut graph = SparseGraph::new();
+        let source = graph.add_neuron().unwrap();
+        let target = graph.add_neuron().unwrap();
+        graph
+            .add_synapse(source, target, SynapsePolarity::Excitatory, 0.5, 1)
+            .unwrap();
+
+        let mut stale_endpoint = graph.snapshot().unwrap();
+        stale_endpoint.synapses[0].target.slot = u32::MAX;
+        assert!(matches!(
+            SparseGraph::from_snapshot(stale_endpoint),
+            Err(GraphSnapshotError::InvalidReference(_))
+        ));
+
+        let mut invalid_weight = graph.snapshot().unwrap();
+        invalid_weight.synapses[0].weight_na = f64::NAN;
+        assert!(matches!(
+            SparseGraph::from_snapshot(invalid_weight),
+            Err(GraphSnapshotError::InvalidWeight)
+        ));
+    }
+
+    #[test]
+    fn restored_graph_has_new_identity_and_zero_mutation_revision() {
+        let mut graph = SparseGraph::new();
+        let neuron = graph.add_neuron().unwrap();
+        let snapshot = graph.snapshot().unwrap();
+        let restored = SparseGraph::from_snapshot(snapshot).unwrap();
+
+        assert!(!Arc::ptr_eq(&graph.identity_token(), &restored.identity_token()));
+        assert_eq!(restored.mutation_revision(), 0);
+        assert!(restored.query_neuron(neuron).is_ok());
+    }
+
 }
