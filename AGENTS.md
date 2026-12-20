@@ -2,29 +2,39 @@
 
 These rules apply to every AI model, coding agent, automation and human contributor working in this repository.
 
-## Mandatory reading before any write
+## Mandatory reading before any write — tiered, not repository-wide
 
-1. `AGENTS.md` (this file)
-2. `00_START_HERE.md`
-3. `01_PROJECT_STATUS.md`
-4. `PROJECT_LEDGER.md`
-5. `MODEL_PORTABLE_CONTEXT.md`
-6. The active task brief and relevant specifications
-7. `13_DEVELOPMENT_WORKFLOW.md`
-8. `14_CHANGE_CONTROL_AND_AGENT_SAFETY.md`
-9. `15_GIT_BRANCH_RELEASE_AND_RECOVERY.md`
-10. `06_ROADMAP_AND_ACCEPTANCE.md`
-11. `19_MILESTONE_EXECUTION_SPEC.md`
-12. `20_EVALUATION_AND_GATE_POLICY.md`
-13. `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`
-14. `22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md`
-15. `23_REQUIREMENTS_TRACEABILITY_MATRIX.md`
-16. `docs/FEATURE_VERIFICATION_STANDARD.md`
-17. `docs/FEATURE_VERIFICATION_CATALOG.md`
-18. `templates/FEATURE_VERIFICATION_CARD.md`
-19. `docs/AI_INTERRUPTION_RECOVERY.md`
-20. `templates/WORKSTREAM_CHECKPOINT.md`
-21. The active task checkpoint `workstreams/<TASK-ID>.md` (if a task is already active)
+**Do not load every specification for every task.** Read the small common set first, then load only documents relevant to the task's scope. This reduces context waste and lowers timeout risk without weakening acceptance requirements.
+
+### A. Common mandatory set (every task)
+
+1. \`AGENTS.md\` — non-negotiable rules and task boundaries.
+2. \`00_START_HERE.md\` — source-of-truth map and task routing.
+3. \`PROJECT_LEDGER.md\` — active-task index, dependencies, PR/CI/Gate and checkpoint pointers; re-fetch GitHub for live facts.
+4. \`docs/AI_INTERRUPTION_RECOVERY.md\` — safe recovery after timeout, context loss or handoff.
+5. \`docs/FEATURE_VERIFICATION_STANDARD.md\` — single-source, runbook and TDD rules.
+6. \`docs/FEATURE_VERIFICATION_CATALOG.md\` — only when the task touches a feature, dependency Gate or implementation state.
+7. The active Task Brief and its unique \`workstreams/<TASK-ID>.md\` checkpoint, if the task already exists.
+
+### B. Read by task type (only applicable documents)
+
+| Task type | Additional required documents |
+|---|---|
+| Any production code change | \`13_DEVELOPMENT_WORKFLOW.md\`, \`14_CHANGE_CONTROL_AND_AGENT_SAFETY.md\`, relevant module/API docs and accepted ADRs |
+| Algorithm / milestone implementation | Relevant section of \`06_ROADMAP_AND_ACCEPTANCE.md\`, \`19_MILESTONE_EXECUTION_SPEC.md\`, \`20_EVALUATION_AND_GATE_POLICY.md\`, relevant benchmark/reference vectors and \`23_REQUIREMENTS_TRACEABILITY_MATRIX.md\` rows |
+| Architecture / dependency / replanning | Relevant sections of \`03_SYSTEM_ARCHITECTURE.md\`, \`09_ARCHITECTURE_DECISIONS.md\`, \`21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md\`, \`22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md\` |
+| Git / PR / branch / backup / recovery | \`15_GIT_BRANCH_RELEASE_AND_RECOVERY.md\`, \`17_REPOSITORY_GOVERNANCE.md\`, \`docs/AI_INTERRUPTION_RECOVERY.md\`, the active checkpoint |
+| Test / runbook / metrics work | \`07_TESTING_AND_METRICS.md\`, \`20_EVALUATION_AND_GATE_POLICY.md\`, the affected self-contained feature runbook |
+| Model handoff / owner reporting | \`16_AI_HANDOFF_AND_TASK_TEMPLATES.md\`, \`18_OWNER_SETUP_CHECKLIST.md\`, the active checkpoint |
+| Learning / data / perception | Relevant sections of \`04_LEARNING_AND_TRAINING.md\`, \`05_DATA_MODEL_AND_INTERFACES.md\`, the target module docs and applicable ADRs |
+
+### C. Reading rule
+
+- Read the full file only when its scope is relevant. For large specification files, read the relevant section and follow its cross-references.
+- Before changing an interface, frozen algorithm, reference vector, benchmark threshold, migration format or Gate condition, read the full authoritative specification for that item and its accepted ADR.
+- If task scope expands, add only the newly relevant documents to the task brief and checkpoint.
+- Do not treat the Portable Context or chat summary as a substitute for live GitHub refs, the active checkpoint or frozen requirements.
+- If two authoritative documents conflict, stop the affected implementation slice, record the exact conflict and resolve it through the change-control process before proceeding.
 
 ## Milestone gate lock (highest priority after owner instructions)
 
