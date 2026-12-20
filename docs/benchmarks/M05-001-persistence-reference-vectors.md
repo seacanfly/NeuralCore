@@ -103,7 +103,7 @@ All floating-point values must round-trip bit-for-bit through the selected JSON 
 - Restored graph stats: 3 neurons, 2 synapses, 2 pending events.
 - Neuron and Synapse IDs, slot generations, retired slots and free-list order match exactly.
 - Outgoing/incoming adjacency and edge index are reconstructed exactly from authoritative synapse records.
-- Pending event lookup/count are reconstructed exactly.
+- Pending queue grouping by delivery step and pending-event count are reconstructed exactly.
 - LIF parameter and dynamic state values match bit-for-bit.
 - Graph identity token is new; mutation revision is reset; old continuations are rejected.
 - The restored state produces the same subsequent event delivery order as the uninterrupted fixture.
