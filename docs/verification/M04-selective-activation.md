@@ -3,14 +3,14 @@
 > **狀態：PR 開發中，尚未合併／接受。** 本手冊測試 M04-001 的實作，不代表 M04 Gate 已通過。
 > 本文件包含完整前置條件、clone、版本、命令、測試目的、預期結果和失敗回報方式。
 
-## 1. 功能用途
+## 1. 測試這項功能在做什麼
 
 M03 已能讓神經元透過稀疏圖傳遞延遲事件，但不會決定哪些接收端應真正激活。M04 只處理事件觸及的 active frontier，透過 Top-K／threshold policy、InputGate 和資源預算選擇候選者，並在 trace 中保留來源、突觸、事件和決策理由。這避免每輪掃描整張圖，也讓激活與抑制可被稽核。
 
 ## 2. 前置條件和完整起點
 
 - 支援 OS：Windows 2025（x86_64-pc-windows-msvc）及 Ubuntu 24.04（x86_64-unknown-linux-gnu）；CI 在兩者執行。
-- 工具：Git、Rustup、Rust 1.100.1 stable、Cargo、rustfmt、Clippy。Repository 的 `rust-toolchain.toml` 自動選擇版本並安裝所需元件。
+- 必要工具及版本：Git；Rustup；Rust 1.100.1 stable；Cargo；rustfmt；Clippy。Repository 的 `rust-toolchain.toml` 自動選擇版本並安裝所需元件。
 - 私有倉庫讀取權限：`https://github.com/seacanfly/NeuralCore`。
 - 不需要 GPU、外部 API key、資料集、額外環境變數或第三方 Rust crate。
 - 所有命令均從 Repository 根目錄執行。
@@ -30,7 +30,9 @@ cargo --version
 
 本手冊的程式碼基準 commit 是 `6d81e9fbb914f7d988df1fb5c6f8bed440fdfecc`，包含 M04 程式碼、16 項 integration tests 和 benchmark metadata 改善。執行 `git rev-parse HEAD` 必須得到同一 SHA。若未來程式碼改變，必須同步更新本手冊 SHA；不能把舊 commit 的結果當成新程式碼的證據。
 
-## 3. 自動化測試
+若使用既有 clone，先從 Repository 根目錄執行 `git status --short`。只要有任何輸出，就先保存／提交自己的工作並停止，不可直接切換分支或覆蓋檔案；只有輸出為空時，才可執行 `git fetch origin`，再按本節指定 SHA checkout。
+
+## 3. 執行測試、Demo 和 Benchmark
 
 M04 專項：
 
@@ -54,7 +56,7 @@ cargo build --workspace --all-targets --locked
 
 每條命令都應 exit code 0。Workspace tests 同時保護 M00–M03 回歸和 M04 行為。
 
-## 4. 每項 integration test 在防止什麼錯誤
+## 4. 每項測試在驗證什麼
 
 | 精確測試名稱 | 測試情境和目的 |
 |---|---|
