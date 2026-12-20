@@ -1,6 +1,7 @@
 //! Sparse directed graph and deterministic delayed spike-event scheduler.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 use crate::domain::{
     CancellationReason, CancelledSynapticEvent, DeliveredSynapticEvent, GraphError, GraphStats,
@@ -32,6 +33,7 @@ pub struct SparseGraph {
     pending: BTreeMap<SimStep, Vec<ScheduledSynapticEvent>>,
     current_step: SimStep,
     next_event_id: u64,
+    identity: Arc<u8>,
 }
 
 impl Default for SparseGraph {
@@ -47,6 +49,7 @@ impl Default for SparseGraph {
             pending: BTreeMap::new(),
             current_step: SimStep::ZERO,
             next_event_id: 1,
+            identity: Arc::new(0),
         }
     }
 }
@@ -58,6 +61,12 @@ impl SparseGraph {
 
     pub fn current_step(&self) -> SimStep {
         self.current_step
+    }
+
+    /// Opaque identity token used to bind in-memory activation continuations
+    /// to the graph instance that created them.
+    pub(crate) fn identity_token(&self) -> Arc<u8> {
+        Arc::clone(&self.identity)
     }
 
     pub fn add_neuron(&mut self) -> Result<NeuronId, GraphError> {
