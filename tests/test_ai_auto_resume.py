@@ -23,6 +23,7 @@ from ai_auto_resume import (  # noqa: E402
     is_recovery_branch,
     is_same_repository_pr,
     is_stale,
+    select_unique_candidate,
 )
 
 
@@ -90,6 +91,13 @@ class ActiveTaskParsingTests(unittest.TestCase):
 - **M05-001** — BLOCKED (awaiting exact-head CI)
 """
         self.assertEqual(active_task_ids(ledger), ["M05-001"])
+
+    def test_candidate_selection_refuses_multiple_active_task_prs(self) -> None:
+        one = {"task_id": "M05-001"}
+        self.assertEqual(select_unique_candidate([one]), one)
+        self.assertIsNone(select_unique_candidate([]))
+        with self.assertRaises(RuntimeError):
+            select_unique_candidate([one, {"task_id": "M05-002"}])
 
     def test_does_not_invent_task_when_index_is_ambiguous(self) -> None:
         ledger = """
