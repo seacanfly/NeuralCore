@@ -554,11 +554,13 @@ def main() -> int:
                 errors.append("AI auto-resume coordinator is missing guard: " + required)
         for required in (
             "active_workstream_states_from_ledger",
+        "active_workstream_state_entries_from_ledger",
             "checkpoint_execution_state",
             "workstream_state_matches",
             "test_docs_validator_parses_active_workstream_markdown",
             "test_docs_validator_finds_blocked_workstream_and_rejects_ambiguity",
             "test_ledger_state_parser_preserves_the_state_not_only_the_task_id",
+            "test_duplicate_active_ledger_task_ids_are_rejected",
             "test_ledger_and_checkpoint_states_must_match",
             "test_checkpoint_status_rejects_conflicting_markers",
             "test_ledger_state_and_checkpoint_state_mapping_is_strict",
