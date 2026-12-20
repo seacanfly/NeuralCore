@@ -224,7 +224,7 @@ class RecoveryPRReconciliationTests(unittest.TestCase):
 
 
 class RecoveryPatchGuardTests(unittest.TestCase):
-    def test_provider_calls_are_final_steps_and_share_global_lock(self) -> None:
+    def test_provider_calls_are_isolated_and_artifact_transfer_is_bounded(self) -> None:
         workflow = (
             Path(__file__).resolve().parents[1]
             / ".github/workflows/ai-auto-resume.yml"
