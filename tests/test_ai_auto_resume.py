@@ -1,0 +1,149 @@
+from __future__ import annotations
+
+import sys
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+from ai_auto_resume import (  # noqa: E402
+    active_task_ids,
+    attempt_marker,
+    checkpoint_field,
+    checkpoint_status,
+    exact_ci_state,
+    has_attempt_marker,
+    has_open_recovery_pr,
+    is_recovery_branch,
+    is_stale,
+)
+
+
+class ActiveTaskParsingTests(unittest.TestCase):
+    def test_finds_exactly_the_active_task_row(self) -> None:
+        ledger = """
+- **M04-001** — COMPLETE / ACCEPTED / MERGED
+- **M05-001** — IN_PROGRESS (implementation active)
+- **M06-001** — PLANNED
+"""
+        self.assertEqual(active_task_ids(ledger), ["M05-001"])
+
+    def test_finds_blocked_task_but_not_completed_task(self) -> None:
+        ledger = """
+- **M04-001** — COMPLETE
+- **M05-001** — BLOCKED (awaiting exact-head CI)
+"""
+        self.assertEqual(active_task_ids(ledger), ["M05-001"])
+
+    def test_does_not_invent_task_when_index_is_ambiguous(self) -> None:
+        ledger = """
+- **M05-001** — IN_PROGRESS
+- **M05-002** — BLOCKED
+"""
+        self.assertEqual(len(active_task_ids(ledger)), 2)
+
+    def test_checkpoint_status_and_branch_are_read_from_checkpoint(self) -> None:
+        checkpoint = """
+> **Execution status: ACTIVE** — continue from the next safe action.
+- Task branch: feat/M05-001-snapshot-roundtrip-ready
+- Last durable checkpoint commit: abcdef0123456789
+"""
+        self.assertEqual(checkpoint_status(checkpoint), "ACTIVE")
+        self.assertEqual(
+            checkpoint_field(checkpoint, "Task branch"),
+            "feat/M05-001-snapshot-roundtrip-ready",
+        )
+
+
+class ResumeGuardTests(unittest.TestCase):
+    def test_stale_detection_uses_utc_commit_age(self) -> None:
+        now = datetime(2026, 12, 21, 12, 0, tzinfo=timezone.utc)
+        self.assertTrue(is_stale(now - timedelta(minutes=91), now, 90))
+        self.assertFalse(is_stale(now - timedelta(minutes=89), now, 90))
+        self.assertFalse(is_stale(now + timedelta(minutes=1), now, 90))
+
+    def test_attempt_marker_is_specific_to_task_and_sha(self) -> None:
+        sha = "a" * 40
+        comments = [{"body": attempt_marker("M05-001", sha)}]
+        self.assertTrue(has_attempt_marker(comments, "M05-001", sha))
+        self.assertFalse(has_attempt_marker(comments, "M05-002", sha))
+        self.assertFalse(has_attempt_marker(comments, "M05-001", "b" * 40))
+
+    def test_only_bot_recovery_pr_for_same_base_blocks_another_attempt(self) -> None:
+        prs = [
+            {
+                "head": {"ref": "bot/auto-resume/M05-001-123"},
+                "base": {"ref": "feat/M05-001-snapshot-roundtrip-ready"},
+            }
+        ]
+        self.assertTrue(
+            has_open_recovery_pr(prs, "feat/M05-001-snapshot-roundtrip-ready")
+        )
+        self.assertFalse(has_open_recovery_pr(prs, "feat/M05-002-example"))
+        self.assertTrue(is_recovery_branch("bot/auto-resume/M05-001-123"))
+        self.assertFalse(is_recovery_branch("feat/M05-001-example"))
+
+    def test_exact_head_ci_requires_both_workflows_and_green_conclusions(self) -> None:
+        sha = "c" * 40
+        runs = [
+            {
+                "name": "Rust CI",
+                "head_sha": sha,
+                "status": "completed",
+                "conclusion": "success",
+                "created_at": "2026-12-21T00:00:00Z",
+            },
+            {
+                "name": "Documentation CI",
+                "head_sha": sha,
+                "status": "completed",
+                "conclusion": "success",
+                "created_at": "2026-12-21T00:01:00Z",
+            },
+        ]
+        self.assertEqual(exact_ci_state(runs, sha), (True, False, "both exact-head CI workflows passed"))
+
+    def test_pending_or_failed_ci_never_counts_as_pass(self) -> None:
+        sha = "d" * 40
+        pending = [
+            {
+                "name": "Rust CI",
+                "head_sha": sha,
+                "status": "in_progress",
+                "conclusion": None,
+                "created_at": "2026-12-21T00:00:00Z",
+            },
+            {
+                "name": "Documentation CI",
+                "head_sha": sha,
+                "status": "completed",
+                "conclusion": "success",
+                "created_at": "2026-12-21T00:01:00Z",
+            },
+        ]
+        self.assertFalse(exact_ci_state(pending, sha)[0])
+
+        failed = [
+            {
+                "name": "Rust CI",
+                "head_sha": sha,
+                "status": "completed",
+                "conclusion": "failure",
+                "created_at": "2026-12-21T00:00:00Z",
+            },
+            {
+                "name": "Documentation CI",
+                "head_sha": sha,
+                "status": "completed",
+                "conclusion": "success",
+                "created_at": "2026-12-21T00:01:00Z",
+            },
+        ]
+        complete, has_failure, _ = exact_ci_state(failed, sha)
+        self.assertTrue(complete)
+        self.assertTrue(has_failure)
+
+
+if __name__ == "__main__":
+    unittest.main()
