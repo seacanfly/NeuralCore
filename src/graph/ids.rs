@@ -187,4 +187,38 @@ mod tests {
         assert!(!allocator.release(first.0, first.1 + 1));
         assert_eq!(allocator.allocate(), Some((1, 1)));
     }
+
+    #[test]
+    fn snapshot_round_trip_preserves_free_list_order_and_retired_slots() {
+        let mut allocator = SlotAllocator::default();
+        let first = allocator.allocate().unwrap();
+        let second = allocator.allocate().unwrap();
+        let third = allocator.allocate().unwrap();
+        assert_eq!((first, second, third), ((0, 1), (1, 1), (2, 1)));
+
+        assert!(allocator.release(first.0, first.1));
+        assert!(allocator.release(third.0, third.1));
+        allocator.set_generation_for_test(second.0, u32::MAX);
+        assert!(allocator.release(second.0, u32::MAX));
+
+        let snapshot = allocator.snapshot();
+        let mut restored = SlotAllocator::from_snapshot(snapshot).unwrap();
+        assert_eq!(restored.allocate(), Some((2, 2)));
+        assert_eq!(restored.allocate(), Some((0, 2)));
+        assert_eq!(restored.allocate(), Some((3, 1)));
+    }
+
+    #[test]
+    fn snapshot_rejects_duplicate_or_invalid_free_slots() {
+        let mut allocator = SlotAllocator::default();
+        let live = allocator.allocate().unwrap();
+        assert_eq!(live, (0, 1));
+        let mut snapshot = allocator.snapshot();
+        snapshot.free = vec![0, 0];
+        assert!(matches!(
+            SlotAllocator::from_snapshot(snapshot),
+            Err(GraphSnapshotError::InvalidAllocatorState(_))
+        ));
+    }
+
 }
