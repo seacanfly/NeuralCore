@@ -419,12 +419,8 @@ def main() -> int:
             "ai_task_lease.py release",
             "lease:",
             "release_lease:",
-            "failed_ci_is_actionable",
-            "jobs_show_runner_execution",
             "gzip.GzipFile",
             "protected_recovery_paths",
-            "PROTECTED_RECOVERY_PREFIXES",
-            "git diff --cached --binary HEAD",
             "workflow_dispatch:",
             "--stale-minutes 90",
             "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
@@ -440,6 +436,7 @@ def main() -> int:
             "Source task HEAD",
             "Source main SHA",
             "VERDICT: PASS",
+            "git diff --cached --check",
         ):
             if required not in workflow:
                 errors.append("AI auto-resume workflow is missing safeguard: " + required)
@@ -475,7 +472,7 @@ def main() -> int:
                 if re.search(r"(?m)^      - (?!name: Transfer bounded patch as workflow artifact)", after_provider):
                     errors.append("Only the bounded patch artifact transfer may follow the implementation provider call")
         for required in (
-            "last pushed",
+            "latest pushed commit",
             "90 minutes",
             "read-only",
             "NEURALCORE_AGENT_ENDPOINT",
@@ -562,6 +559,7 @@ def main() -> int:
             "ledger_checkpoint_state_matches",
             "failed_ci_is_actionable",
             "jobs_show_runner_execution",
+            "PROTECTED_RECOVERY_PREFIXES",
             "auto_resume_configured",
             "recovery_pr_candidates",
             "reconcile",
