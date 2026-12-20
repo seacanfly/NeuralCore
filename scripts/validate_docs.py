@@ -398,6 +398,7 @@ def main() -> int:
             "branch_sha",
             "branch_endpoint_path",
             "execution_state_allows_resume",
+            "comparison_allows_resume",
             "mergeable",
         ):
             if required not in script:
@@ -411,6 +412,7 @@ def main() -> int:
             "test_pending_or_failed_ci_never_counts_as_pass",
             "test_slash_in_git_branch_is_url_encoded_for_branch_api",
             "test_resume_state_guard_requires_force_for_manual_blocked_task",
+            "test_branch_comparison_rejects_behind_or_diverged_history",
         ):
             if required not in tests:
                 errors.append("AI auto-resume unit tests are missing case: " + required)
