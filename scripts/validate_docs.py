@@ -392,7 +392,8 @@ def main() -> int:
             'cron: "*/15 * * * *"',
             "group: neuralcore-auto-resume-global",
             "queue: max",
-            "patch_gzip_base64",
+            "has_patch",
+            "PATCH_OUTPUT_FILE",
             "neuralcore-agent-response-",
             "AGENT_PATCH_GZIP_FILE",
             "NEURALCORE_AGENT_ENDPOINT",
@@ -457,10 +458,14 @@ def main() -> int:
             if step_start < 0 or "ai_provider_protocol.py invoke" not in job_text[step_start:]:
                 errors.append(f"AI auto-resume is missing provider protocol step {job_name}.{step_id}")
                 continue
-            if re.search(r"(?m)^      - ", job_text[step_start + len(step_marker):]):
-                errors.append(f"Provider call must be the final step in {job_name}")
-    if auto_resume_doc_file.is_file():
-        auto_resume_doc = auto_resume_doc_file.read_text(encoding="utf-8")
+            after_provider = job_text[step_start + len(step_marker):]
+            if job_name == "review" and re.search(r"(?m)^      - ", after_provider):
+                errors.append("Read-only verifier provider call must be the final step in review")
+            if job_name == "agent":
+                if "actions/upload-artifact@" not in after_provider:
+                    errors.append("Implementation provider output must be transferred as a bounded artifact")
+                if re.search(r"(?m)^      - (?!name: Transfer bounded patch as workflow artifact)", after_provider):
+                    errors.append("Only the bounded patch artifact transfer may follow the implementation provider call")
         for required in (
             "last pushed",
             "90 minutes",

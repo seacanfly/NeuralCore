@@ -34,7 +34,7 @@ Protocol version: `1.0`. Normative JSON schemas:
 
 The request carries repository, Task ID, PR, task branch, exact source SHA, main SHA, checkpoint SHA and resume reason; a gzip-compressed Git archive of tracked files at the exact source SHA with SHA-256; untrusted CI diagnostics for implementation requests; proposed patch and verification evidence for verifier requests; and a fixed role/safety contract.
 
-Implementation responses contain `provider_id`, `model_id`, `status`, `summary`, and `patch_gzip_base64`. The patch is limited to 750,000 encoded characters and 4 MB after decompression. A no-change response must return an empty patch and explain why.
+Implementation responses contain `provider_id`, `model_id`, `status`, `summary`, and `patch_gzip_base64`. The patch is limited to 5,600,000 encoded characters and 4 MB after decompression. A no-change response must return an empty patch and explain why.
 
 Verifier responses contain `provider_id`, `model_id`, `verdict` (`PASS` or `FAIL`) and a concise review. A verifier must not edit files or perform publishing actions; CI success alone is insufficient proof.
 

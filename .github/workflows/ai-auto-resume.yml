@@ -237,7 +237,6 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PY'
-          import base64
           import gzip
           import io
           import json
@@ -245,8 +244,8 @@ jobs:
           from pathlib import Path
 
           patch_file = Path(os.environ["AGENT_PATCH_GZIP_FILE"])
-          if not patch_file.is_file() or patch_file.stat().st_size > 4_000_000:
-              raise SystemExit("Provider patch artifact is missing or exceeds 4 MB.")
+          if not patch_file.is_file() or patch_file.stat().st_size > 4_200_000:
+              raise SystemExit("Provider patch artifact is missing or exceeds 4.2 MB compressed.")
           compressed = patch_file.read_bytes()
           summary = os.environ["AGENT_SUMMARY"]
           if not isinstance(summary, str) or len(summary) > 8000:
@@ -254,12 +253,6 @@ jobs:
           Path(os.environ["RUNNER_TEMP"], "neuralcore-agent-summary.txt").write_text(
               summary, encoding="utf-8"
           )
-          if not compressed:
-              with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-                  output.write("has_patch=false\n")
-              print("Provider reported that no safe patch is needed.")
-              raise SystemExit(0)
-
           stream = gzip.GzipFile(fileobj=io.BytesIO(compressed), mode="rb")
           patch = stream.read(4_000_001)
           if len(patch) > 4_000_000 or stream.read(1):
