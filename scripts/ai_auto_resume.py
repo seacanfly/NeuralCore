@@ -201,11 +201,12 @@ def is_same_repository_pr(pr: dict[str, Any], repository: str) -> bool:
 
 
 def has_open_recovery_pr(
-    pull_requests: list[dict[str, Any]], task_branch: str
+    pull_requests: list[dict[str, Any]], task_branch: str, repository: str
 ) -> bool:
     return any(
         pr.get("base", {}).get("ref") == task_branch
         and is_recovery_branch(pr.get("head", {}).get("ref", ""))
+        and is_same_repository_pr(pr, repository)
         for pr in pull_requests
     )
 
@@ -263,7 +264,7 @@ def candidate_from_pr(
     main_sha = gh.branch_sha("main")
     if not comparison_allows_resume(gh.compare_commits(main_sha, sha)):
         return None
-    if has_open_recovery_pr(all_open_prs, branch):
+    if has_open_recovery_pr(all_open_prs, branch, gh.repository):
         return None
     if mode == "workflow_run" and (branch != workflow_branch or sha != workflow_sha):
         return None
