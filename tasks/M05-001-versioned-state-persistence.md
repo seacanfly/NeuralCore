@@ -22,7 +22,7 @@ Define and implement a portable, versioned snapshot of a NeuralCore simulation s
   - live synapse IDs, endpoints, polarity, weight and delay;
   - pending scheduled events, preserving event IDs and all delivery/provenance fields;
   - neuron and synapse slot allocator generations, occupied/retired flags and free-list order.
-- Rebuild derived adjacency, edge index, pending-event lookup and counters from validated authoritative records; do not serialize redundant indexes.
+- Rebuild derived adjacency, edge index, pending-event counters from validated authoritative records; do not serialize redundant indexes.
 - Snapshot and restore supported `LifNeuron` parameters and dynamic state keyed by `NeuronId`.
 - Reject malformed IDs, duplicate entities, stale references, invalid allocator state, invalid event references/order, non-finite values, invalid LIF parameters/state, unknown schema and payload bounds before exposing restored state.
 - Preserve pending graph events. Do not serialize raw pointers, graph identity, mutation revision, Arc identity, active M04 continuation, locks or OS-specific paths.
