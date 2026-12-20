@@ -22,10 +22,10 @@ pub use activation::{
 pub use contracts::NeuronModel;
 pub use domain::{
     ActivationBudget, ActivationCandidate, ActivationDecision, ActivationQualityMetrics,
-    ActivationReport, ActivationStats, ActivationTraceRecord, GateDecision, RegionId,
-    CancellationReason, CancelledSynapticEvent, CoreConfig, CoreError, DeliveredSynapticEvent,
+    ActivationReport, ActivationStats, ActivationTraceRecord, CancellationReason,
+    CancelledSynapticEvent, CoreConfig, CoreError, DeliveredSynapticEvent, GateDecision,
     GraphError, GraphStats, HealthReport, HealthStatus, LifParameters, NeuronError, NeuronId,
-    NeuronModelDescriptor, NeuronRemovalReport, NeuronState, NeuronStep, NeuronSummary,
+    NeuronModelDescriptor, NeuronRemovalReport, NeuronState, NeuronStep, NeuronSummary, RegionId,
     ScheduledSynapticEvent, SimStep, SpikeEvent, Synapse, SynapseId, SynapsePolarity,
     SynapseRemovalReport,
 };

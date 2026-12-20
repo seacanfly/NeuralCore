@@ -1,9 +1,10 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use neuralcore::{
-    ActivationBudget, ActivationDecision, ActivationEngine, ActivationOutcome,
-    ActivationQualityMetrics, AllowAllGate, GateDecision, InputGate, NeuronId, RegionId,
-    SparseGraph, SynapsePolarity, ThresholdInhibitionPolicy, TopKPerRegionPolicy,
+    ActivationBudget, ActivationCandidate, ActivationDecision, ActivationEngine,
+    ActivationOutcome, ActivationPolicy, ActivationQualityMetrics, AllowAllGate, GateDecision,
+    InputGate, NeuronId, RegionId, SparseGraph, SynapsePolarity, ThresholdInhibitionPolicy,
+    TopKPerRegionPolicy,
 };
 
 fn new_graph() -> SparseGraph {
@@ -546,4 +547,171 @@ fn zero_step_budget_suspends_and_resume_with_wrong_graph_is_rejected() {
         error.kind,
         neuralcore::ActivationErrorKind::ContinuationGraphMismatch
     );
+}
+
+
+#[test]
+fn per_region_budget_limits_each_region_independently() {
+    let mut graph = new_graph();
+    let seed = node(&mut graph);
+    let first = node(&mut graph);
+    let second = node(&mut graph);
+    graph
+        .add_synapse(seed, first, SynapsePolarity::Excitatory, 0.9, 1)
+        .unwrap();
+    graph
+        .add_synapse(seed, second, SynapsePolarity::Excitatory, 0.8, 1)
+        .unwrap();
+
+    let regions: BTreeMap<_, _> = [
+        (first, RegionId::new(7)),
+        (second, RegionId::new(7)),
+    ]
+    .into_iter()
+    .collect();
+    let mut limits = budget();
+    limits.max_activations_per_region = 1;
+    let report = completed(
+        ActivationEngine::run(
+            &mut graph,
+            &[seed],
+            &regions,
+            &TopKPerRegionPolicy::new(8),
+            &AllowAllGate,
+            limits,
+        )
+        .unwrap(),
+    );
+
+    assert_eq!(report.activated_ids, vec![seed, first]);
+    let truncated = report
+        .trace
+        .iter()
+        .find(|entry| entry.neuron_id == second)
+        .unwrap();
+    assert_eq!(truncated.decision, ActivationDecision::BudgetTruncated);
+    assert_eq!(truncated.reason_code, "activation_budget");
+}
+
+#[test]
+fn global_activation_budget_includes_seed_and_traces_excess_candidate() {
+    let mut graph = new_graph();
+    let seed = node(&mut graph);
+    let first = node(&mut graph);
+    let second = node(&mut graph);
+    graph
+        .add_synapse(seed, first, SynapsePolarity::Excitatory, 0.9, 1)
+        .unwrap();
+    graph
+        .add_synapse(seed, second, SynapsePolarity::Excitatory, 0.8, 1)
+        .unwrap();
+
+    let mut limits = budget();
+    limits.max_total_activations = 2; // one seed plus one event-reached candidate
+    let report = completed(
+        ActivationEngine::run(
+            &mut graph,
+            &[seed],
+            &BTreeMap::new(),
+            &TopKPerRegionPolicy::new(8),
+            &AllowAllGate,
+            limits,
+        )
+        .unwrap(),
+    );
+
+    assert_eq!(report.stats.activated, 2);
+    assert_eq!(report.activated_ids, vec![seed, first]);
+    let truncated = report
+        .trace
+        .iter()
+        .find(|entry| entry.neuron_id == second)
+        .unwrap();
+    assert_eq!(truncated.decision, ActivationDecision::BudgetTruncated);
+    assert_eq!(truncated.reason_code, "activation_budget");
+}
+
+struct DuplicateSelectionPolicy;
+
+impl ActivationPolicy for DuplicateSelectionPolicy {
+    fn fingerprint(&self) -> String {
+        "duplicate-selection:v1".to_owned()
+    }
+
+    fn select(
+        &self,
+        candidates: &[ActivationCandidate],
+    ) -> Result<Vec<NeuronId>, String> {
+        let candidate = candidates
+            .first()
+            .ok_or_else(|| "fixture expected one candidate".to_owned())?;
+        Ok(vec![candidate.neuron_id, candidate.neuron_id])
+    }
+}
+
+struct FailingSelectionPolicy;
+
+impl ActivationPolicy for FailingSelectionPolicy {
+    fn fingerprint(&self) -> String {
+        "failing-selection:v1".to_owned()
+    }
+
+    fn select(
+        &self,
+        _candidates: &[ActivationCandidate],
+    ) -> Result<Vec<NeuronId>, String> {
+        Err("fixture policy failure".to_owned())
+    }
+}
+
+fn one_edge_fixture() -> (SparseGraph, NeuronId) {
+    let mut graph = new_graph();
+    let seed = node(&mut graph);
+    let target = node(&mut graph);
+    graph
+        .add_synapse(seed, target, SynapsePolarity::Excitatory, 0.5, 1)
+        .unwrap();
+    (graph, seed)
+}
+
+#[test]
+fn duplicate_policy_output_is_rejected_and_partial_report_is_preserved() {
+    let (mut graph, seed) = one_edge_fixture();
+    let failure = ActivationEngine::run(
+        &mut graph,
+        &[seed],
+        &BTreeMap::new(),
+        &DuplicateSelectionPolicy,
+        &AllowAllGate,
+        budget(),
+    )
+    .unwrap_err();
+
+    assert_eq!(
+        failure.kind,
+        neuralcore::ActivationErrorKind::InvalidPolicyOutput
+    );
+    assert_eq!(failure.report.activated_ids, vec![seed]);
+    assert!(failure.continuation.is_some());
+}
+
+#[test]
+fn policy_failure_preserves_partial_report_and_continuation() {
+    let (mut graph, seed) = one_edge_fixture();
+    let failure = ActivationEngine::run(
+        &mut graph,
+        &[seed],
+        &BTreeMap::new(),
+        &FailingSelectionPolicy,
+        &AllowAllGate,
+        budget(),
+    )
+    .unwrap_err();
+
+    assert_eq!(
+        failure.kind,
+        neuralcore::ActivationErrorKind::Policy("fixture policy failure".to_owned())
+    );
+    assert_eq!(failure.report.activated_ids, vec![seed]);
+    assert!(failure.continuation.is_some());
 }

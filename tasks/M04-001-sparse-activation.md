@@ -116,7 +116,7 @@ The benchmark uses the frozen 100k/100-reachable and 1M/100-reachable fixtures, 
 
 State: **IN_PROGRESS — not yet VERIFIED or ACCEPTED**.
 
-The initial slice contains `src/activation/mod.rs` (engine, policies, gate, budgets, trace and continuation), `src/domain/activation.rs` (public contracts and Recall/FAR), `tests/sparse_activation.rs` (11 integration test cases), `examples/sparse_activation_demo.rs`, and `benches/sparse_activation_baseline.rs`. `src/graph/sparse.rs` includes a graph identity token for continuation binding.
+The initial slice contains `src/activation/mod.rs` (engine, policies, gate, budgets, trace and continuation), `src/domain/activation.rs` (public contracts and Recall/FAR), `tests/sparse_activation.rs` (15 integration test cases), `examples/sparse_activation_demo.rs`, and `benches/sparse_activation_baseline.rs`. `src/graph/sparse.rs` includes a graph identity token for continuation binding.
 
 CI on superseded head `b943d75` exposed root API re-export errors and a shadowed test helper. Both were fixed in `e40c241c3a42ff0c2c0076168afaf0c655788a4f`; the new exact-head CI has not yet confirmed the fix. No M04 test is claimed PASS before new Ubuntu/Windows CI, fresh-checkout repeat, independent Verifier and implementation Gate.
 
