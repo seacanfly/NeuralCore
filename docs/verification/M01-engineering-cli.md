@@ -63,7 +63,9 @@ cargo test --lib rejects_control_characters --locked
 | rejects_names_over_sixty_four_bytes | 確認名稱長度超過 64 bytes 時會被拒絕，避免不受控輸入。 |
 | rejects_control_characters | 確認控制字元不會混入識別名稱或後續輸出。 |
 
-## 5. 手動 Smoke、預期結果與錯誤回報
+## 5. 預期結果與錯誤回報
+
+本節同時包含手動 Smoke 操作。
 
 手動查詢健康狀態：
 
