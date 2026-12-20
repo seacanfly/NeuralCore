@@ -140,7 +140,7 @@ def comparison_allows_resume(result: dict[str, Any]) -> bool:
     )
 
 
-def execution_state_allows_resume(status: str | None, mode: str, force: bool) -> bool:
+def execution_state_allows_resume(status: str | None) -> bool:
     # BLOCKED tasks may be re-evaluated, but the agent must obey their recorded
     # blocker/Gate and cannot promote the task merely by restarting.
     return status in ("ACTIVE", "BLOCKED")
@@ -288,7 +288,7 @@ def candidate_from_pr(
         return None
     if not comparison_allows_resume(gh.compare_commits(last_checkpoint_sha, sha)):
         return None
-    if not execution_state_allows_resume(status, mode, force):
+    if not execution_state_allows_resume(status):
         return None
 
     if not force and has_attempt_marker(gh.issue_comments(number), task_id, sha):
