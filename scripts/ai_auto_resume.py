@@ -428,12 +428,17 @@ def integrate(gh: GitHub) -> int:
     source_match = re.search(
         r"(?m)^Source task HEAD:\s*([0-9a-f]{40})\s*$", body
     )
+    main_match = re.search(r"(?m)^Source main SHA:\s*([0-9a-f]{40})\s*$", body)
     task_pr_match = re.search(r"(?m)^Task PR:\s*#(\d+)\s*$", body)
-    if not source_match or not task_pr_match:
-        print("SKIP: recovery PR is missing the source-head/task-PR binding")
+    if not source_match or not main_match or not task_pr_match:
+        print("SKIP: recovery PR is missing the source/task/main SHA binding")
         return 0
     source_sha = source_match.group(1)
+    source_main_sha = main_match.group(1)
     task_pr_number = int(task_pr_match.group(1))
+    if gh.branch_sha("main") != source_main_sha:
+        print("SKIP: main advanced since the recovery patch was generated")
+        return 0
 
     task_pr = gh.request("GET", f"/pulls/{task_pr_number}")
     if (
@@ -449,6 +454,9 @@ def integrate(gh: GitHub) -> int:
         return 0
     if gh.branch_sha(base_branch) != source_sha:
         print("SKIP: task branch advanced since the recovery PR was created")
+        return 0
+    if gh.branch_sha("main") != source_main_sha:
+        print("SKIP: main advanced before recovery integration")
         return 0
     if pr.get("state") != "open":
         print("SKIP: recovery PR is not open")
@@ -490,6 +498,9 @@ def integrate(gh: GitHub) -> int:
     # race window after CI completion and mergeability calculation.
     if gh.branch_sha(base_branch) != source_sha:
         print("SKIP: task branch advanced before recovery integration")
+        return 0
+    if gh.branch_sha("main") != source_main_sha:
+        print("SKIP: main advanced immediately before recovery integration")
         return 0
     task_pr = gh.request("GET", f"/pulls/{task_pr_number}")
     if (
