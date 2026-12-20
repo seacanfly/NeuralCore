@@ -447,7 +447,10 @@ jobs:
 
   record_attempt:
     needs: [detect, agent, verify, review, publish]
-    if: always() && needs.detect.outputs.should_resume == 'true'
+    # Do not consume the source-SHA retry marker when Codex itself failed to start or finish.
+    # A later watchdog pass may retry transient API/runner failures; completed agent runs
+    # still get exactly one attempt marker even if validation or review rejects the patch.
+    if: always() && needs.detect.outputs.should_resume == 'true' && needs.agent.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
