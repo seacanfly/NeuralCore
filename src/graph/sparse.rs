@@ -851,7 +851,11 @@ impl Drop for ContinuationLease {
 
 #[cfg(test)]
 mod snapshot_tests {
+    use super::super::snapshot::{SlotAllocatorSnapshot, SlotSnapshot};
     use super::*;
+    use crate::domain::{CoreConfig, LifParameters, NeuronState};
+    use crate::neuron::LifNeuron;
+    use crate::persistence::SnapshotCodec;
 
     #[test]
     fn graph_snapshot_rejects_stale_synapse_endpoint_and_invalid_weight() {
@@ -961,6 +965,283 @@ mod snapshot_tests {
             SparseGraph::from_snapshot(invalid_pending_value),
             Err(GraphSnapshotError::InvalidPendingEvent(_))
         ));
+    }
+
+    #[test]
+    fn canonical_m05_snap_001_fixture_round_trips_with_frozen_digest() {
+        let neuron_0 = IdSnapshot {
+            slot: 0,
+            generation: 1,
+        };
+        let neuron_2 = IdSnapshot {
+            slot: 2,
+            generation: 3,
+        };
+        let neuron_4 = IdSnapshot {
+            slot: 4,
+            generation: 2,
+        };
+        let synapse_0 = IdSnapshot {
+            slot: 0,
+            generation: 1,
+        };
+        let synapse_2 = IdSnapshot {
+            slot: 2,
+            generation: 2,
+        };
+        let graph_snapshot = SparseGraphSnapshot {
+            current_step: 5,
+            next_event_id: 16,
+            neurons: vec![
+                NeuronSnapshot {
+                    id: neuron_0,
+                    last_spike_step: Some(4),
+                },
+                NeuronSnapshot {
+                    id: neuron_2,
+                    last_spike_step: Some(4),
+                },
+                NeuronSnapshot {
+                    id: neuron_4,
+                    last_spike_step: None,
+                },
+            ],
+            synapses: vec![
+                SynapseSnapshot {
+                    id: synapse_0,
+                    source: neuron_0,
+                    target: neuron_2,
+                    polarity: SnapshotPolarity::Excitatory,
+                    weight_na: 0.75,
+                    delay_steps: 2,
+                },
+                SynapseSnapshot {
+                    id: synapse_2,
+                    source: neuron_2,
+                    target: neuron_4,
+                    polarity: SnapshotPolarity::Inhibitory,
+                    weight_na: 0.25,
+                    delay_steps: 4,
+                },
+            ],
+            pending_events: vec![
+                PendingEventSnapshot {
+                    event_id: 12,
+                    source: neuron_0,
+                    target: neuron_2,
+                    synapse_id: synapse_0,
+                    emitted_at_step: 4,
+                    delivery_step: 6,
+                    signed_current_na: 0.75,
+                },
+                PendingEventSnapshot {
+                    event_id: 15,
+                    source: neuron_2,
+                    target: neuron_4,
+                    synapse_id: synapse_2,
+                    emitted_at_step: 4,
+                    delivery_step: 8,
+                    signed_current_na: -0.25,
+                },
+            ],
+            neuron_allocator: SlotAllocatorSnapshot {
+                slots: vec![
+                    SlotSnapshot {
+                        generation: 1,
+                        occupied: true,
+                        retired: false,
+                    },
+                    SlotSnapshot {
+                        generation: 2,
+                        occupied: false,
+                        retired: false,
+                    },
+                    SlotSnapshot {
+                        generation: 3,
+                        occupied: true,
+                        retired: false,
+                    },
+                    SlotSnapshot {
+                        generation: u32::MAX,
+                        occupied: false,
+                        retired: true,
+                    },
+                    SlotSnapshot {
+                        generation: 2,
+                        occupied: true,
+                        retired: false,
+                    },
+                ],
+                free: vec![1],
+            },
+            synapse_allocator: SlotAllocatorSnapshot {
+                slots: vec![
+                    SlotSnapshot {
+                        generation: 1,
+                        occupied: true,
+                        retired: false,
+                    },
+                    SlotSnapshot {
+                        generation: 2,
+                        occupied: false,
+                        retired: false,
+                    },
+                    SlotSnapshot {
+                        generation: 2,
+                        occupied: true,
+                        retired: false,
+                    },
+                ],
+                free: vec![1],
+            },
+        };
+        let graph = SparseGraph::from_snapshot(graph_snapshot).unwrap();
+        let parameters = LifParameters {
+            dt_ms: 0.1,
+            tau_m_ms: 20.0,
+            resting_potential_mv: -65.0,
+            reset_potential_mv: -70.0,
+            threshold_potential_mv: -50.0,
+            membrane_resistance_mohm: 100.0,
+            refractory_period_ms: 2.0,
+        };
+        let lif_neurons = BTreeMap::from([
+            (
+                NeuronId::new(0, 1),
+                LifNeuron::from_snapshot_state(
+                    parameters,
+                    NeuronState {
+                        membrane_potential_mv: -62.0,
+                        simulation_time_ms: 5.0,
+                        refractory_until_ms: None,
+                        spike_count: 3,
+                    },
+                )
+                .unwrap(),
+            ),
+            (
+                NeuronId::new(2, 3),
+                LifNeuron::from_snapshot_state(
+                    parameters,
+                    NeuronState {
+                        membrane_potential_mv: -70.0,
+                        simulation_time_ms: 5.0,
+                        refractory_until_ms: Some(5.5),
+                        spike_count: 2,
+                    },
+                )
+                .unwrap(),
+            ),
+            (
+                NeuronId::new(4, 2),
+                LifNeuron::from_snapshot_state(
+                    parameters,
+                    NeuronState {
+                        membrane_potential_mv: -65.0,
+                        simulation_time_ms: 5.0,
+                        refractory_until_ms: None,
+                        spike_count: 0,
+                    },
+                )
+                .unwrap(),
+            ),
+        ]);
+        let config = CoreConfig::new("m05-roundtrip").unwrap();
+        let encoded = SnapshotCodec::encode(&config, &graph, &lif_neurons, 42).unwrap();
+        let encoded_again = SnapshotCodec::encode(&config, &graph, &lif_neurons, 42).unwrap();
+        assert_eq!(encoded, encoded_again);
+
+        let payload_length = u64::from_le_bytes(encoded[22..30].try_into().unwrap());
+        assert_eq!(payload_length as usize, encoded.len() - 62);
+        let digest = encoded[30..62]
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect::<String>();
+
+        let mut restored = SnapshotCodec::decode(&encoded).unwrap();
+        assert_eq!(restored.generation, 42);
+        assert_eq!(restored.graph.current_step(), SimStep::new(5));
+        assert_eq!(restored.graph.stats().neuron_count, 3);
+        assert_eq!(restored.graph.stats().synapse_count, 2);
+        assert_eq!(restored.graph.stats().pending_event_count, 2);
+        assert_eq!(restored.graph.snapshot().unwrap().next_event_id, 16);
+        assert!(!Arc::ptr_eq(
+            &graph.identity_token(),
+            &restored.graph.identity_token()
+        ));
+        assert_eq!(restored.graph.mutation_revision(), 0);
+
+        for (id, expected_state) in [
+            (
+                NeuronId::new(0, 1),
+                NeuronState {
+                    membrane_potential_mv: -62.0,
+                    simulation_time_ms: 5.0,
+                    refractory_until_ms: None,
+                    spike_count: 3,
+                },
+            ),
+            (
+                NeuronId::new(2, 3),
+                NeuronState {
+                    membrane_potential_mv: -70.0,
+                    simulation_time_ms: 5.0,
+                    refractory_until_ms: Some(5.5),
+                    spike_count: 2,
+                },
+            ),
+            (
+                NeuronId::new(4, 2),
+                NeuronState {
+                    membrane_potential_mv: -65.0,
+                    simulation_time_ms: 5.0,
+                    refractory_until_ms: None,
+                    spike_count: 0,
+                },
+            ),
+        ] {
+            let model = restored.lif_neurons.get(&id).unwrap();
+            assert_eq!(model.parameters(), parameters);
+            assert_eq!(model.state(), expected_state);
+        }
+
+        let first_reused_neuron = restored.graph.add_neuron().unwrap();
+        assert_eq!(
+            (first_reused_neuron.slot(), first_reused_neuron.generation()),
+            (1, 2)
+        );
+        let next_neuron = restored.graph.add_neuron().unwrap();
+        assert_eq!((next_neuron.slot(), next_neuron.generation()), (5, 1));
+        let reused_synapse = restored
+            .graph
+            .add_synapse(
+                NeuronId::new(0, 1),
+                NeuronId::new(4, 2),
+                SynapsePolarity::Excitatory,
+                0.5,
+                1,
+            )
+            .unwrap();
+        assert_eq!((reused_synapse.slot(), reused_synapse.generation()), (1, 2));
+
+        let step_six = restored.graph.drain_due(SimStep::new(6)).unwrap();
+        assert_eq!(
+            step_six.iter().map(|event| event.event_id).collect::<Vec<_>>(),
+            vec![12]
+        );
+        assert_eq!(step_six[0].signed_current_na, 0.75);
+        assert!(restored.graph.drain_due(SimStep::new(7)).unwrap().is_empty());
+        let step_eight = restored.graph.drain_due(SimStep::new(8)).unwrap();
+        assert_eq!(
+            step_eight
+                .iter()
+                .map(|event| event.event_id)
+                .collect::<Vec<_>>(),
+            vec![15]
+        );
+        assert_eq!(step_eight[0].signed_current_na, -0.25);
+
+        assert_eq!(format!("{digest}:{payload_length}"), "TODO");
     }
 
     #[test]

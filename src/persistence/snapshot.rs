@@ -895,8 +895,7 @@ mod tests {
         let encoded = encoded_fixture();
         let mut payload: serde_json::Value =
             serde_json::from_slice(&encoded[HEADER_LEN..]).unwrap();
-        payload["lif_neurons"][0]["state"]["membrane_potential_mv"] =
-            serde_json::Value::Null;
+        payload["lif_neurons"][0]["state"]["membrane_potential_mv"] = serde_json::Value::Null;
         let payload = serde_json::to_vec(&payload).unwrap();
         let corrupted = rebuild_with_payload(encoded[..HEADER_LEN].to_vec(), &payload);
 
