@@ -5,7 +5,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::env;
+#[cfg(target_os = "linux")]
 use std::fs;
+#[cfg(windows)]
 use std::process::{self, Command};
 use std::time::Instant;
 
