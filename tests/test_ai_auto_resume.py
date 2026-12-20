@@ -224,6 +224,16 @@ class RecoveryPRReconciliationTests(unittest.TestCase):
 
 
 class RecoveryPatchGuardTests(unittest.TestCase):
+    def test_verification_job_runs_all_recovery_unit_suites(self) -> None:
+        workflow = (
+            Path(__file__).resolve().parents[1]
+            / ".github/workflows/ai-auto-resume.yml"
+        ).read_text(encoding="utf-8")
+        verify = workflow.split("  verify:\n", 1)[1].split("\n  review:\n", 1)[0]
+        self.assertIn('test_ai_auto_resume.py', verify)
+        self.assertIn('test_ai_provider_protocol.py', verify)
+        self.assertIn('test_ai_task_lease.py', verify)
+
     def test_documentation_ci_runs_all_recovery_test_suites(self) -> None:
         workflow = (
             Path(__file__).resolve().parents[1]
