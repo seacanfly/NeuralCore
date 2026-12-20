@@ -153,11 +153,14 @@ def parse_timestamp(value: str) -> dt.datetime:
 
 
 def active_task_states(ledger: str) -> dict[str, str]:
-    """Return the authoritative execution state for each active Ledger task."""
+    """Return active task states only when each active Task ID occurs once."""
     pattern = re.compile(
-        r"(?m)^- \*\*([A-Z]\d{2}-\d{3})\*\*\s+—\s+(IN_PROGRESS|BLOCKED)\b"
+        r"(?m)^- \\*\\*([A-Z]\\d{2}-\\d{3})\\*\\*\\s+—\\s+(IN_PROGRESS|BLOCKED)\\b"
     )
-    return dict(pattern.findall(ledger))
+    entries = pattern.findall(ledger)
+    if len({task_id for task_id, _state in entries}) != len(entries):
+        return {}
+    return dict(entries)
 
 
 def active_task_ids(ledger: str) -> list[str]:

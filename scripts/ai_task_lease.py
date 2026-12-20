@@ -13,7 +13,6 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
-import uuid
 from typing import Any
 
 API_ROOT = "https://api.github.com"
@@ -232,7 +231,7 @@ def acquire_or_heartbeat(gh: GitHub, operation: str, ttl_minutes: int) -> bool:
             return False
         record = build_lease_record(
             task_id, holder_id, provider_id, task_branch, task_sha,
-            ttl_minutes, now, previous,
+            ttl_minutes, now, previous if active else None,
         )
         try:
             new_sha = gh.write_lease(branch, head, record)

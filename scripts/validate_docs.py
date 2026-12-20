@@ -106,10 +106,18 @@ def fail(message: str) -> None:
     print(f"FAIL: {message}", file=sys.stderr)
 
 
+def active_workstream_state_entries_from_ledger(ledger_text: str) -> list[tuple[str, str]]:
+    """Return every active or blocked Ledger row without collapsing duplicates."""
+    pattern = r"(?m)^- \\*\\*([A-Z]\\d{2}-\\d{3})\\*\\* — (IN_PROGRESS|BLOCKED)\\b"
+    return re.findall(pattern, ledger_text)
+
+
 def active_workstream_states_from_ledger(ledger_text: str) -> dict[str, str]:
-    """Return active or blocked Task IDs with their authoritative Ledger state."""
-    pattern = r"(?m)^- \*\*([A-Z]\d{2}-\d{3})\*\* — (IN_PROGRESS|BLOCKED)\b"
-    return dict(re.findall(pattern, ledger_text))
+    """Return states only when every active Task ID appears exactly once."""
+    entries = active_workstream_state_entries_from_ledger(ledger_text)
+    if len({task_id for task_id, _state in entries}) != len(entries):
+        return {}
+    return dict(entries)
 
 
 def active_workstream_ids_from_ledger(ledger_text: str) -> list[str]:
@@ -764,8 +772,11 @@ def main() -> int:
         if "workstreams/M04-001.md" not in ledger_text:
             errors.append("PROJECT_LEDGER must retain the completed M04 workstream checkpoint")
 
+        active_task_entries = active_workstream_state_entries_from_ledger(ledger_text)
         active_task_states = active_workstream_states_from_ledger(ledger_text)
         active_task_ids = list(active_task_states)
+        if len(active_task_entries) != len(active_task_states):
+            errors.append("PROJECT_LEDGER contains duplicate active/blocked Task ID rows")
         if len(active_task_ids) > 1:
             errors.append(
                 "PROJECT_LEDGER must identify at most one active or blocked workstream; "

@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from validate_docs import (  # noqa: E402
     active_workstream_ids_from_ledger,
     active_workstream_states_from_ledger,
+    active_workstream_state_entries_from_ledger,
     checkpoint_execution_state,
     workstream_state_matches,
 )
@@ -71,6 +72,19 @@ class ActiveTaskParsingTests(unittest.TestCase):
             active_workstream_ids_from_ledger(ledger),
             ["M05-001", "M05-002"],
         )
+
+    def test_duplicate_active_ledger_task_ids_are_rejected(self) -> None:
+        ledger = (
+            "- **M05-001** — IN_PROGRESS (first row)\\n"
+            "- **M05-001** — BLOCKED (duplicate row)\\n"
+        )
+        self.assertEqual(active_workstream_state_entries_from_ledger(ledger), [
+            ("M05-001", "IN_PROGRESS"),
+            ("M05-001", "BLOCKED"),
+        ])
+        self.assertEqual(active_workstream_states_from_ledger(ledger), {})
+        self.assertEqual(active_task_states(ledger), {})
+        self.assertEqual(active_task_ids(ledger), [])
 
     def test_ledger_and_checkpoint_states_must_match(self) -> None:
         self.assertTrue(ledger_checkpoint_state_matches("IN_PROGRESS", "ACTIVE"))
