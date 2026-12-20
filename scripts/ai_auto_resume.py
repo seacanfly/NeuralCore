@@ -322,6 +322,8 @@ def candidate_from_pr(
         "task_id": task_id,
         "branch": branch,
         "sha": sha,
+        "main_sha": main_sha,
+        "checkpoint_sha": last_checkpoint_sha,
         "pr_number": str(number),
         "reason": reason,
         "ci_detail": ci_detail,
@@ -381,6 +383,8 @@ def detect(gh: GitHub, args: argparse.Namespace) -> int:
         "task_id": candidate["task_id"] if candidate else "",
         "branch": candidate["branch"] if candidate else "",
         "sha": candidate["sha"] if candidate else "",
+        "main_sha": candidate["main_sha"] if candidate else "",
+        "checkpoint_sha": candidate["checkpoint_sha"] if candidate else "",
         "pr_number": candidate["pr_number"] if candidate else "",
         "reason": reason,
     }
