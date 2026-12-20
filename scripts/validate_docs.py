@@ -376,6 +376,8 @@ def main() -> int:
             "actions/workflows/rust-ci.yml/dispatches",
             "actions/workflows/docs-ci.yml/dispatches",
             "report_recovery_failure:",
+            "reconcile_recovery:",
+            "python scripts/ai_auto_resume.py reconcile",
             "record_attempt:",
             "Source task HEAD",
             "Source main SHA",
@@ -439,6 +441,8 @@ def main() -> int:
             "execution_state_allows_resume",
             "comparison_allows_resume",
             "auto_resume_configured",
+            "recovery_pr_candidates",
+            "reconcile",
             "mergeable",
         ):
             if required not in script:
@@ -461,6 +465,7 @@ def main() -> int:
             "test_recovery_controls_and_transient_ci_context_are_protected",
             "test_task_code_and_workstream_checkpoint_remain_editable",
             "test_codex_actions_are_last_steps_and_share_global_lock",
+            "test_reconcile_candidates_only_include_same_repository_bot_prs",
         ):
             if required not in tests:
                 errors.append("AI auto-resume unit tests are missing case: " + required)
