@@ -31,10 +31,10 @@
 - M05 Planning Gate：docs/gates/M05_PLANNING_GATE_REVIEW_2026-12-21.md — READY。
 - Active PR：https://github.com/seacanfly/NeuralCore/pull/50
 - Verification guide：docs/verification/M05-001-versioned-snapshot.md
-- Recovery audit: policy document and checkpoint template are sound; validator previously checked only historical M04, not the active workstream. Active-checkpoint validation was added in PR #50.
-- Validated source/test head: bc97f0c145cd13aa3ae06b196ebfaeed628359ba; exact-head compare was ahead 65 / behind 0, mergeable true. Later docs/checkpoint commits must be re-fetched live.
+- Recovery audit: policy document and checkpoint template are sound; validator previously checked only historical M04, not the active workstream. PR #50 now validates the unique active checkpoint, required fields, and Ledger/checkpoint execution-state consistency.
+- Validated source/test head: bc97f0c145cd13aa3ae06b196ebfaeed628359ba; exact-head compare was ahead 65 / behind 0, mergeable true. Latest recovery policy/template/validator commit at last check: 47ed3d1d46e06225cd38a61b4815acde3b9bcdb8; ahead 76 / behind 0; mergeable true. This is a capture-time value; re-fetch live.
 - Validated source/test CI: [Documentation CI #50656380864](https://github.com/seacanfly/NeuralCore/actions/runs/50656380864) PASS on bc97f0c; [Rust CI #50656380870](https://github.com/seacanfly/NeuralCore/actions/runs/50656380870) PASS on bc97f0c (Windows 2025 and Ubuntu 24.04). Earlier failures/cancellations are retained in workstreams/M05-001.md as recovery history; they are not current results.
-- Recovery source/test and validator/runbook fixes have been pushed; exact-head Docs/Rust CI PASS on bc97f0c. The final docs/checkpoint sync commits require their own exact-head CI before any merge.
+- Recovery source/test and validator/runbook fixes have been pushed; exact-head Docs/Rust CI PASS on bc97f0c. Recovery policy/template/validator hardening after bc97f0c requires a new exact-head Documentation/Rust CI cycle before any merge.
 - 下一個動作：核對本次 checkpoint／Ledger 更新後的 exact-head Docs/Rust CI，修復所有問題，再做獨立唯讀 Verifier。
 
 ## 2. 最終目標與已接受架構基線
