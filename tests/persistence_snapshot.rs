@@ -54,7 +54,7 @@ fn lif_models(ids: [NeuronId; 3]) -> BTreeMap<NeuronId, LifNeuron> {
 fn snapshot_round_trip_preserves_graph_allocators_events_and_lif_state() {
     let config = CoreConfig::new("m05-roundtrip").unwrap();
     let (mut graph, ids) = graph_fixture();
-    let models = lif_models(ids);
+    let mut models = lif_models(ids);
 
     let encoded = SnapshotCodec::encode(&config, &graph, &models, 42).unwrap();
     let mut restored = SnapshotCodec::decode(&encoded).unwrap();
@@ -88,6 +88,27 @@ fn snapshot_round_trip_preserves_graph_allocators_events_and_lif_state() {
         let expected = graph.drain_due(SimStep::new(step)).unwrap();
         let actual = restored.graph.drain_due(SimStep::new(step)).unwrap();
         assert_eq!(actual, expected);
+        for event in &expected {
+            models
+                .get_mut(&event.target)
+                .unwrap()
+                .step(event.signed_current_na)
+                .unwrap();
+        }
+        for event in &actual {
+            restored
+                .lif_neurons
+                .get_mut(&event.target)
+                .unwrap()
+                .step(event.signed_current_na)
+                .unwrap();
+        }
+    }
+    for id in ids {
+        assert_eq!(
+            restored.lif_neurons.get(&id).unwrap().state(),
+            models.get(&id).unwrap().state()
+        );
     }
     let expected_next = graph.schedule_spike(ids[2], graph.current_step()).unwrap();
     let actual_next = restored
