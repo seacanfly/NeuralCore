@@ -68,7 +68,9 @@ What each focused test checks
 
 | Test | Purpose |
 |---|---|
-| snapshot_preserves_pending_event_values_after_synapse_update | A queued event retains the signed current and delivery step captured at emission even if the live synapse polarity, weight and delay change before delivery; snapshot round-trip must preserve that original event. |
+| snapshot_preserves_pending_event_values_after_synapse_update |
+| snapshot_decode_enforces_synapse_and_pending_event_preflight_limits | Rejects oversized synapse and pending-event arrays during the streaming preflight pass, before typed DTO vectors are materialized. |
+| configured_limits_cannot_exceed_documented_safety_ceilings | Rejects caller-supplied limits above the documented absolute payload/entity ceilings on both encode and decode paths. | A queued event retains the signed current and delivery step captured at emission even if the live synapse polarity, weight and delay change before delivery; snapshot round-trip must preserve that original event. |
 | snapshot_round_trip_preserves_graph_allocators_events_and_lif_state | Encode/decode a graph with three neurons, excitatory/inhibitory synapses, pending events and three LIF models; compare IDs, stats, topology, state and subsequent event delivery order. |
 | snapshot_rejects_active_activation_continuation_but_allows_dropped_one | An outstanding continuation blocks capture; dropping it releases the lease, and the pending graph event queue remains snapshot-able. |
 | snapshot_rejects_checksum_magic_length_and_trailing_data_corruption | Reject wrong magic, truncated header, checksum mismatch, declared payload length mismatch and trailing bytes. |

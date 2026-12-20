@@ -110,6 +110,6 @@ Implemented in the current M05-001 branch, pending exact-head CI and Verifier:
 - RAII continuation lease prevents capture while M04 ActivationContinuation is outstanding.
 - Four integration tests plus focused unit tests for round-trip, event continuation, corruption, resource limits, allocator fidelity, graph references, identity reset and model validation.
 - Cargo.lock generated with serde, serde_json and sha2; the temporary lockfile workflow was removed from the final candidate branch.
-- Verification guide: docs/verification/M05-001-versioned-snapshot.md, pinned to code/test revision f7405ac4ebb97654d95bb77ff901a33cd90f83ae.
+- Verification guide: docs/verification/M05-001-versioned-snapshot.md, pinned to code/test revision bc97f0c145cd13aa3ae06b196ebfaeed628359ba.
 
-Not yet implemented: atomic disk writes/two-slot recovery (M05-002), schema migration (M05-003), runtime migration integration (M05-004), persistence benchmarks, final M05 Gate.
+Implemented in this slice: an informational in-memory snapshot benchmark (`benches/persistence_snapshot_baseline.rs`) with CI smoke execution. Not yet implemented: atomic disk writes/two-slot recovery (M05-002), schema migration (M05-003), runtime migration integration (M05-004), disk-persistence benchmarks, final M05 Gate.

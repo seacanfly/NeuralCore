@@ -89,6 +89,14 @@ impl From<GraphSnapshotError> for SnapshotError {
     }
 }
 
+// These documented defaults are also hard safety ceilings. Callers may lower
+// limits for a constrained environment, but cannot opt into unbounded allocations.
+const MAX_SNAPSHOT_PAYLOAD_BYTES: usize = 512 * 1024 * 1024;
+const MAX_SNAPSHOT_NEURONS: usize = 10_000_000;
+const MAX_SNAPSHOT_SYNAPSES: usize = 100_000_000;
+const MAX_SNAPSHOT_PENDING_EVENTS: usize = 100_000_000;
+const MAX_SNAPSHOT_LIF_MODELS: usize = 10_000_000;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SnapshotLimits {
     pub max_payload_bytes: usize,
@@ -101,12 +109,33 @@ pub struct SnapshotLimits {
 impl Default for SnapshotLimits {
     fn default() -> Self {
         Self {
-            max_payload_bytes: 512 * 1024 * 1024,
-            max_neurons: 10_000_000,
-            max_synapses: 100_000_000,
-            max_pending_events: 100_000_000,
-            max_lif_models: 10_000_000,
+            max_payload_bytes: MAX_SNAPSHOT_PAYLOAD_BYTES,
+            max_neurons: MAX_SNAPSHOT_NEURONS,
+            max_synapses: MAX_SNAPSHOT_SYNAPSES,
+            max_pending_events: MAX_SNAPSHOT_PENDING_EVENTS,
+            max_lif_models: MAX_SNAPSHOT_LIF_MODELS,
         }
+    }
+}
+
+impl SnapshotLimits {
+    fn validate(self) -> Result<(), SnapshotError> {
+        if self.max_payload_bytes > MAX_SNAPSHOT_PAYLOAD_BYTES {
+            return Err(SnapshotError::ResourceLimitExceeded("configured payload limit"));
+        }
+        if self.max_neurons > MAX_SNAPSHOT_NEURONS {
+            return Err(SnapshotError::ResourceLimitExceeded("configured neuron limit"));
+        }
+        if self.max_synapses > MAX_SNAPSHOT_SYNAPSES {
+            return Err(SnapshotError::ResourceLimitExceeded("configured synapse limit"));
+        }
+        if self.max_pending_events > MAX_SNAPSHOT_PENDING_EVENTS {
+            return Err(SnapshotError::ResourceLimitExceeded("configured pending-event limit"));
+        }
+        if self.max_lif_models > MAX_SNAPSHOT_LIF_MODELS {
+            return Err(SnapshotError::ResourceLimitExceeded("configured LIF-model limit"));
+        }
+        Ok(())
     }
 }
 
@@ -184,6 +213,7 @@ impl SnapshotCodec {
         generation: u64,
         limits: SnapshotLimits,
     ) -> Result<Vec<u8>, SnapshotError> {
+        limits.validate()?;
         if generation == 0 {
             return Err(SnapshotError::InvalidGeneration);
         }
@@ -266,6 +296,7 @@ impl SnapshotCodec {
         bytes: &[u8],
         limits: SnapshotLimits,
     ) -> Result<RestoredNetwork, SnapshotError> {
+        limits.validate()?;
         if bytes.len() < HEADER_LEN {
             return Err(SnapshotError::TruncatedHeader);
         }
@@ -775,6 +806,33 @@ mod tests {
         header[30..HEADER_LEN].copy_from_slice(&digest);
         header.extend_from_slice(payload);
         header
+    }
+
+    #[test]
+    fn configured_limits_cannot_exceed_documented_safety_ceilings() {
+        let config = CoreConfig::new("limit-ceilings").unwrap();
+        let graph = SparseGraph::new();
+        let models = BTreeMap::new();
+        let encoded = SnapshotCodec::encode(&config, &graph, &models, 1).unwrap();
+        let defaults = SnapshotLimits::default();
+        let over_limit = [
+            SnapshotLimits { max_payload_bytes: MAX_SNAPSHOT_PAYLOAD_BYTES + 1, ..defaults },
+            SnapshotLimits { max_neurons: MAX_SNAPSHOT_NEURONS + 1, ..defaults },
+            SnapshotLimits { max_synapses: MAX_SNAPSHOT_SYNAPSES + 1, ..defaults },
+            SnapshotLimits { max_pending_events: MAX_SNAPSHOT_PENDING_EVENTS + 1, ..defaults },
+            SnapshotLimits { max_lif_models: MAX_SNAPSHOT_LIF_MODELS + 1, ..defaults },
+        ];
+
+        for limits in over_limit {
+            assert!(matches!(
+                SnapshotCodec::encode_with_limits(&config, &graph, &models, 1, limits),
+                Err(SnapshotError::ResourceLimitExceeded(_))
+            ));
+            assert!(matches!(
+                SnapshotCodec::decode_with_limits(&encoded, limits),
+                Err(SnapshotError::ResourceLimitExceeded(_))
+            ));
+        }
     }
 
     #[test]

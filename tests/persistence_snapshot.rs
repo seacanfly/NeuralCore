@@ -133,6 +133,32 @@ fn snapshot_preserves_pending_event_values_after_synapse_update() {
 }
 
 #[test]
+fn snapshot_decode_enforces_synapse_and_pending_event_preflight_limits() {
+    let config = CoreConfig::new("preflight-count-limits").unwrap();
+    let (graph, ids) = graph_fixture();
+    let models = lif_models(ids);
+    let encoded = SnapshotCodec::encode(&config, &graph, &models, 1).unwrap();
+
+    let synapse_limits = neuralcore::SnapshotLimits {
+        max_synapses: 2,
+        ..neuralcore::SnapshotLimits::default()
+    };
+    assert!(matches!(
+        SnapshotCodec::decode_with_limits(&encoded, synapse_limits),
+        Err(SnapshotError::ResourceLimitExceeded("synapse count"))
+    ));
+
+    let pending_event_limits = neuralcore::SnapshotLimits {
+        max_pending_events: 1,
+        ..neuralcore::SnapshotLimits::default()
+    };
+    assert!(matches!(
+        SnapshotCodec::decode_with_limits(&encoded, pending_event_limits),
+        Err(SnapshotError::ResourceLimitExceeded("pending event count"))
+    ));
+}
+
+#[test]
 fn snapshot_rejects_active_activation_continuation_but_allows_dropped_one() {
     let config = CoreConfig::new("continuation-guard").unwrap();
     let mut graph = SparseGraph::new();
