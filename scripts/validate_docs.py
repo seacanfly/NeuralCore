@@ -389,6 +389,7 @@ def main() -> int:
             "NEURALCORE_VERIFIER_ENDPOINT",
             "NEURALCORE_AGENT_PROVIDER_ID",
             "NEURALCORE_VERIFIER_PROVIDER_ID",
+            "ai_provider_protocol.py check-config",
             "ai_provider_protocol.py invoke --role implement",
             "ai_provider_protocol.py invoke --role verify",
             "ai_task_lease.py acquire --ttl-minutes 90",
@@ -507,6 +508,7 @@ def main() -> int:
             "test_rejects_missing_or_same_provider_identity",
             "test_requires_https_and_rejects_credentials_query_and_private_hosts",
             "test_valid_implementation_patch_is_accepted",
+            "test_completed_status_requires_a_nonempty_patch",
             "test_implementation_response_rejects_identity_mismatch_and_extra_fields",
             "test_verifier_must_return_explicit_pass_or_fail",
         ):

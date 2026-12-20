@@ -45,6 +45,10 @@ class TaskLeaseTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             lease_branch("not-a-task")
 
+    def test_rejects_control_characters_in_holder_identity(self) -> None:
+        with self.assertRaises(ValueError):
+            build_lease_record("M05-001", "agent\\nmalicious", "provider", "feat/task", "a" * 40, 90, self.now)
+
     def test_rejects_invalid_ttl_or_missing_identity(self) -> None:
         with self.assertRaises(ValueError):
             build_lease_record("M05-001", "", "provider", "feat/task", "a" * 40, 90, self.now)

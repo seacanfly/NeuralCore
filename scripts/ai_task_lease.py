@@ -168,9 +168,13 @@ def build_lease_record(
 ) -> dict[str, Any]:
     if not TASK_PATTERN.fullmatch(task_id):
         raise ValueError("Invalid Task ID")
-    if not holder_id or len(holder_id) > 256 or not provider_id or len(provider_id) > 128:
-        raise ValueError("Lease holder/provider identity is missing or too long")
-    if not task_branch or len(task_branch) > 256 or not SHA_PATTERN.fullmatch(task_sha):
+    identity_pattern = re.compile(r"^[A-Za-z0-9._:/@+-]+$")
+    if (
+        not holder_id or len(holder_id) > 256 or not identity_pattern.fullmatch(holder_id)
+        or not provider_id or len(provider_id) > 128 or not identity_pattern.fullmatch(provider_id)
+    ):
+        raise ValueError("Lease holder/provider identity is missing or invalid")
+    if not task_branch or len(task_branch) > 256 or any(ord(char) < 32 for char in task_branch) or not SHA_PATTERN.fullmatch(task_sha):
         raise ValueError("Task branch or source SHA is invalid")
     if not 5 <= ttl_minutes <= MAX_TTL_MINUTES:
         raise ValueError("Lease TTL must be between 5 minutes and 24 hours")

@@ -195,7 +195,7 @@ def validate_response(role: str, response: dict[str, Any], provider_id: str) -> 
         if set(response) != allowed:
             raise ValueError("Implementation response has unexpected or missing fields")
         status, summary, patch = response["status"], response["summary"], response["patch_gzip_base64"]
-        if status not in {"completed", "no_safe_change"}:
+        if not isinstance(status, str) or status not in {"completed", "no_safe_change"}:
             raise ValueError("Implementation status must be completed or no_safe_change")
         if not isinstance(summary, str) or not summary.strip() or len(summary) > MAX_SUMMARY_CHARS:
             raise ValueError("Implementation summary is missing or too large")
@@ -213,6 +213,8 @@ def validate_response(role: str, response: dict[str, Any], provider_id: str) -> 
                 raise ValueError("Implementation patch is invalid or exceeds 4 MB")
         if status == "no_safe_change" and patch:
             raise ValueError("no_safe_change response must have an empty patch")
+        if status == "completed" and not patch:
+            raise ValueError("completed implementation response must include a patch; use no_safe_change otherwise")
         return {"patch_gzip_base64": patch, "summary": summary}
     allowed = {"protocol_version", "provider_id", "model_id", "verdict", "review"}
     if set(response) != allowed:
@@ -254,7 +256,13 @@ def main() -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     call = sub.add_parser("invoke")
     call.add_argument("--role", choices=("implement", "verify"), required=True)
+    sub.add_parser("check-config")
     args = parser.parse_args()
+    if args.command == "check-config":
+        configured = provider_pair_configured(dict(os.environ))
+        _write_output({"configured": "true" if configured else "false"}, dict(os.environ))
+        print(json.dumps({"configured": configured}))
+        return 0
     return invoke(args)
 
 

@@ -69,6 +69,20 @@ class ProviderResponseTests(unittest.TestCase):
         }
         self.assertEqual(validate_response("implement", response, "provider-a")["summary"], "Fixed the root cause.")
 
+    def test_completed_status_requires_a_nonempty_patch(self) -> None:
+        response = {
+            "protocol_version": "1.0",
+            "provider_id": "provider-a",
+            "model_id": "model-1",
+            "status": "completed",
+            "summary": "No changes.",
+            "patch_gzip_base64": "",
+        }
+        with self.assertRaises(ValueError):
+            validate_response("implement", response, "provider-a")
+        response["status"] = "no_safe_change"
+        self.assertEqual(validate_response("implement", response, "provider-a")["patch_gzip_base64"], "")
+
     def test_implementation_response_rejects_identity_mismatch_and_extra_fields(self) -> None:
         response = {
             "protocol_version": "1.0",

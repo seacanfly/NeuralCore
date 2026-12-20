@@ -60,6 +60,15 @@ jobs:
         with:
           ref: main
           persist-credentials: false
+      - id: provider_config
+        env:
+          NEURALCORE_AGENT_ENDPOINT: ${{ vars.NEURALCORE_AGENT_ENDPOINT }}
+          NEURALCORE_AGENT_PROVIDER_ID: ${{ vars.NEURALCORE_AGENT_PROVIDER_ID }}
+          NEURALCORE_AGENT_TOKEN: ${{ secrets.NEURALCORE_AGENT_TOKEN }}
+          NEURALCORE_VERIFIER_ENDPOINT: ${{ vars.NEURALCORE_VERIFIER_ENDPOINT }}
+          NEURALCORE_VERIFIER_PROVIDER_ID: ${{ vars.NEURALCORE_VERIFIER_PROVIDER_ID }}
+          NEURALCORE_VERIFIER_TOKEN: ${{ secrets.NEURALCORE_VERIFIER_TOKEN }}
+        run: python scripts/ai_provider_protocol.py check-config
       - id: detect
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -70,7 +79,7 @@ jobs:
           WORKFLOW_RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
           TASK_ID: ${{ inputs.task_id }}
           FORCE_RESUME: ${{ inputs.force }}
-          AUTO_RESUME_ENABLED: ${{ vars.NEURALCORE_AGENT_ENDPOINT != '' && vars.NEURALCORE_VERIFIER_ENDPOINT != '' && vars.NEURALCORE_AGENT_PROVIDER_ID != '' && vars.NEURALCORE_VERIFIER_PROVIDER_ID != '' && vars.NEURALCORE_AGENT_PROVIDER_ID != vars.NEURALCORE_VERIFIER_PROVIDER_ID && secrets.NEURALCORE_AGENT_TOKEN != '' && secrets.NEURALCORE_VERIFIER_TOKEN != '' }}
+          AUTO_RESUME_ENABLED: ${{ steps.provider_config.outputs.configured }}
         run: python scripts/ai_auto_resume.py detect --mode "$GITHUB_EVENT_NAME" --stale-minutes 90
 
   lease:
