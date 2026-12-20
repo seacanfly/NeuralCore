@@ -396,6 +396,15 @@ def integrate(gh: GitHub) -> int:
     source_sha = source_match.group(1)
     task_pr_number = int(task_pr_match.group(1))
 
+    task_pr = gh.request("GET", f"/pulls/{task_pr_number}")
+    if (
+        task_pr.get("state") != "open"
+        or task_pr.get("head", {}).get("ref") != base_branch
+        or task_pr.get("head", {}).get("sha") != source_sha
+    ):
+        print("SKIP: source task PR is no longer open at the recorded task-branch HEAD")
+        return 0
+
     if head_sha != event_sha:
         print("SKIP: workflow event SHA is not the current recovery PR head")
         return 0
