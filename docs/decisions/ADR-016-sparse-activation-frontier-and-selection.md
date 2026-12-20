@@ -67,6 +67,6 @@ The accepted rule in Decision 7 that forbids external graph or region-map mutati
 
 - `SparseGraph` maintains an internal O(1) mutation revision. Successful graph topology, synapse-parameter, spike-scheduling and step-drain mutations advance it; failed operations do not.
 - `ActivationContinuation` captures the expected graph revision after every engine-owned graph mutation. Resume rejects if the same graph instance has since changed.
-- The continuation records region assignments only for seeds/candidates actually touched by the episode. Resume rejects changes to those assignments without scanning or cloning the full region map.
-- This strengthens enforcement of the existing contract. It does not change activation scoring, candidate selection, event ordering, budgets, trace results or persistence scope.
-- Implementation and tests: `docs/changes/CP-M04-001-002-continuation-integrity.md`.
+- Region assignments use the immutable, cloneable `RegionAssignments` handle backed by `Arc<BTreeMap<NeuronId, RegionId>>`. The continuation retains the same shared allocation; resume requires pointer identity. Safe Rust cannot mutate the shared map in place, and constructing a changed map produces a different handle that cannot resume the old episode.
+- This enforces the no-change contract in O(1) without scanning or cloning the full map. It does not change activation scoring, candidate selection, event ordering, budgets, trace results or persistence scope.
+- Graph mutation enforcement: `docs/changes/CP-M04-001-002-continuation-integrity.md`; immutable region-map enforcement: `docs/changes/CP-M04-001-003-immutable-region-assignments.md`.
