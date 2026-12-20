@@ -32,6 +32,9 @@ permissions:
 concurrency:
   group: neuralcore-auto-resume-global
   cancel-in-progress: false
+  # Keep a bounded FIFO backlog so CI-completion events are not replaced
+  # by later schedule/manual triggers while one recovery transaction runs.
+  queue: max
 
 jobs:
   detect:
