@@ -34,7 +34,7 @@ Protocol version: `1.0`. Normative JSON schemas:
 
 The request carries repository, Task ID, PR, task branch, exact source SHA, main SHA, checkpoint SHA and resume reason; a gzip-compressed Git archive of tracked files at the exact source SHA with SHA-256; untrusted CI diagnostics for implementation requests; proposed patch and verification evidence for verifier requests; and a fixed role/safety contract.
 
-Implementation responses contain `provider_id`, `model_id`, `status`, `summary`, and `patch_gzip_base64`. The patch is limited to 5,600,000 encoded characters and 4 MB after decompression. A no-change response must return an empty patch and explain why.
+Implementation responses contain `provider_id`, `model_id`, `status`, `summary`, and `patch_gzip_base64`. `provider_id` identifies the configured adapter/gateway; `model_id` identifies the actual model/agent used for that request, so one gateway can route to different vendors without changing the protocol. The patch is limited to 5,600,000 encoded characters and 4 MB after decompression. A no-change response must return an empty patch and explain why.
 
 Verifier responses contain `provider_id`, `model_id`, `verdict` (`PASS` or `FAIL`) and a concise review. A verifier must not edit files or perform publishing actions; CI success alone is insufficient proof.
 
@@ -74,7 +74,7 @@ The portable checkpoint, not the AI vendor, is the continuity boundary. A provid
 
 ## 6. Atomic task lease
 
-Before editing, every automated or manual agent must acquire the task-scoped lease using `scripts/ai_task_lease.py acquire`. The lease is stored as a small append-only commit history on `locks/<TASK-ID>`, separate from the task branch. Updates are fast-forward-only; competing agents that race from the same lease head cannot both win. The default lease lasts 90 minutes and must be renewed with `heartbeat` while work continues. Release it when the agent finishes. If an agent disappears, the lease expires and another agent may acquire it. The recovery workflow acquires the lease before invoking a provider and retains it until its recovery PR is integrated; failed/no-patch transactions release it. An abandoned recovery PR is still a blocker and must be reconciled before a new agent edits the task branch.
+Before editing, every automated or manual agent must acquire the task-scoped lease using `scripts/ai_task_lease.py acquire`. The lease is stored as a small append-only commit history on `locks/<TASK-ID>`, separate from the task branch. Updates are fast-forward-only; competing agents that race from the same lease head cannot both win. The default lease lasts 90 minutes and must be renewed with `heartbeat` at least every 15 minutes while work continues. Release it when the agent finishes. A CLI agent needs a GitHub token with Contents: write and must set `GITHUB_REPOSITORY`, `TASK_ID`, `TASK_BRANCH`, `TASK_SHA`, `LEASE_HOLDER_ID` (unique per session) and `LEASE_PROVIDER_ID`, then run `python scripts/ai_task_lease.py acquire`; use the same identity for `heartbeat` and `release`. A tool-only agent must perform the equivalent fast-forward-only Git Database compare-and-swap against `locks/<TASK-ID>`. If an agent disappears, the lease expires and another agent may acquire it. The recovery workflow acquires the lease before invoking a provider and retains it until its recovery PR is integrated; failed/no-patch transactions release it. An abandoned recovery PR is still a blocker and must be reconciled before a new agent edits the task branch.
 
 ## 7. Platform and privacy limitations
 
