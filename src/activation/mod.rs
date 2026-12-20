@@ -11,6 +11,10 @@ use crate::domain::{
 };
 use crate::graph::SparseGraph;
 
+/// Immutable, shared region assignments. Clones share the same backing map;
+/// callers must construct a new Arc to change assignments.
+pub type RegionAssignments = Arc<BTreeMap<NeuronId, RegionId>>;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ActivationErrorKind {
     InvalidBudget(&'static str),
@@ -115,8 +119,7 @@ impl From<ActivationBudget> for EpisodeLimits {
 pub struct ActivationContinuation {
     graph_identity: Arc<u8>,
     graph_revision: u128,
-    region_map_identity: usize,
-    region_assignments: BTreeMap<NeuronId, RegionId>,
+    region_assignments: RegionAssignments,
     policy_fingerprint: String,
     gate_fingerprint: String,
     limits: EpisodeLimits,
@@ -253,7 +256,7 @@ impl ActivationEngine {
     pub fn run<P: ActivationPolicy, G: InputGate>(
         graph: &mut SparseGraph,
         seeds: &[NeuronId],
-        regions: &BTreeMap<NeuronId, RegionId>,
+        regions: &RegionAssignments,
         policy: &P,
         gate: &G,
         budget: ActivationBudget,
@@ -303,8 +306,7 @@ impl ActivationEngine {
         let mut continuation = ActivationContinuation {
             graph_identity: graph.identity_token(),
             graph_revision: graph.mutation_revision(),
-            region_map_identity: std::ptr::from_ref(regions) as usize,
-            region_assignments: BTreeMap::new(),
+            region_assignments: Arc::clone(regions),
             policy_fingerprint,
             gate_fingerprint,
             limits: budget.into(),
@@ -324,7 +326,7 @@ impl ActivationEngine {
         for seed in ordered_seeds {
             let candidate = ActivationCandidate {
                 neuron_id: seed,
-                region_id: region_of(&mut continuation, regions, seed),
+                region_id: region_of(regions, seed),
                 depth: 0,
                 score_na: 0.0,
                 event_ids: Vec::new(),
@@ -375,7 +377,7 @@ impl ActivationEngine {
     pub fn resume<P: ActivationPolicy, G: InputGate>(
         graph: &mut SparseGraph,
         continuation: ActivationContinuation,
-        regions: &BTreeMap<NeuronId, RegionId>,
+        regions: &RegionAssignments,
         policy: &P,
         gate: &G,
         budget: ActivationBudget,
@@ -395,21 +397,9 @@ impl ActivationEngine {
                 continuation,
             ));
         }
-        if continuation.region_map_identity != std::ptr::from_ref(regions) as usize {
+        if !Arc::ptr_eq(&continuation.region_assignments, regions) {
             return Err(failure_with_continuation(
-                ActivationErrorKind::ContinuationSettingsMismatch("region map instance"),
-                continuation,
-            ));
-        }
-        if continuation
-            .region_assignments
-            .iter()
-            .any(|(id, expected)| {
-                regions.get(id).copied().unwrap_or(RegionId::DEFAULT) != *expected
-            })
-        {
-            return Err(failure_with_continuation(
-                ActivationErrorKind::ContinuationSettingsMismatch("region assignments"),
+                ActivationErrorKind::ContinuationSettingsMismatch("region assignments instance"),
                 continuation,
             ));
         }
@@ -526,7 +516,7 @@ fn run_loop<P: ActivationPolicy, G: InputGate>(
         for event in due.iter().skip(processed_count) {
             let candidate = ActivationCandidate {
                 neuron_id: event.target,
-                region_id: region_of(&mut continuation, regions, event.target),
+                region_id: region_of(regions, event.target),
                 depth: continuation
                     .depths
                     .get(&event.source)
@@ -582,7 +572,7 @@ fn run_loop<P: ActivationPolicy, G: InputGate>(
             path.push(target);
             let candidate = ActivationCandidate {
                 neuron_id: target,
-                region_id: region_of(&mut continuation, regions, target),
+                region_id: region_of(regions, target),
                 depth,
                 score_na: score,
                 event_ids,
@@ -772,14 +762,8 @@ fn has_budget(
             < budget.max_activations_per_region
 }
 
-fn region_of(
-    continuation: &mut ActivationContinuation,
-    regions: &BTreeMap<NeuronId, RegionId>,
-    id: NeuronId,
-) -> RegionId {
-    let region = regions.get(&id).copied().unwrap_or(RegionId::DEFAULT);
-    continuation.region_assignments.insert(id, region);
-    region
+fn region_of(regions: &RegionAssignments, id: NeuronId) -> RegionId {
+    regions.get(&id).copied().unwrap_or(RegionId::DEFAULT)
 }
 
 fn push_trace(
