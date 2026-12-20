@@ -2,6 +2,7 @@
 
 > **注意：此功能尚未合併 main，下面命令必須在功能分支執行。**  
 > 本手冊描述的已知實作 head：bc35bc520d6d557d8766e40c57966a854817024e。執行前必須重新確認 PR #14 的 live head；若分支已更新，應以實際 head 和最新 CI 為準。
+> **目前整合阻塞：**PR #14 與 live main 分岔且 mergeable=false；此外 v1.0 Top-K fixture 的 global budget 數字與 seed-inclusive 規則相衝突。測試前先讀 `workstreams/M04-001.md` 和 `docs/AI_INTERRUPTION_RECOVERY.md`，完成 branch sync／規格版本處理前，不要將舊 CI 當成目前 main 的驗證。
 
 ## 1. 測試這項功能解決什麼
 

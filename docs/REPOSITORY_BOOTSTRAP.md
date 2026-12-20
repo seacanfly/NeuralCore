@@ -10,9 +10,9 @@
 - GitHub repository: [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore)
 - Current visibility: **Private** (do not change without explicit owner approval).
 - Default branch: `main`; always fetch the live ref before operations. Historical audit HEAD `950b7b86bcab8355a5a98889af144c6af3604695` is not a current pointer.
-- M00 Gate: ACCEPTED; M01 Rust workspace / quality baseline is READY.
+- M00–M03 engineering capabilities are accepted and merged. Earlier bootstrap text below records initial setup and is historical, not current software status.
 - License: **not selected**. Do not add a license or describe the project as open source without explicit owner approval.
-- Rust source workspace: intentionally absent until M01 is unlocked.
+- Rust workspace is present on main; this line in earlier bootstrap snapshots was a pre-M01 historical condition.
 
 ## 2. Local baseline
 

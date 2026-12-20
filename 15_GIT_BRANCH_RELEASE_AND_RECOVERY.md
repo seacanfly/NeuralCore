@@ -106,6 +106,21 @@ Git commit 是版本管理，不等於完整備份。至少採用：
 
 **不要把 `git reset --hard` 當成一般回滾方法。**通常以 `git revert` 產生反向 commit，或在新分支重新建立安全版本，較容易保留審計線索。
 
+## 7.1 AI 任務中斷、逾時與跨模型恢復
+
+Git 層級的資料回滾見本節；AI 工作階段續接不得只依賴聊天摘要。每個 active Task ID 必須有且只有一份已 push 的 workstreams/<TASK-ID>.md checkpoint。完整強制流程在 docs/AI_INTERRUPTION_RECOVERY.md。
+
+最重要的規則：
+
+- 任務開始前建立 checkpoint；每個完整邏輯切片後、長時間／高風險操作前、測試／CI／PR 狀態變化後及模型切換前更新。
+- 將安全且完整的切片 commit／push 到 task branch；WIP commit 只為持久化，不代表功能完成或可合併。
+- 工具呼叫超時後先查 GitHub live branch、commit、PR、mergeability 和 Actions runs；遠端操作可能已成功，不能只因看不到工具回覆就重複操作。
+- 接手 AI 必須核對 checkpoint commit 是否仍在遠端 task branch，並檢查 ahead/behind、PR base/head、未提交工作和 exact-head CI。
+- Branch diverged 或 PR mergeable=false 時先停止功能實作，建立隔離恢復 worktree，檢查 merge-base 和完整衝突；保留原 branch，不 reset/rebase/force-push。以普通 merge 安全同步，解衝突後對新 exact head 重跑測試和 CI。
+- 未 commit／未 push 的本地工作不能保證在舊 AI 執行環境消失後恢復；checkpoint 必須如實標記 local-only／UNKNOWN。
+
+此流程不得被一般錯誤回滾取代；恢復是先保存現場、確認遠端狀態，再選擇可逆操作。
+
 ## 8. Release 規則
 
 - `VERIFIED` 只代表該任務驗收證據完整，不自動等於正式發布。

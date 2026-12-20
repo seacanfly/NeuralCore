@@ -1,6 +1,6 @@
 # Prototype, Testing, CI and CD Policy
 
-> Binding repository policy. Current baseline: M00–M03 are ACCEPTED and merged. M04-001 planning Gate is READY and PR #13 is merged at `d6046cf5dce47a503d79c029f7bcbc266eceb28a`; final Windows/Linux Documentation/Rust CI and AI planning verifier passed. M04 implementation has not started; no activation source/tests/demo/benchmark exist yet. M05 remains PLANNED.
+> Binding policy for prototype, testing and CI. M00–M03 are accepted and merged. M04-001 planning Gate is READY; its first implementation exists on open PR #14, not on main and not Gate-accepted. PR #14 is currently diverged from live main and has unresolved integration/specification evidence issues; see workstreams/M04-001.md. M05 remains PLANNED. This header is a policy note, not live branch status.
 
 
 ## 1. Decision summary
@@ -16,7 +16,7 @@
 
 ### 2.1 Do not build a speculative full prototype now
 
-M00 was documentation/governance only and M01 established engineering infrastructure. M02-001 is the first accepted feature-level prototype and is deliberately limited to one deterministic LIF neuron plus a replaceable model contract. M03-001 graph/event fixtures were frozen before implementation; graph implementation is ACCEPTED and merged, with post-merge CI and Repository Backup verified. M04-001 activation fixtures, ADR-016 and reference vectors v1.0.0 are frozen; its planning Gate is READY, but implementation/test/demo/benchmark are not yet on main. Learning/plasticity prototypes remain deferred.
+M00 was documentation/governance only and M01 established engineering infrastructure. M02-001 is the first accepted feature-level prototype and is deliberately limited to one deterministic LIF neuron plus a replaceable model contract. M03-001 graph/event fixtures were frozen before implementation; graph implementation is ACCEPTED and merged, with post-merge CI and Repository Backup verified. M04-001 activation fixtures, ADR-016 and reference vectors v1.0.0 were frozen before implementation. The implementation, tests, demo and benchmark exist on PR #14 but are not merged or accepted; see the active checkpoint for current branch divergence and spec issues. Learning/plasticity prototypes remain deferred.
 
 ### 2.2 Build a small proof at the right milestone
 

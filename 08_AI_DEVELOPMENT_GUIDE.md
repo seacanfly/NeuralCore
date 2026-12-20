@@ -10,8 +10,8 @@ AI 助手是工程協作者，不是系統運行時必須依賴的元件。不�
 
 ## 2. 開始任何任務前
 
-1. 讀取 `00_START_HERE.md` 和 `01_PROJECT_STATUS.md`。
-2. 讀取任務涉及的架構、學習、接口和驗收文件。
+1. 讀取 `AGENTS.md`、`00_START_HERE.md` 和 `docs/AI_INTERRUPTION_RECOVERY.md`。
+2. 讀取 `PROJECT_LEDGER.md`、active Task Brief、唯一的 `workstreams/<TASK-ID>.md` checkpoint 和任務涉及的架構、接口及驗收文件。
 3. 查看 repository 的實際程式碼、測試、Cargo 設定和 Git 狀態；不可假設文件中的未來架構已實作。
 4. 確認目前 milestone 和相關模組狀態。
 5. 閱讀 `06_ROADMAP_AND_ACCEPTANCE.md`、`19_MILESTONE_EXECUTION_SPEC.md` 和 `20_EVALUATION_AND_GATE_POLICY.md`；依實際依賴 Gate 決定可開工範圍，不以階段編號機械限制無關任務。
@@ -148,24 +148,17 @@ R2 常規技術決策依 GOV-AUTONOMY-001 由 AI 自主提出、記錄及驗證�
 
 ## 10. 模型交接摘要格式
 
-每次切換 AI 模型／工具時，提供以下資訊即可：
+跨模型／工具交接時，不要在聊天或多份文件複製整套狀態。使用唯一的 workstream checkpoint：
 
-```text
-Project: NeuralCore
-Docs baseline: 0.3.0
-Current milestone: <版本>
-Current repository commit: <commit hash>
-Implemented and verified: <清單>
-In progress: <清單>
-Known failing tests / blockers: <清單>
-Current task: <單一任務>
-Relevant docs: <檔案>
-Important decisions not to break: provider-neutral adapters, sparse dynamic graph,
-provenance-aware knowledge, bounded structural plasticity, reproducible tests.
-```
+- Active task：唯一 Task ID。
+- Checkpoint：workstreams/<TASK-ID>.md。
+- Workstream checkpoint 記錄最後已 push commit、目前 branch／PR、精確 CI 證據、未完成工作、阻塞和唯一下一步。
+- PROJECT_LEDGER.md 只索引 checkpoint、依賴、PR／CI／Gate／backup；功能狀態只在 docs/FEATURE_VERIFICATION_CATALOG.md。
+- 接手先查 GitHub live refs／PR／Actions，再按 docs/AI_INTERRUPTION_RECOVERY.md 續接。
 
-交接內容應以 Git commit 和 repository 文件為準，不以聊天歷史作唯一事實來源。
+通用接手提示詞：
 
+> 你正在接手 NeuralCore 的既有任務。先只讀，不要立即寫程式。讀取 AGENTS.md、docs/AI_INTERRUPTION_RECOVERY.md、PROJECT_LEDGER.md、active Task Brief 和 workstreams/<TASK-ID>.md。重新查 GitHub live main、task branch、相關 PR、exact-head CI 和 backup；核對 checkpoint commit 是否仍存在、branch 是否落後／分岔、PR 是否 mergeable、是否有未提交或未 push 工作，以及最後真正通過的測試。工具曾 timeout 時，先查遠端操作是否已完成，再決定是否重試。先輸出核對摘要和唯一下一個安全動作，再按 checkpoint 續接。不得依賴聊天歷史猜測，不得 reset、clean、rebase、force push、重寫共享歷史或覆蓋未知工作。
 
 ## 11. 強制變更控制與 Git 安全
 
@@ -186,7 +179,7 @@ provenance-aware knowledge, bounded structural plasticity, reproducible tests.
 
 ## 13. 狀態帳本
 
-每次接受任務、完成驗收或交接前更新 `PROJECT_LEDGER.md`。不可捏造 commit、CI、測試或 branch protection 已存在。若平台設定尚未由人員檢查，標記為「未確認」。
+每次接受任務前建立唯一 workstream checkpoint；每個邏輯切片後更新並 push。PROJECT_LEDGER 只索引 checkpoint、依賴和工程事件。不可捏造 commit、CI、測試或 branch protection 已存在。完整流程見 `docs/AI_INTERRUPTION_RECOVERY.md`。若平台設定尚未由人員檢查，標記為「未確認」。
 
 
 ## 14. 里程碑 Gate（最高優先級流程）

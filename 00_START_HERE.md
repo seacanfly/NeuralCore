@@ -2,7 +2,7 @@
 
 > 文件版本：0.4.0  
 > 文件日期：2026-12-20  
-> 專案狀態：M00–M03 已 ACCEPTED 並合併；M04-001 planning Gate READY；M04 implementation 正在 PR #14（head `bc35bc520d6d557d8766e40c57966a854817024e`），Windows／Ubuntu 15 tests PASS，但 PR 與最終 Gate 尚未接受。功能級白話測試表與 TDD 規則見 `docs/FEATURE_VERIFICATION_CATALOG.md` 和 `docs/FEATURE_VERIFICATION_STANDARD.md`  
+> 狀態提醒：本文件不是即時狀態來源。每次接手都要重新核對 GitHub live refs／PR／CI；功能狀態只看 `docs/FEATURE_VERIFICATION_CATALOG.md`，active task 的續接位置看 `workstreams/<TASK-ID>.md`。  
 > 暫定專案名稱：NeuralCore（可在不改變架構的前提下更名）
 
 ## 1. 專案一句話定義
@@ -41,6 +41,8 @@ NeuralCore 是一個以 Rust 建立、可持續學習的動態神經計算核心
 26. `docs/FEATURE_VERIFICATION_STANDARD.md` — 唯一進度來源、自足測試操作手冊、測試先行／TDD 強制標準。
 27. `docs/FEATURE_VERIFICATION_CATALOG.md` — 全 Repository 唯一功能進度表；從每列直接進入該功能的完整手冊。
 28. `templates/FEATURE_VERIFICATION_CARD.md` — 建立自足測試操作手冊的模板。
+29. `docs/AI_INTERRUPTION_RECOVERY.md` — AI 無回應、超時、工具失敗和跨模型安全續接的強制流程。
+30. `templates/WORKSTREAM_CHECKPOINT.md` — 每個 active task 的唯一持久化執行檢查點。
 
 不要只讀本檔便直接大幅改動架構。若任務只涉及一個模組，可再讀該模組所屬文件。
 

@@ -6,7 +6,7 @@
 - Planning Gate Review is READY; AI Verifier planning review PASS.
 - Planning PR #13 merged to main at `d6046cf5dce47a503d79c029f7bcbc266eceb28a`.
 - Final planning head `063b58534fcd9e656c62f46f70c0469ca2a2b8a1` passed Windows/Linux Documentation CI `50541120645` and Rust CI `50541120650`.
-- M04 implementation has not started; no activation source, feature tests, demo or benchmark is included in this planning release.
+- At the time this planning release was created, M04 implementation had not started; no activation source, feature tests, demo or benchmark was included in release 0.4.0. The first implementation was later opened separately in PR #14 and remains unaccepted until its integration and Gate blockers are resolved.
 
 
 ## 0.3.0 — M03 sparse graph (Gate ACCEPTED and merged)
