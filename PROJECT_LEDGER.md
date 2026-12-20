@@ -11,7 +11,7 @@
 | Latest main Rust CI | [Run 50645476920](https://github.com/seacanfly/NeuralCore/actions/runs/50645476920)；Windows／Ubuntu PASS，所有 workspace checks／tests／demo／benchmark steps 完成 |
 | Latest main Repository Backup | [Run 50645476890](https://github.com/seacanfly/NeuralCore/actions/runs/50645476890)；bundle verify、clean restore PASS |
 | Active workstream | M05-001；唯一執行 checkpoint：workstreams/M05-001.md；Planning Gate PASS，implementation ACTIVE |
-| Active PR | PR #50；feat/M05-001-snapshot-roundtrip-ready；snapshot codec／graph+LIF restore／continuation lease，exact-head CI pending |
+| Active PR | PR #50；feat/M05-001-snapshot-roundtrip-ready；snapshot codec／graph+LIF restore／continuation lease；recovery audit found CI failures, currently BLOCKED |
 | PR #14 historical integration | histories diverged；原 PR／branch 保留且未合併；PR #45 已合併；PR #37、#39–#44 均關閉且分支保留，不可另行合併；PR #47 closeout docs merged |
 | M04 exact-head CI | PR #44 exact head cdf65d2: Docs #50642924793、Rust #50642924727 Windows／Ubuntu PASS；PR #45 final head e729b57: Docs #50643383164、Rust #50643383064 Windows／Ubuntu PASS；21 tests、Demo、Benchmark PASS；post-merge main CI／Backup 全部 PASS |
 | Local Owner clone／working tree | UNKNOWN；AI 不可推斷 Owner 電腦的未提交狀態 |
@@ -21,7 +21,7 @@
 ### Active task pointer
 
 - **M04-001** — COMPLETE / ACCEPTED / MERGED（PR #45；merge commit ce733cda；post-merge Documentation/Rust CI and Repository Backup PASS）。
-- **M05-001** — IN_PROGRESS（Planning Gate PASS；versioned codec, graph/allocator/event restore, LIF state restore and continuation lease implemented on source revision f7405ac4; exact-head CI and Verifier pending）。
+- **M05-001** — IN_PROGRESS（Planning Gate PASS；versioned codec, graph/allocator/event restore, LIF state restore and continuation lease implemented on source/test fix 9c6b1e2; runbook/validator recovery fixes in progress; exact-head CI and Verifier pending）。
 - Checkpoint：workstreams/M04-001.md
 - Recovery policy：docs/AI_INTERRUPTION_RECOVERY.md
 - Task Brief：tasks/M04-001-sparse-activation.md
@@ -31,7 +31,11 @@
 - M05 Planning Gate：docs/gates/M05_PLANNING_GATE_REVIEW_2026-12-21.md — READY。
 - Active PR：https://github.com/seacanfly/NeuralCore/pull/50
 - Verification guide：docs/verification/M05-001-versioned-snapshot.md
-- 下一個動作：完成 PR #50 exact-head Docs/Rust CI，修復所有問題，再做獨立唯讀 Verifier。
+- Recovery audit: policy document and checkpoint template are sound; validator previously checked only historical M04, not the active workstream. Active-checkpoint validation was added in PR #50.
+- Latest observed PR #50 head before ledger refresh: 5943c8cb54972f0ad6e77e3c5386001426513f3c; ahead 62 / behind 0; mergeable true.
+- Latest known CI on 92f4984: Documentation CI #50648167809 FAIL (runbook format requirements); Rust CI #50648167808 FAIL (private pending_event_count used from integration tests). Earlier Rust CI #50647989602 was CANCELLED before compilation. Do not reuse these as results for newer SHA.
+- Recovery source/test fix: 9c6b1e2424b750e101e0aa40f82d85a65af118c8; runbook and active-workstream validator fixes have since been pushed; fetch live head and exact-head Actions before further work.
+- 下一個動作：核對本次 checkpoint／Ledger 更新後的 exact-head Docs/Rust CI，修復所有問題，再做獨立唯讀 Verifier。
 
 ## 2. 最終目標與已接受架構基線
 
