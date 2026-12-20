@@ -25,7 +25,7 @@ Preconditions and exact source revision
 
 - **作業系統：**Windows 2025 (x86_64-pc-windows-msvc) and Ubuntu 24.04 (x86_64-unknown-linux-gnu).
 - **必要工具：**Git; Rustup; Rust 1.100.1 stable; Cargo; rustfmt; Clippy. The repository rust-toolchain.toml selects the toolchain and components.
-- Private repository read access: https://github.com/seacanfly/NeuralCore.
+- Public repository read access: https://github.com/seacanfly/NeuralCore.
 - No GPU, API key, external dataset or environment variable is required.
 - M05-001 source/test baseline: `bc97f0c145cd13aa3ae06b196ebfaeed628359ba` (source/test changes are pinned; documentation-only commits may follow).
 - **工作目錄：Repository 根目錄** (`NeuralCore/`). All commands run from the repository root.
