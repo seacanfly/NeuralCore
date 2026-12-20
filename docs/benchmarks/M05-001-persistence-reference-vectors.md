@@ -1,10 +1,10 @@
 # M05-001 Persistence Reference Fixtures v1.0.0
 
-- Status: FROZEN v1.0.0 logical fixture; serialized bytes/digest pending encoder implementation
+- Status: FROZEN v1.0.0 logical fixture and serialized payload fingerprint; enforced by the canonical M05-SNAP-001 golden test
 - Task: M05-001
 - ADR: docs/decisions/ADR-017-versioned-snapshots-and-atomic-commit.md
 - Purpose: deterministic logical fixtures for snapshot encode/decode, graph restore, allocator fidelity, pending-event continuation and corruption validation.
-- These are logical DTO vectors, not a claim that a serialized byte format or checksum already exists.
+- These logical DTO vectors are paired with the frozen SnapshotCodec v1 serialized payload fingerprint in Section 1.6.
 
 ## 1. Canonical fixture M05-SNAP-001
 
@@ -19,7 +19,7 @@
 | graph current step | 5 |
 | next event ID | 16 |
 
-The implementation freezes the exact binary header and deterministic JSON payload from ADR-017. The digest is calculated over exact payload bytes and recorded in the implementation report after the first encoder is available.
+SnapshotCodec v1 serializes this fixture into a fixed 62-byte header followed by a deterministic JSON payload. The golden test freezes the exact payload length and SHA-256 below.
 
 ### 1.2 Neurons
 
@@ -97,6 +97,17 @@ All three models use:
 | N(4,2) | -65.0 | 5.0 | none | 0 |
 
 All floating-point values must round-trip bit-for-bit through the selected JSON encoder/decoder and domain conversion. No NaN or Infinity is permitted.
+
+### 1.6 Frozen serialized fingerprint
+
+- Header length: **62 bytes**.
+- Payload length: **2,660 bytes**.
+- Total envelope length: **2,722 bytes**.
+- SHA-256 of the exact payload bytes: `ff643344ae9ac49ac345b0e224512045959fd73fe1376b1945103b1467e4108d`.
+- Golden test: `graph::sparse::snapshot_tests::canonical_m05_snap_001_fixture_round_trips_with_frozen_digest`.
+- The test asserts repeated encodes are byte-identical, then decodes and checks exact LIF values, allocator reuse/retirement, event order and next-event ID.
+
+Do not change this fingerprint without ADR/change-control review and an explicit format/schema-version decision.
 
 ## 2. Required round-trip invariants
 
