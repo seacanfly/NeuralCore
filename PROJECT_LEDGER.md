@@ -22,10 +22,10 @@
 
 - **M04-001** — COMPLETE / ACCEPTED / MERGED（PR #45；merge commit ce733cda；post-merge Documentation/Rust CI and Repository Backup PASS）。
 - **M05-001** — IN_PROGRESS（Planning Gate PASS；versioned codec, graph/allocator/event restore, LIF state restore, continuation lease, verification guide and bounded snapshot benchmark implemented; historical source/test CI passed; current PR head and exact-head CI must be re-fetched live; independent Verifier/Gate pending）。
-- Checkpoint：workstreams/M04-001.md
+- Checkpoint：workstreams/M05-001.md
 - Recovery policy：docs/AI_INTERRUPTION_RECOVERY.md
-- Task Brief：tasks/M04-001-sparse-activation.md
-- Final merged PR：https://github.com/seacanfly/NeuralCore/pull/45
+- Task Brief：tasks/M05-001-versioned-state-persistence.md
+- M04 final merged PR：https://github.com/seacanfly/NeuralCore/pull/45
 - Historical PR #14：https://github.com/seacanfly/NeuralCore/pull/14 (diverged; do not merge as-is)
 - M05 checkpoint：workstreams/M05-001.md；Task Brief：tasks/M05-001-versioned-state-persistence.md；ADR：docs/decisions/ADR-017-versioned-snapshots-and-atomic-commit.md。
 - M05 Planning Gate：docs/gates/M05_PLANNING_GATE_REVIEW_2026-12-21.md — PASS。
