@@ -401,6 +401,7 @@ def main() -> int:
         tests = auto_resume_tests_file.read_text(encoding="utf-8")
         for required in (
             "exact_ci_state",
+            "select_unique_candidate",
             "has_attempt_marker",
             "has_open_recovery_pr",
             "is_same_repository_pr",
@@ -417,6 +418,7 @@ def main() -> int:
         for required in (
             "test_docs_validator_parses_active_workstream_markdown",
             "test_docs_validator_finds_blocked_workstream_and_rejects_ambiguity",
+            "test_candidate_selection_refuses_multiple_active_task_prs",
             "test_finds_exactly_the_active_task_row",
             "test_auto_resume_requires_explicit_secret_configured_flag",
             "test_does_not_invent_task_when_index_is_ambiguous",
