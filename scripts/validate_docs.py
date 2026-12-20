@@ -108,7 +108,7 @@ def fail(message: str) -> None:
 
 def active_workstream_state_entries_from_ledger(ledger_text: str) -> list[tuple[str, str]]:
     """Return every active or blocked Ledger row without collapsing duplicates."""
-    pattern = r"(?m)^- \\*\\*([A-Z]\\d{2}-\\d{3})\\*\\* — (IN_PROGRESS|BLOCKED)\\b"
+    pattern = r"(?m)^- \*\*([A-Z]\d{2}-\d{3})\*\* — (IN_PROGRESS|BLOCKED)\b"
     return re.findall(pattern, ledger_text)
 
 

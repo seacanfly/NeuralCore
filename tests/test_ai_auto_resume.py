@@ -62,8 +62,8 @@ class ActiveTaskParsingTests(unittest.TestCase):
 
     def test_ledger_state_parser_preserves_the_state_not_only_the_task_id(self) -> None:
         ledger = (
-            "- **M05-001** — IN_PROGRESS (implementation active)\\n"
-            "- **M05-002** — BLOCKED (awaiting dependency)\\n"
+            "- **M05-001** — IN_PROGRESS (implementation active)\n"
+            "- **M05-002** — BLOCKED (awaiting dependency)\n"
         )
         expected = {"M05-001": "IN_PROGRESS", "M05-002": "BLOCKED"}
         self.assertEqual(active_workstream_states_from_ledger(ledger), expected)
@@ -75,8 +75,8 @@ class ActiveTaskParsingTests(unittest.TestCase):
 
     def test_duplicate_active_ledger_task_ids_are_rejected(self) -> None:
         ledger = (
-            "- **M05-001** — IN_PROGRESS (first row)\\n"
-            "- **M05-001** — BLOCKED (duplicate row)\\n"
+            "- **M05-001** — IN_PROGRESS (first row)\n"
+            "- **M05-001** — BLOCKED (duplicate row)\n"
         )
         self.assertEqual(active_workstream_state_entries_from_ledger(ledger), [
             ("M05-001", "IN_PROGRESS"),
@@ -95,12 +95,12 @@ class ActiveTaskParsingTests(unittest.TestCase):
 
     def test_checkpoint_status_rejects_conflicting_markers(self) -> None:
         consistent = (
-            "Execution status: ACTIVE\\n"
-            "Execution status: ACTIVE\\n"
+            "Execution status: ACTIVE\n"
+            "Execution status: ACTIVE\n"
         )
         conflicting = (
-            "Execution status: ACTIVE\\n"
-            "Execution status: BLOCKED\\n"
+            "Execution status: ACTIVE\n"
+            "Execution status: BLOCKED\n"
         )
         self.assertEqual(checkpoint_execution_state(consistent), "ACTIVE")
         self.assertIsNone(checkpoint_execution_state(conflicting))
