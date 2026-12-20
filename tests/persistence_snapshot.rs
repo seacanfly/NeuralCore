@@ -168,8 +168,7 @@ fn snapshot_rejects_active_activation_continuation_but_allows_dropped_one() {
     graph
         .add_synapse(seed, target, SynapsePolarity::Excitatory, 0.75, 2)
         .unwrap();
-    let baseline_encoded =
-        SnapshotCodec::encode(&config, &graph, &BTreeMap::new(), 1).unwrap();
+    let baseline_encoded = SnapshotCodec::encode(&config, &graph, &BTreeMap::new(), 1).unwrap();
     let regions: RegionAssignments = Arc::new(BTreeMap::new());
     let budget = ActivationBudget {
         max_step_advances_per_call: 0,
