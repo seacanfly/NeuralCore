@@ -2,11 +2,11 @@
 
 ## 1. 測試這項功能解決什麼
 
-M01 建立可在不同電腦重現的 Rust 工程底座，以及一個可查詢核心狀態的 health CLI。這些測試確保程式可編譯、外部呼叫有穩定結果，錯誤輸入不會被誤判成成功。
+M01 建立可在不同電腦重現的 Rust 工程底座，以及一個可查詢核心狀態的 health CLI。測試不只確認命令能執行，也要確保設定驗證和公開 library API 穩定、錯誤輸入不會被誤判為成功。
 
 ## 2. 前置條件和完整起點
 
-- 作業系統：Windows 2025／Windows 10／11，或 Ubuntu 24.04。
+- 作業系統：Windows 10／11 或 Ubuntu 24.04。GitHub CI 的 Windows runner 為 windows-2025。
 - 必要工具：Git、Rustup；Rust toolchain 由 Repository 的 rust-toolchain.toml 固定為 Rust 1.100.1 stable，包含 Cargo、rustfmt、Clippy。
 - 不需要額外 Rust crate、API 金鑰、資料集或環境變數。
 - Repository：seacanfly/NeuralCore；本功能已合併 main。
@@ -27,43 +27,68 @@ cargo --version
 
 ## 3. 執行測試
 
-先跑 CLI integration suite：
+執行 M01 三個測試範圍，涵蓋 CLI、公開 library API 和設定驗證：
 
 ~~~bash
 cargo test --test cli --locked -- --nocapture
+cargo test --test public_api --locked -- --nocapture
+cargo test --lib --locked -- --nocapture
 ~~~
 
-再手動查詢健康狀態：
+亦可單獨執行下面九項測試。從 Repository 根目錄執行：
+
+~~~bash
+cargo test --test cli health_command_returns_ready_status --locked
+cargo test --test cli unsupported_command_returns_exit_code_two --locked
+cargo test --test cli invalid_instance_name_returns_exit_code_two --locked
+cargo test --test public_api public_library_api_creates_a_ready_context --locked
+cargo test --test public_api public_library_api_rejects_invalid_configuration --locked
+cargo test --lib accepts_a_valid_instance_name --locked
+cargo test --lib rejects_empty_and_whitespace_names --locked
+cargo test --lib rejects_names_over_sixty_four_bytes --locked
+cargo test --lib rejects_control_characters --locked
+~~~
+
+## 4. 每項測試在驗證什麼
+
+| 測試名稱 | 為什麼要測 |
+|---|---|
+| health_command_returns_ready_status | 確認正確 CLI 命令回報 ready，且標準輸出文字穩定。 |
+| unsupported_command_returns_exit_code_two | 確認未知命令會輸出錯誤並回傳 exit code 2，不會假裝成功。 |
+| invalid_instance_name_returns_exit_code_two | 確認空白 instance name 被拒絕，且回傳穩定錯誤碼。 |
+| public_library_api_creates_a_ready_context | 確認其他 Rust 程式使用公開 library API 時，能建立正確的 ready context。 |
+| public_library_api_rejects_invalid_configuration | 確認公開 API 不會接受非法設定，避免只有 CLI 驗證而 library 入口漏掉防護。 |
+| accepts_a_valid_instance_name | 確認合法 instance name 可以通過設定驗證。 |
+| rejects_empty_and_whitespace_names | 確認空字串和只有空白的名稱不能建立實例。 |
+| rejects_names_over_sixty_four_bytes | 確認名稱長度超過 64 bytes 時會被拒絕，避免不受控輸入。 |
+| rejects_control_characters | 確認控制字元不會混入識別名稱或後續輸出。 |
+
+## 5. 手動 Smoke、預期結果與錯誤回報
+
+手動查詢健康狀態：
 
 ~~~bash
 cargo run --locked -- health manual-check
 ~~~
 
-再獨立執行錯誤案例（它預期回傳非 0，不要把它和其他命令放在會因錯誤自動中止的批次腳本）：
-
-~~~bash
-cargo run --locked -- unknown-command
-~~~
-
-## 4. 每項測試在驗證什麼
-
-| 測試名稱 | 精確定位命令 | 為什麼要測 |
-|---|---|---|
-| health_command_returns_ready_status | cargo test --test cli health_command_returns_ready_status --locked | 確認正確命令回報 ready，且輸出文字穩定。 |
-| unsupported_command_returns_exit_code_two | cargo test --test cli unsupported_command_returns_exit_code_two --locked | 確認未知命令會輸出錯誤並回傳 exit code 2，不會假裝成功。 |
-| invalid_instance_name_returns_exit_code_two | cargo test --test cli invalid_instance_name_returns_exit_code_two --locked | 確認非法 instance name 被拒絕，且回傳穩定錯誤碼。 |
-
-## 5. 預期結果與錯誤回報
-
-- CLI suite：3 passed、0 failed，exit code 0。
-- health command 標準輸出：
+預期標準輸出：
 
 ~~~text
 status=ready instance=manual-check version=0.1.0
 ~~~
 
-  exit code：0。
-- unknown command：標準錯誤有 usage／error 文字，exit code：2。
-- PowerShell 在命令後立即執行 $LASTEXITCODE 查看退出碼；Bash 在命令後立即執行 echo $?。
+exit code：0。
 
-失敗時提供完整輸出、測試名稱、git rev-parse HEAD、OS、rustc --version 和 cargo --version。CLI 的錯誤測試若回傳 0，即代表測試失敗，不能把預期錯誤命令本身當成正常成功。
+未知命令是負向測試，預期回傳非 0。可單獨執行：
+
+~~~bash
+cargo run --locked -- unknown-command
+~~~
+
+預期 stderr 有 usage／error 文字，exit code：2。這個命令本身回傳 2 是預期行為；真正的 automated test unsupported_command_returns_exit_code_two 應該通過並回傳 0。
+
+- 三個 suite 目前應合計涵蓋 9 項 M01 測試，測試命令成功時 exit code 0。
+- PowerShell 在命令後立即執行 $LASTEXITCODE 查看退出碼；Bash 在命令後立即執行 echo $?。
+- 若只執行一個 targeted test，結果需顯示 1 passed, 0 failed，exit code 0。
+
+失敗時提供完整輸出、失敗測試名稱、git rev-parse HEAD、OS、rustc --version 和 cargo --version。CLI 的錯誤測試若回傳 0，即代表測試失敗，不能把預期錯誤命令本身當成正常成功。

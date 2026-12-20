@@ -2,7 +2,7 @@
 
 ## 1. 測試這項功能解決什麼
 
-LIF（Leaky Integrate-and-Fire）是第一個可驗證的神經元模型。它讓輸入電流影響膜電位；膜電位達到門檻就發放 spike，之後進入 reset 和不應期。這些測試用解析參考值和邊界案例，確保計算沒有時間步、單位或數值錯誤。
+LIF（Leaky Integrate-and-Fire）是第一個可驗證的神經元模型。它讓輸入電流影響膜電位；膜電位達到門檻就發放 spike，之後進入 reset 和不應期。這些測試用解析參考值和邊界案例，確保計算沒有時間步、單位或數值錯誤，也確保錯誤輸入不會留下半更新的神經元狀態。
 
 ## 2. 前置條件和完整起點
 
@@ -25,10 +25,10 @@ Rust 版本應為 1.100.1。若已有 clone，進入 Repository 根目錄後確�
 
 ## 3. 執行測試
 
-完整 LIF unit tests：
+先跑全部 LIF unit tests：
 
 ~~~bash
-cargo test --lib --locked -- --nocapture
+cargo test --lib lif::tests --locked -- --nocapture
 ~~~
 
 執行可直接觀察的固定輸入 Demo：
@@ -37,51 +37,67 @@ cargo test --lib --locked -- --nocapture
 cargo run --example lif_demo --locked
 ~~~
 
-## 4. 每項測試在驗證什麼
-
-以下為最重要的 LIF reference／boundary 案例。每個命令都可單獨執行：
+若要跑整個 library 的所有 unit tests（不只 LIF），使用：
 
 ~~~bash
-cargo test --lib resting_voltage_remains_at_equilibrium --locked
-cargo test --lib passive_leak_matches_analytic_reference --locked
-cargo test --lib subthreshold_current_matches_analytic_reference --locked
-cargo test --lib accumulated_current_spikes_at_frozen_step_endpoint --locked
-cargo test --lib threshold_boundary_pair_is_stable_on_both_sides --locked
-cargo test --lib refractory_period_holds_reset_then_resumes_integration --locked
-cargo test --lib partial_refractory_step_integrates_only_active_remainder --locked
-cargo test --lib non_finite_input_is_transactional --locked
-cargo test --lib overflowing_input_is_transactional --locked
-cargo test --lib time_step_below_f64_resolution_is_transactional --locked
-cargo test --lib every_numeric_parameter_rejects_non_finite_values --locked
-cargo test --lib invalid_reset_is_transactional --locked
+cargo test --lib --locked -- --nocapture
 ~~~
 
-| 測試 | 為什麼要測 |
+## 4. 每項測試在驗證什麼
+
+目前 LIF 模組有 26 個 unit tests。每個案例都列在下面；單獨執行時使用完整命令格式：
+
+~~~bash
+cargo test --lib <測試名稱> --locked
+~~~
+
+例如：
+
+~~~bash
+cargo test --lib passive_leak_matches_analytic_reference --locked
+~~~
+
+| 測試名稱 | 為什麼要測 |
 |---|---|
 | resting_voltage_remains_at_equilibrium | 沒有輸入時，膜電位不能無故漂移。 |
-| passive_leak_matches_analytic_reference | 沒有額外刺激時，漏電變化要符合解析公式。 |
-| subthreshold_current_matches_analytic_reference | 未達發放門檻的輸入仍須符合數值參考值。 |
-| accumulated_current_spikes_at_frozen_step_endpoint | 累積輸入要在凍結的時間步端點正確發放。 |
-| threshold_boundary_pair_is_stable_on_both_sides | 門檻上下兩側的結果必須區分正確。 |
+| passive_leak_matches_analytic_reference | 沒有額外刺激時，漏電變化必須符合解析公式，避免積分公式錯誤。 |
+| subthreshold_current_matches_analytic_reference | 未達發放門檻的輸入仍須符合數值參考值，不能提早發放或錯算膜電位。 |
+| negative_current_hyperpolarizes_membrane | 負電流應使膜電位向更負方向變化，避免興奮／抑制符號反轉。 |
+| accumulated_current_spikes_at_frozen_step_endpoint | 累積輸入必須在凍結的時間步端點正確發放。 |
+| threshold_boundary_pair_is_stable_on_both_sides | 門檻上下兩側的結果必須區分正確，避免邊界比較錯一個方向。 |
 | refractory_period_holds_reset_then_resumes_integration | 不應期內保持 reset 行為，期限過後恢復積分。 |
-| partial_refractory_step_integrates_only_active_remainder | 不應期在一個時間步中結束時，只積分剩餘有效時間。 |
+| partial_refractory_step_integrates_only_active_remainder | 不應期在一個時間步中結束時，只積分剩餘有效時間，避免多算不應期時間。 |
+| zero_refractory_allows_at_most_one_spike_per_step | 即使不應期為零，一個時間步也不能重複發放多個 spike。 |
 | non_finite_input_is_transactional | NaN／Infinity 輸入失敗時不能部分修改神經元狀態。 |
-| overflowing_input_is_transactional | 數值 overflow 不能留下半更新狀態。 |
-| time_step_below_f64_resolution_is_transactional | 時間步太小、無法改變 f64 時鐘時必須拒絕。 |
-| every_numeric_parameter_rejects_non_finite_values | 每個數值參數都不能接受非有限值。 |
-| invalid_reset_is_transactional | reset 參數無效時，原狀態要保持不變。 |
+| overflowing_input_is_transactional | 輸入造成膜電位 overflow 時不能留下半更新狀態。 |
+| time_overflow_is_transactional | 模擬時間增加後若 overflow，狀態必須保持原樣。 |
+| time_step_below_f64_resolution_is_transactional | 時間步太小、無法改變 f64 時鐘時必須拒絕，避免時間永遠不前進。 |
+| positive_refractory_below_f64_resolution_is_transactional | 正的不應期若小到 f64 無法表示其截止時間變化，必須安全拒絕。 |
+| refractory_deadline_overflow_is_transactional | 不應期截止時間發生 overflow 時，不可提交部分狀態。 |
+| reset_clears_spike_and_refractory_state | reset 後 spike counter 和不應期都必須清除，時間與初始膜電位要符合設定。 |
+| time_step_below_equal_and_above_tau_matches_reference | 時間步小於、等於和大於時間常數時都要符合參考結果，避免只在單一比例下正確。 |
+| every_numeric_parameter_rejects_non_finite_values | 每個數值參數都不能接受 NaN 或 Infinity。 |
+| invalid_reset_is_transactional | reset 參數無效時，原狀態必須保持不變。 |
+| spike_counter_overflow_is_transactional | spike 計數器到達型別上限時，必須回報錯誤而不能溢位或破壞狀態。 |
+| non_positive_time_constant_resistance_and_negative_refractory_are_rejected | 時間常數和電阻必須為正，不應期不能為負。 |
+| threshold_must_exceed_resting_and_reset_potentials | 門檻必須高於靜息電位和 reset 電位，防止一建立就處在不合理發放狀態。 |
+| non_finite_initial_voltage_and_time_are_rejected | 初始化膜電位或時間不能接受 NaN／Infinity。 |
+| negative_initial_time_is_rejected | 模擬開始時間不能是負數。 |
+| invalid_parameters_are_rejected | 多個非法參數組合都必須在建立神經元時被拒絕。 |
+| initial_voltage_at_threshold_is_rejected | 初始膜電位不能等於或高於發放門檻，避免初始化狀態繞過 spike 規則。 |
 
 ## 5. 預期結果與錯誤回報
 
-Demo 的固定輸出摘要：
+Demo 應輸出一行摘要，且 spikes 僅包含 14.0 ms：
 
 ~~~text
-model=neuralcore.lif steps=20 spikes=[14.0] final_time_ms=20.0 final_voltage_mv=-58.406401
+model=neuralcore.lif steps=20 spikes=[14.0] final_time_ms=20.0 final_voltage_mv=<實際輸出值>
 ~~~
 
-- Demo exit code：0。
-- 每個 targeted test 都應顯示 ok，測試命令 exit code：0。
-- 完整 cargo test --lib 可能包含其他模組測試，總數會隨新增功能改變；請看實際結果，不要把歷史測試總數當成固定門檻。
+final_voltage_mv 由程序以六位小數印出；請保留實際輸出，不要手動改寫。Demo exit code：0。
+
+- cargo test --lib lif::tests --locked -- --nocapture 應顯示 26 passed、0 failed，exit code 0。
+- 每個 targeted test 應顯示 1 passed、0 failed，exit code 0。
 - PowerShell 用 $LASTEXITCODE；Bash 用 echo $? 讀取上一條命令退出碼。
 
 失敗時提供完整錯誤輸出、失敗測試名、git rev-parse HEAD、OS、rustc --version。不要只提供截圖或只說「Demo 不對」。
