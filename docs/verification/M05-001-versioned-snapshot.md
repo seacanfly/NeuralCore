@@ -60,7 +60,7 @@ cargo test --lib graph::sparse::tests::restored_graph_has_new_identity_and_zero_
 cargo test --lib persistence::snapshot::tests --locked
 ```
 
-Every command must exit 0. The integration target currently contains four M05 snapshot tests; the unit tests cover allocator free-list/retired-slot fidelity, graph validation, identity reset, invalid LIF state and unsupported model descriptors.
+Every command must exit 0. The integration target currently contains four M05 snapshot tests; the unit tests cover allocator free-list/retired-slot fidelity, graph validation, identity reset, invalid LIF state, unsupported model descriptors, and pre-allocation collection-limit rejection.
 
 ## 4. 每項測試在驗證什麼
 
@@ -78,6 +78,7 @@ What each focused test checks
 | restored_graph_has_new_identity_and_zero_mutation_revision | Restored graph receives a new process-local identity and zero mutation revision; old continuations cannot be reused. |
 | decoder_rejects_non_finite_or_invalid_lif_state_after_checksum_passes | Recompute a valid checksum around an invalid LIF voltage and ensure domain validation still rejects it. |
 | decoder_rejects_unsupported_neuron_model_descriptor | Reject unsupported model IDs even when the envelope checksum is valid. |
+| decoder_enforces_collection_limits_before_typed_vector_materialization | Run a streaming preflight over JSON arrays before typed DTO vectors are allocated; reject oversized neuron, allocator-slot and LIF-model collections even when their entries are malformed. |
 
 ## 5. 預期結果與錯誤回報
 
