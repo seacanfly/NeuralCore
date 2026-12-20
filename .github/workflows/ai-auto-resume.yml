@@ -375,7 +375,7 @@ jobs:
             On FAIL, list concrete blockers. Green CI alone is insufficient.
   publish:
     needs: [detect, agent, verify, review]
-    if: needs.detect.outputs.should_resume == 'true' && needs.verify.outputs.has_patch == 'true' && needs.verify.result == 'success' && startsWith(needs.review.outputs.verdict, 'VERDICT: PASS')
+    if: "${{ needs.detect.outputs.should_resume == 'true' && needs.verify.outputs.has_patch == 'true' && needs.verify.result == 'success' && startsWith(needs.review.outputs.verdict, 'VERDICT: PASS') }}"
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
