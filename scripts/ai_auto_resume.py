@@ -300,7 +300,7 @@ def write_outputs(values: dict[str, str]) -> None:
 
 
 def detect(gh: GitHub, args: argparse.Namespace) -> int:
-    mode = args.mode
+    mode = "manual" if args.mode == "workflow_dispatch" else args.mode
     prs = gh.open_pull_requests()
     workflow_branch = os.environ.get("WORKFLOW_RUN_HEAD_BRANCH", "")
     workflow_sha = os.environ.get("WORKFLOW_RUN_HEAD_SHA", "")
