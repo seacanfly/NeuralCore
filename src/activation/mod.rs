@@ -21,6 +21,7 @@ pub enum ActivationErrorKind {
     Policy(String),
     InvalidPolicyOutput,
     ContinuationGraphMismatch,
+    ContinuationGraphModified,
     ContinuationSettingsMismatch(&'static str),
 }
 
@@ -46,6 +47,9 @@ impl Display for ActivationErrorKind {
             ),
             Self::ContinuationGraphMismatch => {
                 write!(f, "continuation belongs to a different graph instance")
+            }
+            Self::ContinuationGraphModified => {
+                write!(f, "graph was modified outside the activation continuation")
             }
             Self::ContinuationSettingsMismatch(reason) => {
                 write!(f, "continuation settings changed: {reason}")
@@ -110,7 +114,9 @@ impl From<ActivationBudget> for EpisodeLimits {
 /// token so the large map does not need to be cloned into the continuation.
 pub struct ActivationContinuation {
     graph_identity: Arc<u8>,
+    graph_revision: u128,
     region_map_identity: usize,
+    region_assignments: BTreeMap<NeuronId, RegionId>,
     policy_fingerprint: String,
     gate_fingerprint: String,
     limits: EpisodeLimits,
@@ -296,7 +302,9 @@ impl ActivationEngine {
 
         let mut continuation = ActivationContinuation {
             graph_identity: graph.identity_token(),
+            graph_revision: graph.mutation_revision(),
             region_map_identity: std::ptr::from_ref(regions) as usize,
+            region_assignments: BTreeMap::new(),
             policy_fingerprint,
             gate_fingerprint,
             limits: budget.into(),
@@ -316,7 +324,7 @@ impl ActivationEngine {
         for seed in ordered_seeds {
             let candidate = ActivationCandidate {
                 neuron_id: seed,
-                region_id: region_of(regions, seed),
+                region_id: region_of(&mut continuation, regions, seed),
                 depth: 0,
                 score_na: 0.0,
                 event_ids: Vec::new(),
@@ -381,9 +389,23 @@ impl ActivationEngine {
                 continuation,
             ));
         }
+        if graph.mutation_revision() != continuation.graph_revision {
+            return Err(failure_with_continuation(
+                ActivationErrorKind::ContinuationGraphModified,
+                continuation,
+            ));
+        }
         if continuation.region_map_identity != std::ptr::from_ref(regions) as usize {
             return Err(failure_with_continuation(
                 ActivationErrorKind::ContinuationSettingsMismatch("region map instance"),
+                continuation,
+            ));
+        }
+        if continuation.region_assignments.iter().any(|(id, expected)| {
+            regions.get(id).copied().unwrap_or(RegionId::DEFAULT) != *expected
+        }) {
+            return Err(failure_with_continuation(
+                ActivationErrorKind::ContinuationSettingsMismatch("region assignments"),
                 continuation,
             ));
         }
@@ -474,7 +496,10 @@ fn run_loop<P: ActivationPolicy, G: InputGate>(
             }
         };
         let due = match graph.drain_due(next) {
-            Ok(due) => due,
+            Ok(due) => {
+                continuation.graph_revision = graph.mutation_revision();
+                due
+            },
             Err(error) => {
                 return Err(failure_with_continuation(
                     ActivationErrorKind::Graph(error),
@@ -497,7 +522,7 @@ fn run_loop<P: ActivationPolicy, G: InputGate>(
         for event in due.iter().skip(processed_count) {
             let candidate = ActivationCandidate {
                 neuron_id: event.target,
-                region_id: region_of(regions, event.target),
+                region_id: region_of(&mut continuation, regions, event.target),
                 depth: continuation
                     .depths
                     .get(&event.source)
@@ -553,7 +578,7 @@ fn run_loop<P: ActivationPolicy, G: InputGate>(
             path.push(target);
             let candidate = ActivationCandidate {
                 neuron_id: target,
-                region_id: region_of(regions, target),
+                region_id: region_of(&mut continuation, regions, target),
                 depth,
                 score_na: score,
                 event_ids,
@@ -704,6 +729,7 @@ fn activate_one(
     graph
         .schedule_spike(candidate.neuron_id, graph.current_step())
         .map_err(ActivationErrorKind::Graph)?;
+    continuation.graph_revision = graph.mutation_revision();
     continuation.report.stats.visited_active_nodes += 1;
     continuation.report.stats.processed_edges += outgoing.len();
     continuation.report.stats.activated += 1;
@@ -742,8 +768,14 @@ fn has_budget(
             < budget.max_activations_per_region
 }
 
-fn region_of(regions: &BTreeMap<NeuronId, RegionId>, id: NeuronId) -> RegionId {
-    regions.get(&id).copied().unwrap_or(RegionId::DEFAULT)
+fn region_of(
+    continuation: &mut ActivationContinuation,
+    regions: &BTreeMap<NeuronId, RegionId>,
+    id: NeuronId,
+) -> RegionId {
+    let region = regions.get(&id).copied().unwrap_or(RegionId::DEFAULT);
+    continuation.region_assignments.insert(id, region);
+    region
 }
 
 fn push_trace(
