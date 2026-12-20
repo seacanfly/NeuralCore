@@ -66,11 +66,10 @@ Documentation CI 檢查治理文件、需求追蹤 ID、M00–M17 規劃標題�
 | Rust workspace / toolchain / CI | ACCEPTED and MERGED in PR #7; PR-head CI and post-merge fresh-checkout repeat PASS on Windows/Linux | exact toolchain、fmt/check/clippy/test/doc/build/CLI、clean-checkout repeat |
 | LIF neuron | ACCEPTED and MERGED in PR #9 at `47652a6435f17e32b47500f465ce902c9fbcc3eb` | exact-head Windows/Linux CI, 41 tests, demo, benchmark, Verifier, Gate, post-merge CI and backup passed |
 | Sparse graph / event propagation | ACCEPTED and merged in PR #11; post-merge CI and Repository Backup passed |
-| Sparse activation | READY (planning Gate accepted; PR #13 merged); implementation not started | hand-calculated graph fixtures, event order, delay, ID lifecycle, deletion/cancellation and determinism |
 
-| M03 implementation exact-head Documentation CI | Run 50538477269; Ubuntu／Windows PASS on code head `8804c06915b742a89405b77ad5661efacdadd305` |
+| M03 implementation exact-head Documentation CI (historical) | Run 50538477269; Ubuntu／Windows PASS on code head `8804c06915b742a89405b77ad5661efacdadd305` |
 | M04 planning exact-head CI | Documentation `50541120645` and Rust `50541120650`; Ubuntu／Windows PASS on final PR #13 head `063b58534fcd9e656c62f46f70c0469ca2a2b8a1` |
-| M03 implementation exact-head Rust CI | Run 50538477293; Ubuntu／Windows PASS; 58 tests per OS, 0 failures; demo and benchmark PASS |
+| M03 implementation exact-head Rust CI (historical) | Run 50538477293; Ubuntu／Windows PASS; 58 tests per OS, 0 failures; demo and benchmark PASS |
 | Sparse activation | NOT IMPLEMENTED | active-frontier counters、precision/recall、false activation |
 | Persistence / migration | NOT IMPLEMENTED | snapshot round-trip、corruption、interrupted write、restore |
 | Plasticity / structural growth | NOT IMPLEMENTED | STDP/Hebbian vectors、bounded growth、prune、budget |
@@ -112,7 +111,7 @@ M00 與 M01 均已 ACCEPTED 並合併。M01 PR-head 與 post-merge clean-checkou
 - M00 Gate Review：ACCEPTED，證據見 `docs/gates/M00_GATE_REVIEW_2026-12-20.md`。
 - M00-003：VERIFIED / MERGED，PR #5。
 - Historical M00-003 backup：Run 50527229691；artifact ID 17324609397；source `bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff`。
-- Latest main backup after M02 implementation merge：Run 50535697839；artifact ID 17327794960；restored HEAD `47652a6435f17e32b47500f465ce902c9fbcc3eb`。
+- Historical main backup after M02 implementation merge：Run 50535697839；artifact ID 17327794960；restored HEAD `47652a6435f17e32b47500f465ce902c9fbcc3eb`。
 - M01 post-merge Documentation CI：Run 50532117959；Ubuntu／Windows PASS。
 - M01 post-merge Rust CI / clean-checkout repeat：Run 50532117464；Ubuntu／Windows PASS。
 - M01 Gate Review：`docs/gates/M01_GATE_REVIEW_2026-12-20.md`，ACCEPTED；PR #7 squash merge `e12782434aad2f23e4991b818457162fd6c47c1b`.
