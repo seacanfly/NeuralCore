@@ -826,11 +826,26 @@ mod tests {
         let encoded = SnapshotCodec::encode(&config, &graph, &models, 1).unwrap();
         let defaults = SnapshotLimits::default();
         let over_limit = [
-            SnapshotLimits { max_payload_bytes: MAX_SNAPSHOT_PAYLOAD_BYTES + 1, ..defaults },
-            SnapshotLimits { max_neurons: MAX_SNAPSHOT_NEURONS + 1, ..defaults },
-            SnapshotLimits { max_synapses: MAX_SNAPSHOT_SYNAPSES + 1, ..defaults },
-            SnapshotLimits { max_pending_events: MAX_SNAPSHOT_PENDING_EVENTS + 1, ..defaults },
-            SnapshotLimits { max_lif_models: MAX_SNAPSHOT_LIF_MODELS + 1, ..defaults },
+            SnapshotLimits {
+                max_payload_bytes: MAX_SNAPSHOT_PAYLOAD_BYTES + 1,
+                ..defaults
+            },
+            SnapshotLimits {
+                max_neurons: MAX_SNAPSHOT_NEURONS + 1,
+                ..defaults
+            },
+            SnapshotLimits {
+                max_synapses: MAX_SNAPSHOT_SYNAPSES + 1,
+                ..defaults
+            },
+            SnapshotLimits {
+                max_pending_events: MAX_SNAPSHOT_PENDING_EVENTS + 1,
+                ..defaults
+            },
+            SnapshotLimits {
+                max_lif_models: MAX_SNAPSHOT_LIF_MODELS + 1,
+                ..defaults
+            },
         ];
 
         for limits in over_limit {
