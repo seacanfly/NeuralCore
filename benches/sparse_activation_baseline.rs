@@ -96,9 +96,10 @@ fn run_fixture(
     f64,
     f64,
     u128,
+    u128,
     Option<u64>,
 ) {
-    let started = Instant::now();
+    let build_started = Instant::now();
     let mut graph = SparseGraph::new();
     let mut neurons: Vec<NeuronId> = Vec::with_capacity(total_neurons);
     for _ in 0..total_neurons {
@@ -117,6 +118,8 @@ fn run_fixture(
     }
 
     let relevant: BTreeSet<_> = neurons[1..100].iter().copied().collect();
+    let fixture_build_elapsed = build_started.elapsed().as_micros();
+    let activation_started = Instant::now();
     let budget = ActivationBudget {
         max_depth: 100,
         max_events_per_step: 100,
@@ -138,7 +141,7 @@ fn run_fixture(
         ActivationOutcome::Suspended { .. } => panic!("fixture should complete"),
     };
     let metrics = ActivationQualityMetrics::calculate(&report, &relevant, total_neurons - 100);
-    let elapsed = started.elapsed().as_micros();
+    let activation_elapsed = activation_started.elapsed().as_micros();
 
     assert_eq!(report.stats.visited_active_nodes, 100);
     assert_eq!(report.stats.processed_edges, 99);
@@ -155,7 +158,8 @@ fn run_fixture(
         report.stats.budget_truncated,
         metrics.recall_at_k.unwrap(),
         metrics.false_activation_rate.unwrap(),
-        elapsed,
+        fixture_build_elapsed,
+        activation_elapsed,
         peak_working_set_bytes(),
     )
 }
@@ -170,31 +174,35 @@ fn main() {
         tool_version("NEURALCORE_CARGO_VERSION", "cargo")
     );
     for (label, total) in [("base", 100_000), ("noise_x10", 1_000_000)] {
-        let mut elapsed = Vec::new();
+        let mut build_elapsed = Vec::new();
+        let mut activation_elapsed = Vec::new();
         let mut result = None;
         let mut peak = None;
         for repetition in 1..=5 {
             let measurement = run_fixture(total);
-            elapsed.push(measurement.8);
-            peak = match (peak, measurement.9) {
+            build_elapsed.push(measurement.8);
+            activation_elapsed.push(measurement.9);
+            peak = match (peak, measurement.10) {
                 (Some(current), Some(next)) => Some(current.max(next)),
                 (None, value) | (value, None) => value,
             };
             println!(
-                "run fixture={} repetition={} elapsed_us={} peak_working_set_bytes={}",
+                "run fixture={} repetition={} fixture_build_us={} activation_us={} peak_working_set_bytes={}",
                 label,
                 repetition,
                 measurement.8,
+                measurement.9,
                 measurement
-                    .9
+                    .10
                     .map_or_else(|| "unavailable".to_owned(), |v| v.to_string())
             );
             result = Some(measurement);
         }
-        elapsed.sort_unstable();
+        build_elapsed.sort_unstable();
+        activation_elapsed.sort_unstable();
         let measurement = result.expect("five repetitions");
         println!(
-            "summary fixture={} total_neurons={} reachable_nodes=100 isolated_nodes={} visited_nodes={} processed_edges={} processed_events={} activated={} inhibited={} budget_truncated={} recall_at_k={:.3} false_activation_rate={:.6} median_us={} peak_working_set_bytes={}",
+            "summary fixture={} total_neurons={} reachable_nodes=100 isolated_nodes={} visited_nodes={} processed_edges={} processed_events={} activated={} inhibited={} budget_truncated={} recall_at_k={:.3} false_activation_rate={:.6} median_fixture_build_us={} median_activation_us={} peak_working_set_bytes={}",
             label,
             total,
             total - 100,
@@ -206,7 +214,8 @@ fn main() {
             measurement.5,
             measurement.6,
             measurement.7,
-            elapsed[2],
+            build_elapsed[2],
+            activation_elapsed[2],
             peak.map_or_else(|| "unavailable".to_owned(), |v| v.to_string())
         );
     }
