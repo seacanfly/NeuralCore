@@ -32,7 +32,7 @@ One seed is admitted first and counts toward the episode-wide global activation 
 | C | slot 2 / gen 1 | 0.70 | PolicyRejected, rank 3 by ID tie-break |
 | D | slot 4 / gen 1 | 0.20 | PolicyRejected, below the Top-K cutoff |
 
-Expected selected order is A then B. Equal score 0.70 selects slot 1 before slot 2. The global budget of 3 is sufficient for the seed plus both selected candidates; C and D are rejected by Top-K selection, not by the global budget. Global-budget truncation is covered separately in section 6.
+Top-K ranking order is A then B; equal score 0.70 selects slot 1 before slot 2. After selection, the engine schedules accepted candidates in ascending NeuronId order (B then A), as required by ADR-016. The global budget of 3 is sufficient for the seed plus both selected candidates; C and D are rejected by Top-K selection, not by the global budget. Global-budget truncation is covered separately in section 6.
 
 ## 3. Inhibition and input gate fixture
 
