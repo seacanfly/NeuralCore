@@ -34,11 +34,10 @@ fn cpu_model() -> String {
         ])
         .output()
         && output.status.success()
+        && let value = String::from_utf8_lossy(&output.stdout).trim().to_owned()
+        && !value.is_empty()
     {
-        let value = String::from_utf8_lossy(&output.stdout).trim().to_owned();
-        if !value.is_empty() {
-            return value;
-        }
+        return value;
     }
     if let Ok(value) = env::var("PROCESSOR_IDENTIFIER")
         && !value.trim().is_empty()
