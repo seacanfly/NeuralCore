@@ -852,12 +852,13 @@ fn failed_graph_mutation_does_not_invalidate_continuation() {
         .add_synapse(seed, target, SynapsePolarity::Excitatory, 0.75, 2)
         .unwrap();
 
+    let regions = BTreeMap::new();
     let mut first_call_budget = budget();
     first_call_budget.max_step_advances_per_call = 1;
     let continuation = match ActivationEngine::run(
         &mut graph,
         &[seed],
-        &BTreeMap::new(),
+        &regions,
         &TopKPerRegionPolicy::new(4),
         &AllowAllGate,
         first_call_budget,
