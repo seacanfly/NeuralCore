@@ -138,17 +138,23 @@ def parse_timestamp(value: str) -> dt.datetime:
     return parsed.astimezone(dt.timezone.utc)
 
 
+def active_task_states(ledger: str) -> dict[str, str]:
+    """Return the authoritative execution state for each active Ledger task."""
+    pattern = re.compile(
+        r"(?m)^- \*\*([A-Z]\d{2}-\d{3})\*\*\s+—\s+(IN_PROGRESS|BLOCKED)\b"
+    )
+    return dict(pattern.findall(ledger))
+
+
 def active_task_ids(ledger: str) -> list[str]:
-    found: list[str] = []
-    for line in ledger.splitlines():
-        if not line.startswith("- **"):
-            continue
-        if "— IN_PROGRESS" not in line and "— BLOCKED" not in line:
-            continue
-        match = re.search(r"\*\*([A-Z]\d{2}-\d{3})\*\*", line)
-        if match:
-            found.append(match.group(1))
-    return found
+    return list(active_task_states(ledger))
+
+
+def ledger_checkpoint_state_matches(
+    ledger_state: str | None, checkpoint_state: str | None
+) -> bool:
+    expected = {"IN_PROGRESS": "ACTIVE", "BLOCKED": "BLOCKED"}.get(ledger_state or "")
+    return expected is not None and checkpoint_state == expected
 
 
 def comparison_allows_resume(result: dict[str, Any]) -> bool:
@@ -173,11 +179,11 @@ def branch_endpoint_path(branch: str) -> str:
 
 
 def checkpoint_status(checkpoint: str) -> str | None:
-    match = re.search(
-        r"Execution status:\s*(ACTIVE|BLOCKED|PAUSED|COMPLETE)\b",
-        checkpoint,
+    """Return a status only when every explicit checkpoint marker agrees."""
+    statuses = set(
+        re.findall(r"Execution status:\s*(ACTIVE|BLOCKED|PAUSED|COMPLETE)\b", checkpoint)
     )
-    return match.group(1) if match else None
+    return next(iter(statuses)) if len(statuses) == 1 else None
 
 
 def checkpoint_field(checkpoint: str, name: str) -> str | None:
@@ -290,10 +296,12 @@ def candidate_from_pr(
     ledger = gh.get_file("PROJECT_LEDGER.md", branch)
     if not ledger:
         return None
-    active_ids = active_task_ids(ledger)
+    active_states = active_task_states(ledger)
+    active_ids = list(active_states)
     if len(active_ids) != 1:
         return None
     task_id = active_ids[0]
+    ledger_state = active_states[task_id]
 
     if mode == "manual":
         requested_task = os.environ.get("TASK_ID", "").strip()
@@ -303,6 +311,8 @@ def candidate_from_pr(
     if not checkpoint:
         return None
     status = checkpoint_status(checkpoint)
+    if not ledger_checkpoint_state_matches(ledger_state, status):
+        return None
     recorded_branch = checkpoint_field(checkpoint, "Task branch")
     if recorded_branch != branch:
         return None
