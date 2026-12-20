@@ -123,6 +123,10 @@ class GitHub:
         result = self.request("GET", "/actions/runs?" + query)
         return result.get("workflow_runs", []) if isinstance(result, dict) else []
 
+    def workflow_run_jobs(self, run_id: int) -> list[dict[str, Any]]:
+        result = self.request("GET", f"/actions/runs/{run_id}/jobs?per_page=100")
+        return result.get("jobs", []) if isinstance(result, dict) else []
+
     def issue_comments(self, number: int) -> list[dict[str, Any]]:
         result = self.request("GET", f"/issues/{number}/comments?per_page=100")
         return result if isinstance(result, list) else []
@@ -235,6 +239,47 @@ def has_open_recovery_pr(
     )
 
 
+def jobs_show_runner_execution(jobs: list[dict[str, Any]]) -> bool:
+    """A failed CI run is actionable only after a runner executed job steps."""
+    return any(
+        job.get("runner_id") not in (None, 0) and bool(job.get("steps"))
+        for job in jobs
+    )
+
+
+def failed_ci_is_actionable(
+    runs: list[dict[str, Any]],
+    sha: str,
+    jobs_by_run: dict[int, list[dict[str, Any]]],
+) -> bool:
+    """Reject pre-runner failures (runner_id=0 / no steps) as infrastructure faults."""
+    exact = [run for run in runs if run.get("head_sha") == sha]
+    failed_runs: list[dict[str, Any]] = []
+    for workflow_name in REQUIRED_CI:
+        candidates = [run for run in exact if run.get("name") == workflow_name]
+        if not candidates:
+            return False
+        latest = max(
+            candidates,
+            key=lambda item: (
+                int(item.get("run_attempt", 1)),
+                item.get("updated_at", ""),
+                item.get("created_at", ""),
+            ),
+        )
+        if latest.get("status") != "completed":
+            return False
+        if latest.get("conclusion") != "success":
+            failed_runs.append(latest)
+    if not failed_runs:
+        return False
+    for run in failed_runs:
+        run_id = run.get("id")
+        if not isinstance(run_id, int) or not jobs_show_runner_execution(jobs_by_run.get(run_id, [])):
+            return False
+    return True
+
+
 def exact_ci_state(
     runs: list[dict[str, Any]], sha: str
 ) -> tuple[bool, bool, str]:
@@ -244,7 +289,14 @@ def exact_ci_state(
         candidates = [run for run in exact if run.get("name") == workflow_name]
         if not candidates:
             return False, False, f"{workflow_name} has no run for {sha[:8]}"
-        latest = max(candidates, key=lambda item: item.get("created_at", ""))
+        latest = max(
+            candidates,
+            key=lambda item: (
+                int(item.get("run_attempt", 1)),
+                item.get("updated_at", ""),
+                item.get("created_at", ""),
+            ),
+        )
         selected.append(latest)
     pending = [run["name"] for run in selected if run.get("status") != "completed"]
     if pending:
@@ -331,6 +383,18 @@ def candidate_from_pr(
     complete, failed, ci_detail = exact_ci_state(runs, sha)
     if not complete:
         return None
+    if failed:
+        failed_jobs = {
+            int(run["id"]): gh.workflow_run_jobs(int(run["id"]))
+            for run in runs
+            if run.get("head_sha") == sha
+            and run.get("name") in REQUIRED_CI
+            and run.get("status") == "completed"
+            and run.get("conclusion") != "success"
+            and isinstance(run.get("id"), int)
+        }
+        if not failed_ci_is_actionable(runs, sha, failed_jobs):
+            return None
 
     if mode == "workflow_run":
         if not failed:

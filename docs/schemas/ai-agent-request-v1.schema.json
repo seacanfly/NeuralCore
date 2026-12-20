@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://neuralcore.invalid/schemas/ai-agent-request-v1.schema.json",
+  "title": "NeuralCore AI Agent Request v1",
+  "type": "object",
+  "required": ["protocol_version", "request_id", "role", "repository", "task", "source", "source_archive", "safety"],
+  "properties": {
+    "protocol_version": {"const": "1.0"},
+    "request_id": {"type": "string", "minLength": 1, "maxLength": 256},
+    "role": {"enum": ["implement", "verify"]},
+    "repository": {"type": "string", "minLength": 3, "maxLength": 256},
+    "task": {"type": "object"},
+    "source": {"type": "object"},
+    "source_archive": {"type": "object", "required": ["encoding", "sha256", "compressed_bytes", "data"], "properties": {
+      "encoding": {"const": "base64+gzip+tar"},
+      "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+      "compressed_bytes": {"type": "integer", "minimum": 1, "maximum": 16777216},
+      "data": {"type": "string", "contentEncoding": "base64"}
+    }},
+    "safety": {"type": "object"}
+  }
+}

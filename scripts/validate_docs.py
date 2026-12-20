@@ -44,6 +44,11 @@ REQUIRED_FILES = (
     "docs/AI_AUTO_RESUME.md",
     "scripts/ai_auto_resume.py",
     "tests/test_ai_auto_resume.py",
+    "scripts/ai_provider_protocol.py",
+    "tests/test_ai_provider_protocol.py",
+    "docs/AI_AGENT_PROVIDER_PROTOCOL.md",
+    "docs/schemas/ai-agent-request-v1.schema.json",
+    "docs/schemas/ai-agent-response-v1.schema.json",
     ".github/workflows/ai-auto-resume.yml",
     "docs/changes/CP-M04-001-001-topk-seed-inclusive-budget.md",
     "docs/changes/CP-M04-001-002-continuation-integrity.md",
@@ -377,18 +382,20 @@ def main() -> int:
             'cron: "*/15 * * * *"',
             "group: neuralcore-auto-resume-global",
             "queue: max",
-            "final_message: ${{ steps.codex.outputs.final-message }}",
-            "verdict: ${{ steps.verifier.outputs.final-message }}",
             "patch_gzip_base64",
-            "CODEX_FINAL_MESSAGE",
+            "NEURALCORE_AGENT_ENDPOINT",
+            "NEURALCORE_VERIFIER_ENDPOINT",
+            "NEURALCORE_AGENT_PROVIDER_ID",
+            "NEURALCORE_VERIFIER_PROVIDER_ID",
+            "ai_provider_protocol.py invoke --role implement",
+            "ai_provider_protocol.py invoke --role verify",
+            "failed_ci_is_actionable",
+            "jobs_show_runner_execution",
             "gzip.GzipFile",
             "protected_recovery_paths",
             "git diff --cached --binary HEAD",
             "workflow_dispatch:",
             "--stale-minutes 90",
-            "openai/codex-action@72a8252ca7bc8723ad872daa57b92783c378dc11",
-            "permission-profile: \":workspace\"",
-            "permission-profile: \":read-only\"",
             "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
             "actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131",
             "neuralcore-recovery-",
@@ -411,12 +418,10 @@ def main() -> int:
             for permission in ("contents: write", "pull-requests: write", "issues: write", "actions: write")
         ):
             errors.append("AI auto-resume workflow global permissions must remain read-only")
-        if "OPENAI_API_KEY:" in workflow:
-            errors.append("AI auto-resume must not expose OPENAI_API_KEY as an environment variable")
-        if workflow.count("openai-api-key: ${{ secrets.OPENAI_API_KEY }}") != 2:
-            errors.append("AI auto-resume must pass the API key only through the two Codex Action inputs")
+        if "openai/codex-action@" in workflow or "OPENAI_API_KEY" in workflow:
+            errors.append("AI auto-resume workflow must not be locked to a single model provider")
         for job_name, step_id, next_job in (
-            ("agent", "codex", "verify"),
+            ("agent", "agent", "verify"),
             ("review", "verifier", "publish"),
         ):
             job_start = workflow.find(f"  {job_name}:\n")
@@ -425,22 +430,22 @@ def main() -> int:
                 errors.append(f"AI auto-resume is missing job boundary: {job_name} -> {next_job}")
                 continue
             job_text = workflow[job_start:job_end]
-            step_marker = f"        id: {step_id}\n        uses: openai/codex-action@"
+            step_marker = f"        id: {step_id}\n"
             step_start = job_text.find(step_marker)
-            if step_start < 0:
-                errors.append(f"AI auto-resume is missing Codex step {job_name}.{step_id}")
+            if step_start < 0 or "ai_provider_protocol.py invoke" not in job_text[step_start:]:
+                errors.append(f"AI auto-resume is missing provider protocol step {job_name}.{step_id}")
                 continue
             if re.search(r"(?m)^      - ", job_text[step_start + len(step_marker):]):
-                errors.append(f"Codex Action must be the final step in {job_name}")
-            if "output-file:" in job_text:
-                errors.append(f"{job_name} must transfer Codex output through job outputs, not a post-action file step")
+                errors.append(f"Provider call must be the final step in {job_name}")
     if auto_resume_doc_file.is_file():
         auto_resume_doc = auto_resume_doc_file.read_text(encoding="utf-8")
         for required in (
             "last pushed",
             "90 minutes",
             "read-only",
-            "OPENAI_API_KEY",
+            "NEURALCORE_AGENT_ENDPOINT",
+            "NEURALCORE_VERIFIER_ENDPOINT",
+            "provider-neutral",
             "ChatGPT UI",
             "cannot",
         ):
@@ -462,6 +467,8 @@ def main() -> int:
             "comparison_allows_resume",
             "active_task_states",
             "ledger_checkpoint_state_matches",
+            "failed_ci_is_actionable",
+            "jobs_show_runner_execution",
             "auto_resume_configured",
             "recovery_pr_candidates",
             "reconcile",
@@ -493,7 +500,9 @@ def main() -> int:
             "test_branch_comparison_rejects_behind_or_diverged_history",
             "test_recovery_controls_and_transient_ci_context_are_protected",
             "test_task_code_and_workstream_checkpoint_remain_editable",
-            "test_codex_actions_are_last_steps_and_share_global_lock",
+            "test_provider_calls_are_final_steps_and_share_global_lock",
+            "test_runner_allocation_failure_is_not_an_actionable_code_failure",
+            "test_failed_ci_is_actionable_only_after_a_runner_executes_steps",
             "test_reconcile_candidates_only_include_same_repository_bot_prs",
         ):
             if required not in tests:

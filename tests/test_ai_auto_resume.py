@@ -23,6 +23,8 @@ from ai_auto_resume import (  # noqa: E402
     checkpoint_field,
     checkpoint_status,
     exact_ci_state,
+    failed_ci_is_actionable,
+    jobs_show_runner_execution,
     execution_state_allows_resume,
     has_attempt_marker,
     has_open_recovery_pr,
@@ -208,7 +210,7 @@ class RecoveryPRReconciliationTests(unittest.TestCase):
 
 
 class RecoveryPatchGuardTests(unittest.TestCase):
-    def test_codex_actions_are_last_steps_and_share_global_lock(self) -> None:
+    def test_provider_calls_are_final_steps_and_share_global_lock(self) -> None:
         workflow = (
             Path(__file__).resolve().parents[1]
             / ".github/workflows/ai-auto-resume.yml"
@@ -217,11 +219,12 @@ class RecoveryPatchGuardTests(unittest.TestCase):
         self.assertIn("queue: max", workflow)
         agent = workflow.split("  agent:\n", 1)[1].split("\n  verify:\n", 1)[0]
         review = workflow.split("  review:\n", 1)[1].split("\n  publish:\n", 1)[0]
-        for job, step_id in ((agent, "id: codex"), (review, "id: verifier")):
+        for job, step_id in ((agent, "id: agent"), (review, "id: verifier")):
             self.assertIn(step_id, job)
-            after_codex = job.split(step_id, 1)[1]
-            self.assertNotRegex(after_codex, r"(?m)^      - ")
-            self.assertNotIn("output-file:", job)
+            after_provider = job.split(step_id, 1)[1]
+            self.assertNotRegex(after_provider, r"(?m)^      - ")
+            self.assertNotIn("openai/codex-action@", job)
+            self.assertIn("ai_provider_protocol.py invoke", job)
 
     def test_recovery_controls_and_transient_ci_context_are_protected(self) -> None:
         paths = [
@@ -356,6 +359,26 @@ class ResumeGuardTests(unittest.TestCase):
             },
         ]
         self.assertEqual(exact_ci_state(runs, sha), (True, False, "both exact-head CI workflows passed"))
+
+    def test_runner_allocation_failure_is_not_an_actionable_code_failure(self) -> None:
+        runs = [
+            {"id": 11, "name": "Rust CI", "head_sha": "a" * 40, "status": "completed", "conclusion": "failure"},
+            {"id": 12, "name": "Documentation CI", "head_sha": "a" * 40, "status": "completed", "conclusion": "success"},
+        ]
+        self.assertFalse(jobs_show_runner_execution([{"runner_id": 0, "steps": []}]))
+        self.assertFalse(failed_ci_is_actionable(runs, "a" * 40, {11: [{"runner_id": 0, "steps": []}]}))
+
+    def test_failed_ci_is_actionable_only_after_a_runner_executes_steps(self) -> None:
+        runs = [
+            {"id": 21, "name": "Rust CI", "head_sha": "b" * 40, "status": "completed", "conclusion": "failure"},
+            {"id": 22, "name": "Documentation CI", "head_sha": "b" * 40, "status": "completed", "conclusion": "success"},
+        ]
+        jobs = {21: [{"runner_id": 123, "steps": [
+            {"name": "Checkout", "conclusion": "success"},
+            {"name": "Run tests", "conclusion": "failure"},
+        ]}]}
+        self.assertTrue(failed_ci_is_actionable(runs, "b" * 40, jobs))
+        self.assertFalse(failed_ci_is_actionable(runs, "b" * 40, {}))
 
     def test_pending_or_failed_ci_never_counts_as_pass(self) -> None:
         sha = "d" * 40
