@@ -56,7 +56,7 @@ Feature-specific procedures are deliberately kept out of this document:
 
 All of those belong in the self-contained guide linked from the relevant row of [FEATURE_VERIFICATION_CATALOG.md](FEATURE_VERIFICATION_CATALOG.md). Each linked guide must be runnable without consulting this document or another file for missing prerequisites.
 
-M04 selective activation remains an unaccepted implementation. PR #30 is the clean integration candidate based on current main; PR #14 is preserved as historical work but must not be merged as-is. Its standalone guide pins the tested code revision and must be checked against the live PR #25 head and exact-head CI before use.
+M04 selective activation remains an unaccepted implementation. PR #31 is the clean integration candidate based on current main; PR #14 is preserved as historical work but must not be merged as-is. Its standalone guide pins the tested code revision and must be checked against the live PR #25 head and exact-head CI before use.
 
 ## Reproducible CI
 
