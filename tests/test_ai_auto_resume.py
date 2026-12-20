@@ -183,9 +183,9 @@ class ActiveTaskParsingTests(unittest.TestCase):
 class RecoveryPRReconciliationTests(unittest.TestCase):
     def test_recovery_pr_body_parses_lease_metadata_for_release(self) -> None:
         body = (
-            "Task ID: M05-001\\n"
-            "Task PR: #50\\n"
-            "Lease holder: github-actions:123456:1\\n"
+            "Task ID: M05-001\n"
+            "Task PR: #50\n"
+            "Lease holder: github-actions:123456:1\n"
         )
         self.assertEqual(
             recovery_lease_details(body),
@@ -193,10 +193,10 @@ class RecoveryPRReconciliationTests(unittest.TestCase):
         )
 
     def test_recovery_pr_body_rejects_missing_or_malformed_lease_metadata(self) -> None:
-        self.assertIsNone(recovery_lease_details("Task ID: M05-001\\n"))
+        self.assertIsNone(recovery_lease_details("Task ID: M05-001\n"))
         self.assertIsNone(
             recovery_lease_details(
-                "Task ID: invalid\\nLease holder: github-actions:123456:1\\n"
+                "Task ID: invalid\nLease holder: github-actions:123456:1\n"
             )
         )
 
