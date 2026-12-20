@@ -155,4 +155,4 @@ Workstream checkpoint 使用以下執行狀態：
 
 **能力邊界：**GitHub Actions 無法直接收到 ChatGPT 介面的 \`Message delivery timed out\` 事件，也不能喚醒同一個 ChatGPT 對話或復原未 push 的本地修改。此機制是在 GitHub 偵測到 CI 失敗／工作停滯後，啟動新的 Codex 執行，從最後一個已 push 的 commit 和唯一 workstream checkpoint 續接。它不是同一個模型記憶體或對話的恢復。
 
-若 \`OPENAI_API_KEY\` 尚未設定，偵測工作仍可執行，但 Codex agent/verifier 不會運作；不得把這種狀態描述為完整自動續跑已啟用。
+若 \`OPENAI_API_KEY\` 尚未設定，偵測工作仍可執行，但 Codex agent/verifier 不會運作，也不會消耗 task-head 嘗試標記；新增 Secret 後，下一輪 15 分鐘排程即可再次評估。不得把這種狀態描述為完整自動續跑已啟用。
