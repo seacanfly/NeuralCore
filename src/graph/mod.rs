@@ -4,3 +4,4 @@ mod ids;
 mod sparse;
 
 pub use sparse::SparseGraph;
+pub(crate) use sparse::ContinuationLease;
