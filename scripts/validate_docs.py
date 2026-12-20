@@ -396,13 +396,13 @@ def main() -> int:
             ("agent", "codex", "verify"),
             ("review", "verifier", "publish"),
         ):
-            job_start = workflow.find(f"  {job_name}:\\n")
-            job_end = workflow.find(f"  {next_job}:\\n", job_start + 1)
+            job_start = workflow.find(f"  {job_name}:\n")
+            job_end = workflow.find(f"  {next_job}:\n", job_start + 1)
             if job_start < 0 or job_end < 0:
                 errors.append(f"AI auto-resume is missing job boundary: {job_name} -> {next_job}")
                 continue
             job_text = workflow[job_start:job_end]
-            step_marker = f"        id: {step_id}\\n        uses: openai/codex-action@"
+            step_marker = f"        id: {step_id}\n        uses: openai/codex-action@"
             step_start = job_text.find(step_marker)
             if step_start < 0:
                 errors.append(f"AI auto-resume is missing Codex step {job_name}.{step_id}")
