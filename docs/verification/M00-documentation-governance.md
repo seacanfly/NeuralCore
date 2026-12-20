@@ -7,7 +7,7 @@
 ## 2. 前置條件和完整起點
 
 - 作業系統：Windows 10／11 PowerShell，或 Linux Bash。
-- 必要工具：Git、Python 3。
+- 必要工具：Git、Python 3.9 或更新版本（驗證器使用 Python 3.9 開始支援的內建泛型型別語法）。
 - Python 只使用標準函式庫，不需要額外 pip 套件；此測試不需要 Rust／Cargo。
 - 必須能讀取私有 Repository：seacanfly/NeuralCore。
 - 所有命令從 Repository 根目錄執行。
