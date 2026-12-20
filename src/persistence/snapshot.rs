@@ -164,8 +164,17 @@ impl SnapshotCodec {
         if generation == 0 {
             return Err(SnapshotError::InvalidGeneration);
         }
+        let (neuron_count, synapse_count, pending_event_count) = graph.snapshot_counts();
+        if neuron_count > limits.max_neurons {
+            return Err(SnapshotError::ResourceLimitExceeded("neuron count"));
+        }
+        if synapse_count > limits.max_synapses {
+            return Err(SnapshotError::ResourceLimitExceeded("synapse count"));
+        }
+        if pending_event_count > limits.max_pending_events {
+            return Err(SnapshotError::ResourceLimitExceeded("pending event count"));
+        }
         let graph_snapshot = graph.snapshot()?;
-        validate_graph_counts(&graph_snapshot, limits)?;
 
         if lif_neurons.len() > limits.max_lif_models {
             return Err(SnapshotError::ResourceLimitExceeded("LIF model count"));
@@ -182,6 +191,9 @@ impl SnapshotCodec {
                     "only neuralcore.lif version 0.1.0 is supported by schema v1".to_owned(),
                 ));
             }
+            let model_state = model.state();
+            LifNeuron::from_snapshot_state(model.parameters(), model_state)
+                .map_err(|error| SnapshotError::Neuron(error.to_string()))?;
             model_records.push(LifNeuronSnapshot {
                 neuron_id: IdSnapshot {
                     slot: neuron_id.slot(),
@@ -190,7 +202,7 @@ impl SnapshotCodec {
                 model_id: descriptor.model_id.to_owned(),
                 model_version: descriptor.version.to_owned(),
                 parameters: LifParametersSnapshot::from(model.parameters()),
-                state: NeuronStateSnapshot::from(model.state()),
+                state: NeuronStateSnapshot::from(model_state),
             });
         }
 
@@ -266,7 +278,7 @@ impl SnapshotCodec {
         let expected_digest = &bytes[30..HEADER_LEN];
         let payload_bytes = &bytes[HEADER_LEN..];
         let actual_digest = Sha256::digest(payload_bytes);
-        if expected_digest != actual_digest.as_slice() {
+        if expected_digest != &actual_digest[..] {
             return Err(SnapshotError::ChecksumMismatch);
         }
 
