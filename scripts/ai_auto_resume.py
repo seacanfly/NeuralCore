@@ -80,7 +80,7 @@ class GitHub:
 
     def branch_sha(self, branch: str) -> str:
         result = self.request(
-            "GET", "/branches/" + urllib.parse.quote(branch, safe="")
+            "GET", branch_endpoint_path(branch)
         )
         return result["commit"]["sha"]
 
@@ -133,6 +133,10 @@ def execution_state_allows_resume(status: str | None, mode: str, force: bool) ->
     if mode == "manual" and force:
         return status in ("ACTIVE", "BLOCKED")
     return status == "ACTIVE"
+
+
+def branch_endpoint_path(branch: str) -> str:
+    return "/branches/" + urllib.parse.quote(branch, safe="")
 
 
 def checkpoint_status(checkpoint: str) -> str | None:
