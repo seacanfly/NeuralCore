@@ -46,6 +46,10 @@ REQUIRED_FILES = (
     "docs/benchmarks/M02-001-lif-reference-vectors.md",
     "docs/gates/M02_GATE_REVIEW_2026-12-20.md",
     "docs/gates/M03_GATE_REVIEW_2026-12-20.md",
+    "tasks/M04-001-sparse-activation.md",
+    "docs/decisions/ADR-016-sparse-activation-frontier-and-selection.md",
+    "docs/benchmarks/M04-001-sparse-activation-reference-vectors.md",
+    "docs/gates/M04_PLANNING_GATE_REVIEW_2026-12-20.md",
     "tasks/M03-001-sparse-graph-and-event-propagation.md",
     "docs/decisions/ADR-015-sparse-graph-and-event-semantics.md",
     "docs/benchmarks/M03-001-sparse-graph-reference-vectors.md",
@@ -220,6 +224,47 @@ def main() -> int:
         for required in ("Decision: ACCEPTED", "AI Verifier: PASS", "50538477269", "50538477293", "50538626314", "50538626426", "8804c06915b742a89405b77ad5661efacdadd305", "e2d410b9d8de551718d330075d76f2d0cb991714", "f5537ed2581bad56cc1555b5d57c4946ad346d1c", "50539177281", "50539177331", "50539177249", "17330263047"):
             if required not in gate_text:
                 errors.append("M03 Gate Review is missing acceptance evidence: " + required)
+
+    # Validate M04 planning readiness without misreporting it as implemented.
+    m04_task = ROOT / "tasks/M04-001-sparse-activation.md"
+    m04_adr = ROOT / "docs/decisions/ADR-016-sparse-activation-frontier-and-selection.md"
+    m04_vectors = ROOT / "docs/benchmarks/M04-001-sparse-activation-reference-vectors.md"
+    m04_gate = ROOT / "docs/gates/M04_PLANNING_GATE_REVIEW_2026-12-20.md"
+    readme_file = ROOT / "README.md"
+    if m04_task.is_file() and m04_adr.is_file() and m04_vectors.is_file() and m04_gate.is_file():
+        task_text = m04_task.read_text(encoding="utf-8")
+        adr_text = m04_adr.read_text(encoding="utf-8")
+        vector_text = m04_vectors.read_text(encoding="utf-8")
+        gate_text = m04_gate.read_text(encoding="utf-8")
+        for required in ("M04-001", "Status: READY", "ActivationEngine", "ActivationContinuation", "Recall@K", "False Activation Rate"):
+            if required not in task_text:
+                errors.append("M04 task brief is missing frozen requirement: " + required)
+        for required in ("Status: Accepted", "active frontier", "TopKPerRegionPolicy", "ThresholdInhibitionPolicy", "ActivationContinuation"):
+            if required not in adr_text:
+                errors.append("M04 ADR is missing planning contract: " + required)
+        for required in ("Version: 1.0.0", "Top-K and tie-break", "Sparse scaling fixture", "Recall and false-activation metrics", "Continuation fixture"):
+            if required not in vector_text:
+                errors.append("M04 reference vectors are missing planning coverage: " + required)
+        for required in ("Planning decision: READY", "50541120645", "50541120650", "d6046cf5dce47a503d79c029f7bcbc266eceb28a"):
+            if required not in gate_text:
+                errors.append("M04 Planning Gate is missing merge/CI evidence: " + required)
+        if readme_file.is_file():
+            readme = readme_file.read_text(encoding="utf-8")
+            for required in (
+                "## Status icon legend",
+                "## Current feature status",
+                "## Automated test coverage on main",
+                "## Manual reproduction guide",
+                "cargo run --example lif_demo --locked",
+                "cargo run --example sparse_graph_demo --locked",
+                "cargo test --test sparse_graph",
+                "M04 implementation has",
+                "58 passed, 0 failed",
+            ):
+                if required not in readme:
+                    errors.append("README is missing owner-facing status/test content: " + required)
+            if "M04 implementation is ACCEPTED" in readme:
+                errors.append("README must not mark M04 implementation ACCEPTED based only on planning Gate")
 
     # Validate requirement IDs and AI delegation/traceability baselines.
     matrix_file = ROOT / "23_REQUIREMENTS_TRACEABILITY_MATRIX.md"
