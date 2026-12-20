@@ -5,14 +5,14 @@
 | 項目 | 本次已核實結果 |
 |---|---|
 | Repository | seacanfly/NeuralCore（Private），default branch main |
-| Main HEAD（本次核對） | fc39ff587d352739b8af94414f1efd86a6c6d015 |
+| Main HEAD（本次核對） | 3e8b814314c5c78b621799acbc39ef90e30df8ef |
 | Main branch protection | protected=false；依 GOV-EXC-001 豁免，必須執行 PR／CI／Verifier／Integrator 補償流程 |
-| Latest main Documentation CI | Run 50624629347；Windows／Ubuntu PASS，測試合併後 main fc39ff5 |
-| Latest main Rust CI | Run 50624629369；Windows／Ubuntu PASS，所有 workspace checks／tests／demo／benchmark steps 完成 |
-| Latest main Repository Backup | Run 50624629442；bundle verify、clean restore 和恢復副本文件驗證 PASS |
+| Latest main Documentation CI | Run 50628961717；Windows／Ubuntu PASS，測試合併後 main 3e8b814 |
+| Latest main Rust CI | Run 50628961736；Windows／Ubuntu PASS，所有 workspace checks／tests／demo／benchmark steps 完成 |
+| Latest main Repository Backup | Run 50628961750；bundle verify、clean restore 和恢復副本文件驗證 PASS |
 | Active workstream | M04-001；唯一執行 checkpoint：workstreams/M04-001.md |
 | Active PR | PR #14；feat/M04-001-sparse-activation；head bc35bc520d6d557d8766e40c57966a854817024e |
-| PR #14 live integration | 13 commits ahead／3 commits behind current main；GitHub mergeable=false；禁止直接合併或堆疊新功能程式碼 |
+| PR #14 live integration | 13 commits ahead／4 commits behind current main；GitHub mergeable=false；禁止直接合併或堆疊新功能程式碼 |
 | M04 exact-head historical CI | Docs CI #50616938272、Rust CI #50616938288 曾在 PR head bc35bc5 的 Windows／Ubuntu 通過；不代表同步後的新 head 已通過 |
 | Local Owner clone／working tree | UNKNOWN；AI 不可推斷 Owner 電腦的未提交狀態 |
 | Release / tags | 尚無正式產品 release |
