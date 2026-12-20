@@ -166,7 +166,7 @@ Workstream checkpoint 使用以下執行狀態：
 
 1. 在目標任務的唯一 checkpoint 將 `Execution status` 改為 `PAUSED`，提交並 push 到該 task branch。Ledger 的任務狀態保持原本的 `IN_PROGRESS` 或 `BLOCKED`；checkpoint 的 `PAUSED` 與 Ledger 狀態不匹配，auto-resume detection 會 fail closed。Force/manual dispatch 也不能繞過這個狀態檢查。
 2. 如果 `AI Auto Resume` workflow 已經啟動，前往 GitHub **Actions → AI Auto Resume → 正在執行的 run → Cancel workflow**，停止 runner 端工作。此 workflow 使用 `cancel-in-progress: false`，新觸發只會排隊，不會自動取消舊 run。
-3. 即使沒有即時取消 runner，`publish` job 仍會重新核對 task branch SHA 和 main SHA。PAUSED checkpoint commit 會推進 task branch SHA，因此以舊 SHA 產生的 recovery patch 不能建立 recovery PR。
+3. 即使沒有即時取消 runner，`publish` job 仍會重新核對 task branch SHA 和 main SHA。PAUSED checkpoint commit 會推進 task branch SHA (source SHA)，因此以舊 SHA 產生的 recovery patch 不能建立 recovery PR。
 4. workflow 的 `release_lease` job 使用 `always()`，在已取得 lease 且沒有建立 recovery PR 時嘗試釋放租約。取消後仍應檢查 `locks/<TASK-ID>`；若 runner 未能完成 release，等待 lease TTL 到期，不要直接覆寫其他 holder 的 lease。
 5. 若要全域停止未來的自動模型執行，移除或停用 Repository Variables/Actions Secrets 中的 agent/verifier endpoint 或 token。缺少完整 provider 設定時，workflow 只做 detection，不會啟動模型。
 

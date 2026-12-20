@@ -301,8 +301,8 @@ class RecoveryPatchGuardTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("cancel-in-progress: false", workflow)
         self.assertIn("queue: max", workflow)
-        publish = workflow.split("  publish:\\n", 1)[1].split(
-            "\\n  record_attempt:", 1
+        publish = workflow.split("  publish:\n", 1)[1].split(
+            "\n  record_attempt:", 1
         )[0]
         source_guard = publish.split(
             "- name: Confirm source branch has not advanced", 1
@@ -310,8 +310,8 @@ class RecoveryPatchGuardTests(unittest.TestCase):
         self.assertIn('test "$live_sha" = "$SOURCE_SHA"', source_guard)
         self.assertIn('test "$live_main_sha" = "$MAIN_SHA"', source_guard)
 
-        release = workflow.split("  release_lease:\\n", 1)[1].split(
-            "\\n  integrate_recovery:", 1
+        release = workflow.split("  release_lease:\n", 1)[1].split(
+            "\n  integrate_recovery:", 1
         )[0]
         self.assertIn("if: always()", release)
         self.assertIn("python scripts/ai_task_lease.py release", release)
