@@ -13,7 +13,7 @@ This protocol makes task continuity independent of a specific AI vendor, model f
 - Redirects are rejected. URL query strings, fragments, embedded credentials, localhost, local-only hostnames and private/reserved IP literals are rejected.
 - Request maximum: 32 MB. Tracked source archive maximum: 16 MB compressed. CI context maximum: 128 KB.
 - Response maximum: 8 MB. Patch maximum: 5,600,000 base64 characters and 4 MB after decompression.
-- The tracked source archive is sent to the configured endpoint. The endpoint operator therefore receives private repository source and diagnostic material. Configure only endpoints whose operator and data handling are trusted.
+- The tracked source archive is sent to the configured endpoint. This repository is currently public, so its tracked source is already publicly readable; CI diagnostics may still contain operational details. If the repository is made private in the future, the endpoint operator will receive private source and diagnostic material. Configure only endpoints whose operator and data handling are trusted.
 - The bridge does not receive `GITHUB_TOKEN`, Git remote credentials, or write permissions. It cannot create branches, commits, PRs or merges.
 
 ## Request
