@@ -44,7 +44,7 @@ impl Error for GraphSnapshotError {}
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct SparseGraphSnapshot {
+pub(crate) struct SparseGraphSnapshot {
     pub(crate) current_step: u64,
     pub(crate) next_event_id: u64,
     pub(crate) neurons: Vec<NeuronSnapshot>,
