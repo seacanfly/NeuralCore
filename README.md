@@ -1,77 +1,244 @@
 # NeuralCore
 
-NeuralCore is a Rust-first research and engineering project for a sparse, dynamic, plastic neural-computation core. Its long-term goal is a continuously learning system that can form and revise associations, selectively activate relevant neural assemblies, preserve traceable knowledge, and progressively develop recall, prediction, generalization, and autonomous learning capabilities.
+Rust-first neural computation core. The current implementation is deliberately a small, testable foundation: an engineering/runtime baseline, a replaceable single-neuron LIF model, and a sparse directed graph with deterministic delayed spike-event delivery. Selective activation is the next implementation task; learning, persistence and cognition-related capabilities are not yet implemented.
 
-> **Current project state:** M00 / V0.0, M01 / V0.1 and M02 / V0.2 are ACCEPTED and merged. M02-001 LIF model, replaceable `NeuronModel` contract, generic batch runner, analytic tests, demo and informational benchmark passed exact-head Windows/Linux Rust CI and Documentation CI; AI Verifier PASS, M02 Gate Review ACCEPTED, post-merge CI and Repository Backup passed. PR #9 merged at `47652a6435f17e32b47500f465ce902c9fbcc3eb`. M03-001 sparse graph implementation is ACCEPTED and merged in PR #11 at `f5537ed2581bad56cc1555b5d57c4946ad346d1c`; post-merge CI and Repository Backup passed.
+> **Status snapshot — 2026-12-20**  
+> Main: `d6046cf5dce47a503d79c029f7bcbc266eceb28a` · Private GitHub repository · Default branch: `main`  
+> M00–M03 are accepted and merged. M04-001 planning is accepted and merged; M04 implementation has **not started**.
 
-## Start here
+## Status icon legend
 
-1. Read [`AGENTS.md`](AGENTS.md) before making any changes.
-2. Read [`00_START_HERE.md`](00_START_HERE.md) for the project definition and document order.
-3. Read [`PROJECT_LEDGER.md`](PROJECT_LEDGER.md) for the current milestone, task, branch, and verified state.
-4. Use [`21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`](21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md) for the mandatory modularity and runtime hot-swap architecture.
-5. Use [`19_MILESTONE_EXECUTION_SPEC.md`](19_MILESTONE_EXECUTION_SPEC.md) and [`20_EVALUATION_AND_GATE_POLICY.md`](20_EVALUATION_AND_GATE_POLICY.md) as the binding milestone and acceptance specifications.
-6. Use the task and review templates in [`templates/`](templates/).
-7. Read [`22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md`](22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md) for AI-owned Git operations, adaptive planning and owner-facing reports.
-8. Read [`23_REQUIREMENTS_TRACEABILITY_MATRIX.md`](23_REQUIREMENTS_TRACEABILITY_MATRIX.md) for FR/FTS-to-module/test/Gate traceability.
+Use these icons consistently in the feature tables, task reports and progress documents:
 
-## Current milestone
+| Icon | Status | Meaning |
+|---|---|---|
+| ✅ | **ACCEPTED / 完成** | Implementation is in `main`, required tests and CI passed, and the relevant Gate is accepted. |
+| 🔄 | **IN_PROGRESS / 進行中** | Implementation is actively being developed on a task branch. It is not yet accepted. |
+| ❌ | **FAILED / 失敗** | The current required test or CI check failed, or the task is blocked by a confirmed failure. Record the failing test/run and do not hide it. |
+| 🟡 | **READY / 已準備** | Task, ADR, reference tests and acceptance criteria are frozen; implementation has not started. |
+| ⏳ | **PLANNED / 尚未開始** | Roadmap item only; prerequisites or a detailed implementation task are not yet ready. |
 
-- Accepted Gate: **M00 — specification, governance, AI delegation, traceability and verified current-main recovery**.
-- Accepted milestone: **M01 — Rust workspace and engineering quality baseline (ACCEPTED)**.
-- Current accepted capability: **M02-001 — LIF neuron dynamics (Gate ACCEPTED and merged in PR #9)**.
-- M02 LIF neuron implementation: **ACCEPTED and merged; post-merge CI and backup passed**.
-- Active task: **M03-001 — sparse graph and deterministic event propagation (ACCEPTED and merged; post-merge CI/backup passed). Next unlocked capabilities: M04 sparse activation and M05 persistence.**.
-- CI validates documentation, runs the M01/M02 Windows/Linux Rust quality and feature checks, and automatically backs up/restores main. No deployment/CD pipeline is enabled at this stage.
+A past cancelled or superseded CI run is not a current failure. A planning Gate does not mean the feature itself is implemented. Only use ✅ for a capability that is accepted and merged.
 
-## Repository layout
+## Current feature status
 
-- Root Markdown files: normative project specifications, status, and AI instructions.
-- `templates/`: task briefs, change proposals, handoffs, implementation reports, benchmark specifications, ADRs, and gate reviews.
-- `scripts/`: repository checks that do not require third-party Python packages.
-- `docs/BUILDING_AND_TESTING.md`: frozen Rust toolchain, platform targets and local build/test commands.
-- `.github/workflows/`: documentation CI, verified main-backup workflow, and the Windows/Linux Rust quality, LIF demo and benchmark workflow.
-- `experiments/`: isolated, non-production research prototypes. Nothing here becomes core code without an accepted milestone task and review.
-- `docs/research/`: non-binding technical exploration notes. No technology listed there is an adopted dependency.
-- `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`: mandatory system-wide contract, module registry, state migration, hot-swap lifecycle, rollback and verification standard.
-- `22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md`: AI-owned Git operations, adaptive planning and owner reporting.
-- `23_REQUIREMENTS_TRACEABILITY_MATRIX.md`: requirement-to-module/test/Gate traceability.
-- `docs/REPOSITORY_BOOTSTRAP.md`: exact local Git, remote GitHub, branch protection, backup and CI setup instructions.
+| Capability / function | Status | What is actually delivered |
+|---|---|---|
+| Repository governance, requirements and AI-operated Git workflow (M00) | ✅ | Project requirements, ownership boundaries, traceability, task/Gate workflow, backup and restore procedure. This is governance/documentation, not neural runtime code. |
+| Rust workspace, pinned toolchain, library and CLI baseline (M01) | ✅ | Rust 1.100.1 / Edition 2024, public library, CLI health smoke command, typed core configuration/errors, Windows/Linux Rust CI. |
+| Core health API and CLI | ✅ | `NeuralCore`, `HealthCheck`, `health <instance-name>`, validation and stable exit behavior. |
+| Single-neuron LIF dynamics (M02) | ✅ | f64 exact-exponential integration, explicit ms/mV/nA/MΩ units, threshold/reset, absolute refractory deadline and partial-step refractory handling. |
+| Replaceable neuron contract and batch runner (M02) | ✅ | `NeuronModel` trait, generic `run_sequence`, ordered results and explicit partial progress on failure. |
+| Generation-safe neuron/synapse IDs (M03) | ✅ | Slot/generation handles, slot reuse, stale-handle rejection and generation-overflow retirement. |
+| Directed sparse graph and synapse lifecycle (M03) | ✅ | Sparse adjacency; unique ordered source-target edge; reverse and self edges; query/update/remove; polarity, non-negative nA weight and positive integer delay. |
+| Deterministic delayed spike-event scheduler (M03) | ✅ | Transactional fan-out, sequential step drains, stable event ordering, queued-event snapshots and cancellation when graph entities are removed. |
+| Selective sparse activation and competitive inhibition (M04-001) | 🟡 | Planning Gate accepted. Frozen design covers active frontier, Top-K per region, threshold inhibition, input gates, budgets, path traces, continuation and recall/false-activation metrics. **No M04 source code or M04 tests exist on main yet.** |
+| State persistence, snapshot, restore and migration (M05) | ⏳ | Roadmap item only. No accepted M05 task brief, ADR, reference vectors or implementation exists on main. |
+| STDP/Hebbian plasticity and structural growth/pruning (M06/M07) | ⏳ | Not implemented. |
+| Knowledge/provenance, concepts/assemblies, recall, prediction and replay (M08–M12) | ⏳ | Not implemented. |
+| Multimodal adapters, self-supervised representation and controlled autonomy (M14–M17) | ⏳ | Not implemented. |
+| Runtime module registry and live hot-swap | ⏳ | Architecture specification exists; runtime registry, migration and hot-swap implementation do not. |
 
-## Build and test
+The exact feature scope, decisions and acceptance evidence are linked from [`01_PROJECT_STATUS.md`](01_PROJECT_STATUS.md), [`06_ROADMAP_AND_ACCEPTANCE.md`](06_ROADMAP_AND_ACCEPTANCE.md), [`PROJECT_LEDGER.md`](PROJECT_LEDGER.md), and [`23_REQUIREMENTS_TRACEABILITY_MATRIX.md`](23_REQUIREMENTS_TRACEABILITY_MATRIX.md).
 
-The M01 toolchain and target matrix are pinned. See [`docs/BUILDING_AND_TESTING.md`](docs/BUILDING_AND_TESTING.md) for exact Windows/Linux build, test and CLI smoke commands. The quick smoke operation is:
+## Accepted milestones and current work
 
-```bash
-cargo run --locked -- health local-smoke
-```
+| Milestone | Status | Implementation / evidence |
+|---|---|---|
+| M00 — specification and governance | ✅ Accepted | [M00 Gate Review](docs/gates/M00_GATE_REVIEW_2026-12-20.md) |
+| M01 — Rust engineering baseline | ✅ Accepted and merged | [PR #7](https://github.com/seacanfly/NeuralCore/pull/7) · [M01 Gate Review](docs/gates/M01_GATE_REVIEW_2026-12-20.md) |
+| M02 — LIF neuron dynamics | ✅ Accepted and merged | [PR #9](https://github.com/seacanfly/NeuralCore/pull/9) · [M02 Gate Review](docs/gates/M02_GATE_REVIEW_2026-12-20.md) |
+| M03 — sparse graph and event propagation | ✅ Accepted and merged | [PR #11](https://github.com/seacanfly/NeuralCore/pull/11) · [M03 Gate Review](docs/gates/M03_GATE_REVIEW_2026-12-20.md) |
+| M04 — selective sparse activation | 🟡 Planning accepted; implementation next | [PR #13](https://github.com/seacanfly/NeuralCore/pull/13) · [M04 Planning Gate](docs/gates/M04_PLANNING_GATE_REVIEW_2026-12-20.md) · [Task brief](tasks/M04-001-sparse-activation.md) |
+| M05 — state persistence | ⏳ Planned | Detailed task/Gate not yet established on main. |
 
-## Local specification validation
+### Latest verified main CI and backup
 
-Run from the repository root:
+The following runs target the exact current main commit shown above:
 
-```bash
+- [Documentation CI #50541246356](https://github.com/seacanfly/NeuralCore/actions/runs/50541246356) — Windows and Ubuntu passed.
+- [Rust CI #50541246312](https://github.com/seacanfly/NeuralCore/actions/runs/50541246312) — Windows and Ubuntu passed.
+- [Repository Backup #50607779068](https://github.com/seacanfly/NeuralCore/actions/runs/50607779068) — successful bundle verification, clean restore and restored documentation validation. Artifact: `17358528023`; restored HEAD: `d6046cf5dce47a503d79c029f7bcbc266eceb28a`; bundle SHA-256: `f38c4f4b5ae88cae4d5d673099f3d1d4e84baa705e28edbdbf499fc240c1df71`.
+
+## Automated test coverage on main
+
+Current main Rust CI ran on Ubuntu 24.04 and Windows 2025. Both platforms reported **58 passed, 0 failed**:
+
+| Test suite | Tests | What it checks |
+|---|---:|---|
+| Library/unit tests | 35 | LIF equation, boundaries, numeric validation, transactionality, graph ID allocator and event overflow. |
+| CLI integration | 3 | Valid health command, unsupported command exit code, invalid instance name. |
+| Neuron/batch integration | 6 | Alternate model implementations, trait object, batch progress/error behavior, deterministic replay and reset. |
+| Public API integration | 2 | Ready context creation and invalid configuration. |
+| Sparse graph integration | 12 | ID lifecycle, directed/self edges, synapse update/snapshot, delay, fan-in ordering, deletion/cancellation, invalid input, determinism and LIF-to-graph step mapping. |
+
+The test names and frozen reference vectors are in:
+- [`tests/cli.rs`](tests/cli.rs)
+- [`tests/neuron.rs`](tests/neuron.rs)
+- [`tests/public_api.rs`](tests/public_api.rs)
+- [`tests/sparse_graph.rs`](tests/sparse_graph.rs)
+- [M02 LIF reference vectors](docs/benchmarks/M02-001-lif-reference-vectors.md)
+- [M03 graph reference vectors](docs/benchmarks/M03-001-sparse-graph-reference-vectors.md)
+
+## Manual reproduction guide
+
+These are command-line reproduction steps for the currently implemented features. They are not GUI tests. Run them from the repository root in PowerShell on Windows or Bash on Linux.
+
+### 1. Verify toolchain and run the full automatic suite
+
+~~~bash
+rustc --version
+cargo --version
+cargo fmt --all -- --check
+cargo check --workspace --all-targets --locked
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
+cargo doc --workspace --no-deps --locked
+cargo build --workspace --all-targets --locked
 python scripts/validate_docs.py
-```
+~~~
 
-This checks required governance files, M00–M17 planning headings, FR/FTS/NFR coverage, AI delegation policy sections, backup/Rust CI safeguards and local Markdown links. Rust compilation and tests run separately in the pinned cross-platform Rust CI. It does **not** validate neural behavior or prove remote GitHub settings.
+Expected: Rust 1.100.1; each command exits with code 0. The full test command should report 58 passed and 0 failed for the current main snapshot.
 
-## GitHub repository and safety baseline
+For one suite at a time:
 
-The remote repository is [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore), currently **Private**, with `main` as its default branch. Consult `PROJECT_LEDGER.md` and the live GitHub ref for the current exact `main` HEAD; do not rely on a commit SHA copied into this overview.
+~~~bash
+cargo test --lib -- --nocapture
+cargo test --test cli -- --nocapture
+cargo test --test neuron -- --nocapture
+cargo test --test public_api -- --nocapture
+cargo test --test sparse_graph -- --nocapture
+~~~
 
-**Platform state: `main` is not protected** (`protected: false`). The owner has explicitly waived GitHub branch protection and rulesets; the repository will remain Private and no plan upgrade is required. This is a documented policy exception, not a technical control. GitHub can still permit direct pushes, force pushes, or branch deletion according to user permissions. Compensating controls are mandatory: AI agents use task branches only, changes go through PRs, CI must pass for the exact PR head, an AI Verifier must independently pass the change, and the AI Integrator merges the PR. AI never writes directly to `main`; no owner code review or per-PR merge approval is required. See `docs/decisions/GOV-EXC-001-main-branch-protection-waiver.md`.
+### 2. Manually reproduce the core health API / CLI
 
-The Documentation CI workflow is active. The main push and PR checks for each change must be verified against the exact commit being integrated; the latest run IDs and results are recorded in `PROJECT_LEDGER.md` and the live PR checks. The AI Integrator must always use the live PR head SHA and confirm every applicable CI job is green before merging. Because platform branch protection is intentionally waived, AI manually verifies exact-head CI results before merging; GitHub does not enforce required checks. Rust CI runs the M01 quality baseline and accepted M02 LIF checks on the frozen Windows/Linux matrix.
+Run:
 
-The AI-managed Repository Backup workflow creates a verified current-main Git bundle on each main push and weekly, then stores it as a downloadable GitHub Actions artifact with SHA-256 and restore manifest (90-day artifact retention, subject to repository limits). The artifact is a separate recovery copy from the Git ref, but it remains within GitHub; it is not an independent cross-provider/offline backup. The ledger records the exact commit, artifact ID, checksum and restore result.
+~~~bash
+cargo run --locked -- health manual-check
+~~~
 
-The connected GitHub integration cannot see an unconnected offline local clone or its uncommitted files. This is an observability boundary, not a routine owner task: AI works from the verified remote in an isolated clone/worktree and asks for local-only material only when it is genuinely required and cannot be reconstructed.
+Expected standard output:
 
-## Architecture guarantees
+~~~text
+status=ready instance=manual-check version=0.1.0
+~~~
 
-The long-term design requires capabilities to be replaceable through versioned contracts. Compatible configuration, algorithm, network-instance, adapter, dataset and backend changes should be staged and activated at runtime without restarting the NeuralCore host (H0–H2), with state migration, generation-safe draining and rollback. Host/runtime ABI upgrades may require a controlled restart (H3). See [the mandatory architecture standard](21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md). This is a design requirement, not a claim that hot-swap code already exists.
+Expected process exit code: `0`.
 
-## License
+Negative-path reproduction (run separately):
 
-No license has been selected. Do not assume the repository is open source or add a license without the owner's explicit decision.
+~~~bash
+cargo run --locked -- unknown-command
+~~~
+
+Expected: usage/error text on standard error and exit code `2`. In PowerShell, inspect it with `$LASTEXITCODE`; in Bash, inspect it with `echo $?` immediately after the command.
+
+### 3. Manually reproduce the LIF neuron
+
+Run:
+
+~~~bash
+cargo run --example lif_demo --locked
+~~~
+
+Expected deterministic result:
+
+~~~text
+model=neuralcore.lif steps=20 spikes=[14.0] final_time_ms=20.0 final_voltage_mv=-58.406401
+~~~
+
+This checks the frozen 20-step example input and its expected spike at 14.0 ms. It is a deterministic model fixture, not a claim of biological realism.
+
+Useful targeted regressions:
+
+~~~bash
+cargo test --lib resting_voltage_remains_at_equilibrium
+cargo test --lib passive_leak_matches_analytic_reference
+cargo test --lib partial_refractory_step_integrates_only_active_remainder
+cargo test --test neuron batch_failure_reports_index_and_preserves_only_prior_progress
+cargo test --test neuron identical_sequences_are_deterministic_for_one_hundred_runs
+~~~
+
+### 4. Manually reproduce sparse graph propagation
+
+Run:
+
+~~~bash
+cargo run --example sparse_graph_demo --locked
+~~~
+
+Expected event summary (the debug-formatted IDs should match the deterministic slot/generation allocation):
+
+| Delivery step | Event | Current contribution | Meaning |
+|---:|---:|---:|---|
+| 2 | 2 | -0.250 nA | A → C inhibitory |
+| 3 | 1 | +0.500 nA | A → B excitatory |
+| 4 | 4 | +0.750 nA | B → D excitatory |
+| 4 | 3 | -0.125 nA | C → D inhibitory |
+
+The final line must be:
+
+~~~text
+summary neurons=4 synapses=4 pending_events=0 current_step=4
+~~~
+
+This reproduces delayed delivery, inhibition, branch/fan-in ordering and complete draining of the pending queue.
+
+Run focused graph regressions:
+
+~~~bash
+cargo test --test sparse_graph neuron_and_synapse_ids_reuse_slots_with_new_generations
+cargo test --test sparse_graph directed_edges_are_unique_but_reverse_and_self_edges_are_allowed
+cargo test --test sparse_graph single_edge_is_delivered_only_at_its_due_step
+cargo test --test sparse_graph branch_fan_in_is_delivered_in_stable_source_order
+cargo test --test sparse_graph removing_synapse_cancels_its_pending_events
+cargo test --test sparse_graph removing_neuron_removes_incident_edges_and_cancels_queued_events
+cargo test --test sparse_graph repeated_runs_produce_identical_event_traces
+cargo test --test sparse_graph accepted_lif_spike_maps_to_integer_graph_step
+~~~
+
+Expected: each command reports its selected test as `ok` and exits with code 0.
+
+### 5. Reproduce informational benchmarks
+
+~~~bash
+cargo bench --bench lif_baseline --locked
+cargo bench --bench sparse_graph_baseline --locked
+~~~
+
+The LIF benchmark runs five repetitions of 1,000,000 steps. The sparse graph benchmark uses 1,000/5,000 and 10,000/50,000 neuron/synapse fixtures and five repetitions. Its correctness checks require exactly 5,750 and 57,500 events scheduled and delivered, with zero pending events after the final drain. Throughput and memory numbers vary by hardware; they are informational and have no pass/fail performance threshold.
+
+### 6. M04 manual test status
+
+M04 has a frozen planning contract but no implementation, example, benchmark or `tests/sparse_activation.rs` on main yet. Therefore there is currently **no M04 manual reproduction command**. Once implementation is merged, this section and the feature table must be updated with the actual demo, targeted tests, expected trace, metrics and exact CI evidence. Do not treat planning vectors as a passing implementation test.
+
+## Build and CI details
+
+The pinned toolchain and build matrix are documented in [`docs/BUILDING_AND_TESTING.md`](docs/BUILDING_AND_TESTING.md):
+- Rust 1.100.1 stable, Edition 2024.
+- Windows 2025 / `x86_64-pc-windows-msvc`.
+- Ubuntu 24.04 / `x86_64-unknown-linux-gnu`.
+- Locked Cargo commands; no third-party Rust dependencies in M00–M03.
+
+CI runs formatting, all-target check, Clippy with warnings denied, tests, rustdoc, all-target build, CLI smoke, LIF demo/benchmark and sparse-graph demo/benchmark on both operating systems. There is no deployment/CD pipeline at this stage.
+
+## Repository governance and scope boundaries
+
+- Repository: [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore), Private; `main` is the default branch.
+- The owner has waived GitHub branch protection. AI changes only task branches, uses PRs, verifies exact-head CI, obtains an independent AI Verifier PASS and merges through the AI Integrator. No routine owner code review or merge approval is required.
+- Repository Backup creates a Git bundle, verifies it, restores into a clean clone and validates the restored documentation. The artifact is hosted by GitHub Actions; it is not an independent offline/cross-provider backup.
+- No license has been selected. Do not add a license or describe the repository as open source without the owner's explicit decision.
+- The long-term modular hot-swap architecture is a design requirement, not an implemented runtime capability.
+- NeuralCore does not yet implement learning/plasticity, persistence, knowledge, concept formation, recall, prediction, replay, multimodal input or autonomous cognition.
+
+## Key documents
+
+- [Project start and document order](00_START_HERE.md)
+- [Current project status](01_PROJECT_STATUS.md)
+- [Roadmap and acceptance gates](06_ROADMAP_AND_ACCEPTANCE.md)
+- [Live project ledger](PROJECT_LEDGER.md)
+- [Requirement traceability](23_REQUIREMENTS_TRACEABILITY_MATRIX.md)
+- [M04 task brief](tasks/M04-001-sparse-activation.md)
+- [M04 planning Gate](docs/gates/M04_PLANNING_GATE_REVIEW_2026-12-20.md)
+- [Build and testing guide](docs/BUILDING_AND_TESTING.md)

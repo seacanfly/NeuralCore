@@ -2,9 +2,9 @@
 
 > 狀態基準日：2026-12-20
 > 文件基線：0.6.1（AI-operated Git / adaptive planning）
-> 當前能力階段：M03 / V0.3 — 稀疏神經圖與脈衝事件傳播（ACCEPTED and MERGED；PR #11 main commit `f5537ed2581bad56cc1555b5d57c4946ad346d1c`）
+> 當前能力階段：M04 / V0.4 — 選擇性稀疏激活（READY；M04-001 planning Gate ACCEPTED，PR #13 已合併；實作尚未開始）
 > M00 Gate：**ACCEPTED**
-> 核心功能：M01 engineering workspace／API／CLI／CI 已 ACCEPTED；M02-001 LIF model、NeuronModel contract、batch runner、tests、demo 和 benchmark 已 ACCEPTED 並合併至 main；post-merge Windows/Linux CI 和 Repository Backup 通過。M03-001 sparse graph implementation 已通過 M03 Gate Review 並合併至 main；post-merge CI 和 Repository Backup 通過
+> 核心功能：M01 engineering workspace／API／CLI／CI、M02 LIF neuron 與 batch runner、M03 sparse graph／event scheduler 均已 ACCEPTED 並合併。M04-001 規格與 planning Gate 已 ACCEPTED 並合併；M04 source code 尚未開始。
 
 ## 1. 專案現況摘要
 
@@ -25,18 +25,18 @@ M01 workspace、engineering library/CLI smoke API 和測試已 ACCEPTED 並合�
 | GitHub repository | seacanfly/NeuralCore |
 | Visibility | Private |
 | Default branch | main |
-| Live main HEAD | `f5537ed2581bad56cc1555b5d57c4946ad346d1c`（M03 implementation PR #11 squash merge） |
+| Live main HEAD | `d6046cf5dce47a503d79c029f7bcbc266eceb28a`（M04 planning PR #13 squash merge） |
 | main branch protection | GitHub API 回報 protected:false；依 GOV-EXC-001 豁免 |
 | PR #5 | 已合併；AI-owned Git／adaptive roadmap／traceability／backup workflow |
 | PR #5 exact-head CI | Run 50526926199；Ubuntu／Windows 均 success |
 | PR #5 main push CI | Run 50527229776；Ubuntu／Windows 均 success |
-| Current-main Backup | Run 50539177249；completed/success；artifact 17330263047；restored HEAD `f5537ed2581bad56cc1555b5d57c4946ad346d1c` |
+| Current-main Backup | Run 50607779068；completed/success；artifact 17358528023；restored HEAD `d6046cf5dce47a503d79c029f7bcbc266eceb28a`；bundle SHA-256 `f38c4f4b5ae88cae4d5d673099f3d1d4e84baa705e28edbdbf499fc240c1df71` |
 | M01 post-merge Documentation CI | Run 50532117959；Ubuntu／Windows success on M01 merge tree |
 | M01 Rust CI / clean-checkout repeat | Run 50532117464；Ubuntu／Windows success on M01 merge tree；same tree as tested PR head |
 | M02 exact-head Documentation CI | Run 50534950527；Ubuntu／Windows success on `84652b6b6fd9338a7ccc16ac1373f8345d5ad206` |
 | M02 exact-head Rust CI | Run 50534950415；Ubuntu／Windows success on `84652b6b6fd9338a7ccc16ac1373f8345d5ad206` |
-| Latest main Documentation CI | Run 50539177281；Ubuntu／Windows success on `f5537ed2581bad56cc1555b5d57c4946ad346d1c` |
-| Latest main Rust CI | Run 50539177331；Ubuntu／Windows success on `f5537ed2581bad56cc1555b5d57c4946ad346d1c` |
+| Latest main Documentation CI | Run 50541246356；Ubuntu／Windows success on `d6046cf5dce47a503d79c029f7bcbc266eceb28a` |
+| Latest main Rust CI | Run 50541246312；Ubuntu／Windows success on `d6046cf5dce47a503d79c029f7bcbc266eceb28a`；58 tests per OS，0 failures |
 | Release / tags | 尚無正式產品 release |
 | License | 未選擇；不得自行新增或宣稱開源 |
 
@@ -65,10 +65,11 @@ Documentation CI 檢查治理文件、需求追蹤 ID、M00–M17 規劃標題�
 |---|---|---|
 | Rust workspace / toolchain / CI | ACCEPTED and MERGED in PR #7; PR-head CI and post-merge fresh-checkout repeat PASS on Windows/Linux | exact toolchain、fmt/check/clippy/test/doc/build/CLI、clean-checkout repeat |
 | LIF neuron | ACCEPTED and MERGED in PR #9 at `47652a6435f17e32b47500f465ce902c9fbcc3eb` | exact-head Windows/Linux CI, 41 tests, demo, benchmark, Verifier, Gate, post-merge CI and backup passed |
-| Sparse graph / event propagation | ACCEPTED and merged in PR #11; post-merge CI and Repository Backup passed | hand-calculated graph fixtures, event order, delay, ID lifecycle, deletion/cancellation and determinism |
+| Sparse graph / event propagation | ACCEPTED and merged in PR #11; post-merge CI and Repository Backup passed |
 
-| M03 implementation exact-head Documentation CI | Run 50538477269; Ubuntu／Windows PASS on code head `8804c06915b742a89405b77ad5661efacdadd305` |
-| M03 implementation exact-head Rust CI | Run 50538477293; Ubuntu／Windows PASS; 58 tests per OS, 0 failures; demo and benchmark PASS |
+| M03 implementation exact-head Documentation CI (historical) | Run 50538477269; Ubuntu／Windows PASS on code head `8804c06915b742a89405b77ad5661efacdadd305` |
+| M04 planning exact-head CI | Documentation `50541120645` and Rust `50541120650`; Ubuntu／Windows PASS on final PR #13 head `063b58534fcd9e656c62f46f70c0469ca2a2b8a1` |
+| M03 implementation exact-head Rust CI (historical) | Run 50538477293; Ubuntu／Windows PASS; 58 tests per OS, 0 failures; demo and benchmark PASS |
 | Sparse activation | NOT IMPLEMENTED | active-frontier counters、precision/recall、false activation |
 | Persistence / migration | NOT IMPLEMENTED | snapshot round-trip、corruption、interrupted write、restore |
 | Plasticity / structural growth | NOT IMPLEMENTED | STDP/Hebbian vectors、bounded growth、prune、budget |
@@ -110,7 +111,7 @@ M00 與 M01 均已 ACCEPTED 並合併。M01 PR-head 與 post-merge clean-checkou
 - M00 Gate Review：ACCEPTED，證據見 `docs/gates/M00_GATE_REVIEW_2026-12-20.md`。
 - M00-003：VERIFIED / MERGED，PR #5。
 - Historical M00-003 backup：Run 50527229691；artifact ID 17324609397；source `bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff`。
-- Latest main backup after M02 implementation merge：Run 50535697839；artifact ID 17327794960；restored HEAD `47652a6435f17e32b47500f465ce902c9fbcc3eb`。
+- Historical main backup after M02 implementation merge：Run 50535697839；artifact ID 17327794960；restored HEAD `47652a6435f17e32b47500f465ce902c9fbcc3eb`。
 - M01 post-merge Documentation CI：Run 50532117959；Ubuntu／Windows PASS。
 - M01 post-merge Rust CI / clean-checkout repeat：Run 50532117464；Ubuntu／Windows PASS。
 - M01 Gate Review：`docs/gates/M01_GATE_REVIEW_2026-12-20.md`，ACCEPTED；PR #7 squash merge `e12782434aad2f23e4991b818457162fd6c47c1b`.
@@ -125,4 +126,4 @@ M03-001 — Sparse graph and deterministic spike-event propagation is ACCEPTED a
 - Post-merge Documentation CI: run `50539177281`; Ubuntu／Windows PASS.
 - Post-merge Rust CI: run `50539177331`; Ubuntu／Windows PASS; 58 tests per OS.
 - Repository Backup: run `50539177249`; artifact `17330263047`; clean restore and restored docs validation PASS.
-- M03 acceptance unlocks M04 sparse activation and M05 persistence planning/implementation. The AI Technical Lead will choose sequencing based on dependency analysis.
+- M03 acceptance unlocked M04 and M05 planning. M04 is READY and selected as the next implementation task. M05 remains PLANNED; there is no accepted M05 task brief/ADR/reference-vector set on main.

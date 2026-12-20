@@ -4,8 +4,9 @@
 - Milestone: M04 / V0.4
 - Risk level: R2
 - Status: READY
-- Baseline branch and commit: `main` at `2ee4603c9f1e07a89d5f3fbedd31d4326cf2da38`
-- Planning branch: `planning/M04-001-sparse-activation`
+- Planning baseline: `main` at `d6046cf5dce47a503d79c029f7bcbc266eceb28a` (PR #13 merged).
+- Planning branch: `planning/M04-001-sparse-activation` (merged into main via PR #13).
+- Implementation branch: `feat/M04-001-sparse-activation` (at the time this document was refreshed it pointed to the main baseline and contained no implementation commits).
 - Previous dependency: M03-001 ACCEPTED and merged at `f5537ed2581bad56cc1555b5d57c4946ad346d1c`
 - Frozen ADR: `docs/decisions/ADR-016-sparse-activation-frontier-and-selection.md`
 - Frozen reference vectors: `docs/benchmarks/M04-001-sparse-activation-reference-vectors.md` v1.0.0
@@ -103,6 +104,6 @@ The benchmark uses the frozen 100k/100-reachable and 1M/100-reachable fixtures, 
 ## 9. Planning decision
 
 - Planning Gate Review: `docs/gates/M04_PLANNING_GATE_REVIEW_2026-12-20.md` — READY.
-- AI Technical Lead decision: READY for implementation after PR #13 merges and final PR-head Documentation/Rust CI passes.
+- AI Technical Lead decision: READY for implementation; PR #13 is merged and final PR-head Windows/Linux Documentation/Rust CI passed.
 - AI Verifier: planning review required.
 - Owner authorization required: NO (routine R2 technical work is delegated).
