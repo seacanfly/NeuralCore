@@ -21,6 +21,24 @@ REQUIRED_CI = ("Rust CI", "Documentation CI")
 RECOVERY_PREFIX = "bot/auto-resume/"
 MARKER_PREFIX = "<!-- neuralcore-auto-resume:"
 DEFAULT_STALE_MINUTES = 90
+PROTECTED_RECOVERY_PATHS = frozenset({
+    "AGENTS.md",
+    "scripts/ai_auto_resume.py",
+    "scripts/validate_docs.py",
+    "tests/test_ai_auto_resume.py",
+    "docs/AI_AUTO_RESUME.md",
+    "docs/AI_INTERRUPTION_RECOVERY.md",
+})
+
+
+def protected_recovery_paths(paths: list[str]) -> list[str]:
+    """Reject patches that modify automatic recovery or trust-boundary controls."""
+    return sorted(
+        path for path in paths
+        if path in PROTECTED_RECOVERY_PATHS
+        or path.startswith(".github/workflows/")
+        or path.startswith(".ai-auto-resume-ci-context-")
+    )
 
 
 class GitHub:
