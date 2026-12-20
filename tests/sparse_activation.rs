@@ -411,7 +411,7 @@ fn continuation_resume_matches_uninterrupted_episode() {
         ActivationOutcome::Suspended {
             report,
             continuation,
-        } => (report, continuation),
+        } => (*report, *continuation),
         ActivationOutcome::Completed(_) => panic!("expected suspension"),
     };
     assert_eq!(partial.stats.step_advances, 1);
