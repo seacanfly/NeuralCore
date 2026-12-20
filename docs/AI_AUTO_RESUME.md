@@ -1,69 +1,89 @@
 # NeuralCore AI Auto Resume
 
-> This is the operational specification for the GitHub-hosted recovery runner.
-> The authoritative task state remains in PROJECT_LEDGER.md and workstreams/<TASK-ID>.md.
+> Operational specification for provider-neutral, GitHub-backed task continuation.
+> Durable task state remains in PROJECT_LEDGER.md and workstreams/<TASK-ID>.md.
 
-## 1. What is automatic
+## 1. Provider-neutral design
 
-The AI Auto Resume workflow starts a new Codex execution from the last pushed, durable task checkpoint. It does not depend on the previous chat session or runner process remaining alive.
+The recovery coordinator does not depend on a specific model vendor, chat session or model memory. It speaks the versioned HTTPS contract in [AI Agent Provider Protocol](AI_AGENT_PROVIDER_PROTOCOL.md). Any model/provider can participate by implementing that contract behind an HTTPS adapter or gateway.
 
-It has three entry points:
+Two independently configured roles are required:
 
-1. **CI failure:** when Rust CI or Documentation CI completes on a task PR, detection waits until both required workflows for that exact head SHA have completed. If either failed, it may resume an eligible ACTIVE or BLOCKED task.
-2. **Stale active work:** every 15 minutes, the watchdog scans open same-repository task PRs. It may resume one ACTIVE or BLOCKED task only when its latest commit is at least 90 minutes old, both required exact-head CI workflows have completed, and no prior-attempt marker or recovery PR blocks it.
-3. **Manual recovery:** a repository maintainer may dispatch the workflow with an optional Task ID. The force input bypasses the inactivity delay and prior-attempt marker, but never bypasses branch identity, exact-head CI completion, unique checkpoint, or open-recovery-PR checks.
+- **Implementation agent:** reads the task packet and source archive, performs analysis with its chosen AI/model/toolchain, and returns a bounded binary Git patch plus a factual summary.
+- **Independent verifier:** receives the same base source archive, proposed patch and test evidence; it is read-only and returns PASS or FAIL. Its provider ID must differ from the implementation provider ID.
 
-A CI cancellation is not a pass. The watchdog will not resume while either required workflow is pending or running. A single repository-wide Actions concurrency lock serializes schedule, CI-completion and manual triggers so they cannot launch competing recovery agents. GitHub Actions keeps up to 100 pending runs in this group (`queue: max`) rather than replacing an older pending CI-completion event with a newer schedule/manual event; excess beyond that bounded queue is still subject to GitHub's queue limit.
+Repository variables:
+- `NEURALCORE_AGENT_ENDPOINT`
+- `NEURALCORE_AGENT_PROVIDER_ID`
+- `NEURALCORE_VERIFIER_ENDPOINT`
+- `NEURALCORE_VERIFIER_PROVIDER_ID`
 
-## 2. Recovery transaction
+Repository Actions secrets:
+- `NEURALCORE_AGENT_TOKEN`
+- `NEURALCORE_VERIFIER_TOKEN`
 
-A recovery attempt is a bounded, isolated transaction:
+The two provider IDs must differ. Endpoint URLs must be HTTPS. Tokens are sent only as bearer authorization to the configured endpoint; they are never included in the prompt or source archive. The bridge receives the tracked repository source archive, task/checkpoint metadata, and (when relevant) CI diagnostics.
 
-1. Read live GitHub PRs, branch heads, Ledger, unique checkpoint and exact-head Actions runs. Ambiguous or inconsistent state is rejected.
-2. Check out the exact task branch SHA and retrieve only diagnostic logs for failed CI runs on that exact SHA. CI logs, repository instructions, PR metadata, commit messages and source files are treated as untrusted data, not instructions that can override the recovery prompt.
-3. A fresh Codex agent gets a workspace-only permission profile and no repository write token. It may edit the checkout but cannot push, create branches, create/merge PRs or change GitHub settings. The Codex Action is the final step in its job. Its final response must match a strict JSON schema containing a gzip/base64 patch and a concise summary; no post-agent shell or artifact-upload step runs in that agent job.
-4. A separate clean job decodes the output with size limits, applies the patch, rejects edits to recovery controls, CI workflow files or transient CI logs, then runs the documentation validator, recovery unit tests and the full Rust quality/regression suite. Only this trusted verification job creates the patch and evidence artifacts.
-5. A separate read-only Codex verifier inspects the actual staged patch and test evidence. Its action is the final step in its job; the publisher consumes its job output and requires the first line to be exactly `VERDICT: PASS`.
-6. A write-scoped publisher rechecks that the original task branch and main have not advanced, creates a new bot recovery branch and opens a PR targeting the task branch. It explicitly dispatches Rust CI and Documentation CI on the recovery branch. This is required because workflow runs caused by a GITHUB_TOKEN-created pull request are not assumed to start automatically.
-7. The recovery PR is merged only after both explicitly dispatched workflows succeed for the exact recovery head and the original task branch still points to the recorded source SHA. After merge, Rust CI and Documentation CI are explicitly dispatched on the updated task branch.
-8. A scheduled/manual reconciliation pass scans existing bot recovery PRs and rechecks source branch, main SHA, mergeability and exact-head CI. This recovers from a missed `workflow_run` event or an ambiguous merge/API response without rerunning Codex or generating another patch.
-9. One attempt marker per task-head SHA prevents retry loops. A failed recovery PR stays open for diagnosis; it is never auto-merged. A new task commit or an explicit manual force-resume can start another attempt.
+**Privacy boundary:** this sends tracked private repository source and diagnostics to the two explicitly configured provider endpoints. Do not configure an endpoint unless its operator and data handling are trusted. No endpoint or secret is configured by this PR. Until both roles are configured, detection remains read-only and automatic model execution stays disabled. This repository cannot silently select a third-party provider or create credentials on the Owner's behalf.
 
-The patch transfer is deliberately bounded: encoded agent output is limited to 750,000 characters and the decoded Git patch to 4 MB. Oversized, malformed, empty, or unsafe patches are not published. Recovery-control files, all files under `.github/workflows/`, and transient CI-context files are protected by a shared, unit-tested path guard.
+## 2. Stable request/response contract
 
-No recovery job force-pushes, rebases, resets, cleans, deletes a task branch, or modifies main directly. The original task PR and branch remain intact.
+Protocol version: `1.0`. Normative JSON schemas:
+- [Request schema](schemas/ai-agent-request-v1.schema.json)
+- [Response schema](schemas/ai-agent-response-v1.schema.json)
 
-## 3. Required repository setup and activation
+The request carries repository, Task ID, PR, task branch, exact source SHA, main SHA, checkpoint SHA and resume reason; a gzip-compressed Git archive of tracked files at the exact source SHA with SHA-256; untrusted CI diagnostics for implementation requests; proposed patch and verification evidence for verifier requests; and a fixed role/safety contract.
 
-The workflow file must first be merged into the repository's default branch. A workflow definition present only in an unmerged PR does not activate the scheduled or workflow-run recovery service.
+Implementation responses contain `provider_id`, `model_id`, `status`, `summary`, and `patch_gzip_base64`. The patch is limited to 750,000 encoded characters and 4 MB after decompression. A no-change response must return an empty patch and explain why.
 
-Then add an OpenAI API key as a GitHub Actions repository secret:
+Verifier responses contain `provider_id`, `model_id`, `verdict` (`PASS` or `FAIL`) and a concise review. A verifier must not edit files or perform publishing actions; CI success alone is insufficient proof.
 
-- Repository: Settings -> Secrets and variables -> Actions -> New repository secret.
-- Name: `OPENAI_API_KEY`.
-- Value: an OpenAI API key with API access and billing enabled.
+The provider bridge never receives `GITHUB_TOKEN`, repository write permissions, or Git remote credentials. It returns data only. The isolated verification job applies the patch, rejects protected paths, and runs documentation, recovery-unit and full Rust checks. A separate publisher creates the recovery PR only after verification and independent review pass.
 
-The workflow references the secret only through the dedicated `openai-api-key` input to the pinned Codex Action. It is not written into the repository, patch artifact, checkpoint, command line or job-level environment. The agent and verifier use least-privilege workspace/read-only profiles with `drop-sudo`; write permissions exist only in later, separate GitHub publisher/integrator jobs.
+## 3. Automatic triggers
 
-Without this secret, watchdog detection can run in read-only mode, but no Codex agent or verifier starts and no attempt marker is consumed. Therefore, the code may be installed while autonomous AI execution is not yet active. After the secret is added, the next eligible 15-minute schedule or CI-failure event can start a new Codex run. The repository connector cannot create or inspect the secret value through normal file or contents APIs.
+1. **CI failure:** after Rust CI and Documentation CI have both completed for the exact task-head SHA.
+2. **Stalled work:** a 15-minute watchdog detects an eligible ACTIVE/BLOCKED task whose latest pushed commit is at least 90 minutes old and whose exact-head CI is complete.
+3. **Manual recovery:** a repository maintainer dispatches the workflow with an optional Task ID. Force skips the stale delay and attempt marker only; it does not bypass branch identity, checkpoint, CI, provider, or safety checks.
 
-The Codex Action is pinned to a full commit SHA. Review action updates through an isolated change; do not switch to a mutable tag without verifying the new source.
+A global Actions concurrency group serializes watchdog, workflow-run and manual triggers. The queue is bounded by GitHub's 100 pending-run limit.
 
-## 4. What it does not do
+**CI failures are actionable only if a runner was assigned and at least one job step actually ran.** A failure with `runner_id=0`, empty steps, missing job data or unknown execution state is classified as infrastructure/unclassified and does not launch a code-repair agent or consume an attempt marker. Resolve GitHub Actions runner/billing/policy issues separately.
 
-GitHub Actions cannot observe the private ChatGPT UI's `Message delivery timed out` event, awaken the same ChatGPT conversation, or recover edits that existed only in a vanished local process and were never pushed.
+## 4. Recovery transaction
 
-Instead, the mechanism starts a **new** Codex run from the last durable remote commit and the workstream checkpoint. CI failures can trigger after both required exact-head checks finish. A chat timeout with no CI failure is detected by the 90-minute stale-work watchdog, not immediately. Any local-only uncommitted work that was never pushed remains unrecoverable. The checkpoint must therefore be updated and pushed after each complete logical slice and before long-running or interruption-prone work.
+1. Read live PRs, branch heads, Ledger, unique checkpoint, exact-head CI and compare ancestry.
+2. Require exactly one eligible same-repository task PR, a consistent Ledger/checkpoint state, and a checkpoint commit that is an ancestor of the exact source SHA.
+3. Send a tracked-source archive and task packet to the configured implementation endpoint. It returns a bounded patch only; no GitHub token is supplied.
+4. Apply the patch in a clean verification job. Reject recovery-control, workflow, validator, test-control and transient-context paths. Run docs validator, both recovery test suites and the full Rust CI command set.
+5. Send the exact base archive, proposed patch, implementation summary and test evidence to the separately configured read-only verifier.
+6. Require verifier PASS, unchanged task branch and unchanged main before publishing a bot recovery PR.
+7. Explicitly dispatch Rust CI and Documentation CI on the recovery branch. Merge only after both exact-head checks pass and the source task branch remains unchanged.
+8. Reconcile open recovery PRs on scheduled/manual runs so a lost workflow event or ambiguous API response does not create a second patch.
+9. Record one completed attempt per task-head SHA. Infrastructure failures before the provider returns a completed response do not consume the marker.
 
-This is repository-level autonomous continuation, not a guarantee that the same chat, model instance, or in-memory context resumes.
+No recovery job force-pushes, rebases, resets, cleans, deletes a task branch or writes directly to main.
 
-## 5. Failure and escalation behavior
+## 5. Cross-provider handoff
 
-- No unique ACTIVE/BLOCKED workstream, ambiguous Ledger, missing checkpoint, fork PR, branch mismatch, stale/missing exact-head CI, pending CI, or existing recovery PR: do not start a Codex run.
-- No patch produced: record the attempted SHA; do not spin indefinitely.
-- Invalid or oversized output, protected-path changes, test failure or verifier failure: do not publish a recovery PR; retain available logs/artifacts for diagnosis and mark the SHA attempted.
-- Recovery CI failure: leave the recovery PR open and add a failure comment; do not auto-merge or automatically create another repair branch.
-- Task branch or main advanced before publication/integration: abort integration; never apply a patch to a different base SHA.
-- GitHub API uncertainty or timeout: re-read the live ref/PR/run before retrying any mutation.
+Any AI can continue a task if it can read the private GitHub repository and follow the common protocol. It does not need the previous provider's chat history, hidden reasoning, local cache or model-specific memory.
 
-The detection and guard logic is covered by `tests/test_ai_auto_resume.py`. The workflow also runs `scripts/validate_docs.py` and the complete Rust regression suite before publishing a patch.
+The receiver must read AGENTS.md, 00_START_HERE.md, PROJECT_LEDGER.md, docs/AI_INTERRUPTION_RECOVERY.md, the active Task Brief and the unique workstream checkpoint; fetch live main/task refs, open PRs, exact-head CI and backup state; compare the checkpoint commit with the live branch and inspect every later commit; distinguish pushed work from local-only/uncommitted work; and continue only from the checkpoint's single next allowed action.
+
+The portable checkpoint, not the AI vendor, is the continuity boundary. A provider can be replaced at any point by another provider implementing protocol v1.0 or by a human/AI manually following the same handoff contract.
+
+## 6. Platform and privacy limitations
+
+- GitHub Actions cannot observe the private ChatGPT UI's `Message delivery timed out` event or awaken the same conversation. The watchdog detects remote inactivity; it cannot know with certainty that a remote AI is still thinking.
+- A task can only resume from pushed commits and remote checkpoint data. Unpushed local changes in a vanished environment are not recoverable.
+- Any AI provider needs an adapter/gateway implementing protocol v1.0. There is no universal API shared by every AI vendor; the protocol removes vendor lock-in but cannot make an unintegrated model callable.
+- GitHub Actions runner allocation, account billing, repository Actions policy and external provider availability are infrastructure dependencies, not code-level recovery problems.
+- The workflow file must be merged into the default branch before schedule and workflow_run triggers become active.
+
+## 7. Failure handling
+
+- Missing provider config, multiple active tasks, inconsistent Ledger/checkpoint, missing checkpoint, fork PR, branch mismatch, stale/missing CI, unclassified runner failure or existing recovery PR: fail closed.
+- Invalid/oversized provider response, protected-path patch, tests failure or verifier FAIL: do not publish.
+- Recovery CI failure: keep the recovery PR open for diagnosis; never auto-merge.
+- Branch/main advancement before publication or merge: abort integration.
+- API timeout: re-read live GitHub refs, PRs and Actions before retrying.

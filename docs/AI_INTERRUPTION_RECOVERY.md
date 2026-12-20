@@ -141,18 +141,17 @@ Workstream checkpoint 使用以下執行狀態：
 > 你正在接手 NeuralCore 的既有任務。先只讀，不要立即寫程式。讀取 AGENTS.md、docs/AI_INTERRUPTION_RECOVERY.md、PROJECT_LEDGER.md、active Task Brief 和 workstreams/<TASK-ID>.md。重新查 GitHub live main、task branch、所有相關 PR、exact-head CI 和 backup；核對 checkpoint commit 是否仍存在、是否為 branch 的祖先、是否有未提交或未 push 工作、branch 是否落後／分岔，以及最後一個真正完成的測試。若前一個工具呼叫可能已完成但回覆超時，先檢查遠端狀態再重試。先輸出核對摘要和唯一下一個安全動作，再按 checkpoint 續接。不得依賴聊天歷史猜測，不得 reset、clean、force push、重寫共享歷史或覆蓋未知工作。若 branch mergeable=false 或規格有衝突，先保全並解決該阻塞，不可繼續堆疊功能程式碼。
 
 
-## 9. 自動續跑（GitHub-hosted Codex runner）
+## 9. 跨 AI 自動續跑與供應商中立交接
 
-本倉庫啟用 \`.github/workflows/ai-auto-resume.yml\` 後，AI 接手不再只依賴人工貼上第 8 節提示詞。工作流以 repository-wide concurrency lock 序列化排程、CI 完成和人工觸發，並使用 GitHub Actions `queue: max` 保留最多 100 個待執行事件，避免一般排程擠掉待處理的 CI 完成事件；另有定時 reconcile 工作會重新檢查已建立但尚未整合的恢復 PR，避免單次 workflow_run 事件或 API 回覆遺失後永久卡住。Codex agent 和 read-only verifier 都是各自 job 的最後一步；輸出透過受限 job output 傳遞到乾淨驗證／發布工作，Codex 結束後不會在同一 runner 繼續執行敏感 shell 或 artifact 操作。該工作流會：
+自動續跑不得把任何任務綁定到特定 AI 廠商、模型名稱、聊天產品或模型記憶。唯一連續性邊界是 GitHub 遠端 checkpoint、Task Brief、Ledger、精確 commit／PR／CI 證據和本文件定義的 provider-neutral handoff。
 
-- 每 15 分鐘檢查一次遠端任務；只有 ACTIVE／BLOCKED checkpoint、最新提交至少 90 分鐘未更新、Rust CI 和 Documentation CI 均已在同一 SHA 完成、且沒有既有恢復 PR／重複嘗試標記時，才自動啟動。
-- 當 Rust CI 或 Documentation CI 完成時，若該 exact-head CI 已全部結束且至少一項失敗，對相符的 ACTIVE／BLOCKED 任務啟動恢復。
-- 由全新的 Codex 執行環境讀取遠端 checkpoint，產生 patch；獨立工作執行完整測試；另一個唯讀 Codex verifier 審查；全部通過後才建立針對原 task branch 的恢復 PR。
-- 恢復 PR 的 Rust／Documentation exact-head CI 全部成功，且原 task branch 仍在記錄的 source SHA，才允許自動合併。其後重新派發原 task branch CI。
-- 每個 task-head SHA 只自動嘗試一次，避免失敗後無限循環。失敗的恢復 PR 保留作診斷，不自動合併。
+- 所有 AI、IDE agent、CLI agent 和自動化都必須使用同一個 Task ID、同一份 `workstreams/<TASK-ID>.md` checkpoint，不得建立供自己專用的第二份進度文件。
+- 新 AI 接手不需要舊 AI 的聊天記錄或隱藏推理；必須重新查 GitHub live refs，檢查 checkpoint commit 及其後所有 commits，再依唯一下一步續接。
+- 自動代理透過 `docs/AI_AGENT_PROVIDER_PROTOCOL.md` 的版本化 HTTPS request/response contract 接入。可由任何廠商模型、私有部署模型或自建 agent gateway 實作；更換 provider 不改變 checkpoint 或任務格式。
+- 實作者和唯讀 Verifier 必須是分開配置的角色，provider ID 不同；實作者只回傳 bounded patch，Verifier 只回傳 PASS／FAIL，不持有 GitHub write token。
+- GitHub Actions 的 provider endpoint 只有在 Owner 明確配置 Repository Variables 和 Actions Secrets 後才啟用。這會把 tracked private repository source archive 傳送給所配置的 endpoint；未信任的 endpoint 不得配置。
+- 沒有已配置的 endpoint 時，任何有 repository access 的 AI 仍可依本文件手動接手，但不能宣稱自動模型執行已啟用。
+- CI 只有在 Runner 確實被分配且至少一個 job step 已執行後，才可將 failure 當成程式修復觸發條件。Runner ID 為 0、steps 為空或 job 證據不完整時必須 fail closed，不得啟動修復 agent 或消耗重試標記。
+- 定時 watchdog 只能偵測遠端提交停滯，無法確定原 AI 是否仍在長時間思考；所有 agent 應在每個完整工作切片後及長時間操作前推送 checkpoint。消失環境中未 push 的本地修改無法被其他 AI 還原。
 
-詳細權限分層、API Secret 設定、偵測條件與失敗處理見 \`docs/AI_AUTO_RESUME.md\`。
-
-**能力邊界：**GitHub Actions 無法直接收到 ChatGPT 介面的 \`Message delivery timed out\` 事件，也不能喚醒同一個 ChatGPT 對話或復原未 push 的本地修改。此機制是在 GitHub 偵測到 CI 失敗／工作停滯後，啟動新的 Codex 執行，從最後一個已 push 的 commit 和唯一 workstream checkpoint 續接。它不是同一個模型記憶體或對話的恢復。
-
-若 \`OPENAI_API_KEY\` 尚未設定，偵測工作仍可執行，但 Codex agent/verifier 不會運作，也不會消耗 task-head 嘗試標記；新增 Secret 後，下一輪 15 分鐘排程即可再次評估。不得把這種狀態描述為完整自動續跑已啟用。
+具體執行與 endpoint 設定見 `docs/AI_AUTO_RESUME.md`；協議 schema 見 `docs/schemas/ai-agent-request-v1.schema.json` 和 `docs/schemas/ai-agent-response-v1.schema.json`。

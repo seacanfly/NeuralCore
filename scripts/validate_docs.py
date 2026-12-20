@@ -451,6 +451,33 @@ def main() -> int:
         ):
             if required.casefold() not in auto_resume_doc.casefold():
                 errors.append("AI auto-resume documentation is missing limitation or setup: " + required)
+    provider_protocol_file = ROOT / "scripts/ai_provider_protocol.py"
+    provider_tests_file = ROOT / "tests/test_ai_provider_protocol.py"
+    if provider_protocol_file.is_file() and provider_tests_file.is_file():
+        provider_script = provider_protocol_file.read_text(encoding="utf-8")
+        provider_tests = provider_tests_file.read_text(encoding="utf-8")
+        for required in (
+            'PROTOCOL_VERSION = "1.0"',
+            "validate_endpoint",
+            "provider_pair_configured",
+            "build_request",
+            "validate_response",
+            "MAX_PATCH_BYTES",
+            "NoRedirectHandler",
+        ):
+            if required not in provider_script:
+                errors.append("AI provider protocol client is missing safeguard: " + required)
+        for required in (
+            "test_accepts_two_distinct_https_provider_roles",
+            "test_rejects_missing_or_same_provider_identity",
+            "test_requires_https_and_rejects_credentials_query_and_private_hosts",
+            "test_valid_implementation_patch_is_accepted",
+            "test_implementation_response_rejects_identity_mismatch_and_extra_fields",
+            "test_verifier_must_return_explicit_pass_or_fail",
+        ):
+            if required not in provider_tests:
+                errors.append("AI provider protocol tests are missing case: " + required)
+
     if auto_resume_script_file.is_file() and auto_resume_tests_file.is_file():
         script = auto_resume_script_file.read_text(encoding="utf-8")
         tests = auto_resume_tests_file.read_text(encoding="utf-8")

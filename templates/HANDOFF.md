@@ -10,6 +10,12 @@
 - PR URL:
 - Why handoff is happening: completed slice / timeout / model switch / tool failure / context limit / other.
 - Known blocker requiring immediate attention:
+- Handoff protocol version: 1.0 (provider-neutral; no prior chat/model memory required)
+- Last durable checkpoint commit: (must be an ancestor of the verified live task HEAD)
+- Last exact-head CI: (workflow, run ID, SHA, conclusion; distinguish pre-runner failures)
+- Local-only/uncommitted work: NONE KNOWN / PRESENT / UNKNOWN
+- Lease/heartbeat: (holder/provider ID, expiry UTC; UNKNOWN if not recorded)
+- Single next allowed action: (copy from the checkpoint; do not invent a second plan)
 
 ## Receiver must do first
 
@@ -17,6 +23,7 @@
 2. Read the referenced \`workstreams/<TASK-ID>.md\` checkpoint.
 3. Fetch current GitHub main/task branch refs, PR and Actions runs.
 4. Reconcile the actual remote state with the checkpoint before writing.
-5. Continue only from the checkpoint's single next allowed action.
+5. Confirm no unexpired task lease exists; acquire/renew the lease before editing.
+6. Continue only from the checkpoint's single next allowed action. The receiving AI may be a different provider/model.
 
 A handoff pointer is not proof that local uncommitted work was saved. The receiving AI must distinguish remote commits from local-only or unknown changes.
