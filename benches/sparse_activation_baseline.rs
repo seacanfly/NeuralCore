@@ -17,13 +17,13 @@ use neuralcore::{
 
 fn cpu_model() -> String {
     #[cfg(target_os = "linux")]
-    if let Ok(contents) = fs::read_to_string("/proc/cpuinfo") {
-        if let Some(value) = contents.lines().find_map(|line| {
+    if let Ok(contents) = fs::read_to_string("/proc/cpuinfo")
+        && let Some(value) = contents.lines().find_map(|line| {
             let (key, value) = line.split_once(':')?;
             matches!(key.trim(), "model name" | "Hardware").then(|| value.trim().to_owned())
-        }) {
-            return value;
-        }
+        })
+    {
+        return value;
     }
     #[cfg(windows)]
     {
@@ -41,10 +41,10 @@ fn cpu_model() -> String {
             }
         }
     }
-    if let Ok(value) = env::var("PROCESSOR_IDENTIFIER") {
-        if !value.trim().is_empty() {
-            return value;
-        }
+    if let Ok(value) = env::var("PROCESSOR_IDENTIFIER")
+        && !value.trim().is_empty()
+    {
+        return value;
     }
     "unavailable".to_owned()
 }
