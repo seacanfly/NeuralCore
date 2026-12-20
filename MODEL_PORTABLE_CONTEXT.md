@@ -1,14 +1,14 @@
 # NeuralCore — Portable Project Context
 
-As of 2026-12-20, **M00 / V0.0 through M03 / V0.3 are ACCEPTED and merged**. M04-001 selective sparse activation planning is READY and merged by PR #13 at `d6046cf5dce47a503d79c029f7bcbc266eceb28a`; its task brief, ADR-016 and reference vectors v1.0.0 are frozen and final Windows/Linux planning CI plus AI Verifier passed. M04 implementation has not started. M05 persistence remains PLANNED without an accepted task brief/ADR/reference-vector set.
+As of 2026-12-20, **M00 / V0.0 through M03 / V0.3 are ACCEPTED and merged**. M04 planning is READY; its first implementation slice is in PR #14, head `bc35bc520d6d557d8766e40c57966a854817024e`. Its 15 integration tests and exact-head Windows／Ubuntu CI passed, but the PR and implementation Gate are not accepted. Main after PR #16 verification/TDD standards merge is `e85639c3f45242d2fd35bfc5ff2985377bd366fc`. M05 persistence remains PLANNED.
 
 ## Current repository state
 
 - Repository: `seacanfly/NeuralCore` (private).
-- Main HEAD after M04 planning PR #13 merge: `d6046cf5dce47a503d79c029f7bcbc266eceb28a`.
-- Latest main Documentation CI: run `50541246356`, Ubuntu／Windows PASS.
-- Latest main Rust CI: run `50541246312`, Ubuntu／Windows PASS; 58 tests per OS.
-- Latest main Repository Backup: run `50607779068`, artifact `17358528023`, restored to the exact main HEAD above; bundle SHA-256 `f38c4f4b5ae88cae4d5d673099f3d1d4e84baa705e28edbdbf499fc240c1df71`.
+- Main HEAD after feature verification／TDD standards PR #16 merge: `e85639c3f45242d2fd35bfc5ff2985377bd366fc`.
+- Latest main Documentation CI: run `50619529479`, Ubuntu／Windows PASS.
+- Latest main Rust CI: run `50619529457`, Ubuntu／Windows PASS; 58 tests per OS.
+- Latest main Repository Backup: run `50619529428`, artifact `17362824461`, restored to main `e85639c`; bundle verification and clean restore PASS.
 - M01 accepted merge: PR #7, commit `e12782434aad2f23e4991b818457162fd6c47c1b`.
 - M02 accepted implementation: PR #9, branch `feat/M02-001-lif-neuron-dynamics`.
 - M02 tested implementation head: `84652b6b6fd9338a7ccc16ac1373f8345d5ad206`.
@@ -72,3 +72,8 @@ Owner-reserved decisions remain final-goal changes, account/access/secrets, bill
 - `docs/gates/M02_GATE_REVIEW_2026-12-20.md`
 
 Use the live GitHub PR head and workflow results as the source of truth. Do not treat a branch status or a previous run as proof that a newer commit passed.
+
+
+## Owner-facing feature reporting policy
+
+The normative feature explanation, test-purpose mapping and manual reproduction policy is `docs/FEATURE_VERIFICATION_STANDARD.md`; the current Owner-facing index is `docs/FEATURE_VERIFICATION_CATALOG.md`; new capabilities use `templates/FEATURE_VERIFICATION_CARD.md`. Production implementation uses test-first TDD (freeze acceptance cases, RED → GREEN → REFACTOR). See `AGENTS.md` and `13_DEVELOPMENT_WORKFLOW.md`.
