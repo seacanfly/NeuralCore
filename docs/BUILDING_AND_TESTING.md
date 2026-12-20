@@ -56,7 +56,7 @@ Feature-specific procedures are deliberately kept out of this document:
 
 All of those belong in the self-contained guide linked from the relevant row of [FEATURE_VERIFICATION_CATALOG.md](FEATURE_VERIFICATION_CATALOG.md). Each linked guide must be runnable without consulting this document or another file for missing prerequisites.
 
-M04 selective activation remains an unaccepted implementation. PR #37 is the active continuation branch, based on the clean code-verification candidate. PR #14 and superseded recovery PRs are preserved as historical work and must not be merged as-is. Its standalone guide pins the tested source revision; exact-head CI and the Verifier report are linked from the M04 checkpoint.
+M04 selective activation has passed its implementation Gate; PR #45 carries the accepted implementation and Gate record for final exact-head integration. PR #14 and superseded recovery PRs are preserved as historical work and must not be merged as-is. The standalone M04 guide pins the code/test revision; exact-head CI and Verifier/Gate reports are linked from the M04 checkpoint.
 
 ## Reproducible CI
 
