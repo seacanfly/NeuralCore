@@ -6,6 +6,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod activation;
 pub mod adapters;
 pub mod contracts;
 pub mod domain;
@@ -14,6 +15,10 @@ pub mod neuron;
 pub mod runtime;
 pub mod simulation;
 
+pub use activation::{
+    ActivationEngine, ActivationErrorKind, ActivationFailure, ActivationOutcome, ActivationPolicy,
+    AllowAllGate, InputGate, ThresholdInhibitionPolicy, TopKPerRegionPolicy,
+};
 pub use contracts::NeuronModel;
 pub use domain::{
     CancellationReason, CancelledSynapticEvent, CoreConfig, CoreError, DeliveredSynapticEvent,

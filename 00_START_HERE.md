@@ -2,7 +2,7 @@
 
 > 文件版本：0.4.0  
 > 文件日期：2026-12-20  
-> 專案狀態：M00、M01、M02 均已 ACCEPTED 並合併；M02 LIF 的 Windows/Linux exact-head CI、AI Verifier、Gate、post-merge CI 和 backup 均通過；M03-001 sparse graph implementation 已通過 M03 Gate Review 並合併至 main（PR #11，`f5537ed2581bad56cc1555b5d57c4946ad346d1c`）；post-merge CI 和 Repository Backup 通過  
+> 專案狀態：M00–M03 已 ACCEPTED 並合併；M04 planning Gate 已 READY，M04-001 實作正在進行。遠端 main HEAD：`d6046cf5dce47a503d79c029f7bcbc266eceb28a`；main 的 Documentation CI、Rust CI 和 Repository Backup 均成功  
 > 暫定專案名稱：NeuralCore（可在不改變架構的前提下更名）
 
 ## 1. 專案一句話定義
@@ -10,6 +10,8 @@
 NeuralCore 是一個以 Rust 建立、可持續學習的動態神經計算核心。它以稀疏脈衝神經網絡為計算基礎，允許神經元群組與突觸連接在學習中形成、強化、削弱、重組和修剪；同時透過可替換的感知編碼器、知識表示、記憶、預測與評估模組，逐步朝向能從原始多模態資料中自主形成概念、累積知識、聯想、預測和修正的人工認知系統發展。
 
 ## 2. 給任何 AI 開發助手的第一段指示
+
+Owner 的功能狀態、測試結果與手動重現步驟以 [README.md](README.md) 為第一個閱讀入口；README 的 ✅／🔄／❌／⏳ 圖示規則不得混淆 Gate 狀態。
 
 請先閱讀本檔案，再依序閱讀：
 

@@ -1,128 +1,99 @@
 # 專案狀態與工程基線
 
-> 狀態基準日：2026-12-20
-> 文件基線：0.6.1（AI-operated Git / adaptive planning）
-> 當前能力階段：M03 / V0.3 — 稀疏神經圖與脈衝事件傳播（ACCEPTED and MERGED；PR #11 main commit `f5537ed2581bad56cc1555b5d57c4946ad346d1c`）
-> M00 Gate：**ACCEPTED**
-> 核心功能：M01 engineering workspace／API／CLI／CI 已 ACCEPTED；M02-001 LIF model、NeuronModel contract、batch runner、tests、demo 和 benchmark 已 ACCEPTED 並合併至 main；post-merge Windows/Linux CI 和 Repository Backup 通過。M03-001 sparse graph implementation 已通過 M03 Gate Review 並合併至 main；post-merge CI 和 Repository Backup 通過
+> 狀態基準日：2026-12-20  
+> 遠端 main 基線：`d6046cf5dce47a503d79c029f7bcbc266eceb28a`  
+> 當前實作工作：M04-001 — Selective sparse activation（IN_PROGRESS；M04 planning Gate READY）  
+> M00–M03：均已 ACCEPTED 並合併。
 
-## 1. 專案現況摘要
+## 1. 狀態規則
 
-NeuralCore 的最終目標、主要系統架構、模組化／熱替換標準、AI 自主開發與 Git 維護規則、依賴式路線圖及需求追蹤矩陣已建立。M00 的規格、治理、current-main 備份／恢復及獨立驗收均已通過。M01-001 已凍結 Rust 1.100.1 與 Windows/Linux target matrix，建立 workspace、library/CLI、deterministic tests 和 Rust CI，並由 PR #7 合併至 main `e12782434aad2f23e4991b818457162fd6c47c1b`。PR exact-head CI 與 post-merge fresh-checkout repeat 均在 Windows/Linux 通過；PR head 與 main commit 的 Git tree SHA 相同，完成 clean-clone reproducibility 驗證。
-
-**實際狀態必須區分：**
-- 已定義：文件中有要求，但不代表程式存在。
-- IMPLEMENTED：程式／功能已存在。
-- VERIFIED：凍結的測試和驗收證據實際通過。
-- ACCEPTED：AI Verifier PASS 後，由 AI Gate Manager 記錄接受。
-
-M01 workspace、engineering library/CLI smoke API 和測試已 ACCEPTED 並合併至 main `e12782434aad2f23e4991b818457162fd6c47c1b`。M02-001 implementation 已 ACCEPTED 並由 PR #9 合併至 main `47652a6435f17e32b47500f465ce902c9fbcc3eb`；exact-head CI、AI Verifier、Gate、post-merge CI 和 backup 全部通過。M03-001 implementation 已通過 M03 Gate Review 並合併至 main；post-merge Documentation CI、Rust CI 和 Repository Backup 均通過。學習算法、持久化和 hot-swap runtime 仍未實作。
-
-## 2. Repository 與 CI 真實狀態
-
-| 項目 | 已核實狀態 |
-|---|---|
-| GitHub repository | seacanfly/NeuralCore |
-| Visibility | Private |
-| Default branch | main |
-| Live main HEAD | `f5537ed2581bad56cc1555b5d57c4946ad346d1c`（M03 implementation PR #11 squash merge） |
-| main branch protection | GitHub API 回報 protected:false；依 GOV-EXC-001 豁免 |
-| PR #5 | 已合併；AI-owned Git／adaptive roadmap／traceability／backup workflow |
-| PR #5 exact-head CI | Run 50526926199；Ubuntu／Windows 均 success |
-| PR #5 main push CI | Run 50527229776；Ubuntu／Windows 均 success |
-| Current-main Backup | Run 50539177249；completed/success；artifact 17330263047；restored HEAD `f5537ed2581bad56cc1555b5d57c4946ad346d1c` |
-| M01 post-merge Documentation CI | Run 50532117959；Ubuntu／Windows success on M01 merge tree |
-| M01 Rust CI / clean-checkout repeat | Run 50532117464；Ubuntu／Windows success on M01 merge tree；same tree as tested PR head |
-| M02 exact-head Documentation CI | Run 50534950527；Ubuntu／Windows success on `84652b6b6fd9338a7ccc16ac1373f8345d5ad206` |
-| M02 exact-head Rust CI | Run 50534950415；Ubuntu／Windows success on `84652b6b6fd9338a7ccc16ac1373f8345d5ad206` |
-| Latest main Documentation CI | Run 50539177281；Ubuntu／Windows success on `f5537ed2581bad56cc1555b5d57c4946ad346d1c` |
-| Latest main Rust CI | Run 50539177331；Ubuntu／Windows success on `f5537ed2581bad56cc1555b5d57c4946ad346d1c` |
-| Release / tags | 尚無正式產品 release |
-| License | 未選擇；不得自行新增或宣稱開源 |
-
-Documentation CI 檢查治理文件、需求追蹤 ID、M00–M17 規劃標題順序、AI operating policy、Rust/backup workflow safeguards 和 Markdown 本地連結；M01 Rust CI 另在 Windows／Linux 執行 format、check、Clippy、test、doc、build 和 CLI smoke。兩者均不驗證神經算法。
-
-## 3. 已建立並接受的正式設計
-
-- 最終目標和功能需求：`02_VISION_REQUIREMENTS.md`，G1–G7、FR-001 至 FR-017。
-- 非功能要求：NFR-001 至 NFR-010，涵蓋安全、穩定、性能、擴展、跨平台、維護、可觀測、重現、替換和熱切換。
-- 主要分層架構：`03_SYSTEM_ARCHITECTURE.md`。
-- 學習與訓練設計：`04_LEARNING_AND_TRAINING.md`。
-- 資料模型與接口：`05_DATA_MODEL_AND_INTERFACES.md`。
-- 測試策略：`07_TESTING_AND_METRICS.md`、`20_EVALUATION_AND_GATE_POLICY.md`。
-- 最終目標：`12_FINAL_TARGET_STATE.md`，FTS-001 至 FTS-008。
-- 模組化與熱替換規範：`21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`、ADR-011。
-- AI 全權 Git／開發／整合和成果回報：GOV-AUTONOMY-001、ADR-012、`22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md`。
-- 需求追蹤：`23_REQUIREMENTS_TRACEABILITY_MATRIX.md`，連接 FR／FTS／NFR、模組、依賴、測試和 Gate。
-- M00 Gate：`docs/gates/M00_GATE_REVIEW_2026-12-20.md`，ACCEPTED。
-- M01 任務：`tasks/M01-001-rust-workspace-quality-baseline.md`，ACCEPTED；PR #7；Gate Review `docs/gates/M01_GATE_REVIEW_2026-12-20.md`。
-
-以上是已接受的設計和治理成果，不是神經計算功能已實現的證據。
-
-## 4. 核心功能實作狀態
-
-| 領域 | 目前狀態 | 預期驗證方向 |
+| 圖示 | 狀態 | 含義 |
 |---|---|---|
-| Rust workspace / toolchain / CI | ACCEPTED and MERGED in PR #7; PR-head CI and post-merge fresh-checkout repeat PASS on Windows/Linux | exact toolchain、fmt/check/clippy/test/doc/build/CLI、clean-checkout repeat |
-| LIF neuron | ACCEPTED and MERGED in PR #9 at `47652a6435f17e32b47500f465ce902c9fbcc3eb` | exact-head Windows/Linux CI, 41 tests, demo, benchmark, Verifier, Gate, post-merge CI and backup passed |
-| Sparse graph / event propagation | ACCEPTED and merged in PR #11; post-merge CI and Repository Backup passed | hand-calculated graph fixtures, event order, delay, ID lifecycle, deletion/cancellation and determinism |
+| ✅ | ACCEPTED | 實作、測試、獨立 Verifier、Gate 全部完成並合併 |
+| 🧪 | VERIFIED | 技術驗收證據通過，尚未完成 Gate 接受 |
+| 🔄 | IN_PROGRESS | 實作已開始，驗收未完成 |
+| ❌ | BLOCKED | 依賴、測試或必要證據失敗／缺失 |
+| ⏳ | PLANNED | 尚未開始 |
 
-| M03 implementation exact-head Documentation CI | Run 50538477269; Ubuntu／Windows PASS on code head `8804c06915b742a89405b77ad5661efacdadd305` |
-| M03 implementation exact-head Rust CI | Run 50538477293; Ubuntu／Windows PASS; 58 tests per OS, 0 failures; demo and benchmark PASS |
-| Sparse activation | NOT IMPLEMENTED | active-frontier counters、precision/recall、false activation |
-| Persistence / migration | NOT IMPLEMENTED | snapshot round-trip、corruption、interrupted write、restore |
-| Plasticity / structural growth | NOT IMPLEMENTED | STDP/Hebbian vectors、bounded growth、prune、budget |
-| Knowledge / provenance | NOT IMPLEMENTED | schema、idempotency、source-chain、conflicting claims |
-| Concept / assembly | NOT IMPLEMENTED | novelty、ambiguity、false merge/split、holdout |
-| Recall / prediction / replay | NOT IMPLEMENTED | Recall@K、prediction baseline、continual-learning retention |
-| Runtime registry / hot swap | NOT IMPLEMENTED | conformance、H0–H2 live switch、migration、drain、rollback |
-| Multimodal / self-supervised / autonomy | NOT IMPLEMENTED | modality holdout、self-supervised controls、controlled autonomy |
-| Scale / long-run reliability | NOT IMPLEMENTED | hardware benchmark、resource curve、soak/recovery |
+只有 ✅ 代表能力已完成。READY 表示任務 brief 和驗收方案凍結，不代表程式已實作。
 
-## 5. AI 的操作責任與 Owner 回報方式
+## 2. Repository / CI live baseline
 
-Owner 已委派 AI 負責所有日常 Git/GitHub 和工程操作：檢查、branch/worktree、commit、task-branch push、PR、exact-head CI、AI Verifier、AI merge、備份／恢復、ledger 和常規維護。AI 不得直接寫入 main；main 的平台保護豁免狀態不變。
+| 項目 | 狀態 |
+|---|---|
+| Repository | `seacanfly/NeuralCore`（Private） |
+| Default branch | `main` |
+| main HEAD | `d6046cf5dce47a503d79c029f7bcbc266eceb28a` |
+| main branch protection | `protected: false`；GOV-EXC-001 waiver，AI 必須以 task branch／PR／CI／Verifier 補償 |
+| Open PRs at recovery start | 0 |
+| M04 implementation branch | `feat/M04-001-sparse-activation`，起始時與 main 同為上述 HEAD |
+| Documentation CI | [50541246356](https://github.com/seacanfly/NeuralCore/actions/runs/50541246356)：Ubuntu／Windows PASS |
+| Rust CI | [50541246312](https://github.com/seacanfly/NeuralCore/actions/runs/50541246312)：Ubuntu／Windows PASS |
+| Push backup | [50541246285](https://github.com/seacanfly/NeuralCore/actions/runs/50541246285)：PASS |
+| Scheduled backup | [50607779068](https://github.com/seacanfly/NeuralCore/actions/runs/50607779068)：PASS；artifact `17358528023`，source HEAD 為目前 main |
+| License / Release | 尚未選擇 License；尚無正式產品 release |
 
-Owner 不需要：
-- 閱讀或審查 source diff；
-- 手動建立 branch、commit、push、PR 或執行 Git 命令；
-- 按 Merge、批准一般技術方案或簽 Gate；
-- 自行跑本可由 AI／CI 自動化的測試。
+Connected GitHub repository 只能證明遠端 ref／commit；無法讀取 Owner 電腦上未 push 的 local-only commits 或 working tree。
 
-Owner 需要收到：
-1. 目前進度及完成的功能；
-2. 每項功能實際狀態；
-3. 測試內容、目的、資料／fixture／seed、精確命令和環境；
-4. PASS／FAIL／BLOCKED／NOT RUN、exit code、測量結果和證據連結；
-5. 需要真實設備／GUI／外部環境時的手動驗證步驟、預期結果及失敗資訊；
-6. 剩餘風險、限制和 AI 的下一步。
+## 3. 能力實作狀態
 
-高影響保留事項仍按 GOV-AUTONOMY-001 取得操作專屬授權，例如改變最終目標、公開 repository、權限／secrets、付費服務、授權法律事項、不可逆資料或共享 Git 歷史破壞、外部部署副作用。
+| 能力 | 狀態 | 具體成果 | 測試／驗收記錄 |
+|---|---|---|---|
+| M00 規格、治理、AI 開發委派與備份制度 | ✅ | 最終需求、風險規則、PR/Gate 流程、adaptive roadmap、traceability、backup workflow | M00 Gate ACCEPTED；PR #5；verified recovery |
+| M01 Rust engineering baseline | ✅ | Rust 1.100.1 workspace、library/CLI、config validation、health smoke、跨平台 CI | 9 tests／OS；fmt/check/Clippy/test/doc/build/CLI smoke |
+| M02 LIF neuron | ✅ | NeuronModel contract、f64 exact exponential integration、refractory/reset、generic batch runner | 41 tests／OS；analytic vectors；14.0 ms spike Demo；benchmark |
+| M03 sparse graph/event propagation | ✅ | generation-safe IDs、directed sparse adjacency、synapse lifecycle、delayed deterministic scheduler、cancellation | 58 tests／OS；fresh-checkout repeat；Demo、5-run benchmark；Gate ACCEPTED |
+| M04 selective sparse activation | 🔄 | 開始實作 active frontier、Top-K/threshold、InputGate、signed inhibition、budgets、trace、continuation、quality metrics | M04 frozen vectors v1.0.0；實作分支待 exact-head CI、fresh checkout、Verifier、Gate |
+| M05 persistence | ⏳ | 尚未實作 | 待規劃 |
+| M06–M07 plasticity / structural growth | ⏳ | 尚未實作 | 待規劃 |
+| M08–M17 knowledge、concept、recall、prediction、multimodal、autonomy、scale | ⏳ | 尚未實作 | 待規劃 |
+| Runtime hot-swap | ⏳ | 架構要求已接受，runtime 尚未實作 | H0–H2 live switch／migration／drain／rollback 尚無實作測試 |
 
-## 6. 路線圖與依賴 Gate
+## 4. M01–M03 已接受的實際功能與證據
 
-M00–M17 是可調整的規劃索引，不是不可修改的線性合同。AI Technical Lead 可以基於最終目標和技術證據調整順序、拆分／合併階段和並行互不依賴的工作。只有真實依賴能力尚未 ACCEPTED 時，才阻止依賴它的工作。每次重排必須同步 ADR、roadmap、23_REQUIREMENTS_TRACEABILITY_MATRIX.md、task brief 和 ledger，不能降低最終需求。
+### M01 — Rust engineering baseline
+- Rust 1.100.1 stable，Edition 2024；固定 Windows 2025／Ubuntu 24.04 target。
+- Public library、CLI health smoke、輸入設定驗證、明確錯誤型別及 deterministic tests。
+- PR #7 merge：`e12782434aad2f23e4991b818457162fd6c47c1b`；9 tests／OS，clean-checkout repeat PASS。
 
-M00 與 M01 均已 ACCEPTED 並合併。M01 PR-head 與 post-merge clean-checkout CI 在 Windows/Linux 全數通過，PR head 和 main commit 的 Git tree 相同。M02-001 LIF implementation 已 ACCEPTED 並由 PR #9 合併至 main；post-merge Windows/Linux Rust CI、Documentation CI 和 Repository Backup 均通過。M03-001 task brief、ADR-015、reference vectors v1.0.0 已凍結；M03 implementation is ACCEPTED and merged in PR #11; post-merge Windows/Linux Documentation CI, Rust CI and Repository Backup all passed.
+### M02 — LIF neuron
+- `NeuronModel` contract 允許呼叫端替換模型，不綁定 LIF。
+- LIF 使用 f64 exact exponential integration；有參數／初始狀態／非有限輸入／overflow 驗證、refractory 及 reset。
+- 通用 batch runner 保留明確的 partial-progress 錯誤語義。
+- PR #9 merge：`47652a6435f17e32b47500f465ce902c9fbcc3eb`；41 tests／OS；Demo 固定序列在 14.0 ms 發 spike；Verifier／Gate／post-merge CI／backup PASS。
 
-## 7. M00 Gate 和備份證據
+### M03 — sparse graph and event propagation
+- slot + generation handles，避免刪除重用後 stale ID 誤指新 entity。
+- 有向稀疏 adjacency；一個 ordered pair 一條邊；反向邊獨立；self-edge 明確允許。
+- 非負 weight 與 polarity 分離，正整數 step delay。
+- M03 scheduler 負責 event ID、delay、deterministic delivery order；Graph 不 step 具體 neuron model。
+- 刪除 node／synapse 會移除 incident edges 並記錄 pending event cancellations。
+- PR #11 merge：`f5537ed2581bad56cc1555b5d57c4946ad346d1c`；58 tests／OS（35 unit、3 CLI、6 neuron、2 public API、12 graph）；100-run deterministic replay；Demo、5-run benchmark、fresh-checkout repeat、Verifier／Gate PASS。
 
-- M00 Gate Review：ACCEPTED，證據見 `docs/gates/M00_GATE_REVIEW_2026-12-20.md`。
-- M00-003：VERIFIED / MERGED，PR #5。
-- Historical M00-003 backup：Run 50527229691；artifact ID 17324609397；source `bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff`。
-- Latest main backup after M02 implementation merge：Run 50535697839；artifact ID 17327794960；restored HEAD `47652a6435f17e32b47500f465ce902c9fbcc3eb`。
-- M01 post-merge Documentation CI：Run 50532117959；Ubuntu／Windows PASS。
-- M01 post-merge Rust CI / clean-checkout repeat：Run 50532117464；Ubuntu／Windows PASS。
-- M01 Gate Review：`docs/gates/M01_GATE_REVIEW_2026-12-20.md`，ACCEPTED；PR #7 squash merge `e12782434aad2f23e4991b818457162fd6c47c1b`.
-- SHA-256、bundle verify、clean restore、HEAD check 和恢復副本的 docs validator 均 PASS。
-- Artifact 保留 90 天並存放於 GitHub Actions；不宣稱它是跨供應商／離線異地備份。
+## 5. M04-001 當前任務
 
-## 8. 下一步
+- 狀態：**IN_PROGRESS**。Planning Gate 在 PR #13 合併後為 READY；這只是實作放行，不是 M04 ACCEPTED。
+- 起始 main：`d6046cf5dce47a503d79c029f7bcbc266eceb28a`。
+- 任務書：`tasks/M04-001-sparse-activation.md`。
+- ADR：`docs/decisions/ADR-016-sparse-activation-frontier-and-selection.md`。
+- Frozen test vectors：`docs/benchmarks/M04-001-sparse-activation-reference-vectors.md` v1.0.0。
+- Requirements：FR-004、FR-015；NFR-001/002/003/005/006/008。
+- 必須只處理 accepted seeds 和 event-reached frontier；禁止 graph-wide scan。
+- 必須符合 signed-current 累加、Top-K tie-break、strict threshold、InputGate、depth/event/global/per-region/per-call budgets、continuation/resume、trace、Recall@K/FAR、100-run determinism、100k/1M scaling。
+- M05 v1.0 不序列化 live continuation，只支持 completed quiescent episode。
 
-M03-001 — Sparse graph and deterministic spike-event propagation is ACCEPTED and merged:
-- Gate Review: `docs/gates/M03_GATE_REVIEW_2026-12-20.md` — ACCEPTED.
-- PR #11 merge commit: `f5537ed2581bad56cc1555b5d57c4946ad346d1c`.
-- Post-merge Documentation CI: run `50539177281`; Ubuntu／Windows PASS.
-- Post-merge Rust CI: run `50539177331`; Ubuntu／Windows PASS; 58 tests per OS.
-- Repository Backup: run `50539177249`; artifact `17330263047`; clean restore and restored docs validation PASS.
-- M03 acceptance unlocks M04 sparse activation and M05 persistence planning/implementation. The AI Technical Lead will choose sequencing based on dependency analysis.
+### M04 測試執行方法
+
+在實作分支 CI 通過並合併後，Owner 可依 README 的「手動重現測試手順」執行：
+- `cargo test --test sparse_activation -- --nocapture`
+- `cargo run --example sparse_activation_demo --locked`
+- `cargo bench --bench sparse_activation_baseline --locked`
+
+在實作 Gate 前，這些只屬於待驗證的實作／測試，不標記為已通過。
+
+## 6. Gate 和狀態同步規則
+
+- PLANNED → READY → IN_PROGRESS → IMPLEMENTED → VERIFIED → ACCEPTED。
+- 技術測試通過不等於 Gate ACCEPTED；只有 Verifier PASS + Gate Manager 記錄才能解鎖依賴能力。
+- 未通過必過項目時標記 BLOCKED（README 用 ❌），保留測試輸出並修復。
+- 每個任務結束更新 README、PROJECT_LEDGER、01_PROJECT_STATUS、Roadmap、需求追蹤矩陣、task brief、Gate report 與 changelog。

@@ -57,6 +57,16 @@ M02-001 is ACCEPTED and merged by PR #9 at `47652a6435f17e32b47500f465ce902c9fbc
 
 M03-001 is ACCEPTED by `docs/gates/M03_GATE_REVIEW_2026-12-20.md` and merged in PR #11 at `f5537ed2581bad56cc1555b5d57c4946ad346d1c`. The task brief, ADR-015 and reference vectors/benchmark are frozen; graph IDs, sparse adjacency, synapse lifecycle and deterministic event scheduler passed exact-head and fresh-checkout Windows/Linux CI plus AI Verifier. FR-001/FR-003 implementation is now present on main; post-merge Documentation CI, Rust CI and Repository Backup all passed.
 
+
+## 2.3 M04-001 task-level traceability
+
+| Task | Requirement coverage | Implementation / frozen validation |
+|---|---|---|
+| M04-001 selective sparse activation and competitive inhibition | FR-004; FR-015; NFR-001; NFR-002; NFR-003; NFR-005; NFR-006; NFR-008 | `tasks/M04-001-sparse-activation.md`; ADR-016; `docs/benchmarks/M04-001-sparse-activation-reference-vectors.md` v1.0.0 |
+
+M04 planning Gate is READY; implementation is IN_PROGRESS. READY is not implementation acceptance. Required code/test evidence includes active-frontier-only traversal and zero graph scans, Top-K per region, strict threshold inhibition, deterministic InputGate, signed-current fan-in aggregation, depth/event/global/per-region/per-call budgets, path and decision trace, continuation/resume equivalence, Recall@K, False Activation Rate, 100-run determinism, 100k/1M sparse scaling, Demo and informational benchmark. CI, fresh-checkout repeat, AI Verifier and M04 implementation Gate remain pending until the implementation branch is tested.  
+The frozen Top-K example's “global budget 2” conflicts with the same vectors' rule that accepted seeds count toward the global budget. Implementation follows the explicit seed-inclusive rule and uses total budget 3 for one seed plus two selected candidates; the conflict is disclosed in the M04 implementation report for Verifier/Gate review.
+
 ## 3. 最終需求（FTS）追蹤
 
 | 最終需求 | 主要模組 | 依賴能力 | 最終驗收證據 |

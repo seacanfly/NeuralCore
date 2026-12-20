@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — M04 selective sparse activation (IN_PROGRESS)
+
+- M04 planning Gate READY; implementation started on isolated task branch `feat/M04-001-sparse-activation`.
+- Added the first implementation slice for model-agnostic active-frontier propagation, replaceable Top-K/threshold policies and InputGate, activation budgets, decision/path trace, in-memory continuation and quality metric calculation.
+- Added M04 integration tests, deterministic demonstration and 100k/1M sparse-scaling benchmark harness.
+- Added M04 build/CI commands and owner-facing manual reproduction instructions to README.
+- **Not yet accepted:** exact-head Windows/Linux CI, fresh-checkout repeat, AI Verifier and M04 Gate are still required. Do not treat this entry as a release or completed capability.
+
+# Changelog
+
 ## 0.3.0 — M03 sparse graph (Gate ACCEPTED and merged)
 
 - M02 / V0.2 LIF capability accepted and merged in PR #9 at `47652a6435f17e32b47500f465ce902c9fbcc3eb`.

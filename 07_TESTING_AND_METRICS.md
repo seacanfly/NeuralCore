@@ -133,3 +133,32 @@
 ## 9. 強制 Gate 與 Benchmark 凍結
 
 所有新階段必須先依 `templates/BENCHMARK_SPEC.md` 凍結資料、checksum、train/validation/test 切分、seed、baseline、metric 和 threshold。詳細規則以 `20_EVALUATION_AND_GATE_POLICY.md` 為準；逐階段測試以 `19_MILESTONE_EXECUTION_SPEC.md` 為準。任何 mandatory criterion 未通過，該階段維持 BLOCKED，不可開始下一階段。AI Technical Lead 可在查看結果前提出版本化門檻修訂，並由 AI Verifier 獨立核驗；不得事後降低門檻。AI Gate Manager 可在全部 mandatory criteria 通過且 Verifier PASS 後記錄 ACCEPTED，不需要 Owner 逐次簽核。
+
+
+## 10. M04-001 — selective sparse activation test matrix
+
+These tests are frozen by `tasks/M04-001-sparse-activation.md`, ADR-016 and reference vectors v1.0.0. M04 cannot be marked VERIFIED until every mandatory criterion has recorded evidence.
+
+| Test area | Fixture / procedure | Required observation |
+|---|---|---|
+| Active frontier | Small deterministic chain / branching graph | Visited nodes equal reachable active nodes; processed edges equal traversed outgoing edges; `full_graph_scan_count = 0` |
+| Sparse scaling | 100,000 total / 100 reachable vs 1,000,000 total / same 100 reachable | Both report 100 visited nodes and 99 processed edges; isolated-node growth does not increase work |
+| Top-K | Four candidates with fixed scores, one tied pair | Descending score, then ascending NeuronId tie-break; policy never selects outside candidate set |
+| Inhibition | Fan-in with positive and negative signed current | Left-to-right event-order sum; non-positive total is inhibited |
+| Threshold | Scores equal to and above threshold | Strict greater-than only; equality is rejected |
+| Input gate | Deterministic custom allow/reject gate | Rejected candidate has stable reason code in trace |
+| Budgets | Depth, due-event, global, per-region and per-call limits | Explicit decision/reason; excess due events are not re-enqueued |
+| Continuation | Suspend with pending delayed event, then resume | Final report, graph step and pending queue equal uninterrupted run |
+| Trace | Candidate fan-in / path fixture | Trigger event IDs, source/synapse, depth, score, primary path and reason are present |
+| Determinism | 100 freshly constructed identical fixtures | Activated IDs, trace, counters and graph state are identical |
+| Quality | Frozen relevant and irrelevant sets | Report Recall@K and False Activation Rate together; reducing activation alone is not a pass |
+
+M04 repeat commands (run from the repository root after the implementation has been integrated):
+
+```bash
+cargo test --test sparse_activation --locked
+cargo run --example sparse_activation_demo --locked
+cargo bench --bench sparse_activation_baseline --locked
+```
+
+The benchmark runs each frozen 100k/1M fixture five times and reports environment, visit/edge/event counts, activations, Recall@K, False Activation Rate, median elapsed time and peak working set where available. It has deterministic correctness assertions; absolute throughput is informational.

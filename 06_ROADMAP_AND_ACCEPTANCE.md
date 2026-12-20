@@ -3,7 +3,7 @@
 > 文件版本：0.4.0  
 > 狀態基準日：2026-12-20  
 > 規範等級：**強制**  
-> 當前軟體階段：**M03 / V0.3 — 稀疏神經圖與脈衝事件傳播（ACCEPTED and MERGED in PR #11；M00、M01、M02 均已 ACCEPTED 並合併）**
+> 當前實作工作：**M04-001 / V0.4 — 選擇性稀疏激活（Planning Gate READY；implementation IN_PROGRESS；M00–M03 已 ACCEPTED）**
 
 ## 1. 本文件的目的
 
@@ -50,7 +50,7 @@
 | 01 | M01 / V0.1 Rust 工程與品質基線 | 可重現、可測試、跨平台的 Rust workspace | `ACCEPTED`（PR #7；exact-head Documentation CI／Rust CI Windows／Linux PASS；AI Verifier PASS；Gate Review recorded） |
 | 02 | M02 / V0.2 單神經元動力學 | 正確、確定性的 LIF 神經元 | `ACCEPTED`（PR #9 merged；post-merge CI and backup PASS） |
 | 03 | M03 / V0.3 稀疏神經圖與脈衝傳播 | generation-safe IDs、有向 sparse adjacency、突觸和確定性延遲事件 | `ACCEPTED`（PR #11 merged；post-merge CI and backup PASS） |
-| 04 | M04 / V0.4 選擇性稀疏激活 | 活動前沿、抑制、激活預算與路徑追蹤 | `PLANNED` |
+| 04 | M04 / V0.4 選擇性稀疏激活 | 活動前沿、抑制、激活預算與路徑追蹤 | `IN_PROGRESS`（Planning Gate READY；implementation branch active） |
 | 05 | M05 / V0.5 狀態持久化與恢復 | 版本化快照、原子保存、恢復一致性 | `PLANNED` |
 | 06 | M06 / V0.6 固定拓撲突觸可塑性 | STDP、Hebbian、穩態調節 | `PLANNED` |
 | 07 | M07 / V0.7 結構可塑性 | 突觸自動形成、強化、削弱、修剪與容量限制 | `PLANNED` |

@@ -51,7 +51,7 @@ jobs:
         run: cargo check --workspace --all-targets --locked
 
       - name: Run Clippy with warnings denied
-        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+        run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 
       - name: Run unit and integration tests
         run: cargo test --workspace --locked
@@ -76,3 +76,9 @@ jobs:
 
       - name: Run informational sparse graph benchmark smoke
         run: cargo bench --bench sparse_graph_baseline --locked
+
+      - name: Run deterministic sparse activation demonstration
+        run: cargo run --example sparse_activation_demo --locked
+
+      - name: Run informational sparse activation benchmark
+        run: cargo bench --bench sparse_activation_baseline --locked
