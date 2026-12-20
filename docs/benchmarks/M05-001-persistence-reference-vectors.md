@@ -47,8 +47,8 @@ Neuron allocator slot state:
 
 | SynapseId | Source | Target | Polarity | Weight (nA) | Delay |
 |---|---|---|---|---:|---:|
-| slot=0, generation=1 | N(0,1) | N(2,3) | Excitatory | 0.75 | 1 |
-| slot=2, generation=2 | N(2,3) | N(4,2) | Inhibitory | 0.25 | 3 |
+| slot=0, generation=1 | N(0,1) | N(2,3) | Excitatory | 0.75 | 2 |
+| slot=2, generation=2 | N(2,3) | N(4,2) | Inhibitory | 0.25 | 4 |
 
 Synapse allocator state:
 
