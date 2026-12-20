@@ -65,6 +65,7 @@ jobs:
           WORKFLOW_RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
           TASK_ID: ${{ inputs.task_id }}
           FORCE_RESUME: ${{ inputs.force }}
+          AUTO_RESUME_ENABLED: ${{ secrets.OPENAI_API_KEY != '' }}
         run: python scripts/ai_auto_resume.py detect --mode "$GITHUB_EVENT_NAME" --stale-minutes 90
 
   agent:
