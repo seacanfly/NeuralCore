@@ -36,7 +36,7 @@ Fresh clone (PowerShell or Bash):
 git clone https://github.com/seacanfly/NeuralCore.git
 cd NeuralCore
 git fetch origin
-git switch --detach bc97f0c145cd13aa3ae06b196ebfaeed628359ba
+git switch --detach 486a5938502a9694f7c40e2ee77c1370975e764d
 git status --short
 git rev-parse HEAD
 rustc --version --verbose

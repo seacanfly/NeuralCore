@@ -160,4 +160,4 @@ SHA-256 provides corruption detection, not authenticity or protection against a 
 - PR #50: **OPEN / NOT MERGED**.
 - M05 overall: **IN_PROGRESS**.
 
-Next action: complete the documentation synchronization commit and its exact-head CI, then perform the separate read-only Verifier review. Merge PR #50 only after the Verifier and M05-001 Gate pass.
+Next action: run exact-head Documentation/Rust CI for the documentation synchronization and consistency-correction commit, then perform the separate read-only Verifier review. Merge PR #50 only after the Verifier and M05-001 Gate pass.
