@@ -3,7 +3,7 @@
 > 文件版本：0.4.0  
 > 狀態基準日：2026-12-20  
 > 規範等級：**強制**  
-> 當前軟體階段：**M04 / V0.4 — 選擇性稀疏激活（READY；M00–M03 已 ACCEPTED 並合併；M04-001 planning Gate 與 PR #13 已完成；implementation not started）**
+> 當前軟體階段：**M04 / V0.4 — 選擇性稀疏激活（IN_PROGRESS；Planning Gate READY；PR #14 active；15 tests PASS on Windows／Linux；final Verifier／Gate pending）**
 
 ## 1. 本文件的目的
 
@@ -50,7 +50,7 @@
 | 01 | M01 / V0.1 Rust 工程與品質基線 | 可重現、可測試、跨平台的 Rust workspace | `ACCEPTED`（PR #7；exact-head Documentation CI／Rust CI Windows／Linux PASS；AI Verifier PASS；Gate Review recorded） |
 | 02 | M02 / V0.2 單神經元動力學 | 正確、確定性的 LIF 神經元 | `ACCEPTED`（PR #9 merged；post-merge CI and backup PASS） |
 | 03 | M03 / V0.3 稀疏神經圖與脈衝傳播 | generation-safe IDs、有向 sparse adjacency、突觸和確定性延遲事件 | `ACCEPTED`（PR #11 merged；post-merge CI and backup PASS） |
-| 04 | M04 / V0.4 選擇性稀疏激活 | 活動前沿、抑制、激活預算與路徑追蹤 | `READY`（M04-001 brief／ADR-016／vectors v1.0.0 frozen；PR #13 merged；implementation not started） |
+| 04 | M04 / V0.4 選擇性稀疏激活 | 活動前沿、抑制、激活預算與路徑追蹤 | `IN_PROGRESS`（PR #14 active；15 integration tests pass on both OS; remaining evidence review and Gate pending） |
 | 05 | M05 / V0.5 狀態持久化與恢復 | 版本化快照、原子保存、恢復一致性 | `PLANNED` |
 | 06 | M06 / V0.6 固定拓撲突觸可塑性 | STDP、Hebbian、穩態調節 | `PLANNED` |
 | 07 | M07 / V0.7 結構可塑性 | 突觸自動形成、強化、削弱、修剪與容量限制 | `PLANNED` |
@@ -110,7 +110,7 @@
 
 ## 7. 目前真正允許做什麼
 
-M00–M03 均已 ACCEPTED 並合併。M04-001 planning PR #13 已合併至 main `d6046cf5dce47a503d79c029f7bcbc266eceb28a`；最終 PR head `063b58534fcd9e656c62f46f70c0469ca2a2b8a1` 的 Documentation CI（50541120645）和 Rust CI（50541120650）在 Ubuntu／Windows 全部通過，AI Verifier planning PASS，M04 Planning Gate 決議 READY。這是規格 Gate，不是 M04 功能實作驗收。M04 尚未有 source code、automated feature tests、demo 或 benchmark。
+M00–M03 均已 ACCEPTED 並合併。M04-001 planning PR #13 的 Planning Gate READY 代表規格已凍結，不代表功能完成。第一版實作目前在 PR #14，head `bc35bc520d6d557d8766e40c57966a854817024e`；Rust CI #50616938288 和 Docs CI #50616938272 已在 Ubuntu／Windows 通過，15 項 M04 tests／OS 全部 PASS。PR 尚未合併，獨立 Verifier／implementation Gate 仍待完成。
 
 當前允許：
 - 開始 M04-001 實作：其 task brief、ADR-016、reference vectors v1.0.0 已凍結，planning PR #13 已合併且 final Windows/Linux CI 通過；使用獨立 `feat/M04-001-sparse-activation` 分支；
@@ -130,3 +130,8 @@ M02-001 LIF implementation 已 ACCEPTED 並合併至 main；post-merge Documenta
 - 實際進度：`PROJECT_LEDGER.md` 與 `01_PROJECT_STATUS.md`
 - AI 行為、Git 委派和 Owner 回報：`AGENTS.md`、`13_DEVELOPMENT_WORKFLOW.md`、`14_CHANGE_CONTROL_AND_AGENT_SAFETY.md`、`22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md`。
 - 需求追蹤：`23_REQUIREMENTS_TRACEABILITY_MATRIX.md`。
+
+
+## 9. Owner-facing feature and test documentation
+
+All future capabilities must be documented by independently verifiable function, not only by milestone number. The required feature table, test-purpose mapping, manual reproduction steps and expected output are defined in `docs/FEATURE_VERIFICATION_STANDARD.md`; the current catalog is `docs/FEATURE_VERIFICATION_CATALOG.md`. TDD is the default production implementation process.

@@ -100,3 +100,20 @@
 ## 9. 發布前最終檢查
 
 發布前須確認：所有依賴 Gate 都是 ACCEPTED；所有 benchmark 版本可重跑；無未解決 Critical／High 問題；快照可恢復；API/schema 版本和 migration 已文件化；跨平台矩陣通過；所有限制和 Known Issues 已列明；AI Verifier 確認證據，AI Gate Manager 記錄 release acceptance。對外公開發布仍依 GOV-AUTONOMY-001 保留邊界處理。
+
+
+## 10. 正式功能採用 TDD（Test-Driven Development）
+
+正式功能預設採「先定義驗收案例，再測試先行，最後實作」：
+
+1. 在實作前凍結功能行為、test cases、fixture／seed、expected output、metric 和 threshold。
+2. 對下一個小行為先新增測試並執行 RED；必須確認失敗原因是功能尚未存在，而非測試編譯或 fixture 錯誤。
+3. 寫最小實作讓測試 GREEN。
+4. 重構後重跑單項測試，再執行模組回歸和 workspace regression。
+5. 每個測試須在功能驗收卡列出「測什麼、為什麼要測、輸入／前置、預期結果、精確命令和實際證據」。
+
+TDD 是小步循環，不要求一次寫完所有測試才寫所有程式。完整 acceptance matrix 必須先凍結，實作時逐項 RED → GREEN → REFACTOR。
+
+研究假設未知時允許隔離 exploratory spike，但不可把 spike 當正式功能；研究結論形成後，必須先凍結正式測試，再開始 production implementation。接手無測試的舊程式時，先寫 characterization tests。Benchmark 必須先凍結 fixture／metric 並量 baseline，再做優化。
+
+AI Verifier 必須檢查測試是否對應需求，而不是只看測試數量或 CI 是否綠燈。若有 mandatory requirement 沒有測試，須有明確 N/A 理由或標記 BLOCKED；不得默認通過。

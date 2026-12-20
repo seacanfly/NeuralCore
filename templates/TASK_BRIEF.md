@@ -29,18 +29,41 @@ Describe one measurable outcome. Do not combine unrelated goals.
 - Required fixtures/data:
 - Required benchmark specification:
 
-## 5. Required implementation
+## 5. Owner-facing feature explanation (plain language)
+- Feature verification card: `docs/FEATURE_VERIFICATION_CATALOG.md` / task-local card path:
+- What problem does this solve?
+- Why is it needed?
+- What can the Owner observe when it works?
+- What is explicitly not included?
+
+## 6. Test-first plan (freeze before implementation)
+| Test ID | Test name / path | Input / fixture | Why this test exists (failure it catches) | Expected result | Exact command |
+|---|---|---|---|---|---|
+| T-01 | | | | | |
+
+- TDD sequence for first vertical slice: RED command/result → GREEN implementation → REFACTOR regression.
+- Research spike exception? YES / NO; if YES, state why, where isolated, and what freezes production tests afterward.
+
+## 7. Required implementation
 1. ...
 
-## 6. Acceptance criteria (freeze before implementation)
+## 8. Acceptance criteria (freeze before implementation)
 - [ ] ...
 
-## 7. Tests and evidence
-| Command / test | Expected result | Actual result | Evidence location |
-|---|---|---|---|
-| | | NOT RUN | |
+## 9. Tests and evidence
+| Test ID / command | Test purpose | Expected result | Actual result / PASS-FAIL-NOT RUN | Environment / exact commit / evidence |
+|---|---|---|---|---|
+| | | | NOT RUN | |
 
-## 8. Risk and compatibility
+## 10. Manual reproduction (Owner-facing)
+- Branch / checkout command:
+- Prerequisites:
+- Tool versions:
+- Exact commands in order:
+- Expected output and exit codes:
+- If no direct CLI/UI path exists, what Demo/example/test harness is provided?
+
+## 11. Risk and compatibility
 - Public API/schema impact:
 - Dependency impact:
 - Persistence/migration impact:
@@ -48,13 +71,13 @@ Describe one measurable outcome. Do not combine unrelated goals.
 - Security/privacy impact:
 - Rollback plan:
 
-## 9. Decision and authorization
+## 12. Decision and authorization
 - AI Technical Lead decision (routine delegated work): ACCEPTED / REJECTED / REVISED / BLOCKED
 - AI Verifier: PASS / FAIL / BLOCKED
 - Owner authorization required? YES / NO
 - If YES, identify the exact reserved action under GOV-AUTONOMY-001 and record operation-specific authorization; otherwise AI proceeds without Owner review or merge approval.
 
-## 10. Completion report
+## 13. Completion report
 - Changed paths:
 - Commit hash:
 - Tests run and results:

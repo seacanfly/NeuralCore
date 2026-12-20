@@ -2,9 +2,9 @@
 
 > 狀態基準日：2026-12-20
 > 文件基線：0.6.1（AI-operated Git / adaptive planning）
-> 當前能力階段：M04 / V0.4 — 選擇性稀疏激活（READY；M04-001 planning Gate ACCEPTED，PR #13 已合併；實作尚未開始）
+> 當前能力階段：M04 / V0.4 — 選擇性稀疏激活（IN_PROGRESS；Planning Gate READY；PR #14 implementation branch active，15 tests PASS on Windows／Linux；Verifier／Gate pending）
 > M00 Gate：**ACCEPTED**
-> 核心功能：M01 engineering workspace／API／CLI／CI、M02 LIF neuron 與 batch runner、M03 sparse graph／event scheduler 均已 ACCEPTED 並合併。M04-001 規格與 planning Gate 已 ACCEPTED 並合併；M04 source code 尚未開始。
+> 核心功能：M00–M03 已 ACCEPTED 並合併。M04 第一版實作位於 PR #14，15 項 integration tests 已在 Windows／Linux 通過；PR 尚未合併，最終 Verifier／Gate 未完成。
 
 ## 1. 專案現況摘要
 
@@ -25,7 +25,7 @@ M01 workspace、engineering library/CLI smoke API 和測試已 ACCEPTED 並合�
 | GitHub repository | seacanfly/NeuralCore |
 | Visibility | Private |
 | Default branch | main |
-| Live main HEAD | `d6046cf5dce47a503d79c029f7bcbc266eceb28a`（M04 planning PR #13 squash merge） |
+| Live main HEAD | `8c21632c510f9019ded452ede8dd5de5244a258f`（planning PR #13 + docs PR #15 merged） |
 | main branch protection | GitHub API 回報 protected:false；依 GOV-EXC-001 豁免 |
 | PR #5 | 已合併；AI-owned Git／adaptive roadmap／traceability／backup workflow |
 | PR #5 exact-head CI | Run 50526926199；Ubuntu／Windows 均 success |
@@ -127,3 +127,10 @@ M03-001 — Sparse graph and deterministic spike-event propagation is ACCEPTED a
 - Post-merge Rust CI: run `50539177331`; Ubuntu／Windows PASS; 58 tests per OS.
 - Repository Backup: run `50539177249`; artifact `17330263047`; clean restore and restored docs validation PASS.
 - M03 acceptance unlocked M04 and M05 planning. M04 is READY and selected as the next implementation task. M05 remains PLANNED; there is no accepted M05 task brief/ADR/reference-vector set on main.
+
+
+## 9. Owner-readable feature/test reporting standard
+
+Every independently verifiable capability must have a row in `docs/FEATURE_VERIFICATION_CATALOG.md` and a completed feature card. Each row explains the purpose, concrete delivered behavior, test names and why each test exists, exact manual reproduction steps, expected outputs, test status and evidence. Production implementation uses TDD by default. The binding rules are in `docs/FEATURE_VERIFICATION_STANDARD.md` and `AGENTS.md`.
+
+Current snapshot: M04 PR #14 head `bc35bc520d6d557d8766e40c57966a854817024e`; exact-head Rust CI #50616938288 and Docs CI #50616938272 passed on Windows／Ubuntu; 15 integration tests passed per OS. PR and final Gate are still open/pending; do not mark M04 ACCEPTED.

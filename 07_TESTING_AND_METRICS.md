@@ -133,3 +133,18 @@
 ## 9. 強制 Gate 與 Benchmark 凍結
 
 所有新階段必須先依 `templates/BENCHMARK_SPEC.md` 凍結資料、checksum、train/validation/test 切分、seed、baseline、metric 和 threshold。詳細規則以 `20_EVALUATION_AND_GATE_POLICY.md` 為準；逐階段測試以 `19_MILESTONE_EXECUTION_SPEC.md` 為準。任何 mandatory criterion 未通過，該階段維持 BLOCKED，不可開始下一階段。AI Technical Lead 可在查看結果前提出版本化門檻修訂，並由 AI Verifier 獨立核驗；不得事後降低門檻。AI Gate Manager 可在全部 mandatory criteria 通過且 Verifier PASS 後記錄 ACCEPTED，不需要 Owner 逐次簽核。
+
+
+## 10. 測試先行（TDD）與 Owner 功能表
+
+正式功能預設先定義 acceptance cases，再採 RED → GREEN → REFACTOR：
+- RED：先新增測試，確認因預期功能不存在而失敗；
+- GREEN：實作最小行為令測試通過；
+- REFACTOR：整理程式，保持測試通過；
+- REGRESSION：執行受影響模組和整個 workspace 的回歸。
+
+不是一次寫完全部測試才開工；完整驗收矩陣先凍結，再逐個小行為循環。未知算法可先做隔離研究原型，但正式版本在 production implementation 前必須凍結測試。舊程式先做 characterization tests。
+
+每個功能需在 README 功能表與 `docs/FEATURE_VERIFICATION_CATALOG.md` 對應一列，並提供 `templates/FEATURE_VERIFICATION_CARD.md` 實例。每列必須能回答：**為什麼做、完成了什麼、測試在防什麼錯、如何手動執行、預期結果、實際測試狀態和證據**。詳見 `docs/FEATURE_VERIFICATION_STANDARD.md`。
+
+測試 PASS 不代表 feature ACCEPTED；功能狀態、測試狀態、PR merge、AI Verifier 和 Gate 必須分別記錄。Demo／Benchmark 不得冒充 correctness test。

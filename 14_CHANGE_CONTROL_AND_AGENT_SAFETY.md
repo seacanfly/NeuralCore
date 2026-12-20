@@ -116,3 +116,14 @@
 ## 10. 明確批准格式
 
 常規 R0–R2 操作按 GOV-AUTONOMY-001 自主決策、記錄 ADR／變更紀錄並驗證；PR 合併及 Gate acceptance 由 AI 在條件滿足時完成。GOV-AUTONOMY-001 第 6 節的保留事項必須先向 Owner 說明具體目標、影響和回復方式並取得逐項授權。
+
+
+## 6. Owner-facing 功能、測試與手動驗證報告（強制）
+
+- 每項可獨立驗收的功能都必須對應 README 功能表中的一列和 `templates/FEATURE_VERIFICATION_CARD.md` 的功能驗收卡；權威格式見 `docs/FEATURE_VERIFICATION_STANDARD.md`，目前功能清單見 `docs/FEATURE_VERIFICATION_CATALOG.md`。
+- 功能列必須用簡單中文說明：為什麼做、實際完成什麼、對應測試及測試目的、手動重現命令和預期結果、證據與尚未完成部分。
+- 不得只報 M 編號、百分比、commit message 或「CI 綠燈」。里程碑是分類，不是 Owner-facing 成果說明。
+- 功能狀態與測試結果分開標示。測試 PASS 不代表 PR 已合併、Verifier 已通過或 Gate 已 ACCEPTED。
+- 每條手動命令必須能在對應 branch／commit 真正執行；若功能只在 PR branch，必須說明如何切換 branch。
+- Demo、Benchmark、Automated Test、Manual Smoke 必須清楚區分；不能把 Demo 當成正確性測試。
+- 交付摘要必須讓不閱讀 source code 的 Owner 也能知道已完成的功能、如何測、預期看到什麼和剩餘限制。
