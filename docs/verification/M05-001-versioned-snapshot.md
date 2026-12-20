@@ -3,7 +3,9 @@
 > **Status: implementation in progress; this guide verifies the current M05-001 snapshot codec only.**
 > Passing these commands does not mean M05 as a whole is accepted. Atomic disk storage (M05-002) and schema migration (M05-003) are not implemented in this slice.
 
-## 1. What this slice verifies
+## 1. 測試這個切片
+
+What this slice verifies
 
 M05-001 adds a versioned in-memory snapshot codec for CoreConfig, SparseGraph and supported LIF model state.
 
@@ -17,14 +19,16 @@ M05-001 adds a versioned in-memory snapshot codec for CoreConfig, SparseGraph an
 
 Disk I/O, atomic two-slot storage, file-system durability, corruption fallback and schema migration are explicitly deferred.
 
-## 2. Preconditions and exact source revision
+## 2. 前置條件和完整起點
 
-- Supported CI platforms: Windows 2025 (x86_64-pc-windows-msvc) and Ubuntu 24.04 (x86_64-unknown-linux-gnu).
-- Required tools: Git; Rustup; Rust 1.100.1 stable; Cargo; rustfmt; Clippy. The repository rust-toolchain.toml selects the toolchain and components.
+Preconditions and exact source revision
+
+- **作業系統：**Windows 2025 (x86_64-pc-windows-msvc) and Ubuntu 24.04 (x86_64-unknown-linux-gnu).
+- **必要工具：**Git; Rustup; Rust 1.100.1 stable; Cargo; rustfmt; Clippy. The repository rust-toolchain.toml selects the toolchain and components.
 - Private repository read access: https://github.com/seacanfly/NeuralCore.
 - No GPU, API key, external dataset or environment variable is required.
-- M05-001 source/test baseline: f7405ac4ebb97654d95bb77ff901a33cd90f83ae.
-- All commands run from the repository root.
+- M05-001 source/test baseline: `9c6b1e2424b750e101e0aa40f82d85a65af118c8` (source/test changes are pinned; documentation-only commits may follow).
+- **工作目錄：Repository 根目錄** (`NeuralCore/`). All commands run from the repository root.
 
 Fresh clone (PowerShell or Bash):
 
@@ -43,7 +47,9 @@ The git rev-parse HEAD output must equal the exact source/test SHA above. If the
 
 For an existing clone, run git status --short first. If it prints anything, save/commit your own work and stop. Do not switch branches, reset, clean or overwrite a dirty working tree. Only when the output is empty, fetch origin and checkout the pinned SHA.
 
-## 3. M05-001 focused tests
+## 3. 執行
+
+M05-001 focused tests
 
 ```bash
 cargo test --test persistence_snapshot --locked
@@ -56,7 +62,9 @@ cargo test --lib persistence::snapshot::tests --locked
 
 Every command must exit 0. The integration target currently contains four M05 snapshot tests; the unit tests cover allocator free-list/retired-slot fidelity, graph validation, identity reset, invalid LIF state and unsupported model descriptors.
 
-## 4. What each focused test checks
+## 4. 每項測試在驗證什麼
+
+What each focused test checks
 
 | Test | Purpose |
 |---|---|
@@ -71,7 +79,9 @@ Every command must exit 0. The integration target currently contains four M05 sn
 | decoder_rejects_non_finite_or_invalid_lif_state_after_checksum_passes | Recompute a valid checksum around an invalid LIF voltage and ensure domain validation still rejects it. |
 | decoder_rejects_unsupported_neuron_model_descriptor | Reject unsupported model IDs even when the envelope checksum is valid. |
 
-## 5. Full workspace regression
+## 5. 預期結果與錯誤回報
+
+Full workspace regression
 
 ```bash
 cargo fmt --all -- --check
@@ -95,6 +105,8 @@ cargo bench --bench sparse_activation_baseline --locked
 The M04 demo and benchmark are regression checks; they are not M05 persistence performance evidence. A dedicated snapshot encode/decode benchmark and disk-store benchmark will be added in the appropriate later slice.
 
 ## 7. Exit codes and failure reporting
+
+In **PowerShell**, inspect `$LASTEXITCODE` immediately after each command. In Bash, run `echo $?` immediately after each command.
 
 Check the exit code immediately after every command. In PowerShell inspect $LASTEXITCODE; in Bash run echo $?. Zero means pass; non-zero means fail. Do not hide an earlier failure behind a later successful command.
 
