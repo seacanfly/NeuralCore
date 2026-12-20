@@ -1,10 +1,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use neuralcore::{
-    ActivationBudget, ActivationCandidate, ActivationDecision, ActivationEngine,
-    ActivationOutcome, ActivationPolicy, ActivationQualityMetrics, AllowAllGate, GateDecision,
-    InputGate, NeuronId, RegionId, SparseGraph, SynapsePolarity, ThresholdInhibitionPolicy,
-    TopKPerRegionPolicy,
+    ActivationBudget, ActivationCandidate, ActivationDecision, ActivationEngine, ActivationOutcome,
+    ActivationPolicy, ActivationQualityMetrics, AllowAllGate, GateDecision, InputGate, NeuronId,
+    RegionId, SparseGraph, SynapsePolarity, ThresholdInhibitionPolicy, TopKPerRegionPolicy,
 };
 
 fn new_graph() -> SparseGraph {
@@ -549,7 +548,6 @@ fn zero_step_budget_suspends_and_resume_with_wrong_graph_is_rejected() {
     );
 }
 
-
 #[test]
 fn per_region_budget_limits_each_region_independently() {
     let mut graph = new_graph();
@@ -563,12 +561,9 @@ fn per_region_budget_limits_each_region_independently() {
         .add_synapse(seed, second, SynapsePolarity::Excitatory, 0.8, 1)
         .unwrap();
 
-    let regions: BTreeMap<_, _> = [
-        (first, RegionId::new(7)),
-        (second, RegionId::new(7)),
-    ]
-    .into_iter()
-    .collect();
+    let regions: BTreeMap<_, _> = [(first, RegionId::new(7)), (second, RegionId::new(7))]
+        .into_iter()
+        .collect();
     let mut limits = budget();
     limits.max_activations_per_region = 1;
     let report = completed(
@@ -638,10 +633,7 @@ impl ActivationPolicy for DuplicateSelectionPolicy {
         "duplicate-selection:v1".to_owned()
     }
 
-    fn select(
-        &self,
-        candidates: &[ActivationCandidate],
-    ) -> Result<Vec<NeuronId>, String> {
+    fn select(&self, candidates: &[ActivationCandidate]) -> Result<Vec<NeuronId>, String> {
         let candidate = candidates
             .first()
             .ok_or_else(|| "fixture expected one candidate".to_owned())?;
@@ -656,10 +648,7 @@ impl ActivationPolicy for FailingSelectionPolicy {
         "failing-selection:v1".to_owned()
     }
 
-    fn select(
-        &self,
-        _candidates: &[ActivationCandidate],
-    ) -> Result<Vec<NeuronId>, String> {
+    fn select(&self, _candidates: &[ActivationCandidate]) -> Result<Vec<NeuronId>, String> {
         Err("fixture policy failure".to_owned())
     }
 }
