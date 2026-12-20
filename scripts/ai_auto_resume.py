@@ -168,6 +168,10 @@ def is_recovery_branch(branch: str) -> bool:
     return branch.startswith(RECOVERY_PREFIX)
 
 
+def is_same_repository_pr(pr: dict[str, Any], repository: str) -> bool:
+    return pr.get("head", {}).get("repo", {}).get("full_name") == repository
+
+
 def has_open_recovery_pr(
     pull_requests: list[dict[str, Any]], task_branch: str
 ) -> bool:
@@ -218,7 +222,7 @@ def candidate_from_pr(
     if pr.get("base", {}).get("ref") != "main":
         return None
     # Never expose the OpenAI credential to pull requests from forks.
-    if pr.get("head", {}).get("repo", {}).get("full_name") != gh.repository:
+    if not is_same_repository_pr(pr, gh.repository):
         return None
     if not branch or not sha or is_recovery_branch(branch):
         return None
@@ -249,7 +253,9 @@ def candidate_from_pr(
     if mode == "workflow_run":
         if status not in ("ACTIVE", "BLOCKED"):
             return None
-    elif status != "ACTIVE":
+    elif status != "ACTIVE" and not (
+        mode == "manual" and force and status == "BLOCKED"
+    ):
         return None
 
     if not force and has_attempt_marker(gh.issue_comments(number), task_id, sha):
