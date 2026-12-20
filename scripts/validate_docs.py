@@ -480,6 +480,8 @@ def main() -> int:
             "test_malformed_active_lease_fails_closed",
             "test_heartbeat_requires_a_live_lease_owned_by_the_same_agent",
             "test_rejects_invalid_ttl_or_missing_identity",
+            "test_malformed_active_lease_fails_closed",
+            "test_heartbeat_requires_a_live_lease_owned_by_the_same_agent",
         ):
             if required not in lease_tests:
                 errors.append("AI task lease tests are missing case: " + required)

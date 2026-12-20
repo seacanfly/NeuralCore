@@ -25,10 +25,19 @@ DEFAULT_STALE_MINUTES = 90
 PROTECTED_RECOVERY_PATHS = frozenset({
     "AGENTS.md",
     "scripts/ai_auto_resume.py",
+    "scripts/ai_provider_protocol.py",
+    "scripts/ai_task_lease.py",
     "scripts/validate_docs.py",
     "tests/test_ai_auto_resume.py",
+    "tests/test_ai_provider_protocol.py",
+    "tests/test_ai_task_lease.py",
     "docs/AI_AUTO_RESUME.md",
+    "docs/AI_AGENT_PROVIDER_PROTOCOL.md",
     "docs/AI_INTERRUPTION_RECOVERY.md",
+    "docs/schemas/ai-agent-request-v1.schema.json",
+    "docs/schemas/ai-agent-response-v1.schema.json",
+    "templates/HANDOFF.md",
+    "templates/WORKSTREAM_CHECKPOINT.md",
 })
 
 
