@@ -236,9 +236,12 @@ class RecoveryPatchGuardTests(unittest.TestCase):
         for job, step_id in ((agent, "id: agent"), (review, "id: verifier")):
             self.assertIn(step_id, job)
             after_provider = job.split(step_id, 1)[1]
-            self.assertNotRegex(after_provider, r"(?m)^      - ")
             self.assertNotIn("openai/codex-action@", job)
             self.assertIn("ai_provider_protocol.py invoke", job)
+            if step_id == "id: agent":
+                self.assertIn("actions/upload-artifact@", after_provider)
+            else:
+                self.assertNotRegex(after_provider, r"(?m)^      - ")
 
     def test_recovery_patch_policy_uses_trusted_main_checkout(self) -> None:
         workflow = (

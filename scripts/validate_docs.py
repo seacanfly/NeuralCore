@@ -393,6 +393,8 @@ def main() -> int:
             "group: neuralcore-auto-resume-global",
             "queue: max",
             "patch_gzip_base64",
+            "neuralcore-agent-response-",
+            "AGENT_PATCH_GZIP_FILE",
             "NEURALCORE_AGENT_ENDPOINT",
             "NEURALCORE_VERIFIER_ENDPOINT",
             "NEURALCORE_AGENT_PROVIDER_ID",

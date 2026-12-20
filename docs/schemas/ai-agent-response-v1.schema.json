@@ -9,7 +9,7 @@
       "model_id": {"type": "string", "minLength": 1, "maxLength": 256},
       "status": {"enum": ["completed", "no_safe_change"]},
       "summary": {"type": "string", "minLength": 1, "maxLength": 8000},
-      "patch_gzip_base64": {"type": "string", "maxLength": 750000, "contentEncoding": "base64"}
+      "patch_gzip_base64": {"type": "string", "maxLength": 5600000, "contentEncoding": "base64"}
     }},
     {"type": "object", "additionalProperties": false, "required": ["protocol_version", "provider_id", "model_id", "verdict", "review"], "properties": {
       "protocol_version": {"const": "1.0"},

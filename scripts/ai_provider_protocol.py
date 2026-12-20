@@ -23,10 +23,10 @@ from typing import Any
 PROTOCOL_VERSION = "1.0"
 MAX_ARCHIVE_BYTES = 16 * 1024 * 1024
 MAX_CONTEXT_BYTES = 128 * 1024
-MAX_PATCH_ENCODED = 750_000
+MAX_PATCH_ENCODED = 5_600_000
 MAX_PATCH_BYTES = 4_000_000
-MAX_RESPONSE_BYTES = 2 * 1024 * 1024
-MAX_REQUEST_BYTES = 24 * 1024 * 1024
+MAX_RESPONSE_BYTES = 8 * 1024 * 1024
+MAX_REQUEST_BYTES = 32 * 1024 * 1024
 MAX_SUMMARY_CHARS = 8_000
 TIMEOUT_SECONDS = 1_200
 
@@ -241,6 +241,14 @@ def invoke(args: argparse.Namespace) -> int:
     endpoint, provider_id, token = _provider_config(args.role, env)
     response = _post(endpoint, token, build_request(args, env))
     values = validate_response(args.role, response, provider_id)
+    if args.role == "implement":
+        encoded_patch = values.pop("patch_gzip_base64")
+        patch_path = env.get("PATCH_OUTPUT_FILE")
+        if encoded_patch:
+            if not patch_path:
+                raise ValueError("PATCH_OUTPUT_FILE is required when an implementation patch is returned")
+            Path(patch_path).write_bytes(base64.b64decode(encoded_patch, validate=True))
+        values["has_patch"] = "true" if encoded_patch else "false"
     _write_output(values, env)
     print(json.dumps({
         "role": args.role,

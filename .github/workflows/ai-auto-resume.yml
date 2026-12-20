@@ -118,7 +118,7 @@ jobs:
       contents: read
       actions: read
     outputs:
-      patch_gzip_base64: ${{ steps.agent.outputs.patch_gzip_base64 }}
+      has_patch: ${{ steps.agent.outputs.has_patch }}
       summary: ${{ steps.agent.outputs.summary }}
     steps:
       # Recovery code is trusted from main; task source is a separate, untrusted checkout.
@@ -187,12 +187,21 @@ jobs:
           RESUME_REASON: ${{ needs.detect.outputs.reason }}
           CI_CONTEXT_FILE: ${{ runner.temp }}/neuralcore-ci-context.md
           NEURALCORE_SOURCE_DIR: ${{ github.workspace }}/source
+          PATCH_OUTPUT_FILE: ${{ runner.temp }}/neuralcore-agent-patch.gz
         working-directory: trusted
         run: python scripts/ai_provider_protocol.py invoke --role implement
+      - name: Transfer bounded patch as workflow artifact
+        if: steps.agent.outputs.has_patch == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: neuralcore-agent-response-${{ github.run_id }}
+          path: ${{ runner.temp }}/neuralcore-agent-patch.gz
+          if-no-files-found: error
+          retention-days: 1
 
   verify:
     needs: [detect, agent]
-    if: needs.detect.outputs.should_resume == 'true' && needs.agent.outputs.patch_gzip_base64 != ''
+    if: needs.detect.outputs.should_resume == 'true' && needs.agent.outputs.has_patch == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     permissions:
@@ -216,10 +225,14 @@ jobs:
           path: source
           fetch-depth: 0
           persist-credentials: false
-      - name: Decode bounded provider patch output
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: neuralcore-agent-response-${{ github.run_id }}
+          path: ${{ runner.temp }}/neuralcore-agent-response
+      - name: Decode bounded provider patch artifact
         id: unpack
         env:
-          AGENT_PATCH_GZIP_BASE64: ${{ needs.agent.outputs.patch_gzip_base64 }}
+          AGENT_PATCH_GZIP_FILE: ${{ runner.temp }}/neuralcore-agent-response/neuralcore-agent-patch.gz
           AGENT_SUMMARY: ${{ needs.agent.outputs.summary }}
         run: |
           set -euo pipefail
@@ -231,22 +244,22 @@ jobs:
           import os
           from pathlib import Path
 
-          encoded = os.environ["AGENT_PATCH_GZIP_BASE64"]
+          patch_file = Path(os.environ["AGENT_PATCH_GZIP_FILE"])
+          if not patch_file.is_file() or patch_file.stat().st_size > 4_000_000:
+              raise SystemExit("Provider patch artifact is missing or exceeds 4 MB.")
+          compressed = patch_file.read_bytes()
           summary = os.environ["AGENT_SUMMARY"]
-          if not isinstance(encoded, str) or len(encoded) > 750_000:
-              raise SystemExit("Provider patch output is invalid or exceeds 750000 characters.")
           if not isinstance(summary, str) or len(summary) > 8000:
               raise SystemExit("Provider summary is invalid or too large.")
           Path(os.environ["RUNNER_TEMP"], "neuralcore-agent-summary.txt").write_text(
               summary, encoding="utf-8"
           )
-          if not encoded:
+          if not compressed:
               with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
                   output.write("has_patch=false\n")
               print("Provider reported that no safe patch is needed.")
               raise SystemExit(0)
 
-          compressed = base64.b64decode(encoded, validate=True)
           stream = gzip.GzipFile(fileobj=io.BytesIO(compressed), mode="rb")
           patch = stream.read(4_000_001)
           if len(patch) > 4_000_000 or stream.read(1):
