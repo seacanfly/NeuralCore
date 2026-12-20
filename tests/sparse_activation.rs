@@ -756,7 +756,6 @@ fn policy_failure_preserves_partial_report_and_continuation() {
     assert!(failure.continuation.is_some());
 }
 
-
 #[test]
 fn continuation_rejects_external_graph_mutation_before_resume() {
     let mut graph = new_graph();
@@ -869,9 +868,11 @@ fn failed_graph_mutation_does_not_invalidate_continuation() {
         ActivationOutcome::Completed(_) => panic!("expected suspension"),
     };
 
-    assert!(graph
-        .update_synapse(synapse, SynapsePolarity::Excitatory, f64::NAN, 1)
-        .is_err());
+    assert!(
+        graph
+            .update_synapse(synapse, SynapsePolarity::Excitatory, f64::NAN, 1)
+            .is_err()
+    );
 
     let resumed = completed(
         ActivationEngine::resume(
