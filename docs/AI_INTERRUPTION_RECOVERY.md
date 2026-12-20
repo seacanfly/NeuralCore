@@ -156,3 +156,23 @@ Workstream checkpoint 使用以下執行狀態：
 - 定時 watchdog 只能偵測遠端提交停滯，無法確定原 AI 是否仍在長時間思考；所有 agent 應在每個完整工作切片後及長時間操作前推送 checkpoint。消失環境中未 push 的本地修改無法被其他 AI 還原。
 
 具體執行與 endpoint 設定見 `docs/AI_AUTO_RESUME.md`；協議 schema 見 `docs/schemas/ai-agent-request-v1.schema.json` 和 `docs/schemas/ai-agent-response-v1.schema.json`。
+
+
+## 10. 緊急暫停與中斷自動接手
+
+本節區分「阻止 repository 變更」和「終止遠端 provider 運算」；兩者不是同一件事。
+
+### 立即阻止新的接手與程式發布
+
+1. 在目標任務的唯一 checkpoint 將 `Execution status` 改為 `PAUSED`，提交並 push 到該 task branch。Ledger 的任務狀態保持原本的 `IN_PROGRESS` 或 `BLOCKED`；checkpoint 的 `PAUSED` 與 Ledger 狀態不匹配，auto-resume detection 會 fail closed。Force/manual dispatch 也不能繞過這個狀態檢查。
+2. 如果 `AI Auto Resume` workflow 已經啟動，前往 GitHub **Actions → AI Auto Resume → 正在執行的 run → Cancel workflow**，停止 runner 端工作。此 workflow 使用 `cancel-in-progress: false`，新觸發只會排隊，不會自動取消舊 run。
+3. 即使沒有即時取消 runner，`publish` job 仍會重新核對 task branch SHA 和 main SHA。PAUSED checkpoint commit 會推進 task branch SHA，因此以舊 SHA 產生的 recovery patch 不能建立 recovery PR。
+4. workflow 的 `release_lease` job 使用 `always()`，在已取得 lease 且沒有建立 recovery PR 時嘗試釋放租約。取消後仍應檢查 `locks/<TASK-ID>`；若 runner 未能完成 release，等待 lease TTL 到期，不要直接覆寫其他 holder 的 lease。
+5. 若要全域停止未來的自動模型執行，移除或停用 Repository Variables/Actions Secrets 中的 agent/verifier endpoint 或 token。缺少完整 provider 設定時，workflow 只做 detection，不會啟動模型。
+
+### 中斷能力的明確限制
+
+- PAUSED 狀態會阻止新的 auto-resume candidate；推進 task branch SHA 會阻止已啟動 run 發布舊 patch；GitHub Actions 的 **Cancel workflow** 可停止 runner 端工作。
+- Provider Protocol v1.0 是同步 HTTPS request/response，沒有獨立的 provider-side cancel endpoint。取消 GitHub run 會中止 runner 端請求，但不能單憑此事保證遠端 provider 已停止運算。Provider 必須在 HTTP client disconnect 時終止該次工作；若服務不支援，需在 provider 自身控制台另行取消。
+- 本 repository 尚未配置 agent/verifier endpoint 或 token，因此目前沒有可執行的 live provider takeover。自動接手的停止路徑只以單元測試和 workflow 靜態 guard 模擬驗證；不得宣稱已測試真實遠端取消。
+

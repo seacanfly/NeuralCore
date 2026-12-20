@@ -282,6 +282,58 @@ class RecoveryPatchGuardTests(unittest.TestCase):
             else:
                 self.assertNotRegex(after_provider, r"(?m)^      - ")
 
+    def test_paused_task_blocks_new_and_inflight_recovery_publication(self) -> None:
+        self.assertFalse(execution_state_allows_resume("PAUSED"))
+
+        source = (
+            Path(__file__).resolve().parents[1] / "scripts/ai_auto_resume.py"
+        ).read_text(encoding="utf-8")
+        candidate = source.split("def candidate_from_pr(", 1)[1].split(
+            "\ndef select_unique_candidate", 1
+        )[0]
+        pause_guard = candidate.index("if not execution_state_allows_resume(status):")
+        force_marker = candidate.index("if not force and has_attempt_marker")
+        self.assertLess(pause_guard, force_marker)
+
+        workflow = (
+            Path(__file__).resolve().parents[1]
+            / ".github/workflows/ai-auto-resume.yml"
+        ).read_text(encoding="utf-8")
+        self.assertIn("cancel-in-progress: false", workflow)
+        self.assertIn("queue: max", workflow)
+        publish = workflow.split("  publish:\\n", 1)[1].split(
+            "\\n  record_attempt:", 1
+        )[0]
+        source_guard = publish.split(
+            "- name: Confirm source branch has not advanced", 1
+        )[1].split("- name: Publish recovery PR", 1)[0]
+        self.assertIn('test "$live_sha" = "$SOURCE_SHA"', source_guard)
+        self.assertIn('test "$live_main_sha" = "$MAIN_SHA"', source_guard)
+
+        release = workflow.split("  release_lease:\\n", 1)[1].split(
+            "\\n  integrate_recovery:", 1
+        )[0]
+        self.assertIn("if: always()", release)
+        self.assertIn("python scripts/ai_task_lease.py release", release)
+
+    def test_stop_procedure_documents_remote_cancellation_limit(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        recovery = (root / "docs/AI_INTERRUPTION_RECOVERY.md").read_text(
+            encoding="utf-8"
+        )
+        auto_resume = (root / "docs/AI_AUTO_RESUME.md").read_text(
+            encoding="utf-8"
+        )
+        for marker in (
+            "Execution status: PAUSED",
+            "Cancel workflow",
+            "source SHA",
+            "client disconnect",
+            "provider-side",
+        ):
+            self.assertIn(marker, recovery)
+            self.assertIn(marker, auto_resume)
+
     def test_recovery_patch_policy_uses_trusted_main_checkout(self) -> None:
         workflow = (
             Path(__file__).resolve().parents[1]

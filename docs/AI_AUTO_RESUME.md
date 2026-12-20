@@ -91,3 +91,16 @@ Before editing, every automated or manual agent must acquire the task-scoped lea
 - Recovery CI failure: keep the recovery PR open for diagnosis; never auto-merge.
 - Branch/main advancement before publication or merge: abort integration.
 - API timeout: re-read live GitHub refs, PRs and Actions before retrying.
+
+
+## 9. Emergency pause and interruption
+
+To stop an automatic recovery safely:
+
+1. Set the active task checkpoint to `Execution status: PAUSED`, then commit and push that checkpoint on the task branch. Keep the Ledger task state as `IN_PROGRESS` or `BLOCKED`; the PAUSED/checkpoint mismatch intentionally makes detection fail closed. Manual force dispatch does not bypass this guard.
+2. If an `AI Auto Resume` run is already active, open **Actions → AI Auto Resume → the active run → Cancel workflow**. The workflow uses `cancel-in-progress: false`; a new trigger is queued and will not cancel the current run automatically.
+3. The publish job rechecks the exact task branch SHA and main SHA immediately before creating a recovery PR. The PAUSED checkpoint commit advances the task branch SHA, so a patch generated from the earlier source SHA cannot be published.
+4. The `release_lease` job uses `always()` and attempts to release an acquired lease when no recovery PR was created. Verify `locks/<TASK-ID>` afterward; if release did not complete, wait for TTL expiry rather than overwriting another holder's lease.
+5. To disable future provider execution globally, remove/disable the configured provider endpoint or token. Without complete provider configuration, the workflow remains detection-only.
+
+**Remote cancellation limitation:** Protocol v1.0 is synchronous and has no separate provider-side cancellation endpoint. Cancelling the GitHub Actions run stops runner-side work, but cannot by itself prove that the remote provider stopped computing. The provider must terminate work when the HTTP client disconnects, or it must be cancelled separately in the provider's own console. No provider endpoint/token is configured in this repository, so no live takeover has been run; the stop path is validated with simulated unit/workflow-guard tests only.
