@@ -355,6 +355,14 @@ def main() -> int:
             "workflow_run:",
             "schedule:",
             'cron: "*/15 * * * *"',
+            "group: neuralcore-auto-resume-global",
+            "final_message: ${{ steps.codex.outputs.final-message }}",
+            "verdict: ${{ steps.verifier.outputs.final-message }}",
+            "patch_gzip_base64",
+            "CODEX_FINAL_MESSAGE",
+            "gzip.GzipFile",
+            "protected_recovery_paths",
+            "git diff --cached --binary HEAD",
             "workflow_dispatch:",
             "--stale-minutes 90",
             "openai/codex-action@72a8252ca7bc8723ad872daa57b92783c378dc11",
@@ -384,6 +392,25 @@ def main() -> int:
             errors.append("AI auto-resume must not expose OPENAI_API_KEY as an environment variable")
         if workflow.count("openai-api-key: ${{ secrets.OPENAI_API_KEY }}") != 2:
             errors.append("AI auto-resume must pass the API key only through the two Codex Action inputs")
+        for job_name, step_id, next_job in (
+            ("agent", "codex", "verify"),
+            ("review", "verifier", "publish"),
+        ):
+            job_start = workflow.find(f"  {job_name}:\\n")
+            job_end = workflow.find(f"  {next_job}:\\n", job_start + 1)
+            if job_start < 0 or job_end < 0:
+                errors.append(f"AI auto-resume is missing job boundary: {job_name} -> {next_job}")
+                continue
+            job_text = workflow[job_start:job_end]
+            step_marker = f"        id: {step_id}\\n        uses: openai/codex-action@"
+            step_start = job_text.find(step_marker)
+            if step_start < 0:
+                errors.append(f"AI auto-resume is missing Codex step {job_name}.{step_id}")
+                continue
+            if re.search(r"(?m)^      - ", job_text[step_start + len(step_marker):]):
+                errors.append(f"Codex Action must be the final step in {job_name}")
+            if "output-file:" in job_text:
+                errors.append(f"{job_name} must transfer Codex output through job outputs, not a post-action file step")
     if auto_resume_doc_file.is_file():
         auto_resume_doc = auto_resume_doc_file.read_text(encoding="utf-8")
         for required in (
@@ -430,6 +457,8 @@ def main() -> int:
             "test_slash_in_git_branch_is_url_encoded_for_branch_api",
             "test_resume_state_guard_allows_active_and_blocked_but_not_paused",
             "test_branch_comparison_rejects_behind_or_diverged_history",
+            "test_recovery_controls_and_transient_ci_context_are_protected",
+            "test_task_code_and_workstream_checkpoint_remain_editable",
         ):
             if required not in tests:
                 errors.append("AI auto-resume unit tests are missing case: " + required)
