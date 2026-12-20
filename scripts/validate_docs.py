@@ -382,6 +382,11 @@ def main() -> int:
     # Validate the guarded, checkpoint-based AI auto-resume runner.
     auto_resume_workflow_file = ROOT / ".github/workflows/ai-auto-resume.yml"
     auto_resume_doc_file = ROOT / "docs/AI_AUTO_RESUME.md"
+    auto_resume_doc = (
+        auto_resume_doc_file.read_text(encoding="utf-8")
+        if auto_resume_doc_file.is_file()
+        else ""
+    )
     auto_resume_script_file = ROOT / "scripts/ai_auto_resume.py"
     auto_resume_tests_file = ROOT / "tests/test_ai_auto_resume.py"
     if auto_resume_workflow_file.is_file():
