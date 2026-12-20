@@ -124,8 +124,8 @@ class RecoveryPatchGuardTests(unittest.TestCase):
             / ".github/workflows/ai-auto-resume.yml"
         ).read_text(encoding="utf-8")
         self.assertIn("group: neuralcore-auto-resume-global", workflow)
-        agent = workflow.split("  agent:\\n", 1)[1].split("\\n  verify:\\n", 1)[0]
-        review = workflow.split("  review:\\n", 1)[1].split("\\n  publish:\\n", 1)[0]
+        agent = workflow.split("  agent:\n", 1)[1].split("\n  verify:\n", 1)[0]
+        review = workflow.split("  review:\n", 1)[1].split("\n  publish:\n", 1)[0]
         for job, step_id in ((agent, "id: codex"), (review, "id: verifier")):
             self.assertIn(step_id, job)
             after_codex = job.split(step_id, 1)[1]
