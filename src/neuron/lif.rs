@@ -578,6 +578,32 @@ mod tests {
     }
 
     #[test]
+    fn snapshot_restore_rejects_non_finite_dynamic_state() {
+        let baseline = neuron();
+
+        let mut invalid_voltage = baseline.state();
+        invalid_voltage.membrane_potential_mv = f64::NAN;
+        assert!(matches!(
+            LifNeuron::from_snapshot_state(canonical_parameters(), invalid_voltage),
+            Err(NeuronError::InvalidInitialState { .. })
+        ));
+
+        let mut invalid_time = baseline.state();
+        invalid_time.simulation_time_ms = f64::INFINITY;
+        assert!(matches!(
+            LifNeuron::from_snapshot_state(canonical_parameters(), invalid_time),
+            Err(NeuronError::InvalidInitialState { .. })
+        ));
+
+        let mut invalid_refractory_deadline = baseline.state();
+        invalid_refractory_deadline.refractory_until_ms = Some(f64::INFINITY);
+        assert!(matches!(
+            LifNeuron::from_snapshot_state(canonical_parameters(), invalid_refractory_deadline),
+            Err(NeuronError::InvalidInitialState { .. })
+        ));
+    }
+
+    #[test]
     fn non_finite_initial_voltage_and_time_are_rejected() {
         assert!(matches!(
             LifNeuron::new(canonical_parameters(), f64::NAN, 0.0),

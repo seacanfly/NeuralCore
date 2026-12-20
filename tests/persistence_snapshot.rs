@@ -235,6 +235,13 @@ fn snapshot_rejects_checksum_magic_length_and_trailing_data_corruption() {
         Err(SnapshotError::PayloadLengthMismatch)
     ));
 
+    let mut truncated_payload = encoded.clone();
+    truncated_payload.pop();
+    assert!(matches!(
+        SnapshotCodec::decode(&truncated_payload),
+        Err(SnapshotError::PayloadLengthMismatch)
+    ));
+
     let mut trailing = encoded;
     trailing.push(0);
     assert!(matches!(
