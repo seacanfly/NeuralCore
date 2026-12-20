@@ -1,7 +1,7 @@
 # CP-M04-001-002 — Enforce continuation integrity across suspension and resume
 
 - Task: M04-001
-- Status: APPROVED FOR IMPLEMENTATION by delegated AI Technical Lead
+- Status: IMPLEMENTED AND VERIFIED by exact-head Windows/Ubuntu CI and M04 Verifier
 - Date: 2026-12-21
 - Scope: continuation safety hardening; no activation algorithm or scoring change
 - Related: ADR-016 §7 and §10; `tasks/M04-001-sparse-activation.md`
