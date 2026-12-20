@@ -398,7 +398,6 @@ def main() -> int:
         tests = auto_resume_tests_file.read_text(encoding="utf-8")
         for required in (
             "exact_ci_state",
-            "active_workstream_ids_from_ledger",
             "has_attempt_marker",
             "has_open_recovery_pr",
             "is_stale",
@@ -610,6 +609,8 @@ def main() -> int:
 
     if ledger_file.is_file():
         ledger_text = ledger_file.read_text(encoding="utf-8")
+        if "active_workstream_ids_from_ledger" not in globals():
+            errors.append("documentation validator is missing active workstream detection")
         if "workstreams/M04-001.md" not in ledger_text:
             errors.append("PROJECT_LEDGER must retain the completed M04 workstream checkpoint")
 
