@@ -10,6 +10,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -394,8 +395,25 @@ def integrate(gh: GitHub) -> int:
     if gh.branch_sha(base_branch) != source_sha:
         print("SKIP: task branch advanced since the recovery PR was created")
         return 0
-    if pr.get("state") != "open" or pr.get("mergeable") is not True:
+    if pr.get("state") != "open":
+        print("SKIP: recovery PR is not open")
+        return 0
+    if pr.get("mergeable") is None:
+        # GitHub computes mergeability asynchronously. Poll briefly; never
+        # interpret an unknown value as permission to merge.
+        for _ in range(6):
+            time.sleep(5)
+            pr = gh.request("GET", f"/pulls/{int(pr['number'])}")
+            if pr.get("mergeable") is not None:
+                break
+    if pr.get("mergeable") is not True:
         print("SKIP: recovery PR is not confirmed mergeable")
+        return 0
+    if pr.get("head", {}).get("sha") != head_sha:
+        print("SKIP: recovery PR head changed during mergeability check")
+        return 0
+    if pr.get("base", {}).get("ref") != base_branch:
+        print("SKIP: recovery PR base branch changed during mergeability check")
         return 0
 
     runs = gh.branch_runs(branch)
