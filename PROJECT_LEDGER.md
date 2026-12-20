@@ -11,7 +11,7 @@
 | Latest main Rust CI | [Run 50645476920](https://github.com/seacanfly/NeuralCore/actions/runs/50645476920)；Windows／Ubuntu PASS，所有 workspace checks／tests／demo／benchmark steps 完成 |
 | Latest main Repository Backup | [Run 50645476890](https://github.com/seacanfly/NeuralCore/actions/runs/50645476890)；bundle verify、clean restore PASS |
 | Active workstream | M05-001；唯一執行 checkpoint：workstreams/M05-001.md；Planning Gate PASS；implementation IN_PROGRESS；每次任務開始須 live-fetch PR #50 head 與 exact-head CI；independent Verifier/Gate pending |
-| Active PR | PR #50；feat/M05-001-snapshot-roundtrip-ready；latest checked head `3f7cfc81823566bb8c002b670ca58a6b3c4b21e3`；Documentation CI #50675118635 PASS Windows／Ubuntu；Rust CI #50675118697 僅 duplicate-event test 的 rustfmt 檢查失敗，compile/test 未執行；修正後須重跑 exact-head CI；獨立 Verifier／Gate pending |
+| Active PR | PR #50；feat/M05-001-snapshot-roundtrip-ready；verified source/test head `c6132675c593cabee6ca0d128e458b34eee2ee3c`；Documentation CI #50675250166／Rust CI #50675250099 均 PASS Windows／Ubuntu，workspace tests、demos、benchmark 全通過；新增 pending-event reference/order、zero event ID、unknown-field 負向測試後須重跑 exact-head CI；獨立 Verifier／Gate pending |
 | PR #14 historical integration | histories diverged；原 PR／branch 保留且未合併；PR #45 已合併；PR #37、#39–#44 均關閉且分支保留，不可另行合併；PR #47 closeout docs merged |
 | M04 exact-head CI | PR #44 exact head cdf65d2: Docs #50642924793、Rust #50642924727 Windows／Ubuntu PASS；PR #45 final head e729b57: Docs #50643383164、Rust #50643383064 Windows／Ubuntu PASS；21 tests、Demo、Benchmark PASS；post-merge main CI／Backup 全部 PASS |
 | Local Owner clone／working tree | UNKNOWN；AI 不可推斷 Owner 電腦的未提交狀態 |
