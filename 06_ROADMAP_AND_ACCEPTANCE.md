@@ -134,4 +134,4 @@ M02-001 LIF implementation 已 ACCEPTED 並合併至 main；post-merge Documenta
 
 ## 9. Owner-facing feature and test documentation
 
-All future capabilities must be documented by independently verifiable function, not only by milestone number. The required feature table, test-purpose mapping, manual reproduction steps and expected output are defined in `docs/FEATURE_VERIFICATION_STANDARD.md`; the current catalog is `docs/FEATURE_VERIFICATION_CATALOG.md`. TDD is the default production implementation process.
+All future capabilities must be documented by independently verifiable function, not only by milestone number. `docs/FEATURE_VERIFICATION_CATALOG.md` is the sole per-feature progress table. Each implemented/in-progress row links to a self-contained operation guide in `docs/verification/`; no README, Ledger, Status or Roadmap duplicate is allowed. The binding content and self-sufficiency rules are in `docs/FEATURE_VERIFICATION_STANDARD.md`. TDD is the default production implementation process.

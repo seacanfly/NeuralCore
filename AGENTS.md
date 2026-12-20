@@ -29,7 +29,7 @@ These rules apply to every AI model, coding agent, automation and human contribu
 - Read current tasks, capability states and dependency prerequisites from `PROJECT_LEDGER.md`; do not infer them from the newest code or chat.
 - Implement only work whose actual dependency prerequisites and safety gates are satisfied. Milestone numbers are planning identifiers, not a mandatory linear order; use `22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md` and the dependency map in the ledger. Independent tasks may proceed in isolated branches/worktrees. Never consume an upstream capability that has not passed its required Gate.
 - Each capability/task must have a frozen brief, benchmark specification, test cases, metrics and thresholds before implementation starts. **Use TDD by default: define acceptance cases first, add a failing test for the next small behavior, implement the minimum, then refactor and rerun regressions.** A research spike is the only normal exception; it must remain explicitly experimental and be converted into frozen acceptance cases before production implementation.
-- Every independently verifiable function must have an owner-readable feature verification card and a row in `docs/FEATURE_VERIFICATION_CATALOG.md`; the README feature table must link to that catalog/card. Each row/card must say why the feature exists, what is actually delivered, which tests cover it and why, exact manual reproduction commands, expected outputs, test status and evidence. A milestone label alone is never a sufficient progress report.
+- Every independently verifiable function has exactly one live status row in `docs/FEATURE_VERIFICATION_CATALOG.md`; this is the repository's only function-progress table. README, PROJECT_LEDGER, 01_PROJECT_STATUS, Roadmap, Task Briefs and reports MUST NOT duplicate the feature-status matrix. Every implemented/in-progress feature row links to a self-contained test operation guide under `docs/verification/`; that guide includes all prerequisites, tool versions, repository/branch, working directory, exact commands, each test's purpose, expected output, exit code and failure-report instructions. A milestone label alone is never a sufficient progress report.
 - The AI Gate Manager may set `ACCEPTED` without human sign-off only after all mandatory criteria for that capability pass and the AI Verifier independently confirms evidence, according to GOV-AUTONOMY-001. Work that depends on it stays locked until that evidence-backed decision is recorded.
 - Never weaken acceptance criteria after seeing results, edit holdout labels to pass, remove failing tests or claim a research hypothesis succeeded without evidence.
 - If a required Gate fails, mark that capability/task `BLOCKED`, preserve evidence and fix it; unrelated workstreams may continue when they do not depend on the blocked capability.
@@ -70,11 +70,15 @@ If the repository contains another contributor's uncommitted changes, stop and i
 
 ## Source of truth
 
-- `PROJECT_LEDGER.md`, `01_PROJECT_STATUS.md` and `23_REQUIREMENTS_TRACEABILITY_MATRIX.md`: current implementation state and requirement coverage.
+- `docs/FEATURE_VERIFICATION_CATALOG.md`: the sole source of truth for per-feature status, delivered behavior, test-purpose summary and links to complete test guides.
+- `PROJECT_LEDGER.md` and `01_PROJECT_STATUS.md`: engineering state, dependencies, CI/Git evidence and handoff; they must not duplicate the per-feature status matrix.
+- `23_REQUIREMENTS_TRACEABILITY_MATRIX.md`: requirement and verification coverage.
 - `09_ARCHITECTURE_DECISIONS.md`: accepted architecture choices.
 - `21_MODULARITY_AND_RUNTIME_RECONFIGURATION.md`: binding cross-system modularity, hot-swap, versioning, migration and rollback standard.
 - `02_VISION_REQUIREMENTS.md` and `12_FINAL_TARGET_STATE.md`: long-term requirements and target.
 - Actual code/tests/CI: evidence of what exists and works.
-- `docs/FEATURE_VERIFICATION_STANDARD.md` and `docs/FEATURE_VERIFICATION_CATALOG.md`: mandatory Owner-facing explanation, test mapping and manual reproduction source of truth.
+- `docs/FEATURE_VERIFICATION_STANDARD.md`: binding single-source and self-contained test-guide rules.
+- `docs/FEATURE_VERIFICATION_CATALOG.md`: the only per-feature progress table.
+- `docs/verification/*.md`: one complete, self-contained test operation guide per implemented/in-progress feature or closely related feature group.
 
 When these disagree, do not silently choose; record the conflict and request a decision or create a scoped reconciliation task.

@@ -59,26 +59,9 @@ Documentation CI 檢查治理文件、需求追蹤 ID、M00–M17 規劃標題�
 
 以上是已接受的設計和治理成果，不是神經計算功能已實現的證據。
 
-## 4. 核心功能實作狀態
+## 4. 功能實作狀態的唯一來源
 
-| 領域 | 目前狀態 | 預期驗證方向 |
-|---|---|---|
-| Rust workspace / toolchain / CI | ACCEPTED and MERGED in PR #7; PR-head CI and post-merge fresh-checkout repeat PASS on Windows/Linux | exact toolchain、fmt/check/clippy/test/doc/build/CLI、clean-checkout repeat |
-| LIF neuron | ACCEPTED and MERGED in PR #9 at `47652a6435f17e32b47500f465ce902c9fbcc3eb` | exact-head Windows/Linux CI, 41 tests, demo, benchmark, Verifier, Gate, post-merge CI and backup passed |
-| Sparse graph / event propagation | ACCEPTED and merged in PR #11; post-merge CI and Repository Backup passed |
-
-| M03 implementation exact-head Documentation CI (historical) | Run 50538477269; Ubuntu／Windows PASS on code head `8804c06915b742a89405b77ad5661efacdadd305` |
-| M04 planning exact-head CI | Documentation `50541120645` and Rust `50541120650`; Ubuntu／Windows PASS on final PR #13 head `063b58534fcd9e656c62f46f70c0469ca2a2b8a1` |
-| M03 implementation exact-head Rust CI (historical) | Run 50538477293; Ubuntu／Windows PASS; 58 tests per OS, 0 failures; demo and benchmark PASS |
-| Sparse activation | NOT IMPLEMENTED | active-frontier counters、precision/recall、false activation |
-| Persistence / migration | NOT IMPLEMENTED | snapshot round-trip、corruption、interrupted write、restore |
-| Plasticity / structural growth | NOT IMPLEMENTED | STDP/Hebbian vectors、bounded growth、prune、budget |
-| Knowledge / provenance | NOT IMPLEMENTED | schema、idempotency、source-chain、conflicting claims |
-| Concept / assembly | NOT IMPLEMENTED | novelty、ambiguity、false merge/split、holdout |
-| Recall / prediction / replay | NOT IMPLEMENTED | Recall@K、prediction baseline、continual-learning retention |
-| Runtime registry / hot swap | NOT IMPLEMENTED | conformance、H0–H2 live switch、migration、drain、rollback |
-| Multimodal / self-supervised / autonomy | NOT IMPLEMENTED | modality holdout、self-supervised controls、controlled autonomy |
-| Scale / long-run reliability | NOT IMPLEMENTED | hardware benchmark、resource curve、soak/recovery |
+逐項功能目前的狀態、已交付內容、測試目的和完整手動操作手冊，**只維護在 [FEATURE_VERIFICATION_CATALOG.md](docs/FEATURE_VERIFICATION_CATALOG.md)**。本文件不另列功能進度表，以免 Catalog、README 和狀態文件出現不同版本。此文件其餘章節只保留工程基線、CI／Git 證據、治理與里程碑依賴資訊。
 
 ## 5. AI 的操作責任與 Owner 回報方式
 
@@ -131,13 +114,13 @@ M03-001 — Sparse graph and deterministic spike-event propagation is ACCEPTED a
 
 ## 9. Owner-readable feature/test reporting standard
 
-Every independently verifiable capability must have a row in `docs/FEATURE_VERIFICATION_CATALOG.md` and a completed feature card. Each row explains the purpose, concrete delivered behavior, test names and why each test exists, exact manual reproduction steps, expected outputs, test status and evidence. Production implementation uses TDD by default. The binding rules are in `docs/FEATURE_VERIFICATION_STANDARD.md` and `AGENTS.md`.
+Every independently verifiable capability has exactly one status row in `docs/FEATURE_VERIFICATION_CATALOG.md`. That row links to a self-contained test operation guide under `docs/verification/`. Do not create another per-feature status table in this document, README, Ledger, Roadmap or reports. Production implementation uses TDD by default. Binding rules are in `docs/FEATURE_VERIFICATION_STANDARD.md` and `AGENTS.md`.
 
 Current snapshot: M04 PR #14 head `bc35bc520d6d557d8766e40c57966a854817024e`; exact-head Rust CI #50616938288 and Docs CI #50616938272 passed on Windows／Ubuntu; 15 integration tests passed per OS. PR and final Gate are still open/pending; do not mark M04 ACCEPTED.
 
 
 ## 10. Feature verification and TDD rules
 
-PR #16 merged to main `e85639c3f45242d2fd35bfc5ff2985377bd366fc`. Every future independently verifiable function must have a plain-language row in `docs/FEATURE_VERIFICATION_CATALOG.md` and a detailed feature card using `templates/FEATURE_VERIFICATION_CARD.md`. Production implementation uses test-first TDD by default. Exact rules are mandatory in `AGENTS.md` and `docs/FEATURE_VERIFICATION_STANDARD.md`.
+PR #16 merged to main `e85639c3f45242d2fd35bfc5ff2985377bd366fc`. Every future independently verifiable function must have exactly one plain-language row in `docs/FEATURE_VERIFICATION_CATALOG.md` and one self-contained test guide created from `templates/FEATURE_VERIFICATION_CARD.md`. Production implementation uses test-first TDD by default. Exact rules are mandatory in `AGENTS.md` and `docs/FEATURE_VERIFICATION_STANDARD.md`.
 
 The same main commit passed post-merge Documentation CI #50619529479 and Rust CI #50619529457 on Windows／Ubuntu; Repository Backup #50619529428 passed (artifact `17362824461`). M04 remains in PR #14 and is not accepted. Its branch is one commit behind this main; synchronize safely before resuming feature work.

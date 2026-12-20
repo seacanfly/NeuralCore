@@ -10,7 +10,7 @@
 
 1. **讀取基線**：讀 `AGENTS.md`、`00_START_HERE.md`、`01_PROJECT_STATUS.md`、`PROJECT_LEDGER.md` 及相關規格。
 2. **檢查現況**：查看 Git 狀態、目前分支、最新 commit、實際程式碼、測試和未提交變更。
-3. **建立單一任務**：明確寫出目標、非目標、允許修改範圍、風險級別和驗收條件，並建立／更新功能驗收卡。
+3. **建立單一任務**：明確寫出目標、非目標、允許修改範圍、風險級別和驗收條件，並確認 Catalog 的唯一功能列及其自足測試操作手冊。
 4. **先凍結測試案例**：定義測試輸入、預期結果、測試目的、資料／seed、指標和門檻；正式功能預設採 TDD。
 5. **基線驗證**：先執行與任務相關的現有測試，記錄原本就存在的失敗。
 6. **提出方案**：列出預計改動、介面影響、資料格式影響、風險和回滾方式。
@@ -19,7 +19,7 @@
 9. **TDD 小步循環**：先讓下一個案例因功能尚未實作而 RED，再寫最小程式令它 GREEN，最後 REFACTOR 並重跑測試。
 10. **驗證變更**：執行格式、靜態檢查、單元／整合／回歸測試及適用的安全檢查。
 11. **審查差異**：逐檔檢查 diff，確認沒有越界改動、秘密資料、非預期刪除或生成檔案。
-12. **更新功能表與文件**：更新每個受影響功能的已交付內容、測試目的／結果、手動復現和證據，再同步狀態、Roadmap、ADR、變更紀錄。
+12. **更新唯一驗收來源**：只更新 `docs/FEATURE_VERIFICATION_CATALOG.md` 中受影響的唯一功能列，並更新其自足操作手冊；README、Ledger、Status、Roadmap 和報告不得建立第二份逐功能狀態表。
 13. **AI 驗證與整合**：AI Verifier 獨立核對 brief、feature card、diff、測試與風險；全部通過後由 AI Integrator 依精確 head SHA 合併 PR。不得直接寫入 `main`。
 14. **建立恢復點**：整合後記錄 merge commit、備份與測試結果，更新 `PROJECT_LEDGER.md`。
 
@@ -75,7 +75,7 @@ git diff --check
 3. **GREEN：實作最小變更。**只處理該案例，不提前實作未要求的未來能力。
 4. **REFACTOR：**整理命名、結構和重複程式；整理後立即重跑該測試。
 5. 執行同模組測試，再執行受影響的 integration／regression tests。
-6. 更新功能驗收卡：測試目的、命令、預期／實際結果、exit code 和 exact commit。
+6. 更新唯一 Catalog 對應列與自足操作手冊：測試目的、完整命令、預期／實際結果、exit code 和 exact commit。
 
 TDD 不代表一次寫完全部測試後才寫整個功能；要先凍結完整驗收矩陣，再逐項測試先行、垂直切片。Demo 不能取代 Test；Benchmark 需在實作前凍結 fixture／metric 並先量 baseline。
 
@@ -115,7 +115,7 @@ cargo doc --workspace --no-deps
 - [ ] 相關狀態、Roadmap、ADR 和變更紀錄已更新；
 - [ ] 有可追溯的 commit 或明確說明尚未提交；
 - [ ] 未完成事項和未執行測試均已明確列出。
-- [ ] 每個受影響功能都有 Owner-readable feature row/card，說明目的、實際交付、測試目的和手動重現。
+- [ ] 每個受影響功能在 Catalog 只有唯一一列，並連結到包含全部前置與步驟的自足操作手冊；README 等其他文件沒有複製進度表。
 - [ ] 每項新增正式行為都有測試先行的 RED → GREEN → REFACTOR 紀錄；若採研究原型例外，已標記 EXPERIMENTAL 並說明正式驗收計畫。
 - [ ] Demo、Benchmark、Automated Test 和 Manual Smoke 分類正確，沒有混稱。
 
@@ -123,7 +123,7 @@ cargo doc --workspace --no-deps
 
 ## 8. 開發交付報告
 
-每次任務結束必須使用 `templates/IMPLEMENTATION_REPORT.md` 的欄位回報。至少列出：實際修改檔案、執行過的精確命令、每項結果、測試目的、未執行測試、剩餘風險、commit hash、當前 milestone 狀態；Owner-facing 摘要必須以簡單中文說明功能價值和手動重現方式。
+每次任務結束必須使用 `templates/IMPLEMENTATION_REPORT.md` 的欄位回報。至少列出：實際修改檔案、執行過的精確命令、每項結果、測試目的、未執行測試、剩餘風險、commit hash、當前 milestone 狀態；Owner-facing 摘要必須以簡單中文說明本次改動，並直接連結 Catalog 唯一功能列及完整操作手冊；不得在報告中重建第二份進度表或零碎測試手順。
 
 ## 9. 需要 Owner 授權的保留事項
 

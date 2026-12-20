@@ -120,10 +120,11 @@
 
 ## 6. Owner-facing 功能、測試與手動驗證報告（強制）
 
-- 每項可獨立驗收的功能都必須對應 README 功能表中的一列和 `templates/FEATURE_VERIFICATION_CARD.md` 的功能驗收卡；權威格式見 `docs/FEATURE_VERIFICATION_STANDARD.md`，目前功能清單見 `docs/FEATURE_VERIFICATION_CATALOG.md`。
-- 功能列必須用簡單中文說明：為什麼做、實際完成什麼、對應測試及測試目的、手動重現命令和預期結果、證據與尚未完成部分。
-- 不得只報 M 編號、百分比、commit message 或「CI 綠燈」。里程碑是分類，不是 Owner-facing 成果說明。
-- 功能狀態與測試結果分開標示。測試 PASS 不代表 PR 已合併、Verifier 已通過或 Gate 已 ACCEPTED。
-- 每條手動命令必須能在對應 branch／commit 真正執行；若功能只在 PR branch，必須說明如何切換 branch。
-- Demo、Benchmark、Automated Test、Manual Smoke 必須清楚區分；不能把 Demo 當成正確性測試。
-- 交付摘要必須讓不閱讀 source code 的 Owner 也能知道已完成的功能、如何測、預期看到什麼和剩餘限制。
+- 全 Repository 唯一逐功能進度表是 `docs/FEATURE_VERIFICATION_CATALOG.md`。每項功能只能有一列，不得在 README、PROJECT_LEDGER、01_PROJECT_STATUS、Roadmap、Task Brief、PR、Implementation Report 或其他文件維護副本。
+- 每個已實作／進行中功能列必須連到 `docs/verification/` 的完整自足操作手冊。手冊必須獨立包含前置條件、OS／工具版本、Repository／branch／commit、工作目錄、所有命令、每項測試的目的、預期輸出、exit code 和失敗回報資訊。
+- README 只保留功能總表入口連結；不得複製狀態表、測試矩陣或手動命令。
+- PROJECT_LEDGER、01_PROJECT_STATUS 和 Roadmap 只保留工程狀態、依賴、CI／Git／Gate 證據，不建立逐功能進度矩陣。
+- Task Brief 和 Implementation Report 只記錄本次工作、實際測試結果及 Catalog／操作手冊連結，不另建 Owner progress table。
+- 一列若文字太長，增加專門操作手冊並連結；不得為了短而省略原因、前置、預期結果，也不得把必要步驟分散到其他文件。
+- Documentation CI 必須拒絕 README 第二份進度表／零碎手順、缺少 Catalog 操作手冊連結及破損的本地連結。
+- 任何 AI 在提交前都必須自行檢查此單一來源規則；違反即不可合併。

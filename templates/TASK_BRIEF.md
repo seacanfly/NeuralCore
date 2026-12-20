@@ -30,7 +30,8 @@ Describe one measurable outcome. Do not combine unrelated goals.
 - Required benchmark specification:
 
 ## 5. Owner-facing feature explanation (plain language)
-- Feature verification card: `docs/FEATURE_VERIFICATION_CATALOG.md` / task-local card path:
+- The only progress row lives in `docs/FEATURE_VERIFICATION_CATALOG.md` (never create a second table in README or other docs).
+- Complete self-contained operation guide path under `docs/verification/`:
 - What problem does this solve?
 - Why is it needed?
 - What can the Owner observe when it works?
@@ -56,6 +57,8 @@ Describe one measurable outcome. Do not combine unrelated goals.
 | | | | NOT RUN | |
 
 ## 10. Manual reproduction (Owner-facing)
+- Full prerequisites, versions, branch, working directory, all commands, test purposes, expected output and exit codes must live in the linked self-contained operation guide; do not split prerequisites across documents.
+- Operation guide link:
 - Branch / checkout command:
 - Prerequisites:
 - Tool versions:
@@ -78,6 +81,9 @@ Describe one measurable outcome. Do not combine unrelated goals.
 - If YES, identify the exact reserved action under GOV-AUTONOMY-001 and record operation-specific authorization; otherwise AI proceeds without Owner review or merge approval.
 
 ## 13. Completion report
+- Update the one affected row in `docs/FEATURE_VERIFICATION_CATALOG.md`.
+- Update the linked self-contained test operation guide.
+- Do not duplicate feature status tables in README, Ledger, Status, Roadmap, Task Brief, PR or report.
 - Changed paths:
 - Commit hash:
 - Tests run and results:

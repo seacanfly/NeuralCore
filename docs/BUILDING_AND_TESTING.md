@@ -41,7 +41,7 @@ cargo run --locked -- unknown-command
 
 The CLI remains a smoke adapter over the public library. The LIF demonstration is a separate example and should report exactly one spike at 14.0 ms for its frozen 20-step input sequence. The M02 informational benchmark runs 1,000,000 steps with the frozen four-value current pattern for five repetitions and reports median throughput. The M03 graph demonstration prints a deterministic delayed-event trace; the M03 informational benchmark builds 1k/5k and 10k/50k neuron/synapse fixtures, schedules/delivers a frozen event pattern, and reports median construction/propagation throughput plus process peak working set where available. No performance threshold is claimed.
 
-Owner-facing function-level explanations, test purposes and manual reproduction commands are consolidated in [FEATURE_VERIFICATION_CATALOG.md](FEATURE_VERIFICATION_CATALOG.md). The mandatory format and TDD rules are in [FEATURE_VERIFICATION_STANDARD.md](FEATURE_VERIFICATION_STANDARD.md). README must link to this catalog and keep its feature index/status synchronized. A planning Gate, a passing test suite and an accepted capability are three different states.
+The sole function progress table is [FEATURE_VERIFICATION_CATALOG.md](FEATURE_VERIFICATION_CATALOG.md). Each function row links to a self-contained test operation guide containing prerequisites, versions, branch, commands, test purposes, expected output and exit codes. This build guide describes toolchain/CI only; it must not duplicate per-feature procedures. The mandatory single-source and TDD rules are in [FEATURE_VERIFICATION_STANDARD.md](FEATURE_VERIFICATION_STANDARD.md). A planning Gate, a passing test suite and an accepted capability are three different states.
 
 ## Reproducible CI
 
