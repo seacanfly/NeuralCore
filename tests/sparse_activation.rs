@@ -473,7 +473,7 @@ fn continuation_resume_matches_uninterrupted_episode() {
         ActivationEngine::resume(
             &mut resumed_graph,
             continuation,
-            &regions,
+            &Arc::clone(&regions),
             &TopKPerRegionPolicy::new(4),
             &AllowAllGate,
             budget(),
@@ -836,7 +836,7 @@ fn continuation_rejects_changed_future_region_assignment() {
     let failure = ActivationEngine::resume(
         &mut graph,
         continuation,
-        &regions,
+        &changed_regions,
         &TopKPerRegionPolicy::new(4),
         &AllowAllGate,
         budget(),
@@ -844,7 +844,7 @@ fn continuation_rejects_changed_future_region_assignment() {
     .unwrap_err();
     assert_eq!(
         failure.kind,
-        neuralcore::ActivationErrorKind::ContinuationSettingsMismatch("region assignments")
+        neuralcore::ActivationErrorKind::ContinuationSettingsMismatch("region assignments instance")
     );
 }
 
