@@ -9,7 +9,7 @@ use crate::domain::{
     ActivationBudget, ActivationCandidate, ActivationDecision, ActivationReport,
     ActivationTraceRecord, GateDecision, GraphError, NeuronId, RegionId,
 };
-use crate::graph::SparseGraph;
+use crate::graph::{ContinuationLease, SparseGraph};
 
 /// Immutable, shared region assignments. Clones share the same backing map;
 /// callers must construct a new Arc to change assignments.
@@ -120,6 +120,7 @@ pub struct ActivationContinuation {
     graph_identity: Arc<u8>,
     graph_revision: u128,
     region_assignments: RegionAssignments,
+    _lease: ContinuationLease,
     policy_fingerprint: String,
     gate_fingerprint: String,
     limits: EpisodeLimits,
@@ -307,6 +308,7 @@ impl ActivationEngine {
             graph_identity: graph.identity_token(),
             graph_revision: graph.mutation_revision(),
             region_assignments: Arc::clone(regions),
+            _lease: graph.acquire_continuation_lease(),
             policy_fingerprint,
             gate_fingerprint,
             limits: budget.into(),
