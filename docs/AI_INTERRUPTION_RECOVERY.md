@@ -143,7 +143,7 @@ Workstream checkpoint 使用以下執行狀態：
 
 ## 9. 自動續跑（GitHub-hosted Codex runner）
 
-本倉庫啟用 \`.github/workflows/ai-auto-resume.yml\` 後，AI 接手不再只依賴人工貼上第 8 節提示詞。該工作流會：
+本倉庫啟用 \`.github/workflows/ai-auto-resume.yml\` 後，AI 接手不再只依賴人工貼上第 8 節提示詞。工作流以 repository-wide concurrency lock 序列化排程、CI 完成和人工觸發，避免重複啟動競爭中的恢復代理。Codex agent 和 read-only verifier 都是各自 job 的最後一步；輸出透過受限 job output 傳遞到乾淨驗證／發布工作，Codex 結束後不會在同一 runner 繼續執行敏感 shell 或 artifact 操作。該工作流會：
 
 - 每 15 分鐘檢查一次遠端任務；只有 ACTIVE／BLOCKED checkpoint、最新提交至少 90 分鐘未更新、Rust CI 和 Documentation CI 均已在同一 SHA 完成、且沒有既有恢復 PR／重複嘗試標記時，才自動啟動。
 - 當 Rust CI 或 Documentation CI 完成時，若該 exact-head CI 已全部結束且至少一項失敗，對相符的 ACTIVE／BLOCKED 任務啟動恢復。
