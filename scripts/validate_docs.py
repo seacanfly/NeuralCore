@@ -535,10 +535,16 @@ def main() -> int:
         ledger_text = ledger_file.read_text(encoding="utf-8")
         if "workstreams/M04-001.md" not in ledger_text:
             errors.append("PROJECT_LEDGER must retain the completed M04 checkpoint")
-        active_task_ids = re.findall(
-            r"(?m)^- \\*\\*([A-Z]\\d{2}-\\d{3})\\*\\* — (?:IN_PROGRESS|BLOCKED)\\b",
-            ledger_text,
-        )
+        active_task_lines = [
+            line for line in ledger_text.splitlines()
+            if line.startswith("- **")
+            and ("— IN_PROGRESS" in line or "— BLOCKED" in line)
+        ]
+        active_task_ids = [
+            line.split("**", 2)[1]
+            for line in active_task_lines
+            if line.count("**") >= 2
+        ]
         if len(active_task_ids) != 1:
             errors.append(
                 "PROJECT_LEDGER must identify exactly one active or blocked workstream; "
