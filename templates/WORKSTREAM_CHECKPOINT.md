@@ -5,6 +5,8 @@
 
 ## 1. Identity and live refs
 
+> Checkpoint self-reference: the SHA of the commit containing this file cannot be embedded in the same commit. Record the preceding pushed task/code SHA above; on recovery, verify the checkpoint-containing commit is an ancestor of the live branch and inspect every commit after it.
+
 - Task ID:
 - Execution status: ACTIVE / BLOCKED / PAUSED / COMPLETE
 - Last updated (UTC):
@@ -18,12 +20,12 @@
 - Repository:
 - Live main SHA and observed time:
 - Task branch:
-- Task branch live HEAD:
+- Task branch live HEAD: (observed immediately before the checkpoint metadata commit; the commit containing this checkpoint will be its successor)
+- Last durable checkpoint commit: (latest pushed task/code commit before this checkpoint update)
 - PR URL / number:
 - PR base SHA:
 - Compare against live main: ahead / behind:
 - PR mergeable:
-- Last durable checkpoint commit:
 - Last push time:
 - Local worktree availability: AVAILABLE / UNAVAILABLE / UNKNOWN
 - Local working tree: CLEAN / DIRTY / UNKNOWN
