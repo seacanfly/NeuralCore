@@ -7,3 +7,4 @@ mod snapshot;
 pub use sparse::SparseGraph;
 pub use snapshot::{GraphSnapshotError, SparseGraphSnapshot};
 pub(crate) use sparse::ContinuationLease;
+pub(crate) use snapshot::IdSnapshot;
