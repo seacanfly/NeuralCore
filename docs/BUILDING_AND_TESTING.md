@@ -1,13 +1,13 @@
 # Building and Testing NeuralCore
 
-## M01 engineering baseline, M02 LIF model and M03 sparse graph
+## M01 engineering baseline, M02 LIF model, M03 sparse graph and M04 planning
 
 The initial engineering baseline is pinned to Rust **1.100.1 stable** (Edition 2024, MSRV 1.100). The supported CI targets for M01 are:
 
 - Windows 2025, `x86_64-pc-windows-msvc`
 - Ubuntu 24.04, `x86_64-unknown-linux-gnu`
 
-M01, M02 and M03 use no third-party Rust dependencies. The repository commits `Cargo.lock` and CI uses locked builds. M02 adds a deterministic single-neuron LIF model using f64 exact exponential integration. M03 adds generation-safe graph IDs, sparse directed adjacency and deterministic delayed event delivery; the graph returns delivery records and does not step concrete neuron models.
+M01, M02 and M03 use no third-party Rust dependencies. M04-001 planning is READY, but there is no activation implementation, test, example or benchmark command on main yet; do not run or report M04 verification until those artifacts exist. The repository commits `Cargo.lock` and CI uses locked builds. M02 adds a deterministic single-neuron LIF model using f64 exact exponential integration. M03 adds generation-safe graph IDs, sparse directed adjacency and deterministic delayed event delivery; the graph returns delivery records and does not step concrete neuron models.
 
 Install Rust using the [official rustup instructions](https://rustup.rs/), then clone the repository and run from the repository root. The repository's `rust-toolchain.toml` selects the pinned 1.100.1 toolchain automatically:
 
@@ -41,10 +41,12 @@ cargo run --locked -- unknown-command
 
 The CLI remains a smoke adapter over the public library. The LIF demonstration is a separate example and should report exactly one spike at 14.0 ms for its frozen 20-step input sequence. The M02 informational benchmark runs 1,000,000 steps with the frozen four-value current pattern for five repetitions and reports median throughput. The M03 graph demonstration prints a deterministic delayed-event trace; the M03 informational benchmark builds 1k/5k and 10k/50k neuron/synapse fixtures, schedules/delivers a frozen event pattern, and reports median construction/propagation throughput plus process peak working set where available. No performance threshold is claimed.
 
+Owner-facing feature status and exact manual reproduction steps for the accepted M00–M03 capabilities are listed separately in [README.md](../README.md), under “Current feature status” and “Manual reproduction guide”. The README explicitly distinguishes a planning Gate from an implemented/accepted capability.
+
 ## Reproducible CI
 
 GitHub Actions runs format, check, Clippy, test, documentation, build, CLI smoke, the LIF demonstration and the informational benchmark on both frozen OS targets. The exact Rust toolchain is selected through `rust-toolchain.toml`. CI is an automated evidence source; each PR must be checked against its exact head SHA because platform-required checks are waived under GOV-EXC-001.
 
 ## Scope boundary
 
-A passing M02 build proves the isolated LIF implementation and its numerical contract are reproducible. M03 adds only graph identity and delayed event delivery; it does not prove learning, cognition, persistence, or runtime hot swapping.
+A passing M02 build proves the isolated LIF implementation and its numerical contract are reproducible. M03 adds only graph identity and delayed event delivery. M04 is planning-only on main until the activation engine, tests, demo, benchmark and Gate are merged; no M04 manual test command is available yet. These milestones do not prove learning, cognition, persistence, or runtime hot swapping.
