@@ -30,3 +30,6 @@ jobs:
 
       - name: Validate required files, references, and milestone sequence
         run: python scripts/validate_docs.py
+
+      - name: Test auto-resume detection and safety guards
+        run: python -m unittest discover -s tests -p "test_ai_auto_resume.py" -v
