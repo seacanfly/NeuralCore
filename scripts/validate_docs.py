@@ -399,12 +399,14 @@ def main() -> int:
             "branch_endpoint_path",
             "execution_state_allows_resume",
             "comparison_allows_resume",
+            "auto_resume_configured",
             "mergeable",
         ):
             if required not in script:
                 errors.append("AI auto-resume coordinator is missing guard: " + required)
         for required in (
             "test_finds_exactly_the_active_task_row",
+            "test_auto_resume_requires_explicit_secret_configured_flag",
             "test_does_not_invent_task_when_index_is_ambiguous",
             "test_attempt_marker_is_specific_to_task_and_sha",
             "test_auto_resume_rejects_fork_pull_requests",
