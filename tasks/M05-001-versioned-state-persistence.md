@@ -65,7 +65,7 @@ Define and implement a portable, versioned snapshot of a NeuralCore simulation s
 
 - Envelope: magic `NCORE\0SNAP`, format version, schema version, payload byte length, SHA-256 digest, then UTF-8 JSON payload.
 - Payload records use explicit numeric slot/generation fields and sorted arrays; no platform-sized `usize`, pointers or native-endian raw structs.
-- Default maximum file size: 512 MiB. Counts for neurons, synapses, pending events and LIF models are checked before allocation; limits are configurable within documented safe ceilings.
+- Hard resource ceilings (callers may lower limits, never raise them): payload 512 MiB; neurons 10,000,000; synapses 100,000,000; pending events 100,000,000; LIF models 10,000,000. Encode and decode enforce these ceilings before large allocations.
 - Reject trailing bytes, length mismatch, checksum mismatch, unknown mandatory fields/version and unsupported model descriptors.
 - SHA-256 provides corruption detection, not authenticity or protection against a maliciously replaced file.
 

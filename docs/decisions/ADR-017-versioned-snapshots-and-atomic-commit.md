@@ -86,7 +86,7 @@ Restore rebuilds outgoing/incoming adjacency, edge index, pending-event count an
 
 - `serde` + `serde_json` define explicit DTO encoding; arrays are sorted before encoding for deterministic bytes.
 - `sha2` computes SHA-256 over the exact payload bytes.
-- Initial default maximum file size: 512 MiB. Entity/event/model count limits are checked and configurable within documented ceilings.
+- Hard resource ceilings (callers may lower limits, never raise them): payload 512 MiB; neurons 10,000,000; synapses 100,000,000; pending events 100,000,000; LIF models 10,000,000. Encode and decode enforce these ceilings before large allocations.
 - Reject NaN/Infinity and any value not accepted by the corresponding domain/model validator before encoding and after decoding.
 - SHA-256 does not authenticate a snapshot against an attacker who can replace both payload and digest. Authentication/encryption are out of M05 scope.
 

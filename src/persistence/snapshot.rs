@@ -121,19 +121,29 @@ impl Default for SnapshotLimits {
 impl SnapshotLimits {
     fn validate(self) -> Result<(), SnapshotError> {
         if self.max_payload_bytes > MAX_SNAPSHOT_PAYLOAD_BYTES {
-            return Err(SnapshotError::ResourceLimitExceeded("configured payload limit"));
+            return Err(SnapshotError::ResourceLimitExceeded(
+                "configured payload limit",
+            ));
         }
         if self.max_neurons > MAX_SNAPSHOT_NEURONS {
-            return Err(SnapshotError::ResourceLimitExceeded("configured neuron limit"));
+            return Err(SnapshotError::ResourceLimitExceeded(
+                "configured neuron limit",
+            ));
         }
         if self.max_synapses > MAX_SNAPSHOT_SYNAPSES {
-            return Err(SnapshotError::ResourceLimitExceeded("configured synapse limit"));
+            return Err(SnapshotError::ResourceLimitExceeded(
+                "configured synapse limit",
+            ));
         }
         if self.max_pending_events > MAX_SNAPSHOT_PENDING_EVENTS {
-            return Err(SnapshotError::ResourceLimitExceeded("configured pending-event limit"));
+            return Err(SnapshotError::ResourceLimitExceeded(
+                "configured pending-event limit",
+            ));
         }
         if self.max_lif_models > MAX_SNAPSHOT_LIF_MODELS {
-            return Err(SnapshotError::ResourceLimitExceeded("configured LIF-model limit"));
+            return Err(SnapshotError::ResourceLimitExceeded(
+                "configured LIF-model limit",
+            ));
         }
         Ok(())
     }

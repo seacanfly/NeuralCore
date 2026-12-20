@@ -47,6 +47,18 @@ The git rev-parse HEAD output must equal the exact source/test SHA above. If the
 
 For an existing clone, run git status --short first. If it prints anything, save/commit your own work and stop. Do not switch branches, reset, clean or overwrite a dirty working tree. Only when the output is empty, fetch origin and checkout the pinned SHA.
 
+**Absolute resource ceilings** (callers may lower these values for constrained environments, but cannot raise them):
+
+| Resource | Maximum |
+|---|---:|
+| Encoded payload | 512 MiB |
+| Neurons | 10,000,000 |
+| Synapses | 100,000,000 |
+| Pending events | 100,000,000 |
+| LIF models | 10,000,000 |
+
+Both encode and decode reject caller-supplied limits above these ceilings before processing the snapshot.
+
 ## 3. 執行
 
 M05-001 focused tests
@@ -60,7 +72,7 @@ cargo test --lib graph::sparse::tests::restored_graph_has_new_identity_and_zero_
 cargo test --lib persistence::snapshot::tests --locked
 ```
 
-Every command must exit 0. The integration target currently contains four M05 snapshot tests; the unit tests cover allocator free-list/retired-slot fidelity, graph validation, identity reset, invalid LIF state, unsupported model descriptors, and pre-allocation collection-limit rejection.
+Every command must exit 0. The integration target currently contains six M05 snapshot tests; the unit tests cover allocator free-list/retired-slot fidelity, graph validation, identity reset, invalid LIF state, unsupported model descriptors, and pre-allocation collection-limit rejection.
 
 ## 4. 每項測試在驗證什麼
 
@@ -68,9 +80,9 @@ What each focused test checks
 
 | Test | Purpose |
 |---|---|
-| snapshot_preserves_pending_event_values_after_synapse_update |
+| snapshot_preserves_pending_event_values_after_synapse_update | A queued event retains the signed current and delivery step captured at emission even if the live synapse polarity, weight and delay change before delivery; snapshot round-trip must preserve that original event. |
 | snapshot_decode_enforces_synapse_and_pending_event_preflight_limits | Rejects oversized synapse and pending-event arrays during the streaming preflight pass, before typed DTO vectors are materialized. |
-| configured_limits_cannot_exceed_documented_safety_ceilings | Rejects caller-supplied limits above the documented absolute payload/entity ceilings on both encode and decode paths. | A queued event retains the signed current and delivery step captured at emission even if the live synapse polarity, weight and delay change before delivery; snapshot round-trip must preserve that original event. |
+| configured_limits_cannot_exceed_documented_safety_ceilings | Rejects caller-supplied limits above the documented absolute payload/entity ceilings on both encode and decode paths. |
 | snapshot_round_trip_preserves_graph_allocators_events_and_lif_state | Encode/decode a graph with three neurons, excitatory/inhibitory synapses, pending events and three LIF models; compare IDs, stats, topology, state and subsequent event delivery order. |
 | snapshot_rejects_active_activation_continuation_but_allows_dropped_one | An outstanding continuation blocks capture; dropping it releases the lease, and the pending graph event queue remains snapshot-able. |
 | snapshot_rejects_checksum_magic_length_and_trailing_data_corruption | Reject wrong magic, truncated header, checksum mismatch, declared payload length mismatch and trailing bytes. |
