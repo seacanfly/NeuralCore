@@ -556,6 +556,12 @@ def main() -> int:
                 errors.append(f"active workstream checkpoint is missing: {active_checkpoint.relative_to(ROOT)}")
                 continue
             active_text = active_checkpoint.read_text(encoding="utf-8")
+            ledger_state = "BLOCKED" if "— BLOCKED" in active_task_lines[0] else "IN_PROGRESS"
+            checkpoint_state = "BLOCKED" if "Execution status: BLOCKED" in active_text else "IN_PROGRESS"
+            if ledger_state != checkpoint_state:
+                errors.append(
+                    f"{task_id} Ledger state {ledger_state} does not match checkpoint state {checkpoint_state}"
+                )
             if not any(
                 state in active_text
                 for state in (
