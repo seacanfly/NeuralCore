@@ -91,10 +91,10 @@ cargo test --lib passive_leak_matches_analytic_reference --locked
 Demo 應輸出一行摘要，且 spikes 僅包含 14.0 ms：
 
 ~~~text
-model=neuralcore.lif steps=20 spikes=[14.0] final_time_ms=20.0 final_voltage_mv=<實際輸出值>
+model=neuralcore.lif steps=20 spikes=[14.0] final_time_ms=20.0 final_voltage_mv=-58.406401
 ~~~
 
-final_voltage_mv 由程序以六位小數印出；請保留實際輸出，不要手動改寫。Demo exit code：0。
+final_voltage_mv 預期為 -58.406401（單位 mV，輸出六位小數）。如果不同，應視為 reference behavior regression，而不是自行修改文件數字。Demo exit code：0。
 
 - cargo test --lib lif::tests --locked -- --nocapture 應顯示 26 passed、0 failed，exit code 0。
 - 每個 targeted test 應顯示 1 passed、0 failed，exit code 0。

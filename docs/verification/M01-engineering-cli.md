@@ -27,15 +27,7 @@ cargo --version
 
 ## 3. 執行測試
 
-執行 M01 三個測試範圍，涵蓋 CLI、公開 library API 和設定驗證：
-
-~~~bash
-cargo test --test cli --locked -- --nocapture
-cargo test --test public_api --locked -- --nocapture
-cargo test --lib --locked -- --nocapture
-~~~
-
-亦可單獨執行下面九項測試。從 Repository 根目錄執行：
+執行下面全部九項 M01 自動測試。它們分別驗證 CLI（3 項）、公開 library API（2 項）和設定驗證（4 項）；所有命令都從 Repository 根目錄執行：
 
 ~~~bash
 cargo test --test cli health_command_returns_ready_status --locked
@@ -89,7 +81,7 @@ cargo run --locked -- unknown-command
 
 預期 stderr 有 usage／error 文字，exit code：2。這個命令本身回傳 2 是預期行為；真正的 automated test unsupported_command_returns_exit_code_two 應該通過並回傳 0。
 
-- 三個 suite 目前應合計涵蓋 9 項 M01 測試，測試命令成功時 exit code 0。
+- 上述九個 targeted commands 各自應顯示 1 passed、0 failed，exit code 0；這九項是 M01 測試，不代表整個 library suite 只有九項測試。
 - PowerShell 在命令後立即執行 $LASTEXITCODE 查看退出碼；Bash 在命令後立即執行 echo $?。
 - 若只執行一個 targeted test，結果需顯示 1 passed, 0 failed，exit code 0。
 
