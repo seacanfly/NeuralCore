@@ -7,9 +7,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from validate_docs import active_workstream_ids_from_ledger  # noqa: E402
+from validate_docs import (  # noqa: E402
+    active_workstream_ids_from_ledger,
+    active_workstream_states_from_ledger,
+    checkpoint_execution_state,
+    workstream_state_matches,
+)
 from ai_auto_resume import (  # noqa: E402
     active_task_ids,
+    active_task_states,
     auto_resume_configured,
     branch_endpoint_path,
     comparison_allows_resume,
@@ -23,6 +29,7 @@ from ai_auto_resume import (  # noqa: E402
     is_recovery_branch,
     is_same_repository_pr,
     is_stale,
+    ledger_checkpoint_state_matches,
     protected_recovery_paths,
     recovery_pr_candidates,
     select_unique_candidate,
@@ -50,6 +57,38 @@ class ActiveTaskParsingTests(unittest.TestCase):
             ["M05-001", "M05-002"],
         )
 
+    def test_ledger_state_parser_preserves_the_state_not_only_the_task_id(self) -> None:
+        ledger = (
+            "- **M05-001** — IN_PROGRESS (implementation active)\\n"
+            "- **M05-002** — BLOCKED (awaiting dependency)\\n"
+        )
+        expected = {"M05-001": "IN_PROGRESS", "M05-002": "BLOCKED"}
+        self.assertEqual(active_workstream_states_from_ledger(ledger), expected)
+        self.assertEqual(active_task_states(ledger), expected)
+        self.assertEqual(
+            active_workstream_ids_from_ledger(ledger),
+            ["M05-001", "M05-002"],
+        )
+
+    def test_ledger_and_checkpoint_states_must_match(self) -> None:
+        self.assertTrue(ledger_checkpoint_state_matches("IN_PROGRESS", "ACTIVE"))
+        self.assertTrue(ledger_checkpoint_state_matches("BLOCKED", "BLOCKED"))
+        self.assertFalse(ledger_checkpoint_state_matches("IN_PROGRESS", "BLOCKED"))
+        self.assertFalse(ledger_checkpoint_state_matches("BLOCKED", "ACTIVE"))
+        self.assertFalse(ledger_checkpoint_state_matches("READY", "ACTIVE"))
+
+    def test_checkpoint_status_rejects_conflicting_markers(self) -> None:
+        consistent = (
+            "Execution status: ACTIVE\\n"
+            "Execution status: ACTIVE\\n"
+        )
+        conflicting = (
+            "Execution status: ACTIVE\\n"
+            "Execution status: BLOCKED\\n"
+        )
+        self.assertEqual(checkpoint_execution_state(consistent), "ACTIVE")
+        self.assertIsNone(checkpoint_execution_state(conflicting))
+
     def test_auto_resume_requires_explicit_secret_configured_flag(self) -> None:
         self.assertTrue(auto_resume_configured("true"))
         self.assertTrue(auto_resume_configured(" TRUE "))
@@ -70,6 +109,12 @@ class ActiveTaskParsingTests(unittest.TestCase):
         self.assertFalse(comparison_allows_resume({"status": "diverged", "behind_by": 2}))
         self.assertFalse(comparison_allows_resume({"status": "ahead", "behind_by": 1}))
         self.assertFalse(comparison_allows_resume({"status": "ahead"}))
+
+    def test_ledger_state_and_checkpoint_state_mapping_is_strict(self) -> None:
+        self.assertTrue(ledger_checkpoint_state_matches("IN_PROGRESS", "ACTIVE"))
+        self.assertTrue(ledger_checkpoint_state_matches("BLOCKED", "BLOCKED"))
+        self.assertFalse(ledger_checkpoint_state_matches("IN_PROGRESS", "BLOCKED"))
+        self.assertFalse(ledger_checkpoint_state_matches("BLOCKED", "ACTIVE"))
 
     def test_resume_state_guard_allows_active_and_blocked_but_not_paused(self) -> None:
         self.assertTrue(execution_state_allows_resume("ACTIVE"))
