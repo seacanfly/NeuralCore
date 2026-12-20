@@ -81,6 +81,11 @@ impl SlotAllocator {
     pub(crate) fn from_snapshot(
         snapshot: SlotAllocatorSnapshot,
     ) -> Result<Self, GraphSnapshotError> {
+        if snapshot.slots.len() > u32::MAX as usize {
+            return Err(GraphSnapshotError::ResourceLimitExceeded(
+                "allocator slot count",
+            ));
+        }
         let mut seen = std::collections::BTreeSet::new();
         for slot in &snapshot.free {
             if !seen.insert(*slot) {
@@ -116,12 +121,15 @@ impl SlotAllocator {
                     "retired slot must have maximum generation",
                 ));
             }
-            if !state.occupied && !state.retired && !seen.contains(&(index as u32)) {
+            let slot_index = u32::try_from(index).map_err(|_| {
+                GraphSnapshotError::ResourceLimitExceeded("allocator slot count")
+            })?;
+            if !state.occupied && !state.retired && !seen.contains(&slot_index) {
                 return Err(GraphSnapshotError::InvalidAllocatorState(
                     "reusable slot is missing from free list",
                 ));
             }
-            if state.occupied && seen.contains(&(index as u32)) {
+            if state.occupied && seen.contains(&slot_index) {
                 return Err(GraphSnapshotError::InvalidAllocatorState(
                     "occupied slot appears in free list",
                 ));
