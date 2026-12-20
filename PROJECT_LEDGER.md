@@ -4,7 +4,7 @@
 
 | 項目 | 本次已核實結果 |
 |---|---|
-| Repository | seacanfly/NeuralCore（Private），default branch main |
+| Repository | seacanfly/NeuralCore（Public），default branch main |
 | Main SHA after M05 planning merge (2026-12-21) | ea3c6eaf492ad471542caf514de52dd15b5a7a15；每次任務開始仍須 fetch live main |
 | Main branch protection | protected=false；依 GOV-EXC-001 豁免，必須執行 PR／CI／Verifier／Integrator 補償流程 |
 | Latest main Documentation CI | [Run 50645476960](https://github.com/seacanfly/NeuralCore/actions/runs/50645476960)；Windows／Ubuntu PASS，main ea3c6ea |
