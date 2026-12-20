@@ -46,7 +46,9 @@ jobs:
 
       - name: Export Rust toolchain metadata for benchmarks
         shell: bash
-        run: echo "NEURALCORE_RUSTC_VERSION=$(rustc --version)" >> "$GITHUB_ENV"
+        run: |
+          echo "NEURALCORE_RUSTC_VERSION=$(rustc --version)" >> "$GITHUB_ENV"
+          echo "NEURALCORE_CARGO_VERSION=$(cargo --version)" >> "$GITHUB_ENV"
 
       - name: Check formatting
         run: cargo fmt --all -- --check
