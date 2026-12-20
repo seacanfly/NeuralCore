@@ -186,6 +186,7 @@ fn top_k_uses_score_then_neuron_id_and_seed_counts_in_global_budget() {
     );
 
     assert_eq!(report.stats.activated, 3);
+    assert_eq!(report.activated_ids, vec![seed, b, a]);
     assert!(
         report
             .trace
