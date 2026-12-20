@@ -140,6 +140,10 @@ def comparison_allows_resume(result: dict[str, Any]) -> bool:
     )
 
 
+def auto_resume_configured(value: str | None) -> bool:
+    return bool(value and value.strip().lower() == "true")
+
+
 def execution_state_allows_resume(status: str | None) -> bool:
     # BLOCKED tasks may be re-evaluated, but the agent must obey their recorded
     # blocker/Gate and cannot promote the task merely by restarting.
@@ -350,7 +354,11 @@ def detect(gh: GitHub, args: argparse.Namespace) -> int:
     workflow_sha = os.environ.get("WORKFLOW_RUN_HEAD_SHA", "")
     force = os.environ.get("FORCE_RESUME", "false").lower() == "true"
 
-    if mode == "workflow_run" and (not workflow_branch or not workflow_sha):
+    enabled = auto_resume_configured(os.environ.get("AUTO_RESUME_ENABLED", "false"))
+    if not enabled:
+        candidate = None
+        reason = "OPENAI_API_KEY secret is not configured; detection only, no attempt recorded"
+    elif mode == "workflow_run" and (not workflow_branch or not workflow_sha):
         candidate = None
         reason = "workflow_run did not provide an exact branch and SHA"
     else:
