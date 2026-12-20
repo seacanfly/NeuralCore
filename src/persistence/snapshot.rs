@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 use crate::contracts::NeuronModel;
-use crate::domain::{CoreConfig, LifParameters, NeuronId, NeuronState, NeuronError};
+use crate::domain::{CoreConfig, LifParameters, NeuronId, NeuronState};
 use crate::graph::{GraphSnapshotError, SparseGraph, SparseGraphSnapshot};
 use crate::graph::IdSnapshot;
 use crate::neuron::LifNeuron;
@@ -450,10 +450,7 @@ impl NeuronStateSnapshot {
 
 #[cfg(test)]
 mod tests {
-    use std::collections::BTreeMap;
-
     use super::*;
-    use crate::neuron::LifNeuron;
 
     fn encoded_fixture() -> Vec<u8> {
         let config = CoreConfig::new("snapshot-unit").unwrap();
