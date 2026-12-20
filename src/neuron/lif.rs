@@ -48,9 +48,10 @@ impl LifNeuron {
             state.membrane_potential_mv,
             state.simulation_time_ms,
         )?;
-        if state.refractory_until_ms.is_some_and(|deadline| {
-            !deadline.is_finite() || deadline <= state.simulation_time_ms
-        }) {
+        if state
+            .refractory_until_ms
+            .is_some_and(|deadline| !deadline.is_finite() || deadline <= state.simulation_time_ms)
+        {
             return Err(NeuronError::InvalidInitialState {
                 reason: "refractory deadline must be finite and later than simulation time",
             });

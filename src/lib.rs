@@ -32,8 +32,8 @@ pub use domain::{
     SynapseRemovalReport,
 };
 pub use graph::{GraphSnapshotError, SparseGraph};
-pub use persistence::{RestoredNetwork, SnapshotCodec, SnapshotError, SnapshotLimits};
 pub use neuron::LifNeuron;
+pub use persistence::{RestoredNetwork, SnapshotCodec, SnapshotError, SnapshotLimits};
 pub use runtime::NeuralCore;
 pub use simulation::{BatchError, run_sequence};
 

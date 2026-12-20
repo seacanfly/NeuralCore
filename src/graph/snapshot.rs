@@ -24,18 +24,31 @@ pub enum GraphSnapshotError {
 impl Display for GraphSnapshotError {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::ActiveContinuation => write!(f, "cannot snapshot while an activation continuation is outstanding"),
-            Self::InvalidAllocatorState(reason) => write!(f, "invalid ID allocator state: {reason}"),
+            Self::ActiveContinuation => write!(
+                f,
+                "cannot snapshot while an activation continuation is outstanding"
+            ),
+            Self::InvalidAllocatorState(reason) => {
+                write!(f, "invalid ID allocator state: {reason}")
+            }
             Self::DuplicateNeuron => write!(f, "snapshot contains a duplicate neuron ID"),
             Self::DuplicateSynapse => write!(f, "snapshot contains a duplicate synapse ID"),
             Self::DuplicateEdge => write!(f, "snapshot contains a duplicate directed edge"),
-            Self::InvalidReference(reason) => write!(f, "snapshot contains an invalid graph reference: {reason}"),
-            Self::InvalidWeight => write!(f, "snapshot synapse weight must be finite and non-negative"),
+            Self::InvalidReference(reason) => {
+                write!(f, "snapshot contains an invalid graph reference: {reason}")
+            }
+            Self::InvalidWeight => {
+                write!(f, "snapshot synapse weight must be finite and non-negative")
+            }
             Self::InvalidDelay => write!(f, "snapshot synapse delay must be greater than zero"),
             Self::InvalidPendingEvent(id) => write!(f, "snapshot pending event {id} is invalid"),
             Self::InvalidEventId => write!(f, "snapshot next event ID is invalid"),
-            Self::DuplicateEventId(id) => write!(f, "snapshot contains duplicate pending event ID {id}"),
-            Self::ResourceLimitExceeded(name) => write!(f, "snapshot resource limit exceeded: {name}"),
+            Self::DuplicateEventId(id) => {
+                write!(f, "snapshot contains duplicate pending event ID {id}")
+            }
+            Self::ResourceLimitExceeded(name) => {
+                write!(f, "snapshot resource limit exceeded: {name}")
+            }
         }
     }
 }

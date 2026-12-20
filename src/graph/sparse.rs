@@ -1,8 +1,8 @@
 //! Sparse directed graph and deterministic delayed spike-event scheduler.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use crate::domain::{
     CancellationReason, CancelledSynapticEvent, DeliveredSynapticEvent, GraphError, GraphStats,
@@ -309,15 +309,18 @@ impl SparseGraph {
             {
                 return Err(GraphSnapshotError::InvalidPendingEvent(record.event_id));
             }
-            pending.entry(delivery_step).or_default().push(ScheduledSynapticEvent {
-                event_id: record.event_id,
-                source,
-                target,
-                synapse_id,
-                emitted_at_step,
-                delivery_step,
-                signed_current_na: record.signed_current_na,
-            });
+            pending
+                .entry(delivery_step)
+                .or_default()
+                .push(ScheduledSynapticEvent {
+                    event_id: record.event_id,
+                    source,
+                    target,
+                    synapse_id,
+                    emitted_at_step,
+                    delivery_step,
+                    signed_current_na: record.signed_current_na,
+                });
         }
         for events in pending.values_mut() {
             events.sort_by_key(|event| event.event_id);
@@ -877,9 +880,11 @@ impl Drop for ContinuationLease {
         let snapshot = graph.snapshot().unwrap();
         let restored = SparseGraph::from_snapshot(snapshot).unwrap();
 
-        assert!(!Arc::ptr_eq(&graph.identity_token(), &restored.identity_token()));
+        assert!(!Arc::ptr_eq(
+            &graph.identity_token(),
+            &restored.identity_token()
+        ));
         assert_eq!(restored.mutation_revision(), 0);
         assert!(restored.query_neuron(neuron).is_ok());
     }
-
 }

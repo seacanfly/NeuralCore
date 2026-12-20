@@ -54,9 +54,9 @@ impl SlotAllocator {
     }
 
     pub(crate) fn is_live(&self, slot: u32, generation: u32) -> bool {
-        self.slots.get(slot as usize).is_some_and(|state| {
-            state.occupied && !state.retired && state.generation == generation
-        })
+        self.slots
+            .get(slot as usize)
+            .is_some_and(|state| state.occupied && !state.retired && state.generation == generation)
     }
 
     pub(crate) fn occupied_count(&self) -> usize {
@@ -121,9 +121,8 @@ impl SlotAllocator {
                     "retired slot must have maximum generation",
                 ));
             }
-            let slot_index = u32::try_from(index).map_err(|_| {
-                GraphSnapshotError::ResourceLimitExceeded("allocator slot count")
-            })?;
+            let slot_index = u32::try_from(index)
+                .map_err(|_| GraphSnapshotError::ResourceLimitExceeded("allocator slot count"))?;
             if !state.occupied && !state.retired && !seen.contains(&slot_index) {
                 return Err(GraphSnapshotError::InvalidAllocatorState(
                     "reusable slot is missing from free list",
@@ -228,5 +227,4 @@ mod tests {
             Err(GraphSnapshotError::InvalidAllocatorState(_))
         ));
     }
-
 }

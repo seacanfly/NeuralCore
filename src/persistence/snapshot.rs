@@ -13,8 +13,8 @@ use sha2::{Digest, Sha256};
 
 use crate::contracts::NeuronModel;
 use crate::domain::{CoreConfig, LifParameters, NeuronId, NeuronState};
-use crate::graph::{GraphSnapshotError, SparseGraph, SparseGraphSnapshot};
 use crate::graph::IdSnapshot;
+use crate::graph::{GraphSnapshotError, SparseGraph, SparseGraphSnapshot};
 use crate::neuron::LifNeuron;
 
 const MAGIC: [u8; 10] = *b"NCORE\0SNAP";
@@ -46,19 +46,33 @@ impl Display for SnapshotError {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::InvalidMagic => write!(f, "invalid snapshot magic"),
-            Self::UnsupportedFormatVersion(version) => write!(f, "unsupported snapshot format version {version}"),
-            Self::UnsupportedSchemaVersion(version) => write!(f, "unsupported snapshot schema version {version}"),
+            Self::UnsupportedFormatVersion(version) => {
+                write!(f, "unsupported snapshot format version {version}")
+            }
+            Self::UnsupportedSchemaVersion(version) => {
+                write!(f, "unsupported snapshot schema version {version}")
+            }
             Self::TruncatedHeader => write!(f, "snapshot header is truncated"),
-            Self::PayloadLengthMismatch => write!(f, "snapshot payload length does not match header"),
+            Self::PayloadLengthMismatch => {
+                write!(f, "snapshot payload length does not match header")
+            }
             Self::TrailingData => write!(f, "snapshot contains trailing data"),
             Self::ChecksumMismatch => write!(f, "snapshot payload checksum mismatch"),
             Self::InvalidGeneration => write!(f, "snapshot generation must be greater than zero"),
-            Self::ResourceLimitExceeded(name) => write!(f, "snapshot resource limit exceeded: {name}"),
+            Self::ResourceLimitExceeded(name) => {
+                write!(f, "snapshot resource limit exceeded: {name}")
+            }
             Self::InvalidPayload(reason) => write!(f, "snapshot payload is invalid: {reason}"),
             Self::InvalidCoreConfig => write!(f, "snapshot core configuration is invalid"),
-            Self::InvalidNeuronModel(reason) => write!(f, "snapshot neuron model is invalid: {reason}"),
-            Self::InvalidModelReference => write!(f, "snapshot neuron model references a missing graph neuron"),
-            Self::DuplicateNeuronModel => write!(f, "snapshot contains duplicate neuron model state"),
+            Self::InvalidNeuronModel(reason) => {
+                write!(f, "snapshot neuron model is invalid: {reason}")
+            }
+            Self::InvalidModelReference => {
+                write!(f, "snapshot neuron model references a missing graph neuron")
+            }
+            Self::DuplicateNeuronModel => {
+                write!(f, "snapshot contains duplicate neuron model state")
+            }
             Self::Graph(error) => Display::fmt(error, f),
             Self::Neuron(reason) => write!(f, "snapshot LIF state is invalid: {reason}"),
         }
@@ -152,7 +166,13 @@ impl SnapshotCodec {
         lif_neurons: &BTreeMap<NeuronId, LifNeuron>,
         generation: u64,
     ) -> Result<Vec<u8>, SnapshotError> {
-        Self::encode_with_limits(config, graph, lif_neurons, generation, SnapshotLimits::default())
+        Self::encode_with_limits(
+            config,
+            graph,
+            lif_neurons,
+            generation,
+            SnapshotLimits::default(),
+        )
     }
 
     pub fn encode_with_limits(
@@ -293,8 +313,8 @@ impl SnapshotCodec {
             return Err(SnapshotError::ResourceLimitExceeded("LIF model count"));
         }
 
-        let config =
-            CoreConfig::new(payload.core_instance_name).map_err(|_| SnapshotError::InvalidCoreConfig)?;
+        let config = CoreConfig::new(payload.core_instance_name)
+            .map_err(|_| SnapshotError::InvalidCoreConfig)?;
         let graph = SparseGraph::from_snapshot(payload.graph)?;
         let mut lif_neurons = BTreeMap::new();
         for record in payload.lif_neurons {
@@ -353,7 +373,9 @@ impl Write for BoundedVecWriter {
         };
         if next_len > self.limit {
             self.limit_exceeded = true;
-            return Err(io::Error::other("snapshot payload exceeds configured limit"));
+            return Err(io::Error::other(
+                "snapshot payload exceeds configured limit",
+            ));
         }
         self.bytes.extend_from_slice(buffer);
         Ok(buffer.len())
@@ -447,7 +469,6 @@ impl NeuronStateSnapshot {
     }
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -483,8 +504,7 @@ mod tests {
         let encoded = encoded_fixture();
         let mut payload: serde_json::Value =
             serde_json::from_slice(&encoded[HEADER_LEN..]).unwrap();
-        payload["lif_neurons"][0]["state"]["membrane_potential_mv"] =
-            serde_json::json!(-50.0);
+        payload["lif_neurons"][0]["state"]["membrane_potential_mv"] = serde_json::json!(-50.0);
         let payload = serde_json::to_vec(&payload).unwrap();
         let corrupted = rebuild_with_payload(encoded[..HEADER_LEN].to_vec(), &payload);
 
