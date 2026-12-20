@@ -1,6 +1,6 @@
 # M05-001 Persistence Reference Fixtures v1.0.0
 
-- Status: PROPOSED — frozen by M05 Planning Gate when accepted
+- Status: FROZEN v1.0.0 logical fixture; serialized bytes/digest pending encoder implementation
 - Task: M05-001
 - ADR: docs/decisions/ADR-017-versioned-snapshots-and-atomic-commit.md
 - Purpose: deterministic logical fixtures for snapshot encode/decode, graph restore, allocator fidelity, pending-event continuation and corruption validation.
