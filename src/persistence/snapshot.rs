@@ -446,3 +446,71 @@ impl NeuronStateSnapshot {
         }
     }
 }
+
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeMap;
+
+    use super::*;
+    use crate::domain::SynapsePolarity;
+    use crate::neuron::LifNeuron;
+
+    fn encoded_fixture() -> Vec<u8> {
+        let config = CoreConfig::new("snapshot-unit").unwrap();
+        let mut graph = SparseGraph::new();
+        let neuron = graph.add_neuron().unwrap();
+        let parameters = LifParameters {
+            dt_ms: 1.0,
+            tau_m_ms: 10.0,
+            resting_potential_mv: -65.0,
+            reset_potential_mv: -65.0,
+            threshold_potential_mv: -50.0,
+            membrane_resistance_mohm: 100.0,
+            refractory_period_ms: 2.0,
+        };
+        let model = LifNeuron::new(parameters, -65.0, 0.0).unwrap();
+        let models = BTreeMap::from([(neuron, model)]);
+        let _ = SynapsePolarity::Excitatory;
+        SnapshotCodec::encode(&config, &graph, &models, 1).unwrap()
+    }
+
+    fn rebuild_with_payload(mut header: Vec<u8>, payload: &[u8]) -> Vec<u8> {
+        header[22..30].copy_from_slice(&(payload.len() as u64).to_le_bytes());
+        let digest = Sha256::digest(payload);
+        header[30..HEADER_LEN].copy_from_slice(&digest);
+        header.extend_from_slice(payload);
+        header
+    }
+
+    #[test]
+    fn decoder_rejects_non_finite_or_invalid_lif_state_after_checksum_passes() {
+        let encoded = encoded_fixture();
+        let mut payload: serde_json::Value =
+            serde_json::from_slice(&encoded[HEADER_LEN..]).unwrap();
+        payload["lif_neurons"][0]["state"]["membrane_potential_mv"] =
+            serde_json::json!(-50.0);
+        let payload = serde_json::to_vec(&payload).unwrap();
+        let corrupted = rebuild_with_payload(encoded[..HEADER_LEN].to_vec(), &payload);
+
+        assert!(matches!(
+            SnapshotCodec::decode(&corrupted),
+            Err(SnapshotError::Neuron(_))
+        ));
+    }
+
+    #[test]
+    fn decoder_rejects_unsupported_neuron_model_descriptor() {
+        let encoded = encoded_fixture();
+        let mut payload: serde_json::Value =
+            serde_json::from_slice(&encoded[HEADER_LEN..]).unwrap();
+        payload["lif_neurons"][0]["model_id"] = serde_json::json!("unknown.model");
+        let payload = serde_json::to_vec(&payload).unwrap();
+        let corrupted = rebuild_with_payload(encoded[..HEADER_LEN].to_vec(), &payload);
+
+        assert!(matches!(
+            SnapshotCodec::decode(&corrupted),
+            Err(SnapshotError::InvalidNeuronModel(_))
+        ));
+    }
+}
