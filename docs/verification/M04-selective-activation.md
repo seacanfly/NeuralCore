@@ -21,14 +21,14 @@ M03 已能讓神經元透過稀疏圖傳遞延遲事件，但不會決定哪些�
 git clone https://github.com/seacanfly/NeuralCore.git
 cd NeuralCore
 git fetch origin
-git switch --detach 5e1fb1c0a442101329044a129dd06e76f62074a2
+git switch --detach 85e8ab93d69413e922cbb2e5695d367a89d27cd8
 git status --short
 git rev-parse HEAD
 rustc --version --verbose
 cargo --version
 ```
 
-本手冊的程式碼基準 commit 是 `5e1fb1c0a442101329044a129dd06e76f62074a2`，包含 M04 程式碼、16 項 integration tests 和 benchmark metadata 改善。執行 `git rev-parse HEAD` 必須得到同一 SHA。若未來程式碼改變，必須同步更新本手冊 SHA；不能把舊 commit 的結果當成新程式碼的證據。
+本手冊的程式碼基準 commit 是 `85e8ab93d69413e922cbb2e5695d367a89d27cd8`，包含 M04 程式碼、16 項 integration tests 和 benchmark metadata 改善。執行 `git rev-parse HEAD` 必須得到同一 SHA。若未來程式碼改變，必須同步更新本手冊 SHA；不能把舊 commit 的結果當成新程式碼的證據。
 
 若使用既有 clone，先從 Repository 根目錄執行 `git status --short`。只要有任何輸出，就先保存／提交自己的工作並停止，不可直接切換分支或覆蓋檔案；只有輸出為空時，才可執行 `git fetch origin`，再按本節指定 SHA checkout。
 
@@ -62,7 +62,7 @@ cargo build --workspace --all-targets --locked
 |---|---|
 | `active_frontier_propagates_and_records_auditable_paths` | Fan-out／fan-in 傳播；驗證 active frontier、分數、深度、primary path、事件來源和突觸 ID，避免全圖掃描或 trace 缺資料。 |
 | `activation_preserves_graph_topology_and_synapse_identity` | 激活前後比較 neuron／synapse 數量、outgoing adjacency 和 SynapseId，防止激活改動 M03 圖拓撲。 |
-| `top_k_uses_score_then_neuron_id_and_seed_counts_in_global_budget` | 驗證 score 排序、同分 NeuronId tie-break、seed 計入全局預算，以及 Top-K 淘汰使用穩定 `policy_rejected` reason code。 |
+| `top_k_uses_score_then_neuron_id_and_seed_counts_in_global_budget` | 驗證 score 排序、同分 NeuronId tie-break、seed 計入全局預算、Top-K 淘汰的穩定 `policy_rejected` reason code，以及通過選擇後按 NeuronId 排程。 |
 | `signed_inhibition_and_strict_threshold_match_reference_vectors` | 驗證興奮／抑制電流加總和 threshold 嚴格大於邊界。 |
 | `input_gate_rejection_is_traced_with_stable_reason` | Gate 拒絕時必須有穩定 reason code，且候選者不得被激活。 |
 | `duplicate_seeds_and_non_quiescent_graph_are_rejected_before_mutation` | 重複 seed／非靜止圖必須在改變 graph step、pending queue 或 spike marker 前拒絕。 |
