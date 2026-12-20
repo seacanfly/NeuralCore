@@ -129,10 +129,27 @@ def main() -> int:
         ):
             if required not in manifest:
                 errors.append("Cargo.toml is missing frozen M01 setting: " + required)
-        if "[dependencies]" in manifest or "[dev-dependencies]" in manifest:
-            errors.append(
-                "M01 baseline must remain free of third-party Rust dependencies; update ADR/benchmark/validator together if this changes"
+        dependencies_match = re.search(
+            r"(?ms)^\\[dependencies\\]\\s*(.*?)(?=^\\[|\\Z)", manifest
+        )
+        dependency_names = set()
+        if dependencies_match:
+            dependency_names = set(
+                re.findall(r"^([A-Za-z0-9_-]+)\\s*=", dependencies_match.group(1), flags=re.MULTILINE)
             )
+        allowed_m05_dependencies = {"serde", "serde_json", "sha2"}
+        adr_file = ROOT / "docs/decisions/ADR-017-versioned-snapshots-and-atomic-commit.md"
+        adr_text = adr_file.read_text(encoding="utf-8") if adr_file.is_file() else ""
+        if dependency_names and (
+            dependency_names != allowed_m05_dependencies
+            or "Status: ACCEPTED for M05-001 planning" not in adr_text
+        ):
+            errors.append(
+                "Third-party Rust dependencies must be explicitly approved by ADR-017; "
+                f"found {sorted(dependency_names)}"
+            )
+        if "[dev-dependencies]" in manifest:
+            errors.append("Unapproved dev-dependencies are not allowed in the M05-001 snapshot slice")
 
     if toolchain_file.is_file():
         toolchain = toolchain_file.read_text(encoding="utf-8")
