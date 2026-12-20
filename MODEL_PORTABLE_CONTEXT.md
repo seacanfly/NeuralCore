@@ -1,14 +1,14 @@
 # NeuralCore — Portable Project Context
 
-As of 2026-12-20, **M00 / V0.0 through M03 / V0.3 are ACCEPTED and merged**. M04 planning is READY; its first implementation slice is in PR #14, branch head `e40c241c3a42ff0c2c0076168afaf0c655788a4f`. The PR is not yet verified or accepted. M05 persistence remains PLANNED without an accepted task brief/ADR/reference-vector set.
+As of 2026-12-20, **M00 / V0.0 through M03 / V0.3 are ACCEPTED and merged**. M04-001 selective sparse activation planning is READY and merged by PR #13 at `d6046cf5dce47a503d79c029f7bcbc266eceb28a`; its task brief, ADR-016 and reference vectors v1.0.0 are frozen and final Windows/Linux planning CI plus AI Verifier passed. M04 implementation has not started. M05 persistence remains PLANNED without an accepted task brief/ADR/reference-vector set.
 
 ## Current repository state
 
 - Repository: `seacanfly/NeuralCore` (private).
-- Main HEAD after documentation PR #15 merge: `8c21632c510f9019ded452ede8dd5de5244a258f`.
-- Latest main Documentation CI: run `50615009916`, Ubuntu／Windows PASS.
-- Latest main Rust CI: run `50615009930`, Ubuntu／Windows PASS; 58 tests per OS.
-- Latest main Repository Backup: run `50615009945`, artifact `17361164733`, restored to exact main HEAD above; bundle verification, clean restore and restored docs validation PASS.
+- Main HEAD after M04 planning PR #13 merge: `d6046cf5dce47a503d79c029f7bcbc266eceb28a`.
+- Latest main Documentation CI: run `50541246356`, Ubuntu／Windows PASS.
+- Latest main Rust CI: run `50541246312`, Ubuntu／Windows PASS; 58 tests per OS.
+- Latest main Repository Backup: run `50607779068`, artifact `17358528023`, restored to the exact main HEAD above; bundle SHA-256 `f38c4f4b5ae88cae4d5d673099f3d1d4e84baa705e28edbdbf499fc240c1df71`.
 - M01 accepted merge: PR #7, commit `e12782434aad2f23e4991b818457162fd6c47c1b`.
 - M02 accepted implementation: PR #9, branch `feat/M02-001-lif-neuron-dynamics`.
 - M02 tested implementation head: `84652b6b6fd9338a7ccc16ac1373f8345d5ad206`.
@@ -44,7 +44,7 @@ Accepted by Gate Review and merged in PR #9; post-merge CI and backup passed.
 
 ## Current accepted capabilities and next work
 
-M03-001 sparse graph implementation is ACCEPTED and merged by PR #11 at `f5537ed2581bad56cc1555b5d57c4946ad346d1c`. M04-001 is READY for implementation after its planning PR #13 merge. The frozen contract requires active-frontier-only processing, deterministic score aggregation using M03 event order, replaceable Top-K/threshold policy and input gate, budgets, complete path trace, resumable in-memory continuation, Recall@K and False Activation Rate measurement. M04 source/tests/demo/benchmark are in PR #14 and not yet merged into main; exact-head CI, fresh-checkout repeat, independent Verifier and implementation Gate remain pending.
+M03-001 sparse graph implementation is ACCEPTED and merged by PR #11 at `f5537ed2581bad56cc1555b5d57c4946ad346d1c`. M04-001 is READY for implementation after its planning PR #13 merge. The frozen contract requires active-frontier-only processing, deterministic score aggregation using M03 event order, replaceable Top-K/threshold policy and input gate, budgets, complete path trace, resumable in-memory continuation, Recall@K and False Activation Rate measurement. No M04 source code/tests/demo/benchmark exist on main yet.
 
 M05 persistence remains PLANNED and must receive its own task brief, ADR, reference vectors and planning Gate before implementation. M05 v1.0 is specified to snapshot only completed quiescent M04 episodes, not live continuations.
 ## AI delegation and owner boundaries

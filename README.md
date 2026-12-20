@@ -1,10 +1,10 @@
 # NeuralCore
 
-Rust-first neural computation core. M00–M03 provide an engineering/runtime baseline, a replaceable single-neuron LIF model, and a sparse directed graph with deterministic delayed spike-event delivery. M04 selective activation is in active development on PR #14; learning, persistence and cognition-related capabilities remain out of scope for the current implementation.
+Rust-first neural computation core. The current implementation is deliberately a small, testable foundation: an engineering/runtime baseline, a replaceable single-neuron LIF model, and a sparse directed graph with deterministic delayed spike-event delivery. Selective activation is the next implementation task; learning, persistence and cognition-related capabilities are not yet implemented.
 
 > **Status snapshot — 2026-12-20**  
-> Main: `8c21632c510f9019ded452ede8dd5de5244a258f` · Private GitHub repository · Default branch: `main`  
-> M00–M03 are accepted and merged. M04-001 planning is accepted and merged. **M04 implementation has begun on PR #14** at head `e40c241c3a42ff0c2c0076168afaf0c655788a4f`; it is not yet verified or accepted.
+> Main: `d6046cf5dce47a503d79c029f7bcbc266eceb28a` · Private GitHub repository · Default branch: `main`  
+> M00–M03 are accepted and merged. M04-001 planning is accepted and merged; M04 implementation has **not started**.
 
 ## Status icon legend
 
@@ -32,7 +32,7 @@ A past cancelled or superseded CI run is not a current failure. A planning Gate 
 | Generation-safe neuron/synapse IDs (M03) | ✅ | Slot/generation handles, slot reuse, stale-handle rejection and generation-overflow retirement. |
 | Directed sparse graph and synapse lifecycle (M03) | ✅ | Sparse adjacency; unique ordered source-target edge; reverse and self edges; query/update/remove; polarity, non-negative nA weight and positive integer delay. |
 | Deterministic delayed spike-event scheduler (M03) | ✅ | Transactional fan-out, sequential step drains, stable event ordering, queued-event snapshots and cancellation when graph entities are removed. |
-| Selective sparse activation and competitive inhibition (M04-001) | 🔄 | First implementation slice is on [PR #14](https://github.com/seacanfly/NeuralCore/pull/14): active-frontier engine, Top-K/threshold policy, InputGate, budgets, trace, continuation/resume, metrics, integration tests, demo and benchmark. Exact-head CI and Gate are pending; not yet accepted. |
+| Selective sparse activation and competitive inhibition (M04-001) | 🟡 | Planning Gate accepted. Frozen design covers active frontier, Top-K per region, threshold inhibition, input gates, budgets, path traces, continuation and recall/false-activation metrics. **No M04 source code or M04 tests exist on main yet.** |
 | State persistence, snapshot, restore and migration (M05) | ⏳ | Roadmap item only. No accepted M05 task brief, ADR, reference vectors or implementation exists on main. |
 | STDP/Hebbian plasticity and structural growth/pruning (M06/M07) | ⏳ | Not implemented. |
 | Knowledge/provenance, concepts/assemblies, recall, prediction and replay (M08–M12) | ⏳ | Not implemented. |
@@ -49,16 +49,16 @@ The exact feature scope, decisions and acceptance evidence are linked from [`01_
 | M01 — Rust engineering baseline | ✅ Accepted and merged | [PR #7](https://github.com/seacanfly/NeuralCore/pull/7) · [M01 Gate Review](docs/gates/M01_GATE_REVIEW_2026-12-20.md) |
 | M02 — LIF neuron dynamics | ✅ Accepted and merged | [PR #9](https://github.com/seacanfly/NeuralCore/pull/9) · [M02 Gate Review](docs/gates/M02_GATE_REVIEW_2026-12-20.md) |
 | M03 — sparse graph and event propagation | ✅ Accepted and merged | [PR #11](https://github.com/seacanfly/NeuralCore/pull/11) · [M03 Gate Review](docs/gates/M03_GATE_REVIEW_2026-12-20.md) |
-| M04 — selective sparse activation | 🔄 Implementation in progress | [PR #14](https://github.com/seacanfly/NeuralCore/pull/14) · [planning PR #13](https://github.com/seacanfly/NeuralCore/pull/13) · [M04 Planning Gate](docs/gates/M04_PLANNING_GATE_REVIEW_2026-12-20.md) · [Task brief](tasks/M04-001-sparse-activation.md) |
+| M04 — selective sparse activation | 🟡 Planning accepted; implementation next | [PR #13](https://github.com/seacanfly/NeuralCore/pull/13) · [M04 Planning Gate](docs/gates/M04_PLANNING_GATE_REVIEW_2026-12-20.md) · [Task brief](tasks/M04-001-sparse-activation.md) |
 | M05 — state persistence | ⏳ Planned | Detailed task/Gate not yet established on main. |
 
 ### Latest verified main CI and backup
 
 The following runs target the exact current main commit shown above:
 
-- [Documentation CI #50615009916](https://github.com/seacanfly/NeuralCore/actions/runs/50615009916) — Windows and Ubuntu passed.
-- [Rust CI #50615009930](https://github.com/seacanfly/NeuralCore/actions/runs/50615009930) — Windows and Ubuntu passed.
-- [Repository Backup #50615009945](https://github.com/seacanfly/NeuralCore/actions/runs/50615009945) — successful bundle verification, clean restore and restored documentation validation. Artifact: `17361164733`; restored HEAD: `8c21632c510f9019ded452ede8dd5de5244a258f`.
+- [Documentation CI #50541246356](https://github.com/seacanfly/NeuralCore/actions/runs/50541246356) — Windows and Ubuntu passed.
+- [Rust CI #50541246312](https://github.com/seacanfly/NeuralCore/actions/runs/50541246312) — Windows and Ubuntu passed.
+- [Repository Backup #50607779068](https://github.com/seacanfly/NeuralCore/actions/runs/50607779068) — successful bundle verification, clean restore and restored documentation validation. Artifact: `17358528023`; restored HEAD: `d6046cf5dce47a503d79c029f7bcbc266eceb28a`; bundle SHA-256: `f38c4f4b5ae88cae4d5d673099f3d1d4e84baa705e28edbdbf499fc240c1df71`.
 
 ## Automated test coverage on main
 
@@ -209,49 +209,9 @@ cargo bench --bench sparse_graph_baseline --locked
 
 The LIF benchmark runs five repetitions of 1,000,000 steps. The sparse graph benchmark uses 1,000/5,000 and 10,000/50,000 neuron/synapse fixtures and five repetitions. Its correctness checks require exactly 5,750 and 57,500 events scheduled and delivered, with zero pending events after the final drain. Throughput and memory numbers vary by hardware; they are informational and have no pass/fail performance threshold.
 
-### 6. M04 implementation-branch manual reproduction (PR #14; not yet accepted)
+### 6. M04 manual test status
 
-M04 code, tests, demo and benchmark are currently on `feat/M04-001-sparse-activation`, not yet merged into `main`. Current PR #14 head: `e40c241c3a42ff0c2c0076168afaf0c655788a4f`. Exact-head Windows/Linux CI, fresh-checkout repeat, AI Verifier and implementation Gate are pending.
-
-The superseded head `b943d75d7e228b45579323c429d741ecfba9f7a2` failed compilation because of missing public domain re-exports and a shadowed test helper. Both fixes are in `e40c241c3a42ff0c2c0076168afaf0c655788a4f`; CI must rerun on this exact head before recording PASS.
-
-Fetch and switch to the branch:
-
-~~~bash
-git fetch origin
-git switch --track origin/feat/M04-001-sparse-activation
-~~~
-
-If the local branch already exists, use `git switch feat/M04-001-sparse-activation`.
-
-Run formatting and the complete M04 integration suite:
-
-~~~bash
-cargo fmt --all -- --check
-cargo test --test sparse_activation --locked -- --nocapture
-~~~
-
-The 11 current test cases cover active-frontier propagation and paths; Top-K ordering and ID tie-break; signed inhibition and strict threshold; InputGate rejection; duplicate seeds and non-quiescent graph validation; per-step event budget; depth/region budgets; continuation equivalence; 100-run determinism; Recall@K/False Activation Rate; and zero-step suspension / wrong-graph resume rejection.
-
-Run the trace Demo:
-
-~~~bash
-cargo run --example sparse_activation_demo --locked
-~~~
-
-Expected final summary:
-
-~~~text
-summary activated=4 visited_nodes=4 edges=4 events=4 full_graph_scans=0 pending_events=0 current_step=2
-~~~
-
-Run the 100k/1M sparse-noise benchmark (five repetitions per fixture):
-
-~~~bash
-cargo bench --bench sparse_activation_baseline --locked
-~~~
-
-Expected correctness values for both fixtures: 100 visited nodes, 99 processed edges/events, 100 activated nodes, Recall@K = 1.0, False Activation Rate = 0.0 and full graph scans = 0. Runtime and memory results vary by host and are informational. These are frozen expected fixture values, not yet recorded PASS results.
+M04 has a frozen planning contract but no implementation, example, benchmark or `tests/sparse_activation.rs` on main yet. Therefore there is currently **no M04 manual reproduction command**. Once implementation is merged, this section and the feature table must be updated with the actual demo, targeted tests, expected trace, metrics and exact CI evidence. Do not treat planning vectors as a passing implementation test.
 
 ## Build and CI details
 
@@ -261,7 +221,7 @@ The pinned toolchain and build matrix are documented in [`docs/BUILDING_AND_TEST
 - Ubuntu 24.04 / `x86_64-unknown-linux-gnu`.
 - Locked Cargo commands; no third-party Rust dependencies in M00–M03.
 
-CI runs formatting, all-target check, Clippy with warnings denied, tests, rustdoc, all-target build, CLI smoke, LIF demo/benchmark and sparse-graph demo/benchmark on both operating systems. PR #14 additionally adds the M04 activation Demo and 100k/1M benchmark to Rust CI; its exact-head results are pending. There is no deployment/CD pipeline at this stage.
+CI runs formatting, all-target check, Clippy with warnings denied, tests, rustdoc, all-target build, CLI smoke, LIF demo/benchmark and sparse-graph demo/benchmark on both operating systems. There is no deployment/CD pipeline at this stage.
 
 ## Repository governance and scope boundaries
 

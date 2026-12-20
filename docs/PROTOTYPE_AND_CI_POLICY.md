@@ -1,6 +1,6 @@
 # Prototype, Testing, CI and CD Policy
 
-> Binding repository policy. Current baseline: M00–M03 are ACCEPTED and merged. M04-001 planning Gate is READY and PR #13 is merged at `d6046cf5dce47a503d79c029f7bcbc266eceb28a`; final Windows/Linux Documentation/Rust CI and AI planning verifier passed. M04 implementation is IN_PROGRESS on PR #14; source/tests/demo/benchmark exist on that branch but exact-head CI and implementation Gate are pending. M05 remains PLANNED.
+> Binding repository policy. Current baseline: M00–M03 are ACCEPTED and merged. M04-001 planning Gate is READY and PR #13 is merged at `d6046cf5dce47a503d79c029f7bcbc266eceb28a`; final Windows/Linux Documentation/Rust CI and AI planning verifier passed. M04 implementation has not started; no activation source/tests/demo/benchmark exist yet. M05 remains PLANNED.
 
 
 ## 1. Decision summary

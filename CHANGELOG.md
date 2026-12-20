@@ -1,12 +1,5 @@
 # Changelog
 
-## Unreleased — M04 selective sparse activation (IN_PROGRESS)
-
-- Implementation PR #14 adds the first active-frontier activation slice, policies/gate, budgets, trace, continuation, metrics, integration tests, Demo and sparse-scaling benchmark.
-- M04 exact-head Windows/Linux CI, fresh-checkout repeat, independent Verifier and implementation Gate remain pending; no M04 capability is marked accepted.
-- README separates accepted main coverage from the M04 implementation branch and includes manual commands and expected output.
-
-
 ## 0.4.0 planning baseline — M04 selective sparse activation (READY)
 
 - M04-001 planning brief, ADR-016 and reference vectors/benchmark v1.0.0 frozen before implementation.

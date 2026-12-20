@@ -7,11 +7,11 @@
 
 | 欄位 | 值 |
 |---|---|
-| 專案當前階段 | M04 / V0.4 — 選擇性稀疏激活（IN_PROGRESS；planning Gate READY；implementation PR #14 active） |
+| 專案當前階段 | M04 / V0.4 — 選擇性稀疏激活（READY；M04-001 planning Gate ACCEPTED、PR #13 merged；implementation not started） |
 | M00 Gate | **ACCEPTED**；Gate Review merged in PR #6 |
-| Current main HEAD | `8c21632c510f9019ded452ede8dd5de5244a258f`；M04 planning PR #13 and docs PR #15 merged; M00–M03 accepted |
-| 核心實作 | M02 LIF and M03 sparse graph/event scheduler are ACCEPTED and merged; M04 planning is READY and the first activation source/tests/demo/benchmark slice is in active PR #14; exact-head verification pending; M05 persistence remains PLANNED. Modular hot-swap remains architecture specification only. |
-| Active capability task | M04-001 selective sparse activation；IN_PROGRESS on PR #14; branch `feat/M04-001-sparse-activation` head `e40c241c3a42ff0c2c0076168afaf0c655788a4f`; exact-head validation pending. |
+| Current main HEAD | `d6046cf5dce47a503d79c029f7bcbc266eceb28a`；M04 planning PR #13 merged; M00–M03 accepted |
+| 核心實作 | M02 LIF and M03 sparse graph/event scheduler are ACCEPTED and merged; M04-001 specification is READY but no activation source/tests/demo/benchmark exist yet; M05 persistence remains PLANNED. Modular hot-swap remains architecture specification only. |
+| Active capability task | M04-001 selective sparse activation；READY after M04 planning PR #13 merged; implementation branch is `feat/M04-001-sparse-activation` and currently equals main (no implementation commits yet). |
 | GitHub repository | [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore)，Private |
 | 預設分支 | `main` |
 | M00-003 / PR #5 | **VERIFIED / MERGED**；[PR #5](https://github.com/seacanfly/NeuralCore/pull/5)；merge commit `bf4b3b90b5b26f7e7a97175aaed5239c3a83d7ff` |
@@ -19,9 +19,9 @@
 | PR #5 AI Verifier | PASS；review record ID `6425753675` |
 | PR #5 exact-head CI | [Run 50526926199](https://github.com/seacanfly/NeuralCore/actions/runs/50526926199)；Ubuntu／Windows 均 success |
 | PR #5 merge commit push CI | [Run 50527229776](https://github.com/seacanfly/NeuralCore/actions/runs/50527229776)；Ubuntu／Windows 均 success |
-| Latest main backup | [Run 50615009945](https://github.com/seacanfly/NeuralCore/actions/runs/50615009945)；artifact `17361164733`；restored to `8c21632c510f9019ded452ede8dd5de5244a258f`；bundle verification / clean restore / docs validation PASS |
-| Latest main Documentation CI | [Run 50615009916](https://github.com/seacanfly/NeuralCore/actions/runs/50615009916)；Ubuntu／Windows success on `8c21632c510f9019ded452ede8dd5de5244a258f` |
-| Latest main Rust CI | [Run 50615009930](https://github.com/seacanfly/NeuralCore/actions/runs/50615009930)；Ubuntu／Windows success on `8c21632c510f9019ded452ede8dd5de5244a258f`；58 tests per OS |
+| Latest main backup | [Run 50607779068](https://github.com/seacanfly/NeuralCore/actions/runs/50607779068)；artifact `17358528023`；restored to `d6046cf5dce47a503d79c029f7bcbc266eceb28a`；bundle SHA-256 `f38c4f4b5ae88cae4d5d673099f3d1d4e84baa705e28edbdbf499fc240c1df71` |
+| Latest main Documentation CI | [Run 50541246356](https://github.com/seacanfly/NeuralCore/actions/runs/50541246356)；Ubuntu／Windows success on `d6046cf5dce47a503d79c029f7bcbc266eceb28a` |
+| Latest main Rust CI | [Run 50541246312](https://github.com/seacanfly/NeuralCore/actions/runs/50541246312)；Ubuntu／Windows success on `d6046cf5dce47a503d79c029f7bcbc266eceb28a`；58 tests per OS |
 | M02 exact-head Rust CI | [Run 50534950415](https://github.com/seacanfly/NeuralCore/actions/runs/50534950415)；Ubuntu + Windows success on `84652b6b6fd9338a7ccc16ac1373f8345d5ad206` |
 | M02 exact-head Documentation CI | [Run 50534950527](https://github.com/seacanfly/NeuralCore/actions/runs/50534950527)；Ubuntu + Windows success on the same PR head |
 | M01 PR-head Rust CI | [Run 50532012808](https://github.com/seacanfly/NeuralCore/actions/runs/50532012808)；Ubuntu 24.04 + Windows 2025；both success；PR head `fdc0f53eafc514e3f155a044d57ed75f7766a872` |
@@ -136,8 +136,8 @@ Owner-reserved actions remain as defined in GOV-AUTONOMY-001: final-goal changes
 
 ### M04-001 — Selective sparse activation and competitive inhibition
 
-- Planning Status: READY (Planning Gate only). Implementation Status: IN_PROGRESS on PR #14; not yet VERIFIED/ACCEPTED.
-- Planning PR #13 merged before documentation PR #15; current main is `8c21632c510f9019ded452ede8dd5de5244a258f`.
+- Status: READY for implementation; implementation has not started.
+- Planning PR #13 merged at main commit `d6046cf5dce47a503d79c029f7bcbc266eceb28a`.
 - Frozen task: `tasks/M04-001-sparse-activation.md`.
 - Frozen decision: `docs/decisions/ADR-016-sparse-activation-frontier-and-selection.md`.
 - Frozen reference vectors: `docs/benchmarks/M04-001-sparse-activation-reference-vectors.md` v1.0.0.
@@ -146,8 +146,8 @@ Owner-reserved actions remain as defined in GOV-AUTONOMY-001: final-goal changes
 - Exact-head Documentation CI: run `50541120645`, Ubuntu/Windows PASS.
 - Exact-head Rust CI: run `50541120650`, Ubuntu/Windows PASS.
 - AI Verifier planning review: PASS; PR comments `7874875287` and `7874899883`.
-- Implementation PR #14: `feat/M04-001-sparse-activation` head `e40c241c3a42ff0c2c0076168afaf0c655788a4f`; branch was based on pre-docs main `d6046cf` and is being synchronized with current main `8c21632` before exact-head retest.
-- PR #14 first slice adds active-frontier-only event processing, M03 scheduler reuse, deterministic scoring and paths, Top-K/threshold policies, input gates, depth/event/activation/region/step budgets, trace, continuation, Recall@K and False Activation Rate. Exact-head CI is pending; it is not accepted.
+- `feat/M04-001-sparse-activation` was observed at the same commit as main when this ledger was refreshed; create/fast-forward the implementation branch from the new main before coding.
+- M04 implements active-frontier-only event processing, M03 scheduler reuse, deterministic scoring and paths, Top-K/threshold policies, input gates, depth/event/activation/region/step budgets, trace, continuation, Recall@K and False Activation Rate. No M04 runtime implementation is present yet.
 
 ### Accepted capability history
 
@@ -161,13 +161,3 @@ Owner-reserved actions remain as defined in GOV-AUTONOMY-001: final-goal changes
 M05 remains PLANNED. There is no accepted M05 task brief, ADR, reference-vector set or planning Gate on main. The older `planning/M05-001-state-persistence` branch is stale (behind main by one commit) and is not treated as an active workstream. Re-audit and freeze M05 planning separately before any implementation.
 
 The AI Technical Lead owns implementation and technical choices. The Owner does not review source code or perform routine Git operations/merge approvals.
-
-
-## 8. Current recovery / implementation checkpoint (2026-12-20)
-
-- Current main: `8c21632c510f9019ded452ede8dd5de5244a258f`; docs PR #15 merged and passed exact-head Windows/Linux Documentation/Rust CI; latest main CI runs `50615009916` / `50615009930`; Repository Backup `50615009945`, artifact `17361164733`.
-- M04 implementation PR: [#14](https://github.com/seacanfly/NeuralCore/pull/14), branch head `e40c241c3a42ff0c2c0076168afaf0c655788a4f`.
-- CI on superseded head `b943d75d7e228b45579323c429d741ecfba9f7a2` failed to compile due missing public domain re-exports and helper shadowing. Those exact errors were corrected in `e40c241`; new exact-head CI has not yet been run.
-- M04 has 11 integration test cases, a deterministic Demo and a 100k/1M benchmark harness in the implementation branch. None may be reported PASS until new exact-head Windows/Linux CI executes them.
-- Manual reproduction commands and expected output are in README under “M04 implementation-branch manual reproduction”.
-- Local-only owner working-tree changes cannot be read through GitHub; only remote refs and committed files are verified.

@@ -2,9 +2,9 @@
 
 > 狀態基準日：2026-12-20
 > 文件基線：0.6.1（AI-operated Git / adaptive planning）
-> 當前能力階段：M04 / V0.4 — 選擇性稀疏激活（IN_PROGRESS；planning Gate READY；implementation PR #14 open，exact-head CI／Verifier／Gate pending）
+> 當前能力階段：M04 / V0.4 — 選擇性稀疏激活（READY；M04-001 planning Gate ACCEPTED，PR #13 已合併；實作尚未開始）
 > M00 Gate：**ACCEPTED**
-> 核心功能：M01 engineering workspace／API／CLI／CI、M02 LIF neuron 與 batch runner、M03 sparse graph／event scheduler 均已 ACCEPTED 並合併。M04-001 規格與 planning Gate 已 ACCEPTED 並合併；第一版 active-frontier source/test/demo/benchmark 已提交 PR #14，尚未驗證或接受。
+> 核心功能：M01 engineering workspace／API／CLI／CI、M02 LIF neuron 與 batch runner、M03 sparse graph／event scheduler 均已 ACCEPTED 並合併。M04-001 規格與 planning Gate 已 ACCEPTED 並合併；M04 source code 尚未開始。
 
 ## 1. 專案現況摘要
 
@@ -25,18 +25,18 @@ M01 workspace、engineering library/CLI smoke API 和測試已 ACCEPTED 並合�
 | GitHub repository | seacanfly/NeuralCore |
 | Visibility | Private |
 | Default branch | main |
-| Live main HEAD | `8c21632c510f9019ded452ede8dd5de5244a258f`（M04 planning PR #13 and docs PR #15 merged） |
+| Live main HEAD | `d6046cf5dce47a503d79c029f7bcbc266eceb28a`（M04 planning PR #13 squash merge） |
 | main branch protection | GitHub API 回報 protected:false；依 GOV-EXC-001 豁免 |
 | PR #5 | 已合併；AI-owned Git／adaptive roadmap／traceability／backup workflow |
 | PR #5 exact-head CI | Run 50526926199；Ubuntu／Windows 均 success |
 | PR #5 main push CI | Run 50527229776；Ubuntu／Windows 均 success |
-| Current-main Backup | Run 50615009945；completed/success；artifact 17361164733；restored HEAD `8c21632c510f9019ded452ede8dd5de5244a258f`；bundle verification、clean clone、docs validation PASS |
+| Current-main Backup | Run 50607779068；completed/success；artifact 17358528023；restored HEAD `d6046cf5dce47a503d79c029f7bcbc266eceb28a`；bundle SHA-256 `f38c4f4b5ae88cae4d5d673099f3d1d4e84baa705e28edbdbf499fc240c1df71` |
 | M01 post-merge Documentation CI | Run 50532117959；Ubuntu／Windows success on M01 merge tree |
 | M01 Rust CI / clean-checkout repeat | Run 50532117464；Ubuntu／Windows success on M01 merge tree；same tree as tested PR head |
 | M02 exact-head Documentation CI | Run 50534950527；Ubuntu／Windows success on `84652b6b6fd9338a7ccc16ac1373f8345d5ad206` |
 | M02 exact-head Rust CI | Run 50534950415；Ubuntu／Windows success on `84652b6b6fd9338a7ccc16ac1373f8345d5ad206` |
-| Latest main Documentation CI | Run 50615009916；Ubuntu／Windows success on `8c21632c510f9019ded452ede8dd5de5244a258f` |
-| Latest main Rust CI | Run 50615009930；Ubuntu／Windows success on `8c21632c510f9019ded452ede8dd5de5244a258f`；58 tests per OS，0 failures |
+| Latest main Documentation CI | Run 50541246356；Ubuntu／Windows success on `d6046cf5dce47a503d79c029f7bcbc266eceb28a` |
+| Latest main Rust CI | Run 50541246312；Ubuntu／Windows success on `d6046cf5dce47a503d79c029f7bcbc266eceb28a`；58 tests per OS，0 failures |
 | Release / tags | 尚無正式產品 release |
 | License | 未選擇；不得自行新增或宣稱開源 |
 
@@ -126,12 +126,4 @@ M03-001 — Sparse graph and deterministic spike-event propagation is ACCEPTED a
 - Post-merge Documentation CI: run `50539177281`; Ubuntu／Windows PASS.
 - Post-merge Rust CI: run `50539177331`; Ubuntu／Windows PASS; 58 tests per OS.
 - Repository Backup: run `50539177249`; artifact `17330263047`; clean restore and restored docs validation PASS.
-- M03 acceptance unlocked M04 and M05 planning. M04 planning is READY; implementation has started on PR #14 and is not yet accepted. M05 remains PLANNED; there is no accepted M05 task brief/ADR/reference-vector set on main.
-
-
-## M04-001 implementation status — 2026-12-20
-
-- State: IN_PROGRESS. Planning Gate READY is not the implementation Gate.
-- Active PR: [#14](https://github.com/seacanfly/NeuralCore/pull/14), branch `feat/M04-001-sparse-activation`, head `e40c241c3a42ff0c2c0076168afaf0c655788a4f`.
-- Delivered in the PR branch: `ActivationEngine`, active-frontier event propagation, Top-K/threshold policies, InputGate, budgets, activation trace, in-memory continuation/resume, quality metrics, integration tests, demo and 100k/1M benchmark.
-- Superseded head `b943d75` failed to compile due to missing root re-exports and a shadowed graph test helper; both reported errors were fixed in `e40c241`. Exact-head Windows/Linux Rust CI, fresh-checkout repeat, AI Verifier and implementation Gate remain pending.
+- M03 acceptance unlocked M04 and M05 planning. M04 is READY and selected as the next implementation task. M05 remains PLANNED; there is no accepted M05 task brief/ADR/reference-vector set on main.

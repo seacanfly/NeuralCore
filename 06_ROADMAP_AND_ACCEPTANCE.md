@@ -3,7 +3,7 @@
 > 文件版本：0.4.0  
 > 狀態基準日：2026-12-20  
 > 規範等級：**強制**  
-> 當前實作階段：**M04 / V0.4 — 選擇性稀疏激活（IN_PROGRESS；M04-001 planning Gate READY；implementation PR #14 open，尚未驗收）**
+> 當前軟體階段：**M04 / V0.4 — 選擇性稀疏激活（READY；M00–M03 已 ACCEPTED 並合併；M04-001 planning Gate 與 PR #13 已完成；implementation not started）**
 
 ## 1. 本文件的目的
 
@@ -50,7 +50,7 @@
 | 01 | M01 / V0.1 Rust 工程與品質基線 | 可重現、可測試、跨平台的 Rust workspace | `ACCEPTED`（PR #7；exact-head Documentation CI／Rust CI Windows／Linux PASS；AI Verifier PASS；Gate Review recorded） |
 | 02 | M02 / V0.2 單神經元動力學 | 正確、確定性的 LIF 神經元 | `ACCEPTED`（PR #9 merged；post-merge CI and backup PASS） |
 | 03 | M03 / V0.3 稀疏神經圖與脈衝傳播 | generation-safe IDs、有向 sparse adjacency、突觸和確定性延遲事件 | `ACCEPTED`（PR #11 merged；post-merge CI and backup PASS） |
-| 04 | M04 / V0.4 選擇性稀疏激活 | 活動前沿、抑制、激活預算與路徑追蹤 | `IN_PROGRESS`（planning PR #13 merged；implementation PR #14 active；exact-head CI／Verifier／Gate pending） |
+| 04 | M04 / V0.4 選擇性稀疏激活 | 活動前沿、抑制、激活預算與路徑追蹤 | `READY`（M04-001 brief／ADR-016／vectors v1.0.0 frozen；PR #13 merged；implementation not started） |
 | 05 | M05 / V0.5 狀態持久化與恢復 | 版本化快照、原子保存、恢復一致性 | `PLANNED` |
 | 06 | M06 / V0.6 固定拓撲突觸可塑性 | STDP、Hebbian、穩態調節 | `PLANNED` |
 | 07 | M07 / V0.7 結構可塑性 | 突觸自動形成、強化、削弱、修剪與容量限制 | `PLANNED` |
@@ -110,15 +110,15 @@
 
 ## 7. 目前真正允許做什麼
 
-M00–M03 均已 ACCEPTED 並合併。M04-001 planning PR #13 已合併；其 final Windows/Linux planning CI 和 AI planning Verifier PASS，Planning Gate READY。這是規格 Gate，不是功能驗收。M04 第一版 source/tests/demo/benchmark 已在 PR #14（head `e40c241c3a42ff0c2c0076168afaf0c655788a4f`）開發；superseded head `b943d75` 的 compile failure 已修正，最新 head exact-head CI、fresh-checkout repeat、Verifier、implementation Gate 仍 pending。
+M00–M03 均已 ACCEPTED 並合併。M04-001 planning PR #13 已合併至 main `d6046cf5dce47a503d79c029f7bcbc266eceb28a`；最終 PR head `063b58534fcd9e656c62f46f70c0469ca2a2b8a1` 的 Documentation CI（50541120645）和 Rust CI（50541120650）在 Ubuntu／Windows 全部通過，AI Verifier planning PASS，M04 Planning Gate 決議 READY。這是規格 Gate，不是 M04 功能實作驗收。M04 尚未有 source code、automated feature tests、demo 或 benchmark。
 
 當前允許：
-- M04-001 實作已開始：task brief、ADR-016、reference vectors v1.0.0 已凍結，planning PR #13 已合併；implementation PR #14 使用獨立 `feat/M04-001-sparse-activation` 分支；
+- 開始 M04-001 實作：其 task brief、ADR-016、reference vectors v1.0.0 已凍結，planning PR #13 已合併且 final Windows/Linux CI 通過；使用獨立 `feat/M04-001-sparse-activation` 分支；
 - M04 實作必須保持 active-frontier-only processing、M03 event ordering、Top-K／threshold policy、input gate、depth/event/activation/region/step budgets、trace、continuation 和 Recall@K／False Activation Rate 驗證；
 - M05 仍為 PLANNED；可以獨立建立 planning task，但在 M05 brief／ADR／vectors／acceptance thresholds 凍結並通過 planning Gate 前不得開始 M05 implementation；
 - 依 GOV-AUTONOMY-001 執行後續任務分支、PR、CI、Verifier 和 Gate。
 
-M02-001 LIF implementation 已 ACCEPTED 並合併至 main；post-merge Documentation CI、Rust CI 和 Repository Backup 均 PASS。M03-001 task brief、ADR-015、reference vectors v1.0.0 已凍結；M03 implementation is ACCEPTED and merged; post-merge CI/backup passed. M04 implementation is IN_PROGRESS on PR #14 and not yet ACCEPTED; M05 remains PLANNED without an accepted detailed task. 學習算法、知識、記憶、模型整合和認知功能尚未實作。
+M02-001 LIF implementation 已 ACCEPTED 並合併至 main；post-merge Documentation CI、Rust CI 和 Repository Backup 均 PASS。M03-001 task brief、ADR-015、reference vectors v1.0.0 已凍結；M03 implementation is ACCEPTED and merged; post-merge CI/backup passed. M04 is READY for implementation; M05 remains PLANNED without an accepted detailed task. 學習算法、知識、記憶、模型整合和認知功能尚未實作。
 
 ## 8. 權威文件
 

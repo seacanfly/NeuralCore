@@ -2,7 +2,7 @@
 
 > 文件版本：0.4.0  
 > 文件日期：2026-12-20  
-> 專案狀態：M00–M03 已 ACCEPTED 並合併；M04-001 planning Gate READY；M04 runtime implementation 正在 PR #14（head `e40c241c3a42ff0c2c0076168afaf0c655788a4f`）開發，尚未通過驗收或合併。README 單獨列出具體功能狀態、測試及手動重現手順  
+> 專案狀態：M00–M03 均已 ACCEPTED 並合併；M04-001 planning Gate READY、PR #13 已合併至 main（`d6046cf5dce47a503d79c029f7bcbc266eceb28a`），規格已凍結，實作尚未開始。README 單獨列出功能狀態、測試及手動重現手順，圖示狀態以 README legend 為準  
 > 暫定專案名稱：NeuralCore（可在不改變架構的前提下更名）
 
 ## 1. 專案一句話定義

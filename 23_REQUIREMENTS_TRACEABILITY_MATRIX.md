@@ -63,7 +63,7 @@ M03-001 is ACCEPTED by `docs/gates/M03_GATE_REVIEW_2026-12-20.md` and merged in 
 |---|---|---|
 | M04-001 selective sparse activation and competitive inhibition | FR-004; FR-015; NFR-001; NFR-002; NFR-003; NFR-005; NFR-006; NFR-008 | `tasks/M04-001-sparse-activation.md`; `docs/decisions/ADR-016-sparse-activation-frontier-and-selection.md`; `docs/benchmarks/M04-001-sparse-activation-reference-vectors.md` v1.0.0; `docs/gates/M04_PLANNING_GATE_REVIEW_2026-12-20.md` |
 
-M04-001 planning is READY and merged in PR #13; its final planning head passed Windows/Linux planning CI and AI Verifier review. The first implementation slice is in PR #14, branch head `e40c241c3a42ff0c2c0076168afaf0c655788a4f`: `src/activation`, `tests/sparse_activation.rs`, demo and benchmark now exist on that branch. A superseded head failed compilation and was corrected; current exact-head Windows/Linux CI, fresh-checkout repeat, AI Verifier and implementation Gate remain pending. FR-004 is not ACCEPTED until those gates pass.
+M04-001 planning is READY and merged in PR #13 at `d6046cf5dce47a503d79c029f7bcbc266eceb28a`. Its final planning head `063b58534fcd9e656c62f46f70c0469ca2a2b8a1` passed Windows/Linux Documentation CI `50541120645` and Rust CI `50541120650`; AI Verifier planning review PASS. This is planning acceptance only. No `src/activation`, `tests/sparse_activation.rs`, demo or benchmark implementation exists on main yet; FR-004 remains NOT IMPLEMENTED until M04 implementation and its own Gate acceptance.
 
 ## 3. 最終需求（FTS）追蹤
 
