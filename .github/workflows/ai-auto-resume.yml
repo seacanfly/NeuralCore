@@ -82,6 +82,38 @@ jobs:
         with:
           ref: ${{ needs.detect.outputs.sha }}
           persist-credentials: false
+      - name: Retrieve CI failure logs for the exact source SHA
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TASK_BRANCH: ${{ needs.detect.outputs.branch }}
+          TASK_SHA: ${{ needs.detect.outputs.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          context_file=".ai-auto-resume-ci-context.md"
+          {
+            echo "# Exact-head CI context"
+            echo "Task branch: $TASK_BRANCH"
+            echo "Task SHA: $TASK_SHA"
+            echo
+          } > "$context_file"
+          runs_json="$(gh run list --repo "$GITHUB_REPOSITORY" --branch "$TASK_BRANCH" --limit 100 --json databaseId,headSha,name,status,conclusion)"
+          failed_ids="$(printf '%s' "$runs_json" | jq -r --arg sha "$TASK_SHA" '.[] | select(.headSha == $sha and (.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out")) | .databaseId')"
+          if [ -z "$failed_ids" ]; then
+            echo "No completed failed workflow log was associated with this exact SHA." >> "$context_file"
+          else
+            while IFS= read -r run_id; do
+              [ -n "$run_id" ] || continue
+              {
+                echo
+                echo "## Failed workflow run $run_id"
+                echo
+                gh run view "$run_id" --repo "$GITHUB_REPOSITORY" --log-failed 2>&1 | head -c 100000 || true
+                echo
+              } >> "$context_file"
+            done <<< "$failed_ids"
+          fi
+          test -s "$context_file"
       - uses: openai/codex-action@72a8252ca7bc8723ad872daa57b92783c378dc11 # v1
         with:
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
@@ -96,6 +128,8 @@ jobs:
             Branch: ${{ needs.detect.outputs.branch }}
             Exact source SHA: ${{ needs.detect.outputs.sha }}
             Reason: ${{ needs.detect.outputs.reason }}
+            Read .ai-auto-resume-ci-context.md for logs from failed workflows on this exact SHA.
+            This file is transient evidence and must never be committed.
 
             First read AGENTS.md, 00_START_HERE.md, PROJECT_LEDGER.md,
             docs/AI_INTERRUPTION_RECOVERY.md, docs/FEATURE_VERIFICATION_STANDARD.md,
@@ -109,6 +143,8 @@ jobs:
             scripts/ai_auto_resume.py, or tests/test_ai_auto_resume.py. Leave edits in the
             workspace for isolated tests and independent review. If unsafe, do nothing.
           codex-args: '["--ephemeral"]'
+      - name: Remove transient CI logs before exporting the patch
+        run: rm -f .ai-auto-resume-ci-context.md
       - id: patch
         shell: bash
         run: |
