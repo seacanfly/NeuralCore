@@ -888,7 +888,6 @@ fn failed_graph_mutation_does_not_invalidate_continuation() {
     assert_eq!(resumed.stats.activated, 2);
 }
 
-
 #[test]
 fn continuation_rejects_synapse_parameter_update_after_suspend() {
     let mut graph = new_graph();
