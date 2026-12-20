@@ -1,103 +1,62 @@
-# 功能驗收卡（每項可獨立驗收的能力一張）
+# 功能測試操作手冊模板（不是進度表）
 
-> 複製本檔並命名為 `<功能 ID>-FEATURE-CARD.md`。Owner-facing 部分必須用簡單中文撰寫。
+> 複製本文件，建立 docs/verification/<FEATURE-ID>-<feature-name>.md。  
+> **本文件只描述如何理解和測試一項功能，不維護功能進度狀態。**  
+> 完成後，將這份手冊的連結放進唯一進度表 docs/FEATURE_VERIFICATION_CATALOG.md。不要在 README 或其他文件再複製功能列。
 
-## 1. 功能識別
+## 1. 測試這份文件解決什麼
 
-- Feature ID：
-- Milestone：
-- Requirement IDs：
-- Status：`PLANNED | READY | IN_PROGRESS | IMPLEMENTED | VERIFIED | ACCEPTED | BLOCKED`
-- Branch / exact commit：
-- Owner-facing title：
+用簡單中文說明功能做什麼、為什麼需要、沒有它會遇到什麼問題。避免只有算法名稱或 API 名稱。
 
-## 2. 一句話說明（白話）
+## 2. 前置條件和完整起點
 
-這個功能做什麼？
+必須自足，至少列出：
 
-## 3. 為什麼需要
+- 支援的 OS／版本；
+- 必要工具／精確版本／安裝方式，或如何由 Repository 自動選定；
+- 必要權限、帳號、資料、設備、環境變數；無需項目也寫清楚；
+- Repository URL、要測的 branch 和 commit；
+- 完整 clone／checkout 命令；
+- 所有命令從哪個目錄執行；
+- 若功能只在 PR branch，必須醒目標示，不得讓人誤以為 main 已有。
 
-- 要解決的問題：
-- 沒有這個功能會怎樣：
-- 使用者會觀察到什麼改變：
+不得要求 Owner 到別份文件找「前置條件」「先切哪個 branch」或補參數。
 
-## 4. 已交付的具體行為
+## 3. 執行測試
 
-| 行為 ID | 已完成行為（只寫實際存在的） | 對應程式位置 | 還沒做的部分 |
-|---|---|---|---|
-| F-01 | | | |
+列出從指定起點開始可直接複製的完整命令。每個命令必須有全部必要參數；若依賴上一條命令，完整列出前一條步驟。
 
-## 5. 自動測試對照表
+區分以下類型：
+- Automated test：程式自動判斷行為是否正確；
+- Manual smoke：人手確認可觀察行為；
+- Demo：示範功能如何使用；
+- Benchmark：衡量時間／記憶體／規模成本。
 
-| Test ID | 測試檔案／函式名稱 | 測試輸入／情境 | 為什麼要測（防止什麼錯） | 精確命令 | 預期結果 | 實際狀態／證據 |
-|---|---|---|---|---|---|---|
-| T-01 | | | | | | NOT RUN |
+不得把 Demo 或 Benchmark 冒充 correctness test。
 
-要求：
-- 每個 mandatory acceptance criterion 至少對應一項測試或有理由的 N/A。
-- 測試名稱要可直接搜尋；測試目的不可只寫「驗證功能正常」。
-- 預期與實際結果分開記錄。
-- 記錄固定資料／fixture 版本、seed、OS、Rust toolchain 和 exit code。
-- 一個測試若同時驗證多個不同規則，應考慮拆開，以便 Owner 定位失敗原因。
+## 4. 每項測試在驗證什麼
 
-## 6. 手動重現步驟（Owner 可以照抄）
+| 測試 ID／精確名稱 | 測試輸入／情境 | 為什麼需要這項測試（防止哪個錯誤） |
+|---|---|---|
+| <精確名稱> | <fixture／輸入> | <具體要抓到的錯誤> |
 
-- 前置條件：
-- Repository 根目錄／需要切換的 branch：
-- 工具版本：
+每個測試名稱都要能用精確命令單獨執行，或提供一條可套用的命令格式；不能只列測試檔案。
 
-| 步驟 | 要輸入的完整命令／操作 | 預期看到什麼 | 成功判定 |
-|---|---|---|---|
-| 1 | | | |
-| 2 | | | |
+## 5. 預期結果與錯誤回報
 
-- 最後預期輸出：
-- 預期 exit code：
-- PowerShell exit code 查法：
-- Bash exit code 查法：
-- 若失敗，請提供的完整 log：
+- 正常輸出／關鍵欄位／允許浮動的硬體數值；
+- 每個命令的預期 exit code；
+- PowerShell 用 $LASTEXITCODE；Bash 用 echo $?；
+- 失敗時需要提供完整錯誤輸出、測試名稱、commit、OS、工具版本；
+- 明確寫出已知限制、未執行項目和沒有手動入口的原因。
 
-若功能沒有直接的 UI／CLI 操作入口，必須建立 Demo／example／test harness；如仍無法提供，寫明原因和替代驗證路徑，不得編造命令。
+## 6. 文件自足性檢查
 
-## 7. Demo、Benchmark 與資源（如適用）
-
-| 項目 | 設定／結果 |
-|---|---|
-| Demo 命令與目的 | |
-| Benchmark fixture／版本／checksum | |
-| Dataset／seed | |
-| OS／CPU／RAM／Rust／編譯模式 | |
-| Repetitions | |
-| Metrics／units／thresholds | |
-| Actual results | |
-| Peak working set／memory | |
-| 限制與可比較範圍 | |
-
-Demo 只展示用法；Benchmark 只證明已量測的項目。二者不可冒充自動正確性測試。
-
-## 8. 驗收證據
-
-| 項目 | 精確值／連結 |
-|---|---|
-| Tested commit SHA | |
-| PR | |
-| Windows exact-head CI | |
-| Linux exact-head CI | |
-| Fresh-checkout repeat | |
-| AI Verifier | |
-| AI Gate Manager | |
-| Known failures／NOT RUN／BLOCKED | |
-
-## 9. 限制、風險與回滾
-
-- 已知限制：
-- 未完成驗收：
-- 風險：
-- 回滾方式：
-
-## 10. Owner-facing 摘要
-
-- 這次實際完成：
-- 這次測試證明：
-- 還沒證明／尚未完成：
-- 最容易手動重現的步驟：
+- [ ] 不用讀取其他文件也能找到全部前置條件。
+- [ ] 不用從 README／Catalog／聊天紀錄找補充命令。
+- [ ] 不用猜 branch、commit、working directory 或參數。
+- [ ] 每項測試都有目的和可定位命令。
+- [ ] 每個步驟都有預期結果及 exit code。
+- [ ] 失敗回報資訊清楚。
+- [ ] Catalog 的唯一功能列連結到本手冊。
+- [ ] 本文件沒有建立第二份功能狀態表。

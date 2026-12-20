@@ -38,6 +38,16 @@ REQUIRED_FILES = (
     "tests/public_api.rs",
     "tests/cli.rs",
     "docs/BUILDING_AND_TESTING.md",
+    "docs/FEATURE_VERIFICATION_CATALOG.md",
+    "docs/FEATURE_VERIFICATION_STANDARD.md",
+    "templates/FEATURE_VERIFICATION_CARD.md",
+    "docs/verification/M00-documentation-governance.md",
+    "docs/verification/M01-engineering-cli.md",
+    "docs/verification/M02-lif-neuron.md",
+    "docs/verification/M02-model-batch.md",
+    "docs/verification/M03-generation-safe-ids.md",
+    "docs/verification/M03-sparse-graph-scheduler.md",
+    "docs/verification/M04-selective-activation.md",
     "docs/decisions/ADR-013-minimal-rust-workspace-layout.md",
     "docs/benchmarks/M01-001-frozen-quality-baseline.md",
     "tasks/M01-001-rust-workspace-quality-baseline.md",
@@ -251,6 +261,12 @@ def main() -> int:
         if readme_file.is_file():
             readme = readme_file.read_text(encoding="utf-8")
             for required in (
+                "## 唯一功能進度入口",
+                "docs/FEATURE_VERIFICATION_CATALOG.md",
+            ):
+                if required not in readme:
+                    errors.append("README must point to the sole feature catalog: " + required)
+            for forbidden in (
                 "## Status icon legend",
                 "## Current feature status",
                 "## Automated test coverage on main",
@@ -258,13 +274,10 @@ def main() -> int:
                 "cargo run --example lif_demo --locked",
                 "cargo run --example sparse_graph_demo --locked",
                 "cargo test --test sparse_graph",
-                "M04 implementation has",
-                "58 passed, 0 failed",
+                "| Capability / function |",
             ):
-                if required not in readme:
-                    errors.append("README is missing owner-facing status/test content: " + required)
-            if "M04 implementation is ACCEPTED" in readme:
-                errors.append("README must not mark M04 implementation ACCEPTED based only on planning Gate")
+                if forbidden in readme:
+                    errors.append("README duplicates the canonical feature table or test procedures: " + forbidden)
 
     # Validate requirement IDs and AI delegation/traceability baselines.
     matrix_file = ROOT / "23_REQUIREMENTS_TRACEABILITY_MATRIX.md"
@@ -339,6 +352,73 @@ def main() -> int:
                 errors.append(
                     f"obsolete owner-approval policy remains in {markdown.relative_to(ROOT)}: {phrase}"
                 )
+
+    # Enforce a single feature progress table and self-contained per-feature operation guides.
+    catalog_file = ROOT / "docs/FEATURE_VERIFICATION_CATALOG.md"
+    if catalog_file.is_file():
+        catalog = catalog_file.read_text(encoding="utf-8")
+        required_catalog_sections = (
+            "## 2. 功能進度與驗收總表",
+            "## 3. 唯一來源的維護規則",
+            "verification/M00-documentation-governance.md",
+            "verification/M01-engineering-cli.md",
+            "verification/M02-lif-neuron.md",
+            "verification/M02-model-batch.md",
+            "verification/M03-generation-safe-ids.md",
+            "verification/M03-sparse-graph-scheduler.md",
+            "verification/M04-selective-activation.md",
+        )
+        for required in required_catalog_sections:
+            if required not in catalog:
+                errors.append("feature catalog is missing canonical content/link: " + required)
+
+    canonical_catalog = ROOT / "docs/FEATURE_VERIFICATION_CATALOG.md"
+    duplicate_headings = (
+        "## Current feature status",
+        "## Current feature table",
+        "## 功能進度與驗收總表",
+        "## 功能驗收總表",
+    )
+    for markdown in ROOT.rglob("*.md"):
+        if ".git" in markdown.parts or markdown.resolve() == canonical_catalog.resolve():
+            continue
+        content = markdown.read_text(encoding="utf-8")
+        for heading in duplicate_headings:
+            if heading in content:
+                errors.append(
+                    f"duplicate feature-progress section outside canonical catalog: {markdown.relative_to(ROOT)}"
+                )
+                break
+
+    guide_paths = (
+        "docs/verification/M00-documentation-governance.md",
+        "docs/verification/M01-engineering-cli.md",
+        "docs/verification/M02-lif-neuron.md",
+        "docs/verification/M02-model-batch.md",
+        "docs/verification/M03-generation-safe-ids.md",
+        "docs/verification/M03-sparse-graph-scheduler.md",
+        "docs/verification/M04-selective-activation.md",
+    )
+    required_guide_sections = (
+        "## 1. 測試這",
+        "## 2. 前置條件和完整起點",
+        "## 3. 執行",
+        "## 4. 每項測試在驗證什麼",
+        "## 5. 預期結果與錯誤回報",
+    )
+    for relative in guide_paths:
+        guide = ROOT / relative
+        if not guide.is_file():
+            errors.append("required self-contained test guide missing: " + relative)
+            continue
+        guide_text = guide.read_text(encoding="utf-8")
+        for heading in required_guide_sections:
+            if heading not in guide_text:
+                errors.append(f"test guide {relative} is missing self-contained section: {heading}")
+        if "git clone https://github.com/seacanfly/NeuralCore.git" not in guide_text:
+            errors.append("test guide must include a complete repository starting point: " + relative)
+        if "PowerShell" not in guide_text:
+            errors.append("test guide must explain exit-code handling for PowerShell: " + relative)
 
     # Validate local Markdown links. External URLs and in-page anchors are not fetched.
     for markdown in ROOT.rglob("*.md"):
