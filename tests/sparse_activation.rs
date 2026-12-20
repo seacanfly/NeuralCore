@@ -879,7 +879,7 @@ fn failed_graph_mutation_does_not_invalidate_continuation() {
         ActivationEngine::resume(
             &mut graph,
             continuation,
-            &BTreeMap::new(),
+            &regions,
             &TopKPerRegionPolicy::new(4),
             &AllowAllGate,
             budget(),
