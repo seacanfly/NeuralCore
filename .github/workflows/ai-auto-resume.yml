@@ -332,9 +332,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TASK_BRANCH: ${{ needs.detect.outputs.branch }}
           SOURCE_SHA: ${{ needs.detect.outputs.sha }}
+          MAIN_SHA: ${{ needs.detect.outputs.main_sha }}
         run: |
           set -euo pipefail
-          live_sha="$(gh api "repos/$GITHUB_REPOSITORY/branches/$TASK_BRANCH" --jq .commit.sha)"
+          encoded_branch="$(python -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$TASK_BRANCH")"
+          live_sha="$(gh api "repos/$GITHUB_REPOSITORY/branches/$encoded_branch" --jq .commit.sha)"
           live_main_sha="$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)"
           test "$live_sha" = "$SOURCE_SHA"
           test "$live_main_sha" = "$MAIN_SHA"
@@ -345,6 +347,7 @@ jobs:
           TASK_BRANCH: ${{ needs.detect.outputs.branch }}
           TASK_PR_NUMBER: ${{ needs.detect.outputs.pr_number }}
           SOURCE_SHA: ${{ needs.detect.outputs.sha }}
+          MAIN_SHA: ${{ needs.detect.outputs.main_sha }}
           RESUME_REASON: ${{ needs.detect.outputs.reason }}
         shell: bash
         run: |
