@@ -1,9 +1,8 @@
 # NeuralCore 開發總路線圖與強制驗收閘門
 
 > 文件版本：0.4.0  
-> 狀態基準日：2026-12-20  
 > 規範等級：**強制**  
-> 當前軟體階段：**M04 / V0.4 — 選擇性稀疏激活（IN_PROGRESS；Planning Gate READY；PR #14 active；15 tests PASS on Windows／Linux；final Verifier／Gate pending）**
+> 規劃範圍：**M00–M17**；本文件只描述階段規劃、依賴和 Gate，不保存當前功能狀態。實際進度唯一來源為 [FEATURE_VERIFICATION_CATALOG.md](docs/FEATURE_VERIFICATION_CATALOG.md)。
 
 ## 1. 本文件的目的
 
@@ -42,28 +41,30 @@
 7. 某項目標不適用時必須寫出理由、影響和替代驗證方式，由 AI Technical Lead 提案並由 AI Verifier 檢查；涉及改變最終目標時才需要 Owner 決策。
 8. 研究階段若假設失敗，可以接受「實驗完整且結論可信」的研究報告，但不能把未達到的能力標為完成，也不能因此宣稱最終目標已達成。
 
-## 3. 當前規劃索引（依賴關係優先，不代表固定線性順序）
+## 3. 階段規劃索引（依賴關係優先，不代表固定線性順序）
 
-| 順序 | 階段 | 主要成果 | 狀態 |
-|---:|---|---|---|
-| 00 | M00 / V0.0 規格凍結與治理準備 | 最終目標、治理委派、可審計 Git 基線、需求追蹤及驗收制度 | `ACCEPTED`（M00-003 merged；PR/CI、AI Verifier、current-main backup/restore 均有證據） |
-| 01 | M01 / V0.1 Rust 工程與品質基線 | 可重現、可測試、跨平台的 Rust workspace | `ACCEPTED`（PR #7；exact-head Documentation CI／Rust CI Windows／Linux PASS；AI Verifier PASS；Gate Review recorded） |
-| 02 | M02 / V0.2 單神經元動力學 | 正確、確定性的 LIF 神經元 | `ACCEPTED`（PR #9 merged；post-merge CI and backup PASS） |
-| 03 | M03 / V0.3 稀疏神經圖與脈衝傳播 | generation-safe IDs、有向 sparse adjacency、突觸和確定性延遲事件 | `ACCEPTED`（PR #11 merged；post-merge CI and backup PASS） |
-| 04 | M04 / V0.4 選擇性稀疏激活 | 活動前沿、抑制、激活預算與路徑追蹤 | `IN_PROGRESS`（PR #14 active；15 integration tests pass on both OS; remaining evidence review and Gate pending） |
-| 05 | M05 / V0.5 狀態持久化與恢復 | 版本化快照、原子保存、恢復一致性 | `PLANNED` |
-| 06 | M06 / V0.6 固定拓撲突觸可塑性 | STDP、Hebbian、穩態調節 | `PLANNED` |
-| 07 | M07 / V0.7 結構可塑性 | 突觸自動形成、強化、削弱、修剪與容量限制 | `PLANNED` |
-| 08 | M08 / V0.8 知識輸入與來源追蹤 | observation、claim、evidence、provenance | `PLANNED` |
-| 09 | M09 / V0.9 概念表示與神經元群組 | 概念重用、新穎性、歧義與 assembly 映射 | `PLANNED` |
-| 10 | M10 / V0.10 聯想與選擇性回憶 | 部分線索回憶、候選排序、可解釋路徑 | `PLANNED` |
-| 11 | M11 / V0.11 預測與回饋學習 | 預測誤差、eligibility、獎勵調節 | `PLANNED` |
-| 12 | M12 / V0.12 持續學習與記憶鞏固 | replay、抗遺忘、重複輸入處理 | `PLANNED` |
-| 13 | M13 / V1.0 第一個完整知識學習核心 | 端到端持續學習、回憶、預測、持久化 | `PLANNED` |
-| 14 | M14 / V1.x 多模型與多模態適配 | 可替換模型、文字以外的模態接入 | `PLANNED` |
-| 15 | M15 / V2.x 自監督表示與自主概念形成研究 | 不依賴人工語義標籤的表示學習實驗 | `PLANNED` |
-| 16 | M16 / V3.x 大規模、高效能與分區研究 | 百萬至千萬級擴展的實測證據 | `PLANNED` |
-| 17 | M17 / V4.x 主動學習與受控自主認知研究 | 缺口發現、資訊選擇、長期目標與安全修正 | `PLANNED` |
+> 下表描述長期階段和預期成果，不是進度表。不得在此增加狀態、完成度、PR、CI 或 Gate 當前快照；這些只記錄在功能驗收總表。
+
+| 順序 | 階段 | 主要成果 |
+|---:|---|---|
+| 00 | M00 / V0.0 規格凍結與治理準備 | 最終目標、治理委派、可審計 Git 基線、需求追蹤及驗收制度 |
+| 01 | M01 / V0.1 Rust 工程與品質基線 | 可重現、可測試、跨平台的 Rust workspace |
+| 02 | M02 / V0.2 單神經元動力學 | 正確、確定性的 LIF 神經元和可替換模型契約 |
+| 03 | M03 / V0.3 稀疏神經圖與脈衝傳播 | generation-safe IDs、有向 sparse adjacency、突觸和確定性延遲事件 |
+| 04 | M04 / V0.4 選擇性稀疏激活 | 活動前沿、抑制、激活預算與路徑追蹤 |
+| 05 | M05 / V0.5 狀態持久化與恢復 | 版本化快照、原子保存、恢復一致性 |
+| 06 | M06 / V0.6 固定拓撲突觸可塑性 | STDP、Hebbian、穩態調節 |
+| 07 | M07 / V0.7 結構可塑性 | 突觸自動形成、強化、削弱、修剪與容量限制 |
+| 08 | M08 / V0.8 知識輸入與來源追蹤 | observation、claim、evidence、provenance |
+| 09 | M09 / V0.9 概念表示與神經元群組 | 概念重用、新穎性、歧義與 assembly 映射 |
+| 10 | M10 / V0.10 聯想與選擇性回憶 | 部分線索回憶、候選排序、可解釋路徑 |
+| 11 | M11 / V0.11 預測與回饋學習 | 預測誤差、eligibility、獎勵調節 |
+| 12 | M12 / V0.12 持續學習與記憶鞏固 | replay、抗遺忘、重複輸入處理 |
+| 13 | M13 / V1.0 第一個完整知識學習核心 | 端到端持續學習、回憶、預測、持久化 |
+| 14 | M14 / V1.x 多模型與多模態適配 | 可替換模型、文字以外的模態接入 |
+| 15 | M15 / V2.x 自監督表示與自主概念形成研究 | 不依賴人工語義標籤的表示學習實驗 |
+| 16 | M16 / V3.x 大規模、高效能與分區研究 | 百萬至千萬級擴展的實測證據 |
+| 17 | M17 / V4.x 主動學習與受控自主認知研究 | 缺口發現、資訊選擇、長期目標與安全修正 |
 
 > 版本號是里程碑標籤，不代表每個功能都能在一個小版本中完成。只有 Gate 通過後才建立對應 tag。不可為了版本整齊而提前發布。
 
@@ -79,7 +80,7 @@
 - `DOC_UPDATE`：API、資料結構、算法、限制與操作方式。
 - `DIFF_REVIEW`：逐檔說明修改和確認沒有越界。
 - `GATE_REVIEW`：填寫 `templates/MILESTONE_GATE_REVIEW.md`。
-- `LEDGER_UPDATE`：更新 `PROJECT_LEDGER.md`、`01_PROJECT_STATUS.md` 和本文件狀態。
+- `STATUS_UPDATE`：只更新 `docs/FEATURE_VERIFICATION_CATALOG.md` 中受影響的功能列。`PROJECT_LEDGER.md` 記錄 commit／PR／CI／Verifier／Gate 的工程證據；本 Roadmap 只在階段範圍或依賴改變時更新，不同步當前功能狀態。
 
 ## 5. 跨階段不可變要求
 
@@ -108,17 +109,16 @@
 5. 修復後重跑該能力的 mandatory tests 和相關回歸。
 6. 通過後 AI Verifier 檢查 Gate 證據，AI Gate Manager 記錄 ACCEPTED，解鎖依賴該能力的工作。
 
-## 7. 目前真正允許做什麼
+## 7. 如何判斷目前可執行的工作
 
-M00–M03 均已 ACCEPTED 並合併。M04-001 planning PR #13 的 Planning Gate READY 代表規格已凍結，不代表功能完成。第一版實作目前在 PR #14，head `bc35bc520d6d557d8766e40c57966a854817024e`；Rust CI #50616938288 和 Docs CI #50616938272 已在 Ubuntu／Windows 通過，15 項 M04 tests／OS 全部 PASS。PR 尚未合併，獨立 Verifier／implementation Gate 仍待完成。
+本文件不保存當前軟體階段、功能完成度、PR head、CI run、Verifier 或 Gate 狀態。這些資訊每次都必須以 [FEATURE_VERIFICATION_CATALOG.md](docs/FEATURE_VERIFICATION_CATALOG.md) 的唯一功能列，以及 GitHub 上的即時 PR／CI 資訊為準；文件中的歷史 commit 和 CI 編號不得視為 live 狀態。
 
-當前允許：
-- 開始 M04-001 實作：其 task brief、ADR-016、reference vectors v1.0.0 已凍結，planning PR #13 已合併且 final Windows/Linux CI 通過；使用獨立 `feat/M04-001-sparse-activation` 分支；
-- M04 實作必須保持 active-frontier-only processing、M03 event ordering、Top-K／threshold policy、input gate、depth/event/activation/region/step budgets、trace、continuation 和 Recall@K／False Activation Rate 驗證；
-- M05 仍為 PLANNED；可以獨立建立 planning task，但在 M05 brief／ADR／vectors／acceptance thresholds 凍結並通過 planning Gate 前不得開始 M05 implementation；
-- 依 GOV-AUTONOMY-001 執行後續任務分支、PR、CI、Verifier 和 Gate。
+執行工作的強制規則：
 
-M02-001 LIF implementation 已 ACCEPTED 並合併至 main；post-merge Documentation CI、Rust CI 和 Repository Backup 均 PASS。M03-001 task brief、ADR-015、reference vectors v1.0.0 已凍結；M03 implementation is ACCEPTED and merged; post-merge CI/backup passed. M04 is READY for implementation; M05 remains PLANNED without an accepted detailed task. 學習算法、知識、記憶、模型整合和認知功能尚未實作。
+- 先查 Catalog 中該功能的狀態和依賴；真實依賴尚未 ACCEPTED，不得開始依賴它的正式實作。
+- 功能只存在 PR branch 時，必須依 Catalog 連結的操作手冊切到該 branch，並核對 live PR head；不得在 main 上執行或宣稱該功能已合併。
+- Planning Gate 只代表規格／測試準備通過，不代表實作完成；CI PASS 也不等於 Verifier／Gate ACCEPTED。
+- 可並行任務必須在隔離分支和明確範圍內執行，不可覆蓋其他工作。
 
 ## 8. 權威文件
 
@@ -127,7 +127,7 @@ M02-001 LIF implementation 已 ACCEPTED 並合併至 main；post-merge Documenta
 - 評估方法和 Gate 規則：`20_EVALUATION_AND_GATE_POLICY.md`
 - 最終目標：`12_FINAL_TARGET_STATE.md`
 - 架構決策：`09_ARCHITECTURE_DECISIONS.md`
-- 實際進度：`PROJECT_LEDGER.md` 與 `01_PROJECT_STATUS.md`
+- 唯一功能進度與驗收索引：`docs/FEATURE_VERIFICATION_CATALOG.md`；工程操作事件、PR／CI 和交接證據：`PROJECT_LEDGER.md`
 - AI 行為、Git 委派和 Owner 回報：`AGENTS.md`、`13_DEVELOPMENT_WORKFLOW.md`、`14_CHANGE_CONTROL_AND_AGENT_SAFETY.md`、`22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md`。
 - 需求追蹤：`23_REQUIREMENTS_TRACEABILITY_MATRIX.md`。
 
