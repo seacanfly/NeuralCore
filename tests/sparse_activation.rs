@@ -198,20 +198,20 @@ fn top_k_uses_score_then_neuron_id_and_seed_counts_in_global_budget() {
             .iter()
             .any(|entry| entry.neuron_id == b && entry.decision == ActivationDecision::Activated)
     );
-    assert!(
-        report
-            .trace
-            .iter()
-            .any(|entry| entry.neuron_id == c
-                && entry.decision == ActivationDecision::PolicyRejected)
-    );
-    assert!(
-        report
-            .trace
-            .iter()
-            .any(|entry| entry.neuron_id == d
-                && entry.decision == ActivationDecision::PolicyRejected)
-    );
+    let c_trace = report
+        .trace
+        .iter()
+        .find(|entry| entry.neuron_id == c)
+        .expect("C trace");
+    assert_eq!(c_trace.decision, ActivationDecision::PolicyRejected);
+    assert_eq!(c_trace.reason_code, "policy_rejected");
+    let d_trace = report
+        .trace
+        .iter()
+        .find(|entry| entry.neuron_id == d)
+        .expect("D trace");
+    assert_eq!(d_trace.decision, ActivationDecision::PolicyRejected);
+    assert_eq!(d_trace.reason_code, "policy_rejected");
 }
 
 #[test]
