@@ -21,14 +21,14 @@ M03 已能讓神經元透過稀疏圖傳遞延遲事件，但不會決定哪些�
 git clone https://github.com/seacanfly/NeuralCore.git
 cd NeuralCore
 git fetch origin
-git switch --detach 8d2e2113900b02aed981faaac92d1dbb5dbde11d
+git switch --detach e00d8dc9415cbb84a5b6db042bb0c6c0f8bf9c26
 git status --short
 git rev-parse HEAD
 rustc --version --verbose
 cargo --version
 ```
 
-本手冊的程式碼基準 commit 是 `8d2e2113900b02aed981faaac92d1dbb5dbde11d`，包含 M04 程式碼、21 項 integration tests 和 benchmark metadata 改善。執行 `git rev-parse HEAD` 必須得到同一 SHA。若未來程式碼改變，必須同步更新本手冊 SHA；不能把舊 commit 的結果當成新程式碼的證據。
+本手冊的程式碼基準 commit 是 `e00d8dc9415cbb84a5b6db042bb0c6c0f8bf9c26`，包含 M04 程式碼、21 項 integration tests 和 benchmark metadata 改善。執行 `git rev-parse HEAD` 必須得到同一 SHA。若未來程式碼改變，必須同步更新本手冊 SHA；不能把舊 commit 的結果當成新程式碼的證據。
 
 若使用既有 clone，先從 Repository 根目錄執行 `git status --short`。只要有任何輸出，就先保存／提交自己的工作並停止，不可直接切換分支或覆蓋檔案；只有輸出為空時，才可執行 `git fetch origin`，再按本節指定 SHA checkout。
 
@@ -68,7 +68,7 @@ cargo build --workspace --all-targets --locked
 | `duplicate_seeds_and_non_quiescent_graph_are_rejected_before_mutation` | 重複 seed／非靜止圖必須在改變 graph step、pending queue 或 spike marker 前拒絕。 |
 | `per_step_event_budget_traces_discarded_due_events` | 每步事件超預算時必須記錄 BudgetTruncated，不可靜默丟失或重排。 |
 | `depth_limit_and_region_budget_are_enforced` | 驗證最大傳播深度和每區域激活預算。 |
-| `continuation_resume_matches_uninterrupted_episode` | 暫停後以同一 graph／region map／policy／gate 恢復，結果必須等同不中斷執行。 |
+| `continuation_resume_matches_uninterrupted_episode` | 暫停後以同一 graph／immutable RegionAssignments／policy／gate 恢復，結果必須等同不中斷執行。 |
 | `one_hundred_fresh_runs_have_identical_activation_reports` | 100 次重建 fixture，檢查激活集合、trace 和統計完全一致。 |
 | `quality_metrics_report_recall_and_false_activation_rate` | 同時衡量 Recall@K 和 False Activation Rate，防止只靠少激活來假裝品質改善。 |
 | `zero_step_budget_suspends_and_resume_with_wrong_graph_is_rejected` | 零步預算安全暫停，並拒絕把 continuation 用在另一個 graph 實例。 |
@@ -79,7 +79,7 @@ cargo build --workspace --all-targets --locked
 | `continuation_rejects_external_graph_mutation_before_resume` | 同一 graph 實例在暫停後新增 neuron／synapse，resume 必須以 `ContinuationGraphModified` 拒絕，避免沿用已改變的拓撲或事件狀態。 |
 | `continuation_rejects_synapse_parameter_update_after_suspend` | 暫停後修改既有突觸的 polarity／weight／delay，resume 必須拒絕。 |
 | `continuation_rejects_synapse_removal_after_suspend` | 暫停後刪除已排程事件所依賴的突觸，resume 必須拒絕，不可繼續使用已變更的事件佇列。 |
-| `continuation_rejects_changed_touched_region_assignment` | 暫停後修改同一 region map 中已觸及 neuron 的 RegionId，resume 必須拒絕。 |
+| `continuation_rejects_changed_future_region_assignment` | 暫停後改用新的 immutable `RegionAssignments` map，即使修改的是尚未觸及的未來候選者，resume 也必須拒絕。 |
 | `failed_graph_mutation_does_not_invalidate_continuation` | 無效的 synapse 更新不得增加 graph mutation revision；原 continuation 仍可正常恢復。 |
 
 單獨執行某一項測試（從 Repository 根目錄）：
