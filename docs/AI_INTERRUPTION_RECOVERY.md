@@ -139,3 +139,40 @@ Workstream checkpoint 使用以下執行狀態：
 把以下文字與 repository 一起提供即可；AI 仍必須自行讀取並核對遠端證據：
 
 > 你正在接手 NeuralCore 的既有任務。先只讀，不要立即寫程式。讀取 AGENTS.md、docs/AI_INTERRUPTION_RECOVERY.md、PROJECT_LEDGER.md、active Task Brief 和 workstreams/<TASK-ID>.md。重新查 GitHub live main、task branch、所有相關 PR、exact-head CI 和 backup；核對 checkpoint commit 是否仍存在、是否為 branch 的祖先、是否有未提交或未 push 工作、branch 是否落後／分岔，以及最後一個真正完成的測試。若前一個工具呼叫可能已完成但回覆超時，先檢查遠端狀態再重試。先輸出核對摘要和唯一下一個安全動作，再按 checkpoint 續接。不得依賴聊天歷史猜測，不得 reset、clean、force push、重寫共享歷史或覆蓋未知工作。若 branch mergeable=false 或規格有衝突，先保全並解決該阻塞，不可繼續堆疊功能程式碼。
+
+
+## 9. 跨 AI 自動續跑與供應商中立交接
+
+自動續跑不得把任何任務綁定到特定 AI 廠商、模型名稱、聊天產品或模型記憶。唯一連續性邊界是 GitHub 遠端 checkpoint、Task Brief、Ledger、精確 commit／PR／CI 證據和本文件定義的 provider-neutral handoff。
+
+- 所有 AI、IDE agent、CLI agent 和自動化都必須使用同一個 Task ID、同一份 `workstreams/<TASK-ID>.md` checkpoint，不得建立供自己專用的第二份進度文件。
+- 編輯前必須取得 task-scoped 原子 lease：`scripts/ai_task_lease.py acquire`；長任務每 15 分鐘 heartbeat；完成後 release。Lease 儲存在獨立的 `locks/<TASK-ID>` Git ref，採 fast-forward-only compare-and-swap；同一時刻只允許一個 holder。TTL 預設 90 分鐘，舊 AI 中斷後過期即可由新 AI 接手。
+- 新 AI 接手不需要舊 AI 的聊天記錄或隱藏推理；必須重新查 GitHub live refs，檢查 checkpoint commit 及其後所有 commits，再依唯一下一步續接。
+- 自動代理透過 `docs/AI_AGENT_PROVIDER_PROTOCOL.md` 的版本化 HTTPS request/response contract 接入。可由任何廠商模型、私有部署模型或自建 agent gateway 實作；更換 provider 不改變 checkpoint 或任務格式。
+- 實作者和唯讀 Verifier 必須是分開配置的角色，provider ID 不同；實作者只回傳 bounded patch，Verifier 只回傳 PASS／FAIL，不持有 GitHub write token。
+- GitHub Actions 的 provider endpoint 只有在 Owner 明確配置 Repository Variables 和 Actions Secrets 後才啟用。這會把 tracked repository source archive 傳送給所配置的 endpoint；未信任的 endpoint 不得配置。
+- 沒有已配置的 endpoint 時，任何有 repository access 的 AI 仍可依本文件手動接手，但不能宣稱自動模型執行已啟用。
+- CI 只有在 Runner 確實被分配且至少一個 job step 已執行後，才可將 failure 當成程式修復觸發條件。Runner ID 為 0、steps 為空或 job 證據不完整時必須 fail closed，不得啟動修復 agent 或消耗重試標記。
+- 定時 watchdog 只能偵測遠端提交停滯，無法確定原 AI 是否仍在長時間思考；所有 agent 應在每個完整工作切片後及長時間操作前推送 checkpoint。消失環境中未 push 的本地修改無法被其他 AI 還原。
+
+具體執行與 endpoint 設定見 `docs/AI_AUTO_RESUME.md`；協議 schema 見 `docs/schemas/ai-agent-request-v1.schema.json` 和 `docs/schemas/ai-agent-response-v1.schema.json`。
+
+
+## 10. 緊急暫停與中斷自動接手
+
+本節區分「阻止 repository 變更」和「終止遠端 provider 運算」；兩者不是同一件事。
+
+### 立即阻止新的接手與程式發布
+
+1. 在目標任務的唯一 checkpoint 將 `Execution status` 改為 `PAUSED`，提交並 push 到該 task branch。Ledger 的任務狀態保持原本的 `IN_PROGRESS` 或 `BLOCKED`；checkpoint 的 `PAUSED` 與 Ledger 狀態不匹配，auto-resume detection 會 fail closed。Force/manual dispatch 也不能繞過這個狀態檢查。
+2. 如果 `AI Auto Resume` workflow 已經啟動，前往 GitHub **Actions → AI Auto Resume → 正在執行的 run → Cancel workflow**，停止 runner 端工作。此 workflow 使用 `cancel-in-progress: false`，新觸發只會排隊，不會自動取消舊 run。
+3. 即使沒有即時取消 runner，`publish` job 仍會重新核對 task branch SHA 和 main SHA。PAUSED checkpoint commit 會推進 task branch SHA (source SHA)，因此以舊 SHA 產生的 recovery patch 不能建立 recovery PR。
+4. workflow 的 `release_lease` job 使用 `always()`，在已取得 lease 且沒有建立 recovery PR 時嘗試釋放租約。取消後仍應檢查 `locks/<TASK-ID>`；若 runner 未能完成 release，等待 lease TTL 到期，不要直接覆寫其他 holder 的 lease。
+5. 若要全域停止未來的自動模型執行，移除或停用 Repository Variables/Actions Secrets 中的 agent/verifier endpoint 或 token。缺少完整 provider 設定時，workflow 只做 detection，不會啟動模型。
+
+### 中斷能力的明確限制
+
+- PAUSED 狀態會阻止新的 auto-resume candidate；推進 task branch SHA 會阻止已啟動 run 發布舊 patch；GitHub Actions 的 **Cancel workflow** 可停止 runner 端工作。
+- Provider Protocol v1.0 是同步 HTTPS request/response，沒有獨立的 provider-side cancel endpoint。取消 GitHub run 會中止 runner 端請求，但不能單憑此事保證遠端 provider 已停止運算。Provider 必須在 HTTP client disconnect 時終止該次工作；若服務不支援，需在 provider 自身控制台另行取消。
+- 本 repository 尚未配置 agent/verifier endpoint 或 token，因此目前沒有可執行的 live provider takeover。自動接手的停止路徑只以單元測試和 workflow 靜態 guard 模擬驗證；不得宣稱已測試真實遠端取消。
+

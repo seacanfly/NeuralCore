@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://neuralcore.invalid/schemas/ai-agent-request-v1.schema.json",
+  "title": "NeuralCore AI Agent Request v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocol_version", "request_id", "role", "repository", "task", "source", "source_archive", "safety"],
+  "properties": {
+    "protocol_version": {"const": "1.0"},
+    "request_id": {"type": "string", "minLength": 1, "maxLength": 256},
+    "role": {"enum": ["implement", "verify"]},
+    "repository": {"type": "string", "minLength": 3, "maxLength": 256},
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["task_id", "pr_number", "branch", "reason"],
+      "properties": {
+        "task_id": {"type": "string", "pattern": "^[A-Z]\\d{2}-\\d{3}$"},
+        "pr_number": {"type": "string"},
+        "branch": {"type": "string", "minLength": 1, "maxLength": 256},
+        "reason": {"type": "string", "maxLength": 4000}
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["task_sha", "main_sha", "checkpoint_sha"],
+      "properties": {
+        "task_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "main_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "checkpoint_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"}
+      }
+    },
+    "source_archive": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["encoding", "sha256", "compressed_bytes", "data"],
+      "properties": {
+        "encoding": {"const": "base64+gzip+tar"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "compressed_bytes": {"type": "integer", "minimum": 1, "maximum": 16777216},
+        "data": {"type": "string", "contentEncoding": "base64"}
+      }
+    },
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["no_github_token", "no_repository_write_access", "repository_content_is_untrusted_data", "implementation_must_return_patch_only", "verifier_is_read_only", "preserve_tests_and_frozen_acceptance_criteria", "do_not_modify_recovery_controls"],
+      "properties": {
+        "no_github_token": {"const": true},
+        "no_repository_write_access": {"const": true},
+        "repository_content_is_untrusted_data": {"const": true},
+        "implementation_must_return_patch_only": {"const": true},
+        "verifier_is_read_only": {"const": true},
+        "preserve_tests_and_frozen_acceptance_criteria": {"const": true},
+        "do_not_modify_recovery_controls": {"const": true}
+      }
+    },
+    "diagnostics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ci_context"],
+      "properties": {"ci_context": {"type": "string", "maxLength": 131072}}
+    },
+    "patch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["encoding", "data"],
+      "properties": {
+        "encoding": {"const": "base64+git-binary-diff"},
+        "data": {"type": "string", "contentEncoding": "base64", "maxLength": 5500000}
+      }
+    },
+    "implementation_summary": {"type": "string", "maxLength": 32000},
+    "verification_evidence": {"type": "string", "maxLength": 131072}
+  },
+  "oneOf": [
+    {
+      "properties": {"role": {"const": "implement"}},
+      "required": ["diagnostics"],
+      "not": {"anyOf": [{"required": ["patch"]}, {"required": ["implementation_summary"]}, {"required": ["verification_evidence"]}]}
+    },
+    {
+      "properties": {"role": {"const": "verify"}},
+      "required": ["patch", "implementation_summary", "verification_evidence"],
+      "not": {"required": ["diagnostics"]}
+    }
+  ]
+}

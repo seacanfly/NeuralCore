@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://neuralcore.invalid/schemas/ai-agent-response-v1.schema.json",
+  "title": "NeuralCore AI Agent Response v1",
+  "oneOf": [
+    {"type": "object", "additionalProperties": false, "required": ["protocol_version", "provider_id", "model_id", "status", "summary", "patch_gzip_base64"], "properties": {
+      "protocol_version": {"const": "1.0"},
+      "provider_id": {"type": "string", "minLength": 1, "maxLength": 128},
+      "model_id": {"type": "string", "minLength": 1, "maxLength": 256},
+      "status": {"enum": ["completed", "no_safe_change"]},
+      "summary": {"type": "string", "minLength": 1, "maxLength": 8000},
+      "patch_gzip_base64": {"type": "string", "maxLength": 5600000, "contentEncoding": "base64"}
+    }},
+    {"type": "object", "additionalProperties": false, "required": ["protocol_version", "provider_id", "model_id", "verdict", "review"], "properties": {
+      "protocol_version": {"const": "1.0"},
+      "provider_id": {"type": "string", "minLength": 1, "maxLength": 128},
+      "model_id": {"type": "string", "minLength": 1, "maxLength": 256},
+      "verdict": {"enum": ["PASS", "FAIL"]},
+      "review": {"type": "string", "minLength": 1, "maxLength": 8000}
+    }}
+  ]
+}

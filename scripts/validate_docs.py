@@ -41,6 +41,17 @@ REQUIRED_FILES = (
     "docs/FEATURE_VERIFICATION_CATALOG.md",
     "docs/FEATURE_VERIFICATION_STANDARD.md",
     "docs/AI_INTERRUPTION_RECOVERY.md",
+    "docs/AI_AUTO_RESUME.md",
+    "scripts/ai_auto_resume.py",
+    "tests/test_ai_auto_resume.py",
+    "scripts/ai_provider_protocol.py",
+    "tests/test_ai_provider_protocol.py",
+    "scripts/ai_task_lease.py",
+    "tests/test_ai_task_lease.py",
+    "docs/AI_AGENT_PROVIDER_PROTOCOL.md",
+    "docs/schemas/ai-agent-request-v1.schema.json",
+    "docs/schemas/ai-agent-response-v1.schema.json",
+    ".github/workflows/ai-auto-resume.yml",
     "docs/changes/CP-M04-001-001-topk-seed-inclusive-budget.md",
     "docs/changes/CP-M04-001-002-continuation-integrity.md",
     "docs/changes/CP-M04-001-003-immutable-region-assignments.md",
@@ -93,6 +104,40 @@ REQUIRED_FILES = (
 
 def fail(message: str) -> None:
     print(f"FAIL: {message}", file=sys.stderr)
+
+
+def active_workstream_state_entries_from_ledger(ledger_text: str) -> list[tuple[str, str]]:
+    """Return every active or blocked Ledger row without collapsing duplicates."""
+    pattern = r"(?m)^- \*\*([A-Z]\d{2}-\d{3})\*\* — (IN_PROGRESS|BLOCKED)\b"
+    return re.findall(pattern, ledger_text)
+
+
+def active_workstream_states_from_ledger(ledger_text: str) -> dict[str, str]:
+    """Return states only when every active Task ID appears exactly once."""
+    entries = active_workstream_state_entries_from_ledger(ledger_text)
+    if len({task_id for task_id, _state in entries}) != len(entries):
+        return {}
+    return dict(entries)
+
+
+def active_workstream_ids_from_ledger(ledger_text: str) -> list[str]:
+    return list(active_workstream_states_from_ledger(ledger_text))
+
+
+def checkpoint_execution_state(checkpoint_text: str) -> str | None:
+    """Reject a checkpoint whose explicit execution-state markers disagree."""
+    states = set(
+        re.findall(
+            r"Execution status:\s*(ACTIVE|BLOCKED|PAUSED|COMPLETE)\b",
+            checkpoint_text,
+        )
+    )
+    return next(iter(states)) if len(states) == 1 else None
+
+
+def workstream_state_matches(ledger_state: str, checkpoint_state: str | None) -> bool:
+    expected = {"IN_PROGRESS": "ACTIVE", "BLOCKED": "BLOCKED"}.get(ledger_state)
+    return expected is not None and checkpoint_state == expected
 
 
 def main() -> int:
@@ -334,6 +379,232 @@ def main() -> int:
                 "repository backup workflow must remain read-only and must not access secrets"
             )
 
+    # Validate the guarded, checkpoint-based AI auto-resume runner.
+    auto_resume_workflow_file = ROOT / ".github/workflows/ai-auto-resume.yml"
+    auto_resume_doc_file = ROOT / "docs/AI_AUTO_RESUME.md"
+    auto_resume_doc = (
+        auto_resume_doc_file.read_text(encoding="utf-8")
+        if auto_resume_doc_file.is_file()
+        else ""
+    )
+    auto_resume_script_file = ROOT / "scripts/ai_auto_resume.py"
+    auto_resume_tests_file = ROOT / "tests/test_ai_auto_resume.py"
+    if auto_resume_workflow_file.is_file():
+        workflow = auto_resume_workflow_file.read_text(encoding="utf-8")
+        for required in (
+            "workflow_run:",
+            "schedule:",
+            'cron: "*/15 * * * *"',
+            "group: neuralcore-auto-resume-global",
+            "queue: max",
+            "has_patch",
+            "PATCH_OUTPUT_FILE",
+            "neuralcore-agent-response-",
+            "AGENT_PATCH_GZIP_FILE",
+            "NEURALCORE_AGENT_ENDPOINT",
+            "NEURALCORE_VERIFIER_ENDPOINT",
+            "NEURALCORE_AGENT_PROVIDER_ID",
+            "NEURALCORE_VERIFIER_PROVIDER_ID",
+            "ai_provider_protocol.py check-config",
+            "path: trusted",
+            "path: source",
+            "NEURALCORE_SOURCE_DIR: ${{ github.workspace }}/source",
+            "working-directory: trusted",
+            "ai_provider_protocol.py invoke --role implement",
+            "ai_provider_protocol.py invoke --role verify",
+            'python -m unittest discover -s tests -p "test_ai_auto_resume.py" -v',
+            'python -m unittest discover -s tests -p "test_ai_provider_protocol.py" -v',
+            'python -m unittest discover -s tests -p "test_ai_task_lease.py" -v',
+            "ai_task_lease.py acquire --ttl-minutes 90",
+            "ai_task_lease.py release",
+            "lease:",
+            "release_lease:",
+            "gzip.GzipFile",
+            "protected_recovery_paths",
+            "workflow_dispatch:",
+            "--stale-minutes 90",
+            "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+            "actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131",
+            "neuralcore-recovery-",
+            "integrate_recovery:",
+            "actions/workflows/rust-ci.yml/dispatches",
+            "actions/workflows/docs-ci.yml/dispatches",
+            "report_recovery_failure:",
+            "reconcile_recovery:",
+            "python scripts/ai_auto_resume.py reconcile",
+            "record_attempt:",
+            "Source task HEAD",
+            "Source main SHA",
+            "VERDICT: PASS",
+            "git diff --cached --check",
+        ):
+            if required not in workflow:
+                errors.append("AI auto-resume workflow is missing safeguard: " + required)
+        global_permissions = workflow.partition("jobs:")[0]
+        if any(
+            permission in global_permissions
+            for permission in ("contents: write", "pull-requests: write", "issues: write", "actions: write")
+        ):
+            errors.append("AI auto-resume workflow global permissions must remain read-only")
+        if "openai/codex-action@" in workflow or "OPENAI_API_KEY" in workflow:
+            errors.append("AI auto-resume workflow must not be locked to a single model provider")
+        for job_name, step_id, next_job in (
+            ("agent", "agent", "verify"),
+            ("review", "verifier", "publish"),
+        ):
+            job_start = workflow.find(f"  {job_name}:\n")
+            job_end = workflow.find(f"  {next_job}:\n", job_start + 1)
+            if job_start < 0 or job_end < 0:
+                errors.append(f"AI auto-resume is missing job boundary: {job_name} -> {next_job}")
+                continue
+            job_text = workflow[job_start:job_end]
+            step_marker = f"        id: {step_id}\n"
+            step_start = job_text.find(step_marker)
+            if step_start < 0 or "ai_provider_protocol.py invoke" not in job_text[step_start:]:
+                errors.append(f"AI auto-resume is missing provider protocol step {job_name}.{step_id}")
+                continue
+            after_provider = job_text[step_start + len(step_marker):]
+            if job_name == "review" and re.search(r"(?m)^      - ", after_provider):
+                errors.append("Read-only verifier provider call must be the final step in review")
+            if job_name == "agent":
+                if "actions/upload-artifact@" not in after_provider:
+                    errors.append("Implementation provider output must be transferred as a bounded artifact")
+                if re.search(r"(?m)^      - (?!name: Transfer bounded patch as workflow artifact)", after_provider):
+                    errors.append("Only the bounded patch artifact transfer may follow the implementation provider call")
+        for required in (
+            "latest pushed commit",
+            "90 minutes",
+            "read-only",
+            "NEURALCORE_AGENT_ENDPOINT",
+            "NEURALCORE_VERIFIER_ENDPOINT",
+            "provider-neutral",
+            "ChatGPT UI",
+            "cannot",
+        ):
+            if required.casefold() not in auto_resume_doc.casefold():
+                errors.append("AI auto-resume documentation is missing limitation or setup: " + required)
+    lease_script_file = ROOT / "scripts/ai_task_lease.py"
+    lease_tests_file = ROOT / "tests/test_ai_task_lease.py"
+    if lease_script_file.is_file() and lease_tests_file.is_file():
+        lease_script = lease_script_file.read_text(encoding="utf-8")
+        lease_tests = lease_tests_file.read_text(encoding="utf-8")
+        for required in (
+            "lease_is_active",
+            "lease_owned_by",
+            "build_lease_record",
+            "ensure_branch",
+            "write_lease",
+            "update_ref_path",
+            "force",
+            "lease compare-and-swap",
+        ):
+            if required not in lease_script:
+                errors.append("AI task lease is missing safeguard: " + required)
+        for required in (
+            "test_lease_expires_and_released_lease_is_inactive",
+            "test_renewal_preserves_original_acquired_at_and_updates_expiry",
+            "test_lease_branch_is_task_scoped_and_task_id_is_validated",
+            "test_read_and_update_reference_use_correct_git_api_paths",
+            "test_malformed_active_lease_fails_closed",
+            "test_heartbeat_requires_a_live_lease_owned_by_the_same_agent",
+            "test_rejects_invalid_ttl_or_missing_identity",
+            "test_rejects_control_characters_in_holder_identity",
+        ):
+            if required not in lease_tests:
+                errors.append("AI task lease tests are missing case: " + required)
+
+    provider_protocol_file = ROOT / "scripts/ai_provider_protocol.py"
+    provider_tests_file = ROOT / "tests/test_ai_provider_protocol.py"
+    if provider_protocol_file.is_file() and provider_tests_file.is_file():
+        provider_script = provider_protocol_file.read_text(encoding="utf-8")
+        provider_tests = provider_tests_file.read_text(encoding="utf-8")
+        for required in (
+            'PROTOCOL_VERSION = "1.0"',
+            "validate_endpoint",
+            "provider_pair_configured",
+            "build_request",
+            "validate_response",
+            "MAX_PATCH_BYTES",
+            "NoRedirectHandler",
+        ):
+            if required not in provider_script:
+                errors.append("AI provider protocol client is missing safeguard: " + required)
+        for required in (
+            "test_accepts_two_distinct_https_provider_roles",
+            "test_rejects_missing_or_same_provider_identity",
+            "test_requires_https_and_rejects_credentials_query_and_private_hosts",
+            "test_valid_implementation_patch_is_accepted",
+            "test_completed_status_requires_a_nonempty_patch",
+            "test_implementation_response_rejects_identity_mismatch_and_extra_fields",
+            "test_verifier_must_return_explicit_pass_or_fail",
+        ):
+            if required not in provider_tests:
+                errors.append("AI provider protocol tests are missing case: " + required)
+
+    if auto_resume_script_file.is_file() and auto_resume_tests_file.is_file():
+        script = auto_resume_script_file.read_text(encoding="utf-8")
+        tests = auto_resume_tests_file.read_text(encoding="utf-8")
+        for required in (
+            "exact_ci_state",
+            "select_unique_candidate",
+            "has_attempt_marker",
+            "has_open_recovery_pr",
+            "is_same_repository_pr",
+            "is_stale",
+            "branch_sha",
+            "branch_endpoint_path",
+            "execution_state_allows_resume",
+            "comparison_allows_resume",
+            "active_task_states",
+            "ledger_checkpoint_state_matches",
+            "failed_ci_is_actionable",
+            "jobs_show_runner_execution",
+            "PROTECTED_RECOVERY_PREFIXES",
+            "auto_resume_configured",
+            "recovery_pr_candidates",
+            "reconcile",
+            "mergeable",
+        ):
+            if required not in script:
+                errors.append("AI auto-resume coordinator is missing guard: " + required)
+        for required in (
+            "active_workstream_states_from_ledger",
+        "active_workstream_state_entries_from_ledger",
+            "checkpoint_execution_state",
+            "workstream_state_matches",
+            "test_docs_validator_parses_active_workstream_markdown",
+            "test_docs_validator_finds_blocked_workstream_and_rejects_ambiguity",
+            "test_ledger_state_parser_preserves_the_state_not_only_the_task_id",
+            "test_duplicate_active_ledger_task_ids_are_rejected",
+            "test_ledger_and_checkpoint_states_must_match",
+            "test_checkpoint_status_rejects_conflicting_markers",
+            "test_ledger_state_and_checkpoint_state_mapping_is_strict",
+            "test_candidate_selection_refuses_multiple_active_task_prs",
+            "test_finds_exactly_the_active_task_row",
+            "test_auto_resume_requires_explicit_secret_configured_flag",
+            "test_does_not_invent_task_when_index_is_ambiguous",
+            "test_attempt_marker_is_specific_to_task_and_sha",
+            "test_auto_resume_rejects_fork_pull_requests",
+            "test_recovery_pr_lookup_rejects_fork_owned_branch",
+            "test_exact_head_ci_requires_both_workflows_and_green_conclusions",
+            "test_pending_or_failed_ci_never_counts_as_pass",
+            "test_slash_in_git_branch_is_url_encoded_for_branch_api",
+            "test_resume_state_guard_allows_active_and_blocked_but_not_paused",
+            "test_branch_comparison_rejects_behind_or_diverged_history",
+            "test_recovery_controls_and_transient_ci_context_are_protected",
+            "test_task_code_and_only_active_checkpoint_remain_editable",
+            "test_provider_calls_are_isolated_and_artifact_transfer_is_bounded",
+            "test_documentation_ci_runs_all_recovery_test_suites",
+            "test_verification_job_runs_all_recovery_unit_suites",
+            "test_provider_calls_use_trusted_main_scripts_and_isolated_task_source",
+            "test_recovery_patch_policy_uses_trusted_main_checkout",
+            "test_runner_allocation_failure_is_not_an_actionable_code_failure",
+            "test_failed_ci_is_actionable_only_after_a_runner_executes_steps",
+            "test_reconcile_candidates_only_include_same_repository_bot_prs",
+        ):
+            if required not in tests:
+                errors.append("AI auto-resume unit tests are missing case: " + required)
+
     # Reject a few known obsolete routine-owner-approval statements that
     # contradict GOV-AUTONOMY-001. Reserved owner-only actions remain allowed.
     obsolete_policy_phrases = (
@@ -516,8 +787,45 @@ def main() -> int:
 
     if ledger_file.is_file():
         ledger_text = ledger_file.read_text(encoding="utf-8")
+        if "active_workstream_ids_from_ledger" not in globals():
+            errors.append("documentation validator is missing active workstream detection")
         if "workstreams/M04-001.md" not in ledger_text:
-            errors.append("PROJECT_LEDGER must index the active M04 workstream checkpoint")
+            errors.append("PROJECT_LEDGER must retain the completed M04 workstream checkpoint")
+
+        active_task_entries = active_workstream_state_entries_from_ledger(ledger_text)
+        active_task_states = active_workstream_states_from_ledger(ledger_text)
+        active_task_ids = list(active_task_states)
+        if len(active_task_entries) != len(active_task_states):
+            errors.append("PROJECT_LEDGER contains duplicate active/blocked Task ID rows")
+        if len(active_task_ids) > 1:
+            errors.append(
+                "PROJECT_LEDGER must identify at most one active or blocked workstream; "
+                f"found {active_task_ids}"
+            )
+        for task_id in active_task_ids:
+            active_checkpoint = ROOT / "workstreams" / f"{task_id}.md"
+            if not active_checkpoint.is_file():
+                errors.append(f"active workstream checkpoint is missing: {active_checkpoint.relative_to(ROOT)}")
+                continue
+            active_text = active_checkpoint.read_text(encoding="utf-8")
+            checkpoint_state = checkpoint_execution_state(active_text)
+            if not workstream_state_matches(active_task_states[task_id], checkpoint_state):
+                errors.append(
+                    f"{task_id} Ledger state {active_task_states[task_id]} does not match "
+                    f"checkpoint execution state {checkpoint_state}"
+                )
+            for required in (
+                "Task branch live HEAD:",
+                "PR mergeable:",
+                "Last durable checkpoint commit:",
+                "Local Owner clone/worktree/uncommitted changes:",
+                "## 5. Current work in progress",
+                "## 6. Tests and CI evidence",
+                "## 8. Next single allowed action",
+                "## 10. Recovery integrity",
+            ):
+                if required not in active_text:
+                    errors.append(f"{task_id} checkpoint is missing recovery field: {required}")
 
     if agents_file.is_file():
         agents_text = agents_file.read_text(encoding="utf-8")

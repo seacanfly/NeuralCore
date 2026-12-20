@@ -5,6 +5,9 @@
 
 ## 1. Identity and live refs
 
+- Handoff protocol version: 1.0
+- Task lease ref: locks/<TASK-ID>
+- Current lease holder/provider/expiry (UTC): none / none / none
 - Task ID:
 - Execution status: ACTIVE / BLOCKED / PAUSED / COMPLETE
 - Last updated (UTC):
