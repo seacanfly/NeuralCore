@@ -355,7 +355,7 @@ jobs:
           path: source
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/download-artifact@37930e1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           name: neuralcore-recovery-${{ github.run_id }}
           path: ${{ runner.temp }}/neuralcore-recovery
