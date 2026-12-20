@@ -83,7 +83,8 @@ def _read_text(path: str | None, limit: int) -> str:
 
 
 def _source_archive() -> tuple[str, str, int]:
-    result = subprocess.run(["git", "archive", "--format=tar", "HEAD"], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    source_dir = os.environ.get("NEURALCORE_SOURCE_DIR", ".")
+    result = subprocess.run(["git", "-C", source_dir, "archive", "--format=tar", "HEAD"], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     compressed = gzip.compress(result.stdout, compresslevel=6, mtime=0)
     if len(compressed) > MAX_ARCHIVE_BYTES:
         raise ValueError("Tracked source archive exceeds the 16 MB protocol limit")

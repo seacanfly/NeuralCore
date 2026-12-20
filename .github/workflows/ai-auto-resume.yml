@@ -121,9 +121,17 @@ jobs:
       patch_gzip_base64: ${{ steps.agent.outputs.patch_gzip_base64 }}
       summary: ${{ steps.agent.outputs.summary }}
     steps:
+      # Recovery code is trusted from main; task source is a separate, untrusted checkout.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: trusted
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.detect.outputs.sha }}
+          path: source
           fetch-depth: 0
           persist-credentials: false
       - name: Retrieve CI failure logs for the exact source SHA
@@ -134,7 +142,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          context_file=".ai-auto-resume-ci-context-${GITHUB_RUN_ID}.md"
+          context_file="$RUNNER_TEMP/neuralcore-ci-context.md"
           if [ -e "$context_file" ]; then
             echo "Refusing to overwrite an existing workspace file: $context_file"
             exit 1
@@ -177,7 +185,9 @@ jobs:
           MAIN_SHA: ${{ needs.detect.outputs.main_sha }}
           CHECKPOINT_SHA: ${{ needs.detect.outputs.checkpoint_sha }}
           RESUME_REASON: ${{ needs.detect.outputs.reason }}
-          CI_CONTEXT_FILE: .ai-auto-resume-ci-context-${{ github.run_id }}.md
+          CI_CONTEXT_FILE: ${{ runner.temp }}/neuralcore-ci-context.md
+          NEURALCORE_SOURCE_DIR: ${{ github.workspace }}/source
+        working-directory: trusted
         run: python scripts/ai_provider_protocol.py invoke --role implement
 
   verify:
@@ -190,10 +200,14 @@ jobs:
       actions: read
     outputs:
       has_patch: ${{ steps.unpack.outputs.has_patch }}
+    defaults:
+      run:
+        working-directory: source
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.detect.outputs.sha }}
+          path: source
           persist-credentials: false
       - name: Decode bounded provider patch output
         id: unpack
@@ -322,14 +336,26 @@ jobs:
     permissions:
       contents: read
       actions: read
+    defaults:
+      run:
+        working-directory: source
     outputs:
       verdict: ${{ steps.verifier.outputs.verdict }}
     steps:
+      # Verifier code is trusted from main; source and patch are data in a separate checkout.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: trusted
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.detect.outputs.sha }}
+          path: source
+          fetch-depth: 0
           persist-credentials: false
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+      - uses: actions/download-artifact@37930e1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           name: neuralcore-recovery-${{ github.run_id }}
           path: ${{ runner.temp }}/neuralcore-recovery
@@ -359,6 +385,8 @@ jobs:
           PATCH_FILE: ${{ runner.temp }}/neuralcore-recovery/neuralcore-recovery.patch
           SUMMARY_FILE: ${{ runner.temp }}/neuralcore-recovery/neuralcore-agent-summary.txt
           VERIFICATION_FILE: ${{ runner.temp }}/neuralcore-recovery/neuralcore-verification.txt
+          NEURALCORE_SOURCE_DIR: ${{ github.workspace }}/source
+        working-directory: trusted
         run: python scripts/ai_provider_protocol.py invoke --role verify
 
   publish:

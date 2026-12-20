@@ -468,7 +468,7 @@ def detect(gh: GitHub, args: argparse.Namespace) -> int:
     enabled = auto_resume_configured(os.environ.get("AUTO_RESUME_ENABLED", "false"))
     if not enabled:
         candidate = None
-        reason = "OPENAI_API_KEY secret is not configured; detection only, no attempt recorded"
+        reason = "provider endpoints or credentials are not configured; detection only, no attempt recorded"
     elif mode == "workflow_run" and (not workflow_branch or not workflow_sha):
         candidate = None
         reason = "workflow_run did not provide an exact branch and SHA"
