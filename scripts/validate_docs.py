@@ -356,6 +356,7 @@ def main() -> int:
             "schedule:",
             'cron: "*/15 * * * *"',
             "group: neuralcore-auto-resume-global",
+            "queue: max",
             "final_message: ${{ steps.codex.outputs.final-message }}",
             "verdict: ${{ steps.verifier.outputs.final-message }}",
             "patch_gzip_base64",
