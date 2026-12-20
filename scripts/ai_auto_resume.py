@@ -405,6 +405,7 @@ def find_recovery_pr(gh: GitHub, branch: str) -> dict[str, Any] | None:
         if pr.get("head", {}).get("ref") == branch
         and pr.get("base", {}).get("ref") != "main"
         and is_recovery_branch(branch)
+        and is_same_repository_pr(pr, gh.repository)
     ]
     return matches[0] if len(matches) == 1 else None
 
