@@ -80,7 +80,7 @@ class GitHub:
 
     def branch_sha(self, branch: str) -> str:
         result = self.request(
-            "GET", "/branches/" + urllib.parse.quote(branch, safe="/")
+            "GET", "/branches/" + urllib.parse.quote(branch, safe="")
         )
         return result["commit"]["sha"]
 
@@ -125,6 +125,14 @@ def active_task_ids(ledger: str) -> list[str]:
         if match:
             found.append(match.group(1))
     return found
+
+
+def execution_state_allows_resume(status: str | None, mode: str, force: bool) -> bool:
+    if mode == "workflow_run":
+        return status in ("ACTIVE", "BLOCKED")
+    if mode == "manual" and force:
+        return status in ("ACTIVE", "BLOCKED")
+    return status == "ACTIVE"
 
 
 def checkpoint_status(checkpoint: str) -> str | None:
@@ -251,12 +259,7 @@ def candidate_from_pr(
     recorded_branch = checkpoint_field(checkpoint, "Task branch")
     if recorded_branch and recorded_branch != branch:
         return None
-    if mode == "workflow_run":
-        if status not in ("ACTIVE", "BLOCKED"):
-            return None
-    elif status != "ACTIVE" and not (
-        mode == "manual" and force and status == "BLOCKED"
-    ):
+    if not execution_state_allows_resume(status, mode, force):
         return None
 
     if not force and has_attempt_marker(gh.issue_comments(number), task_id, sha):
