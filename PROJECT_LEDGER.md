@@ -5,11 +5,11 @@
 | 項目 | 本次已核實結果 |
 |---|---|
 | Repository | seacanfly/NeuralCore（Private），default branch main |
-| Main HEAD（本次核對） | 3e8b814314c5c78b621799acbc39ef90e30df8ef |
+| Main SHA at latest recorded sync (2026-12-20) | edff4c2d834d50733b4d0981eb62301dcfcd0cef；每次任務開始仍須 fetch live main |
 | Main branch protection | protected=false；依 GOV-EXC-001 豁免，必須執行 PR／CI／Verifier／Integrator 補償流程 |
-| Latest main Documentation CI | Run 50628961717；Windows／Ubuntu PASS，測試合併後 main 3e8b814 |
-| Latest main Rust CI | Run 50628961736；Windows／Ubuntu PASS，所有 workspace checks／tests／demo／benchmark steps 完成 |
-| Latest main Repository Backup | Run 50628961750；bundle verify、clean restore 和恢復副本文件驗證 PASS |
+| Latest main Documentation CI | Run 50629884263；Windows／Ubuntu PASS，測試 PR #21 合併後 main edff4c2 |
+| Latest main Rust CI | Run 50629884108；Windows／Ubuntu PASS，所有 workspace checks／tests／demo／benchmark steps 完成 |
+| Latest main Repository Backup | Run 50629884146；bundle verify、clean restore 和恢復副本文件驗證 PASS |
 | Active workstream | M04-001；唯一執行 checkpoint：workstreams/M04-001.md |
 | Active PR | PR #14；feat/M04-001-sparse-activation；head bc35bc520d6d557d8766e40c57966a854817024e |
 | PR #14 live integration | histories diverged；GitHub mergeable=false；ahead／behind 必須每次從 live compare 重查；禁止直接合併或堆疊新功能程式碼 |
