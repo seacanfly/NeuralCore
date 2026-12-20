@@ -333,6 +333,14 @@ def candidate_from_pr(
     }
 
 
+def select_unique_candidate(candidates: list[dict[str, str]]) -> dict[str, str] | None:
+    if len(candidates) > 1:
+        raise RuntimeError(
+            "More than one eligible task PR; refusing ambiguous automatic recovery"
+        )
+    return candidates[0] if candidates else None
+
+
 def write_outputs(values: dict[str, str]) -> None:
     output_path = os.environ.get("GITHUB_OUTPUT")
     if not output_path:
@@ -363,27 +371,23 @@ def detect(gh: GitHub, args: argparse.Namespace) -> int:
         candidate = None
         reason = "workflow_run did not provide an exact branch and SHA"
     else:
-        candidate = None
-        reason = "no eligible active checkpoint"
         ordered = sorted(
             prs,
             key=lambda item: item.get("updated_at", ""),
             reverse=True,
         )
-        for pr in ordered:
-            found = candidate_from_pr(
-                gh, pr, mode, workflow_branch, workflow_sha,
-                force, args.stale_minutes, prs
+        candidates = [
+            found
+            for pr in ordered
+            if (
+                found := candidate_from_pr(
+                    gh, pr, mode, workflow_branch, workflow_sha,
+                    force, args.stale_minutes, prs
+                )
             )
-            if found:
-                if mode == "workflow_run" and candidate:
-                    raise RuntimeError(
-                        "More than one eligible task PR; refusing ambiguous recovery"
-                    )
-                candidate = found
-                reason = found["reason"]
-                if mode != "workflow_run":
-                    break
+        ]
+        candidate = select_unique_candidate(candidates)
+        reason = candidate["reason"] if candidate else "no eligible active checkpoint"
 
     values = {
         "should_resume": "true" if candidate else "false",
