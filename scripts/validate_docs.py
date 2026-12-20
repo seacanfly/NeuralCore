@@ -99,10 +99,30 @@ def fail(message: str) -> None:
     print(f"FAIL: {message}", file=sys.stderr)
 
 
+def active_workstream_states_from_ledger(ledger_text: str) -> dict[str, str]:
+    """Return active or blocked Task IDs with their authoritative Ledger state."""
+    pattern = r"(?m)^- \*\*([A-Z]\d{2}-\d{3})\*\* — (IN_PROGRESS|BLOCKED)\b"
+    return dict(re.findall(pattern, ledger_text))
+
+
 def active_workstream_ids_from_ledger(ledger_text: str) -> list[str]:
-    """Return active or blocked Task IDs from the authoritative Ledger pointer."""
-    pattern = r"(?m)^- \*\*([A-Z]\d{2}-\d{3})\*\* — (?:IN_PROGRESS|BLOCKED)\b"
-    return re.findall(pattern, ledger_text)
+    return list(active_workstream_states_from_ledger(ledger_text))
+
+
+def checkpoint_execution_state(checkpoint_text: str) -> str | None:
+    """Reject a checkpoint whose explicit execution-state markers disagree."""
+    states = set(
+        re.findall(
+            r"Execution status:\s*(ACTIVE|BLOCKED|PAUSED|COMPLETE)\b",
+            checkpoint_text,
+        )
+    )
+    return next(iter(states)) if len(states) == 1 else None
+
+
+def workstream_state_matches(ledger_state: str, checkpoint_state: str | None) -> bool:
+    expected = {"IN_PROGRESS": "ACTIVE", "BLOCKED": "BLOCKED"}.get(ledger_state)
+    return expected is not None and checkpoint_state == expected
 
 
 def main() -> int:
@@ -440,6 +460,8 @@ def main() -> int:
             "branch_endpoint_path",
             "execution_state_allows_resume",
             "comparison_allows_resume",
+            "active_task_states",
+            "ledger_checkpoint_state_matches",
             "auto_resume_configured",
             "recovery_pr_candidates",
             "reconcile",
@@ -448,8 +470,15 @@ def main() -> int:
             if required not in script:
                 errors.append("AI auto-resume coordinator is missing guard: " + required)
         for required in (
+            "active_workstream_states_from_ledger",
+            "checkpoint_execution_state",
+            "workstream_state_matches",
             "test_docs_validator_parses_active_workstream_markdown",
             "test_docs_validator_finds_blocked_workstream_and_rejects_ambiguity",
+            "test_ledger_state_parser_preserves_the_state_not_only_the_task_id",
+            "test_ledger_and_checkpoint_states_must_match",
+            "test_checkpoint_status_rejects_conflicting_markers",
+            "test_ledger_state_and_checkpoint_state_mapping_is_strict",
             "test_candidate_selection_refuses_multiple_active_task_prs",
             "test_finds_exactly_the_active_task_row",
             "test_auto_resume_requires_explicit_secret_configured_flag",
@@ -657,7 +686,8 @@ def main() -> int:
         if "workstreams/M04-001.md" not in ledger_text:
             errors.append("PROJECT_LEDGER must retain the completed M04 workstream checkpoint")
 
-        active_task_ids = active_workstream_ids_from_ledger(ledger_text)
+        active_task_states = active_workstream_states_from_ledger(ledger_text)
+        active_task_ids = list(active_task_states)
         if len(active_task_ids) > 1:
             errors.append(
                 "PROJECT_LEDGER must identify at most one active or blocked workstream; "
@@ -669,12 +699,12 @@ def main() -> int:
                 errors.append(f"active workstream checkpoint is missing: {active_checkpoint.relative_to(ROOT)}")
                 continue
             active_text = active_checkpoint.read_text(encoding="utf-8")
-            valid_execution_states = (
-                "Execution status: ACTIVE",
-                "Execution status: BLOCKED",
-            )
-            if not any(state in active_text for state in valid_execution_states):
-                errors.append(f"{task_id} checkpoint is not marked ACTIVE or BLOCKED")
+            checkpoint_state = checkpoint_execution_state(active_text)
+            if not workstream_state_matches(active_task_states[task_id], checkpoint_state):
+                errors.append(
+                    f"{task_id} Ledger state {active_task_states[task_id]} does not match "
+                    f"checkpoint execution state {checkpoint_state}"
+                )
             for required in (
                 "Task branch live HEAD:",
                 "PR mergeable:",
