@@ -588,6 +588,7 @@ def main() -> int:
             "test_recovery_controls_and_transient_ci_context_are_protected",
             "test_task_code_and_only_active_checkpoint_remain_editable",
             "test_provider_calls_are_isolated_and_artifact_transfer_is_bounded",
+            "test_documentation_ci_runs_all_recovery_test_suites",
             "test_provider_calls_use_trusted_main_scripts_and_isolated_task_source",
             "test_recovery_patch_policy_uses_trusted_main_checkout",
             "test_runner_allocation_failure_is_not_an_actionable_code_failure",

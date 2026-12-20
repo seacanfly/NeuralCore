@@ -224,6 +224,15 @@ class RecoveryPRReconciliationTests(unittest.TestCase):
 
 
 class RecoveryPatchGuardTests(unittest.TestCase):
+    def test_documentation_ci_runs_all_recovery_test_suites(self) -> None:
+        workflow = (
+            Path(__file__).resolve().parents[1]
+            / ".github/workflows/docs-ci.yml"
+        ).read_text(encoding="utf-8")
+        self.assertIn('test_ai_auto_resume.py', workflow)
+        self.assertIn('test_ai_provider_protocol.py', workflow)
+        self.assertIn('test_ai_task_lease.py', workflow)
+
     def test_provider_calls_are_isolated_and_artifact_transfer_is_bounded(self) -> None:
         workflow = (
             Path(__file__).resolve().parents[1]
