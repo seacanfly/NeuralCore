@@ -11,7 +11,7 @@
 | Latest main Rust CI | [Run 50645476920](https://github.com/seacanfly/NeuralCore/actions/runs/50645476920)；Windows／Ubuntu PASS，所有 workspace checks／tests／demo／benchmark steps 完成 |
 | Latest main Repository Backup | [Run 50645476890](https://github.com/seacanfly/NeuralCore/actions/runs/50645476890)；bundle verify、clean restore PASS |
 | Active workstream | M05-001；唯一執行 checkpoint：workstreams/M05-001.md；Planning Gate PASS；implementation IN_PROGRESS；每次任務開始須 live-fetch PR #50 head 與 exact-head CI；independent Verifier/Gate pending |
-| Active PR | PR #50；feat/M05-001-snapshot-roundtrip-ready；current live head `b9b806d8144dfdfea4aea22d5f78dd3059ac0dec`；exact-head Documentation CI #50670995375／Rust CI #50670995334 均在 Windows／Ubuntu PASS；獨立 Verifier／Gate pending |
+| Active PR | PR #50；feat/M05-001-snapshot-roundtrip-ready；source/test baseline `b9b806d8144dfdfea4aea22d5f78dd3059ac0dec` exact-head Documentation CI #50670995375／Rust CI #50670995334 均在 Windows／Ubuntu PASS；後續 recovery/status/runbook/checkpoint 文件已更新，最新 branch HEAD 的 CI 需重新核對；獨立 Verifier／Gate pending |
 | PR #14 historical integration | histories diverged；原 PR／branch 保留且未合併；PR #45 已合併；PR #37、#39–#44 均關閉且分支保留，不可另行合併；PR #47 closeout docs merged |
 | M04 exact-head CI | PR #44 exact head cdf65d2: Docs #50642924793、Rust #50642924727 Windows／Ubuntu PASS；PR #45 final head e729b57: Docs #50643383164、Rust #50643383064 Windows／Ubuntu PASS；21 tests、Demo、Benchmark PASS；post-merge main CI／Backup 全部 PASS |
 | Local Owner clone／working tree | UNKNOWN；AI 不可推斷 Owner 電腦的未提交狀態 |
@@ -34,7 +34,7 @@
 - Recovery audit: active checkpoint validation and Ledger/checkpoint status consistency are enforced. Owner 固定口令「上次中斷了，現在繼續」會觸發唯讀 live-ref reconciliation，再從唯一 active checkpoint 的下一個安全動作續做；不要求 Owner 重述任務，也不從聊天最後一句猜測。PR #51 的外部 Provider endpoint 自動執行屬可選方案，不是本口令續接的必要條件。
 - Current PR #50 live head: `b9b806d8144dfdfea4aea22d5f78dd3059ac0dec`；live compare against main `ea3c6eaf492ad471542caf514de52dd15b5a7a15`：ahead 99 / behind 0，mergeable true；每次接手仍須重新查 refs。
 - Historical source/test and recovery CI evidence is retained in workstreams/M05-001.md. Current PR #50 exact-head `b9b806d8144dfdfea4aea22d5f78dd3059ac0dec`: Documentation CI #50670995375 and Rust CI #50670995334 both PASS on Windows 2025 and Ubuntu 24.04. The decoder uses streaming `DeserializeSeed` preflight before typed DTO vectors are materialized, enforcing neuron/synapse/pending-event/LIF-model and allocator slot/free-list limits; unit regression tests cover early rejection. The prior resource-limit blocker is resolved in source. Independent read-only Verifier and M05-001 Implementation Gate remain pending. PR #51 is optional and not required for the Owner's manual resume phrase.
-- Recovery source/test and validator/runbook fixes have been pushed. Source/test SHA `ea2b5dc301fd0e5f120fbff22f1cdc102e88f86c` passed exact-head Documentation CI #50658487020 and Rust CI #50658486964 on Windows 2025 and Ubuntu 24.04. Later commits are checkpoint/Ledger metadata only; they do not inherit that PASS. Re-fetch the live PR #50 head, compare it with live main and require new exact-head CI before Verifier/Gate. Latest observed run at the previous checkpoint successor failed before runner allocation (`runner_id=0`, `steps=[]`); no tests executed on that head. PR #51 cross-provider recovery is still open and not active on main.
+- Current code/test baseline `b9b806d8144dfdfea4aea22d5f78dd3059ac0dec`: Documentation CI #50670995375 and Rust CI #50670995334 both PASS on Windows 2025 and Ubuntu 24.04. The decoder uses streaming `DeserializeSeed` preflight before typed DTO vectors are materialized, enforcing neuron/synapse/pending-event/LIF-model and allocator slot/free-list limits; unit regression tests cover early rejection. The former resource-limit blocker is resolved in source. Recovery, Catalog, Ledger and verification-guide metadata have since been reconciled; the latest branch HEAD after these documentation commits must have its own exact-head CI before Verifier/Gate. PR #51 is optional and not required for the Owner's manual resume phrase.
 - 下一個動作：完成 M05-001 獨立唯讀 Verifier 與 Implementation Gate；只有兩者及其他 acceptance criteria 全部 PASS 後才解鎖 M05-002。
 
 ## 2. 最終目標與已接受架構基線
@@ -144,7 +144,7 @@ Owner-reserved actions remain as defined in GOV-AUTONOMY-001: final-goal changes
 - PR #14 historical head: bc35bc520d6d557d8766e40c57966a854817024e；不可直接合併。
 - PR #34 code-verification head: c6f852e2049cb534bf1f22abd616504690ba30fe；based on main 350dddf with 0 behind at verification.
 - Historical exact-head CI：Rust #50616938288、Docs #50616938272 在該 head 的 Windows／Ubuntu PASS。這些結果不可用來替同步後的新 head 背書。
-- Next action: finish M05-001 independent verification and Gate after current exact-head CI; resolve pre-allocation snapshot decode limits first; M05-002 remains BLOCKED.
+- M04 closeout is COMPLETE; this historical section has no pending M04 action. M05 next action is indexed in the active workstream above and in workstreams/M05-001.md.
 - Do not mark M04 VERIFIED／ACCEPTED before its final implementation Gate.
 
 ### M05 — Persistence
