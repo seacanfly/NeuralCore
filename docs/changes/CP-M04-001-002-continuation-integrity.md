@@ -38,3 +38,8 @@ ADR-016 requires the caller not to mutate the graph or region assignments betwee
 ## 5. Rollback
 
 Revert the scoped continuation-integrity commit(s). The existing activation behavior and M03 event scheduler semantics remain unchanged; only mutation-detection protection is removed.
+
+
+## Implementation refinement
+
+The graph mutation-revision portion remains implemented as approved. The initial touched-region snapshot approach was superseded before acceptance by CP-M04-001-003: it could not detect a changed assignment for a future candidate not yet touched at suspension. The current implementation uses an immutable shared `RegionAssignments` handle, retained by the continuation and checked by allocation identity. This preserves O(1) resume validation without scanning the full map.
