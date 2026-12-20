@@ -844,7 +844,9 @@ fn continuation_rejects_changed_future_region_assignment() {
     .unwrap_err();
     assert_eq!(
         failure.kind,
-        neuralcore::ActivationErrorKind::ContinuationSettingsMismatch("region assignments instance")
+        neuralcore::ActivationErrorKind::ContinuationSettingsMismatch(
+            "region assignments instance"
+        )
     );
 }
 
