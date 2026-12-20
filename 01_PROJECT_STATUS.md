@@ -25,7 +25,7 @@ M01 workspace、engineering library/CLI smoke API 和測試已 ACCEPTED 並合�
 | GitHub repository | seacanfly/NeuralCore |
 | Visibility | Private |
 | Default branch | main |
-| Live main HEAD | `8c21632c510f9019ded452ede8dd5de5244a258f`（planning PR #13 + docs PR #15 merged） |
+| Live main HEAD | `e85639c3f45242d2fd35bfc5ff2985377bd366fc`（PR #16 owner-readable feature verification／TDD standard merged） |
 | main branch protection | GitHub API 回報 protected:false；依 GOV-EXC-001 豁免 |
 | PR #5 | 已合併；AI-owned Git／adaptive roadmap／traceability／backup workflow |
 | PR #5 exact-head CI | Run 50526926199；Ubuntu／Windows 均 success |
@@ -134,3 +134,10 @@ M03-001 — Sparse graph and deterministic spike-event propagation is ACCEPTED a
 Every independently verifiable capability must have a row in `docs/FEATURE_VERIFICATION_CATALOG.md` and a completed feature card. Each row explains the purpose, concrete delivered behavior, test names and why each test exists, exact manual reproduction steps, expected outputs, test status and evidence. Production implementation uses TDD by default. The binding rules are in `docs/FEATURE_VERIFICATION_STANDARD.md` and `AGENTS.md`.
 
 Current snapshot: M04 PR #14 head `bc35bc520d6d557d8766e40c57966a854817024e`; exact-head Rust CI #50616938288 and Docs CI #50616938272 passed on Windows／Ubuntu; 15 integration tests passed per OS. PR and final Gate are still open/pending; do not mark M04 ACCEPTED.
+
+
+## 10. Feature verification and TDD rules
+
+PR #16 merged to main `e85639c3f45242d2fd35bfc5ff2985377bd366fc`. Every future independently verifiable function must have a plain-language row in `docs/FEATURE_VERIFICATION_CATALOG.md` and a detailed feature card using `templates/FEATURE_VERIFICATION_CARD.md`. Production implementation uses test-first TDD by default. Exact rules are mandatory in `AGENTS.md` and `docs/FEATURE_VERIFICATION_STANDARD.md`.
+
+The same main commit passed post-merge Documentation CI #50619529479 and Rust CI #50619529457 on Windows／Ubuntu; Repository Backup #50619529428 passed (artifact `17362824461`). M04 remains in PR #14 and is not accepted. Its branch is one commit behind this main; synchronize safely before resuming feature work.

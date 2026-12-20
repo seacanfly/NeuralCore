@@ -9,7 +9,7 @@
 |---|---|
 | 專案當前階段 | M04 / V0.4 — 選擇性稀疏激活（IN_PROGRESS；Planning Gate READY；implementation PR #14 active） |
 | M00 Gate | **ACCEPTED**；Gate Review merged in PR #6 |
-| Current main HEAD | `8c21632c510f9019ded452ede8dd5de5244a258f`；M04 planning PR #13 and docs PR #15 merged; M00–M03 accepted |
+| Current main HEAD | `e85639c3f45242d2fd35bfc5ff2985377bd366fc`；PR #16 feature-verification／TDD standard merged; M00–M03 accepted |
 | 核心實作 | M00–M03 are ACCEPTED and merged; M04 first implementation slice is in PR #14, 15 integration tests passed on Windows/Linux exact head, but PR/Gate are not accepted yet; M05 remains PLANNED. Modular hot-swap remains architecture specification only. |
 | Active capability task | M04-001 selective sparse activation；IN_PROGRESS on [PR #14](https://github.com/seacanfly/NeuralCore/pull/14), head `bc35bc520d6d557d8766e40c57966a854817024e`; 15 tests PASS, final Gate pending. |
 | GitHub repository | [seacanfly/NeuralCore](https://github.com/seacanfly/NeuralCore)，Private |
@@ -19,9 +19,9 @@
 | PR #5 AI Verifier | PASS；review record ID `6425753675` |
 | PR #5 exact-head CI | [Run 50526926199](https://github.com/seacanfly/NeuralCore/actions/runs/50526926199)；Ubuntu／Windows 均 success |
 | PR #5 merge commit push CI | [Run 50527229776](https://github.com/seacanfly/NeuralCore/actions/runs/50527229776)；Ubuntu／Windows 均 success |
-| Latest main backup | [Run 50615009945](https://github.com/seacanfly/NeuralCore/actions/runs/50615009945)；artifact `17361164733`；restored to `8c21632c510f9019ded452ede8dd5de5244a258f`；bundle verify／clean restore／docs validation PASS |
-| Latest main Documentation CI | [Run 50615009916](https://github.com/seacanfly/NeuralCore/actions/runs/50615009916)；Ubuntu／Windows success on `8c21632c510f9019ded452ede8dd5de5244a258f` |
-| Latest main Rust CI | [Run 50615009930](https://github.com/seacanfly/NeuralCore/actions/runs/50615009930)；Ubuntu／Windows success on `8c21632c510f9019ded452ede8dd5de5244a258f`；58 tests per OS |
+| Latest main backup | [Run 50619529428](https://github.com/seacanfly/NeuralCore/actions/runs/50619529428)；artifact `17362824461`；restored to `e85639c3f45242d2fd35bfc5ff2985377bd366fc`；bundle verify／clean restore PASS |
+| Latest main Documentation CI | [Run 50619529479](https://github.com/seacanfly/NeuralCore/actions/runs/50619529479)；Ubuntu／Windows success on `e85639c3f45242d2fd35bfc5ff2985377bd366fc` |
+| Latest main Rust CI | [Run 50619529457](https://github.com/seacanfly/NeuralCore/actions/runs/50619529457)；Ubuntu／Windows success on `e85639c3f45242d2fd35bfc5ff2985377bd366fc`；58 tests per OS |
 | M02 exact-head Rust CI | [Run 50534950415](https://github.com/seacanfly/NeuralCore/actions/runs/50534950415)；Ubuntu + Windows success on `84652b6b6fd9338a7ccc16ac1373f8345d5ad206` |
 | M02 exact-head Documentation CI | [Run 50534950527](https://github.com/seacanfly/NeuralCore/actions/runs/50534950527)；Ubuntu + Windows success on the same PR head |
 | M01 PR-head Rust CI | [Run 50532012808](https://github.com/seacanfly/NeuralCore/actions/runs/50532012808)；Ubuntu 24.04 + Windows 2025；both success；PR head `fdc0f53eafc514e3f155a044d57ed75f7766a872` |
@@ -137,7 +137,7 @@ Owner-reserved actions remain as defined in GOV-AUTONOMY-001: final-goal changes
 ### M04-001 — Selective sparse activation and competitive inhibition
 
 - Planning Status: READY (Planning Gate only). Implementation Status: IN_PROGRESS on PR #14; exact-head CI for 15 tests／OS PASS; final Verifier／Gate pending.
-- Planning PR #13 merged before docs PR #15; current main is `8c21632c510f9019ded452ede8dd5de5244a258f`.
+- Planning PR #13 and docs PR #15 merged before standards PR #16; current main is `e85639c3f45242d2fd35bfc5ff2985377bd366fc`.
 - Frozen task: `tasks/M04-001-sparse-activation.md`.
 - Frozen decision: `docs/decisions/ADR-016-sparse-activation-frontier-and-selection.md`.
 - Frozen reference vectors: `docs/benchmarks/M04-001-sparse-activation-reference-vectors.md` v1.0.0.
@@ -146,15 +146,15 @@ Owner-reserved actions remain as defined in GOV-AUTONOMY-001: final-goal changes
 - Exact-head Documentation CI: run `50541120645`, Ubuntu/Windows PASS.
 - Exact-head Rust CI: run `50541120650`, Ubuntu/Windows PASS.
 - AI Verifier planning review: PASS; PR comments `7874875287` and `7874899883`.
-- Implementation PR #14: `feat/M04-001-sparse-activation`, head `bc35bc520d6d557d8766e40c57966a854817024e`; exact-head Rust CI `50616938288` and Docs CI `50616938272` pass on Ubuntu／Windows.
+- Implementation PR #14: `feat/M04-001-sparse-activation`, head `bc35bc520d6d557d8766e40c57966a854817024e`; exact-head Rust CI `50616938288` and Docs CI `50616938272` pass on Ubuntu／Windows. PR #14 still targets base `8c21632`; main `e85639c` is one commit ahead, so the PR is not currently mergeable until safely synchronized.
 - PR #14 contains active-frontier-only event processing, M03 scheduler reuse, Top-K／threshold policies, input gates, budgets, trace, continuation, Recall@K／False Activation Rate, 15 integration tests, Demo and benchmark. Current CI is green; PR is still open and Gate is not ACCEPTED. Additional trace/topology assertions and benchmark environment metadata remain evidence gaps for Verifier review.
 
 ### Accepted capability history
 
 - M00–M03 are ACCEPTED and merged. M03 PR #11 merge: `f5537ed2581bad56cc1555b5d57c4946ad346d1c`.
 - M03 exact-head and fresh-checkout Windows/Linux CI, 58 tests per OS, AI Verifier, Gate and post-merge CI/backup all passed; details are in `docs/gates/M03_GATE_REVIEW_2026-12-20.md`.
-- Current main Documentation CI: `50541246356`; Rust CI: `50541246312`; both Windows/Ubuntu PASS on `d6046cf5dce47a503d79c029f7bcbc266eceb28a`.
-- Current main Repository Backup: `50607779068`; artifact `17358528023`; restored HEAD matches main; bundle verify, clean restore and restored docs validation PASS.
+- Latest main Documentation CI after standards PR #16: `50619529479`; Rust CI: `50619529457`; both Windows/Ubuntu PASS on `e85639c3f45242d2fd35bfc5ff2985377bd366fc`.
+- Latest main Repository Backup after standards PR #16: `50619529428`; artifact `17362824461`; restored HEAD is `e85639c`; bundle verification and clean restore PASS.
 
 ### M05 — Persistence
 
@@ -172,4 +172,13 @@ The AI Technical Lead owns implementation and technical choices. The Owner does 
 - Enforced in: `AGENTS.md`, `13_DEVELOPMENT_WORKFLOW.md`, `14_CHANGE_CONTROL_AND_AGENT_SAFETY.md`, `20_EVALUATION_AND_GATE_POLICY.md`, `07_TESTING_AND_METRICS.md`, Task Brief and Implementation Report templates.
 - Decision: production feature development uses test-first TDD by default (frozen acceptance matrix → RED → GREEN → REFACTOR → regression). Exploratory spikes remain isolated and must freeze production tests before implementation.
 - Scope of this documentation task: documentation, templates and owner-facing reporting only. No neural feature source code changed.
-- TDD / feature catalog documentation PR is created from main `8c21632c510f9019ded452ede8dd5de5244a258f`; exact PR/head/CI evidence will be added after branch validation.
+- PR #16 feature-verification／TDD standard: merged to main at `e85639c3f45242d2fd35bfc5ff2985377bd366fc`; PR-head Documentation CI `50619319136` and Rust CI `50619319124` passed on Windows／Ubuntu; post-merge main Documentation CI `50619529479`, Rust CI `50619529457`, and Repository Backup `50619529428` all passed.
+
+
+## 10. Post-standards-merge live-state checkpoint
+
+- Main HEAD: `e85639c3f45242d2fd35bfc5ff2985377bd366fc`.
+- Owner-readable feature verification and TDD rules are mandatory via `AGENTS.md`, `13_DEVELOPMENT_WORKFLOW.md`, `14_CHANGE_CONTROL_AND_AGENT_SAFETY.md`, `20_EVALUATION_AND_GATE_POLICY.md`, `07_TESTING_AND_METRICS.md`, Task Brief and Implementation Report templates.
+- Catalog: `docs/FEATURE_VERIFICATION_CATALOG.md`; normative standard: `docs/FEATURE_VERIFICATION_STANDARD.md`; reusable template: `templates/FEATURE_VERIFICATION_CARD.md`.
+- PR #14 remains IN_PROGRESS, head `bc35bc5`, base `8c21632`; comparison shows it is 1 commit behind current main `e85639c`. No force-push or implementation change was performed in this documentation task. Before resuming M04, synchronize safely with current main, resolve overlapping README／Ledger docs, then rerun exact-head CI.
+- This task changed documentation/templates/governance only; no neural source code, feature behavior or tests were modified.
