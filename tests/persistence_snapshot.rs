@@ -158,7 +158,7 @@ fn snapshot_rejects_checksum_magic_length_and_trailing_data_corruption() {
         Err(SnapshotError::ChecksumMismatch)
     ));
 
-    let mut truncated = encoded[..10].to_vec();
+    let truncated = encoded[..10].to_vec();
     assert!(matches!(
         SnapshotCodec::decode(&truncated),
         Err(SnapshotError::TruncatedHeader)
