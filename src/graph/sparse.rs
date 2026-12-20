@@ -293,6 +293,12 @@ impl SparseGraph {
             }
             let emitted_at_step = SimStep::new(record.emitted_at_step);
             let delivery_step = SimStep::new(record.delivery_step);
+            let source_last_spike = neurons
+                .get(&source)
+                .and_then(|neuron| neuron.last_spike_step);
+            if source_last_spike.is_none_or(|last_spike| last_spike < emitted_at_step) {
+                return Err(GraphSnapshotError::InvalidPendingEvent(record.event_id));
+            }
             let expected_delivery = record
                 .emitted_at_step
                 .checked_add(u64::from(synapse.delay_steps))
