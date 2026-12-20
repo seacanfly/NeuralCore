@@ -390,25 +390,25 @@ impl ActivationEngine {
         if continuation.policy_fingerprint != policy.fingerprint() {
             return Err(failure_with_continuation(
                 ActivationErrorKind::ContinuationSettingsMismatch("activation policy"),
-                &continuation,
+                continuation,
             ));
         }
         if continuation.gate_fingerprint != gate.fingerprint() {
             return Err(failure_with_continuation(
                 ActivationErrorKind::ContinuationSettingsMismatch("input gate"),
-                &continuation,
+                continuation,
             ));
         }
         if continuation.limits != EpisodeLimits::from(budget) {
             return Err(failure_with_continuation(
                 ActivationErrorKind::ContinuationSettingsMismatch("episode budgets"),
-                &continuation,
+                continuation,
             ));
         }
         if graph.stats().pending_event_count == 0 {
             return Err(failure_with_continuation(
                 ActivationErrorKind::ContinuationSettingsMismatch("no pending event remains"),
-                &continuation,
+                continuation,
             ));
         }
 
