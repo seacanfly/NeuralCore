@@ -13,6 +13,7 @@ M03 已能讓神經元透過稀疏圖傳遞延遲事件，但不會決定哪些�
 - 必要工具及版本：Git；Rustup；Rust 1.100.1 stable；Cargo；rustfmt；Clippy。Repository 的 `rust-toolchain.toml` 自動選擇版本並安裝所需元件。
 - 私有倉庫讀取權限：`https://github.com/seacanfly/NeuralCore`。
 - 不需要 GPU、外部 API key、資料集、額外環境變數或第三方 Rust crate。
+- M04 的區域分配使用 immutable `RegionAssignments`（`Arc<BTreeMap<NeuronId, RegionId>>`）；續跑必須傳入同一共享 handle 的 clone。若要變更任何區域分配，建立新 handle，舊 continuation 會拒絕它。
 - 所有命令均從 Repository 根目錄執行。
 
 從父目錄開始，在 PowerShell 或 Bash 執行：
@@ -21,14 +22,14 @@ M03 已能讓神經元透過稀疏圖傳遞延遲事件，但不會決定哪些�
 git clone https://github.com/seacanfly/NeuralCore.git
 cd NeuralCore
 git fetch origin
-git switch --detach e00d8dc9415cbb84a5b6db042bb0c6c0f8bf9c26
+git switch --detach af12dc78514205b588b8e8f3244b4ae933fc9901
 git status --short
 git rev-parse HEAD
 rustc --version --verbose
 cargo --version
 ```
 
-本手冊的程式碼基準 commit 是 `e00d8dc9415cbb84a5b6db042bb0c6c0f8bf9c26`，包含 M04 程式碼、21 項 integration tests 和 benchmark metadata 改善。執行 `git rev-parse HEAD` 必須得到同一 SHA。若未來程式碼改變，必須同步更新本手冊 SHA；不能把舊 commit 的結果當成新程式碼的證據。
+本手冊的程式碼基準 commit 是 `af12dc78514205b588b8e8f3244b4ae933fc9901`，包含 M04 程式碼、21 項 integration tests 和 benchmark metadata 改善。執行 `git rev-parse HEAD` 必須得到同一 SHA。若未來程式碼改變，必須同步更新本手冊 SHA；不能把舊 commit 的結果當成新程式碼的證據。
 
 若使用既有 clone，先從 Repository 根目錄執行 `git status --short`。只要有任何輸出，就先保存／提交自己的工作並停止，不可直接切換分支或覆蓋檔案；只有輸出為空時，才可執行 `git fetch origin`，再按本節指定 SHA checkout。
 
