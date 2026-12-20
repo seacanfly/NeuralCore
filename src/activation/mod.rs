@@ -401,9 +401,13 @@ impl ActivationEngine {
                 continuation,
             ));
         }
-        if continuation.region_assignments.iter().any(|(id, expected)| {
-            regions.get(id).copied().unwrap_or(RegionId::DEFAULT) != *expected
-        }) {
+        if continuation
+            .region_assignments
+            .iter()
+            .any(|(id, expected)| {
+                regions.get(id).copied().unwrap_or(RegionId::DEFAULT) != *expected
+            })
+        {
             return Err(failure_with_continuation(
                 ActivationErrorKind::ContinuationSettingsMismatch("region assignments"),
                 continuation,
@@ -499,7 +503,7 @@ fn run_loop<P: ActivationPolicy, G: InputGate>(
             Ok(due) => {
                 continuation.graph_revision = graph.mutation_revision();
                 due
-            },
+            }
             Err(error) => {
                 return Err(failure_with_continuation(
                     ActivationErrorKind::Graph(error),
