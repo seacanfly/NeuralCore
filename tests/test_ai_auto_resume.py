@@ -254,8 +254,6 @@ class RecoveryPatchGuardTests(unittest.TestCase):
                 ".ai-auto-resume-ci-context-123.md",
                 ".github/workflows/ai-auto-resume.yml",
                 "AGENTS.md",
-                "docs/AI_AUTO_RESUME.md",
-                "docs/AI_INTERRUPTION_RECOVERY.md",
                 "docs/AI_AGENT_PROVIDER_PROTOCOL.md",
                 "docs/AI_AUTO_RESUME.md",
                 "docs/AI_INTERRUPTION_RECOVERY.md",
