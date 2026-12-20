@@ -755,3 +755,134 @@ fn policy_failure_preserves_partial_report_and_continuation() {
     assert_eq!(failure.report.activated_ids, vec![seed]);
     assert!(failure.continuation.is_some());
 }
+
+
+#[test]
+fn continuation_rejects_external_graph_mutation_before_resume() {
+    let mut graph = new_graph();
+    let seed = node(&mut graph);
+    let target = node(&mut graph);
+    graph
+        .add_synapse(seed, target, SynapsePolarity::Excitatory, 0.75, 2)
+        .unwrap();
+
+    let mut first_call_budget = budget();
+    first_call_budget.max_step_advances_per_call = 1;
+    let continuation = match ActivationEngine::run(
+        &mut graph,
+        &[seed],
+        &BTreeMap::new(),
+        &TopKPerRegionPolicy::new(4),
+        &AllowAllGate,
+        first_call_budget,
+    )
+    .unwrap()
+    {
+        ActivationOutcome::Suspended { continuation, .. } => *continuation,
+        ActivationOutcome::Completed(_) => panic!("expected suspension"),
+    };
+
+    let extra = node(&mut graph);
+    graph
+        .add_synapse(seed, extra, SynapsePolarity::Excitatory, 0.25, 1)
+        .unwrap();
+
+    let failure = ActivationEngine::resume(
+        &mut graph,
+        continuation,
+        &BTreeMap::new(),
+        &TopKPerRegionPolicy::new(4),
+        &AllowAllGate,
+        budget(),
+    )
+    .unwrap_err();
+    assert_eq!(
+        failure.kind,
+        neuralcore::ActivationErrorKind::ContinuationGraphModified
+    );
+}
+
+#[test]
+fn continuation_rejects_changed_touched_region_assignment() {
+    let mut graph = new_graph();
+    let seed = node(&mut graph);
+    let target = node(&mut graph);
+    graph
+        .add_synapse(seed, target, SynapsePolarity::Excitatory, 0.75, 2)
+        .unwrap();
+
+    let mut regions = BTreeMap::from([(seed, RegionId::new(7))]);
+    let mut first_call_budget = budget();
+    first_call_budget.max_step_advances_per_call = 0;
+    let continuation = match ActivationEngine::run(
+        &mut graph,
+        &[seed],
+        &regions,
+        &TopKPerRegionPolicy::new(4),
+        &AllowAllGate,
+        first_call_budget,
+    )
+    .unwrap()
+    {
+        ActivationOutcome::Suspended { continuation, .. } => *continuation,
+        ActivationOutcome::Completed(_) => panic!("expected suspension"),
+    };
+
+    regions.insert(seed, RegionId::new(8));
+    let failure = ActivationEngine::resume(
+        &mut graph,
+        continuation,
+        &regions,
+        &TopKPerRegionPolicy::new(4),
+        &AllowAllGate,
+        budget(),
+    )
+    .unwrap_err();
+    assert_eq!(
+        failure.kind,
+        neuralcore::ActivationErrorKind::ContinuationSettingsMismatch("region assignments")
+    );
+}
+
+#[test]
+fn failed_graph_mutation_does_not_invalidate_continuation() {
+    let mut graph = new_graph();
+    let seed = node(&mut graph);
+    let target = node(&mut graph);
+    let synapse = graph
+        .add_synapse(seed, target, SynapsePolarity::Excitatory, 0.75, 2)
+        .unwrap();
+
+    let mut first_call_budget = budget();
+    first_call_budget.max_step_advances_per_call = 1;
+    let continuation = match ActivationEngine::run(
+        &mut graph,
+        &[seed],
+        &BTreeMap::new(),
+        &TopKPerRegionPolicy::new(4),
+        &AllowAllGate,
+        first_call_budget,
+    )
+    .unwrap()
+    {
+        ActivationOutcome::Suspended { continuation, .. } => *continuation,
+        ActivationOutcome::Completed(_) => panic!("expected suspension"),
+    };
+
+    assert!(graph
+        .update_synapse(synapse, SynapsePolarity::Excitatory, f64::NAN, 1)
+        .is_err());
+
+    let resumed = completed(
+        ActivationEngine::resume(
+            &mut graph,
+            continuation,
+            &BTreeMap::new(),
+            &TopKPerRegionPolicy::new(4),
+            &AllowAllGate,
+            budget(),
+        )
+        .unwrap(),
+    );
+    assert_eq!(resumed.stats.activated, 2);
+}
