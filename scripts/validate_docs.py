@@ -534,7 +534,44 @@ def main() -> int:
     if ledger_file.is_file():
         ledger_text = ledger_file.read_text(encoding="utf-8")
         if "workstreams/M04-001.md" not in ledger_text:
-            errors.append("PROJECT_LEDGER must index the active M04 workstream checkpoint")
+            errors.append("PROJECT_LEDGER must retain the completed M04 checkpoint")
+        active_task_ids = re.findall(
+            r"(?m)^- \\*\\*([A-Z]\\d{2}-\\d{3})\\*\\* — (?:IN_PROGRESS|BLOCKED)\\b",
+            ledger_text,
+        )
+        if len(active_task_ids) != 1:
+            errors.append(
+                "PROJECT_LEDGER must identify exactly one active or blocked workstream; "
+                f"found {active_task_ids}"
+            )
+        for task_id in active_task_ids:
+            active_checkpoint = ROOT / "workstreams" / f"{task_id}.md"
+            if not active_checkpoint.is_file():
+                errors.append(f"active workstream checkpoint is missing: {active_checkpoint.relative_to(ROOT)}")
+                continue
+            active_text = active_checkpoint.read_text(encoding="utf-8")
+            if not any(
+                state in active_text
+                for state in (
+                    "Execution status: ACTIVE",
+                    "Execution status: BLOCKED",
+                    "Execution status: PAUSED",
+                    "Execution status: COMPLETE",
+                )
+            ):
+                errors.append(f"{task_id} checkpoint is missing a recognized execution status")
+            for required in (
+                "Task branch live HEAD:",
+                "PR mergeable:",
+                "Last durable checkpoint commit:",
+                "Local Owner clone/worktree/uncommitted changes:",
+                "## 5. Current work in progress",
+                "## 6. Tests and CI evidence",
+                "## 8. Next single allowed action",
+                "## 10. Recovery integrity",
+            ):
+                if required not in active_text:
+                    errors.append(f"{task_id} checkpoint is missing recovery field: {required}")
 
     if agents_file.is_file():
         agents_text = agents_file.read_text(encoding="utf-8")
