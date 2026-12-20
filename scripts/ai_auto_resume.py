@@ -141,11 +141,9 @@ def comparison_allows_resume(result: dict[str, Any]) -> bool:
 
 
 def execution_state_allows_resume(status: str | None, mode: str, force: bool) -> bool:
-    if mode == "workflow_run":
-        return status in ("ACTIVE", "BLOCKED")
-    if mode == "manual" and force:
-        return status in ("ACTIVE", "BLOCKED")
-    return status == "ACTIVE"
+    # BLOCKED tasks may be re-evaluated, but the agent must obey their recorded
+    # blocker/Gate and cannot promote the task merely by restarting.
+    return status in ("ACTIVE", "BLOCKED")
 
 
 def branch_endpoint_path(branch: str) -> str:
