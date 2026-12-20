@@ -104,6 +104,6 @@ The benchmark uses the frozen 100k/100-reachable and 1M/100-reachable fixtures, 
 ## 9. Planning decision
 
 - Planning Gate Review: `docs/gates/M04_PLANNING_GATE_REVIEW_2026-12-20.md` — READY.
-- AI Technical Lead decision: READY for implementation after PR #13 merges and final PR-head Documentation/Rust CI passes.
+- AI Technical Lead decision: READY for implementation; PR #13 is merged and final PR-head Windows/Linux Documentation/Rust CI passed.
 - AI Verifier: planning review required.
 - Owner authorization required: NO (routine R2 technical work is delegated).
