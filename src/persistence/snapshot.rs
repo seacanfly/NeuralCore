@@ -348,7 +348,6 @@ impl SnapshotCodec {
     }
 }
 
-
 // Preflight array lengths with IgnoredAny before serde allocates the typed DTO
 // vectors. The payload byte limit bounds the input itself; this pass enforces
 // entity and allocator limits before materializing potentially large arrays.
@@ -407,7 +406,11 @@ impl<'de> Visitor<'de> for CountVisitor {
     type Value = usize;
 
     fn expecting(&self, formatter: &mut Formatter<'_>) -> std::fmt::Result {
-        write!(formatter, "an array containing at most {} elements", self.limit)
+        write!(
+            formatter,
+            "an array containing at most {} elements",
+            self.limit
+        )
     }
 
     fn visit_seq<A>(self, mut sequence: A) -> Result<Self::Value, A::Error>
@@ -855,5 +858,4 @@ mod tests {
             Err(SnapshotError::ResourceLimitExceeded("LIF model count"))
         ));
     }
-
 }
