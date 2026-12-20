@@ -59,3 +59,14 @@ M03 supplies generation-safe graph identities, directed sparse adjacency and a d
 ## Revisit conditions
 
 Revisit only if frozen tests show that one-activation-per-episode, left-to-right score aggregation or event-budget truncation prevents the required Recall@K / False Activation Rate behavior. Any change requires a versioned proposal and new reference vectors before implementation.
+
+
+## Implementation clarification — continuation integrity (CP-M04-001-002)
+
+The accepted rule in Decision 7 that forbids external graph or region-map mutation between suspension and resume is enforced as follows:
+
+- `SparseGraph` maintains an internal O(1) mutation revision. Successful graph topology, synapse-parameter, spike-scheduling and step-drain mutations advance it; failed operations do not.
+- `ActivationContinuation` captures the expected graph revision after every engine-owned graph mutation. Resume rejects if the same graph instance has since changed.
+- The continuation records region assignments only for seeds/candidates actually touched by the episode. Resume rejects changes to those assignments without scanning or cloning the full region map.
+- This strengthens enforcement of the existing contract. It does not change activation scoring, candidate selection, event ordering, budgets, trace results or persistence scope.
+- Implementation and tests: `docs/changes/CP-M04-001-002-continuation-integrity.md`.
