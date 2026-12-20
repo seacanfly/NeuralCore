@@ -422,22 +422,33 @@ def detect(gh: GitHub, args: argparse.Namespace) -> int:
     return 0
 
 
+def recovery_pr_candidates(
+    pull_requests: list[dict[str, Any]], repository: str
+) -> list[dict[str, Any]]:
+    return [
+        pr for pr in pull_requests
+        if is_recovery_branch(pr.get("head", {}).get("ref", ""))
+        and pr.get("base", {}).get("ref") != "main"
+        and is_same_repository_pr(pr, repository)
+    ]
+
+
 def find_recovery_pr(gh: GitHub, branch: str) -> dict[str, Any] | None:
     matches = [
-        pr for pr in gh.open_pull_requests()
+        pr for pr in recovery_pr_candidates(gh.open_pull_requests(), gh.repository)
         if pr.get("head", {}).get("ref") == branch
-        and pr.get("base", {}).get("ref") != "main"
-        and is_recovery_branch(branch)
-        and is_same_repository_pr(pr, gh.repository)
     ]
     return matches[0] if len(matches) == 1 else None
 
 
-def integrate(gh: GitHub) -> int:
-    branch = os.environ.get("WORKFLOW_RUN_HEAD_BRANCH", "")
-    event_sha = os.environ.get("WORKFLOW_RUN_HEAD_SHA", "")
-    if not is_recovery_branch(branch) or not event_sha:
+def integrate_recovery_pr(
+    gh: GitHub, branch: str, event_sha: str | None = None
+) -> int:
+    if not is_recovery_branch(branch):
         print("SKIP: not an auto-resume branch")
+        return 0
+    if event_sha is not None and not re.fullmatch(r"[0-9a-f]{40}", event_sha):
+        print("SKIP: workflow event did not provide a valid exact recovery SHA")
         return 0
 
     pr = find_recovery_pr(gh, branch)
@@ -471,8 +482,8 @@ def integrate(gh: GitHub) -> int:
         print("SKIP: source task PR is no longer open at the recorded task-branch HEAD")
         return 0
 
-    if head_sha != event_sha:
-        print("SKIP: workflow event SHA is not the current recovery PR head")
+    if event_sha is not None and head_sha != event_sha:
+        print("SKIP: expected recovery SHA is not the current recovery PR head")
         return 0
     if gh.branch_sha(base_branch) != source_sha:
         print("SKIP: task branch advanced since the recovery PR was created")
@@ -565,6 +576,30 @@ def integrate(gh: GitHub) -> int:
     return 0
 
 
+def integrate(gh: GitHub) -> int:
+    branch = os.environ.get("WORKFLOW_RUN_HEAD_BRANCH", "")
+    event_sha = os.environ.get("WORKFLOW_RUN_HEAD_SHA", "")
+    if not branch or not event_sha:
+        print("SKIP: workflow event did not identify an exact recovery branch and SHA")
+        return 0
+    return integrate_recovery_pr(gh, branch, event_sha)
+
+
+def reconcile(gh: GitHub) -> int:
+    """Reconcile open recovery PRs whose workflow_run event may have been displaced."""
+    candidates = recovery_pr_candidates(gh.open_pull_requests(), gh.repository)
+    for pr in candidates:
+        branch = pr.get("head", {}).get("ref", "")
+        sha = pr.get("head", {}).get("sha", "")
+        if not branch or not sha:
+            continue
+        print(f"RECONCILE: checking {branch} at {sha}")
+        integrate_recovery_pr(gh, branch, sha)
+    if not candidates:
+        print("RECONCILE: no open auto-resume recovery PRs")
+    return 0
+
+
 def record_attempt(gh: GitHub) -> int:
     pr_number = os.environ.get("TASK_PR_NUMBER", "").strip()
     task_id = os.environ.get("TASK_ID", "").strip()
@@ -619,7 +654,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "operation",
-        choices=("detect", "integrate", "record-attempt", "report-failure"),
+        choices=("detect", "integrate", "reconcile", "record-attempt", "report-failure"),
     )
     parser.add_argument(
         "--mode",
@@ -637,6 +672,8 @@ def main() -> int:
         return detect(gh, args)
     if args.operation == "integrate":
         return integrate(gh)
+    if args.operation == "reconcile":
+        return reconcile(gh)
     if args.operation == "record-attempt":
         return record_attempt(gh)
     return report_failure(gh)
