@@ -933,14 +933,16 @@ mod snapshot_tests {
         ));
 
         let mut invalid_pending_reference = baseline.clone();
-        invalid_pending_reference.pending_events[0].target = invalid_pending_reference.neurons[2].id;
+        invalid_pending_reference.pending_events[0].target =
+            invalid_pending_reference.neurons[2].id;
         assert!(matches!(
             SparseGraph::from_snapshot(invalid_pending_reference),
             Err(GraphSnapshotError::InvalidPendingEvent(_))
         ));
 
         let mut invalid_delivery_order = baseline.clone();
-        invalid_delivery_order.pending_events[0].delivery_step = invalid_delivery_order.current_step;
+        invalid_delivery_order.pending_events[0].delivery_step =
+            invalid_delivery_order.current_step;
         assert!(matches!(
             SparseGraph::from_snapshot(invalid_delivery_order),
             Err(GraphSnapshotError::InvalidPendingEvent(_))
