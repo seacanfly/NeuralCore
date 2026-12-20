@@ -38,7 +38,7 @@ These rules apply to every AI model, coding agent, automation and human contribu
 
 ## Milestone gate lock (highest priority after owner instructions)
 
-- Read `06_ROADMAP_AND_ACCEPTANCE.md`, `19_MILESTONE_EXECUTION_SPEC.md` and `20_EVALUATION_AND_GATE_POLICY.md` before planning implementation.
+- Before planning a capability or milestone implementation, read the relevant sections of `06_ROADMAP_AND_ACCEPTANCE.md`, `19_MILESTONE_EXECUTION_SPEC.md` and `20_EVALUATION_AND_GATE_POLICY.md`. Read the full files when changing milestone dependencies, acceptance criteria or Gate policy; a scoped bug fix does not require unrelated milestone sections.
 - Read current tasks, capability states and dependency prerequisites from `PROJECT_LEDGER.md`; do not infer them from the newest code or chat.
 - Implement only work whose actual dependency prerequisites and safety gates are satisfied. Milestone numbers are planning identifiers, not a mandatory linear order; use `22_AI_OPERATING_MODEL_AND_ADAPTIVE_ROADMAP.md` and the dependency map in the ledger. Independent tasks may proceed in isolated branches/worktrees. Never consume an upstream capability that has not passed its required Gate.
 - Each capability/task must have a frozen brief, benchmark specification, test cases, metrics and thresholds before implementation starts. **Use TDD by default: define acceptance cases first, add a failing test for the next small behavior, implement the minimum, then refactor and rerun regressions.** A research spike is the only normal exception; it must remain explicitly experimental and be converted into frozen acceptance cases before production implementation.
