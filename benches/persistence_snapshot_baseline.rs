@@ -15,13 +15,6 @@ use neuralcore::{CoreConfig, LifNeuron, LifParameters, SimStep, SnapshotCodec, S
 
 const REPETITIONS: usize = 5;
 
-struct Measurement {
-    encoded_bytes: usize,
-    encode_us: u128,
-    decode_us: u128,
-    peak_working_set_bytes: Option<u64>,
-}
-
 fn main() -> Result<(), Box<dyn Error>> {
     println!(
         "environment os={} arch={} cpu_model={} rustc_version={} cargo_version={}",
