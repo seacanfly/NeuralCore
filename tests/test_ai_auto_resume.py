@@ -39,13 +39,13 @@ class ActiveTaskParsingTests(unittest.TestCase):
         self.assertFalse(comparison_allows_resume({"status": "ahead", "behind_by": 1}))
         self.assertFalse(comparison_allows_resume({"status": "ahead"}))
 
-    def test_resume_state_guard_requires_force_for_manual_blocked_task(self) -> None:
-        self.assertTrue(execution_state_allows_resume("ACTIVE", "schedule", False))
-        self.assertTrue(execution_state_allows_resume("BLOCKED", "schedule", False))
-        self.assertTrue(execution_state_allows_resume("BLOCKED", "manual", False))
-        self.assertTrue(execution_state_allows_resume("BLOCKED", "manual", True))
-        self.assertTrue(execution_state_allows_resume("BLOCKED", "workflow_run", False))
-        self.assertFalse(execution_state_allows_resume("PAUSED", "workflow_run", False))
+    def test_resume_state_guard_allows_active_and_blocked_but_not_paused(self) -> None:
+        self.assertTrue(execution_state_allows_resume("ACTIVE"))
+        self.assertTrue(execution_state_allows_resume("BLOCKED"))
+        self.assertTrue(execution_state_allows_resume("BLOCKED"))
+        self.assertTrue(execution_state_allows_resume("BLOCKED"))
+        self.assertTrue(execution_state_allows_resume("BLOCKED"))
+        self.assertFalse(execution_state_allows_resume("PAUSED"))
 
     def test_finds_exactly_the_active_task_row(self) -> None:
         ledger = """
