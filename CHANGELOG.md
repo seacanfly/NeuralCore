@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 planning baseline — M04 selective sparse activation (READY)
+
+- M04-001 planning brief, ADR-016 and reference vectors/benchmark v1.0.0 frozen before implementation.
+- Planning Gate Review is READY; AI Verifier planning review PASS.
+- Planning PR #13 merged to main at `d6046cf5dce47a503d79c029f7bcbc266eceb28a`.
+- Final planning head `063b58534fcd9e656c62f46f70c0469ca2a2b8a1` passed Windows/Linux Documentation CI `50541120645` and Rust CI `50541120650`.
+- M04 implementation has not started; no activation source, feature tests, demo or benchmark is included in this planning release.
+
+
 ## 0.3.0 — M03 sparse graph (Gate ACCEPTED and merged)
 
 - M02 / V0.2 LIF capability accepted and merged in PR #9 at `47652a6435f17e32b47500f465ce902c9fbcc3eb`.
