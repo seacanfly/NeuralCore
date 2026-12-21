@@ -4,7 +4,8 @@
 - Execution status: PLANNING GATE ACCEPTED / MERGED — PR #55 merged at 06e03d61591e2c8743f16a49be387bf2aa3ddbfd; exact-head Documentation/Rust CI and post-merge Documentation/Rust/Backup CI PASS. Source implementation is now authorized within the frozen scope.
 - Requirements: FR-013; FR-017 migration foundation; NFR-001; NFR-002; NFR-003; NFR-005; NFR-006; NFR-008.
 - Dependencies: M05-001 SnapshotCodec v1 ACCEPTED/MERGED; M05-002 two-slot durable store ACCEPTED/MERGED.
-- Branch: feat/M05-003-schema-migration
+- Planning branch / PR: feat/M05-003-schema-migration / PR #55 (merged at 06e03d61591e2c8743f16a49be387bf2aa3ddbfd).
+- Implementation branch: feat/M05-003-schema-migration-impl-sync (synchronized to main efe5391b189743a980bfbf430ff34443db1ebf9b).
 - Unique checkpoint: workstreams/M05-003.md
 - Existing implementation baseline: src/persistence/snapshot.rs and src/persistence/store.rs on main a5de16cb5c0ace9cda3d275be1445b0339751f2f.
 - Related frozen specifications: ADR-017, ADR-018, M05-001 persistence vectors, M05-002 storage fault vectors.
@@ -94,6 +95,6 @@ Planning Gate ACCEPTED: docs/gates/M05-003_PLANNING_GATE_REVIEW_2026-12-22.md.
 
 The canonical M05-SNAP-001 generation-42 fixture is now frozen for schema v1 and schema v2. See docs/benchmarks/M05-003-schema-migration-vectors.md v0.2.0 for exact payload and envelope lengths/SHA-256. The v1 control payload and envelope are 2,660 / 2,722 bytes; the v2 target payload and envelope are 2,776 / 2,838 bytes. The first implementation tests must reproduce all four exact fingerprints before adding migration behavior.
 
-## 10. First allowed implementation action
+## 10. Implementation status and first slice
 
-After the planning documentation PR is merged and live main is re-fetched, create the implementation slice. Start with tests that pin the unchanged v1 golden bytes and canonical v2 fixture, then implement isolated v1/v2 payload types and pure migration registry. No source changes are allowed on this planning PR.
+Implementation is active on feat/M05-003-schema-migration-impl-sync. Initial source work adds strict v2 DTOs, current-schema encoding, pure in-memory v1→v2 conversion, v2 decoding, preflight model-array bounds, store save-to-v2 behavior, explicit durable migration, and initial semantic/idempotence/source-slot tests. The canonical M05-MIG-GOLDEN-001 v1/v2 payload and envelope fingerprints must be reproduced exactly before expanding the migration registry or store fault matrix.
