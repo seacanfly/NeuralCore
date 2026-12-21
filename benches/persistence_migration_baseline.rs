@@ -6,6 +6,7 @@
 
 use std::collections::BTreeMap;
 use std::error::Error;
+#[cfg(target_os = "linux")]
 use std::fs;
 use std::process::Command;
 use std::time::Instant;
