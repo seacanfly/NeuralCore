@@ -23,6 +23,32 @@ const TEMP_PREFIX: &str = ".neuralcore-snapshot-";
 const TEMP_SUFFIX: &str = ".tmp";
 const ENVELOPE_OVERHEAD: usize = 64;
 
+#[cfg(test)]
+fn test_failpoint_enabled(name: &str) -> bool {
+    std::env::var("NEURALCORE_M05_TEST_FAILPOINT").is_ok_and(|configured| configured == name)
+}
+
+#[cfg(not(test))]
+fn test_failpoint_enabled(_name: &str) -> bool {
+    false
+}
+
+#[cfg(test)]
+fn test_failpoint(name: &str) -> io::Result<()> {
+    if test_failpoint_enabled(name) {
+        if std::env::var_os("NEURALCORE_M05_TEST_CRASH").is_some() {
+            std::process::exit(86);
+        }
+        return Err(io::Error::other(format!("injected M05-002 failpoint: {name}")));
+    }
+    Ok(())
+}
+
+#[cfg(not(test))]
+fn test_failpoint(_name: &str) -> io::Result<()> {
+    Ok(())
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SnapshotSlot {
     A,
@@ -276,6 +302,10 @@ impl SnapshotStore {
         SnapshotCodec::decode_with_limits(&bytes, self.limits)?;
         let envelope_sha256 = sha256(&bytes);
 
+        test_failpoint("before_temp_create").map_err(|source| SnapshotStoreError::Io {
+            operation: "create same-directory snapshot temporary file",
+            source,
+        })?;
         let mut temporary = Builder::new()
             .prefix(TEMP_PREFIX)
             .suffix(TEMP_SUFFIX)
@@ -284,12 +314,36 @@ impl SnapshotStore {
                 operation: "create same-directory snapshot temporary file",
                 source,
             })?;
+        test_failpoint("after_temp_create").map_err(|source| SnapshotStoreError::Io {
+            operation: "create same-directory snapshot temporary file",
+            source,
+        })?;
+        test_failpoint("before_write").map_err(|source| SnapshotStoreError::Io {
+            operation: "write snapshot temporary file",
+            source,
+        })?;
+        #[cfg(test)]
+        if test_failpoint_enabled("after_partial_write") {
+            let partial_len = bytes.len() / 2;
+            temporary.write_all(&bytes[..partial_len]).map_err(|source| SnapshotStoreError::Io {
+                operation: "write snapshot temporary file",
+                source,
+            })?;
+            test_failpoint("after_partial_write").map_err(|source| SnapshotStoreError::Io {
+                operation: "write snapshot temporary file",
+                source,
+            })?;
+        }
         temporary
             .write_all(&bytes)
             .map_err(|source| SnapshotStoreError::Io {
                 operation: "write snapshot temporary file",
                 source,
             })?;
+        test_failpoint("before_file_sync").map_err(|source| SnapshotStoreError::Io {
+            operation: "sync snapshot temporary file",
+            source,
+        })?;
         temporary
             .as_file()
             .sync_all()
@@ -297,10 +351,18 @@ impl SnapshotStore {
                 operation: "sync snapshot temporary file",
                 source,
             })?;
+        test_failpoint("after_file_sync").map_err(|source| SnapshotStoreError::Io {
+            operation: "sync snapshot temporary file",
+            source,
+        })?;
 
         // into_temp_path closes the file handle before the platform replacement.
         let temporary_path = temporary.into_temp_path();
         let destination = self.slot_path(target);
+        test_failpoint("before_replace").map_err(|source| SnapshotStoreError::Io {
+            operation: "atomically replace inactive snapshot slot",
+            source,
+        })?;
         let durability = match replace_slot(&temporary_path, &destination) {
             Ok(durability) => durability,
             Err(ReplaceFailure::BeforePublish(source)) => {
@@ -435,6 +497,7 @@ impl SnapshotStore {
     }
 
     fn cleanup_stale_temps(&self) -> Result<(), SnapshotStoreError> {
+        test_failpoint("temp_cleanup").map_err(SnapshotStoreError::TempCleanupFailed)?;
         let entries =
             fs::read_dir(&self.directory).map_err(SnapshotStoreError::TempCleanupFailed)?;
         for entry in entries {
@@ -541,6 +604,7 @@ fn replace_slot(
     destination: &Path,
 ) -> Result<DurabilityConfirmation, ReplaceFailure> {
     fs::rename(temporary, destination).map_err(ReplaceFailure::BeforePublish)?;
+    test_failpoint("after_replace_before_directory_sync").map_err(ReplaceFailure::AfterPublish)?;
     let parent = destination.parent().ok_or_else(|| {
         ReplaceFailure::AfterPublish(io::Error::new(
             io::ErrorKind::InvalidInput,
