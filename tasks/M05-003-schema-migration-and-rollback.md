@@ -45,7 +45,7 @@ Objective: introduce a deterministic, bounded, version-keyed migration path from
 - `SnapshotStore::rollback_to_previous_generation` restores the previous generation's network state by committing that state as a new generation in the current schema. It never writes an older schema version and never destroys the previous valid slot before the new commit is durable.
 - A failure before replacement leaves both pre-operation slot byte sequences unchanged. A failure after replacement but before durability confirmation is reported as uncertain; the other slot remains a known-good recovery candidate.
 
-The exact v2 golden payload digest and final public API names remain open planning items. They must be frozen in the versioned vector manifest and ADR before Planning Gate acceptance and before source implementation.
+The v2 canonical fixture is now frozen in the vector manifest: payload 2,700 bytes, envelope 2,762 bytes, SHA-256 0ba99594ecd67b94475ef7e599e20d12a3b755c3d85d0346563b76d03eaa4451. The v1 control serializer reproduced the already accepted M05-SNAP-001 digest exactly; implementation tests must reproduce both frozen fingerprints before any Gate can pass. Public API names are frozen below and in ADR-019.
 
 ## 4. Test-first acceptance matrix (freeze before implementation)
 
