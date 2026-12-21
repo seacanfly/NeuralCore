@@ -2,7 +2,7 @@
 
 - Milestone: M05 — Persistence, Snapshot, Recovery and Migration
 - Status: IN_PROGRESS — planning only; source implementation is locked until the M05-002 Planning Gate is ACCEPTED.
-- Requirements: FR-013; NFR-002; NFR-005; NFR-006; NFR-008
+- Requirements: FR-013; NFR-001; NFR-002; NFR-005; NFR-006; NFR-008
 - Dependencies: M05-001 ACCEPTED/MERGED at main 19221969a951dd88eefa6fd8519a6b1228259350; M03 sparse graph/event model; M04 continuation lease boundary
 - Branch: feat/M05-002-atomic-two-slot-store
 - Unique checkpoint: workstreams/M05-002.md
@@ -72,17 +72,18 @@ Implementation phase after Planning Gate ACCEPTED:
 8. File size and payload bounds are checked before large allocations. The store read ceiling is configured max_payload_bytes + 64 bytes of conservative envelope overhead (SnapshotCodec v1's actual header is 62 bytes); a bounded reader also caps bytes if a file grows after metadata inspection. Slot inspection must use symlink_metadata and never follow a symlink. Symlink/non-regular slot entries are rejected as invalid candidates; if the other slot is valid, it is returned with a recovery warning, otherwise the store fails closed. Invalid/corrupt stores are never overwritten automatically when no known-good generation exists.
 9. At least 100 deterministic fixed-seed small-network fixtures save/load and continue with exact graph/event/LIF state equivalence. For each fixture, capture the exact snapshot-envelope SHA-256 and core graph statistics before save; after load and continuation, require the same envelope hash and exact state/statistics as the uninterrupted reference.
 10. Fault-injection/subprocess tests cover temp-file creation failure, initial-save interruption, update interruption before write completion, after temp write, file-sync failure, replace failure, crash immediately after replace, and directory-sync failure. For updates, every pre-replace failure leaves the prior active slot valid; post-replace uncertain state always retains the prior slot. For an initial save with no prior generation, failure before replace leaves an empty store that can be retried; failure after replace may leave either no snapshot or a valid generation 1.
-11. Full workspace regression, fmt, check, Clippy, docs, build/demo and persistence benchmark pass on Windows 2025 and Ubuntu 24.04.
-12. Independent read-only Verifier PASS and M05-002 Implementation Gate ACCEPTED before the task is marked complete.
+11. Windows MoveFileExW is isolated to one narrowly scoped wrapper with a documented Safety argument; no other unsafe block is introduced. The verifier checks pointer lifetime, NUL-terminated UTF-16 paths, flag values and immediate OS error capture (NFR-001).
+12. Full workspace regression, fmt, check, Clippy, docs, build/demo and persistence benchmark pass on Windows 2025 and Ubuntu 24.04.
+13. Independent read-only Verifier PASS and M05-002 Implementation Gate ACCEPTED before the task is marked complete.
 
 ## 6. Planned verification
 
 - Unit tests for slot selection, generation overflow/conflict, corruption classification, recovery reports, lock contention and typed errors.
 - Integration tests using temp directories for initial save, alternating writes, fallback, both-invalid fail-closed, unsupported-version fail-closed and size bounds.
 - Deterministic 100-fixture round-trip/continuation matrix with a frozen seed and generator.
-- Fault injection at each write/sync/replace/cleanup boundary; subprocess termination for crash windows that cannot be represented by a returned error. Include both empty-store first-save and update-over-existing-generation cases.
+- Fault injection at each write/sync/replace/cleanup boundary; subprocess termination for crash windows that cannot be represented by a returned error. Keep injection private to a `#[cfg(test)]` unit-test harness in the persistence module; no public failpoint API or production environment-variable hook. Include both empty-store first-save and update-over-existing-generation cases.
 - Platform-specific exact CI on Ubuntu 24.04 and Windows 2025.
-- Informational disk benchmark at 1k and 10k neuron/synapse/LIF fixture sizes; report encoded bytes, save/load median and p95, filesystem and runner metadata. No unsupported universal latency threshold.
+- Informational disk benchmark at the existing 1k and 10k neuron/synapse/LIF fixture shapes; run 5 warm-up cycles and at least 100 measured save/load cycles per size. Report encoded bytes, save/load median and nearest-rank p95, filesystem and runner metadata. No unsupported universal latency threshold.
 - Self-contained operation guide with exact commands, expected output, exit codes and failure triage.
 
 ## 7. Explicit non-goals and risks

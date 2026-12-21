@@ -54,6 +54,8 @@ Documentation is not implementation proof. Exact Windows/Linux CI and fault-inje
 - Bounded read/path safety vectors; no symlink-following for slot files.
 - Disk benchmark at 1k and 10k network sizes; report save/load median and p95 plus OS/filesystem/CPU metadata. Baseline: no existing disk implementation; M05-001 in-memory numbers are not comparable. Threshold: N/A because M05 specifies no disk-latency SLA; any future numeric target requires a pre-implementation R2 Change Proposal.
 - Exact Windows 2025 and Ubuntu 24.04 CI; other operating systems are not claimed until included in the CI matrix.
+- Windows MoveFileExW is the only planned unsafe boundary; a single private wrapper must carry a pointer-lifetime/API Safety comment and no other unsafe code is allowed (NFR-001).
+- Benchmark sampling is frozen at 5 warm-up plus at least 100 measured save/load cycles per size; p95 uses nearest-rank selection.
 
 ## 5. M05 overall acceptance mapping
 

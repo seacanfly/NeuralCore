@@ -3,7 +3,7 @@
 - Status: PROPOSED for M05-002 Planning Gate; not yet accepted for implementation
 - Date: 2026-12-21
 - Parent: ADR-017 — Versioned Snapshots, Atomic Two-Slot Persistence and Recovery
-- Scope: M05-002 only; M05-001 SnapshotCodec v1 is accepted and merged at 19221969a951dd88eefa6fd8519a6b1228259350
+- Scope: M05-002 only; requirements FR-013, NFR-001, NFR-002, NFR-005, NFR-006 and NFR-008; M05-001 SnapshotCodec v1 is accepted and merged at 19221969a951dd88eefa6fd8519a6b1228259350
 
 ## 1. Context
 
@@ -83,6 +83,8 @@ Then atomically replace only the inactive slot:
 - Linux: same-filesystem atomic rename of the synced temporary file to the inactive slot, followed by opening and sync_all on the containing directory.
 - Windows: call MoveFileExW with MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH. The temp file handle must be closed before the move. Capture and return the platform error immediately if the operation fails.
 
+NFR-001 safety boundary: the Windows MoveFileExW call must live in one small private wrapper. It is the only new unsafe block in this task. Build source/destination strings as NUL-terminated UTF-16 using the standard OsStrExt conversion, keep both buffers alive and immutable for the synchronous call, pass only the documented flags, and call `io::Error::last_os_error()` immediately on failure. Add a precise `// SAFETY:` comment explaining pointer validity/lifetime and the API contract. No raw pointer escapes the wrapper; no other unsafe code is permitted.
+
 Return success only after the required platform durability operation succeeds. If Linux rename succeeds but parent-directory sync fails, return CommitDurabilityUncertain with the attempted generation/slot. The untouched previous slot remains the known-good fallback. Never delete, truncate or rewrite the previous active slot during this transaction.
 
 tempfile and the Windows-only windows-sys binding are planned in ADR-017 but are not currently present in Cargo.lock. Before adding either dependency, the implementation PR must record exact selected versions, license metadata, maintenance status, MSRV, enabled features and platform scope; no dependency is considered approved merely because it appears as a planned option in ADR-017. No new database, async runtime, cloud SDK or third-party locking dependency is planned.
@@ -124,7 +126,7 @@ No error path may delete or overwrite the only known-good slot.
 - Fault injection at write, file-sync, replace and directory-sync boundaries, plus subprocess termination at crash windows. After every injected interruption, at least one previously committed valid generation must remain loadable.
 - Lock tests cover shared-reader compatibility, exclusive-writer contention, StoreBusy and OS lock release after child-process termination.
 - Exact durability/locking CI on Windows 2025 and Ubuntu 24.04. Other operating systems are not claimed as supported for M05-002 until added to the CI matrix.
-- Disk benchmark reports fixture sizes, filesystem, encoded bytes, save/load median and p95; no universal latency threshold is claimed.
+- Disk benchmark uses the existing 1k/10k neuron ring fixtures, 5 warm-up cycles and at least 100 measured save/load cycles per size; p95 uses nearest-rank selection. Report filesystem, runner metadata and encoded bytes; no universal latency threshold is claimed.
 
 ## 10. Non-goals
 

@@ -109,7 +109,7 @@ Crash points F-01/F-02/F-03/F-06/F-08/F-11/F-15/F-16 must use a child process te
 
 ## 6. Benchmark vectors
 
-Use the existing M05-001 1,000 and 10,000 neuron/synapse/LIF fixture shapes. Record:
+Use the existing M05-001 1,000 and 10,000 neuron/synapse/LIF ring fixture shapes. For each size, run 5 warm-up cycles followed by at least 100 measured save/load cycles. Calculate p95 using nearest-rank selection (`ceil(0.95 * n)`, one-based) after sorting. Record:
 - OS, runner CPU, filesystem type and mount location;
 - encoded bytes;
 - save median and p95, including file sync and platform durability step;
