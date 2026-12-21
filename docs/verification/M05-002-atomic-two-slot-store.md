@@ -1,5 +1,58 @@
 # M05-002 Atomic Two-Slot Snapshot Store — Operation and Verification Guide
 
+## 1. 測試這個功能
+
+本手冊用來驗證 M05-002 Atomic Two-Slot Durable Snapshot Store。測試目標是確認 A/B 兩槽提交、損壞回退、崩潰恢復、檔案鎖、資料上限，以及載入後繼續執行時狀態完全一致。
+
+## 2. 前置條件和完整起點
+
+**作業系統：** Ubuntu 24.04 或 Windows 2025（與 CI 一致）。
+
+**必要工具：** Git、Rust 1.100.1、Cargo 1.100.1。Windows 測試需要 PowerShell 7；Linux 測試使用 shell。
+
+**Repository 根目錄 / 工作目錄：** NeuralCore repository root。所有下列命令都在該目錄執行。
+
+全新 clone 起點：
+
+~~~bash
+git clone https://github.com/seacanfly/NeuralCore.git
+cd NeuralCore
+git fetch origin pull/53/head:refs/heads/review/m05-002-pr53
+git switch review/m05-002-pr53
+git rev-parse HEAD
+~~~
+
+要測試的 PR 是 #53。必須記錄 git rev-parse HEAD 的完整 SHA，並與 GitHub PR #53 顯示的最新 head SHA 相同；本手冊所記錄的驗證基準為 e7c74a61db0550b17d39cae8257647d372bae70a。
+
+若已有本地 clone，先執行 git status --short。若有任何未提交修改，先自行提交或備份；不要使用 reset --hard、clean -fd、checkout 覆蓋或刪除現有工作。確認工作目錄乾淨後再 fetch/switch 到 PR head。
+
+## 3. 執行
+
+先確認版本與工作目錄：
+
+~~~powershell
+git status --short
+git rev-parse HEAD
+rustc --version
+cargo --version
+~~~
+
+再執行完整驗證：
+
+~~~powershell
+cargo fmt --all -- --check
+cargo check --workspace --all-targets --locked
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
+cargo doc --workspace --no-deps --locked
+cargo build --workspace --locked
+cargo bench --bench persistence_store_baseline --locked
+~~~
+
+PowerShell 必須在每條 native command 後檢查 $LASTEXITCODE；exit code 0 才算成功。任何非零值都應停止後續步驟並保留完整輸出，不可只看 PowerShell pipeline 的最後一個命令結果。
+
+
+
 - Task: M05-002
 - Status: implementation in progress; PR #53 is draft
 - Supported CI platforms: Ubuntu 24.04 (Linux) and Windows 2025
@@ -44,7 +97,20 @@ let committed = store.save(&config, &graph, &lif_neurons)?;
 
 Treat CommitDurabilityUncertain differently from a normal pre-publish I/O failure: the new slot may already be visible, but the platform durability confirmation did not complete. Re-open/load the store and inspect the selected generation before deciding whether to retry.
 
-## 3. Exact verification commands
+## 4. 每項測試在驗證什麼
+
+- fmt：確保所有 Rust 檔案符合固定工具鏈格式。
+- check：編譯 workspace 所有 target，包括 Windows 專用 FFI 路徑。
+- Clippy：以 -D warnings 確保沒有未處理警告。
+- workspace tests：執行 unit、integration、子程序崩潰測試及 100 組固定 Seed 的續跑一致性測試。
+- docs/build：確認 API 文件及正式 binary 可建置。
+- persistence_store_baseline：每個 1k/10k fixture 先 warm-up 5 次，再測量 100 次 save/load，報告 median/p95，不設性能門檻。
+
+## 5. 預期結果與錯誤回報
+
+成功時所有命令 exit code 都是 0；Rust CI 的 Ubuntu 24.04 與 Windows 2025 job 都必須 PASS。任何測試失敗、非零 exit code、StoreBusy、NoValidSnapshot、UnsupportedFormatVersion、UnsupportedSchemaVersion 或 CommitDurabilityUncertain 都必須保留完整輸出並按本手冊第 7 節處理，不能忽略或自動刪除 slot 檔案。
+
+## 6. Exact verification commands
 
 Run from a clean checkout of the implementation PR head with Rust 1.100.1:
 
@@ -70,7 +136,7 @@ The unit failpoint suite starts child copies of the unit-test executable. Child 
 
 The deterministic fixture test runs 100 SplitMix64 fixtures with eight continuation steps each. It compares delivered event order, graph statistics/current step, full SnapshotCodec bytes after each continuation step, exact envelope SHA-256, and the next committed generation.
 
-## 4. Expected behavior
+## 7. Expected behavior
 
 | Situation | Expected result |
 |---|---|
@@ -88,13 +154,13 @@ The deterministic fixture test runs 100 SplitMix64 fixtures with eight continuat
 | Linux rename succeeded but directory sync failed | CommitDurabilityUncertain; previous slot remains untouched |
 | Windows MoveFileExW reports failure | typed pre-publish I/O error; previous slot remains untouched |
 
-## 5. Benchmark interpretation
+## 8. Benchmark interpretation
 
 persistence_store_baseline uses the existing 1,000- and 10,000-neuron ring fixture shapes. Each size has five warm-ups and 100 measured save/load cycles. It reports encoded bytes, configured read ceiling, temp-file byte size, filesystem/mount, median, nearest-rank p95 and peak working set where available.
 
 The benchmark is informational. No latency SLA is defined by M05-002; do not convert observed runner timings into a pass/fail threshold. Compare only results with the same fixture, runner class and filesystem.
 
-## 6. Platform and safety limits
+## 9. Platform and safety limits
 
 - Supported and CI-verified: Linux on Ubuntu 24.04 and Windows on Windows 2025.
 - Linux success requires file sync, atomic same-filesystem rename and parent-directory sync.
@@ -104,7 +170,7 @@ The benchmark is informational. No latency SLA is defined by M05-002; do not con
 - SHA-256 detects accidental corruption; it does not authenticate snapshots against an attacker able to replace both payload and digest.
 - M05-003 schema migration, M05-004 runtime migration, cloud sync, encryption and distributed consensus are out of scope.
 
-## 7. Failure triage
+## 10. Failure triage
 
 1. StoreBusy — another process/handle holds an incompatible lock. Retry after the other operation completes; do not bypass the lock.
 2. NoValidSnapshot — at least one slot exists but no supported valid generation remains. Preserve both files for diagnosis; do not auto-delete or auto-repair.
@@ -113,6 +179,6 @@ The benchmark is informational. No latency SLA is defined by M05-002; do not con
 5. I/O error before replacement — the inactive slot was not published by this attempt; the active slot remains the recovery source.
 6. RecoveryReport contains rejected_slot — a valid generation was recovered from the alternate slot. Preserve the report in application logs and allow a subsequent save to replace only the rejected slot.
 
-## 8. Current implementation evidence
+## 11. Current implementation evidence
 
 The implementation PR is #53. Exact-head Windows 2025 and Ubuntu 24.04 Rust CI and Documentation CI must be rechecked at the final PR head before the Implementation Gate is accepted. The benchmark evidence and test counts are recorded in docs/verification/M05-002-implementation-report-2026-12-21.md.
