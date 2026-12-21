@@ -113,20 +113,34 @@ impl Display for SnapshotStoreError {
             Self::InvalidLimits(error) => write!(f, "invalid snapshot limits: {error}"),
             Self::Snapshot(error) => Display::fmt(error, f),
             Self::Io { operation, source } => write!(f, "{operation}: {source}"),
-            Self::NoValidSnapshot => f.write_str("snapshot store contains no valid supported generation"),
+            Self::NoValidSnapshot => {
+                f.write_str("snapshot store contains no valid supported generation")
+            }
             Self::UnsupportedFormatVersion(version) => {
-                write!(f, "snapshot store contains unsupported format version {version}")
+                write!(
+                    f,
+                    "snapshot store contains unsupported format version {version}"
+                )
             }
             Self::UnsupportedSchemaVersion(version) => {
-                write!(f, "snapshot store contains unsupported schema version {version}")
+                write!(
+                    f,
+                    "snapshot store contains unsupported schema version {version}"
+                )
             }
             Self::ConflictingGeneration => {
                 f.write_str("snapshot slots contain conflicting bytes for the same generation")
             }
             Self::GenerationExhausted => f.write_str("snapshot generation counter is exhausted"),
             Self::StoreBusy => f.write_str("snapshot store is busy"),
-            Self::TempCleanupFailed(error) => write!(f, "stale snapshot temp-file cleanup failed: {error}"),
-            Self::CommitDurabilityUncertain { generation, slot, source } => write!(
+            Self::TempCleanupFailed(error) => {
+                write!(f, "stale snapshot temp-file cleanup failed: {error}")
+            }
+            Self::CommitDurabilityUncertain {
+                generation,
+                slot,
+                source,
+            } => write!(
                 f,
                 "generation {generation} was published to slot {slot}, but durability confirmation failed: {source}"
             ),
@@ -174,9 +188,11 @@ impl SnapshotStore {
         let max_envelope_bytes = limits
             .max_payload_bytes
             .checked_add(ENVELOPE_OVERHEAD)
-            .ok_or_else(|| SnapshotStoreError::InvalidLimits(SnapshotError::ResourceLimitExceeded(
-                "configured envelope limit",
-            )))?;
+            .ok_or_else(|| {
+                SnapshotStoreError::InvalidLimits(SnapshotError::ResourceLimitExceeded(
+                    "configured envelope limit",
+                ))
+            })?;
         let directory = fs::canonicalize(directory).map_err(|source| SnapshotStoreError::Io {
             operation: "canonicalize snapshot directory",
             source,
@@ -257,13 +273,8 @@ impl SnapshotStore {
             None => (1, SnapshotSlot::A),
         };
 
-        let bytes = SnapshotCodec::encode_with_limits(
-            config,
-            graph,
-            lif_neurons,
-            generation,
-            self.limits,
-        )?;
+        let bytes =
+            SnapshotCodec::encode_with_limits(config, graph, lif_neurons, generation, self.limits)?;
         SnapshotCodec::decode_with_limits(&bytes, self.limits)?;
         let envelope_sha256 = sha256(&bytes);
 
@@ -368,7 +379,9 @@ impl SnapshotStore {
             }
         };
         if metadata.file_type().is_symlink() || !metadata.file_type().is_file() {
-            return Ok(SlotState::Invalid("slot is not a regular non-symlink file".to_owned()));
+            return Ok(SlotState::Invalid(
+                "slot is not a regular non-symlink file".to_owned(),
+            ));
         }
         if metadata.len() > self.max_envelope_bytes as u64 {
             return Ok(SlotState::Invalid(format!(
@@ -382,13 +395,16 @@ impl SnapshotStore {
             operation: "open snapshot slot",
             source,
         })?;
-        let read_limit = self
-            .max_envelope_bytes
-            .checked_add(1)
-            .ok_or_else(|| SnapshotStoreError::Io {
-                operation: "calculate bounded snapshot read limit",
-                source: io::Error::new(io::ErrorKind::InvalidInput, "snapshot read limit overflow"),
-            })?;
+        let read_limit =
+            self.max_envelope_bytes
+                .checked_add(1)
+                .ok_or_else(|| SnapshotStoreError::Io {
+                    operation: "calculate bounded snapshot read limit",
+                    source: io::Error::new(
+                        io::ErrorKind::InvalidInput,
+                        "snapshot read limit overflow",
+                    ),
+                })?;
         let mut bytes = Vec::with_capacity((metadata.len() as usize).min(read_limit));
         file.take(read_limit as u64)
             .read_to_end(&mut bytes)
@@ -420,7 +436,8 @@ impl SnapshotStore {
     }
 
     fn cleanup_stale_temps(&self) -> Result<(), SnapshotStoreError> {
-        let entries = fs::read_dir(&self.directory).map_err(SnapshotStoreError::TempCleanupFailed)?;
+        let entries =
+            fs::read_dir(&self.directory).map_err(SnapshotStoreError::TempCleanupFailed)?;
         for entry in entries {
             let entry = entry.map_err(SnapshotStoreError::TempCleanupFailed)?;
             let name = entry.file_name();
@@ -429,8 +446,8 @@ impl SnapshotStore {
                 continue;
             }
             let path = entry.path();
-            let metadata = fs::symlink_metadata(&path)
-                .map_err(SnapshotStoreError::TempCleanupFailed)?;
+            let metadata =
+                fs::symlink_metadata(&path).map_err(SnapshotStoreError::TempCleanupFailed)?;
             if metadata.file_type().is_file() && !metadata.file_type().is_symlink() {
                 fs::remove_file(path).map_err(SnapshotStoreError::TempCleanupFailed)?;
             }
@@ -493,12 +510,8 @@ fn select_active<'a>(
             active,
             invalid_reason(a).map(|reason| (SnapshotSlot::A, reason)),
         ))),
-        (Some(left), Some(right)) if left.generation > right.generation => {
-            Ok(Some((left, None)))
-        }
-        (Some(left), Some(right)) if right.generation > left.generation => {
-            Ok(Some((right, None)))
-        }
+        (Some(left), Some(right)) if left.generation > right.generation => Ok(Some((left, None))),
+        (Some(left), Some(right)) if right.generation > left.generation => Ok(Some((right, None))),
         (Some(left), Some(right)) if left.bytes == right.bytes => Ok(Some((left, None))),
         (Some(_), Some(_)) => Err(SnapshotStoreError::ConflictingGeneration),
     }
@@ -526,9 +539,12 @@ fn replace_slot(
     destination: &Path,
 ) -> Result<DurabilityConfirmation, ReplaceFailure> {
     fs::rename(temporary, destination).map_err(ReplaceFailure::BeforePublish)?;
-    let parent = destination.parent().ok_or_else(|| ReplaceFailure::AfterPublish(
-        io::Error::new(io::ErrorKind::InvalidInput, "slot path has no parent directory"),
-    ))?;
+    let parent = destination.parent().ok_or_else(|| {
+        ReplaceFailure::AfterPublish(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "slot path has no parent directory",
+        ))
+    })?;
     File::open(parent)
         .and_then(|directory| directory.sync_all())
         .map_err(ReplaceFailure::AfterPublish)?;
@@ -539,15 +555,19 @@ fn replace_slot(
 fn replace_slot(
     temporary: &Path,
     destination: &Path,
- ) -> Result<DurabilityConfirmation, ReplaceFailure> {
+) -> Result<DurabilityConfirmation, ReplaceFailure> {
     use std::iter::once;
     use std::os::windows::ffi::OsStrExt;
     use windows_sys::Win32::Storage::FileSystem::{
-        MoveFileExW, MOVEFILE_REPLACE_EXISTING, MOVEFILE_WRITE_THROUGH,
+        MOVEFILE_REPLACE_EXISTING, MOVEFILE_WRITE_THROUGH, MoveFileExW,
     };
 
     let source_wide: Vec<u16> = temporary.as_os_str().encode_wide().chain(once(0)).collect();
-    let destination_wide: Vec<u16> = destination.as_os_str().encode_wide().chain(once(0)).collect();
+    let destination_wide: Vec<u16> = destination
+        .as_os_str()
+        .encode_wide()
+        .chain(once(0))
+        .collect();
     // SAFETY: both vectors are NUL-terminated UTF-16 buffers that remain alive and
     // immutable for the complete synchronous call. The pointers reference valid
     // readable memory, the API does not retain them, and only the documented
@@ -570,7 +590,7 @@ fn replace_slot(
 fn replace_slot(
     _temporary: &Path,
     _destination: &Path,
- ) -> Result<DurabilityConfirmation, ReplaceFailure> {
+) -> Result<DurabilityConfirmation, ReplaceFailure> {
     Err(ReplaceFailure::BeforePublish(io::Error::new(
         io::ErrorKind::Unsupported,
         "M05-002 durability is supported only on Linux and Windows",

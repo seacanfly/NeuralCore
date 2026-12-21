@@ -2,11 +2,15 @@ use std::collections::BTreeMap;
 use std::fs;
 
 use neuralcore::{
-    CoreConfig, LifNeuron, LifParameters, SnapshotError, SnapshotLimits, SnapshotSlot,
-    SnapshotStore, SnapshotStoreError, SnapshotCodec, SparseGraph,
+    CoreConfig, LifNeuron, LifParameters, SnapshotCodec, SnapshotError, SnapshotLimits,
+    SnapshotSlot, SnapshotStore, SnapshotStoreError, SparseGraph,
 };
 
-fn fixture() -> (CoreConfig, SparseGraph, BTreeMap<neuralcore::NeuronId, LifNeuron>) {
+fn fixture() -> (
+    CoreConfig,
+    SparseGraph,
+    BTreeMap<neuralcore::NeuronId, LifNeuron>,
+) {
     let config = CoreConfig::new("m05-002-store-test").unwrap();
     let mut graph = SparseGraph::new();
     let first = graph.add_neuron().unwrap();
@@ -123,7 +127,10 @@ fn unsupported_future_format_fails_closed_instead_of_falling_back() {
         store.save(&config, &graph, &models),
         Err(SnapshotStoreError::UnsupportedFormatVersion(99))
     ));
-    assert_eq!(fs::read(directory.path().join("snapshot.a.ncs")).unwrap(), first);
+    assert_eq!(
+        fs::read(directory.path().join("snapshot.a.ncs")).unwrap(),
+        first
+    );
 }
 
 #[test]
