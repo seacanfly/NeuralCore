@@ -1548,6 +1548,89 @@ mod tests {
     }
 
     #[test]
+    fn migration_registry_rejects_skipped_edges_and_invalid_ids() {
+        let skipped = [MigrationStep {
+            source_schema: 1,
+            target_schema: 3,
+            id: "v1-to-v3",
+        }];
+        assert!(matches!(
+            resolve_migration_path_from(&skipped, 1, 3),
+            Err(SnapshotError::InvalidMigrationRegistry(_))
+        ));
+
+        let empty_id = [MigrationStep {
+            source_schema: 1,
+            target_schema: 2,
+            id: "",
+        }];
+        assert!(matches!(
+            resolve_migration_path_from(&empty_id, 1, 2),
+            Err(SnapshotError::InvalidMigrationRegistry(_))
+        ));
+
+        let duplicate_ids = [
+            MigrationStep {
+                source_schema: 1,
+                target_schema: 2,
+                id: "same-id",
+            },
+            MigrationStep {
+                source_schema: 2,
+                target_schema: 3,
+                id: "same-id",
+            },
+        ];
+        assert!(matches!(
+            resolve_migration_path_from(&duplicate_ids, 1, 3),
+            Err(SnapshotError::InvalidMigrationRegistry(_))
+        ));
+
+        let duplicate_edges = [
+            MigrationStep {
+                source_schema: 1,
+                target_schema: 2,
+                id: "first",
+            },
+            MigrationStep {
+                source_schema: 1,
+                target_schema: 2,
+                id: "second",
+            },
+        ];
+        assert!(matches!(
+            resolve_migration_path_from(&duplicate_edges, 1, 2),
+            Err(SnapshotError::InvalidMigrationRegistry(_))
+        ));
+    }
+
+    #[test]
+    fn migration_registry_enforces_maximum_chain_length() {
+        let steps = (1..=MAX_MIGRATION_STEPS + 1)
+            .map(|version| MigrationStep {
+                source_schema: version as u16,
+                target_schema: version as u16 + 1,
+                id: match version {
+                    1 => "step-1",
+                    2 => "step-2",
+                    3 => "step-3",
+                    4 => "step-4",
+                    5 => "step-5",
+                    6 => "step-6",
+                    7 => "step-7",
+                    8 => "step-8",
+                    _ => "step-9",
+                },
+            })
+            .collect::<Vec<_>>();
+
+        assert!(matches!(
+            resolve_migration_path_from(&steps, 1, (MAX_MIGRATION_STEPS + 2) as u16),
+            Err(SnapshotError::InvalidMigrationRegistry(_))
+        ));
+    }
+
+    #[test]
     fn schema_v2_rejects_unknown_nested_fields_and_model_descriptor_mismatch() {
         let source = encoded_fixture();
         let migrated =
