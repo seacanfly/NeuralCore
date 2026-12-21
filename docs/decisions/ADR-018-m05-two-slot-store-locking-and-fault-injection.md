@@ -26,7 +26,7 @@ Proposed API:
 - SnapshotStore::load() -> Result<Option<LoadedSnapshot>, SnapshotStoreError>
 - SnapshotStore::save(config, graph, lif_models) -> Result<CommitReport, SnapshotStoreError>
 
-LoadedSnapshot contains RestoredNetwork, canonical payload SHA-256 and RecoveryReport. CommitReport identifies the committed generation, slot, canonical payload SHA-256 and durability outcome. Store errors are typed and distinguish NoValidSnapshot, UnsupportedFormat/UnsupportedSchema, corrupt slot, ConflictingGeneration, GenerationExhausted, StoreBusy, I/O failure, TempCleanupFailed and CommitDurabilityUncertain.
+LoadedSnapshot contains RestoredNetwork, SHA-256 of the exact selected envelope bytes and RecoveryReport. CommitReport identifies the committed generation, slot, envelope SHA-256 and durability outcome. This file hash includes generation/header and is distinct from the payload checksum embedded by SnapshotCodec. Store errors are typed and distinguish NoValidSnapshot, UnsupportedFormat/UnsupportedSchema, corrupt slot, ConflictingGeneration, GenerationExhausted, StoreBusy, I/O failure, TempCleanupFailed and CommitDurabilityUncertain.
 
 The store delegates all serialization and payload validation to SnapshotCodec v1. It must not duplicate or reinterpret graph/model serialization.
 
@@ -47,7 +47,7 @@ The store delegates all serialization and payload validation to SnapshotCodec v1
 - Check slot metadata and reject non-regular files. Enforce the maximum envelope size (header plus configured payload maximum) before allocating a read buffer; use a bounded reader as defense against file growth between metadata inspection and read.
 - Decode each present regular slot independently with SnapshotCodec v1 and the configured limits. A symlink/non-regular slot entry is an invalid candidate: fall back with a RecoveryReport if the other slot is valid; otherwise fail closed without following or modifying that path.
 - Select the highest supported valid generation under the rules above.
-- Expose the selected envelope's canonical payload SHA-256 in LoadedSnapshot/RecoveryReport so callers and tests can compare state identity independently of the generation header.
+- Expose SHA-256 of the exact selected envelope bytes in LoadedSnapshot/RecoveryReport so callers and tests can compare the stored file identity. This includes the generation/header; no SnapshotCodec header parsing or wire-format/API change is required.
 - Ignore temporary files; they are never candidates for loading.
 - If both slots are missing, return Ok(None). If one or more slot files exist but no supported valid snapshot remains, return a typed no-valid-snapshot/unsupported-version error.
 

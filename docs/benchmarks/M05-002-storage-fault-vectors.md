@@ -36,7 +36,7 @@ The fixture generator must never use wall-clock time, OS randomness, unordered-m
 For each of the 100 fixtures:
 1. Create a fresh temporary store directory.
 2. Save the initial network; expect generation 1 in slot A.
-3. Before save, record the canonical payload SHA-256 and core graph statistics. Load; compare all M05-001 authoritative state, the identical canonical payload SHA-256, core statistics and RecoveryReport selected slot/generation.
+3. Before save, record the snapshot-envelope SHA-256 and core graph statistics. Load; compare all M05-001 authoritative state, the identical snapshot-envelope SHA-256, core statistics and RecoveryReport selected slot/generation.
 4. Apply the frozen continuation sequence to original and loaded state; require exact event/model state equality and identical per-step graph current step/statistics, pending events, next event ID and LIF state.
 5. Save the continued state; expect generation 2 in slot B.
 6. Load again; expect generation 2, identical canonical payload SHA-256 and exact state equality.
@@ -97,8 +97,6 @@ Crash points F-01/F-02/F-03/F-06/F-08/F-11/F-15/F-16 must use a child process te
 ## 5. Directory-open and file/path safety vectors
 
 - O-01: opening a directory that does not exist returns a typed path/I/O error and does not create any directory component. The caller must create and durably establish the store directory first.
-- 
-
 - Reject a slot path that is not a regular file; never follow symlinks as slot contents. If the other slot is valid, return it with a RecoveryReport; if no valid slot exists, fail closed without modifying the path.
 - Reject file length above header + configured maximum before allocating a full buffer; bounded read must also cap bytes if the file grows after metadata inspection.
 - Ignore all files except the two exact slot names.

@@ -64,7 +64,7 @@ Documentation is not implementation proof. Exact Windows/Linux CI and fault-inje
 | Reject truncation/corruption/unknown schema/invalid references without overwriting source | M05-001 decoder validation; M05-002 two-slot fallback for corruption, fail-closed unsupported-version behavior and no-write vectors. |
 | Simulated interruption/disk errors preserve an older valid snapshot; incomplete files are ignored | M05-002 F-01..F-21 fault/subprocess matrix, inactive-slot replacement and temp-file isolation. |
 | At least 100 legal fixed-seed small-network fixtures | M05-002 deterministic SplitMix64 v1 manifest (100 fixtures; manifest identity SHA-256 b1ab58ef80acab1ea00d05955271ba5d989f1f10efae133e522734de0716f5e7). |
-| Snapshot-before/after state hash and core statistics | M05-002 records canonical payload SHA-256 and graph core statistics before save and verifies them after load/continuation. |
+| Snapshot-before/after state hash and core statistics | M05-002 records snapshot-envelope SHA-256 (exact stored bytes, including generation/header) and graph core statistics before save and verifies them after load/continuation. This avoids adding or duplicating SnapshotCodec wire-format parsing. |
 
 ## 6. Planning Gate decision
 
