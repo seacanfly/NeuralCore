@@ -1396,4 +1396,74 @@ mod tests {
             Err(SnapshotError::InvalidPayload(_))
         ));
     }
+    #[test]
+    fn migration_registry_rejects_missing_duplicate_and_non_monotonic_edges() {
+        assert!(matches!(
+            resolve_migration_path_from(&[], 1, 2),
+            Err(SnapshotError::MissingMigrationPath {
+                source_schema: 1,
+                target_schema: 2
+            })
+        ));
+
+        let duplicate = [
+            MigrationStep {
+                source_schema: 1,
+                target_schema: 2,
+                id: "first",
+            },
+            MigrationStep {
+                source_schema: 1,
+                target_schema: 3,
+                id: "duplicate",
+            },
+        ];
+        assert!(matches!(
+            resolve_migration_path_from(&duplicate, 1, 3),
+            Err(SnapshotError::InvalidMigrationRegistry(_))
+        ));
+
+        let non_monotonic = [
+            MigrationStep {
+                source_schema: 1,
+                target_schema: 2,
+                id: "upgrade",
+            },
+            MigrationStep {
+                source_schema: 2,
+                target_schema: 1,
+                id: "downgrade",
+            },
+        ];
+        assert!(matches!(
+            resolve_migration_path_from(&non_monotonic, 1, 3),
+            Err(SnapshotError::InvalidMigrationRegistry(_))
+        ));
+    }
+
+    #[test]
+    fn migration_registry_resolves_only_explicit_monotonic_paths() {
+        let steps = [
+            MigrationStep {
+                source_schema: 1,
+                target_schema: 2,
+                id: "one-to-two",
+            },
+            MigrationStep {
+                source_schema: 2,
+                target_schema: 3,
+                id: "two-to-three",
+            },
+        ];
+        let path = resolve_migration_path_from(&steps, 1, 3).unwrap();
+        assert_eq!(
+            path.iter().map(|step| step.id).collect::<Vec<_>>(),
+            vec!["one-to-two", "two-to-three"]
+        );
+        assert!(matches!(
+            resolve_migration_path_from(&steps, 3, 1),
+            Err(SnapshotError::MissingMigrationPath { .. })
+        ));
+    }
+
 }
