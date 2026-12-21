@@ -53,3 +53,8 @@
 No blocking planning omission remains after the above clarifications are frozen in ADR-019 and the M05-003 reference vectors. The plan preserves existing compatibility guarantees, defines a real v1→v2 schema evolution, gives migration a deterministic and bounded contract, and uses M05-002's two-slot commit protocol as the transactional boundary.
 
 **Planning Verifier: PASS.** This verdict authorizes the Planning Gate review only; it does not authorize source changes until the Planning Gate is ACCEPTED and the exact planning documentation PR passes Documentation CI.
+
+
+## 6. Pre-implementation golden fixture addendum — 2026-12-22
+
+The canonical M05-SNAP-001 generation-42 fixture was independently reconstructed. The v1 control payload fingerprint matched the accepted 2,660-byte v1 payload SHA-256 ff643344ae9ac49ac345b0e224512045959fd73fe1376b1945103b1467e4108d; the full v1 envelope is 2,722 bytes with SHA-256 5c659fe431a1b8bcf4fdc4751fabc032a1b5ae504a2acdb0aafc681856355db4. Under the accepted ADR-019 neuron_models/model_state kind+data layout, the v2 target payload is 2,776 bytes with SHA-256 1a1fb91737f7a3d45f3efdac1b27c1c5174a977885f6c1c47fee214aba7eed74; the full 2,838-byte v2 envelope SHA-256 is 0be0db4e3c958e17fa513ee7de01d61e6e46e48492a88e471474db90f9cb3afb. The v1 control matched before the v2 value was accepted. These values are now frozen in M05-003 vectors v0.2.0; implementation tests must reproduce them exactly.

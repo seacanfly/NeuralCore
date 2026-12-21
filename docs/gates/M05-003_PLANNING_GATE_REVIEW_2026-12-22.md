@@ -5,7 +5,10 @@
 - Repository: seacanfly/NeuralCore
 - Base main: a5de16cb5c0ace9cda3d275be1445b0339751f2f
 - Planning Verifier: docs/gates/M05-003_PLANNING_VERIFIER_REVIEW_2026-12-22.md — PASS
-- Decision: **PLANNING GATE ACCEPTED**
+- Decision: **PLANNING GATE ACCEPTED / MERGED**
+- Planning PR: #55, merged at 06e03d61591e2c8743f16a49be387bf2aa3ddbfd.
+- Exact-head CI: Documentation #50878620935 PASS; Rust #50878621148 PASS.
+- Post-merge main CI: Documentation #50879100008 PASS; Rust #50879099886 PASS; Repository Backup #50879099989 PASS.
 - Scope: planning/specification only; implementation Gate remains separate.
 
 ## 1. Dependency gate
@@ -69,3 +72,8 @@ Excluded:
 The independent Planning Verifier reviewed the actual M05-001 codec and M05-002 store, FR-013/FR-017 traceability, milestone scope, compatibility constraints, transaction boundary and fault vectors. It found no remaining blocking planning omission after the v2 shape and transactional migration semantics were frozen.
 
 **Decision: M05-003 Planning Gate ACCEPTED.** The implementation task may begin on its isolated branch after the exact planning PR head passes Documentation CI. This acceptance does not imply source implementation, test completion or M05 milestone completion.
+
+
+## 6. Pre-implementation golden freeze addendum — 2026-12-22
+
+Before any source changes, the canonical M05-SNAP-001 generation-42 fixture has been frozen for both schemas in M05-003 vectors v0.2.0. v1 control payload/envelope: 2,660 / 2,722 bytes; payload SHA-256 ff643344ae9ac49ac345b0e224512045959fd73fe1376b1945103b1467e4108d; envelope SHA-256 5c659fe431a1b8bcf4fdc4751fabc032a1b5ae504a2acdb0aafc681856355db4. v2 target payload/envelope: 2,776 / 2,838 bytes; payload SHA-256 1a1fb91737f7a3d45f3efdac1b27c1c5174a977885f6c1c47fee214aba7eed74; envelope SHA-256 0be0db4e3c958e17fa513ee7de01d61e6e46e48492a88e471474db90f9cb3afb. The v1 control matched the accepted fixture before the v2 target was frozen. This addendum does not change the accepted schema shape or scope; exact Rust/Serde reproduction remains mandatory before Implementation Gate acceptance.
