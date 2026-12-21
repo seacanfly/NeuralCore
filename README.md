@@ -20,7 +20,7 @@ README 不複製功能狀態表、不維護第二份里程碑進度表，也不�
 
 ## 專案邊界
 
-- Repository：**seacanfly/NeuralCore**（Private），預設分支 **main**。
+- Repository：**seacanfly/NeuralCore**（Public），預設分支 **main**。
 - AI 負責日常開發、Git/GitHub、PR、CI、獨立驗證、整合和備份；依既定權限規則執行。
 - 未選擇 License；不得自行新增或宣稱本專案是 Open Source。
 - 模組化／熱替換是架構要求；沒有在唯一功能總表標為已接受的能力，不得描述成已實作。
