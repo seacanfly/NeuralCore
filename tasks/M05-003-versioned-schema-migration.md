@@ -115,7 +115,7 @@ The v1 control fingerprint was reproduced before freezing the v2 target. Rust/Se
 | Codec migration | MigrationReport, MigratedSnapshot and static one-step MigrationRegistry; path validation covers missing, duplicate, ambiguous, backward/skipped, duplicate/empty IDs and max 8 steps | Implemented; unit tests added, not run |
 | Store integration | SnapshotStore::save writes v2; explicit migrate_to_current commits to inactive slot and preserves source slot | Implemented; initial store tests added, not run |
 | Exact golden verification | canonical M05-SNAP-001 test now asserts v1 and v2 payload/envelope lengths and SHA-256 | Added, not run |
-| Remaining | Full MIG-001..MIG-023 coverage, migration-specific fault-injection tests, benchmark, operation guide, Implementation Verifier and Gate | NOT COMPLETE |
+| Remaining | Full MIG-001..MIG-023 coverage, additional resource/restore-continuation cases, benchmark, operation guide, Implementation Verifier and Gate | NOT COMPLETE |
 
 Current added/updated test names:
 - canonical_m05_snap_001_fixture_round_trips_with_frozen_digest
@@ -131,6 +131,14 @@ Current added/updated test names:
 - new_store_saves_schema_v2_snapshots
 - store_migrates_v1_to_v2_and_preserves_the_source_slot
 - migration_rejects_future_schema_without_modifying_source
+- load_of_v1_snapshot_is_read_only
+- migration_uses_newest_generation_when_older_slot_is_already_v2
+- migration_noops_when_newest_generation_is_already_v2
+- migration_returns_store_busy_without_modifying_the_source_generation
+- migration_returned_failpoints_preserve_the_source_generation
+- migration_post_replace_sync_error_keeps_source_and_reports_complete_target
+- migration_process_crash_after_replace_keeps_source_and_complete_target
+- migration_windows_replace_failure_preserves_the_source_generation
 
 Automated Rust tests and CI have not been run on the implementation branch. No test result is represented as PASS.
 
