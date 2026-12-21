@@ -110,11 +110,11 @@ The v1 control fingerprint was reproduced before freezing the v2 target. Rust/Se
 
 | Slice | Current implementation | Status |
 |---|---|---|
-| v2 DTO and strict model-state tag | SnapshotPayloadV2, NeuronModelSnapshotV2 and LIF model_state kind/data in src/persistence/snapshot.rs | Implemented; CI not run |
-| v1/v2 codec | v1 decode preserved; v2 decode and encode_current added | Implemented; golden tests added, not run |
-| Codec migration | MigrationReport, MigratedSnapshot and static one-step MigrationRegistry; path validation covers missing, duplicate, ambiguous, backward/skipped, duplicate/empty IDs and max 8 steps | Implemented; unit tests added, not run |
+| v2 DTO and strict model-state tag | SnapshotPayloadV2, NeuronModelSnapshotV2 and LIF model_state kind/data in src/persistence/snapshot.rs | Implemented; exact-head CI PASS on Ubuntu/Windows |
+| v1/v2 codec | v1 decode preserved; v2 decode and encode_current added | Implemented; exact-head golden tests PASS on Ubuntu/Windows |
+| Codec migration | MigrationReport, MigratedSnapshot and static one-step MigrationRegistry; path validation covers missing, duplicate, ambiguous, backward/skipped, duplicate/empty IDs and max 8 steps | Implemented; registry tests PASS on Ubuntu/Windows |
 | Store integration | SnapshotStore::save writes v2; explicit migrate_to_current commits to inactive slot and preserves source slot; migration pre/post-publish failpoint and crash tests added | Implemented; tests not run |
-| Exact golden verification | canonical M05-SNAP-001 test now asserts v1 and v2 payload/envelope lengths and SHA-256 | Added, not run |
+| Exact golden verification | canonical M05-SNAP-001 test now asserts v1 and v2 payload/envelope lengths and SHA-256 | Added; exact-head CI PASS |
 | Remaining | Remaining MIG-001..MIG-023 resource/restore-continuation cases, benchmark, operation guide, Implementation Verifier and Gate | NOT COMPLETE |
 
 Current added/updated test names:
@@ -140,13 +140,12 @@ Current added/updated test names:
 - schema_v2_rejects_unknown_nested_fields_and_model_descriptor_mismatch
 - canonical_m05_snap_001_fixture_round_trips_with_frozen_digest (includes the v1->v2 migrated-envelope equality assertion)
 
-Automated Rust tests and CI have not been run on the implementation branch. No test result is represented as PASS.
+Exact-head Documentation CI #50884121965 and Rust CI #50884122014 PASS on Ubuntu and Windows for head 076ca978b01a75d93b4bedc9bddb49766ada9567. Rust CI included formatting, workspace compilation, Clippy, unit/integration tests, documentation build and smoke/benchmark operations. Earlier runs found formatting and a missing test import; both were corrected before this passing head. No independent Implementation Verifier or Implementation Gate has run.
 
 ## 10. Next implementation work
 
-1. Run exact-head cargo fmt, Rust unit/integration tests and Documentation CI on Ubuntu 24.04 and Windows 2025; no implementation tests have yet run.
-2. Complete the remaining MIG-001..MIG-023 semantic, resource-limit and restore-and-continue equivalence coverage.
-3. Review generation overflow, durability uncertainty and the full M05-002 failure boundary matrix; retain the original source slot on every failure.
-4. Add the deterministic 1k/10k benchmark with five warm-ups, at least 100 measured cycles and median/p95 reporting.
-5. Add the self-contained owner-facing verification/operation guide with exact commands, environment and observed results.
-6. Obtain a read-only Implementation Verifier PASS and Implementation Gate ACCEPTED before merging implementation.
+1. Complete the remaining MIG-001..MIG-023 semantic, resource-limit and restore-and-continue equivalence coverage.
+2. Review generation overflow, durability uncertainty and the full M05-002 failure boundary matrix; retain the original source slot on every failure.
+3. Add the dedicated deterministic 1k/10k migration benchmark with five warm-ups, at least 100 measured cycles and median/p95 reporting.
+4. Add the self-contained owner-facing verification/operation guide with exact commands, environment and observed results.
+5. Obtain a read-only Implementation Verifier PASS and Implementation Gate ACCEPTED before merging implementation.
