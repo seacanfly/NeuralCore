@@ -1,7 +1,7 @@
 # M05-003 — Versioned Snapshot Schema Migration Foundation
 
 - Milestone: M05 — Persistence, Snapshot, Recovery and Migration
-- Execution status: PLANNING GATE ACCEPTED — planning PR exact-head Documentation CI pending; source implementation remains prohibited until planning PR merge.
+- Execution status: PLANNING GATE ACCEPTED / MERGED — PR #55 merged at 06e03d61591e2c8743f16a49be387bf2aa3ddbfd; exact-head Documentation/Rust CI and post-merge Documentation/Rust/Backup CI PASS. Source implementation is now authorized within the frozen scope.
 - Requirements: FR-013; FR-017 migration foundation; NFR-001; NFR-002; NFR-003; NFR-005; NFR-006; NFR-008.
 - Dependencies: M05-001 SnapshotCodec v1 ACCEPTED/MERGED; M05-002 two-slot durable store ACCEPTED/MERGED.
 - Branch: feat/M05-003-schema-migration
