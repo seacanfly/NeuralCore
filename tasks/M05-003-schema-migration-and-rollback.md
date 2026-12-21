@@ -49,7 +49,7 @@ The v2 canonical fixture is now frozen in the vector manifest: payload 2,700 byt
 
 ## 4. Test-first acceptance matrix (freeze before implementation)
 
-| Test ID | Required behavior | Why this test exists |
+| Test ID | Exact Rust test name | Required behavior | Why this test exists |
 |---|---|---|
 | MIG-001 | `schema_v1_migrates_to_v2_without_state_loss` | Decode the frozen M05-SNAP-001 schema-v1 fixture through v1->v2 and restore exact graph/LIF state | Prevent losing or changing existing persisted user data |
 | MIG-002 | `schema_v1_migration_preserves_allocator_events_and_lif_bits` | Verify every neuron/synapse ID, allocator generation/free-list order, pending event ID/order and LIF float bit pattern is unchanged | Catch subtle state corruption that graph counts alone miss |
@@ -76,7 +76,7 @@ The v2 canonical fixture is now frozen in the vector manifest: payload 2,700 byt
 ### Exact test commands (Repository root)
 
 - `cargo test --locked --test persistence_migration` — run MIG-001..MIG-015 integration tests.
-- `cargo test --locked persistence_migration_fixtures` — run the v1/v2 golden fixture tests.
+- `cargo test --locked --test persistence_migration_fixtures` — run the v1/v2 golden fixture tests.
 - `cargo test --locked canonical_m05_snap_001_fixture_round_trips_with_frozen_digest` — prove the existing v1 fingerprint is unchanged.
 - `cargo fmt --all -- --check`.
 - `cargo clippy --workspace --all-targets -- -D warnings`.
