@@ -868,9 +868,12 @@ mod tests {
                 Some(86),
                 "child did not terminate at failpoint {failpoint}: {status}"
             );
-            let loaded = store.load().unwrap_or_else(|error| {
-                panic!("load after child failpoint {failpoint} failed: {error}")
-            }).unwrap();
+            let loaded = store
+                .load()
+                .unwrap_or_else(|error| {
+                    panic!("load after child failpoint {failpoint} failed: {error}")
+                })
+                .unwrap();
             assert_eq!(
                 loaded.network.generation, expected_generation,
                 "failpoint {failpoint}"
