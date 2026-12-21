@@ -1,6 +1,6 @@
 # M05-003 Schema Migration and Rollback Reference Vectors
 
-- Version: 0.1.0 DRAFT (not frozen; Planning Gate pending)
+- Version: 0.2.0 FROZEN FOR PLANNING GATE REVIEW (Planning Gate not yet accepted)
 - Task: M05-003
 - Parent fixture: `docs/benchmarks/M05-001-persistence-reference-vectors.md` v1.0.0
 - Parent ADR: ADR-017 §7
@@ -34,7 +34,14 @@ The source bytes and digest must remain unchanged. The canonical source test rem
 - Preserve neuron ID, model ID/version, all seven LIF parameters and all four dynamic-state fields bit-for-bit.
 - No defaulting, clamping, lossy conversion, inferred values, dropped records or reordering by anything other than stable neuron ID.
 
-**Not yet frozen:** exact v2 JSON tag/field spelling, payload byte length and SHA-256. These are mandatory Planning Gate artifacts and must be calculated from the final frozen DTO before implementation is unlocked.
+### 2.1 Exact serialized v2 golden fingerprint
+
+- Top-level JSON field order: `core_instance_name`, `graph`, `model_states`.
+- Model-state object field order: `kind`, `neuron_id`, `model_id`, `model_version`, `parameters`, `state`; the only initial tag is `kind = \"lif\"`.
+- Payload length: **2,700 bytes**.
+- Total envelope length: **2,762 bytes** (62-byte header).
+- Payload SHA-256: `0ba99594ecd67b94475ef7e599e20d12a3b755c3d85d0346563b76d03eaa4451`.
+- The reference canonical JSON field-order calculation first reproduced the existing v1 control fixture exactly: 2,660 bytes and SHA-256 `ff643344ae9ac49ac345b0e224512045959fd73fe1376b1945103b1467e4108d`. The implementation and independent Planning Verifier must reproduce both hashes; any mismatch is a blocker, not permission to edit the expected digest.
 
 ## 3. Required deterministic invariants
 
@@ -88,10 +95,10 @@ The source bytes and digest must remain unchanged. The canonical source test rem
 
 ## 6. Freeze checklist
 
-- [ ] Exact v2 DTO/tag/field order approved in ADR-019.
-- [ ] v2 golden payload byte length and SHA-256 computed and committed.
+- [x] Exact v2 DTO/tag/field order recorded in proposed ADR-019.
+- [x] v2 golden payload byte length and SHA-256 calculated and recorded; independent reproduction remains a Planning Verifier requirement.
 - [ ] MIG-V-001..MIG-V-015 expected outputs frozen.
 - [ ] Store migration and rollback error/report contracts frozen.
 - [ ] Exact test names and commands frozen in Task Brief / operation guide.
-- [ ] Independent Planning Verifier PASS.
+- [ ] Independent Planning Verifier independently reproduces both hashes and returns PASS.
 - [ ] Planning Gate ACCEPTED.
