@@ -403,7 +403,12 @@ impl SnapshotStore {
         }
 
         match SnapshotCodec::decode_with_limits(&bytes, self.limits) {
-            Ok(network) => Ok(SlotState::Valid(ValidSlot { slot, bytes, generation: network.generation, network: Some(network) })),
+            Ok(network) => Ok(SlotState::Valid(ValidSlot {
+                slot,
+                bytes,
+                generation: network.generation,
+                network: Some(network),
+            })),
             Err(SnapshotError::UnsupportedFormatVersion(version)) => {
                 Ok(SlotState::UnsupportedFormat(version))
             }
