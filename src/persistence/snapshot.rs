@@ -362,6 +362,24 @@ fn migration_path(
 ) -> Result<Vec<MigrationStep>, SnapshotError> {
     resolve_migration_path_from(&MIGRATION_STEPS, source_schema, target_schema)
 }
+
+fn validate_migration_output(
+    bytes: &[u8],
+    expected_schema: u16,
+    limits: SnapshotLimits,
+) -> Result<(), SnapshotError> {
+    if bytes.len() < HEADER_LEN {
+        return Err(SnapshotError::TruncatedHeader);
+    }
+    let actual_schema = read_u16(bytes, 12);
+    if actual_schema != expected_schema {
+        return Err(SnapshotError::InvalidMigrationRegistry(
+            "migration output schema does not match its registered edge",
+        ));
+    }
+    let _ = SnapshotCodec::decode_with_limits(bytes, limits)?;
+    Ok(())
+}
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MigrationReport {
     pub source_schema: u16,
@@ -632,16 +650,7 @@ impl SnapshotCodec {
                 }
             }
 
-            if migrated_bytes.len() < HEADER_LEN {
-                return Err(SnapshotError::TruncatedHeader);
-            }
-            let actual_schema = read_u16(&migrated_bytes, 12);
-            if actual_schema != step.target_schema {
-                return Err(SnapshotError::InvalidMigrationRegistry(
-                    "migration output schema does not match its registered edge",
-                ));
-            }
-            let _ = Self::decode_with_limits(&migrated_bytes, limits)?;
+            validate_migration_output(&migrated_bytes, step.target_schema, limits)?;
             applied_migrations.push(step.id.to_owned());
         }
 
@@ -1476,6 +1485,79 @@ mod tests {
             Err(SnapshotError::InvalidPayload(_))
         ));
     }
+    #[test]
+    fn schema_v1_empty_network_migrates_to_v2() {
+        let config = CoreConfig::new("empty-migration").unwrap();
+        let graph = SparseGraph::new();
+        let models = BTreeMap::new();
+        let source = SnapshotCodec::encode(&config, &graph, &models, 1).unwrap();
+
+        let migrated =
+            SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
+        let restored = SnapshotCodec::decode(&migrated.bytes).unwrap();
+
+        assert_eq!(restored.generation, 1);
+        assert_eq!(restored.config.instance_name(), "empty-migration");
+        assert!(restored.lif_neurons.is_empty());
+        assert_eq!(
+            format!("{:?}", restored.graph.snapshot().unwrap()),
+            format!("{:?}", graph.snapshot().unwrap())
+        );
+    }
+
+    #[test]
+    fn migration_repeats_the_same_v1_input_deterministically() {
+        let source = encoded_fixture();
+        let first =
+            SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
+        let second =
+            SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
+
+        assert_eq!(first.bytes, second.bytes);
+        assert_eq!(
+            first.report.applied_migrations,
+            second.report.applied_migrations
+        );
+    }
+
+    #[test]
+    fn migration_enforces_payload_limit_on_the_target_schema() {
+        let source = encoded_fixture();
+        let source_payload_len = read_u64(&source, 22) as usize;
+        let mut limits = SnapshotLimits::default();
+        limits.max_payload_bytes = source_payload_len;
+
+        assert!(SnapshotCodec::decode_with_limits(&source, limits).is_ok());
+        assert!(SnapshotCodec::migrate_to_current(&source, limits).is_err());
+    }
+
+    #[test]
+    fn migration_output_validation_rejects_wrong_schema_and_invalid_model_state() {
+        let source = encoded_fixture();
+        let migrated =
+            SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
+
+        assert!(matches!(
+            validate_migration_output(
+                &migrated.bytes,
+                SCHEMA_VERSION_CURRENT + 1,
+                SnapshotLimits::default()
+            ),
+            Err(SnapshotError::InvalidMigrationRegistry(_))
+        ));
+
+        let mut payload: serde_json::Value =
+            serde_json::from_slice(&migrated.bytes[HEADER_LEN..]).unwrap();
+        payload["neuron_models"][0]["model_state"]["kind"] = serde_json::json!("unknown-model");
+        let payload = serde_json::to_vec(&payload).unwrap();
+        let corrupted = rebuild_with_payload(migrated.bytes[..HEADER_LEN].to_vec(), &payload);
+
+        assert!(matches!(
+            validate_migration_output(&corrupted, SCHEMA_VERSION_CURRENT, SnapshotLimits::default()),
+            Err(SnapshotError::InvalidPayload(_))
+        ));
+    }
+
     #[test]
     fn migration_registry_rejects_missing_duplicate_and_non_monotonic_edges() {
         assert!(matches!(
