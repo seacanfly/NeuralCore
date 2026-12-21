@@ -3,8 +3,6 @@
 //! The store delegates all payload encoding and validation to SnapshotCodec v1.
 //! It never overwrites the only known-good generation.
 
-#![allow(unsafe_code)]
-
 use std::error::Error;
 use std::fmt::{Display, Formatter};
 use std::fs::{self, File, OpenOptions, TryLockError};
@@ -633,6 +631,7 @@ fn replace_slot(
 }
 
 #[cfg(windows)]
+#[allow(unsafe_code)]
 fn replace_slot(
     temporary: &Path,
     destination: &Path,
