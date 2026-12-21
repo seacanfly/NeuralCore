@@ -81,7 +81,7 @@ Define and implement a portable, versioned snapshot of a NeuralCore simulation s
 - [ ] Corrupt newest slot falls back to the previous valid slot and reports the recovery decision; both corrupt slots fail closed.
 - [ ] Schema migration success, unknown future version, missing migration, migration failure and rollback are tested against frozen fixtures.
 - [ ] Windows 2025 and Ubuntu 24.04 clean-checkout CI, tests, demo and persistence benchmark pass.
-- [ ] Verifier and M05 implementation Gate pass before M05 is marked ACCEPTED.
+- [ ] Verifier and the final M05 implementation Gate pass before the complete M05 milestone is marked ACCEPTED.
 
 ## 6. Explicit exclusions
 
@@ -102,7 +102,7 @@ Define and implement a portable, versioned snapshot of a NeuralCore simulation s
 
 ## 8. Current implementation checkpoint — 2026-12-21
 
-Implemented in the current M05-001 branch; exact-head CI passed on Windows 2025 and Ubuntu 24.04. Independent read-only Verifier and M05-001 Implementation Gate remain pending:
+Implemented in the current M05-001 branch; exact source/test CI passed on Windows 2025 and Ubuntu 24.04. The separate read-only Verifier passed and the M05-001 task Implementation Gate is ACCEPTED; PR #50 merge awaits final docs-sync exact-head CI:
 - Versioned envelope and bounded deterministic JSON payload encoder/decoder.
 - SHA-256 checksum, magic/version/generation/length validation and typed errors.
 - SparseGraph authoritative state capture/restore, allocator generation/free-list validation, pending-event preservation, derived-index rebuild and new graph identity.

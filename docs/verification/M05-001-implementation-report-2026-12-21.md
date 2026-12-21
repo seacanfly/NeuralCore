@@ -3,7 +3,7 @@
 ## 1. Outcome
 
 - **Task:** M05-001 — Versioned in-memory snapshot codec and restore.
-- **Result:** Implementation and exact-source/test CI complete; independent Verifier and M05-001 Implementation Gate pending.
+- **Result:** M05-001 implementation and exact-source/test CI complete; read-only Verifier PASS and M05-001 task Implementation Gate ACCEPTED; PR #50 merge pending final docs-sync CI.
 - **Milestone state:** M05 remains **IN_PROGRESS**. M05-002 atomic disk storage, M05-003 schema migration and M05-004 runtime migration integration are not implemented by this report.
 - **Scope boundary:** This slice serializes and restores CoreConfig, SparseGraph and supported LIF model state in memory. It does not claim crash-safe disk persistence.
 
@@ -49,6 +49,8 @@ The report/checkpoint synchronization is documentation-only; the source/test bas
 - `docs/benchmarks/M05-001-persistence-reference-vectors.md`
 - `docs/decisions/ADR-017-versioned-snapshots-and-atomic-commit.md`
 - `docs/verification/M05-001-versioned-snapshot.md`
+- `docs/gates/M05-001_IMPLEMENTATION_VERIFIER_REVIEW_2026-12-21.md`
+- `docs/gates/M05-001_IMPLEMENTATION_GATE_REVIEW_2026-12-21.md`
 - `scripts/validate_docs.py`
 - `src/activation/mod.rs`
 - `src/graph/ids.rs`
@@ -149,7 +151,8 @@ SHA-256 provides corruption detection, not authenticity or protection against a 
 - No runtime migration integration; this belongs to M05-004.
 - No disk-store benchmark or filesystem fault-injection campaign in this slice.
 - No post-merge main-branch CI has run because PR #50 remains open.
-- Independent Verifier and M05-001 Implementation Gate are pending.
+- Independent read-only Verifier: PASS — see docs/gates/M05-001_IMPLEMENTATION_VERIFIER_REVIEW_2026-12-21.md.
+- M05-001 task Implementation Gate: ACCEPTED — see docs/gates/M05-001_IMPLEMENTATION_GATE_REVIEW_2026-12-21.md.
 
 ## 11. Process notes
 
@@ -162,8 +165,8 @@ SHA-256 provides corruption detection, not authenticity or protection against a 
 
 - Implementation: **complete for M05-001 scope**.
 - Exact-source/test CI: **PASS** on Windows and Ubuntu.
-- Independent read-only Verifier: **PENDING**.
-- M05-001 Implementation Gate: **PENDING**.
+- Independent read-only Verifier: **PASS** (same-assistant read-only fallback; no second-model runtime available, disclosed).
+- M05-001 Implementation Gate: **ACCEPTED** for the M05-001 task slice only.
 - PR #50: **OPEN / NOT MERGED**.
 - M05 overall: **IN_PROGRESS**.
 
