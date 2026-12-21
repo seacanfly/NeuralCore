@@ -45,3 +45,7 @@ harness = false
 [[bench]]
 name = "persistence_store_baseline"
 harness = false
+
+[[bench]]
+name = "persistence_migration_baseline"
+harness = false
