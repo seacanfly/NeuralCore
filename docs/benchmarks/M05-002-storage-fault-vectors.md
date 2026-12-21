@@ -6,8 +6,8 @@
 - Generator: deterministic SplitMix64; no external RNG dependency
 - Base seed: 0x4E4353304D303532
 - Fixture count: 100
-- Generator manifest identity: NeuralCore:M05-002:SplitMix64:v1:seed=0x4E4353304D303532:count=100:neurons=1..24:synapses=0..48:pending_events=0..10:lif_models=per_live_neuron
-- SHA-256 of the exact manifest identity string (UTF-8, no trailing newline): 764a3bf1564850d0ad0a98f8a379fd6098c55aa93e22eb7e4bd47c27f34d0615
+- Generator manifest identity: NeuralCore:M05-002:SplitMix64:v1:seed=0x4E4353304D303532:count=100:neurons=1..24:synapses=0..48:pair-attempts=128:weight=100..10000/10000:delay=1..5:pending=0..min(10,n):lif=per-neuron-default:continuation=8steps:external-current=-1000..1000-centi-nA
+- SHA-256 of the exact manifest identity string (UTF-8, no trailing newline): 3e8a4461b2d840b33f4de75fe11bf0b74f78ff8291017b06535fb76231d913d8
 
 ## 1. Deterministic fixture generator
 
@@ -19,15 +19,17 @@ For fixture index i in [0, 99], initialize SplitMix64 state to BASE_SEED XOR i. 
 4. z = (z XOR (z >> 27)) * 0x94D049BB133111EB
 5. output = z XOR (z >> 31)
 
-Fixture shape:
-- neuron count: 1 + next_u64() mod 24
-- requested synapse count: next_u64() mod 49; actual count is bounded by the available unique directed non-self pairs
-- each synapse uses a unique directed source/target pair, finite positive weight in [0.01, 1.00], polarity from one PRNG bit and delay in [1, 5]
-- pending scheduled spikes: 0 through min(10, neuron_count), selected deterministically from the generator
-- one supported LIF model per live neuron, using valid frozen parameters; dynamic state is advanced only through deterministic input/event sequences
-- after restore, run the same 8-step continuation sequence on original and restored states; compare exact event order, graph stats, next event IDs and LIF dynamic state
+Fixture construction order and draw rules:
+1. Add neurons in ascending fixture-local index order.
+2. requested_synapse_count = next_u64() mod 49.
+3. For each requested edge, make at most 128 candidate attempts. Each attempt draws source = next_u64() mod neuron_count and target = next_u64() mod neuron_count. Reject self edges and duplicate directed pairs. If no pair is accepted after 128 attempts, stop adding edges for this fixture.
+4. After accepting a pair, draw polarity from the low bit of next_u64(); draw weight as (100 + next_u64() mod 9901) / 10000.0; draw delay as 1 + next_u64() mod 5.
+5. pending_count = next_u64() mod (min(10, neuron_count) + 1). Select unique event source neurons in ascending acceptance order using at most 128 draws per source; schedule each at simulation step 0.
+6. Create one LIF model per live neuron with the same valid default parameter set and default dynamic state.
+7. For continuation steps 1 through 8, in ascending neuron ID order draw one external current per neuron as (next_u64() mod 2001 - 1000) centi-nA. Drain events due at that step, add each signed event current to its target neuron's external current, then step each LIF model exactly once in ascending ID order. Schedule a graph spike for each model that emits a spike at that step.
+8. Compare exact delivered event order, graph statistics, next event ID, pending-event state and every LIF dynamic state after each step.
 
-The fixture generator must never use wall-clock time, OS randomness, unordered-map iteration or platform-dependent float formatting. All graph construction order is deterministic.
+The fixture generator must never use wall-clock time, OS randomness, unordered-map iteration or platform-dependent float formatting. Use BTreeSet/BTreeMap for deterministic uniqueness and traversal. All arithmetic in the generator uses wrapping u64 where specified.
 
 ## 2. Required store round-trip matrix
 
@@ -80,8 +82,13 @@ A slot with an unsupported format/schema is not ordinary corruption. It must not
 | F-14 | stale exact-prefix temp file exists | next save cleanup succeeds | only matching regular temp file removed; unrelated files/slots untouched |
 | F-15 | Initial save crashes before atomic replace | process exits | no slot is published; load returns None; retry initializes generation 1 in slot A |
 | F-16 | Initial save crashes after atomic replace but before Linux directory sync | process exits | no prior generation exists; after restart load returns either None or a complete valid generation 1, never a partial slot; retry follows the observed state |
+| F-17 | Exact-prefix stale-temp cleanup returns an I/O error | typed cleanup error | no slot is touched; existing active generation remains loadable |
+| F-18 | Load attempts shared lock while another handle holds exclusive writer lock | StoreBusy | no slot read occurs until caller retries |
+| F-19 | Save attempts exclusive lock while one or more shared readers hold the lock | StoreBusy | no slot is touched; readers complete normally |
+| F-15 | Initial save crashes before atomic replace | process exits | no slot is published; load returns None; retry initializes generation 1 in slot A |
+| F-16 | Initial save crashes after atomic replace but before Linux directory sync | process exits | no prior generation exists; after restart load returns either None or a complete valid generation 1, never a partial slot; retry follows the observed state |
 
-Crash points F-01/F-02/F-03/F-06/F-08/F-11 must use a child process terminated at the failpoint, not only a returned error. Returned-error injection alone does not prove process-termination cleanup behavior.
+Crash points F-01/F-02/F-03/F-06/F-08/F-11/F-15/F-16 must use a child process terminated at the failpoint, not only a returned error. Returned-error injection alone does not prove process-termination cleanup behavior. For update cases, seed a valid generation 1 before injecting failure into generation 2; for initial-save cases, explicitly assert the empty-store/retry behavior.
 
 ## 5. File and path safety vectors
 

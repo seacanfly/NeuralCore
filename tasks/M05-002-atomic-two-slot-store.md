@@ -79,7 +79,7 @@ Implementation phase after Planning Gate ACCEPTED:
 - Unit tests for slot selection, generation overflow/conflict, corruption classification, recovery reports, lock contention and typed errors.
 - Integration tests using temp directories for initial save, alternating writes, fallback, both-invalid fail-closed, unsupported-version fail-closed and size bounds.
 - Deterministic 100-fixture round-trip/continuation matrix with a frozen seed and generator.
-- Fault injection at each write/sync/replace boundary; subprocess termination for crash windows that cannot be represented by a returned error.
+- Fault injection at each write/sync/replace/cleanup boundary; subprocess termination for crash windows that cannot be represented by a returned error. Include both empty-store first-save and update-over-existing-generation cases.
 - Platform-specific exact CI on Ubuntu 24.04 and Windows 2025.
 - Informational disk benchmark at 1k and 10k neuron/synapse/LIF fixture sizes; report encoded bytes, save/load median and p95, filesystem and runner metadata. No unsupported universal latency threshold.
 - Self-contained operation guide with exact commands, expected output, exit codes and failure triage.

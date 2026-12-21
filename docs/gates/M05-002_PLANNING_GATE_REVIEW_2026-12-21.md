@@ -48,9 +48,9 @@ Documentation is not implementation proof. Exact Windows/Linux CI and fault-inje
 
 ## 5. Frozen test and benchmark plan
 
-- 100 deterministic fixed-seed fixtures using SplitMix64; manifest identity SHA-256: 764a3bf1564850d0ad0a98f8a379fd6098c55aa93e22eb7e4bd47c27f34d0615.
+- 100 deterministic fixed-seed fixtures using SplitMix64; manifest identity SHA-256: 3e8a4461b2d840b33f4de75fe11bf0b74f78ff8291017b06535fb76231d913d8.
 - Slot-selection matrix S-01 through S-12.
-- Fault-injection matrix F-01 through F-16, including initial-save interruption, update crash boundaries and lock-release behavior.
+- Fault-injection matrix F-01 through F-19, including initial-save interruption, update crash boundaries, temp cleanup failure and shared/exclusive lock contention.
 - Bounded read/path safety vectors; no symlink-following for slot files.
 - Disk benchmark at 1k and 10k network sizes; report save/load median and p95 plus OS/filesystem/CPU metadata; no unsupported universal latency threshold.
 - Exact Windows 2025 and Ubuntu 24.04 CI.
