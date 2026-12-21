@@ -1522,8 +1522,10 @@ mod tests {
     fn migration_enforces_payload_limit_on_the_target_schema() {
         let source = encoded_fixture();
         let source_payload_len = read_u64(&source, 22) as usize;
-        let mut limits = SnapshotLimits::default();
-        limits.max_payload_bytes = source_payload_len;
+        let limits = SnapshotLimits {
+            max_payload_bytes: source_payload_len,
+            ..SnapshotLimits::default()
+        };
 
         assert!(SnapshotCodec::decode_with_limits(&source, limits).is_ok());
         assert!(SnapshotCodec::migrate_to_current(&source, limits).is_err());
