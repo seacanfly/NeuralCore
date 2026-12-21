@@ -114,7 +114,7 @@ The implementation must distinguish:
 - newest-slot corruption: fallback to older supported valid generation with a RecoveryReport;
 - both slots invalid: fail closed;
 - unsupported future format/schema: fail closed without fallback;
-- equal generation/different digest: ConflictingGeneration;
+- equal generation with non-identical validated envelope bytes: ConflictingGeneration;
 - generation overflow: GenerationExhausted;
 - lock contention: StoreBusy.
 
@@ -124,7 +124,7 @@ No error path may delete or overwrite the only known-good slot.
 
 - At least 100 deterministic fixed-seed network fixtures, generated from the frozen M05-002 vector manifest.
 - Real temp-directory integration tests for first save, alternating slots, load, fallback, both-invalid behavior, unsupported-version behavior, generation conflicts and bounded reads.
-- Fault injection at write, file-sync, replace and directory-sync boundaries, plus subprocess termination at crash windows. After every injected interruption, at least one previously committed valid generation must remain loadable.
+- Fault injection at write, file-sync, replace and directory-sync boundaries, plus subprocess termination at crash windows. For updates, at least one previously committed valid generation must remain loadable. For an initial save with no prior generation, process exit after replace must leave a complete generation 1; the separate P-01..P-03 power-loss model permits the documented empty/prior-or-new complete outcomes.
 - Lock tests cover shared-reader compatibility, exclusive-writer contention, StoreBusy and OS lock release after child-process termination.
 - Exact durability/locking CI on Windows 2025 and Ubuntu 24.04. Other operating systems are not claimed as supported for M05-002 until added to the CI matrix.
 - Linux success requires parent-directory sync. Windows MoveFileExW WRITE_THROUGH success is reported as API completion; no universal hardware power-loss guarantee is claimed. Subprocess termination is not a power-loss simulation; P-01..P-03 define conservative reboot outcomes. The untouched previous slot must remain recoverable if the newest target entry is lost after an OS/power failure.
@@ -132,4 +132,14 @@ No error path may delete or overwrite the only known-good slot.
 
 ## 10. Non-goals
 
-No M05-003 migration registry/rollback, M05-004 runtime migration, cloud sync, distributed consensus, multi-host/network filesystem guarantee, encryption or authentication. Physical power-loss behavior cannot be fully proven by hosted CI; platform durability APIs, deterministic fault injection and subprocess termination are the required evidence.
+No M05-003 migration registry/rollback, M05-004 runtime migration, cloud sync, distributed consensus, multi-host/network filesystem guarantee, encryption or authentication. Physical power-loss behavior cannot be fully proven by hosted CI; subprocess tests prove process-crash behavior only. The P-01..P-03 model states the conservative OS/power-loss recovery floor and Windows API limitation.
+
+## 11. Dependency preflight
+
+The minimal direct dependency set is frozen for implementation:
+
+- `tempfile = \"=3.27.0\"` — MIT OR Apache-2.0; declared MSRV Rust 1.63. It is used only for secure randomized same-directory temporary-file creation and cleanup. Its Windows dependency range permits `windows-sys >=0.52, <0.62`.
+- Windows-only `windows-sys = \"=0.61.2\"`, features `Win32_Foundation` and `Win32_Storage_FileSystem` — MIT OR Apache-2.0; declared MSRV Rust 1.71. This is the latest 0.61 line and unifies with tempfile's `<0.62` range; do not use 0.101.0 here because it would introduce a second incompatible windows-sys line.
+- Both declared MSRVs are below NeuralCore's Rust 1.100. The complete resolved transitive dependency/license tree must still be reviewed from Cargo.lock after implementation adds the dependencies. No fs2 dependency is allowed.
+
+Sources: https://docs.rs/crate/tempfile/3.27.0/source/Cargo.toml; https://crates.io/crates/windows-sys/versions; https://docs.rs/crate/windows-sys/0.61.2/source/Cargo.toml.orig.

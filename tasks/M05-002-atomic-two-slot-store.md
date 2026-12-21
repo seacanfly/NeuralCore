@@ -55,7 +55,7 @@ Implementation phase after Planning Gate ACCEPTED:
 - src/persistence/snapshot.rs only to change the existing `SnapshotLimits::validate` visibility from private to `pub(crate)`; its validation logic, SnapshotCodec behavior, wire format and golden fingerprint remain unchanged
 - src/lib.rs only if required for public exports
 - platform-specific persistence helper module(s)
-- Cargo.toml / Cargo.lock for the ADR-017-planned tempfile and Windows-only windows-sys dependencies after exact version/license review; any other dependency requires a new ADR and independent verification
+- Cargo.toml / Cargo.lock for the exact dependency pins frozen in ADR-018 (`tempfile` 3.27.0 and Windows-only `windows-sys` 0.61.2); any other dependency requires a new ADR and independent verification
 - tests/persistence_store.rs and narrowly scoped test helpers/fixtures
 - benches/persistence_snapshot_store.rs
 - docs/verification/M05-002-two-slot-store.md

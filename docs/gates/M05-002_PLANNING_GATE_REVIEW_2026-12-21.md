@@ -56,6 +56,7 @@ Documentation is not implementation proof. Exact Windows/Linux CI and fault-inje
 - Disk benchmark at 1k and 10k network sizes; report save/load median and p95 plus OS/filesystem/CPU metadata. Baseline: no existing disk implementation; M05-001 in-memory numbers are not comparable. Threshold: N/A because M05 specifies no disk-latency SLA; any future numeric target requires a pre-implementation R2 Change Proposal.
 - Exact Windows 2025 and Ubuntu 24.04 CI; other operating systems are not claimed until included in the CI matrix.
 - Windows MoveFileExW is the only planned unsafe boundary; a single private wrapper must carry a pointer-lifetime/API Safety comment and no other unsafe code is allowed (NFR-001).
+- Dependency preflight freezes tempfile 3.27.0 (MIT OR Apache-2.0; MSRV 1.63) and Windows-only windows-sys 0.61.2 (MIT OR Apache-2.0; MSRV 1.71); the resolved Cargo.lock transitive license tree is reviewed in implementation.
 - SnapshotLimits are validated before any file inspection; the only permitted snapshot.rs change is `fn validate` visibility to `pub(crate)`.
 - Process-termination tests do not simulate power loss; P-01..P-03 specify the conservative platform recovery model.
 - Benchmark sampling is frozen at 5 warm-up plus at least 100 measured save/load cycles per size; p95 uses nearest-rank selection.
