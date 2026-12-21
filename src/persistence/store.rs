@@ -451,6 +451,22 @@ impl SnapshotStore {
             )));
         }
 
+        #[cfg(test)]
+        if slot == SnapshotSlot::B && test_failpoint_enabled("grow_slot_after_metadata") {
+            let mut file = OpenOptions::new()
+                .append(true)
+                .open(&path)
+                .map_err(|source| SnapshotStoreError::Io {
+                    operation: "inject bounded-read growth vector",
+                    source,
+                })?;
+            file.write_all(&vec![0_u8; self.max_envelope_bytes])
+                .map_err(|source| SnapshotStoreError::Io {
+                    operation: "inject bounded-read growth vector",
+                    source,
+                })?;
+        }
+
         let file = File::open(&path).map_err(|source| SnapshotStoreError::Io {
             operation: "open snapshot slot",
             source,
@@ -627,6 +643,7 @@ fn replace_slot(
         MOVEFILE_REPLACE_EXISTING, MOVEFILE_WRITE_THROUGH, MoveFileExW,
     };
 
+    test_failpoint("windows_movefileex").map_err(ReplaceFailure::BeforePublish)?;
     let source_wide: Vec<u16> = temporary.as_os_str().encode_wide().chain(once(0)).collect();
     let destination_wide: Vec<u16> = destination
         .as_os_str()
@@ -731,7 +748,21 @@ mod tests {
         let Some(directory) = std::env::var_os("NEURALCORE_M05_CHILD_DIR") else {
             return;
         };
-        let store = open_store(Path::new(&directory));
+        let limits = std::env::var("NEURALCORE_M05_TEST_MAX_PAYLOAD")
+            .ok()
+            .and_then(|value| value.parse().ok())
+            .map_or_else(SnapshotLimits::default, |max_payload_bytes| SnapshotLimits {
+                max_payload_bytes,
+                ..SnapshotLimits::default()
+            });
+        let store = SnapshotStore::open(Path::new(&directory), limits).unwrap();
+        let action = std::env::var("NEURALCORE_M05_CHILD_ACTION").unwrap_or_else(|_| "save".to_owned());
+        if action == "load" {
+            let loaded = store.load().unwrap().unwrap();
+            assert_eq!(loaded.network.generation, 1);
+            assert_eq!(loaded.recovery.rejected_slot, Some(SnapshotSlot::B));
+            return;
+        }
         let (config, graph, models) = fixture();
         let result = store.save(&config, &graph, &models);
         assert!(
@@ -845,6 +876,53 @@ mod tests {
         let commit = store.save(&config, &graph, &models).unwrap();
         assert_eq!(commit.generation, 1);
         assert_eq!(commit.slot, SnapshotSlot::A);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_movefileex_failure_preserves_the_previous_generation() {
+        let directory = tempfile::tempdir().unwrap();
+        let store = open_store(directory.path());
+        let (config, graph, models) = fixture();
+        store.save(&config, &graph, &models).unwrap();
+
+        let status = spawn_failpoint_child(directory.path(), "windows_movefileex", false);
+        assert!(status.success());
+        let loaded = store.load().unwrap().unwrap();
+        assert_eq!(loaded.network.generation, 1);
+        assert_eq!(loaded.slot, SnapshotSlot::A);
+    }
+
+    #[test]
+    fn bounded_reader_rejects_a_slot_that_grows_after_metadata_inspection() {
+        let directory = tempfile::tempdir().unwrap();
+        let limits = SnapshotLimits {
+            max_payload_bytes: 4096,
+            ..SnapshotLimits::default()
+        };
+        let store = SnapshotStore::open(directory.path(), limits).unwrap();
+        let (config, graph, models) = fixture();
+        store.save(&config, &graph, &models).unwrap();
+        store.save(&config, &graph, &models).unwrap();
+
+        let executable = std::env::current_exe().unwrap();
+        let status = Command::new(executable)
+            .args([
+                "--exact",
+                "persistence::store::tests::crash_child_entry",
+                "--nocapture",
+            ])
+            .env("NEURALCORE_M05_CHILD_DIR", directory.path())
+            .env("NEURALCORE_M05_CHILD_ACTION", "load")
+            .env("NEURALCORE_M05_TEST_FAILPOINT", "grow_slot_after_metadata")
+            .env("NEURALCORE_M05_TEST_MAX_PAYLOAD", "4096")
+            .status()
+            .unwrap();
+        assert!(status.success());
+        assert!(std::fs::metadata(directory.path().join("snapshot.b.ncs"))
+            .unwrap()
+            .len()
+            > (4096 + 64) as u64);
     }
 
     #[cfg(target_os = "linux")]
