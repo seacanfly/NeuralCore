@@ -79,7 +79,7 @@ A slot with an unsupported format/schema is not ordinary corruption. It must not
 | F-05 | temp File::sync_all returns error | typed I/O error | no slot replaced; old active slot loadable |
 | F-06 | Crash after file sync, before replace | process exits | old active slot loadable; temp ignored |
 | F-07 | atomic replace fails | typed replace error | old active slot remains loadable |
-| F-08 | Linux crash after rename, before parent-directory sync | process exits | previous slot untouched; after restart at least one complete supported generation loads |
+| F-08 | Linux child process exits after rename, before parent-directory sync | process exits | generation 2 is visible as a complete slot after process-only restart; generation 1 remains untouched in the other slot |
 | F-09 | Linux parent-directory sync returns error | CommitDurabilityUncertain | previous slot untouched; next load accepts whichever complete generation is visible |
 | F-10 | Windows MoveFileExW fails | typed platform error | previous active slot remains loadable |
 | F-11 | process exits while holding exclusive lock | child exits | OS releases lock; next writer can acquire it |
@@ -87,7 +87,7 @@ A slot with an unsupported format/schema is not ordinary corruption. It must not
 | F-13 | two shared readers hold lock concurrently | both succeed | neither mutates slot files |
 | F-14 | stale exact-prefix temp file exists | next save cleanup succeeds | only matching regular temp file removed; unrelated files/slots untouched |
 | F-15 | Initial save crashes before atomic replace | process exits | no slot is published; load returns None; retry initializes generation 1 in slot A |
-| F-16 | Initial save crashes after atomic replace but before Linux directory sync | process exits | no prior generation exists; after restart load returns either None or a complete valid generation 1, never a partial slot; retry follows the observed state |
+| F-16 | Initial save child process exits after atomic replace but before Linux directory sync | process exits | generation 1 is visible as a complete slot after process-only restart; no partial slot is accepted |
 | F-17 | Exact-prefix stale-temp cleanup returns an I/O error | typed cleanup error | no slot is touched; existing active generation remains loadable |
 | F-18 | Load attempts shared lock while another handle holds exclusive writer lock | StoreBusy | no slot read occurs until caller retries |
 | F-19 | Save attempts exclusive lock while one or more shared readers hold the lock | StoreBusy | no slot is touched; readers complete normally |
@@ -96,7 +96,7 @@ A slot with an unsupported format/schema is not ordinary corruption. It must not
 | F-22 | temp-file creation in the existing store directory returns an I/O error | typed I/O error | no slot is touched; existing active generation remains loadable |
 | F-23 | slot file grows after metadata length check but before/during read | bounded rejection | reader consumes at most configured max + 65 bytes; no unbounded allocation; valid other slot may be used for fallback |
 
-Crash points F-01/F-02/F-03/F-06/F-08/F-11/F-15/F-16 must use a child process terminated at the failpoint, not only a returned error. Returned-error injection alone does not prove process-termination cleanup behavior. For update cases, seed a valid generation 1 before injecting failure into generation 2; for initial-save cases, explicitly assert the empty-store/retry behavior.
+Crash points F-01/F-02/F-03/F-06/F-08/F-11/F-15/F-16 must use a child process terminated at the failpoint, not only a returned error. These prove process-crash behavior only; they do not simulate kernel crash or power loss. Returned-error injection alone does not prove process-termination cleanup behavior. For update cases, seed a valid generation 1 before injecting failure into generation 2; for initial-save cases, explicitly assert the empty-store/retry behavior.
 
 ## 5. Directory-open and file/path safety vectors
 
@@ -110,7 +110,13 @@ Crash points F-01/F-02/F-03/F-06/F-08/F-11/F-15/F-16 must use a child process te
 - Never delete the persistent lock file or either slot as generic cleanup.
 - Network filesystems and non-cooperating external writers are unsupported and must be stated in API docs.
 
-## 6. Benchmark vectors
+## 6. Power-loss recovery model (not directly simulated by hosted CI)
+
+- P-01 — Linux update: power loss after inactive-slot rename but before parent-directory sync. The previously active slot was never targeted and must remain the recovery floor; after reboot the inactive slot may reflect its previous or newly published complete state. Load must recover at least the previous complete generation; it must never accept partial bytes.
+- P-02 — Linux initial save: power loss after generation-1 rename but before parent-directory sync. With no prior slot, reboot may show an empty store or a complete generation 1; partial/corrupt data is never accepted.
+- P-03 — Windows update/initial save: MoveFileExW WRITE_THROUGH success is recorded as API-reported completion, not a universal hardware guarantee. The untouched previous slot is the recovery floor for updates; the newest generation may roll back after OS/power failure. Initial save may recover as empty or generation 1. Hardware/controller cache behavior is outside hosted CI proof.
+
+## 7. Benchmark vectors
 
 Use the existing M05-001 1,000 and 10,000 neuron/synapse/LIF ring fixture shapes. For each size, run 5 warm-up cycles followed by at least 100 measured save/load cycles. Calculate p95 using nearest-rank selection (`ceil(0.95 * n)`, one-based) after sorting. Record:
 - OS, runner CPU, filesystem type and mount location;

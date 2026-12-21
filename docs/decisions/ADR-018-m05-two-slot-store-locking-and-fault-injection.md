@@ -127,7 +127,7 @@ No error path may delete or overwrite the only known-good slot.
 - Fault injection at write, file-sync, replace and directory-sync boundaries, plus subprocess termination at crash windows. After every injected interruption, at least one previously committed valid generation must remain loadable.
 - Lock tests cover shared-reader compatibility, exclusive-writer contention, StoreBusy and OS lock release after child-process termination.
 - Exact durability/locking CI on Windows 2025 and Ubuntu 24.04. Other operating systems are not claimed as supported for M05-002 until added to the CI matrix.
-- Linux success requires parent-directory sync. Windows MoveFileExW WRITE_THROUGH success is reported as API completion; no universal hardware power-loss guarantee is claimed. The untouched previous slot must remain recoverable if the newest target entry is lost after an OS/power failure.
+- Linux success requires parent-directory sync. Windows MoveFileExW WRITE_THROUGH success is reported as API completion; no universal hardware power-loss guarantee is claimed. Subprocess termination is not a power-loss simulation; P-01..P-03 define conservative reboot outcomes. The untouched previous slot must remain recoverable if the newest target entry is lost after an OS/power failure.
 - Disk benchmark uses the existing 1k/10k neuron ring fixtures, 5 warm-up cycles and at least 100 measured save/load cycles per size; p95 uses nearest-rank selection. Report filesystem, runner metadata and encoded bytes; no universal latency threshold is claimed.
 
 ## 10. Non-goals

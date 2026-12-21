@@ -50,13 +50,14 @@ Documentation is not implementation proof. Exact Windows/Linux CI and fault-inje
 ## 5. Frozen test and benchmark plan
 
 - 100 deterministic fixed-seed fixtures using SplitMix64; manifest identity SHA-256: b1ab58ef80acab1ea00d05955271ba5d989f1f10efae133e522734de0716f5e7.
-- Slot-selection matrix S-01 through S-17.
-- Fault-injection matrix F-01 through F-23, including temp creation failure, initial-save interruption, update crash boundaries, temp cleanup failure, shared/exclusive lock contention, non-regular slot entries and bounded-read growth. Directory-open behavior O-01 and slot vectors S-01 through S-18 are also frozen.
+- Slot-selection matrix S-01 through S-18.
+- Fault-injection matrix F-01 through F-23, including temp creation failure, initial-save interruption, update crash boundaries, temp cleanup failure, shared/exclusive lock contention, non-regular slot entries and bounded-read growth. Directory-open behavior O-01 and slot vectors S-01 through S-18 are also frozen. Power-loss model P-01..P-03 is explicitly distinguished from subprocess-only crash tests.
 - Bounded read/path safety vectors; no symlink-following for slot files.
 - Disk benchmark at 1k and 10k network sizes; report save/load median and p95 plus OS/filesystem/CPU metadata. Baseline: no existing disk implementation; M05-001 in-memory numbers are not comparable. Threshold: N/A because M05 specifies no disk-latency SLA; any future numeric target requires a pre-implementation R2 Change Proposal.
 - Exact Windows 2025 and Ubuntu 24.04 CI; other operating systems are not claimed until included in the CI matrix.
 - Windows MoveFileExW is the only planned unsafe boundary; a single private wrapper must carry a pointer-lifetime/API Safety comment and no other unsafe code is allowed (NFR-001).
 - SnapshotLimits are validated before any file inspection; the only permitted snapshot.rs change is `fn validate` visibility to `pub(crate)`.
+- Process-termination tests do not simulate power loss; P-01..P-03 specify the conservative platform recovery model.
 - Benchmark sampling is frozen at 5 warm-up plus at least 100 measured save/load cycles per size; p95 uses nearest-rank selection.
 
 ## 5. M05 overall acceptance mapping
