@@ -1316,6 +1316,33 @@ mod tests {
     }
 
     #[test]
+    fn migration_returns_store_busy_without_modifying_the_source_generation() {
+        let directory = tempfile::tempdir().unwrap();
+        let (config, graph, models) = fixture();
+        let source = SnapshotCodec::encode_with_limits(
+            &config,
+            &graph,
+            &models,
+            7,
+            SnapshotLimits::default(),
+        )
+        .unwrap();
+        std::fs::write(directory.path().join("snapshot.a.ncs"), &source).unwrap();
+        let store = open_store(directory.path());
+        let _held_lock = store.acquire_lock(true).unwrap();
+
+        assert!(matches!(
+            store.migrate_to_current(),
+            Err(SnapshotStoreError::StoreBusy)
+        ));
+        assert_eq!(
+            std::fs::read(directory.path().join("snapshot.a.ncs")).unwrap(),
+            source
+        );
+        assert!(!directory.path().join("snapshot.b.ncs").exists());
+    }
+
+    #[test]
     fn migration_rejects_future_schema_without_modifying_source() {
         let directory = tempfile::tempdir().unwrap();
         let (config, graph, models) = fixture();
