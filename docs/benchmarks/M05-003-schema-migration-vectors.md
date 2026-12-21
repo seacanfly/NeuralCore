@@ -49,7 +49,7 @@ Golden test names to implement:
 | MIG-008 | Unsupported future schema version | fail closed | No downgrade, no slot modification |
 | MIG-009 | Unsupported format version | fail closed | No migration attempt |
 | MIG-010 | Missing migration edge | reject | No partial conversion or write |
-| MIG-011 | Duplicate/cyclic/non-monotonic registry edges | registry validation rejects | Deterministic path resolution |
+| MIG-011 | Duplicate/cyclic/non-monotonic registry edges, duplicate/empty migration IDs, skipped-version edges or a chain longer than 8 steps | registry validation rejects | Deterministic path resolution; each edge advances exactly one schema version |
 | MIG-012 | Payload exceeds byte/entity/event limits | reject before excessive allocation | Resource ceilings preserved at every step |
 | MIG-013 | Migration output violates v2 semantic invariant | reject | Source envelope and both slots unchanged |
 | MIG-014 | Explicit migration called on already-current newest slot | no-op | No generation increment or disk write |
@@ -73,3 +73,14 @@ Each executable fixture must record vector ID/version, source schema/generation,
 - SHA-256 is not authentication.
 - A successful v1-to-v2 migration does not prove arbitrary future migration chains.
 - M05-003 does not prove live runtime module hot-swap.
+
+
+## Registry bounds and current implementation test map
+
+- Every registry edge is exactly one version forward (target_schema = source_schema + 1).
+- Migration IDs are non-empty and unique.
+- MAX_MIGRATION_STEPS = 8.
+- The canonical test canonical_m05_snap_001_fixture_round_trips_with_frozen_digest asserts v1/v2 payload and envelope fingerprints and that v1 migration output equals the frozen v2 envelope.
+- Registry tests: migration_registry_resolves_only_explicit_monotonic_paths; migration_registry_rejects_missing_duplicate_and_non_monotonic_edges; migration_registry_rejects_skipped_edges_and_invalid_ids; migration_registry_enforces_maximum_chain_length.
+- Store tests: new_store_saves_schema_v2_snapshots; store_migrates_v1_to_v2_and_preserves_the_source_slot; migration_failpoints_before_publish_preserve_exact_v1_source_slot; migration_post_replace_directory_sync_error_is_uncertain_and_keeps_source; migration_process_crash_before_publish_keeps_v1_and_after_publish_keeps_both_generations; load_of_v1_snapshot_is_read_only; mixed-schema generation, StoreBusy and Windows replace tests.
+- All implementation tests are added but NOT RUN until exact-head CI is available.
