@@ -145,3 +145,45 @@ The minimal direct dependency set is frozen for implementation:
 Sources: https://docs.rs/crate/tempfile/3.27.0/source/Cargo.toml; https://crates.io/crates/windows-sys/versions; https://docs.rs/crate/windows-sys/0.61.2/source/Cargo.toml.orig.
 
 Implementation evidence (PR #53): the selected pins are present in Cargo.lock; the only new unsafe block is the documented Windows MoveFileExW wrapper. Linux and Windows exact-head CI #50828517999 passed, including the 100-fixture continuation suite, crash/failpoint tests and informational 1k/10k disk benchmark. Final documentation-head exact CI and the separate M05-002 Implementation Gate remain required; this ADR's Planning Gate acceptance does not by itself accept implementation.
+
+
+## 12. Resolved transitive dependency/license review
+
+Cargo.lock at implementation head 9a9e5e2300d5967fb39788c55b9362334bcc6bdc resolves the tempfile / Windows FFI dependency closure to the following packages. License expressions were checked against the crates.io package manifests / docs.rs source metadata on 2026-12-21.
+
+| Package | Locked version | Declared license |
+|---|---:|---|
+| bitflags | 2.13.2 | MIT OR Apache-2.0 |
+| cfg-if | 1.0.5 | MIT OR Apache-2.0 |
+| errno | 0.3.15 | MIT OR Apache-2.0 |
+| fastrand | 2.5.0 | Apache-2.0 OR MIT |
+| getrandom | 0.4.4 | MIT OR Apache-2.0 |
+| libc | 0.2.192 | MIT OR Apache-2.0 |
+| linux-raw-sys | 0.12.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
+| once_cell | 1.21.4 | MIT OR Apache-2.0 |
+| r-efi | 7.2.0 | MIT OR Apache-2.0 |
+| rustix | 1.1.6 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
+| tempfile | 3.27.0 | MIT OR Apache-2.0 |
+| windows-link | 0.2.1 | MIT OR Apache-2.0 |
+| windows-sys | 0.61.2 | MIT OR Apache-2.0 |
+
+No GPL, LGPL, AGPL, SSPL or other copyleft license was found in this newly resolved dependency closure. The two LLVM-exception expressions are permissive alternatives; they do not add a copyleft dependency. This review is limited to the new M05-002 dependency closure; existing workspace dependencies retain their prior review state.
+
+Manifest/source references:
+- https://docs.rs/crate/tempfile/3.27.0/source/Cargo.toml
+- https://docs.rs/crate/windows-link/0.2.1/source/Cargo.toml
+- https://docs.rs/crate/getrandom/0.4.4/source/Cargo.toml.orig
+- https://docs.rs/crate/rustix/1.1.6/source/Cargo.toml.orig
+- https://docs.rs/crate/linux-raw-sys/0.12.1/source/Cargo.toml.orig
+- https://docs.rs/crate/bitflags/2.13.2/source/Cargo.toml
+- https://docs.rs/crate/cfg-if/1.0.5/source/Cargo.toml
+- https://docs.rs/crate/errno/0.3.15/source/Cargo.toml
+- https://docs.rs/crate/fastrand/2.5.0/source/Cargo.toml
+- https://docs.rs/crate/libc/0.2.192/source/Cargo.toml
+- https://docs.rs/crate/once_cell/1.21.4/source/Cargo.toml
+- https://docs.rs/crate/r-efi/7.2.0/source/Cargo.toml
+- https://docs.rs/crate/windows-sys/0.61.2/source/Cargo.toml
+
+## 13. Independent implementation review status
+
+The read-only implementation verifier is recorded in `docs/gates/M05-002_IMPLEMENTATION_VERIFIER_REVIEW_2026-12-21.md`. The separate Implementation Gate decision is recorded in `docs/gates/M05-002_IMPLEMENTATION_GATE_REVIEW_2026-12-21.md`. Planning Gate acceptance alone is not implementation acceptance.
