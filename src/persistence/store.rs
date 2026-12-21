@@ -7,7 +7,7 @@
 
 use std::error::Error;
 use std::fmt::{Display, Formatter};
-use std::fs::{self, File, OpenOptions};
+use std::fs::{self, File, OpenOptions, TryLockError};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 
@@ -202,19 +202,36 @@ impl SnapshotStore {
     pub fn load(&self) -> Result<Option<LoadedSnapshot>, SnapshotStoreError> {
         let _lock = self.acquire_lock(false)?;
         let (a, b) = self.inspect_slots()?;
-        let Some((active, recovery)) = select_active(&a, &b)? else {
-            return Ok(None);
+        let (slot, envelope_sha256, rejected_slot, rejection_reason) = {
+            let Some((active, recovery)) = select_active(&a, &b)? else {
+                return Ok(None);
+            };
+            (
+                active.slot,
+                sha256(&active.bytes),
+                recovery.as_ref().map(|(rejected, _)| *rejected),
+                recovery.map(|(_, reason)| reason),
+            )
         };
-        let slot = active.slot;
-        let envelope_sha256 = sha256(&active.bytes);
+        let network = match slot {
+            SnapshotSlot::A => match &mut a {
+                SlotState::Valid(valid) => valid.network.take(),
+                _ => None,
+            },
+            SnapshotSlot::B => match &mut b {
+                SlotState::Valid(valid) => valid.network.take(),
+                _ => None,
+            },
+        }
+        .ok_or(SnapshotStoreError::NoValidSnapshot)?;
         Ok(Some(LoadedSnapshot {
-            network: active.network,
+            network,
             slot,
             envelope_sha256,
             recovery: RecoveryReport {
                 selected_slot: Some(slot),
-                rejected_slot: recovery.as_ref().map(|(rejected, _)| *rejected),
-                rejection_reason: recovery.map(|(_, reason)| reason),
+                rejected_slot,
+                rejection_reason,
             },
         }))
     }
@@ -232,7 +249,6 @@ impl SnapshotStore {
         let (generation, target) = match select_active(&a, &b)? {
             Some((active, _)) => (
                 active
-                    .network
                     .generation
                     .checked_add(1)
                     .ok_or(SnapshotStoreError::GenerationExhausted)?,
@@ -276,12 +292,22 @@ impl SnapshotStore {
         // into_temp_path closes the file handle before the platform replacement.
         let temporary_path = temporary.into_temp_path();
         let destination = self.slot_path(target);
-        let durability = replace_slot(&temporary_path, &destination).map_err(|source| {
-            SnapshotStoreError::Io {
-                operation: "atomically replace inactive snapshot slot",
-                source,
+        let durability = match replace_slot(&temporary_path, &destination) {
+            Ok(durability) => durability,
+            Err(ReplaceFailure::BeforePublish(source)) => {
+                return Err(SnapshotStoreError::Io {
+                    operation: "atomically replace inactive snapshot slot",
+                    source,
+                });
             }
-        })?;
+            Err(ReplaceFailure::AfterPublish(source)) => {
+                return Err(SnapshotStoreError::CommitDurabilityUncertain {
+                    generation,
+                    slot: target,
+                    source,
+                });
+            }
+        };
 
         Ok(CommitReport {
             generation,
@@ -314,10 +340,8 @@ impl SnapshotStore {
         };
         match result {
             Ok(()) => Ok(file),
-            Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
-                Err(SnapshotStoreError::StoreBusy)
-            }
-            Err(source) => Err(SnapshotStoreError::Io {
+            Err(TryLockError::WouldBlock) => Err(SnapshotStoreError::StoreBusy),
+            Err(TryLockError::Error(source)) => Err(SnapshotStoreError::Io {
                 operation: "acquire snapshot OS file lock",
                 source,
             }),
@@ -379,7 +403,7 @@ impl SnapshotStore {
         }
 
         match SnapshotCodec::decode_with_limits(&bytes, self.limits) {
-            Ok(network) => Ok(SlotState::Valid(ValidSlot { slot, bytes, network })),
+            Ok(network) => Ok(SlotState::Valid(ValidSlot { slot, bytes, generation: network.generation, network: Some(network) })),
             Err(SnapshotError::UnsupportedFormatVersion(version)) => {
                 Ok(SlotState::UnsupportedFormat(version))
             }
@@ -414,7 +438,8 @@ impl SnapshotStore {
 struct ValidSlot {
     slot: SnapshotSlot,
     bytes: Vec<u8>,
-    network: RestoredNetwork,
+    generation: u64,
+    network: Option<RestoredNetwork>,
 }
 
 #[derive(Debug)]
@@ -463,10 +488,10 @@ fn select_active<'a>(
             active,
             invalid_reason(a).map(|reason| (SnapshotSlot::A, reason)),
         ))),
-        (Some(left), Some(right)) if left.network.generation > right.network.generation => {
+        (Some(left), Some(right)) if left.generation > right.generation => {
             Ok(Some((left, None)))
         }
-        (Some(left), Some(right)) if right.network.generation > left.network.generation => {
+        (Some(left), Some(right)) if right.generation > left.generation => {
             Ok(Some((right, None)))
         }
         (Some(left), Some(right)) if left.bytes == right.bytes => Ok(Some((left, None))),
@@ -485,13 +510,23 @@ fn sha256(bytes: &[u8]) -> [u8; 32] {
     Sha256::digest(bytes).into()
 }
 
+enum ReplaceFailure {
+    BeforePublish(io::Error),
+    AfterPublish(io::Error),
+}
+
 #[cfg(target_os = "linux")]
 fn replace_slot(
     temporary: &Path,
     destination: &Path,
-) -> io::Result<DurabilityConfirmation> {
-    fs::rename(temporary, destination)?;
-    File::open(destination.parent().expect("slot path always has a parent"))?.sync_all()?;
+) -> Result<DurabilityConfirmation, ReplaceFailure> {
+    fs::rename(temporary, destination).map_err(ReplaceFailure::BeforePublish)?;
+    let parent = destination.parent().ok_or_else(|| ReplaceFailure::AfterPublish(
+        io::Error::new(io::ErrorKind::InvalidInput, "slot path has no parent directory"),
+    ))?;
+    File::open(parent)
+        .and_then(|directory| directory.sync_all())
+        .map_err(ReplaceFailure::AfterPublish)?;
     Ok(DurabilityConfirmation::LinuxFileAndParentDirectorySync)
 }
 
@@ -499,7 +534,7 @@ fn replace_slot(
 fn replace_slot(
     temporary: &Path,
     destination: &Path,
-) -> io::Result<DurabilityConfirmation> {
+ ) -> Result<DurabilityConfirmation, ReplaceFailure> {
     use std::iter::once;
     use std::os::windows::ffi::OsStrExt;
     use windows_sys::Win32::Storage::FileSystem::{
@@ -521,7 +556,7 @@ fn replace_slot(
     };
     if succeeded == 0 {
         // Capture the thread's last OS error immediately after the failed call.
-        return Err(io::Error::last_os_error());
+        return Err(ReplaceFailure::BeforePublish(io::Error::last_os_error()));
     }
     Ok(DurabilityConfirmation::WindowsMoveFileExWriteThrough)
 }
@@ -530,9 +565,9 @@ fn replace_slot(
 fn replace_slot(
     _temporary: &Path,
     _destination: &Path,
-) -> io::Result<DurabilityConfirmation> {
-    Err(io::Error::new(
+ ) -> Result<DurabilityConfirmation, ReplaceFailure> {
+    Err(ReplaceFailure::BeforePublish(io::Error::new(
         io::ErrorKind::Unsupported,
         "M05-002 durability is supported only on Linux and Windows",
-    ))
+    )))
 }
