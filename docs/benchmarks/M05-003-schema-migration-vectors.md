@@ -33,10 +33,34 @@ The fixture uses the accepted M05-SNAP-001 logical graph and LIF states, generat
 
 The v1 control was independently reconstructed first and matched the already accepted M05-SNAP-001 payload fingerprint exactly. The v2 payload uses top-level fields core_instance_name, graph, neuron_models; each neuron_models record has neuron_id, model_id, model_version, model_state; model_state has kind then data; data has parameters then state. The only initial kind is lif. This is the frozen canonical byte layout. Rust/Serde implementation tests must reproduce both v1 and v2 payload/envelope fingerprints exactly; any mismatch blocks implementation acceptance.
 
-Golden test names to implement:
-- canonical_m05_mig_001_v1_source_fixture_matches_frozen_envelope
-- canonical_m05_mig_002_v2_target_fixture_matches_frozen_envelope
-- canonical_m05_mig_003_v1_to_v2_migration_matches_frozen_target
+Golden and codec test names:
+- canonical_m05_snap_001_fixture_round_trips_with_frozen_digest — asserts exact v1 and v2 payload/envelope fingerprints and restored-state equivalence.
+- schema_v1_migrates_to_v2_without_changing_restored_state
+- schema_v2_migration_is_idempotent_and_does_not_rewrite_bytes
+- schema_v2_rejects_unknown_model_state_tags
+
+Migration-registry test names:
+- migration_registry_resolves_a_unique_monotonic_path
+- migration_registry_rejects_a_missing_path
+- migration_registry_rejects_duplicate_and_ambiguous_edges
+- migration_registry_rejects_nonconsecutive_edges_and_duplicate_ids
+- migration_registry_rejects_backward_edges_and_cycles
+- migration_registry_enforces_the_maximum_chain_length
+
+Store integration/failure test names:
+- new_store_saves_schema_v2_snapshots
+- store_migrates_v1_to_v2_and_preserves_the_source_slot
+- load_of_v1_snapshot_is_read_only
+- migration_uses_newest_generation_when_older_slot_is_already_v2
+- migration_noops_when_newest_generation_is_already_v2
+- migration_returns_store_busy_without_modifying_the_source_generation
+- migration_returned_failpoints_preserve_the_source_generation
+- migration_post_replace_sync_error_keeps_source_and_reports_complete_target
+- migration_process_crash_after_replace_keeps_source_and_complete_target
+- migration_windows_replace_failure_preserves_the_source_generation
+- migration_rejects_future_schema_without_modifying_source
+
+These are the current implementation branch test names; all remain NOT RUN until exact-head Rust CI is available.
 
 ## 4. Required semantic vectors
 
