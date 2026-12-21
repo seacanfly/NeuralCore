@@ -1258,6 +1258,57 @@ mod snapshot_tests {
             format!("{digest}:{payload_length}"),
             "ff643344ae9ac49ac345b0e224512045959fd73fe1376b1945103b1467e4108d:2660"
         );
+
+        use sha2::{Digest, Sha256};
+        assert_eq!(encoded.len(), 2_722);
+        let v1_envelope_digest = Sha256::digest(&encoded)
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect::<String>();
+        assert_eq!(
+            v1_envelope_digest,
+            "5c659fe431a1b8bcf4fdc4751fabc032a1b5ae504a2acdb0aafc681856355db4"
+        );
+
+        let migrated =
+            SnapshotCodec::migrate_to_current(&encoded, SnapshotLimits::default()).unwrap();
+        assert_eq!(migrated.report.source_schema, 1);
+        assert_eq!(migrated.report.target_schema, 2);
+        assert_eq!(
+            migrated.report.applied_migrations,
+            vec!["m05-003-v1-to-v2".to_owned()]
+        );
+        assert_eq!(migrated.bytes.len(), 2_838);
+        let v2_payload_length = u64::from_le_bytes(migrated.bytes[22..30].try_into().unwrap());
+        let v2_payload_digest = migrated.bytes[30..62]
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect::<String>();
+        assert_eq!(v2_payload_length, 2_776);
+        assert_eq!(
+            v2_payload_digest,
+            "1a1fb91737f7a3d45f3efdac1b27c1c5174a977885f6c1c47fee214aba7eed74"
+        );
+        let v2_envelope_digest = Sha256::digest(&migrated.bytes)
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect::<String>();
+        assert_eq!(
+            v2_envelope_digest,
+            "0be0db4e3c958e17fa513ee7de01d61e6e46e48492a88e471474db90f9cb3afb"
+        );
+
+        let migrated_network = SnapshotCodec::decode(&migrated.bytes).unwrap();
+        assert_eq!(
+            format!("{:?}", migrated_network.graph.snapshot().unwrap()),
+            format!("{:?}", graph.snapshot().unwrap())
+        );
+        assert_eq!(migrated_network.lif_neurons.len(), lif_neurons.len());
+        for (neuron_id, source_model) in &lif_neurons {
+            let migrated_model = migrated_network.lif_neurons.get(neuron_id).unwrap();
+            assert_eq!(migrated_model.parameters(), source_model.parameters());
+            assert_eq!(migrated_model.state(), source_model.state());
+        }
     }
 
     #[test]
