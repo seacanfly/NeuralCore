@@ -62,6 +62,8 @@ For each of the 100 fixtures:
 | S-13 | missing | corrupt | NoValidSnapshot | no write |
 | S-14 | valid gen 2 | unsupported future format | fail closed; no downgrade | no write |
 | S-15 | valid gen 2 | symlink/non-regular entry | gen 2 + fallback report | no symlink follow; next save targets only invalid entry |
+| S-16 | valid envelope at max_payload_bytes | load succeeds | bounded read accepts max payload plus 64-byte overhead |
+| S-17 | envelope exceeds max_payload_bytes + 64 | bounded rejection | no unbounded allocation; fallback only if other slot is valid |
 
 A slot with an unsupported format/schema is not ordinary corruption. It must not be silently ignored in favor of an older version.
 
@@ -91,6 +93,7 @@ A slot with an unsupported format/schema is not ordinary corruption. It must not
 | F-20 | A slot path is a symlink or non-regular file while the other slot is valid | fallback with RecoveryReport | symlink/non-regular entry is never followed; valid slot remains loadable |
 | F-21 | A slot path is a symlink or non-regular file and no valid other slot exists | fail closed | no write or deletion occurs; unrelated target is untouched |
 | F-22 | temp-file creation in the existing store directory returns an I/O error | typed I/O error | no slot is touched; existing active generation remains loadable |
+| F-23 | slot file grows after metadata length check but before/during read | bounded rejection | reader consumes at most configured max + 65 bytes; no unbounded allocation; valid other slot may be used for fallback |
 
 Crash points F-01/F-02/F-03/F-06/F-08/F-11/F-15/F-16 must use a child process terminated at the failpoint, not only a returned error. Returned-error injection alone does not prove process-termination cleanup behavior. For update cases, seed a valid generation 1 before injecting failure into generation 2; for initial-save cases, explicitly assert the empty-store/retry behavior.
 
@@ -98,7 +101,7 @@ Crash points F-01/F-02/F-03/F-06/F-08/F-11/F-15/F-16 must use a child process te
 
 - O-01: opening a directory that does not exist returns a typed path/I/O error and does not create any directory component. The caller must create and durably establish the store directory first.
 - Reject a slot path that is not a regular file; never follow symlinks as slot contents. If the other slot is valid, return it with a RecoveryReport; if no valid slot exists, fail closed without modifying the path.
-- Reject file length above header + configured maximum before allocating a full buffer; bounded read must also cap bytes if the file grows after metadata inspection.
+- Reject file length above configured max_payload_bytes + 64-byte envelope overhead before allocating a full buffer (SnapshotCodec v1 header is 62 bytes); bounded read must also cap bytes at max+1 if the file grows after metadata inspection.
 - Ignore all files except the two exact slot names.
 - Temporary cleanup may match only .neuralcore-snapshot-*.tmp regular files while holding the exclusive lock.
 - Never delete the persistent lock file or either slot as generic cleanup.

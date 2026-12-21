@@ -44,7 +44,7 @@ The store delegates all serialization and payload validation to SnapshotCodec v1
 ## 4. Read and recovery protocol
 
 - Acquire a shared OS lock on the persistent lock file before inspecting slots.
-- Check slot metadata and reject non-regular files. Enforce the maximum envelope size (header plus configured payload maximum) before allocating a read buffer; use a bounded reader as defense against file growth between metadata inspection and read.
+- Check slot metadata and reject non-regular files. Enforce a maximum envelope size of configured max_payload_bytes + 64 bytes before allocating a read buffer (SnapshotCodec v1's actual header is 62 bytes); use a bounded reader capped at max+1 as defense against file growth between metadata inspection and read.
 - Decode each present regular slot independently with SnapshotCodec v1 and the configured limits. A symlink/non-regular slot entry is an invalid candidate: fall back with a RecoveryReport if the other slot is valid; otherwise fail closed without following or modifying that path.
 - Select the highest supported valid generation under the rules above.
 - Expose SHA-256 of the exact selected envelope bytes in LoadedSnapshot/RecoveryReport so callers and tests can compare the stored file identity. This includes the generation/header; no SnapshotCodec header parsing or wire-format/API change is required.
@@ -123,7 +123,7 @@ No error path may delete or overwrite the only known-good slot.
 - Real temp-directory integration tests for first save, alternating slots, load, fallback, both-invalid behavior, unsupported-version behavior, generation conflicts and bounded reads.
 - Fault injection at write, file-sync, replace and directory-sync boundaries, plus subprocess termination at crash windows. After every injected interruption, at least one previously committed valid generation must remain loadable.
 - Lock tests cover shared-reader compatibility, exclusive-writer contention, StoreBusy and OS lock release after child-process termination.
-- Exact CI on Windows 2025 and Ubuntu 24.04.
+- Exact durability/locking CI on Windows 2025 and Ubuntu 24.04. Other operating systems are not claimed as supported for M05-002 until added to the CI matrix.
 - Disk benchmark reports fixture sizes, filesystem, encoded bytes, save/load median and p95; no universal latency threshold is claimed.
 
 ## 10. Non-goals
