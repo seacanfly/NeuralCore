@@ -490,7 +490,7 @@ impl SnapshotCodec {
             return Err(SnapshotError::UnsupportedFormatVersion(format_version));
         }
         let schema_version = read_u16(bytes, 12);
-        if schema_version != SCHEMA_VERSION {
+        if schema_version != SCHEMA_VERSION_V1 && schema_version != SCHEMA_VERSION_CURRENT {
             return Err(SnapshotError::UnsupportedSchemaVersion(schema_version));
         }
         let generation = read_u64(bytes, 14);
@@ -521,6 +521,45 @@ impl SnapshotCodec {
         }
 
         preflight_payload(payload_bytes, limits)?;
+        if schema_version == SCHEMA_VERSION_CURRENT {
+            let payload: SnapshotPayloadV2 = serde_json::from_slice(payload_bytes)
+                .map_err(|error| SnapshotError::InvalidPayload(error.to_string()))?;
+            validate_graph_counts(&payload.graph, limits)?;
+            if payload.neuron_models.len() > limits.max_lif_models {
+                return Err(SnapshotError::ResourceLimitExceeded("neuron model count"));
+            }
+            let config = CoreConfig::new(payload.core_instance_name)
+                .map_err(|_| SnapshotError::InvalidCoreConfig)?;
+            let graph = SparseGraph::from_snapshot(payload.graph)?;
+            let mut lif_neurons = BTreeMap::new();
+            for record in payload.neuron_models {
+                if record.model_id != "neuralcore.lif" || record.model_version != "0.1.0" {
+                    return Err(SnapshotError::InvalidNeuronModel(
+                        "unsupported model descriptor or version".to_owned(),
+                    ));
+                }
+                let neuron_id = NeuronId::new(record.neuron_id.slot, record.neuron_id.generation);
+                if graph.query_neuron(neuron_id).is_err() {
+                    return Err(SnapshotError::InvalidModelReference);
+                }
+                let (parameters, state) = match record.model_state {
+                    ModelStateV2::Lif(data) => {
+                        (data.parameters.into_parameters(), data.state.into_state())
+                    }
+                };
+                let model = LifNeuron::from_snapshot_state(parameters, state)
+                    .map_err(|error| SnapshotError::Neuron(error.to_string()))?;
+                if lif_neurons.insert(neuron_id, model).is_some() {
+                    return Err(SnapshotError::DuplicateNeuronModel);
+                }
+            }
+            return Ok(RestoredNetwork {
+                generation,
+                config,
+                graph,
+                lif_neurons,
+            });
+        }
         let payload: SnapshotPayloadV1 = serde_json::from_slice(payload_bytes)
             .map_err(|error| SnapshotError::InvalidPayload(error.to_string()))?;
         validate_graph_counts(&payload.graph, limits)?;
