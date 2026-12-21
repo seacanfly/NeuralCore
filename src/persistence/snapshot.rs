@@ -1508,10 +1508,8 @@ mod tests {
     #[test]
     fn migration_repeats_the_same_v1_input_deterministically() {
         let source = encoded_fixture();
-        let first =
-            SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
-        let second =
-            SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
+        let first = SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
+        let second = SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
 
         assert_eq!(first.bytes, second.bytes);
         assert_eq!(
