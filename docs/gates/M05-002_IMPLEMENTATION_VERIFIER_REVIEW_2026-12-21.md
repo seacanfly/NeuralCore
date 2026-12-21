@@ -3,10 +3,10 @@
 - Review type: independent read-only implementation verification
 - Repository: seacanfly/NeuralCore
 - PR: #53 — feat/M05-002: implement atomic two-slot durable snapshot store
-- Exact reviewed head: 9a9e5e2300d5967fb39788c55b9362334bcc6bdc
+- Exact reviewed head: ac1fe8562ffe8f8fa1443e839bc995c1255a6c98
 - Base main: b2f4b1a9d6f806f3a928b284a410207e17c008aa
-- Rust CI: #50830215447 — PASS, Ubuntu 24.04 and Windows 2025
-- Documentation CI: #50830215845 — PASS
+- Rust CI: #50833460821 — PASS, Ubuntu 24.04 and Windows 2025
+- Documentation CI: #50833460782 — PASS
 - Decision: **PASS**
 
 ## 1. Review scope
@@ -55,4 +55,4 @@ No source or workflow mutation was made as part of the verifier pass.
 
 ## 5. Verifier conclusion
 
-No blocking implementation defect, requirement omission or unsafe-scope violation was found at the reviewed head. The frozen M05-002 implementation scope and its test/CI evidence are satisfied. The separate Implementation Gate records ACCEPTED at 36a30e9b94010dd7bb8ee4474889f54b455eea37. The subsequent documentation-only synchronization through this verifier/gate evidence commit does not change reviewed source files; exact-head Rust and Documentation CI must pass again before marking PR #53 ready and merging.
+A follow-up fix added an explicit File::unlock RAII guard after a Linux process-exit test exposed a flaky lock-release observation. The guard was reviewed at ac1fe8562ffe8f8fa1443e839bc995c1255a6c98; the full subprocess crash suite and exact-head CI now pass on both platforms. No blocking implementation defect, requirement omission or unsafe-scope violation was found at the reviewed head. The frozen M05-002 implementation scope and its test/CI evidence are satisfied. The separate Implementation Gate records ACCEPTED at 36a30e9b94010dd7bb8ee4474889f54b455eea37. The subsequent documentation-only synchronization through this verifier/gate evidence commit does not change reviewed source files; exact-head Rust and Documentation CI must pass again before marking PR #53 ready and merging.
