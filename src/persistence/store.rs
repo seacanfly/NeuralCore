@@ -763,6 +763,8 @@ fn replace_slot(
     temporary: &Path,
     destination: &Path,
 ) -> Result<DurabilityConfirmation, ReplaceFailure> {
+    #[cfg(test)]
+    test_failpoint("replace_operation").map_err(ReplaceFailure::BeforePublish)?;
     fs::rename(temporary, destination).map_err(ReplaceFailure::BeforePublish)?;
     test_failpoint("after_replace_before_directory_sync").map_err(ReplaceFailure::AfterPublish)?;
     let parent = destination.parent().ok_or_else(|| {
@@ -783,6 +785,8 @@ fn replace_slot(
     temporary: &Path,
     destination: &Path,
 ) -> Result<DurabilityConfirmation, ReplaceFailure> {
+    #[cfg(test)]
+    test_failpoint("replace_operation").map_err(ReplaceFailure::BeforePublish)?;
     use std::iter::once;
     use std::os::windows::ffi::OsStrExt;
     use windows_sys::Win32::Storage::FileSystem::{
@@ -962,6 +966,7 @@ mod tests {
             "before_file_sync",
             "after_file_sync",
             "before_replace",
+            "replace_operation",
             "temp_cleanup",
         ];
         for failpoint in failpoints {
