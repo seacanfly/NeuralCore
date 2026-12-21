@@ -128,3 +128,23 @@ Use the existing M05-001 1,000 and 10,000 neuron/synapse/LIF ring fixture shapes
 Baseline: no pre-existing disk-store implementation exists; M05-001 in-memory codec timings are not comparable and must not be used as a disk baseline. The first successful M05-002 run establishes a descriptive disk baseline.
 
 Threshold: N/A. The M05 requirements specify correctness, atomicity and recoverability but no disk-latency SLA. Record save/load median and p95 without a pass/fail latency threshold. Any future numeric SLA must be introduced by a versioned R2 Change Proposal before implementation/results, not retrofitted afterward.
+
+
+## 8. Implementation coverage recorded on 2026-12-21
+
+The implementation branch adds executable coverage for the frozen fault matrix. The following test names are the evidence anchors:
+
+| Vector group | Executable evidence |
+|---|---|
+| F-01..F-03, F-06, F-08, F-11, F-15, F-16 | `subprocess_termination_releases_lock_and_preserves_complete_generations`; `initial_save_process_crash_before_replace_leaves_empty_retryable_store`; Linux-only `initial_save_process_crash_after_replace_leaves_complete_generation_one` |
+| F-04, F-05, F-07, F-17, F-22 | `returned_failpoints_preserve_the_previous_generation` |
+| F-08/F-09 uncertain post-rename state | Linux-only `post_replace_sync_error_is_an_uncertain_commit_and_keeps_old_slot` |
+| F-10 Windows MoveFileExW error | Windows-only `windows_movefileex_failure_preserves_the_previous_generation` |
+| F-12/F-13/F-18/F-19 lock compatibility/contention | `exclusive_lock_contention_returns_store_busy_without_reading_slots`; `shared_lock_contention_allows_another_shared_reader`; `save_returns_store_busy_while_another_writer_holds_the_exclusive_lock`; `save_returns_store_busy_while_a_shared_reader_holds_the_lock` |
+| F-14 stale temp cleanup | `stale_exact_prefix_temp_files_are_removed_but_unrelated_files_are_kept` |
+| F-20/F-21 symlink/non-regular paths | `non_regular_slot_is_rejected_without_following_it`; `symlink_without_any_valid_other_slot_fails_closed_without_following_target` (Unix-only symlink cases) |
+| F-23 file growth after metadata | `bounded_reader_rejects_a_slot_that_grows_after_metadata_inspection` |
+| S-01..S-18 selection and bounds | `tests/persistence_store.rs` selection, overflow, future-version, conflict, invalid-limits, oversized-slot and fallback tests |
+| 100 deterministic continuation fixtures | `one_hundred_frozen_seed_fixtures_round_trip_and_continue_identically` |
+
+All test-only failpoint hooks are behind `cfg(test)`; production builds do not read failpoint environment variables. Child-process exit vectors prove process-crash behavior only, not kernel crash or physical power loss. P-01..P-03 remain the conservative platform recovery model and are not claimed as directly simulated.

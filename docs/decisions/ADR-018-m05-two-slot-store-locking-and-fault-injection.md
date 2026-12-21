@@ -87,7 +87,7 @@ NFR-001 safety boundary: the Windows MoveFileExW call must live in one small pri
 
 Return success only after the required platform durability operation succeeds. If Linux rename succeeds but parent-directory sync fails, return CommitDurabilityUncertain with the attempted generation/slot. The untouched previous slot remains the known-good fallback. Never delete, truncate or rewrite the previous active slot during this transaction.
 
-tempfile and the Windows-only windows-sys binding are planned in ADR-017 but are not currently present in Cargo.lock. Before adding either dependency, the implementation PR must record exact selected versions, license metadata, maintenance status, MSRV, enabled features and platform scope; no dependency is considered approved merely because it appears as a planned option in ADR-017. No new database, async runtime, cloud SDK or third-party locking dependency is planned.
+Implementation selection is now frozen and recorded in Cargo.toml/Cargo.lock: tempfile = 3.27.0 and Windows-only windows-sys = 0.61.2 with Win32_Foundation and Win32_Storage_FileSystem. Exact license, MSRV, features and platform scope are recorded below and in ADR-017 §8.1. No fs2, database, async runtime, cloud SDK or third-party locking dependency is used.
 
 Official references:
 - Windows MoveFileExW: https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-movefileexw
@@ -134,7 +134,7 @@ No error path may delete or overwrite the only known-good slot.
 
 No M05-003 migration registry/rollback, M05-004 runtime migration, cloud sync, distributed consensus, multi-host/network filesystem guarantee, encryption or authentication. Physical power-loss behavior cannot be fully proven by hosted CI; subprocess tests prove process-crash behavior only. The P-01..P-03 model states the conservative OS/power-loss recovery floor and Windows API limitation.
 
-## 11. Dependency preflight
+## 11. Dependency preflight and implementation status
 
 The minimal direct dependency set is frozen for implementation:
 
@@ -143,3 +143,5 @@ The minimal direct dependency set is frozen for implementation:
 - Both declared MSRVs are below NeuralCore's Rust 1.100. The complete resolved transitive dependency/license tree must still be reviewed from Cargo.lock after implementation adds the dependencies. No fs2 dependency is allowed.
 
 Sources: https://docs.rs/crate/tempfile/3.27.0/source/Cargo.toml; https://crates.io/crates/windows-sys/versions; https://docs.rs/crate/windows-sys/0.61.2/source/Cargo.toml.orig.
+
+Implementation evidence (PR #53): the selected pins are present in Cargo.lock; the only new unsafe block is the documented Windows MoveFileExW wrapper. Linux and Windows exact-head CI #50828517999 passed, including the 100-fixture continuation suite, crash/failpoint tests and informational 1k/10k disk benchmark. Final documentation-head exact CI and the separate M05-002 Implementation Gate remain required; this ADR's Planning Gate acceptance does not by itself accept implementation.
