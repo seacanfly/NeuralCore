@@ -1,7 +1,7 @@
 # M05-002 — Atomic Two-Slot Durable Snapshot Store
 
 - Milestone: M05 — Persistence, Snapshot, Recovery and Migration
-- Status: IN_PROGRESS — M05-002 Planning Gate ACCEPTED and merged via PR #52; source implementation is active in draft PR #53 on feat/M05-002-durable-store. Implementation Gate is still required before task completion.
+- Status: IN_PROGRESS — M05-002 Planning Gate ACCEPTED/merged via PR #52; independent Implementation Verifier PASS and Implementation Gate ACCEPTED at head 36a30e9b94010dd7bb8ee4474889f54b455eea37. PR #53 remains draft pending one final exact-head CI run after the gate-decision documentation commit, then merge and post-merge checks.
 - Requirements: FR-013; NFR-001; NFR-002; NFR-003; NFR-005; NFR-006; NFR-008
 - Dependencies: M05-001 ACCEPTED/MERGED at main 19221969a951dd88eefa6fd8519a6b1228259350; M03 sparse graph/event model; M04 continuation lease boundary
 - Branch: feat/M05-002-durable-store
@@ -61,6 +61,8 @@ Implementation phase after Planning Gate ACCEPTED:
 - benches/persistence_store_baseline.rs
 - docs/verification/M05-002-atomic-two-slot-store.md
 - docs/verification/M05-002-implementation-report-2026-12-21.md
+- docs/gates/M05-002_IMPLEMENTATION_VERIFIER_REVIEW_2026-12-21.md
+- docs/gates/M05-002_IMPLEMENTATION_GATE_REVIEW_2026-12-21.md
 - related ADR, Task Brief, checkpoint, Catalog, Ledger and Gate evidence
 
 ## 5. Required acceptance criteria
@@ -106,8 +108,10 @@ Implementation phase after Planning Gate ACCEPTED:
 - Implemented API: `SnapshotStore::open/load/save`, A/B generation selection, bounded slot inspection, SHA-256 identity, shared/exclusive OS locks, tempfile + sync + atomic replacement, Linux directory sync and Windows MoveFileExW wrapper.
 - Verification: 56 Linux / 55 Windows library unit tests, 18 store integration tests and 100 deterministic continuation fixtures passed on exact-head CI #50828517999 (Windows 2025 / Ubuntu 24.04). Documentation CI #50828518007 passed.
 - Benchmark: 5 warm-ups + 100 measured save/load cycles at 1k/10k fixture sizes; results recorded in `docs/verification/M05-002-implementation-report-2026-12-21.md`.
-- Implementation Gate remains pending independent read-only verification and exact-head CI after final documentation synchronization.
+- Independent read-only Implementation Verifier: PASS.
+- M05-002 Implementation Gate: ACCEPTED at head 36a30e9b94010dd7bb8ee4474889f54b455eea37; exact-head Rust CI #50831407203 and Documentation CI #50831407063 PASS on Windows 2025 / Ubuntu 24.04.
+- PR #53 remains draft until final exact-head CI passes after this gate-decision documentation commit; then mark ready, merge and verify post-merge checks.
 
 ## 8. Planning Gate rule
 
-Planning Gate ACCEPTED and its Planning Verifier PASS were merged into main through PR #52 (merge commit `b2f4b1a9d6f806f3a928b284a410207e17c008aa`). Source implementation is active in PR #53; the separate M05-002 Implementation Verifier and Implementation Gate remain mandatory before this task is marked complete.
+Planning Gate ACCEPTED and its Planning Verifier PASS were merged into main through PR #52 (merge commit `b2f4b1a9d6f806f3a928b284a410207e17c008aa`). Source implementation is active in PR #53; the separate M05-002 Implementation Verifier is PASS and Implementation Gate is ACCEPTED; PR #53 merge and post-merge CI/backup remain before this task is marked complete.
