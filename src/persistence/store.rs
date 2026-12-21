@@ -494,7 +494,7 @@ fn select_active<'a>(
         _ => None,
     };
     let valid_b = match b {
-        SlotState::Valid(valid) => Some(valid),
+        SlotState::Valid(valid) => Some(valid.as_ref()),
         _ => None,
     };
     match (valid_a, valid_b) {
