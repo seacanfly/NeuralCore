@@ -24,7 +24,7 @@ Proposed API:
 
 - SnapshotStore::open(directory, limits) -> Result<SnapshotStore>; requires an existing application-controlled directory, canonicalizes it and verifies it is a directory. It does not create the directory. The caller is responsible for creating and durably establishing the directory before opening the store.
 - SnapshotStore::load() -> Result<Option<LoadedSnapshot>, SnapshotStoreError>
-- SnapshotStore::save(config, graph, lif_models) -> Result<CommitReport, SnapshotStoreError>
+- SnapshotStore::save(config, graph, lif_neurons) -> Result<CommitReport, SnapshotStoreError>
 
 LoadedSnapshot contains RestoredNetwork, SHA-256 of the exact selected envelope bytes and RecoveryReport. CommitReport identifies the committed generation, slot, envelope SHA-256 and durability outcome. This file hash includes generation/header and is distinct from the payload checksum embedded by SnapshotCodec. Store errors are typed and distinguish NoValidSnapshot, UnsupportedFormat/UnsupportedSchema, corrupt slot, ConflictingGeneration, GenerationExhausted, StoreBusy, I/O failure, TempCleanupFailed and CommitDurabilityUncertain.
 

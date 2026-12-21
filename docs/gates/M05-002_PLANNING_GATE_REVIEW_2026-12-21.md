@@ -68,8 +68,8 @@ Documentation is not implementation proof. Exact Windows/Linux CI and fault-inje
 
 ## 6. Exact-head CI evidence
 
-- Planning specification commit `73e1b48af963e00115fe54c908ee15971c2f8874` — Documentation CI #50759653125 PASS.
-- Same exact commit — Rust CI #50759652984 PASS; Ubuntu 24.04 and Windows 2025 jobs completed successfully.
+- Planning specification/checkpoint commit `a76ca5403cda0afce9d78328a45835b19acd4b4e` — Documentation CI #50799574217 PASS.
+- Same exact commit — Rust CI #50799574214 PASS; Ubuntu 24.04 and Windows 2025 jobs completed successfully.
 - These CI results validate repository/documentation/workspace integrity only; they do not replace the independent Planning Verifier or Gate decision.
 
 ## 7. Planning Gate decision
