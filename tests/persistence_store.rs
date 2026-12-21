@@ -136,6 +136,7 @@ fn equal_generation_with_different_valid_envelopes_is_a_conflict() {
     // A valid but different envelope: generation is unchanged while a payload byte
     // is changed and its checksum is recomputed by encoding a distinct valid config.
     let (other_config, other_graph, other_models) = fixture();
+    let other_config = CoreConfig::new("m05-002-store-test-different").unwrap();
     let b = SnapshotCodec::encode(&other_config, &other_graph, &other_models, 7).unwrap();
     assert_ne!(a, b);
     fs::write(directory.path().join("snapshot.a.ncs"), a).unwrap();
