@@ -21,7 +21,8 @@ use crate::neuron::LifNeuron;
 
 const MAGIC: [u8; 10] = *b"NCORE\0SNAP";
 const FORMAT_VERSION: u16 = 1;
-const SCHEMA_VERSION: u16 = 1;
+const SCHEMA_VERSION_V1: u16 = 1;
+const SCHEMA_VERSION_CURRENT: u16 = 2;
 const HEADER_LEN: usize = 10 + 2 + 2 + 8 + 8 + 32;
 
 #[derive(Debug)]
@@ -199,6 +200,49 @@ struct NeuronStateSnapshot {
     spike_count: u64,
 }
 
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SnapshotPayloadV2 {
+    core_instance_name: String,
+    graph: SparseGraphSnapshot,
+    neuron_models: Vec<NeuronModelSnapshotV2>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct NeuronModelSnapshotV2 {
+    neuron_id: IdSnapshot,
+    model_id: String,
+    model_version: String,
+    model_state: ModelStateV2,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(tag = "kind", content = "data", rename_all = "snake_case")]
+enum ModelStateV2 {
+    Lif(LifModelStateV2),
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LifModelStateV2 {
+    parameters: LifParametersSnapshot,
+    state: NeuronStateSnapshot,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MigrationReport {
+    pub source_schema: u16,
+    pub target_schema: u16,
+    pub applied_migrations: Vec<String>,
+}
+
+#[derive(Debug)]
+pub struct MigratedSnapshot {
+    pub bytes: Vec<u8>,
+    pub report: MigrationReport,
+}
+
 impl SnapshotCodec {
     /// Encode a complete in-memory state into the versioned binary envelope.
     pub fn encode(
@@ -308,7 +352,7 @@ impl SnapshotCodec {
         let mut bytes = Vec::with_capacity(HEADER_LEN + payload_bytes.len());
         bytes.extend_from_slice(&MAGIC);
         bytes.extend_from_slice(&FORMAT_VERSION.to_le_bytes());
-        bytes.extend_from_slice(&SCHEMA_VERSION.to_le_bytes());
+        bytes.extend_from_slice(&SCHEMA_VERSION_V1.to_le_bytes());
         bytes.extend_from_slice(&generation.to_le_bytes());
         bytes.extend_from_slice(&payload_len.to_le_bytes());
         bytes.extend_from_slice(&digest);
