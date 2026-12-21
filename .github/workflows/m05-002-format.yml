@@ -1,0 +1,33 @@
+name: Format M05-002 Rust changes
+
+on:
+  push:
+    branches: [feat/M05-002-durable-store]
+    paths:
+      - ".github/workflows/m05-002-format.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Format with pinned toolchain
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --component rustfmt
+          cargo +1.100.1 fmt --all
+      - name: Commit formatting
+        run: |
+          if git diff --quiet; then
+            echo "Formatting is already clean."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -m "style(M05-002): format deterministic fixture tests"
+          git push
