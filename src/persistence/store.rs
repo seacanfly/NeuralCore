@@ -792,6 +792,8 @@ fn replace_slot(
     };
 
     test_failpoint("windows_movefileex").map_err(ReplaceFailure::BeforePublish)?;
+    #[cfg(test)]
+    test_failpoint("replace_operation").map_err(ReplaceFailure::BeforePublish)?;
     let source_wide: Vec<u16> = temporary.as_os_str().encode_wide().chain(once(0)).collect();
     let destination_wide: Vec<u16> = destination
         .as_os_str()
@@ -964,7 +966,6 @@ mod tests {
             "before_file_sync",
             "after_file_sync",
             "before_replace",
-            "replace_operation",
             "temp_cleanup",
         ];
         for failpoint in failpoints {
@@ -1209,6 +1210,7 @@ mod tests {
             "before_file_sync",
             "after_file_sync",
             "before_replace",
+            "replace_operation",
             "temp_cleanup",
         ];
         for failpoint in failpoints {
