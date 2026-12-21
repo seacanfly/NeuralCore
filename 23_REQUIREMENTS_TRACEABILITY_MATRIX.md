@@ -72,7 +72,7 @@ M04-001 is ACCEPTED and merged in PR #45 at `ce733cda74b59abf6f1c3c9fa0b15ed43ed
 |---|---|---|
 | M05-001 versioned snapshot model and restore | FR-013; FR-017 foundation; NFR-002; NFR-005; NFR-006; NFR-008 | `tasks/M05-001-versioned-state-persistence.md`; `docs/decisions/ADR-017-versioned-snapshots-and-atomic-commit.md`; `docs/benchmarks/M05-001-persistence-reference-vectors.md` v1.0.0; `docs/gates/M05_PLANNING_GATE_REVIEW_2026-12-21.md` |
 
-M05 Planning Gate is READY for M05-001 implementation only. M05-002 atomic two-slot persistence, M05-003 schema migration and M05-004 future FR-017 runtime foundation remain planned; M05 is NOT ACCEPTED until all implementation tasks and the final Gate pass.
+M05-001 implementation Gate is ACCEPTED and PR #50 is merged at 19221969a951dd88eefa6fd8519a6b1228259350. M05-002 atomic two-slot persistence is in planning on feat/M05-002-atomic-two-slot-store; its Planning Gate is pending exact-head CI and read-only verification. M05-003 schema migration and M05-004 FR-017 runtime foundation remain planned. M05 as a whole is NOT ACCEPTED until all implementation tasks and the final Gate pass.
 
 ## 3. 最終需求（FTS）追蹤
 

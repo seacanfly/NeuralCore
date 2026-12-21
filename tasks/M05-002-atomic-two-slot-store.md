@@ -47,6 +47,7 @@ Planning phase:
 - docs/gates/M05-002_PLANNING_GATE_REVIEW_2026-12-21.md
 - PROJECT_LEDGER.md
 - docs/FEATURE_VERIFICATION_CATALOG.md
+- 23_REQUIREMENTS_TRACEABILITY_MATRIX.md
 - closeout synchronization for M05-001 Task Brief/checkpoint/runbook/report/Gate records
 
 Implementation phase after Planning Gate ACCEPTED:
