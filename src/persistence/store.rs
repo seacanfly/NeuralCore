@@ -1,6 +1,6 @@
 //! Crash-resilient local two-slot snapshot storage.
 //!
-//! The store delegates all payload encoding and validation to SnapshotCodec v1.
+//! The store delegates payload encoding and validation to SnapshotCodec's strict versioned codecs.
 //! It never overwrites the only known-good generation.
 
 use std::error::Error;
