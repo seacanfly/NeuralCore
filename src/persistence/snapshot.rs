@@ -30,6 +30,12 @@ pub enum SnapshotError {
     InvalidMagic,
     UnsupportedFormatVersion(u16),
     UnsupportedSchemaVersion(u16),
+    MissingMigrationPath { source_schema: u16, target_schema: u16 },
+    AmbiguousMigrationPath { source_schema: u16 },
+    DuplicateMigrationEdge { source_schema: u16, target_schema: u16 },
+    NonMonotonicMigrationEdge { source_schema: u16, target_schema: u16 },
+    MigrationChainTooLong { max_steps: usize },
+    InvalidMigrationOutput { expected_schema: u16, actual_schema: u16 },
     TruncatedHeader,
     PayloadLengthMismatch,
     TrailingData,
@@ -55,6 +61,30 @@ impl Display for SnapshotError {
             Self::UnsupportedSchemaVersion(version) => {
                 write!(f, "unsupported snapshot schema version {version}")
             }
+            Self::MissingMigrationPath { source_schema, target_schema } => write!(
+                f,
+                "no snapshot migration path from schema {source_schema} to {target_schema}"
+            ),
+            Self::AmbiguousMigrationPath { source_schema } => write!(
+                f,
+                "snapshot migration registry has multiple outgoing edges from schema {source_schema}"
+            ),
+            Self::DuplicateMigrationEdge { source_schema, target_schema } => write!(
+                f,
+                "snapshot migration registry contains duplicate edge {source_schema}->{target_schema}"
+            ),
+            Self::NonMonotonicMigrationEdge { source_schema, target_schema } => write!(
+                f,
+                "snapshot migration edge {source_schema}->{target_schema} is not strictly forward"
+            ),
+            Self::MigrationChainTooLong { max_steps } => write!(
+                f,
+                "snapshot migration chain exceeds the maximum of {max_steps} steps"
+            ),
+            Self::InvalidMigrationOutput { expected_schema, actual_schema } => write!(
+                f,
+                "snapshot migration expected schema {expected_schema} but produced schema {actual_schema}"
+            ),
             Self::TruncatedHeader => write!(f, "snapshot header is truncated"),
             Self::PayloadLengthMismatch => {
                 write!(f, "snapshot payload length does not match header")
@@ -242,6 +272,113 @@ pub struct MigratedSnapshot {
     pub bytes: Vec<u8>,
     pub report: MigrationReport,
 }
+
+const MAX_MIGRATION_STEPS: usize = 8;
+
+type MigrationFunction =
+    fn(&[u8], SnapshotLimits) -> Result<Vec<u8>, SnapshotError>;
+
+#[derive(Clone, Copy)]
+struct MigrationStep {
+    source_schema: u16,
+    target_schema: u16,
+    id: &'static str,
+    migrate: MigrationFunction,
+}
+
+struct MigrationRegistry<'a> {
+    steps: &'a [MigrationStep],
+}
+
+impl MigrationRegistry<'_> {
+    fn validate(&self) -> Result<(), SnapshotError> {
+        let mut edges = std::collections::BTreeSet::new();
+        let mut sources = std::collections::BTreeSet::new();
+
+        for step in self.steps {
+            if step.source_schema == 0 || step.target_schema <= step.source_schema {
+                return Err(SnapshotError::NonMonotonicMigrationEdge {
+                    source_schema: step.source_schema,
+                    target_schema: step.target_schema,
+                });
+            }
+            if !edges.insert((step.source_schema, step.target_schema)) {
+                return Err(SnapshotError::DuplicateMigrationEdge {
+                    source_schema: step.source_schema,
+                    target_schema: step.target_schema,
+                });
+            }
+            if !sources.insert(step.source_schema) {
+                return Err(SnapshotError::AmbiguousMigrationPath {
+                    source_schema: step.source_schema,
+                });
+            }
+        }
+
+        Ok(())
+    }
+
+    fn resolve_path(
+        &self,
+        source_schema: u16,
+        target_schema: u16,
+    ) -> Result<Vec<MigrationStep>, SnapshotError> {
+        self.validate()?;
+        if source_schema == target_schema {
+            return Ok(Vec::new());
+        }
+        if source_schema > target_schema {
+            return Err(SnapshotError::UnsupportedSchemaVersion(source_schema));
+        }
+
+        let mut current_schema = source_schema;
+        let mut path = Vec::new();
+        let mut visited = std::collections::BTreeSet::new();
+
+        while current_schema != target_schema {
+            if path.len() >= MAX_MIGRATION_STEPS {
+                return Err(SnapshotError::MigrationChainTooLong {
+                    max_steps: MAX_MIGRATION_STEPS,
+                });
+            }
+            if !visited.insert(current_schema) {
+                return Err(SnapshotError::NonMonotonicMigrationEdge {
+                    source_schema: current_schema,
+                    target_schema: current_schema,
+                });
+            }
+
+            let step = self
+                .steps
+                .iter()
+                .find(|step| step.source_schema == current_schema)
+                .copied()
+                .ok_or(SnapshotError::MissingMigrationPath {
+                    source_schema: current_schema,
+                    target_schema,
+                })?;
+
+            if step.target_schema > target_schema {
+                return Err(SnapshotError::MissingMigrationPath {
+                    source_schema: current_schema,
+                    target_schema,
+                });
+            }
+
+            path.push(step);
+            current_schema = step.target_schema;
+        }
+
+        Ok(path)
+    }
+}
+
+const MIGRATION_STEPS: &[MigrationStep] = &[MigrationStep {
+    source_schema: SCHEMA_VERSION_V1,
+    target_schema: SCHEMA_VERSION_CURRENT,
+    id: "m05-003-v1-to-v2",
+    migrate: migrate_v1_to_v2_envelope,
+}];
 
 impl SnapshotCodec {
     /// Encode a complete in-memory state into the versioned binary envelope.
@@ -463,8 +600,12 @@ impl SnapshotCodec {
         if bytes.len() < HEADER_LEN {
             return Err(SnapshotError::TruncatedHeader);
         }
+
         let source_schema = read_u16(bytes, 12);
-        let network = Self::decode_with_limits(bytes, limits)?;
+        // Validate the complete source envelope before resolving or running a
+        // migration. This also rejects unknown future schemas fail-closed.
+        let _ = Self::decode_with_limits(bytes, limits)?;
+
         if source_schema == SCHEMA_VERSION_CURRENT {
             return Ok(MigratedSnapshot {
                 bytes: bytes.to_vec(),
@@ -475,22 +616,45 @@ impl SnapshotCodec {
                 },
             });
         }
-        if source_schema != SCHEMA_VERSION_V1 {
-            return Err(SnapshotError::UnsupportedSchemaVersion(source_schema));
+
+        let registry = MigrationRegistry {
+            steps: MIGRATION_STEPS,
+        };
+        let path = registry.resolve_path(source_schema, SCHEMA_VERSION_CURRENT)?;
+        let mut migrated_bytes = bytes.to_vec();
+        let mut applied_migrations = Vec::with_capacity(path.len());
+
+        for step in path {
+            let next_bytes = (step.migrate)(&migrated_bytes, limits)?;
+            if next_bytes.len() < HEADER_LEN {
+                return Err(SnapshotError::TruncatedHeader);
+            }
+            let actual_schema = read_u16(&next_bytes, 12);
+            if actual_schema != step.target_schema {
+                return Err(SnapshotError::InvalidMigrationOutput {
+                    expected_schema: step.target_schema,
+                    actual_schema,
+                });
+            }
+            let _ = Self::decode_with_limits(&next_bytes, limits)?;
+            migrated_bytes = next_bytes;
+            applied_migrations.push(step.id.to_owned());
         }
-        let migrated_bytes = Self::encode_current_with_limits(
-            &network.config,
-            &network.graph,
-            &network.lif_neurons,
-            network.generation,
-            limits,
-        )?;
+
+        let target_schema = read_u16(&migrated_bytes, 12);
+        if target_schema != SCHEMA_VERSION_CURRENT {
+            return Err(SnapshotError::MissingMigrationPath {
+                source_schema: target_schema,
+                target_schema: SCHEMA_VERSION_CURRENT,
+            });
+        }
+
         Ok(MigratedSnapshot {
             bytes: migrated_bytes,
             report: MigrationReport {
                 source_schema,
                 target_schema: SCHEMA_VERSION_CURRENT,
-                applied_migrations: vec!["m05-003-v1-to-v2".to_owned()],
+                applied_migrations,
             },
         })
     }
@@ -624,6 +788,24 @@ impl SnapshotCodec {
             lif_neurons,
         })
     }
+}
+
+fn migrate_v1_to_v2_envelope(
+    bytes: &[u8],
+    limits: SnapshotLimits,
+) -> Result<Vec<u8>, SnapshotError> {
+    let network = SnapshotCodec::decode_with_limits(bytes, limits)?;
+    if read_u16(bytes, 12) != SCHEMA_VERSION_V1 {
+        return Err(SnapshotError::UnsupportedSchemaVersion(read_u16(bytes, 12)));
+    }
+
+    SnapshotCodec::encode_current_with_limits(
+        &network.config,
+        &network.graph,
+        &network.lif_neurons,
+        network.generation,
+        limits,
+    )
 }
 
 fn encode_envelope<T: Serialize>(
