@@ -33,7 +33,7 @@ M05-003 migration registry/rollback and M05-004 runtime migration are excluded. 
 - A post-replace Linux directory-sync failure returns CommitDurabilityUncertain; previous slot remains untouched.
 - Persistent lock file uses File::try_lock_shared for load and File::try_lock for save; contention returns StoreBusy. No third-party locking dependency.
 - Temp files are ignored during load and only exact-prefix regular temp files may be cleaned under the exclusive lock.
-- Reads are bounded before allocation; local application-controlled filesystem only.
+- Reads are bounded before allocation; caller supplies an existing, durable, local, application-controlled directory; network filesystems and non-cooperating writers are unsupported.
 
 ## 4. Official platform documentation
 

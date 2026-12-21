@@ -22,11 +22,11 @@ Within one application-controlled local directory:
 
 Proposed API:
 
-- SnapshotStore::open(directory, limits) -> Result<SnapshotStore>
+- SnapshotStore::open(directory, limits) -> Result<SnapshotStore>; requires an existing application-controlled directory, canonicalizes it and verifies it is a directory. It does not create the directory. The caller is responsible for creating and durably establishing the directory before opening the store.
 - SnapshotStore::load() -> Result<Option<LoadedSnapshot>, SnapshotStoreError>
 - SnapshotStore::save(config, graph, lif_models) -> Result<CommitReport, SnapshotStoreError>
 
-LoadedSnapshot contains RestoredNetwork and RecoveryReport. CommitReport identifies the committed generation, slot and durability outcome. Store errors are typed and distinguish no snapshot, no valid snapshot, unsupported format/schema, corrupt slot, generation conflict/overflow, lock contention, I/O failure and uncertain commit.
+LoadedSnapshot contains RestoredNetwork and RecoveryReport. CommitReport identifies the committed generation, slot and durability outcome. Store errors are typed and distinguish NoValidSnapshot, UnsupportedFormat/UnsupportedSchema, corrupt slot, ConflictingGeneration, GenerationExhausted, StoreBusy, I/O failure, TempCleanupFailed and CommitDurabilityUncertain.
 
 The store delegates all serialization and payload validation to SnapshotCodec v1. It must not duplicate or reinterpret graph/model serialization.
 
@@ -60,7 +60,7 @@ Use the standard library file-lock APIs; do not add an fs2-style lock dependency
 - Each operation opens its own lock-file handle. Never attempt to re-lock the same handle.
 - Keep the lock file permanently; do not unlink it during normal operation. OS releases the lock when the handle/process closes, including process termination.
 - All cooperating writers must use SnapshotStore. Non-cooperating external writers and network filesystems are unsupported.
-- The locks are OS-backed but may be advisory depending on platform/filesystem; the application-controlled directory is part of the contract.
+- The locks are OS-backed but may be advisory depending on platform/filesystem; the application-controlled directory is part of the contract. SnapshotStore::open requires that directory to already exist and be durable; it does not create directory components, avoiding an untracked parent-directory durability step.
 
 Rust File::try_lock and try_lock_shared are stable since Rust 1.89 and map to OS file-lock primitives on supported platforms. Project rust-version 1.100 satisfies this baseline.
 
