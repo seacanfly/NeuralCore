@@ -1017,7 +1017,10 @@ mod tests {
             format!("{:?}", target_network.graph.snapshot().unwrap()),
             format!("{:?}", source_network.graph.snapshot().unwrap())
         );
-        assert_eq!(target_network.lif_neurons.len(), source_network.lif_neurons.len());
+        assert_eq!(
+            target_network.lif_neurons.len(),
+            source_network.lif_neurons.len()
+        );
         for (neuron_id, source_model) in &source_network.lif_neurons {
             let target_model = target_network.lif_neurons.get(neuron_id).unwrap();
             assert_eq!(target_model.parameters(), source_model.parameters());
@@ -1028,8 +1031,7 @@ mod tests {
     #[test]
     fn schema_v2_migration_is_idempotent_and_does_not_rewrite_bytes() {
         let source = encoded_fixture();
-        let first =
-            SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
+        let first = SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
         let second =
             SnapshotCodec::migrate_to_current(&first.bytes, SnapshotLimits::default()).unwrap();
 
@@ -1046,8 +1048,7 @@ mod tests {
             SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
         let mut payload: serde_json::Value =
             serde_json::from_slice(&migrated.bytes[HEADER_LEN..]).unwrap();
-        payload["neuron_models"][0]["model_state"]["kind"] =
-            serde_json::json!("unknown-model");
+        payload["neuron_models"][0]["model_state"]["kind"] = serde_json::json!("unknown-model");
         let payload = serde_json::to_vec(&payload).unwrap();
         let corrupted = rebuild_with_payload(migrated.bytes[..HEADER_LEN].to_vec(), &payload);
 
@@ -1056,5 +1057,4 @@ mod tests {
             Err(SnapshotError::InvalidPayload(_))
         ));
     }
-
 }
