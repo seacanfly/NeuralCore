@@ -4,7 +4,7 @@
 
 ## 1. Owner 已確認的基線決策
 
-- Repository seacanfly/NeuralCore 保持 Private，default branch 為 main。
+- Repository seacanfly/NeuralCore 目前為 Public（以 GitHub live 設定為準；任何 visibility 變更仍屬 Owner 保留事項），default branch 為 main。
 - 不啟用 GitHub 平台 branch protection／rulesets；實際狀態依 GitHub live API 核對，決策見 GOV-EXC-001。
 - 常規技術決策、開發、Git／GitHub、PR、merge、備份／恢復和 evidence-based Gate acceptance 委派 AI，見 GOV-AUTONOMY-001。
 - 最終目標和保留事項由 Owner 決定；在目標不變且不觸及保留事項時，技術方案、算法和規劃由 AI 自主選擇。
