@@ -28,11 +28,6 @@ fn test_failpoint_enabled(name: &str) -> bool {
     std::env::var("NEURALCORE_M05_TEST_FAILPOINT").is_ok_and(|configured| configured == name)
 }
 
-#[cfg(not(test))]
-fn test_failpoint_enabled(_name: &str) -> bool {
-    false
-}
-
 #[cfg(test)]
 fn test_failpoint(name: &str) -> io::Result<()> {
     if test_failpoint_enabled(name) {
@@ -661,4 +656,207 @@ fn replace_slot(
         io::ErrorKind::Unsupported,
         "M05-002 durability is supported only on Linux and Windows",
     )))
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeMap;
+    use std::path::Path;
+    use std::process::{Command, ExitStatus};
+
+    use crate::domain::CoreConfig;
+    use crate::graph::SparseGraph;
+    use crate::neuron::{LifNeuron, LifParameters};
+
+    use super::*;
+
+    fn fixture() -> (
+        CoreConfig,
+        SparseGraph,
+        BTreeMap<crate::domain::NeuronId, LifNeuron>,
+    ) {
+        let config = CoreConfig::new("m05-002-failpoint-test").unwrap();
+        let mut graph = SparseGraph::new();
+        let first = graph.add_neuron().unwrap();
+        let second = graph.add_neuron().unwrap();
+        graph
+            .add_synapse(
+                first,
+                second,
+                crate::graph::SynapsePolarity::Excitatory,
+                0.5,
+                2,
+            )
+            .unwrap();
+        let parameters = LifParameters {
+            dt_ms: 1.0,
+            tau_m_ms: 10.0,
+            resting_potential_mv: -65.0,
+            reset_potential_mv: -65.0,
+            threshold_potential_mv: -50.0,
+            membrane_resistance_mohm: 100.0,
+            refractory_period_ms: 2.0,
+        };
+        let models = BTreeMap::from([
+            (first, LifNeuron::new(parameters, -65.0, 0.0).unwrap()),
+            (second, LifNeuron::new(parameters, -64.0, 1.0).unwrap()),
+        ]);
+        (config, graph, models)
+    }
+
+    fn open_store(path: &Path) -> SnapshotStore {
+        SnapshotStore::open(path, SnapshotLimits::default()).unwrap()
+    }
+
+    fn spawn_failpoint_child(
+        directory: &Path,
+        failpoint: &str,
+        crash: bool,
+    ) -> ExitStatus {
+        let executable = std::env::current_exe().unwrap();
+        let mut command = Command::new(executable);
+        command
+            .args([
+                "--exact",
+                "persistence::store::tests::crash_child_entry",
+                "--nocapture",
+            ])
+            .env("NEURALCORE_M05_CHILD_DIR", directory)
+            .env("NEURALCORE_M05_TEST_FAILPOINT", failpoint);
+        if crash {
+            command.env("NEURALCORE_M05_TEST_CRASH", "1");
+        } else {
+            command.env_remove("NEURALCORE_M05_TEST_CRASH");
+        }
+        command.status().unwrap()
+    }
+
+    #[test]
+    fn crash_child_entry() {
+        let Some(directory) = std::env::var_os("NEURALCORE_M05_CHILD_DIR") else {
+            return;
+        };
+        let store = open_store(Path::new(&directory));
+        let (config, graph, models) = fixture();
+        let result = store.save(&config, &graph, &models);
+        assert!(
+            result.is_err(),
+            "the child failpoint did not interrupt SnapshotStore::save"
+        );
+    }
+
+    #[test]
+    fn returned_failpoints_preserve_the_previous_generation() {
+        let failpoints = [
+            "before_temp_create",
+            "after_temp_create",
+            "before_write",
+            "after_partial_write",
+            "before_file_sync",
+            "after_file_sync",
+            "before_replace",
+            "temp_cleanup",
+        ];
+        for failpoint in failpoints {
+            let directory = tempfile::tempdir().unwrap();
+            let store = open_store(directory.path());
+            let (config, graph, models) = fixture();
+            store.save(&config, &graph, &models).unwrap();
+            if failpoint == "temp_cleanup" {
+                std::fs::write(
+                    directory.path().join(".neuralcore-snapshot-stale.tmp"),
+                    b"stale",
+                )
+                .unwrap();
+            }
+
+            let status = spawn_failpoint_child(directory.path(), failpoint, false);
+            assert!(status.success(), "failpoint {failpoint} child failed: {status}");
+            let loaded = store.load().unwrap().unwrap();
+            assert_eq!(loaded.network.generation, 1, "failpoint {failpoint}");
+            assert_eq!(loaded.slot, SnapshotSlot::A, "failpoint {failpoint}");
+        }
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn post_replace_sync_error_is_an_uncertain_commit_and_keeps_old_slot() {
+        let directory = tempfile::tempdir().unwrap();
+        let store = open_store(directory.path());
+        let (config, graph, models) = fixture();
+        store.save(&config, &graph, &models).unwrap();
+
+        let status =
+            spawn_failpoint_child(directory.path(), "after_replace_before_directory_sync", false);
+        assert!(status.success());
+        let loaded = store.load().unwrap().unwrap();
+        assert_eq!(loaded.network.generation, 2);
+        assert_eq!(loaded.slot, SnapshotSlot::B);
+
+        let older = SnapshotCodec::decode(
+            &std::fs::read(directory.path().join("snapshot.a.ncs")).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(older.generation, 1);
+    }
+
+    #[test]
+    fn subprocess_termination_releases_lock_and_preserves_complete_generations() {
+        let mut cases = vec![
+            ("before_temp_create", 1_u64),
+            ("after_temp_create", 1_u64),
+            ("after_partial_write", 1_u64),
+            ("after_file_sync", 1_u64),
+        ];
+        #[cfg(target_os = "linux")]
+        cases.push(("after_replace_before_directory_sync", 2));
+
+        for (failpoint, expected_generation) in cases {
+            let directory = tempfile::tempdir().unwrap();
+            let store = open_store(directory.path());
+            let (config, graph, models) = fixture();
+            store.save(&config, &graph, &models).unwrap();
+
+            let status = spawn_failpoint_child(directory.path(), failpoint, true);
+            assert_eq!(
+                status.code(),
+                Some(86),
+                "child did not terminate at failpoint {failpoint}: {status}"
+            );
+            let loaded = store.load().unwrap().unwrap();
+            assert_eq!(
+                loaded.network.generation, expected_generation,
+                "failpoint {failpoint}"
+            );
+            let next = store.save(&config, &graph, &models).unwrap();
+            assert_eq!(next.generation, expected_generation + 1);
+        }
+    }
+
+    #[test]
+    fn initial_save_process_crash_before_replace_leaves_empty_retryable_store() {
+        let directory = tempfile::tempdir().unwrap();
+        let store = open_store(directory.path());
+        let status = spawn_failpoint_child(directory.path(), "before_replace", true);
+        assert_eq!(status.code(), Some(86));
+        assert!(store.load().unwrap().is_none());
+
+        let (config, graph, models) = fixture();
+        let commit = store.save(&config, &graph, &models).unwrap();
+        assert_eq!(commit.generation, 1);
+        assert_eq!(commit.slot, SnapshotSlot::A);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn initial_save_process_crash_after_replace_leaves_complete_generation_one() {
+        let directory = tempfile::tempdir().unwrap();
+        let store = open_store(directory.path());
+        let status =
+            spawn_failpoint_child(directory.path(), "after_replace_before_directory_sync", true);
+        assert_eq!(status.code(), Some(86));
+        let loaded = store.load().unwrap().unwrap();
+        assert_eq!(loaded.network.generation, 1);
+        assert_eq!(loaded.slot, SnapshotSlot::A);
+    }
 }
