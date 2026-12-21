@@ -156,7 +156,12 @@ fn cpu_model() -> String {
 #[cfg(windows)]
 fn cpu_model() -> String {
     Command::new("powershell")
-        .args(["-NoProfile", "-NonInteractive", "-Command", "(Get-CimInstance Win32_Processor | Select-Object -First 1 -ExpandProperty Name)"])
+        .args([
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "(Get-CimInstance Win32_Processor | Select-Object -First 1 -ExpandProperty Name)",
+        ])
         .output()
         .ok()
         .filter(|output| output.status.success())
@@ -192,9 +197,15 @@ fn filesystem_info(path: &Path) -> (String, String) {
 
 #[cfg(windows)]
 fn filesystem_info(path: &Path) -> (String, String) {
-    let root = path.components().next().map(|part| part.as_os_str().to_string_lossy().to_string()).unwrap_or_default();
+    let root = path
+        .components()
+        .next()
+        .map(|part| part.as_os_str().to_string_lossy().to_string())
+        .unwrap_or_default();
     let drive = root.trim_end_matches(['\\', '/']).trim_end_matches(':');
-    let script = format!("(Get-Volume -DriveLetter '{drive}' | Select-Object -First 1 -ExpandProperty FileSystemType)");
+    let script = format!(
+        "(Get-Volume -DriveLetter '{drive}' | Select-Object -First 1 -ExpandProperty FileSystemType)"
+    );
     let filesystem = Command::new("powershell")
         .args(["-NoProfile", "-NonInteractive", "-Command", &script])
         .output()
