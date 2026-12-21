@@ -55,8 +55,8 @@ For each of the 100 fixtures:
 | S-06 | valid gen 4 | corrupt | gen 4 + recovery report | gen 5 -> B |
 | S-07 | corrupt | corrupt | fail closed | no write |
 | S-08 | valid gen 2 | unsupported future schema | fail closed; no downgrade | no write |
-| S-09 | valid gen 2 digest X | valid gen 2 digest Y | ConflictingGeneration | no write |
-| S-10 | identical valid gen 2 | identical valid gen 2 | select A deterministically | gen 3 -> B |
+| S-09 | valid gen 2 envelope X | valid gen 2 envelope Y (different bytes) | ConflictingGeneration | no write |
+| S-10 | byte-identical valid gen 2 | byte-identical valid gen 2 | select A deterministically | gen 3 -> B |
 | S-11 | valid gen u64::MAX | missing | load gen max | GenerationExhausted; no write |
 | S-12 | oversized slot | valid older slot | bounded rejection + fallback report | target only invalid slot |
 | S-13 | missing | corrupt | NoValidSnapshot | no write |
@@ -100,7 +100,7 @@ Crash points F-01/F-02/F-03/F-06/F-08/F-11/F-15/F-16 must use a child process te
 ## 5. Directory-open and file/path safety vectors
 
 - O-01: opening a directory that does not exist returns a typed path/I/O error and does not create any directory component. The caller must create and durably establish the store directory first.
-- Reject a slot path that is not a regular file; never follow symlinks as slot contents. If the other slot is valid, return it with a RecoveryReport; if no valid slot exists, fail closed without modifying the path.
+- Inspect slot paths with symlink_metadata (not metadata); reject symlinks and any non-regular entry without following it. If the other slot is valid, return it with a RecoveryReport; if no valid slot exists, fail closed without modifying the path.
 - Reject file length above configured max_payload_bytes + 64-byte envelope overhead before allocating a full buffer (SnapshotCodec v1 header is 62 bytes); bounded read must also cap bytes at max+1 if the file grows after metadata inspection.
 - Ignore all files except the two exact slot names.
 - Temporary cleanup may match only .neuralcore-snapshot-*.tmp regular files while holding the exclusive lock.

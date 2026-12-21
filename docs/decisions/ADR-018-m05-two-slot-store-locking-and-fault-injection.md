@@ -37,14 +37,14 @@ The store delegates all serialization and payload validation to SnapshotCodec v1
 3. If one slot is valid and the other is absent or corrupt, preserve the valid slot and target only the absent/corrupt slot.
 4. If both slots are absent, initialize. If at least one slot exists but neither contains a valid supported snapshot, fail closed and do not overwrite either.
 5. Generation increments with checked u64 arithmetic. Overflow returns GenerationExhausted and performs no write.
-6. If both slots have the same generation and same payload digest, select A deterministically and use B as the next write target. If generations match but digests differ, return ConflictingGeneration and do not write.
+6. If both slots have the same generation and byte-identical validated envelope contents, select A deterministically and use B as the next write target. If generations match but envelope bytes differ, return ConflictingGeneration and do not write. Compare the two already-read byte buffers directly; do not parse SnapshotCodec's private header or reinterpret its payload checksum.
 7. A corrupt newest slot may fall back to an older supported valid slot, returning a RecoveryReport identifying the rejected slot and reason.
 8. A structurally valid envelope with an unsupported format/schema version is not classified as ordinary corruption. It fails closed even if the other slot is older and supported; no silent downgrade from a future version is allowed.
 
 ## 4. Read and recovery protocol
 
 - Acquire a shared OS lock on the persistent lock file before inspecting slots.
-- Check slot metadata and reject non-regular files. Enforce a maximum envelope size of configured max_payload_bytes + 64 bytes before allocating a read buffer (SnapshotCodec v1's actual header is 62 bytes); use a bounded reader capped at max+1 as defense against file growth between metadata inspection and read.
+- Use symlink_metadata (not metadata) to inspect each slot without following links; reject symlinks and all non-regular entries. Enforce a maximum envelope size of configured max_payload_bytes + 64 bytes before allocating a read buffer (SnapshotCodec v1's actual header is 62 bytes); use a bounded reader capped at max+1 as defense against file growth between metadata inspection and read.
 - Decode each present regular slot independently with SnapshotCodec v1 and the configured limits. A symlink/non-regular slot entry is an invalid candidate: fall back with a RecoveryReport if the other slot is valid; otherwise fail closed without following or modifying that path.
 - Select the highest supported valid generation under the rules above.
 - Expose SHA-256 of the exact selected envelope bytes in LoadedSnapshot/RecoveryReport so callers and tests can compare the stored file identity. This includes the generation/header; no SnapshotCodec header parsing or wire-format/API change is required.
@@ -85,7 +85,7 @@ Then atomically replace only the inactive slot:
 
 Return success only after the required platform durability operation succeeds. If Linux rename succeeds but parent-directory sync fails, return CommitDurabilityUncertain with the attempted generation/slot. The untouched previous slot remains the known-good fallback. Never delete, truncate or rewrite the previous active slot during this transaction.
 
-The tempfile dependency is already planned in ADR-017 for same-directory secure temporary files; the Windows-only windows-sys binding is also planned for MoveFileExW. Exact versions and license metadata must be checked in the implementation PR. No new database, async runtime, cloud SDK or third-party locking dependency is planned.
+tempfile and the Windows-only windows-sys binding are planned in ADR-017 but are not currently present in Cargo.lock. Before adding either dependency, the implementation PR must record exact selected versions, license metadata, maintenance status, MSRV, enabled features and platform scope; no dependency is considered approved merely because it appears as a planned option in ADR-017. No new database, async runtime, cloud SDK or third-party locking dependency is planned.
 
 Official references:
 - tempfile NamedTempFile::persist: https://docs.rs/tempfile/latest/tempfile/struct.NamedTempFile.html

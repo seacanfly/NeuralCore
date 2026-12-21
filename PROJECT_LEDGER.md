@@ -11,7 +11,7 @@
 | Latest main Rust CI | [Run 50754703040](https://github.com/seacanfly/NeuralCore/actions/runs/50754703040)；Windows／Ubuntu PASS，100 workspace tests per OS; all checks/docs/build/demo/benchmark steps complete |
 | Latest main Repository Backup | [Run 50754702923](https://github.com/seacanfly/NeuralCore/actions/runs/50754702923)；verified Git bundle artifact 17417133500 uploaded; digest 990528562a95c9f56e3dd9ca44604e9917cd1d3389a6600c2311bd70d8dc4f10 |
 | Active workstream | M05-002 planning；唯一執行 checkpoint：workstreams/M05-002.md；M05-001 ACCEPTED/MERGED；M05-002 source implementation locked until Planning Gate ACCEPTED |
-| Active PR | PR #52 draft M05-002 planning；branch feat/M05-002-atomic-two-slot-store；pre-checkpoint head ea85d3d Docs CI #50759268825 and Rust CI #50759268827 both PASS Windows/Ubuntu; latest planning metadata commit requires exact-head CI; read-only Planning Verifier/Gate pending; scope frozen as FR-013 + NFR-002/005/006/008. PR #51 optional AI Auto Resume remains behind main/mergeable=false and is not a prerequisite. PR #50 merged at 19221969a951dd88eefa6fd8519a6b1228259350 |
+| Active PR | PR #52 draft M05-002 planning；branch feat/M05-002-atomic-two-slot-store；current PR #52 head 73e1b48; exact-head Documentation CI #50759653125 PASS and Rust CI #50759652984 PASS on Windows 2025 / Ubuntu 24.04; independent read-only Planning Verifier/Gate pending; branch ahead 19 / behind 0; scope FR-013 + NFR-002/005/006/008. PR #51 live compare is diverged 131 ahead / 1 behind, mergeable=false; optional and not a prerequisite. PR #51 optional AI Auto Resume remains behind main/mergeable=false and is not a prerequisite. PR #50 merged at 19221969a951dd88eefa6fd8519a6b1228259350 |
 | PR #14 historical integration | histories diverged；原 PR／branch 保留且未合併；PR #45 已合併；PR #37、#39–#44 均關閉且分支保留，不可另行合併；PR #47 closeout docs merged |
 | M04 exact-head CI | PR #44 exact head cdf65d2: Docs #50642924793、Rust #50642924727 Windows／Ubuntu PASS；PR #45 final head e729b57: Docs #50643383164、Rust #50643383064 Windows／Ubuntu PASS；21 tests、Demo、Benchmark PASS；post-merge main CI／Backup 全部 PASS |
 | Local Owner clone／working tree | UNKNOWN；AI 不可推斷 Owner 電腦的未提交狀態 |
@@ -22,7 +22,7 @@
 
 - **M04-001** — COMPLETE / ACCEPTED / MERGED（PR #45；merge commit ce733cda；post-merge Documentation/Rust CI and Repository Backup PASS）。
 - **M05-001** — COMPLETE / ACCEPTED / MERGED（PR #50; merge 19221969a951dd88eefa6fd8519a6b1228259350; post-merge Docs #50754702903, Rust #50754703040 and Backup #50754702923 PASS; 100 tests per OS）。
-- **M05-002** — IN_PROGRESS（planning only; branch feat/M05-002-atomic-two-slot-store; Task Brief/ADR-018/fault vectors drafted; Planning Gate pending, no source implementation）。
+- **M05-002** — IN_PROGRESS（planning only; branch feat/M05-002-atomic-two-slot-store; Task Brief/ADR-018/fault vectors frozen; exact-head Docs/Rust CI PASS; read-only Planning Verifier/Gate pending, no source implementation）。
 - Active checkpoint：workstreams/M05-002.md
 - Completed M05-001 checkpoint：workstreams/M05-001.md
 - Recovery policy：docs/AI_INTERRUPTION_RECOVERY.md

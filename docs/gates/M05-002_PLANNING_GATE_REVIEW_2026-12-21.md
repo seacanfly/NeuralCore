@@ -3,7 +3,7 @@
 - Milestone: M05 — Persistence, Snapshot, Recovery and Migration
 - Task: M05-002 — Atomic Two-Slot Durable Snapshot Store
 - Prerequisite: M05-001 ACCEPTED/MERGED at 19221969a951dd88eefa6fd8519a6b1228259350
-- Planning Gate: PENDING exact Documentation CI and read-only Verifier
+- Planning Gate: PENDING read-only Verifier; exact-head Documentation CI and Rust CI PASS
 - Implementation status: NOT STARTED; source changes are prohibited until this Gate is READY/ACCEPTED
 - Branch: feat/M05-002-atomic-two-slot-store
 - Required artifacts: Task Brief, ADR-018, M05-002 storage/fault vectors and unique workstream checkpoint
@@ -28,7 +28,7 @@ M05-003 migration registry/rollback and M05-004 runtime migration are excluded. 
 - Initial generation is 1 in slot A; subsequent writes target only the inactive/older slot.
 - Never overwrite the only valid generation. Both missing means empty store; existing but no valid supported slot means fail closed.
 - Corrupt newest supported slot may fall back with a RecoveryReport; unsupported future format/schema must fail closed and never silently downgrade.
-- Same generation with different digest is a conflict; identical same-generation copies select A deterministically.
+- Same generation with byte-identical validated envelope contents selects A deterministically; any byte difference is a conflict. Comparison uses the already-read buffers and does not duplicate SnapshotCodec header parsing.
 - Save sequence: encode/decode-validate, same-directory temp, write_all, File::sync_all, atomic replace inactive slot, Linux parent-directory sync or Windows MoveFileExW WRITE_THROUGH.
 - A post-replace Linux directory-sync failure returns CommitDurabilityUncertain; previous slot remains untouched.
 - Persistent lock file uses File::try_lock_shared for load and File::try_lock for save; contention returns StoreBusy. No third-party locking dependency.
@@ -49,7 +49,7 @@ Documentation is not implementation proof. Exact Windows/Linux CI and fault-inje
 ## 5. Frozen test and benchmark plan
 
 - 100 deterministic fixed-seed fixtures using SplitMix64; manifest identity SHA-256: b1ab58ef80acab1ea00d05955271ba5d989f1f10efae133e522734de0716f5e7.
-- Slot-selection matrix S-01 through S-12.
+- Slot-selection matrix S-01 through S-17.
 - Fault-injection matrix F-01 through F-23, including temp creation failure, initial-save interruption, update crash boundaries, temp cleanup failure, shared/exclusive lock contention, non-regular slot entries and bounded-read growth. Directory-open behavior O-01 and slot vectors S-01 through S-17 are also frozen.
 - Bounded read/path safety vectors; no symlink-following for slot files.
 - Disk benchmark at 1k and 10k network sizes; report save/load median and p95 plus OS/filesystem/CPU metadata. Baseline: no existing disk implementation; M05-001 in-memory numbers are not comparable. Threshold: N/A because M05 specifies no disk-latency SLA; any future numeric target requires a pre-implementation R2 Change Proposal.
@@ -62,10 +62,16 @@ Documentation is not implementation proof. Exact Windows/Linux CI and fault-inje
 | Preserve IDs, parameters, weights, delays, event queue and version | M05-001 SnapshotCodec v1 authoritative DTO/restore tests; M05-002 store round-trip compares the full restored state and exact snapshot-envelope SHA-256. |
 | Continue the same input sequence with identical results | M05-001 continuation semantics; M05-002 100 fixed-seed fixtures run the same 8-step continuation on uninterrupted and restored state. |
 | Reject truncation/corruption/unknown schema/invalid references without overwriting source | M05-001 decoder validation; M05-002 two-slot fallback for corruption, fail-closed unsupported-version behavior and no-write vectors. |
-| Simulated interruption/disk errors preserve an older valid snapshot; incomplete files are ignored | M05-002 F-01..F-22 fault/subprocess matrix, inactive-slot replacement and temp-file isolation. |
+| Simulated interruption/disk errors preserve an older valid snapshot; incomplete files are ignored | M05-002 F-01..F-23 fault/subprocess matrix, inactive-slot replacement and temp-file isolation. |
 | At least 100 legal fixed-seed small-network fixtures | M05-002 deterministic SplitMix64 v1 manifest (100 fixtures; manifest identity SHA-256 b1ab58ef80acab1ea00d05955271ba5d989f1f10efae133e522734de0716f5e7). |
 | Snapshot-before/after state hash and core statistics | M05-002 records snapshot-envelope SHA-256 (exact stored bytes, including generation/header) and graph core statistics before save and verifies them after load/continuation. This avoids adding or duplicating SnapshotCodec wire-format parsing. |
 
-## 6. Planning Gate decision
+## 6. Exact-head CI evidence
 
-**PENDING.** The Task Brief, ADR-018 and fault vectors are drafted. Run exact Documentation CI on the current branch, then perform a separate read-only Planning Verifier review. Only if all ambiguities and mandatory planning artifacts pass may the AI Gate Manager mark this Planning Gate READY/ACCEPTED and unlock source implementation.
+- Planning specification commit `73e1b48af963e00115fe54c908ee15971c2f8874` — Documentation CI #50759653125 PASS.
+- Same exact commit — Rust CI #50759652984 PASS; Ubuntu 24.04 and Windows 2025 jobs completed successfully.
+- These CI results validate repository/documentation/workspace integrity only; they do not replace the independent Planning Verifier or Gate decision.
+
+## 7. Planning Gate decision
+
+**PENDING read-only Verifier.** Exact-head Documentation and Rust CI have passed. The independent read-only Planning Verifier must now inspect the frozen Task Brief, ADR-018, fault vectors, requirements traceability and M05-001 compatibility. Only if all ambiguities and mandatory planning artifacts pass may the AI Gate Manager mark this Planning Gate ACCEPTED and unlock source implementation.
