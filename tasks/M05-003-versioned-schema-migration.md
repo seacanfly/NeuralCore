@@ -90,6 +90,10 @@ Schema v2 payload keeps core_instance_name and graph and replaces lif_neurons wi
 Planning Verifier PASS: docs/gates/M05-003_PLANNING_VERIFIER_REVIEW_2026-12-22.md.
 Planning Gate ACCEPTED: docs/gates/M05-003_PLANNING_GATE_REVIEW_2026-12-22.md.
 
-## 9. First allowed implementation action
+## 9. Pre-implementation golden freeze
+
+The canonical M05-SNAP-001 generation-42 fixture is now frozen for schema v1 and schema v2. See docs/benchmarks/M05-003-schema-migration-vectors.md v0.2.0 for exact payload and envelope lengths/SHA-256. The v1 control payload and envelope are 2,660 / 2,722 bytes; the v2 target payload and envelope are 2,776 / 2,838 bytes. The first implementation tests must reproduce all four exact fingerprints before adding migration behavior.
+
+## 10. First allowed implementation action
 
 After the planning documentation PR is merged and live main is re-fetched, create the implementation slice. Start with tests that pin the unchanged v1 golden bytes and canonical v2 fixture, then implement isolated v1/v2 payload types and pure migration registry. No source changes are allowed on this planning PR.
