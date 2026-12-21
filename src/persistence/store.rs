@@ -1263,8 +1263,7 @@ mod tests {
         let directory = tempfile::tempdir().unwrap();
         let (config, graph, models) = fixture();
         let newest_v1 = SnapshotCodec::encode(&config, &graph, &models, 7).unwrap();
-        let older_v2 =
-            SnapshotCodec::encode_current(&config, &graph, &models, 6).unwrap();
+        let older_v2 = SnapshotCodec::encode_current(&config, &graph, &models, 6).unwrap();
         std::fs::write(directory.path().join("snapshot.a.ncs"), &newest_v1).unwrap();
         std::fs::write(directory.path().join("snapshot.b.ncs"), &older_v2).unwrap();
         let store = open_store(directory.path());
@@ -1289,8 +1288,7 @@ mod tests {
         let directory = tempfile::tempdir().unwrap();
         let (config, graph, models) = fixture();
         let older_v1 = SnapshotCodec::encode(&config, &graph, &models, 6).unwrap();
-        let newest_v2 =
-            SnapshotCodec::encode_current(&config, &graph, &models, 7).unwrap();
+        let newest_v2 = SnapshotCodec::encode_current(&config, &graph, &models, 7).unwrap();
         std::fs::write(directory.path().join("snapshot.a.ncs"), &older_v1).unwrap();
         std::fs::write(directory.path().join("snapshot.b.ncs"), &newest_v2).unwrap();
         let store = open_store(directory.path());
@@ -1338,8 +1336,7 @@ mod tests {
         std::fs::write(directory.path().join("snapshot.a.ncs"), &source).unwrap();
         let store = open_store(directory.path());
 
-        let status =
-            spawn_migration_failpoint_child(directory.path(), "windows_movefileex", false);
+        let status = spawn_migration_failpoint_child(directory.path(), "windows_movefileex", false);
         assert!(status.success());
         assert_eq!(
             std::fs::read(directory.path().join("snapshot.a.ncs")).unwrap(),
