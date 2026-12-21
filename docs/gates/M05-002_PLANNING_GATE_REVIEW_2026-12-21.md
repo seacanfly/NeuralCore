@@ -50,9 +50,9 @@ Documentation is not implementation proof. Exact Windows/Linux CI and fault-inje
 
 - 100 deterministic fixed-seed fixtures using SplitMix64; manifest identity SHA-256: b1ab58ef80acab1ea00d05955271ba5d989f1f10efae133e522734de0716f5e7.
 - Slot-selection matrix S-01 through S-12.
-- Fault-injection matrix F-01 through F-21, including initial-save interruption, update crash boundaries, temp cleanup failure, shared/exclusive lock contention and non-regular slot entries.
+- Fault-injection matrix F-01 through F-22, including temp creation failure, initial-save interruption, update crash boundaries, temp cleanup failure, shared/exclusive lock contention and non-regular slot entries. Directory-open behavior O-01 and slot vectors S-01 through S-15 are also frozen.
 - Bounded read/path safety vectors; no symlink-following for slot files.
-- Disk benchmark at 1k and 10k network sizes; report save/load median and p95 plus OS/filesystem/CPU metadata; no unsupported universal latency threshold.
+- Disk benchmark at 1k and 10k network sizes; report save/load median and p95 plus OS/filesystem/CPU metadata. Baseline: no existing disk implementation; M05-001 in-memory numbers are not comparable. Threshold: N/A because M05 specifies no disk-latency SLA; any future numeric target requires a pre-implementation R2 Change Proposal.
 - Exact Windows 2025 and Ubuntu 24.04 CI.
 
 ## 5. M05 overall acceptance mapping

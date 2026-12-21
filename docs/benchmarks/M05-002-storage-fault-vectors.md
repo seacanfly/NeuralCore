@@ -59,6 +59,9 @@ For each of the 100 fixtures:
 | S-10 | identical valid gen 2 | identical valid gen 2 | select A deterministically | gen 3 -> B |
 | S-11 | valid gen u64::MAX | missing | load gen max | GenerationExhausted; no write |
 | S-12 | oversized slot | valid older slot | bounded rejection + fallback report | target only invalid slot |
+| S-13 | missing | corrupt | NoValidSnapshot | no write |
+| S-14 | valid gen 2 | unsupported future format | fail closed; no downgrade | no write |
+| S-15 | valid gen 2 | symlink/non-regular entry | gen 2 + fallback report | no symlink follow; next save targets only invalid entry |
 
 A slot with an unsupported format/schema is not ordinary corruption. It must not be silently ignored in favor of an older version.
 
@@ -87,10 +90,14 @@ A slot with an unsupported format/schema is not ordinary corruption. It must not
 | F-19 | Save attempts exclusive lock while one or more shared readers hold the lock | StoreBusy | no slot is touched; readers complete normally |
 | F-20 | A slot path is a symlink or non-regular file while the other slot is valid | fallback with RecoveryReport | symlink/non-regular entry is never followed; valid slot remains loadable |
 | F-21 | A slot path is a symlink or non-regular file and no valid other slot exists | fail closed | no write or deletion occurs; unrelated target is untouched |
+| F-22 | temp-file creation in the existing store directory returns an I/O error | typed I/O error | no slot is touched; existing active generation remains loadable |
 
 Crash points F-01/F-02/F-03/F-06/F-08/F-11/F-15/F-16 must use a child process terminated at the failpoint, not only a returned error. Returned-error injection alone does not prove process-termination cleanup behavior. For update cases, seed a valid generation 1 before injecting failure into generation 2; for initial-save cases, explicitly assert the empty-store/retry behavior.
 
-## 5. File and path safety vectors
+## 5. Directory-open and file/path safety vectors
+
+- O-01: opening a directory that does not exist returns a typed path/I/O error and does not create any directory component. The caller must create and durably establish the store directory first.
+- 
 
 - Reject a slot path that is not a regular file; never follow symlinks as slot contents. If the other slot is valid, return it with a RecoveryReport; if no valid slot exists, fail closed without modifying the path.
 - Reject file length above header + configured maximum before allocating a full buffer; bounded read must also cap bytes if the file grows after metadata inspection.
@@ -108,4 +115,6 @@ Use the existing M05-001 1,000 and 10,000 neuron/synapse/LIF fixture shapes. Rec
 - load median and p95, including both slot validation and lock acquisition;
 - peak working set if available.
 
-The benchmark is informational; no cross-runner latency threshold is frozen. The acceptance target is correctness, durability ordering and recoverability, not a universal disk-speed number.
+Baseline: no pre-existing disk-store implementation exists; M05-001 in-memory codec timings are not comparable and must not be used as a disk baseline. The first successful M05-002 run establishes a descriptive disk baseline.
+
+Threshold: N/A. The M05 requirements specify correctness, atomicity and recoverability but no disk-latency SLA. Record save/load median and p95 without a pass/fail latency threshold. Any future numeric SLA must be introduced by a versioned R2 Change Proposal before implementation/results, not retrofitted afterward.

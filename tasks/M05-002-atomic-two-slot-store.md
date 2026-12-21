@@ -2,7 +2,7 @@
 
 - Milestone: M05 — Persistence, Snapshot, Recovery and Migration
 - Status: IN_PROGRESS — planning only; source implementation is locked until the M05-002 Planning Gate is ACCEPTED.
-- Requirements: FR-013; FR-017 foundation; NFR-002; NFR-005; NFR-006; NFR-008
+- Requirements: FR-013; NFR-002; NFR-005; NFR-006; NFR-008
 - Dependencies: M05-001 ACCEPTED/MERGED at main 19221969a951dd88eefa6fd8519a6b1228259350; M03 sparse graph/event model; M04 continuation lease boundary
 - Branch: feat/M05-002-atomic-two-slot-store
 - Unique checkpoint: workstreams/M05-002.md
@@ -54,7 +54,7 @@ Implementation phase after Planning Gate ACCEPTED:
 - src/persistence/store.rs and src/persistence/mod.rs
 - src/lib.rs only if required for public exports
 - platform-specific persistence helper module(s)
-- Cargo.toml / Cargo.lock only if the frozen plan proves an additional dependency is necessary
+- Cargo.toml / Cargo.lock for the ADR-017-planned tempfile and Windows-only windows-sys dependencies after exact version/license review; any other dependency requires a new ADR and independent verification
 - tests/persistence_store.rs and narrowly scoped test helpers/fixtures
 - benches/persistence_snapshot_store.rs
 - docs/verification/M05-002-two-slot-store.md
@@ -71,7 +71,7 @@ Implementation phase after Planning Gate ACCEPTED:
 7. Concurrent store writers are serialized by an OS-backed exclusive lock; concurrent load uses a shared lock; a contending non-blocking writer receives StoreBusy. Lock is released after process termination.
 8. File size and payload bounds are checked before large allocations. Symlink/non-regular slot entries are rejected as invalid candidates; if the other slot is valid, it is returned with a recovery warning, otherwise the store fails closed. Invalid/corrupt stores are never overwritten automatically when no known-good generation exists.
 9. At least 100 deterministic fixed-seed small-network fixtures save/load and continue with exact graph/event/LIF state equivalence. For each fixture, capture canonical payload SHA-256 and core graph statistics before save; after load and continuation, require the same payload digest and exact state/statistics as the uninterrupted reference.
-10. Fault-injection/subprocess tests cover initial-save interruption, update interruption before write completion, after temp write, file-sync failure, replace failure, crash immediately after replace, and directory-sync failure. For updates, every pre-replace failure leaves the prior active slot valid; post-replace uncertain state always retains the prior slot. For an initial save with no prior generation, failure before replace leaves an empty store that can be retried; failure after replace may leave either no snapshot or a valid generation 1.
+10. Fault-injection/subprocess tests cover temp-file creation failure, initial-save interruption, update interruption before write completion, after temp write, file-sync failure, replace failure, crash immediately after replace, and directory-sync failure. For updates, every pre-replace failure leaves the prior active slot valid; post-replace uncertain state always retains the prior slot. For an initial save with no prior generation, failure before replace leaves an empty store that can be retried; failure after replace may leave either no snapshot or a valid generation 1.
 11. Full workspace regression, fmt, check, Clippy, docs, build/demo and persistence benchmark pass on Windows 2025 and Ubuntu 24.04.
 12. Independent read-only Verifier PASS and M05-002 Implementation Gate ACCEPTED before the task is marked complete.
 
