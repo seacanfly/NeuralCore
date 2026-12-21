@@ -1553,7 +1553,11 @@ mod tests {
         let corrupted = rebuild_with_payload(migrated.bytes[..HEADER_LEN].to_vec(), &payload);
 
         assert!(matches!(
-            validate_migration_output(&corrupted, SCHEMA_VERSION_CURRENT, SnapshotLimits::default()),
+            validate_migration_output(
+                &corrupted,
+                SCHEMA_VERSION_CURRENT,
+                SnapshotLimits::default()
+            ),
             Err(SnapshotError::InvalidPayload(_))
         ));
     }
