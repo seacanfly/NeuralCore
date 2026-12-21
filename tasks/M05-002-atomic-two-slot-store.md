@@ -18,7 +18,7 @@ This task is M05-002 only. It does not implement schema migration (M05-003), run
 
 1. Store exactly two generation slots in one caller-selected local directory: snapshot.a.ncs and snapshot.b.ncs. Use a fixed lock file and a narrowly scoped temporary-file prefix.
 2. Initial save writes generation 1 to slot A. Every later save chooses only the inactive/older slot and increments the highest valid generation with checked arithmetic.
-3. Never overwrite the only known-good slot. If both slots are missing, initialize. If one slot is valid and the other is missing/corrupt, write only the missing/corrupt slot. If both are invalid (not simply missing), fail closed without replacing either.
+3. Never overwrite the only known-good slot. If both slots are missing, initialize generation 1 in slot A. If one slot is valid and the other is missing/corrupt, write only the missing/corrupt slot. If at least one slot exists but no valid supported slot remains, fail closed without replacing either.
 4. A corrupt newest slot may fall back to the older supported valid slot with a structured RecoveryReport. A valid envelope with an unsupported future format/schema must fail closed; do not silently downgrade to an older schema.
 5. If both slots have the same generation but different payload digests, return a typed generation-conflict error. Identical same-generation duplicates select slot A deterministically and slot B is the next write target.
 6. Save protocol: encode and decode-validate the complete next envelope before touching a slot; create a temp file in the same directory; write all bytes; File::sync_all; atomically replace only the inactive slot; on Linux sync the parent directory after rename; on Windows use MoveFileExW with MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH. Return success only after the required platform durability step. If directory durability fails after replacement, return a typed uncertain-commit error while preserving the other slot.
@@ -30,7 +30,7 @@ This task is M05-002 only. It does not implement schema migration (M05-003), run
 ## 3. Planned API and implementation boundary
 
 - Add SnapshotStore and typed store/report/error types under src/persistence/.
-- Proposed API: SnapshotStore::open(directory, limits) -> Result<SnapshotStore>; load() -> Result<Option<LoadedSnapshot>, SnapshotStoreError>; save(config, graph, lif_models) -> Result<CommitReport, SnapshotStoreError>. LoadedSnapshot contains RestoredNetwork plus RecoveryReport.
+- Proposed API: SnapshotStore::open(directory, limits) -> Result<SnapshotStore> creates/canonicalizes the application-controlled directory but does not modify either slot; load() -> Result<Option<LoadedSnapshot>, SnapshotStoreError> returns None only when both slots are absent; save(config, graph, lif_models) -> Result<CommitReport, SnapshotStoreError>. LoadedSnapshot contains RestoredNetwork plus RecoveryReport.
 - Keep all slot-selection, lock, temp-write, replacement and recovery logic private to persistence.
 - Use existing SnapshotCodec encode/decode and SnapshotLimits; do not duplicate serialization or validation logic.
 - Use std::fs::File::try_lock_shared / try_lock (stable since Rust 1.89; project rust-version is 1.100) rather than adding a locking dependency. Record official platform behavior in ADR-018.
@@ -70,7 +70,7 @@ Implementation phase after Planning Gate ACCEPTED:
 7. Concurrent store writers are serialized by an OS-backed exclusive lock; concurrent load uses a shared lock; a contending non-blocking writer receives StoreBusy. Lock is released after process termination.
 8. File size and payload bounds are checked before large allocations. Invalid/corrupt stores are never overwritten automatically when no known-good generation exists.
 9. At least 100 deterministic fixed-seed small-network fixtures save/load and continue with exact graph/event/LIF state equivalence.
-10. Fault-injection/subprocess tests cover interruption before write completion, after temp write, file-sync failure, replace failure, crash immediately after replace, and directory-sync failure. In every pre-replace failure the prior active slot remains valid; post-replace uncertain state always retains the prior slot.
+10. Fault-injection/subprocess tests cover initial-save interruption, update interruption before write completion, after temp write, file-sync failure, replace failure, crash immediately after replace, and directory-sync failure. For updates, every pre-replace failure leaves the prior active slot valid; post-replace uncertain state always retains the prior slot. For an initial save with no prior generation, failure before replace leaves an empty store that can be retried; failure after replace may leave either no snapshot or a valid generation 1.
 11. Full workspace regression, fmt, check, Clippy, docs, build/demo and persistence benchmark pass on Windows 2025 and Ubuntu 24.04.
 12. Independent read-only Verifier PASS and M05-002 Implementation Gate ACCEPTED before the task is marked complete.
 

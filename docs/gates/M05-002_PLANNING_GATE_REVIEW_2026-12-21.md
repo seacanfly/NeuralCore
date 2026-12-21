@@ -50,7 +50,7 @@ Documentation is not implementation proof. Exact Windows/Linux CI and fault-inje
 
 - 100 deterministic fixed-seed fixtures using SplitMix64; manifest identity SHA-256: 764a3bf1564850d0ad0a98f8a379fd6098c55aa93e22eb7e4bd47c27f34d0615.
 - Slot-selection matrix S-01 through S-12.
-- Fault-injection matrix F-01 through F-14, including child-process termination at crash boundaries and lock-release behavior.
+- Fault-injection matrix F-01 through F-16, including initial-save interruption, update crash boundaries and lock-release behavior.
 - Bounded read/path safety vectors; no symlink-following for slot files.
 - Disk benchmark at 1k and 10k network sizes; report save/load median and p95 plus OS/filesystem/CPU metadata; no unsupported universal latency threshold.
 - Exact Windows 2025 and Ubuntu 24.04 CI.

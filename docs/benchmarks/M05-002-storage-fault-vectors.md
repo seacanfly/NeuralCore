@@ -78,6 +78,8 @@ A slot with an unsupported format/schema is not ordinary corruption. It must not
 | F-12 | second writer calls try_lock while first holds exclusive lock | StoreBusy | no second writer touches either slot |
 | F-13 | two shared readers hold lock concurrently | both succeed | neither mutates slot files |
 | F-14 | stale exact-prefix temp file exists | next save cleanup succeeds | only matching regular temp file removed; unrelated files/slots untouched |
+| F-15 | Initial save crashes before atomic replace | process exits | no slot is published; load returns None; retry initializes generation 1 in slot A |
+| F-16 | Initial save crashes after atomic replace but before Linux directory sync | process exits | no prior generation exists; after restart load returns either None or a complete valid generation 1, never a partial slot; retry follows the observed state |
 
 Crash points F-01/F-02/F-03/F-06/F-08/F-11 must use a child process terminated at the failpoint, not only a returned error. Returned-error injection alone does not prove process-termination cleanup behavior.
 
