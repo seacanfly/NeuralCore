@@ -144,7 +144,7 @@ The minimal direct dependency set is frozen for implementation:
 
 Sources: https://docs.rs/crate/tempfile/3.27.0/source/Cargo.toml; https://crates.io/crates/windows-sys/versions; https://docs.rs/crate/windows-sys/0.61.2/source/Cargo.toml.orig.
 
-Implementation evidence (PR #53): the selected pins are present in Cargo.lock; the only new unsafe block is the documented Windows MoveFileExW wrapper. Linux and Windows exact-head CI #50828517999 passed, including the 100-fixture continuation suite, crash/failpoint tests and informational 1k/10k disk benchmark. Final documentation-head exact CI and the separate M05-002 Implementation Gate remain required; this ADR's Planning Gate acceptance does not by itself accept implementation.
+Implementation evidence (PR #53): the selected pins are present in Cargo.lock; the only new unsafe block is the documented Windows MoveFileExW wrapper. Linux and Windows exact-head CI #50831407203 and Documentation CI #50831407063 passed, including the 100-fixture continuation suite, crash/failpoint tests and informational 1k/10k disk benchmark. Independent Implementation Verifier PASS and Implementation Gate ACCEPTED are recorded in docs/gates/. A final exact-head CI run is required after the gate-decision documentation commit; this ADR's Planning Gate acceptance alone did not accept implementation.
 
 
 ## 12. Resolved transitive dependency/license review
