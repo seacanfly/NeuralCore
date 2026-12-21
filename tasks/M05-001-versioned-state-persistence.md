@@ -1,7 +1,7 @@
 # M05-001 — Versioned State Snapshot and Restore
 
 - Milestone: M05 — Persistence, Snapshot, Recovery and Migration
-- Status: IN_PROGRESS — M05-001 implementation, exact-head CI, separate read-only Verifier and task Implementation Gate are complete/ACCEPTED; PR #50 merge is pending. M05 overall remains IN_PROGRESS because M05-002/003/004 are not implemented.
+- Status: ACCEPTED / MERGED — M05-001 task Gate accepted and PR #50 merged as 19221969a951dd88eefa6fd8519a6b1228259350. Post-merge Documentation CI, Rust CI and Repository Backup all passed. M05 overall remains IN_PROGRESS because M05-002/003/004 are not implemented.
 - Requirements: FR-013; FR-017 foundation; NFR-002; NFR-005; NFR-006; NFR-008
 - Dependencies: M02-001 LIF dynamics; M03-001 sparse graph/event propagation; M04-001 accepted selective activation
 - Parent: `06_ROADMAP_AND_ACCEPTANCE.md`; `23_REQUIREMENTS_TRACEABILITY_MATRIX.md`
