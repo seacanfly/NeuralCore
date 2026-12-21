@@ -359,3 +359,74 @@ fn unsupported_future_schema_fails_closed_without_downgrade() {
         first
     );
 }
+
+#[test]
+fn save_returns_store_busy_while_another_writer_holds_the_exclusive_lock() {
+    use std::fs::OpenOptions;
+
+    let directory = tempfile::tempdir().unwrap();
+    let store = store(directory.path());
+    let (config, graph, models) = fixture();
+    let lock = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(directory.path().join(".neuralcore-snapshot.lock"))
+        .unwrap();
+    lock.try_lock().unwrap();
+
+    assert!(matches!(
+        store.save(&config, &graph, &models),
+        Err(SnapshotStoreError::StoreBusy)
+    ));
+    assert!(!directory.path().join("snapshot.a.ncs").exists());
+    assert!(!directory.path().join("snapshot.b.ncs").exists());
+}
+
+#[test]
+fn save_returns_store_busy_while_a_shared_reader_holds_the_lock() {
+    use std::fs::OpenOptions;
+
+    let directory = tempfile::tempdir().unwrap();
+    let store = store(directory.path());
+    let (config, graph, models) = fixture();
+    let lock = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(directory.path().join(".neuralcore-snapshot.lock"))
+        .unwrap();
+    lock.try_lock_shared().unwrap();
+
+    assert!(matches!(
+        store.save(&config, &graph, &models),
+        Err(SnapshotStoreError::StoreBusy)
+    ));
+    assert!(!directory.path().join("snapshot.a.ncs").exists());
+}
+
+#[test]
+fn symlink_without_any_valid_other_slot_fails_closed_without_following_target() {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::symlink;
+
+        let directory = tempfile::tempdir().unwrap();
+        let outside = tempfile::NamedTempFile::new().unwrap();
+        fs::write(outside.path(), b"untouched").unwrap();
+        let store = store(directory.path());
+        symlink(outside.path(), directory.path().join("snapshot.a.ncs")).unwrap();
+
+        assert!(matches!(
+            store.load(),
+            Err(SnapshotStoreError::NoValidSnapshot)
+        ));
+        assert!(matches!(
+            store.save(&fixture().0, &fixture().1, &fixture().2),
+            Err(SnapshotStoreError::NoValidSnapshot)
+        ));
+        assert_eq!(fs::read(outside.path()).unwrap(), b"untouched");
+    }
+}
