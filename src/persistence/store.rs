@@ -802,14 +802,14 @@ mod tests {
 
     #[test]
     fn subprocess_termination_releases_lock_and_preserves_complete_generations() {
-        let mut cases = vec![
+        let cases = [
             ("before_temp_create", 1_u64),
             ("after_temp_create", 1_u64),
             ("after_partial_write", 1_u64),
             ("after_file_sync", 1_u64),
+            #[cfg(target_os = "linux")]
+            ("after_replace_before_directory_sync", 2_u64),
         ];
-        #[cfg(target_os = "linux")]
-        cases.push(("after_replace_before_directory_sync", 2));
 
         for (failpoint, expected_generation) in cases {
             let directory = tempfile::tempdir().unwrap();
