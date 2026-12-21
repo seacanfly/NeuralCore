@@ -87,7 +87,7 @@ NFR-001 safety boundary: the Windows MoveFileExW call must live in one small pri
 
 Return success only after the required platform durability operation succeeds. If Linux rename succeeds but parent-directory sync fails, return CommitDurabilityUncertain with the attempted generation/slot. The untouched previous slot remains the known-good fallback. Never delete, truncate or rewrite the previous active slot during this transaction.
 
-tempfile and the Windows-only windows-sys binding are planned in ADR-017 but are not currently present in Cargo.lock. Before adding either dependency, the implementation PR must record exact selected versions, license metadata, maintenance status, MSRV, enabled features and platform scope; no dependency is considered approved merely because it appears as a planned option in ADR-017. No new database, async runtime, cloud SDK or third-party locking dependency is planned.
+The only direct dependency added for M05-002 is tempfile = 3.27.0 (MIT OR Apache-2.0; MSRV Rust 1.63). It supplies randomized same-directory temp creation and safe persist/cleanup. Do not add direct windows-sys or another platform/locking dependency. A compatible windows-sys may appear transitively through tempfile; audit the fully resolved Cargo.lock tree after implementation. No new database, async runtime, cloud SDK or third-party locking dependency is planned.
 
 Official references:
 - Windows MoveFileExW: https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-movefileexw
@@ -127,7 +127,7 @@ No error path may delete or overwrite the only known-good slot.
 - Fault injection at write, file-sync, replace and directory-sync boundaries, plus subprocess termination at crash windows. For updates, at least one previously committed valid generation must remain loadable. For an initial save with no prior generation, process exit after replace must leave a complete generation 1; the separate P-01..P-03 power-loss model permits the documented empty/prior-or-new complete outcomes.
 - Lock tests cover shared-reader compatibility, exclusive-writer contention, StoreBusy and OS lock release after child-process termination.
 - Exact durability/locking CI on Windows 2025 and Ubuntu 24.04. Other operating systems are not claimed as supported for M05-002 until added to the CI matrix.
-- Linux success requires parent-directory sync. Windows MoveFileExW WRITE_THROUGH success is reported as API completion; no universal hardware power-loss guarantee is claimed. Subprocess termination is not a power-loss simulation; P-01..P-03 define conservative reboot outcomes. The untouched previous slot must remain recoverable if the newest target entry is lost after an OS/power failure.
+- Linux success requires parent-directory sync. Windows safe std::fs::rename completion is reported; no universal hardware power-loss guarantee is claimed. Subprocess termination is not a power-loss simulation; P-01..P-03 define conservative reboot outcomes. The untouched previous slot must remain recoverable if the newest target entry is lost after an OS/power failure.
 - Disk benchmark uses the existing 1k/10k neuron ring fixtures, 5 warm-up cycles and at least 100 measured save/load cycles per size; p95 uses nearest-rank selection. Report filesystem, runner metadata, encoded bytes, configured read ceiling and maximum temp-file size; report peak working set when available. No universal latency threshold is claimed.
 
 ## 10. Non-goals

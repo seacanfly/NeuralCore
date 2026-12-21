@@ -1,10 +1,10 @@
 # M05-002 — Atomic Two-Slot Durable Snapshot Store
 
 - Milestone: M05 — Persistence, Snapshot, Recovery and Migration
-- Status: IN_PROGRESS — M05-002 Planning Gate ACCEPTED; source implementation is authorized after the planning-only PR #52 is merged into main. Implementation Gate is still required before task completion.
+- Status: IN_PROGRESS — M05-002 Planning Gate ACCEPTED and PR #52 merged. R2 safe-Windows-replacement amendment is pending read-only review; source coding remains paused until that amendment is accepted.
 - Requirements: FR-013; NFR-001; NFR-002; NFR-003; NFR-005; NFR-006; NFR-008
 - Dependencies: M05-001 ACCEPTED/MERGED at main 19221969a951dd88eefa6fd8519a6b1228259350; M03 sparse graph/event model; M04 continuation lease boundary
-- Branch: feat/M05-002-atomic-two-slot-store
+- Branch: feat/M05-002-atomic-two-slot-store-impl (implementation branch; planning PR #52 merged at b2f4b1a9)
 - Unique checkpoint: workstreams/M05-002.md
 - Parent specification: 19_MILESTONE_EXECUTION_SPEC.md §M05; ADR-017; new ADR-018
 
@@ -34,7 +34,7 @@ This task is M05-002 only. It does not implement schema migration (M05-003), run
 - Keep all slot-selection, lock, temp-write, replacement and recovery logic private to persistence.
 - Use existing SnapshotCodec encode/decode and SnapshotLimits; do not duplicate serialization or validation logic. Save must inspect slots through an internal helper while holding its exclusive lock; it must not call public load() and attempt a nested shared lock.
 - Use std::fs::File::try_lock_shared / try_lock (stable since Rust 1.89; project rust-version is 1.100) rather than adding a locking dependency. Record official platform behavior in ADR-018.
-- Use tempfile for secure same-directory temp creation and a Windows-only windows-sys binding for MoveFileExW only after implementation preflight records exact selected versions, licenses, maintenance status, MSRV and platform/features. These crates are planned in ADR-017 but are not currently present in Cargo.lock; do not imply they are already installed or locked. No fs2 or other locking dependency is planned.
+- Use tempfile = 3.27.0 for same-directory temp creation and safe NamedTempFile::persist replacement on all platforms. Do not call Windows FFI directly or add a direct windows-sys dependency; the standard library owns platform-specific rename details. No fs2 or other locking dependency is planned.
 - Do not expose raw file paths or OS handles in the snapshot wire format.
 
 ## 4. Allowed paths
@@ -54,7 +54,7 @@ Planning phase:
 Implementation phase after Planning Gate ACCEPTED:
 - src/persistence/store.rs and src/persistence/mod.rs
 - src/persistence/snapshot.rs only to change the existing `SnapshotLimits::validate` visibility from private to `pub(crate)`; its validation logic, SnapshotCodec behavior, wire format and golden fingerprint remain unchanged
-- src/lib.rs only if required for public exports
+- src/lib.rs only if required for public exports; preserve #![forbid(unsafe_code)] unchanged
 - platform-specific persistence helper module(s)
 - Cargo.toml / Cargo.lock for the exact dependency pins frozen in ADR-018 (`tempfile` 3.27.0 and Windows-only `windows-sys` 0.61.2); any other dependency requires a new ADR and independent verification
 - tests/persistence_store.rs and narrowly scoped test helpers/fixtures
@@ -74,7 +74,7 @@ Implementation phase after Planning Gate ACCEPTED:
 8. Invalid SnapshotLimits are rejected by open before any slot inspection or allocation. File size and payload bounds are checked before large allocations. The store read ceiling is configured max_payload_bytes + 64 bytes of conservative envelope overhead (SnapshotCodec v1's actual header is 62 bytes); a bounded reader also caps bytes if a file grows after metadata inspection. Slot inspection must use symlink_metadata and never follow a symlink. Symlink/non-regular slot entries are rejected as invalid candidates; if the other slot is valid, it is returned with a recovery warning, otherwise the store fails closed. Invalid/corrupt stores are never overwritten automatically when no known-good generation exists.
 9. At least 100 deterministic fixed-seed small-network fixtures save/load and continue with exact graph/event/LIF state equivalence. For each fixture, capture the exact snapshot-envelope SHA-256 and core graph statistics before save; after load and continuation, require the same envelope hash and exact state/statistics as the uninterrupted reference.
 10. Fault-injection/subprocess tests cover temp-file creation failure, initial-save interruption, update interruption before write completion, after temp write, file-sync failure, replace failure, crash immediately after replace, and directory-sync failure. For updates, every pre-replace failure leaves the prior active slot valid; post-replace uncertain state always retains the prior slot. For an initial save with no prior generation, failure before replace leaves an empty store that can be retried. A subprocess-only exit after successful replace must load generation 1; physical power-loss outcomes are specified separately in P-01..P-03 and are not simulated by process-exit tests.
-11. Windows MoveFileExW is isolated to one narrowly scoped wrapper with a documented Safety argument; no other unsafe block is introduced. The verifier checks pointer lifetime, NUL-terminated UTF-16 paths, flag values and immediate OS error capture (NFR-001).
+11. Keep #![forbid(unsafe_code)] unchanged and use safe NamedTempFile::persist / std::fs::rename on Windows; no unsafe code or direct windows-sys call is introduced (NFR-001).
 12. Full workspace regression, fmt, check, Clippy, docs, build/demo and persistence benchmark pass on Windows 2025 and Ubuntu 24.04.
 13. Independent read-only Verifier PASS and M05-002 Implementation Gate ACCEPTED before the task is marked complete.
 14. SnapshotStore::open rejects invalid SnapshotLimits before any slot read or allocation, using the existing SnapshotLimits validator without changing codec behavior.

@@ -1,5 +1,7 @@
 # M05-002 Planning Verifier Review — 2026-12-21
 
+> **Superseded in part:** this review accepted the original MoveFileExW/unsafe-wrapper design. The crate-level #![forbid(unsafe_code)] conflict was discovered after the planning PR merged. The Windows replacement choice is now governed by docs/decisions/R2-CP-M05-002-safe-windows-replacement.md and must receive its own read-only Verifier PASS before source coding.
+
 - Task: M05-002 — Atomic Two-Slot Durable Snapshot Store
 - Review target: frozen planning specification commit `0e77a6ff452490f35b680e7b5798e679258f3dc8`
 - Exact-head Documentation CI: #50802294986 — PASS
