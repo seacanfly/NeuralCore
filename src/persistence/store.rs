@@ -217,7 +217,7 @@ impl SnapshotStore {
     /// Load the newest valid supported generation under a shared OS file lock.
     pub fn load(&self) -> Result<Option<LoadedSnapshot>, SnapshotStoreError> {
         let _lock = self.acquire_lock(false)?;
-        let (a, b) = self.inspect_slots()?;
+        let (mut a, mut b) = self.inspect_slots()?;
         let (slot, envelope_sha256, rejected_slot, rejection_reason) = {
             let Some((active, recovery)) = select_active(&a, &b)? else {
                 return Ok(None);
