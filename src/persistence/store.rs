@@ -932,7 +932,10 @@ mod tests {
             std::env::var("NEURALCORE_M05_CHILD_ACTION").unwrap_or_else(|_| "save".to_owned());
         if action == "migrate" {
             let result = store.migrate_to_current();
-            assert!(result.is_err(), "the child failpoint did not interrupt SnapshotStore::migrate_to_current");
+            assert!(
+                result.is_err(),
+                "the child failpoint did not interrupt SnapshotStore::migrate_to_current"
+            );
             return;
         }
         if action == "load" {
@@ -1207,13 +1210,15 @@ mod tests {
         for failpoint in failpoints {
             let directory = tempfile::tempdir().unwrap();
             let (config, graph, models) = fixture();
-            let source =
-                SnapshotCodec::encode(&config, &graph, &models, 7).unwrap();
+            let source = SnapshotCodec::encode(&config, &graph, &models, 7).unwrap();
             std::fs::write(directory.path().join("snapshot.a.ncs"), &source).unwrap();
             let store = open_store(directory.path());
 
             let status = spawn_migration_failpoint_child(directory.path(), failpoint, false);
-            assert!(status.success(), "migration failpoint {failpoint}: {status}");
+            assert!(
+                status.success(),
+                "migration failpoint {failpoint}: {status}"
+            );
             assert_eq!(
                 std::fs::read(directory.path().join("snapshot.a.ncs")).unwrap(),
                 source,
@@ -1257,7 +1262,11 @@ mod tests {
             ("after_partial_write", 7_u64, SnapshotSlot::A),
             ("after_file_sync", 7_u64, SnapshotSlot::A),
             #[cfg(target_os = "linux")]
-            ("after_replace_before_directory_sync", 8_u64, SnapshotSlot::B),
+            (
+                "after_replace_before_directory_sync",
+                8_u64,
+                SnapshotSlot::B,
+            ),
         ] {
             let directory = tempfile::tempdir().unwrap();
             let (config, graph, models) = fixture();
@@ -1276,5 +1285,4 @@ mod tests {
             assert_eq!(loaded.slot, expected_slot);
         }
     }
-
 }
