@@ -5,7 +5,10 @@
 - Repository: seacanfly/NeuralCore
 - Base main: a5de16cb5c0ace9cda3d275be1445b0339751f2f
 - Planning Verifier: docs/gates/M05-003_PLANNING_VERIFIER_REVIEW_2026-12-22.md — PASS
-- Decision: **PLANNING GATE ACCEPTED**
+- Decision: **PLANNING GATE ACCEPTED / MERGED**
+- Planning PR: #55, merged at 06e03d61591e2c8743f16a49be387bf2aa3ddbfd.
+- Exact-head CI: Documentation #50878620935 PASS; Rust #50878621148 PASS.
+- Post-merge main CI: Documentation #50879100008 PASS; Rust #50879099886 PASS; Repository Backup #50879099989 PASS.
 - Scope: planning/specification only; implementation Gate remains separate.
 
 ## 1. Dependency gate
