@@ -34,6 +34,8 @@ pub enum SnapshotError {
     AmbiguousMigrationPath { source_schema: u16 },
     DuplicateMigrationEdge { source_schema: u16, target_schema: u16 },
     NonMonotonicMigrationEdge { source_schema: u16, target_schema: u16 },
+    InvalidMigrationId,
+    DuplicateMigrationId(&'static str),
     MigrationChainTooLong { max_steps: usize },
     InvalidMigrationOutput { expected_schema: u16, actual_schema: u16 },
     TruncatedHeader,
@@ -75,8 +77,12 @@ impl Display for SnapshotError {
             ),
             Self::NonMonotonicMigrationEdge { source_schema, target_schema } => write!(
                 f,
-                "snapshot migration edge {source_schema}->{target_schema} is not strictly forward"
+                "snapshot migration edge {source_schema}->{target_schema} is not a one-step forward edge"
             ),
+            Self::InvalidMigrationId => write!(f, "snapshot migration ID must not be empty"),
+            Self::DuplicateMigrationId(id) => {
+                write!(f, "snapshot migration registry contains duplicate ID {id}")
+            }
             Self::MigrationChainTooLong { max_steps } => write!(
                 f,
                 "snapshot migration chain exceeds the maximum of {max_steps} steps"
@@ -294,9 +300,18 @@ impl MigrationRegistry<'_> {
     fn validate(&self) -> Result<(), SnapshotError> {
         let mut edges = std::collections::BTreeSet::new();
         let mut sources = std::collections::BTreeSet::new();
+        let mut migration_ids = std::collections::BTreeSet::new();
 
         for step in self.steps {
-            if step.source_schema == 0 || step.target_schema <= step.source_schema {
+            if step.id.is_empty() {
+                return Err(SnapshotError::InvalidMigrationId);
+            }
+            if !migration_ids.insert(step.id) {
+                return Err(SnapshotError::DuplicateMigrationId(step.id));
+            }
+            if step.source_schema == 0
+                || step.source_schema.checked_add(1) != Some(step.target_schema)
+            {
                 return Err(SnapshotError::NonMonotonicMigrationEdge {
                     source_schema: step.source_schema,
                     target_schema: step.target_schema,
@@ -1568,6 +1583,53 @@ mod tests {
         assert!(matches!(
             (MigrationRegistry { steps: &ambiguous }).resolve_path(1, 3),
             Err(SnapshotError::AmbiguousMigrationPath { source_schema: 1 })
+        ));
+    }
+
+    #[test]
+    fn migration_registry_rejects_nonconsecutive_edges_and_duplicate_ids() {
+        let skipped_version = [MigrationStep {
+            source_schema: 1,
+            target_schema: 3,
+            id: "v1-to-v3",
+            migrate: identity_migration,
+        }];
+        assert!(matches!(
+            (MigrationRegistry { steps: &skipped_version }).resolve_path(1, 3),
+            Err(SnapshotError::NonMonotonicMigrationEdge {
+                source_schema: 1,
+                target_schema: 3
+            })
+        ));
+
+        let duplicate_ids = [
+            MigrationStep {
+                source_schema: 1,
+                target_schema: 2,
+                id: "same-id",
+                migrate: identity_migration,
+            },
+            MigrationStep {
+                source_schema: 2,
+                target_schema: 3,
+                id: "same-id",
+                migrate: identity_migration,
+            },
+        ];
+        assert!(matches!(
+            (MigrationRegistry { steps: &duplicate_ids }).resolve_path(1, 3),
+            Err(SnapshotError::DuplicateMigrationId("same-id"))
+        ));
+
+        let empty_id = [MigrationStep {
+            source_schema: 1,
+            target_schema: 2,
+            id: "",
+            migrate: identity_migration,
+        }];
+        assert!(matches!(
+            (MigrationRegistry { steps: &empty_id }).resolve_path(1, 2),
+            Err(SnapshotError::InvalidMigrationId)
         ));
     }
 
