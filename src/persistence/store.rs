@@ -751,12 +751,15 @@ mod tests {
         let limits = std::env::var("NEURALCORE_M05_TEST_MAX_PAYLOAD")
             .ok()
             .and_then(|value| value.parse().ok())
-            .map_or_else(SnapshotLimits::default, |max_payload_bytes| SnapshotLimits {
-                max_payload_bytes,
-                ..SnapshotLimits::default()
+            .map_or_else(SnapshotLimits::default, |max_payload_bytes| {
+                SnapshotLimits {
+                    max_payload_bytes,
+                    ..SnapshotLimits::default()
+                }
             });
         let store = SnapshotStore::open(Path::new(&directory), limits).unwrap();
-        let action = std::env::var("NEURALCORE_M05_CHILD_ACTION").unwrap_or_else(|_| "save".to_owned());
+        let action =
+            std::env::var("NEURALCORE_M05_CHILD_ACTION").unwrap_or_else(|_| "save".to_owned());
         if action == "load" {
             let loaded = store.load().unwrap().unwrap();
             assert_eq!(loaded.network.generation, 1);
@@ -919,10 +922,12 @@ mod tests {
             .status()
             .unwrap();
         assert!(status.success());
-        assert!(std::fs::metadata(directory.path().join("snapshot.b.ncs"))
-            .unwrap()
-            .len()
-            > (4096 + 64) as u64);
+        assert!(
+            std::fs::metadata(directory.path().join("snapshot.b.ncs"))
+                .unwrap()
+                .len()
+                > (4096 + 64) as u64
+        );
     }
 
     #[cfg(target_os = "linux")]
