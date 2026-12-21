@@ -224,8 +224,14 @@ fn both_invalid_slots_fail_closed_and_are_not_repaired() {
         store.save(&config, &graph, &models),
         Err(SnapshotStoreError::NoValidSnapshot)
     ));
-    assert_eq!(fs::read(directory.path().join("snapshot.a.ncs")).unwrap(), b"bad-a");
-    assert_eq!(fs::read(directory.path().join("snapshot.b.ncs")).unwrap(), b"bad-b");
+    assert_eq!(
+        fs::read(directory.path().join("snapshot.a.ncs")).unwrap(),
+        b"bad-a"
+    );
+    assert_eq!(
+        fs::read(directory.path().join("snapshot.b.ncs")).unwrap(),
+        b"bad-b"
+    );
 }
 
 #[test]
@@ -272,9 +278,7 @@ fn oversized_slot_is_bounded_and_falls_back_to_the_other_slot() {
 fn stale_exact_prefix_temp_files_are_removed_but_unrelated_files_are_kept() {
     let directory = tempfile::tempdir().unwrap();
     let store = store(directory.path());
-    let stale = directory
-        .path()
-        .join(".neuralcore-snapshot-stale.tmp");
+    let stale = directory.path().join(".neuralcore-snapshot-stale.tmp");
     let unrelated = directory.path().join("keep-me.tmp");
     fs::write(&stale, b"stale").unwrap();
     fs::write(&unrelated, b"keep").unwrap();
@@ -301,10 +305,7 @@ fn exclusive_lock_contention_returns_store_busy_without_reading_slots() {
         .unwrap();
     lock.try_lock().unwrap();
 
-    assert!(matches!(
-        store.load(),
-        Err(SnapshotStoreError::StoreBusy)
-    ));
+    assert!(matches!(store.load(), Err(SnapshotStoreError::StoreBusy)));
 }
 
 #[test]

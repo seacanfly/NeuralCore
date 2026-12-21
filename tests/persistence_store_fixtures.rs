@@ -162,7 +162,10 @@ fn one_hundred_frozen_seed_fixtures_round_trip_and_continue_identically() {
         assert_eq!(loaded.network.config, config);
         assert_eq!(loaded.network.graph.stats(), graph.stats());
         assert_eq!(loaded.network.graph.current_step(), graph.current_step());
-        assert_eq!(loaded.recovery.selected_slot, Some(neuralcore::SnapshotSlot::A));
+        assert_eq!(
+            loaded.recovery.selected_slot,
+            Some(neuralcore::SnapshotSlot::A)
+        );
 
         let mut restored_graph = loaded.network.graph;
         let mut restored_models = loaded.network.lif_neurons;
@@ -181,7 +184,10 @@ fn one_hundred_frozen_seed_fixtures_round_trip_and_continue_identically() {
                 step,
                 &external_currents[step - 1],
             );
-            assert_eq!(actual_events, expected_events, "fixture {fixture_index}, step {step}");
+            assert_eq!(
+                actual_events, expected_events,
+                "fixture {fixture_index}, step {step}"
+            );
             assert_eq!(
                 restored_graph.stats(),
                 graph.stats(),
@@ -192,8 +198,7 @@ fn one_hundred_frozen_seed_fixtures_round_trip_and_continue_identically() {
                 graph.current_step(),
                 "fixture {fixture_index}, step {step}"
             );
-            let expected_state =
-                SnapshotCodec::encode(&config, &graph, &models, 1).unwrap();
+            let expected_state = SnapshotCodec::encode(&config, &graph, &models, 1).unwrap();
             let actual_state =
                 SnapshotCodec::encode(&config, &restored_graph, &restored_models, 1).unwrap();
             assert_eq!(
@@ -202,8 +207,7 @@ fn one_hundred_frozen_seed_fixtures_round_trip_and_continue_identically() {
             );
         }
 
-        let expected_generation_two =
-            SnapshotCodec::encode(&config, &graph, &models, 2).unwrap();
+        let expected_generation_two = SnapshotCodec::encode(&config, &graph, &models, 2).unwrap();
         let actual_generation_two =
             SnapshotCodec::encode(&config, &restored_graph, &restored_models, 2).unwrap();
         assert_eq!(actual_generation_two, expected_generation_two);
