@@ -148,7 +148,7 @@ fn one_hundred_frozen_seed_fixtures_round_trip_and_continue_identically() {
         let directory = tempfile::tempdir().unwrap();
         let store = SnapshotStore::open(directory.path(), SnapshotLimits::default()).unwrap();
 
-        let expected_initial = SnapshotCodec::encode(&config, &graph, &models, 1).unwrap();
+        let expected_initial = SnapshotCodec::encode_current(&config, &graph, &models, 1).unwrap();
         let first_commit = store.save(&config, &graph, &models).unwrap();
         assert_eq!(first_commit.generation, 1, "fixture {fixture_index}");
         assert_eq!(first_commit.slot, neuralcore::SnapshotSlot::A);
@@ -198,18 +198,18 @@ fn one_hundred_frozen_seed_fixtures_round_trip_and_continue_identically() {
                 graph.current_step(),
                 "fixture {fixture_index}, step {step}"
             );
-            let expected_state = SnapshotCodec::encode(&config, &graph, &models, 1).unwrap();
+            let expected_state = SnapshotCodec::encode_current(&config, &graph, &models, 1).unwrap();
             let actual_state =
-                SnapshotCodec::encode(&config, &restored_graph, &restored_models, 1).unwrap();
+                SnapshotCodec::encode_current(&config, &restored_graph, &restored_models, 1).unwrap();
             assert_eq!(
                 actual_state, expected_state,
                 "full authoritative continuation state differs: fixture {fixture_index}, step {step}"
             );
         }
 
-        let expected_generation_two = SnapshotCodec::encode(&config, &graph, &models, 2).unwrap();
+        let expected_generation_two = SnapshotCodec::encode_current(&config, &graph, &models, 2).unwrap();
         let actual_generation_two =
-            SnapshotCodec::encode(&config, &restored_graph, &restored_models, 2).unwrap();
+            SnapshotCodec::encode_current(&config, &restored_graph, &restored_models, 2).unwrap();
         assert_eq!(actual_generation_two, expected_generation_two);
         let second_commit = store.save(&config, &graph, &models).unwrap();
         assert_eq!(second_commit.generation, 2, "fixture {fixture_index}");
