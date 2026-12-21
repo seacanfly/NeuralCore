@@ -67,4 +67,4 @@ The benchmark covers in-memory encode/decode only. It provides no disk durabilit
 
 **PASS — M05-001 implementation criteria are met.**
 
-This decision applies only to the M05-001 in-memory snapshot/restore task. It does not accept the complete M05 milestone or authorize claims that atomic disk persistence or schema migration already exists. The AI Gate Manager may now record the M05-001 task Gate decision. PR #50 remains subject to final documentation-sync exact-head CI and normal Integrator merge.
+This decision applies only to the M05-001 in-memory snapshot/restore task. It does not accept the complete M05 milestone or authorize claims that atomic disk persistence or schema migration already exists. The AI Gate Manager may now record the M05-001 task Gate decision. PR #50 merged at 19221969a951dd88eefa6fd8519a6b1228259350. Post-merge Documentation CI #50754702903, Rust CI #50754703040 (100 tests per OS) and Repository Backup #50754702923 all PASS.

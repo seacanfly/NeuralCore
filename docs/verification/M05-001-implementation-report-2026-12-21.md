@@ -3,7 +3,7 @@
 ## 1. Outcome
 
 - **Task:** M05-001 — Versioned in-memory snapshot codec and restore.
-- **Result:** M05-001 implementation and exact-source/test CI complete; read-only Verifier PASS and M05-001 task Implementation Gate ACCEPTED; PR #50 merge pending final docs-sync CI.
+- **Result:** M05-001 task Gate ACCEPTED; PR #50 merged at 19221969a951dd88eefa6fd8519a6b1228259350; post-merge Documentation/Rust CI and Repository Backup all PASS.
 - **Milestone state:** M05 remains **IN_PROGRESS**. M05-002 atomic disk storage, M05-003 schema migration and M05-004 runtime migration integration are not implemented by this report.
 - **Scope boundary:** This slice serializes and restores CoreConfig, SparseGraph and supported LIF model state in memory. It does not claim crash-safe disk persistence.
 
@@ -170,4 +170,13 @@ SHA-256 provides corruption detection, not authenticity or protection against a 
 - PR #50: **OPEN / NOT MERGED**.
 - M05 overall: **IN_PROGRESS**.
 
-Read-only Verifier: PASS — docs/gates/M05-001_IMPLEMENTATION_VERIFIER_REVIEW_2026-12-21.md. M05-001 task Implementation Gate: ACCEPTED — docs/gates/M05-001_IMPLEMENTATION_GATE_REVIEW_2026-12-21.md. PR #50 merge is pending final documentation-sync exact-head CI.
+Read-only Verifier: PASS — docs/gates/M05-001_IMPLEMENTATION_VERIFIER_REVIEW_2026-12-21.md. M05-001 task Implementation Gate: ACCEPTED — docs/gates/M05-001_IMPLEMENTATION_GATE_REVIEW_2026-12-21.md. PR #50 merged at 19221969a951dd88eefa6fd8519a6b1228259350; post-merge CI and Repository Backup passed.
+
+
+## 12. Post-merge evidence
+
+- Merge commit: 19221969a951dd88eefa6fd8519a6b1228259350.
+- Documentation CI #50754702903: PASS.
+- Rust CI #50754703040: PASS on Windows 2025 and Ubuntu 24.04; 100 workspace tests per OS.
+- Repository Backup #50754702923: PASS; verified artifact 17417133500; upload digest SHA-256 990528562a95c9f56e3dd9ca44604e9917cd1d3389a6600c2311bd70d8dc4f10.
+- M05-001 is COMPLETE. M05 overall remains IN_PROGRESS; M05-002/003/004 remain outstanding.
