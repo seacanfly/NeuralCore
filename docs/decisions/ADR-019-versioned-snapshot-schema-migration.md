@@ -1,6 +1,6 @@
 # ADR-019 — Versioned Snapshot Schema Migration
 
-- Status: PROPOSED FOR M05-003 PLANNING GATE
+- Status: ACCEPTED by M05-003 Planning Gate; merged to main via PR #55 at 06e03d61591e2c8743f16a49be387bf2aa3ddbfd
 - Date: 2026-12-22
 - Scope: FR-013 schema migration foundation; FR-017 migration foundation only
 - Depends on: ADR-017 (SnapshotCodec v1), ADR-018 (atomic two-slot store)
@@ -34,7 +34,9 @@ The canonical v2 payload shape is: { core_instance_name, graph, neuron_models: [
 - Registry edges are explicit (source_schema, target_schema, migration_id) records.
 - Only monotonic one-step upgrades are allowed; no downgrade edges.
 - The initial supported path is exactly v1 to v2.
-- Path resolution rejects missing edges, duplicate edges, cycles, non-monotonic edges and chains exceeding the frozen maximum step count.
+- Each edge is exactly one version forward (target_schema = source_schema + 1); no downgrade or skipped-version edges are permitted.
+- Migration IDs must be non-empty and unique. Duplicate edges, ambiguous outgoing edges, cycles, missing paths and non-monotonic edges are rejected.
+- MAX_MIGRATION_STEPS is frozen at 8; longer chains are rejected before any transformation.
 - Every source payload is strictly decoded and bounded before transformation. Every migration output is validated against the target schema before another step or encoding.
 - Migration reports contain versions, stable migration IDs, generation and envelope digests only; they never expose payload content.
 
@@ -89,6 +91,10 @@ The canonical v2 payload shape is: { core_instance_name, graph, neuron_models: [
 - Fault injection before/after every temp-write, sync, replace and durability boundary.
 - Crash-recovery and restore-and-continue equivalence on Ubuntu 24.04 and Windows 2025.
 
-## 6. Boundaries
+## 6. Canonical fixture freeze addendum
+
+Before source implementation, the canonical M05-SNAP-001 logical fixture is fixed at generation 42. The v1 control payload is 2,660 bytes with SHA-256 ff643344ae9ac49ac345b0e224512045959fd73fe1376b1945103b1467e4108d; its full envelope is 2,722 bytes with SHA-256 5c659fe431a1b8bcf4fdc4751fabc032a1b5ae504a2acdb0aafc681856355db4. The schema-v2 neuron_models payload is 2,776 bytes with SHA-256 1a1fb91737f7a3d45f3efdac1b27c1c5174a977885f6c1c47fee214aba7eed74; the full 2,838-byte envelope SHA-256 is 0be0db4e3c958e17fa513ee7de01d61e6e46e48492a88e471474db90f9cb3afb. The v1 control fingerprint was reproduced before calculating the v2 target. The exact field/tag order and fixture IDs are frozen in docs/benchmarks/M05-003-schema-migration-vectors.md v0.2.0. Rust/Serde tests must reproduce both exact envelopes before Implementation Gate acceptance.
+
+## 7. Boundaries
 
 This ADR does not implement runtime module migration, live hot-swap, plugin loading, ABI replacement, host restart orchestration, distributed migration or data authentication. Those require separate M05-004 planning and Gate evidence.
