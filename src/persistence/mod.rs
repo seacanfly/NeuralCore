@@ -8,6 +8,6 @@ pub use snapshot::{
     SnapshotLimits,
 };
 pub use store::{
-    CommitReport, DurabilityConfirmation, LoadedSnapshot, MigrationCommitReport, RecoveryReport, SnapshotSlot,
-    SnapshotStore, SnapshotStoreError,
+    CommitReport, DurabilityConfirmation, LoadedSnapshot, MigrationCommitReport, RecoveryReport,
+    SnapshotSlot, SnapshotStore, SnapshotStoreError,
 };
