@@ -1,0 +1,60 @@
+# M05-002 Planning Gate Review — 2026-12-21
+
+- Milestone: M05 — Persistence, Snapshot, Recovery and Migration
+- Task: M05-002 — Atomic Two-Slot Durable Snapshot Store
+- Prerequisite: M05-001 ACCEPTED/MERGED at 19221969a951dd88eefa6fd8519a6b1228259350
+- Planning Gate: PENDING exact Documentation CI and read-only Verifier
+- Implementation status: NOT STARTED; source changes are prohibited until this Gate is READY/ACCEPTED
+- Branch: feat/M05-002-atomic-two-slot-store
+- Required artifacts: Task Brief, ADR-018, M05-002 storage/fault vectors and unique workstream checkpoint
+
+## 1. Scope reviewed
+
+M05-002 adds local durable disk storage over the accepted M05-001 SnapshotCodec v1. It implements exactly two generation slots, bounded slot reads, fallback/recovery reporting, shared/exclusive OS file locks, same-directory temporary files, file sync, atomic replacement and platform-specific durability confirmation.
+
+M05-003 migration registry/rollback and M05-004 runtime migration are excluded. SnapshotCodec v1 and M05-SNAP-001 fingerprint remain frozen.
+
+## 2. Prerequisite evidence
+
+- M05-001 merge: 19221969a951dd88eefa6fd8519a6b1228259350; PR #50 merged.
+- Post-merge Documentation CI #50754702903 PASS.
+- Post-merge Rust CI #50754703040 PASS on Windows 2025 and Ubuntu 24.04; 100 workspace tests per OS.
+- Repository Backup #50754702923 PASS; artifact 17417133500 verified and uploaded.
+- M05-001 task Verifier PASS and task Gate ACCEPTED; full M05 remains IN_PROGRESS.
+
+## 3. Frozen planning decisions
+
+- Exactly two slots: snapshot.a.ncs and snapshot.b.ncs.
+- Initial generation is 1 in slot A; subsequent writes target only the inactive/older slot.
+- Never overwrite the only valid generation. Both missing means empty store; existing but no valid supported slot means fail closed.
+- Corrupt newest supported slot may fall back with a RecoveryReport; unsupported future format/schema must fail closed and never silently downgrade.
+- Same generation with different digest is a conflict; identical same-generation copies select A deterministically.
+- Save sequence: encode/decode-validate, same-directory temp, write_all, File::sync_all, atomic replace inactive slot, Linux parent-directory sync or Windows MoveFileExW WRITE_THROUGH.
+- A post-replace Linux directory-sync failure returns CommitDurabilityUncertain; previous slot remains untouched.
+- Persistent lock file uses File::try_lock_shared for load and File::try_lock for save; contention returns StoreBusy. No third-party locking dependency.
+- Temp files are ignored during load and only exact-prefix regular temp files may be cleaned under the exclusive lock.
+- Reads are bounded before allocation; local application-controlled filesystem only.
+
+## 4. Official platform documentation
+
+The design is tied to:
+- Rust File::try_lock / try_lock_shared (stable since 1.89): https://doc.rust-lang.org/std/fs/struct.File.html
+- Rust File::sync_all: https://doc.rust-lang.org/std/fs/struct.File.html#method.sync_all
+- tempfile NamedTempFile: https://docs.rs/tempfile/latest/tempfile/struct.NamedTempFile.html
+- Microsoft MoveFileExW: https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-movefileexw
+- Linux fsync(2): https://www.man7.org/linux/man-pages/man2/fsync.2.html
+
+Documentation is not implementation proof. Exact Windows/Linux CI and fault-injection evidence are mandatory.
+
+## 5. Frozen test and benchmark plan
+
+- 100 deterministic fixed-seed fixtures using SplitMix64; manifest identity SHA-256: 764a3bf1564850d0ad0a98f8a379fd6098c55aa93e22eb7e4bd47c27f34d0615.
+- Slot-selection matrix S-01 through S-12.
+- Fault-injection matrix F-01 through F-14, including child-process termination at crash boundaries and lock-release behavior.
+- Bounded read/path safety vectors; no symlink-following for slot files.
+- Disk benchmark at 1k and 10k network sizes; report save/load median and p95 plus OS/filesystem/CPU metadata; no unsupported universal latency threshold.
+- Exact Windows 2025 and Ubuntu 24.04 CI.
+
+## 6. Planning Gate decision
+
+**PENDING.** The Task Brief, ADR-018 and fault vectors are drafted. Run exact Documentation CI on the current branch, then perform a separate read-only Planning Verifier review. Only if all ambiguities and mandatory planning artifacts pass may the AI Gate Manager mark this Planning Gate READY/ACCEPTED and unlock source implementation.

@@ -1,0 +1,129 @@
+# ADR-018 — M05-002 Local Two-Slot Durable Snapshot Store
+
+- Status: PROPOSED for M05-002 Planning Gate; not yet accepted for implementation
+- Date: 2026-12-21
+- Parent: ADR-017 — Versioned Snapshots, Atomic Two-Slot Persistence and Recovery
+- Scope: M05-002 only; M05-001 SnapshotCodec v1 is accepted and merged at 19221969a951dd88eefa6fd8519a6b1228259350
+
+## 1. Context
+
+M05-001 provides a deterministic, bounded, versioned in-memory SnapshotCodec. It does not write files. M05-002 must persist successive generations without destroying the only known-good snapshot when a process crashes, a write fails, or the platform cannot confirm durability.
+
+This ADR freezes a local two-slot store protocol. It does not change the M05-001 wire format, canonical fixture fingerprint, or schema version.
+
+## 2. Files and API
+
+Within one application-controlled local directory:
+
+- Slot A: snapshot.a.ncs
+- Slot B: snapshot.b.ncs
+- Persistent lock file: .neuralcore-snapshot.lock
+- Temporary files: .neuralcore-snapshot-<random>.tmp, created in the same directory/filesystem as the destination slot
+
+Proposed API:
+
+- SnapshotStore::open(directory, limits) -> Result<SnapshotStore>
+- SnapshotStore::load() -> Result<Option<LoadedSnapshot>, SnapshotStoreError>
+- SnapshotStore::save(config, graph, lif_models) -> Result<CommitReport, SnapshotStoreError>
+
+LoadedSnapshot contains RestoredNetwork and RecoveryReport. CommitReport identifies the committed generation, slot and durability outcome. Store errors are typed and distinguish no snapshot, no valid snapshot, unsupported format/schema, corrupt slot, generation conflict/overflow, lock contention, I/O failure and uncertain commit.
+
+The store delegates all serialization and payload validation to SnapshotCodec v1. It must not duplicate or reinterpret graph/model serialization.
+
+## 3. Slot selection and generation rules
+
+1. If both slots are absent, load returns None. The first save writes generation 1 to slot A.
+2. If both slots are valid and have different generations, the higher generation is active; the lower-generation slot is the next write target.
+3. If one slot is valid and the other is absent or corrupt, preserve the valid slot and target only the absent/corrupt slot.
+4. If both slots are absent, initialize. If at least one slot exists but neither contains a valid supported snapshot, fail closed and do not overwrite either.
+5. Generation increments with checked u64 arithmetic. Overflow returns GenerationExhausted and performs no write.
+6. If both slots have the same generation and same payload digest, select A deterministically and use B as the next write target. If generations match but digests differ, return ConflictingGeneration and do not write.
+7. A corrupt newest slot may fall back to an older supported valid slot, returning a RecoveryReport identifying the rejected slot and reason.
+8. A structurally valid envelope with an unsupported format/schema version is not classified as ordinary corruption. It fails closed even if the other slot is older and supported; no silent downgrade from a future version is allowed.
+
+## 4. Read and recovery protocol
+
+- Acquire a shared OS lock on the persistent lock file before inspecting slots.
+- Check slot metadata and reject non-regular files. Enforce the maximum envelope size (header plus configured payload maximum) before allocating a read buffer; use a bounded reader as defense against file growth between metadata inspection and read.
+- Decode each present slot independently with SnapshotCodec v1 and the configured limits.
+- Select the highest supported valid generation under the rules above.
+- Ignore temporary files; they are never candidates for loading.
+- If both slots are missing, return Ok(None). If one or more slot files exist but no supported valid snapshot remains, return a typed no-valid-snapshot/unsupported-version error.
+
+## 5. Writer locking
+
+Use the standard library file-lock APIs; do not add an fs2-style lock dependency.
+
+- Open .neuralcore-snapshot.lock with read and write access (not append).
+- load obtains File::try_lock_shared; save obtains File::try_lock.
+- A WouldBlock result maps to StoreBusy; operations do not wait indefinitely.
+- Each operation opens its own lock-file handle. Never attempt to re-lock the same handle.
+- Keep the lock file permanently; do not unlink it during normal operation. OS releases the lock when the handle/process closes, including process termination.
+- All cooperating writers must use SnapshotStore. Non-cooperating external writers and network filesystems are unsupported.
+- The locks are OS-backed but may be advisory depending on platform/filesystem; the application-controlled directory is part of the contract.
+
+Rust File::try_lock and try_lock_shared are stable since Rust 1.89 and map to OS file-lock primitives on supported platforms. Project rust-version 1.100 satisfies this baseline.
+
+Official reference: https://doc.rust-lang.org/std/fs/struct.File.html
+
+## 6. Commit protocol and durability
+
+Before touching either slot:
+
+1. Acquire the exclusive lock.
+2. Inspect both slots and determine the next generation and inactive target.
+3. Encode the complete envelope with SnapshotCodec v1 and decode-validate those exact bytes.
+4. Create a unique temporary file in the same directory as the target.
+5. Write all envelope bytes and call sync_all on the temporary file.
+
+Then atomically replace only the inactive slot:
+
+- Linux: same-filesystem atomic rename of the synced temporary file to the inactive slot, followed by opening and sync_all on the containing directory.
+- Windows: call MoveFileExW with MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH. The temp file handle must be closed before the move. Capture and return the platform error immediately if the operation fails.
+
+Return success only after the required platform durability operation succeeds. If Linux rename succeeds but parent-directory sync fails, return CommitDurabilityUncertain with the attempted generation/slot. The untouched previous slot remains the known-good fallback. Never delete, truncate or rewrite the previous active slot during this transaction.
+
+The tempfile dependency is already planned in ADR-017 for same-directory secure temporary files; the Windows-only windows-sys binding is also planned for MoveFileExW. Exact versions and license metadata must be checked in the implementation PR. No new database, async runtime, cloud SDK or third-party locking dependency is planned.
+
+Official references:
+- tempfile NamedTempFile::persist: https://docs.rs/tempfile/latest/tempfile/struct.NamedTempFile.html
+- Rust File::sync_all: https://doc.rust-lang.org/std/fs/struct.File.html#method.sync_all
+- Rust std::fs::rename: https://doc.rust-lang.org/std/fs/fn.rename.html
+- Microsoft MoveFileExW: https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-movefileexw
+- Linux fsync(2): https://www.man7.org/linux/man-pages/man2/fsync.2.html
+
+## 7. Temporary files
+
+- Temporary files use only the exact .neuralcore-snapshot-*.tmp pattern.
+- They are never treated as slots, even if their contents decode successfully.
+- After acquiring the exclusive lock, save may remove stale regular files matching this exact pattern. It must not follow symlinks, delete unrelated files or touch either slot.
+- If stale-temp cleanup fails, return a typed cleanup error before touching either slot. The previous valid generations remain untouched.
+
+## 8. Fault model and error classification
+
+The implementation must distinguish:
+- write/partial-write failure before replacement: no slot changes; temp is cleaned on ordinary error, or ignored after process crash;
+- file sync failure: no slot changes;
+- atomic replace failure: no success; old active slot remains;
+- Linux parent-directory sync failure after rename: CommitDurabilityUncertain; previous slot remains untouched and load must accept whichever complete supported generation is visible;
+- newest-slot corruption: fallback to older supported valid generation with a RecoveryReport;
+- both slots invalid: fail closed;
+- unsupported future format/schema: fail closed without fallback;
+- equal generation/different digest: ConflictingGeneration;
+- generation overflow: GenerationExhausted;
+- lock contention: StoreBusy.
+
+No error path may delete or overwrite the only known-good slot.
+
+## 9. Test and benchmark strategy
+
+- At least 100 deterministic fixed-seed network fixtures, generated from the frozen M05-002 vector manifest.
+- Real temp-directory integration tests for first save, alternating slots, load, fallback, both-invalid behavior, unsupported-version behavior, generation conflicts and bounded reads.
+- Fault injection at write, file-sync, replace and directory-sync boundaries, plus subprocess termination at crash windows. After every injected interruption, at least one previously committed valid generation must remain loadable.
+- Lock tests cover shared-reader compatibility, exclusive-writer contention, StoreBusy and OS lock release after child-process termination.
+- Exact CI on Windows 2025 and Ubuntu 24.04.
+- Disk benchmark reports fixture sizes, filesystem, encoded bytes, save/load median and p95; no universal latency threshold is claimed.
+
+## 10. Non-goals
+
+No M05-003 migration registry/rollback, M05-004 runtime migration, cloud sync, distributed consensus, multi-host/network filesystem guarantee, encryption or authentication. Physical power-loss behavior cannot be fully proven by hosted CI; platform durability APIs, deterministic fault injection and subprocess termination are the required evidence.

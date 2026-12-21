@@ -20,9 +20,9 @@ This task is M05-002 only. It does not implement schema migration (M05-003), run
 2. Initial save writes generation 1 to slot A. Every later save chooses only the inactive/older slot and increments the highest valid generation with checked arithmetic.
 3. Never overwrite the only known-good slot. If both slots are missing, initialize. If one slot is valid and the other is missing/corrupt, write only the missing/corrupt slot. If both are invalid (not simply missing), fail closed without replacing either.
 4. A corrupt newest slot may fall back to the older supported valid slot with a structured RecoveryReport. A valid envelope with an unsupported future format/schema must fail closed; do not silently downgrade to an older schema.
-5. If both slots have the same generation but different payload digests, return a typed generation-conflict error. Identical same-generation duplicates may be treated deterministically and the other slot selected for the next write.
+5. If both slots have the same generation but different payload digests, return a typed generation-conflict error. Identical same-generation duplicates select slot A deterministically and slot B is the next write target.
 6. Save protocol: encode and decode-validate the complete next envelope before touching a slot; create a temp file in the same directory; write all bytes; File::sync_all; atomically replace only the inactive slot; on Linux sync the parent directory after rename; on Windows use MoveFileExW with MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH. Return success only after the required platform durability step. If directory durability fails after replacement, return a typed uncertain-commit error while preserving the other slot.
-7. Use a persistent lock file with Rust std::fs::File shared/exclusive OS locks: load obtains a shared lock; save obtains an exclusive non-blocking lock and returns StoreBusy if held. OS releases locks when process handles close/crash; never delete the lock file. All cooperating writers must use SnapshotStore.
+7. Use a persistent .neuralcore-snapshot.lock file with Rust std::fs::File::try_lock_shared / try_lock OS locks: load obtains a shared lock; save obtains an exclusive non-blocking lock and returns StoreBusy if held. OS releases locks when process handles close/crash; never delete the lock file. All cooperating writers must use SnapshotStore.
 8. Read each slot with a hard envelope-size bound before allocating the file buffer; reject non-regular slot files. The storage directory must be local and application-controlled; network filesystems and non-cooperating external writers are unsupported.
 9. Ignore incomplete temp files during load. Under the exclusive writer lock, clean only files matching this store's exact temp prefix/suffix; never delete either slot or unrelated files.
 10. Keep SnapshotCodec v1 byte format and canonical M05-SNAP-001 fingerprint unchanged. No schema migration in this task.
@@ -30,11 +30,11 @@ This task is M05-002 only. It does not implement schema migration (M05-003), run
 ## 3. Planned API and implementation boundary
 
 - Add SnapshotStore and typed store/report/error types under src/persistence/.
-- Proposed API: open(directory, limits), load() -> RestoredNetwork + RecoveryReport, save(config, graph, lif_models) -> CommitReport.
+- Proposed API: SnapshotStore::open(directory, limits) -> Result<SnapshotStore>; load() -> Result<Option<LoadedSnapshot>, SnapshotStoreError>; save(config, graph, lif_models) -> Result<CommitReport, SnapshotStoreError>. LoadedSnapshot contains RestoredNetwork plus RecoveryReport.
 - Keep all slot-selection, lock, temp-write, replacement and recovery logic private to persistence.
 - Use existing SnapshotCodec encode/decode and SnapshotLimits; do not duplicate serialization or validation logic.
-- Use std::fs::File::try_lock_shared / try_lock (Rust 1.89+; project toolchain is newer) rather than adding a locking dependency. Record official platform behavior in ADR-018.
-- Add platform-specific Windows MoveFileExW wrapper using the existing Windows API dependency family; no new third-party dependency is planned.
+- Use std::fs::File::try_lock_shared / try_lock (stable since Rust 1.89; project rust-version is 1.100) rather than adding a locking dependency. Record official platform behavior in ADR-018.
+- Use the already planned tempfile crate for secure same-directory temp creation and a Windows-only windows-sys binding for MoveFileExW, after exact version/license review. No fs2 or other locking dependency is planned.
 - Do not expose raw file paths or OS handles in the snapshot wire format.
 
 ## 4. Allowed paths

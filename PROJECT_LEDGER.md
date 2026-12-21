@@ -22,7 +22,7 @@
 
 - **M04-001** — COMPLETE / ACCEPTED / MERGED（PR #45；merge commit ce733cda；post-merge Documentation/Rust CI and Repository Backup PASS）。
 - **M05-001** — COMPLETE / ACCEPTED / MERGED（PR #50; merge 19221969a951dd88eefa6fd8519a6b1228259350; post-merge Docs #50754702903, Rust #50754703040 and Backup #50754702923 PASS; 100 tests per OS）。
-- **M05-002** — IN_PROGRESS（planning only; branch feat/M05-002-atomic-two-slot-store; freeze Task Brief/ADR-018/fault vectors/Planning Gate before source implementation）。
+- **M05-002** — IN_PROGRESS（planning only; branch feat/M05-002-atomic-two-slot-store; Task Brief/ADR-018/fault vectors drafted; Planning Gate pending, no source implementation）。
 - Active checkpoint：workstreams/M05-002.md
 - Completed M05-001 checkpoint：workstreams/M05-001.md
 - Recovery policy：docs/AI_INTERRUPTION_RECOVERY.md
@@ -31,7 +31,7 @@
 - M04 final merged PR：https://github.com/seacanfly/NeuralCore/pull/45
 - Historical PR #14：https://github.com/seacanfly/NeuralCore/pull/14 (diverged; do not merge as-is)
 - M05-001 closeout：workstreams/M05-001.md；Task Brief：tasks/M05-001-versioned-state-persistence.md；Gate docs in docs/gates/.
-- M05-002 planning：workstreams/M05-002.md；Task Brief：tasks/M05-002-atomic-two-slot-store.md；ADR-018 and fault vectors to be frozen.
+- M05-002 planning：workstreams/M05-002.md；Task Brief：tasks/M05-002-atomic-two-slot-store.md；ADR-018／fault vectors drafted; Planning Gate pending.
 - M05 Planning Gate：docs/gates/M05_PLANNING_GATE_REVIEW_2026-12-21.md — PASS。
 - M05-001 merged PR：https://github.com/seacanfly/NeuralCore/pull/50
 - Optional AI Auto Resume PR #51 remains open and mergeability false after main advanced; it is not a prerequisite for M05-002.
