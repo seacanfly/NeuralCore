@@ -1,6 +1,6 @@
 # M05-003 Schema Migration and Rollback Reference Vectors
 
-- Version: 0.2.0 FROZEN FOR PLANNING GATE REVIEW (Planning Gate not yet accepted)
+- Version: 0.2.0 FROZEN; M05-003 Planning Gate ACCEPTED in PR #54; source implementation remains locked until merge to main.
 - Task: M05-003
 - Parent fixture: `docs/benchmarks/M05-001-persistence-reference-vectors.md` v1.0.0
 - Parent ADR: ADR-017 §7
