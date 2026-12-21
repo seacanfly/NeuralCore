@@ -785,8 +785,6 @@ fn replace_slot(
     temporary: &Path,
     destination: &Path,
 ) -> Result<DurabilityConfirmation, ReplaceFailure> {
-    #[cfg(test)]
-    test_failpoint("replace_operation").map_err(ReplaceFailure::BeforePublish)?;
     use std::iter::once;
     use std::os::windows::ffi::OsStrExt;
     use windows_sys::Win32::Storage::FileSystem::{
