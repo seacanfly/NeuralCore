@@ -29,7 +29,7 @@ Fixture construction order and draw rules:
 7. For continuation steps 1 through 8, in ascending neuron ID order draw one external current per neuron as (next_u64() mod 2001 - 1000) centi-nA. Drain events due at that step, add each signed event current to its target neuron's external current, then step each LIF model exactly once in ascending ID order. Schedule a graph spike for each model that emits a spike at that step.
 8. Compare exact delivered event order, graph statistics, next event ID, pending-event state and every LIF dynamic state after each step.
 
-The fixture generator must never use wall-clock time, OS randomness, unordered-map iteration or platform-dependent float formatting. Use BTreeSet/BTreeMap for deterministic uniqueness and traversal. All arithmetic in the generator uses wrapping u64 where specified.
+The fixture generator must never use wall-clock time, OS randomness, unordered-map iteration or platform-dependent float formatting. Use BTreeSet/BTreeMap for deterministic uniqueness and traversal. All PRNG arithmetic uses wrapping u64 where specified. Weight is computed from the integer numerator before conversion to f64; external-current subtraction is performed after conversion to signed i64.
 
 ## 2. Required store round-trip matrix
 
@@ -85,6 +85,8 @@ A slot with an unsupported format/schema is not ordinary corruption. It must not
 | F-17 | Exact-prefix stale-temp cleanup returns an I/O error | typed cleanup error | no slot is touched; existing active generation remains loadable |
 | F-18 | Load attempts shared lock while another handle holds exclusive writer lock | StoreBusy | no slot read occurs until caller retries |
 | F-19 | Save attempts exclusive lock while one or more shared readers hold the lock | StoreBusy | no slot is touched; readers complete normally |
+| F-20 | A slot path is a symlink or non-regular file while the other slot is valid | fallback with RecoveryReport | symlink/non-regular entry is never followed; valid slot remains loadable |
+| F-21 | A slot path is a symlink or non-regular file and no valid other slot exists | fail closed | no write or deletion occurs; unrelated target is untouched |
 | F-15 | Initial save crashes before atomic replace | process exits | no slot is published; load returns None; retry initializes generation 1 in slot A |
 | F-16 | Initial save crashes after atomic replace but before Linux directory sync | process exits | no prior generation exists; after restart load returns either None or a complete valid generation 1, never a partial slot; retry follows the observed state |
 
@@ -92,7 +94,7 @@ Crash points F-01/F-02/F-03/F-06/F-08/F-11/F-15/F-16 must use a child process te
 
 ## 5. File and path safety vectors
 
-- Reject a slot path that is not a regular file; never follow symlinks as slot contents.
+- Reject a slot path that is not a regular file; never follow symlinks as slot contents. If the other slot is valid, return it with a RecoveryReport; if no valid slot exists, fail closed without modifying the path.
 - Reject file length above header + configured maximum before allocating a full buffer; bounded read must also cap bytes if the file grows after metadata inspection.
 - Ignore all files except the two exact slot names.
 - Temporary cleanup may match only .neuralcore-snapshot-*.tmp regular files while holding the exclusive lock.

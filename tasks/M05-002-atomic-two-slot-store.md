@@ -92,7 +92,7 @@ Implementation phase after Planning Gate ACCEPTED:
 - No encryption/authentication; SHA-256 detects accidental corruption only.
 - No cleanup or deletion of either generation slot beyond replacing the inactive slot.
 - Physical power-loss behavior cannot be fully proven by hosted CI; platform API semantics plus deterministic fault injection and subprocess crash tests are required evidence.
-- The store lock is cooperative/advisory; direct external writers that ignore the lock are unsupported.
+- The store lock is cooperative/advisory; direct external writers that ignore the lock are unsupported. Slot symlinks/non-regular files are rejected as invalid slot candidates; if the other slot is valid, return it with a recovery warning, otherwise fail closed.
 
 ## 8. Planning Gate rule
 
