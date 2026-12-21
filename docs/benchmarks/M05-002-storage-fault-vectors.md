@@ -6,8 +6,8 @@
 - Generator: deterministic SplitMix64; no external RNG dependency
 - Base seed: 0x4E4353304D303532
 - Fixture count: 100
-- Generator manifest identity: NeuralCore:M05-002:SplitMix64:v1:seed=0x4E4353304D303532:count=100:neurons=1..24:synapses=0..48:pair-attempts=128:weight=100..10000/10000:delay=1..5:pending=0..min(10,n):lif=per-neuron-default:continuation=8steps:external-current=-1000..1000-centi-nA
-- SHA-256 of the exact manifest identity string (UTF-8, no trailing newline): 3e8a4461b2d840b33f4de75fe11bf0b74f78ff8291017b06535fb76231d913d8
+- Generator manifest identity: NeuralCore:M05-002:SplitMix64:v1:seed=0x4E4353304D303532:count=100:neurons=1..24:synapses=0..48:pair-attempts=128:weight=100..10000/10000:delay=1..5:pending=0..min(10,n):lif=M02-001-canonical:dt1ms:tau10ms:restreset-65mV:threshold-50mV:R100MOhm:refractory2ms:initial-65mV-at-0ms:continuation=8steps:external-current=-1000..1000-centi-nA
+- SHA-256 of the exact manifest identity string (UTF-8, no trailing newline): b1ab58ef80acab1ea00d05955271ba5d989f1f10efae133e522734de0716f5e7
 
 ## 1. Deterministic fixture generator
 
