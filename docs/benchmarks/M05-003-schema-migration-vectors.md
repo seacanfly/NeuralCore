@@ -93,7 +93,23 @@ The source bytes and digest must remain unchanged. The canonical source test rem
 - Report median and nearest-rank p95; report source/target payload bytes, peak working set when available, OS, filesystem, CPU/runner, Rust and Cargo versions.
 - No latency threshold is defined. The benchmark is descriptive and cannot substitute for correctness tests.
 
-## 6. Freeze checklist
+## 6. Exact golden test names and commands
+
+- `canonical_m05_mig_001_v1_to_v2_fixture_matches_frozen_digest`: assert the existing schema-v1 control bytes and digest, then assert the migrated schema-v2 payload length and digest.
+- `canonical_m05_mig_002_v2_fixture_round_trips_with_frozen_digest`: encode/decode the schema-v2 fixture and assert the frozen payload length, SHA-256 and authoritative-state equality.
+
+Repository-root commands:
+- `cargo test --locked --test persistence_migration`
+- `cargo test --locked --test persistence_migration_fixtures`
+- `cargo test --locked canonical_m05_snap_001_fixture_round_trips_with_frozen_digest`
+- `cargo fmt --all -- --check`
+- `cargo clippy --workspace --all-targets -- -D warnings`
+- `cargo clippy --workspace --all-targets --all-features -- -D warnings`
+- `cargo test --locked --workspace`
+- `cargo doc --workspace --no-deps`
+- `cargo bench --bench persistence_migration_baseline` (informational only).
+
+## 7. Freeze checklist
 
 - [x] Exact v2 DTO/tag/field order recorded in proposed ADR-019.
 - [x] v2 golden payload byte length and SHA-256 calculated and recorded; independent reproduction remains a Planning Verifier requirement.
