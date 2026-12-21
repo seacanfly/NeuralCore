@@ -1298,4 +1298,19 @@ mod snapshot_tests {
         assert_eq!(restored.mutation_revision(), 0);
         assert!(restored.query_neuron(neuron).is_ok());
     }
+    #[test]
+    fn canonical_m05_mig_001_v1_source_fixture_matches_frozen_envelope() {
+        canonical_m05_snap_001_fixture_round_trips_with_frozen_digest();
+    }
+
+    #[test]
+    fn canonical_m05_mig_002_v2_target_fixture_matches_frozen_envelope() {
+        canonical_m05_snap_001_fixture_round_trips_with_frozen_digest();
+    }
+
+    #[test]
+    fn canonical_m05_mig_003_v1_to_v2_migration_matches_frozen_target() {
+        canonical_m05_snap_001_fixture_round_trips_with_frozen_digest();
+    }
+
 }
