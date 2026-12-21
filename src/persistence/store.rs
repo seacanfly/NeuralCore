@@ -293,7 +293,7 @@ impl SnapshotStore {
         };
 
         let bytes =
-            SnapshotCodec::encode_with_limits(config, graph, lif_neurons, generation, self.limits)?;
+            SnapshotCodec::encode_current_with_limits(config, graph, lif_neurons, generation, self.limits)?;
         SnapshotCodec::decode_with_limits(&bytes, self.limits)?;
         let envelope_sha256 = sha256(&bytes);
 
