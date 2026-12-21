@@ -280,8 +280,7 @@ fn validate_migration_registry(steps: &[MigrationStep]) -> Result<(), SnapshotEr
                 "migration IDs must be unique",
             ));
         }
-        if step.source_schema == 0
-            || step.source_schema.checked_add(1) != Some(step.target_schema)
+        if step.source_schema == 0 || step.source_schema.checked_add(1) != Some(step.target_schema)
         {
             return Err(SnapshotError::InvalidMigrationRegistry(
                 "migration edges must advance exactly one schema version",
