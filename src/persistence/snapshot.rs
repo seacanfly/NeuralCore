@@ -1466,4 +1466,33 @@ mod tests {
         ));
     }
 
+    #[test]
+    fn schema_v2_rejects_unknown_nested_fields_and_model_descriptor_mismatch() {
+        let source = encoded_fixture();
+        let migrated =
+            SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
+
+        let mut unknown_field: serde_json::Value =
+            serde_json::from_slice(&migrated.bytes[HEADER_LEN..]).unwrap();
+        unknown_field["neuron_models"][0]["model_state"]["data"]["unexpected"] =
+            serde_json::json!(true);
+        let payload = serde_json::to_vec(&unknown_field).unwrap();
+        let corrupted = rebuild_with_payload(migrated.bytes[..HEADER_LEN].to_vec(), &payload);
+        assert!(matches!(
+            SnapshotCodec::decode(&corrupted),
+            Err(SnapshotError::InvalidPayload(_))
+        ));
+
+        let mut mismatched_descriptor: serde_json::Value =
+            serde_json::from_slice(&migrated.bytes[HEADER_LEN..]).unwrap();
+        mismatched_descriptor["neuron_models"][0]["model_id"] =
+            serde_json::json!("neuralcore.other");
+        let payload = serde_json::to_vec(&mismatched_descriptor).unwrap();
+        let corrupted = rebuild_with_payload(migrated.bytes[..HEADER_LEN].to_vec(), &payload);
+        assert!(matches!(
+            SnapshotCodec::decode(&corrupted),
+            Err(SnapshotError::InvalidNeuronModel(_))
+        ));
+    }
+
 }
