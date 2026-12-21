@@ -113,7 +113,7 @@ The v1 control fingerprint was reproduced before freezing the v2 target. Rust/Se
 | v2 DTO and strict model-state tag | SnapshotPayloadV2, NeuronModelSnapshotV2 and LIF model_state kind/data in src/persistence/snapshot.rs | Implemented; exact-head CI PASS on Ubuntu/Windows |
 | v1/v2 codec | v1 decode preserved; v2 decode and encode_current added | Implemented; exact-head golden tests PASS on Ubuntu/Windows |
 | Codec migration | MigrationReport, MigratedSnapshot and static one-step MigrationRegistry; path validation covers missing, duplicate, ambiguous, backward/skipped, duplicate/empty IDs and max 8 steps | Implemented; registry tests PASS on Ubuntu/Windows |
-| Store integration | SnapshotStore::save writes v2; explicit migrate_to_current commits to inactive slot and preserves source slot; migration pre/post-publish failpoint and crash tests added | Implemented; tests not run |
+| Store integration | SnapshotStore::save writes v2; explicit migrate_to_current commits to inactive slot and preserves source slot; migration pre/post-publish failpoint and crash tests added | Implemented; exact-head Rust CI PASS on Ubuntu/Windows |
 | Exact golden verification | canonical M05-SNAP-001 test now asserts v1 and v2 payload/envelope lengths and SHA-256 | Added; exact-head CI PASS |
 | Remaining | Remaining MIG-001..MIG-023 resource/restore-continuation cases, benchmark, operation guide, Implementation Verifier and Gate | NOT COMPLETE |
 
@@ -140,7 +140,7 @@ Current added/updated test names:
 - schema_v2_rejects_unknown_nested_fields_and_model_descriptor_mismatch
 - canonical_m05_snap_001_fixture_round_trips_with_frozen_digest (includes the v1->v2 migrated-envelope equality assertion)
 
-Exact-head Documentation CI #50884121965 and Rust CI #50884122014 PASS on Ubuntu and Windows for head 076ca978b01a75d93b4bedc9bddb49766ada9567. Rust CI included formatting, workspace compilation, Clippy, unit/integration tests, documentation build and smoke/benchmark operations. Earlier runs found formatting and a missing test import; both were corrected before this passing head. No independent Implementation Verifier or Implementation Gate has run.
+Exact-head Documentation CI #50884640543 and Rust CI #50884640542 PASS on Ubuntu and Windows for head d797c1bf4f44811dbb37e4ce4689e976bdc5dbbe. Rust CI included formatting, workspace compilation, Clippy, unit/integration tests, documentation build and smoke/benchmark operations. Earlier runs found formatting and a missing test import; both were corrected before this passing head. No independent Implementation Verifier or Implementation Gate has run.
 
 ## 10. Next implementation work
 
