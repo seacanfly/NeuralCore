@@ -3,9 +3,9 @@
 //! M02 adds a deterministic single-neuron LIF model and replaceable model
 //! contract. M03 adds sparse graph identity and deterministic delayed event
 //! delivery; M04 adds selective sparse activation; M05 adds versioned in-memory
-//! snapshots and restore. Atomic disk persistence and schema migration remain planned.
+//! snapshots and restore. Atomic disk persistence is implemented by M05-002; schema migration remains planned.
 
-#![forbid(unsafe_code)]
+#![deny(unsafe_code)]
 
 pub mod activation;
 pub mod adapters;
@@ -33,7 +33,10 @@ pub use domain::{
 };
 pub use graph::{GraphSnapshotError, SparseGraph};
 pub use neuron::LifNeuron;
-pub use persistence::{RestoredNetwork, SnapshotCodec, SnapshotError, SnapshotLimits};
+pub use persistence::{
+    CommitReport, DurabilityConfirmation, LoadedSnapshot, RecoveryReport, RestoredNetwork,
+    SnapshotCodec, SnapshotError, SnapshotLimits, SnapshotSlot, SnapshotStore, SnapshotStoreError,
+};
 pub use runtime::NeuralCore;
 pub use simulation::{BatchError, run_sequence};
 

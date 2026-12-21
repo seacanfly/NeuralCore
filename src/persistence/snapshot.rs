@@ -119,7 +119,7 @@ impl Default for SnapshotLimits {
 }
 
 impl SnapshotLimits {
-    fn validate(self) -> Result<(), SnapshotError> {
+    pub(crate) fn validate(self) -> Result<(), SnapshotError> {
         if self.max_payload_bytes > MAX_SNAPSHOT_PAYLOAD_BYTES {
             return Err(SnapshotError::ResourceLimitExceeded(
                 "configured payload limit",

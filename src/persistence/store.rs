@@ -1,0 +1,538 @@
+//! Crash-resilient local two-slot snapshot storage.
+//!
+//! The store delegates all payload encoding and validation to SnapshotCodec v1.
+//! It never overwrites the only known-good generation.
+
+#![allow(unsafe_code)]
+
+use std::error::Error;
+use std::fmt::{Display, Formatter};
+use std::fs::{self, File, OpenOptions};
+use std::io::{self, Read, Write};
+use std::path::{Path, PathBuf};
+
+use sha2::{Digest, Sha256};
+use tempfile::Builder;
+
+use super::snapshot::{RestoredNetwork, SnapshotCodec, SnapshotError, SnapshotLimits};
+
+const SLOT_A_NAME: &str = "snapshot.a.ncs";
+const SLOT_B_NAME: &str = "snapshot.b.ncs";
+const LOCK_NAME: &str = ".neuralcore-snapshot.lock";
+const TEMP_PREFIX: &str = ".neuralcore-snapshot-";
+const TEMP_SUFFIX: &str = ".tmp";
+const ENVELOPE_OVERHEAD: usize = 64;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SnapshotSlot {
+    A,
+    B,
+}
+
+impl SnapshotSlot {
+    fn file_name(self) -> &'static str {
+        match self {
+            Self::A => SLOT_A_NAME,
+            Self::B => SLOT_B_NAME,
+        }
+    }
+
+    fn other(self) -> Self {
+        match self {
+            Self::A => Self::B,
+            Self::B => Self::A,
+        }
+    }
+}
+
+impl Display for SnapshotSlot {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::A => f.write_str("A"),
+            Self::B => f.write_str("B"),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DurabilityConfirmation {
+    LinuxFileAndParentDirectorySync,
+    WindowsMoveFileExWriteThrough,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct RecoveryReport {
+    pub selected_slot: Option<SnapshotSlot>,
+    pub rejected_slot: Option<SnapshotSlot>,
+    pub rejection_reason: Option<String>,
+}
+
+#[derive(Debug)]
+pub struct LoadedSnapshot {
+    pub network: RestoredNetwork,
+    pub slot: SnapshotSlot,
+    /// SHA-256 of the exact selected envelope bytes, including its header/generation.
+    pub envelope_sha256: [u8; 32],
+    pub recovery: RecoveryReport,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CommitReport {
+    pub generation: u64,
+    pub slot: SnapshotSlot,
+    /// SHA-256 of the exact committed envelope bytes, including its header/generation.
+    pub envelope_sha256: [u8; 32],
+    pub durability: DurabilityConfirmation,
+}
+
+#[derive(Debug)]
+pub enum SnapshotStoreError {
+    InvalidLimits(SnapshotError),
+    Snapshot(SnapshotError),
+    Io {
+        operation: &'static str,
+        source: io::Error,
+    },
+    NoValidSnapshot,
+    UnsupportedFormatVersion(u16),
+    UnsupportedSchemaVersion(u16),
+    ConflictingGeneration,
+    GenerationExhausted,
+    StoreBusy,
+    TempCleanupFailed(io::Error),
+    CommitDurabilityUncertain {
+        generation: u64,
+        slot: SnapshotSlot,
+        source: io::Error,
+    },
+}
+
+impl Display for SnapshotStoreError {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::InvalidLimits(error) => write!(f, "invalid snapshot limits: {error}"),
+            Self::Snapshot(error) => Display::fmt(error, f),
+            Self::Io { operation, source } => write!(f, "{operation}: {source}"),
+            Self::NoValidSnapshot => f.write_str("snapshot store contains no valid supported generation"),
+            Self::UnsupportedFormatVersion(version) => {
+                write!(f, "snapshot store contains unsupported format version {version}")
+            }
+            Self::UnsupportedSchemaVersion(version) => {
+                write!(f, "snapshot store contains unsupported schema version {version}")
+            }
+            Self::ConflictingGeneration => {
+                f.write_str("snapshot slots contain conflicting bytes for the same generation")
+            }
+            Self::GenerationExhausted => f.write_str("snapshot generation counter is exhausted"),
+            Self::StoreBusy => f.write_str("snapshot store is busy"),
+            Self::TempCleanupFailed(error) => write!(f, "stale snapshot temp-file cleanup failed: {error}"),
+            Self::CommitDurabilityUncertain { generation, slot, source } => write!(
+                f,
+                "generation {generation} was published to slot {slot}, but durability confirmation failed: {source}"
+            ),
+        }
+    }
+}
+
+impl Error for SnapshotStoreError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        match self {
+            Self::InvalidLimits(error) | Self::Snapshot(error) => Some(error),
+            Self::Io { source, .. }
+            | Self::TempCleanupFailed(source)
+            | Self::CommitDurabilityUncertain { source, .. } => Some(source),
+            _ => None,
+        }
+    }
+}
+
+impl From<SnapshotError> for SnapshotStoreError {
+    fn from(value: SnapshotError) -> Self {
+        Self::Snapshot(value)
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct SnapshotStore {
+    directory: PathBuf,
+    limits: SnapshotLimits,
+    max_envelope_bytes: usize,
+}
+
+impl SnapshotStore {
+    /// Open an existing, application-controlled local directory.
+    ///
+    /// The directory must already exist and be durably established. This method
+    /// validates all limits before inspecting the path and never creates it.
+    pub fn open(
+        directory: impl AsRef<Path>,
+        limits: SnapshotLimits,
+    ) -> Result<Self, SnapshotStoreError> {
+        limits
+            .validate()
+            .map_err(SnapshotStoreError::InvalidLimits)?;
+        let max_envelope_bytes = limits
+            .max_payload_bytes
+            .checked_add(ENVELOPE_OVERHEAD)
+            .ok_or_else(|| SnapshotStoreError::InvalidLimits(SnapshotError::ResourceLimitExceeded(
+                "configured envelope limit",
+            )))?;
+        let directory = fs::canonicalize(directory).map_err(|source| SnapshotStoreError::Io {
+            operation: "canonicalize snapshot directory",
+            source,
+        })?;
+        let metadata = fs::metadata(&directory).map_err(|source| SnapshotStoreError::Io {
+            operation: "inspect snapshot directory",
+            source,
+        })?;
+        if !metadata.is_dir() {
+            return Err(SnapshotStoreError::Io {
+                operation: "open snapshot directory",
+                source: io::Error::new(io::ErrorKind::InvalidInput, "path is not a directory"),
+            });
+        }
+        Ok(Self {
+            directory,
+            limits,
+            max_envelope_bytes,
+        })
+    }
+
+    /// Load the newest valid supported generation under a shared OS file lock.
+    pub fn load(&self) -> Result<Option<LoadedSnapshot>, SnapshotStoreError> {
+        let _lock = self.acquire_lock(false)?;
+        let (a, b) = self.inspect_slots()?;
+        let Some((active, recovery)) = select_active(&a, &b)? else {
+            return Ok(None);
+        };
+        let slot = active.slot;
+        let envelope_sha256 = sha256(&active.bytes);
+        Ok(Some(LoadedSnapshot {
+            network: active.network,
+            slot,
+            envelope_sha256,
+            recovery: RecoveryReport {
+                selected_slot: Some(slot),
+                rejected_slot: recovery.as_ref().map(|(rejected, _)| *rejected),
+                rejection_reason: recovery.map(|(_, reason)| reason),
+            },
+        }))
+    }
+
+    /// Commit a new generation without modifying the currently active slot.
+    pub fn save(
+        &self,
+        config: &crate::domain::CoreConfig,
+        graph: &crate::graph::SparseGraph,
+        lif_neurons: &std::collections::BTreeMap<crate::domain::NeuronId, crate::neuron::LifNeuron>,
+    ) -> Result<CommitReport, SnapshotStoreError> {
+        let _lock = self.acquire_lock(true)?;
+        self.cleanup_stale_temps()?;
+        let (a, b) = self.inspect_slots()?;
+        let (generation, target) = match select_active(&a, &b)? {
+            Some((active, _)) => (
+                active
+                    .network
+                    .generation
+                    .checked_add(1)
+                    .ok_or(SnapshotStoreError::GenerationExhausted)?,
+                active.slot.other(),
+            ),
+            None => (1, SnapshotSlot::A),
+        };
+
+        let bytes = SnapshotCodec::encode_with_limits(
+            config,
+            graph,
+            lif_neurons,
+            generation,
+            self.limits,
+        )?;
+        SnapshotCodec::decode_with_limits(&bytes, self.limits)?;
+        let envelope_sha256 = sha256(&bytes);
+
+        let mut temporary = Builder::new()
+            .prefix(TEMP_PREFIX)
+            .suffix(TEMP_SUFFIX)
+            .tempfile_in(&self.directory)
+            .map_err(|source| SnapshotStoreError::Io {
+                operation: "create same-directory snapshot temporary file",
+                source,
+            })?;
+        temporary
+            .write_all(&bytes)
+            .map_err(|source| SnapshotStoreError::Io {
+                operation: "write snapshot temporary file",
+                source,
+            })?;
+        temporary
+            .as_file()
+            .sync_all()
+            .map_err(|source| SnapshotStoreError::Io {
+                operation: "sync snapshot temporary file",
+                source,
+            })?;
+
+        // into_temp_path closes the file handle before the platform replacement.
+        let temporary_path = temporary.into_temp_path();
+        let destination = self.slot_path(target);
+        let durability = replace_slot(&temporary_path, &destination).map_err(|source| {
+            SnapshotStoreError::Io {
+                operation: "atomically replace inactive snapshot slot",
+                source,
+            }
+        })?;
+
+        Ok(CommitReport {
+            generation,
+            slot: target,
+            envelope_sha256,
+            durability,
+        })
+    }
+
+    fn slot_path(&self, slot: SnapshotSlot) -> PathBuf {
+        self.directory.join(slot.file_name())
+    }
+
+    fn acquire_lock(&self, exclusive: bool) -> Result<File, SnapshotStoreError> {
+        let path = self.directory.join(LOCK_NAME);
+        let file = OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(path)
+            .map_err(|source| SnapshotStoreError::Io {
+                operation: "open snapshot lock file",
+                source,
+            })?;
+        let result = if exclusive {
+            file.try_lock()
+        } else {
+            file.try_lock_shared()
+        };
+        match result {
+            Ok(()) => Ok(file),
+            Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
+                Err(SnapshotStoreError::StoreBusy)
+            }
+            Err(source) => Err(SnapshotStoreError::Io {
+                operation: "acquire snapshot OS file lock",
+                source,
+            }),
+        }
+    }
+
+    fn inspect_slots(&self) -> Result<(SlotState, SlotState), SnapshotStoreError> {
+        Ok((
+            self.inspect_slot(SnapshotSlot::A)?,
+            self.inspect_slot(SnapshotSlot::B)?,
+        ))
+    }
+
+    fn inspect_slot(&self, slot: SnapshotSlot) -> Result<SlotState, SnapshotStoreError> {
+        let path = self.slot_path(slot);
+        let metadata = match fs::symlink_metadata(&path) {
+            Ok(metadata) => metadata,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(SlotState::Missing),
+            Err(source) => {
+                return Err(SnapshotStoreError::Io {
+                    operation: "inspect snapshot slot without following symlinks",
+                    source,
+                });
+            }
+        };
+        if metadata.file_type().is_symlink() || !metadata.file_type().is_file() {
+            return Ok(SlotState::Invalid("slot is not a regular non-symlink file".to_owned()));
+        }
+        if metadata.len() > self.max_envelope_bytes as u64 {
+            return Ok(SlotState::Invalid(format!(
+                "slot length {} exceeds configured envelope limit {}",
+                metadata.len(),
+                self.max_envelope_bytes
+            )));
+        }
+
+        let file = File::open(&path).map_err(|source| SnapshotStoreError::Io {
+            operation: "open snapshot slot",
+            source,
+        })?;
+        let read_limit = self
+            .max_envelope_bytes
+            .checked_add(1)
+            .ok_or_else(|| SnapshotStoreError::Io {
+                operation: "calculate bounded snapshot read limit",
+                source: io::Error::new(io::ErrorKind::InvalidInput, "snapshot read limit overflow"),
+            })?;
+        let mut bytes = Vec::with_capacity((metadata.len() as usize).min(read_limit));
+        file.take(read_limit as u64)
+            .read_to_end(&mut bytes)
+            .map_err(|source| SnapshotStoreError::Io {
+                operation: "read bounded snapshot slot",
+                source,
+            })?;
+        if bytes.len() > self.max_envelope_bytes {
+            return Ok(SlotState::Invalid(
+                "slot grew beyond configured envelope limit while being read".to_owned(),
+            ));
+        }
+
+        match SnapshotCodec::decode_with_limits(&bytes, self.limits) {
+            Ok(network) => Ok(SlotState::Valid(ValidSlot { slot, bytes, network })),
+            Err(SnapshotError::UnsupportedFormatVersion(version)) => {
+                Ok(SlotState::UnsupportedFormat(version))
+            }
+            Err(SnapshotError::UnsupportedSchemaVersion(version)) => {
+                Ok(SlotState::UnsupportedSchema(version))
+            }
+            Err(error) => Ok(SlotState::Invalid(error.to_string())),
+        }
+    }
+
+    fn cleanup_stale_temps(&self) -> Result<(), SnapshotStoreError> {
+        let entries = fs::read_dir(&self.directory).map_err(SnapshotStoreError::TempCleanupFailed)?;
+        for entry in entries {
+            let entry = entry.map_err(SnapshotStoreError::TempCleanupFailed)?;
+            let name = entry.file_name();
+            let name = name.to_string_lossy();
+            if !name.starts_with(TEMP_PREFIX) || !name.ends_with(TEMP_SUFFIX) {
+                continue;
+            }
+            let path = entry.path();
+            let metadata = fs::symlink_metadata(&path)
+                .map_err(SnapshotStoreError::TempCleanupFailed)?;
+            if metadata.file_type().is_file() && !metadata.file_type().is_symlink() {
+                fs::remove_file(path).map_err(SnapshotStoreError::TempCleanupFailed)?;
+            }
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug)]
+struct ValidSlot {
+    slot: SnapshotSlot,
+    bytes: Vec<u8>,
+    network: RestoredNetwork,
+}
+
+#[derive(Debug)]
+enum SlotState {
+    Missing,
+    Invalid(String),
+    UnsupportedFormat(u16),
+    UnsupportedSchema(u16),
+    Valid(ValidSlot),
+}
+
+fn select_active<'a>(
+    a: &'a SlotState,
+    b: &'a SlotState,
+) -> Result<Option<(&'a ValidSlot, Option<(SnapshotSlot, String)>)>, SnapshotStoreError> {
+    for state in [a, b] {
+        match state {
+            SlotState::UnsupportedFormat(version) => {
+                return Err(SnapshotStoreError::UnsupportedFormatVersion(*version));
+            }
+            SlotState::UnsupportedSchema(version) => {
+                return Err(SnapshotStoreError::UnsupportedSchemaVersion(*version));
+            }
+            _ => {}
+        }
+    }
+
+    let valid_a = match a {
+        SlotState::Valid(valid) => Some(valid),
+        _ => None,
+    };
+    let valid_b = match b {
+        SlotState::Valid(valid) => Some(valid),
+        _ => None,
+    };
+    match (valid_a, valid_b) {
+        (None, None) if matches!(a, SlotState::Missing) && matches!(b, SlotState::Missing) => {
+            Ok(None)
+        }
+        (None, None) => Err(SnapshotStoreError::NoValidSnapshot),
+        (Some(active), None) => Ok(Some((
+            active,
+            invalid_reason(b).map(|reason| (SnapshotSlot::B, reason)),
+        ))),
+        (None, Some(active)) => Ok(Some((
+            active,
+            invalid_reason(a).map(|reason| (SnapshotSlot::A, reason)),
+        ))),
+        (Some(left), Some(right)) if left.network.generation > right.network.generation => {
+            Ok(Some((left, None)))
+        }
+        (Some(left), Some(right)) if right.network.generation > left.network.generation => {
+            Ok(Some((right, None)))
+        }
+        (Some(left), Some(right)) if left.bytes == right.bytes => Ok(Some((left, None))),
+        (Some(_), Some(_)) => Err(SnapshotStoreError::ConflictingGeneration),
+    }
+}
+
+fn invalid_reason(state: &SlotState) -> Option<String> {
+    match state {
+        SlotState::Invalid(reason) => Some(reason.clone()),
+        _ => None,
+    }
+}
+
+fn sha256(bytes: &[u8]) -> [u8; 32] {
+    Sha256::digest(bytes).into()
+}
+
+#[cfg(target_os = "linux")]
+fn replace_slot(
+    temporary: &Path,
+    destination: &Path,
+) -> io::Result<DurabilityConfirmation> {
+    fs::rename(temporary, destination)?;
+    File::open(destination.parent().expect("slot path always has a parent"))?.sync_all()?;
+    Ok(DurabilityConfirmation::LinuxFileAndParentDirectorySync)
+}
+
+#[cfg(windows)]
+fn replace_slot(
+    temporary: &Path,
+    destination: &Path,
+) -> io::Result<DurabilityConfirmation> {
+    use std::iter::once;
+    use std::os::windows::ffi::OsStrExt;
+    use windows_sys::Win32::Storage::FileSystem::{
+        MoveFileExW, MOVEFILE_REPLACE_EXISTING, MOVEFILE_WRITE_THROUGH,
+    };
+
+    let source_wide: Vec<u16> = temporary.as_os_str().encode_wide().chain(once(0)).collect();
+    let destination_wide: Vec<u16> = destination.as_os_str().encode_wide().chain(once(0)).collect();
+    // SAFETY: both vectors are NUL-terminated UTF-16 buffers that remain alive and
+    // immutable for the complete synchronous call. The pointers reference valid
+    // readable memory, the API does not retain them, and only the documented
+    // replace-existing/write-through flags are supplied.
+    let succeeded = unsafe {
+        MoveFileExW(
+            source_wide.as_ptr(),
+            destination_wide.as_ptr(),
+            MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH,
+        )
+    };
+    if succeeded == 0 {
+        // Capture the thread's last OS error immediately after the failed call.
+        return Err(io::Error::last_os_error());
+    }
+    Ok(DurabilityConfirmation::WindowsMoveFileExWriteThrough)
+}
+
+#[cfg(not(any(target_os = "linux", windows)))]
+fn replace_slot(
+    _temporary: &Path,
+    _destination: &Path,
+) -> io::Result<DurabilityConfirmation> {
+    Err(io::Error::new(
+        io::ErrorKind::Unsupported,
+        "M05-002 durability is supported only on Linux and Windows",
+    ))
+}
