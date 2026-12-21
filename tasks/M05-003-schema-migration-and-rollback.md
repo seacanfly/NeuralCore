@@ -51,27 +51,41 @@ The v2 canonical fixture is now frozen in the vector manifest: payload 2,700 byt
 
 | Test ID | Required behavior | Why this test exists |
 |---|---|---|
-| MIG-001 | Decode the frozen M05-SNAP-001 schema-v1 fixture through v1->v2 and restore exact graph/LIF state | Prevent losing or changing existing persisted user data |
-| MIG-002 | Verify every neuron/synapse ID, allocator generation/free-list order, pending event ID/order and LIF float bit pattern is unchanged | Catch subtle state corruption that graph counts alone miss |
-| MIG-003 | Repeated migration of the same v1 bytes produces byte-identical v2 payload bytes and the frozen v2 digest | Guarantee deterministic migration and reproducible backups |
-| MIG-004 | Encode/decode current schema v2 round-trips to identical authoritative state | Verify the new current format independently of migration |
-| MIG-005 | Registry resolves only the exact supported forward chain; missing edge, cycle, duplicate edge and backward edge are rejected | Prevent ambiguous or unsafe migration paths |
-| MIG-006 | Unknown future schema and unsupported older schema fail closed, even when another older slot is valid | Prevent silent downgrade or misinterpretation |
-| MIG-007 | Invalid migrated DTO, stale reference, invalid model descriptor and resource-limit overflow are rejected before disk writes | Prevent partial or unbounded migration |
-| MIG-008 | Successful store migration writes only the inactive slot at generation N+1 and preserves the prior slot byte-for-byte | Preserve the previous known-good generation |
-| MIG-009 | Migration failure before replacement leaves both slots byte-for-byte unchanged | Prove failure atomicity |
-| MIG-010 | Post-replacement durability failure returns CommitDurabilityUncertain while the untouched previous slot remains recoverable | Make ambiguous commit outcomes explicit |
-| MIG-011 | Migration of an already-current schema is a no-op with no generation increment or disk write | Make the operation safely repeatable |
-| MIG-012 | Rollback restores the previous generation's authoritative state as a new current-schema generation | Provide a deterministic recovery path after a bad migration/state update |
-| MIG-013 | Rollback with only one valid generation returns a typed no-previous-generation error and changes no bytes | Prevent accidental destructive rollback |
-| MIG-014 | A failed migration/rollback does not mutate an already-live graph or model map | Preserve all-or-nothing restore semantics |
-| MIG-015 | Windows 2025 and Ubuntu 24.04 execute the same frozen migration/rollback cases | Prevent platform-specific persistence regressions |
+| MIG-001 | `schema_v1_migrates_to_v2_without_state_loss` | Decode the frozen M05-SNAP-001 schema-v1 fixture through v1->v2 and restore exact graph/LIF state | Prevent losing or changing existing persisted user data |
+| MIG-002 | `schema_v1_migration_preserves_allocator_events_and_lif_bits` | Verify every neuron/synapse ID, allocator generation/free-list order, pending event ID/order and LIF float bit pattern is unchanged | Catch subtle state corruption that graph counts alone miss |
+| MIG-003 | `schema_v1_migration_is_byte_deterministic_and_matches_v2_golden` | Repeated migration of the same v1 bytes produces byte-identical v2 payload bytes and the frozen v2 digest | Guarantee deterministic migration and reproducible backups |
+| MIG-004 | `schema_v2_round_trips_canonical_fixture_with_frozen_digest` | Encode/decode current schema v2 round-trips to identical authoritative state | Verify the new current format independently of migration |
+| MIG-005 | `migration_registry_rejects_missing_duplicate_cyclic_and_backward_edges` | Registry resolves only the exact supported forward chain; missing edge, cycle, duplicate edge and backward edge are rejected | Prevent ambiguous or unsafe migration paths |
+| MIG-006 | `unsupported_future_or_older_schema_fails_closed_without_downgrade` | Unknown future schema and unsupported older schema fail closed, even when another older slot is valid | Prevent silent downgrade or misinterpretation |
+| MIG-007 | `migration_rejects_invalid_reference_model_and_resource_limits_before_write` | Invalid migrated DTO, stale reference, invalid model descriptor and resource-limit overflow are rejected before disk writes | Prevent partial or unbounded migration |
+| MIG-008 | `store_migration_commits_to_inactive_slot_and_preserves_old_generation` | Successful store migration writes only the inactive slot at generation N+1 and preserves the prior slot byte-for-byte | Preserve the previous known-good generation |
+| MIG-009 | `migration_failure_before_replace_preserves_both_slots` | Migration failure before replacement leaves both slots byte-for-byte unchanged | Prove failure atomicity |
+| MIG-010 | `post_replace_durability_failure_reports_uncertain_and_preserves_previous_slot` | Post-replacement durability failure returns CommitDurabilityUncertain while the untouched previous slot remains recoverable | Make ambiguous commit outcomes explicit |
+| MIG-011 | `migrating_current_schema_is_noop_without_generation_increment` | Migration of an already-current schema is a no-op with no generation increment or disk write | Make the operation safely repeatable |
+| MIG-012 | `rollback_restores_previous_state_as_new_current_schema_generation` | Rollback restores the previous generation's authoritative state as a new current-schema generation | Provide a deterministic recovery path after a bad migration/state update |
+| MIG-013 | `rollback_without_previous_generation_is_non_destructive` | Rollback with only one valid generation returns a typed no-previous-generation error and changes no bytes | Prevent accidental destructive rollback |
+| MIG-014 | `failed_migration_does_not_mutate_live_network` | A failed migration/rollback does not mutate an already-live graph or model map | Preserve all-or-nothing restore semantics |
+| MIG-015 | `migration_and_rollback_contracts_pass_on_supported_platforms` | Windows 2025 and Ubuntu 24.04 execute the same frozen migration/rollback cases | Prevent platform-specific persistence regressions |
 
 ### Benchmark
 - Reuse deterministic 1k and 10k network fixtures.
 - Five warm-ups and at least 100 measured v1->v2 migration cycles per fixture size.
 - Report OS, filesystem, CPU/runner, Rust/Cargo versions, payload bytes, median/p95 time and peak working set where available.
 - No latency SLA is defined; this is an informational baseline, not a pass threshold.
+
+### Exact test commands (Repository root)
+
+- `cargo test --locked --test persistence_migration` — run MIG-001..MIG-015 integration tests.
+- `cargo test --locked persistence_migration_fixtures` — run the v1/v2 golden fixture tests.
+- `cargo test --locked canonical_m05_snap_001_fixture_round_trips_with_frozen_digest` — prove the existing v1 fingerprint is unchanged.
+- `cargo fmt --all -- --check`.
+- `cargo clippy --workspace --all-targets -- -D warnings`.
+- `cargo clippy --workspace --all-targets --all-features -- -D warnings`.
+- `cargo test --locked --workspace`.
+- `cargo doc --workspace --no-deps`.
+- Benchmark: `cargo bench --bench persistence_migration_baseline` (informational only).
+
+These commands are frozen for implementation; exact test names above must be used verbatim. If Rust test module placement requires a different command, change it before Planning Gate acceptance, not after observing implementation results.
 
 ## 5. Acceptance criteria
 
