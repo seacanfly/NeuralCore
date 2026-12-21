@@ -30,7 +30,10 @@ pub enum SnapshotError {
     InvalidMagic,
     UnsupportedFormatVersion(u16),
     UnsupportedSchemaVersion(u16),
-    MissingMigrationPath { source_schema: u16, target_schema: u16 },
+    MissingMigrationPath {
+        source_schema: u16,
+        target_schema: u16,
+    },
     InvalidMigrationRegistry(&'static str),
     TruncatedHeader,
     PayloadLengthMismatch,
@@ -57,7 +60,10 @@ impl Display for SnapshotError {
             Self::UnsupportedSchemaVersion(version) => {
                 write!(f, "unsupported snapshot schema version {version}")
             }
-            Self::MissingMigrationPath { source_schema, target_schema } => write!(
+            Self::MissingMigrationPath {
+                source_schema,
+                target_schema,
+            } => write!(
                 f,
                 "no snapshot migration path from schema {source_schema} to {target_schema}"
             ),
@@ -267,27 +273,38 @@ fn resolve_migration_path_from(
         return Ok(Vec::new());
     }
     if source_schema > target_schema {
-        return Err(SnapshotError::MissingMigrationPath { source_schema, target_schema });
+        return Err(SnapshotError::MissingMigrationPath {
+            source_schema,
+            target_schema,
+        });
     }
     let mut path = Vec::new();
     let mut visited = vec![source_schema];
     let mut current = source_schema;
     while current != target_schema {
         if path.len() >= MAX_MIGRATION_STEPS {
-            return Err(SnapshotError::InvalidMigrationRegistry("migration chain exceeds maximum length"));
+            return Err(SnapshotError::InvalidMigrationRegistry(
+                "migration chain exceeds maximum length",
+            ));
         }
         let mut outgoing = steps.iter().filter(|step| step.source_schema == current);
         let Some(step) = outgoing.next().copied() else {
             return Err(SnapshotError::MissingMigrationPath { source_schema, target_schema });
         };
         if outgoing.next().is_some() {
-            return Err(SnapshotError::InvalidMigrationRegistry("duplicate outgoing migration edges"));
+            return Err(SnapshotError::InvalidMigrationRegistry(
+                "duplicate outgoing migration edges",
+            ));
         }
         if step.target_schema <= step.source_schema {
-            return Err(SnapshotError::InvalidMigrationRegistry("migration edges must be strictly monotonic"));
+            return Err(SnapshotError::InvalidMigrationRegistry(
+                "migration edges must be strictly monotonic",
+            ));
         }
         if visited.contains(&step.target_schema) {
-            return Err(SnapshotError::InvalidMigrationRegistry("migration graph contains a cycle"));
+            return Err(SnapshotError::InvalidMigrationRegistry(
+                "migration graph contains a cycle",
+            ));
         }
         path.push(step);
         current = step.target_schema;
@@ -1494,5 +1511,4 @@ mod tests {
             Err(SnapshotError::InvalidNeuronModel(_))
         ));
     }
-
 }
