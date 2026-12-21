@@ -141,7 +141,7 @@ fn equal_generation_with_different_valid_envelopes_is_a_conflict() {
     let a = SnapshotCodec::encode(&config, &graph, &models, 7).unwrap();
     // A valid but different envelope: generation is unchanged while a distinct
     // valid configuration changes the payload and its checksum.
-    let (other_config, other_graph, other_models) = fixture();
+    let (_, other_graph, other_models) = fixture();
     let other_config = CoreConfig::new("m05-002-store-test-different").unwrap();
     let b = SnapshotCodec::encode(&other_config, &other_graph, &other_models, 7).unwrap();
     assert_ne!(a, b);
