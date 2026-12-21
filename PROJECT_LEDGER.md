@@ -23,10 +23,10 @@
 - **M04-001** — COMPLETE / ACCEPTED / MERGED（PR #45；merge commit ce733cda；post-merge Documentation/Rust CI and Repository Backup PASS）。
 - **M05-001** — COMPLETE / ACCEPTED / MERGED（PR #50; merge 19221969a951dd88eefa6fd8519a6b1228259350; post-merge Docs #50754702903, Rust #50754703040 and Backup #50754702923 PASS; 100 tests per OS）。
 - **M05-002** — COMPLETE / ACCEPTED / MERGED（PR #53；merge commit a5de16cb5c0ace9cda3d275be1445b0339751f2f；post-merge Rust CI #50834958665、Documentation CI #50834958729、Repository Backup #50834958608 全部 PASS）。
-- Active checkpoint：workstreams/M05-002.md
+- Completed checkpoint：workstreams/M05-002.md
 - Completed M05-001 checkpoint：workstreams/M05-001.md
 - Recovery policy：docs/AI_INTERRUPTION_RECOVERY.md
-- Active Task Brief：tasks/M05-002-atomic-two-slot-store.md
+- Completed M05-002 Task Brief：tasks/M05-002-atomic-two-slot-store.md
 - M05-002 operation guide：docs/verification/M05-002-atomic-two-slot-store.md
 - M05-002 implementation report：docs/verification/M05-002-implementation-report-2026-12-21.md
 - Completed M05-001 Task Brief：tasks/M05-001-versioned-state-persistence.md
@@ -40,7 +40,7 @@
 - Verification guide：docs/verification/M05-001-versioned-snapshot.md
 - Recovery audit: active checkpoint validation and Ledger/checkpoint status consistency are enforced. Owner 固定口令「上次中斷了，現在繼續」會觸發唯讀 live-ref reconciliation，再從唯一 active checkpoint 的下一個安全動作續做；不要求 Owner 重述任務，也不從聊天最後一句猜測。PR #51 的外部 Provider endpoint 自動執行屬可選方案，不是本口令續接的必要條件。
 - PR #50 source/test baseline: `7e73936f2cd9778527bb16872a6d35c7662d8eb1`；Documentation CI #50753403855／Rust CI #50753403874 PASS Windows／Ubuntu；100 tests per OS. Latest docs/Gate synchronization commit a35ffb92b8e18d95086c0b26885b565ae8c6cfbf: Documentation CI #50754116111 PASS; Rust CI #50754116231 was in progress at checkpoint time and must be re-fetched before merge. PR #50 was ahead 136 / behind 0 against main `ea3c6eaf492ad471542caf514de52dd15b5a7a15` at the time of this checkpoint; always re-fetch refs.
-- M05-001 closeout: PR #50 merged at 19221969a951dd88eefa6fd8519a6b1228259350; post-merge Documentation CI #50754702903, Rust CI #50754703040 (100 tests per OS) and Repository Backup #50754702923 all PASS. The in-memory SnapshotCodec and bounded encode/decode resource limits are accepted; M05-002 is now the active durable-store planning task. PR #51 remains optional and not required for manual recovery.
+- M05-001 closeout: PR #50 merged at 19221969a951dd88eefa6fd8519a6b1228259350; post-merge Documentation CI #50754702903, Rust CI #50754703040 (100 tests per OS) and Repository Backup #50754702923 all PASS. The in-memory SnapshotCodec and bounded encode/decode resource limits are accepted. M05-002 is subsequently complete and merged via PR #53; M05-003 schema migration is the next candidate planning task. PR #51 remains optional and not required for manual recovery.
 - M05-001 historical source/test baseline `bc97f0c145cd13aa3ae06b196ebfaeed628359ba` passed Documentation/Rust CI on Windows 2025 and Ubuntu 24.04. Final PR #50 head `80f9825` was merged at 19221969a951dd88eefa6fd8519a6b1228259350; post-merge Docs #50754702903, Rust #50754703040 and Backup #50754702923 passed. PR #51 remains optional and is not required for manual recovery.
 - 下一個動作：核對 M05-003 schema migration 的正式依賴、資料格式與 Gate；先建立獨立 Planning Task Brief／checkpoint 和凍結測試，再開始任何實作。
 
