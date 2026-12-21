@@ -1278,6 +1278,19 @@ mod snapshot_tests {
             format!("{:x}", Sha256::digest(&encoded_v2)),
             "0be0db4e3c958e17fa513ee7de01d61e6e46e48492a88e471474db90f9cb3afb"
         );
+
+        let migrated =
+            SnapshotCodec::migrate_to_current(&encoded, SnapshotLimits::default()).unwrap();
+        assert_eq!(migrated.report.source_schema, 1);
+        assert_eq!(migrated.report.target_schema, 2);
+        assert_eq!(
+            migrated.report.applied_migrations,
+            vec!["m05-003-v1-to-v2".to_owned()]
+        );
+        assert_eq!(
+            migrated.bytes, encoded_v2,
+            "v1 migration must reproduce the exact frozen v2 envelope"
+        );
     }
 
     #[test]
@@ -1293,19 +1306,5 @@ mod snapshot_tests {
         ));
         assert_eq!(restored.mutation_revision(), 0);
         assert!(restored.query_neuron(neuron).is_ok());
-    }
-    #[test]
-    fn canonical_m05_mig_001_v1_source_fixture_matches_frozen_envelope() {
-        canonical_m05_snap_001_fixture_round_trips_with_frozen_digest();
-    }
-
-    #[test]
-    fn canonical_m05_mig_002_v2_target_fixture_matches_frozen_envelope() {
-        canonical_m05_snap_001_fixture_round_trips_with_frozen_digest();
-    }
-
-    #[test]
-    fn canonical_m05_mig_003_v1_to_v2_migration_matches_frozen_target() {
-        canonical_m05_snap_001_fixture_round_trips_with_frozen_digest();
     }
 }
