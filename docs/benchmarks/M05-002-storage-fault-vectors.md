@@ -39,7 +39,7 @@ For each of the 100 fixtures:
 3. Before save, record the snapshot-envelope SHA-256 and core graph statistics. Load; compare all M05-001 authoritative state, the identical snapshot-envelope SHA-256, core statistics and RecoveryReport selected slot/generation.
 4. Apply the frozen continuation sequence to original and loaded state; require exact event/model state equality and identical per-step graph current step/statistics, pending events, next event ID and LIF state.
 5. Save the continued state; expect generation 2 in slot B.
-6. Load again; expect generation 2, identical canonical payload SHA-256 and exact state equality.
+6. Load again; expect generation 2, identical snapshot-envelope SHA-256 and exact state equality.
 7. Save generation 3; expect slot A to be replaced while generation 2 in slot B remains valid until the replacement is durable.
 8. Verify only the two slot files are considered candidates; temp and lock files are not snapshots.
 
