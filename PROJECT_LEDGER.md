@@ -10,8 +10,8 @@
 | Latest main Documentation CI | [Run 50834958729](https://github.com/seacanfly/NeuralCore/actions/runs/50834958729)；post-merge main a5de16cb5c0ace9cda3d275be1445b0339751f2f PASS (Ubuntu／Windows) |
 | Latest main Rust CI | [Run 50834958665](https://github.com/seacanfly/NeuralCore/actions/runs/50834958665)；post-merge main a5de16cb5c0ace9cda3d275be1445b0339751f2f PASS；Windows／Ubuntu，format、compile、Clippy、unit/integration tests、docs、build、CLI、Demo、benchmarks 全部完成 |
 | Latest main Repository Backup | [Run 50834958608](https://github.com/seacanfly/NeuralCore/actions/runs/50834958608)；post-merge main a5de16cb5c0ace9cda3d275be1445b0339751f2f；bundle 建立、驗證、artifact 上傳全部 PASS |
-| Active workstream | M05-002 已 COMPLETE／ACCEPTED／MERGED；checkpoint：workstreams/M05-002.md。下一項 M05-003 尚未建立正式 Task Brief／Gate，須先完成規格與依賴核對 |
-| Active PR | 無進行中的 M05-002 PR。PR #53 已於 a5de16cb5c0ace9cda3d275be1445b0339751f2f 合併；exact-head Rust/Docs CI 及 post-merge Rust/Docs/Backup 均 PASS。PR #51 是可選的 AI Provider 自動執行方案，仍 open、不是人工口令恢復的必要條件，不得混入 M05-002 |
+| Active workstream | M05-003 schema migration planning；唯一執行 checkpoint：workstreams/M05-003.md；M05-001／M05-002 依賴 Gate 均 ACCEPTED／MERGED；M05-003 source implementation 仍 LOCKED，等待 Planning Verifier／Gate |
+| Active PR | PR #54：M05-002 closeout + M05-003 planning 文件同步；branch docs/M05-002-closeout-sync；目前 head c9a45e8e863d49f1a420826e1461601e61b9b66e；base a5de16cb5c0ace9cda3d275be1445b0339751f2f；ahead 10／behind 0；mergeable true（需在最新 head 重跑 CI）。舊 head 26fadd1 的 Documentation CI 因 Ledger 尚無 active checkpoint 而 FAIL；Rust CI #50877549382 需重新核對。PR #53 已合併；PR #51 為可選 provider auto-run，未配置前不會執行模型，且與固定口令人工續接不同 |
 | PR #14 historical integration | histories diverged；原 PR／branch 保留且未合併；PR #45 已合併；PR #37、#39–#44 均關閉且分支保留，不可另行合併；PR #47 closeout docs merged |
 | M04 exact-head CI | PR #44 exact head cdf65d2: Docs #50642924793、Rust #50642924727 Windows／Ubuntu PASS；PR #45 final head e729b57: Docs #50643383164、Rust #50643383064 Windows／Ubuntu PASS；21 tests、Demo、Benchmark PASS；post-merge main CI／Backup 全部 PASS |
 | Local Owner clone／working tree | UNKNOWN；AI 不可推斷 Owner 電腦的未提交狀態 |
@@ -23,9 +23,14 @@
 - **M04-001** — COMPLETE / ACCEPTED / MERGED（PR #45；merge commit ce733cda；post-merge Documentation/Rust CI and Repository Backup PASS）。
 - **M05-001** — COMPLETE / ACCEPTED / MERGED（PR #50; merge 19221969a951dd88eefa6fd8519a6b1228259350; post-merge Docs #50754702903, Rust #50754703040 and Backup #50754702923 PASS; 100 tests per OS）。
 - **M05-002** — COMPLETE / ACCEPTED / MERGED（PR #53；merge commit a5de16cb5c0ace9cda3d275be1445b0339751f2f；post-merge Rust CI #50834958665、Documentation CI #50834958729、Repository Backup #50834958608 全部 PASS）。
-- Completed checkpoint：workstreams/M05-002.md
+- **M05-003** — IN_PROGRESS（planning only；source implementation LOCKED until Planning Verifier PASS and Planning Gate ACCEPTED）。
+- Active checkpoint：workstreams/M05-003.md
+- Completed M05-002 checkpoint：workstreams/M05-002.md
 - Completed M05-001 checkpoint：workstreams/M05-001.md
 - Recovery policy：docs/AI_INTERRUPTION_RECOVERY.md
+- Active Task Brief：tasks/M05-003-schema-migration-and-rollback.md
+- M05-003 proposed ADR：docs/decisions/ADR-019-schema-migration-registry-and-rollback.md
+- M05-003 draft vectors：docs/benchmarks/M05-003-schema-migration-vectors.md
 - Completed M05-002 Task Brief：tasks/M05-002-atomic-two-slot-store.md
 - M05-002 operation guide：docs/verification/M05-002-atomic-two-slot-store.md
 - M05-002 implementation report：docs/verification/M05-002-implementation-report-2026-12-21.md
@@ -40,9 +45,9 @@
 - Verification guide：docs/verification/M05-001-versioned-snapshot.md
 - Recovery audit: active checkpoint validation and Ledger/checkpoint status consistency are enforced. Owner 固定口令「上次中斷了，現在繼續」會觸發唯讀 live-ref reconciliation，再從唯一 active checkpoint 的下一個安全動作續做；不要求 Owner 重述任務，也不從聊天最後一句猜測。PR #51 的外部 Provider endpoint 自動執行屬可選方案，不是本口令續接的必要條件。
 - PR #50 source/test baseline: `7e73936f2cd9778527bb16872a6d35c7662d8eb1`；Documentation CI #50753403855／Rust CI #50753403874 PASS Windows／Ubuntu；100 tests per OS. Latest docs/Gate synchronization commit a35ffb92b8e18d95086c0b26885b565ae8c6cfbf: Documentation CI #50754116111 PASS; Rust CI #50754116231 was in progress at checkpoint time and must be re-fetched before merge. PR #50 was ahead 136 / behind 0 against main `ea3c6eaf492ad471542caf514de52dd15b5a7a15` at the time of this checkpoint; always re-fetch refs.
-- M05-001 closeout: PR #50 merged at 19221969a951dd88eefa6fd8519a6b1228259350; post-merge Documentation CI #50754702903, Rust CI #50754703040 (100 tests per OS) and Repository Backup #50754702923 all PASS. The in-memory SnapshotCodec and bounded encode/decode resource limits are accepted. M05-002 is subsequently complete and merged via PR #53; M05-003 schema migration is the next candidate planning task. PR #51 remains optional and not required for manual recovery.
+- M05-001 closeout: PR #50 merged at 19221969a951dd88eefa6fd8519a6b1228259350; post-merge Documentation CI #50754702903, Rust CI #50754703040 (100 tests per OS) and Repository Backup #50754702923 all PASS. The in-memory SnapshotCodec and bounded encode/decode resource limits are accepted. M05-002 is subsequently complete and merged via PR #53. M05-003 schema migration planning is now active; source work remains locked until its Planning Gate is accepted. PR #51 remains optional and not required for manual recovery.
 - M05-001 historical source/test baseline `bc97f0c145cd13aa3ae06b196ebfaeed628359ba` passed Documentation/Rust CI on Windows 2025 and Ubuntu 24.04. Final PR #50 head `80f9825` was merged at 19221969a951dd88eefa6fd8519a6b1228259350; post-merge Docs #50754702903, Rust #50754703040 and Backup #50754702923 passed. PR #51 remains optional and is not required for manual recovery.
-- 下一個動作：核對 M05-003 schema migration 的正式依賴、資料格式與 Gate；先建立獨立 Planning Task Brief／checkpoint 和凍結測試，再開始任何實作。
+- 下一個動作：完成 M05-003 schema-v2 DTO/tag/field-order 決策，計算 v2 golden payload 長度與 SHA-256，凍結 API／測試向量，再執行 read-only Planning Verifier 和 Planning Gate。
 
 ## 2. 最終目標與已接受架構基線
 
