@@ -12,7 +12,9 @@ use std::path::{Path, PathBuf};
 use sha2::{Digest, Sha256};
 use tempfile::Builder;
 
-use super::snapshot::{RestoredNetwork, SnapshotCodec, SnapshotError, SnapshotLimits};
+use super::snapshot::{
+    MigrationReport, RestoredNetwork, SnapshotCodec, SnapshotError, SnapshotLimits,
+};
 
 const SLOT_A_NAME: &str = "snapshot.a.ncs";
 const SLOT_B_NAME: &str = "snapshot.b.ncs";
@@ -95,6 +97,18 @@ pub struct LoadedSnapshot {
     /// SHA-256 of the exact selected envelope bytes, including its header/generation.
     pub envelope_sha256: [u8; 32],
     pub recovery: RecoveryReport,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MigrationCommitReport {
+    pub source_generation: u64,
+    pub committed_generation: u64,
+    pub source_slot: SnapshotSlot,
+    pub committed_slot: SnapshotSlot,
+    pub source_envelope_sha256: [u8; 32],
+    pub committed_envelope_sha256: [u8; 32],
+    pub migration: MigrationReport,
+    pub durability: DurabilityConfirmation,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -268,6 +282,103 @@ impl SnapshotStore {
                 rejected_slot,
                 rejection_reason,
             },
+        }))
+    }
+
+    /// Durably migrate the newest supported snapshot to the current schema.
+    /// The source generation remains untouched in the other slot.
+    pub fn migrate_to_current(&self) -> Result<Option<MigrationCommitReport>, SnapshotStoreError> {
+        let _lock = self.acquire_lock(true)?;
+        self.cleanup_stale_temps()?;
+        let (a, b) = self.inspect_slots()?;
+        let Some((active, _)) = select_active(&a, &b)? else {
+            return Ok(None);
+        };
+        let source_bytes = active.bytes.clone();
+        let source_generation = active.generation;
+        let source_slot = active.slot;
+        let migrated = SnapshotCodec::migrate_to_current(&source_bytes, self.limits)?;
+        if migrated.report.applied_migrations.is_empty() {
+            return Ok(None);
+        }
+        let generation = source_generation
+            .checked_add(1)
+            .ok_or(SnapshotStoreError::GenerationExhausted)?;
+        let target = source_slot.other();
+        let mut bytes = migrated.bytes;
+        bytes[14..22].copy_from_slice(&generation.to_le_bytes());
+        SnapshotCodec::decode_with_limits(&bytes, self.limits)?;
+        let source_envelope_sha256 = sha256(&source_bytes);
+        let committed_envelope_sha256 = sha256(&bytes);
+
+        test_failpoint("before_temp_create").map_err(|source| SnapshotStoreError::Io {
+            operation: "create same-directory migrated snapshot temporary file",
+            source,
+        })?;
+        let mut temporary = Builder::new()
+            .prefix(TEMP_PREFIX)
+            .suffix(TEMP_SUFFIX)
+            .tempfile_in(&self.directory)
+            .map_err(|source| SnapshotStoreError::Io {
+                operation: "create same-directory migrated snapshot temporary file",
+                source,
+            })?;
+        test_failpoint("after_temp_create").map_err(|source| SnapshotStoreError::Io {
+            operation: "create same-directory migrated snapshot temporary file",
+            source,
+        })?;
+        test_failpoint("before_write").map_err(|source| SnapshotStoreError::Io {
+            operation: "write migrated snapshot temporary file",
+            source,
+        })?;
+        temporary.write_all(&bytes).map_err(|source| SnapshotStoreError::Io {
+            operation: "write migrated snapshot temporary file",
+            source,
+        })?;
+        test_failpoint("before_file_sync").map_err(|source| SnapshotStoreError::Io {
+            operation: "sync migrated snapshot temporary file",
+            source,
+        })?;
+        temporary.as_file().sync_all().map_err(|source| SnapshotStoreError::Io {
+            operation: "sync migrated snapshot temporary file",
+            source,
+        })?;
+        test_failpoint("after_file_sync").map_err(|source| SnapshotStoreError::Io {
+            operation: "sync migrated snapshot temporary file",
+            source,
+        })?;
+        let temporary_path = temporary.into_temp_path();
+        let destination = self.slot_path(target);
+        test_failpoint("before_replace").map_err(|source| SnapshotStoreError::Io {
+            operation: "atomically replace inactive snapshot slot with migrated snapshot",
+            source,
+        })?;
+        let durability = match replace_slot(&temporary_path, &destination) {
+            Ok(durability) => durability,
+            Err(ReplaceFailure::BeforePublish(source)) => {
+                return Err(SnapshotStoreError::Io {
+                    operation: "atomically replace inactive snapshot slot with migrated snapshot",
+                    source,
+                });
+            }
+            #[cfg(target_os = "linux")]
+            Err(ReplaceFailure::AfterPublish(source)) => {
+                return Err(SnapshotStoreError::CommitDurabilityUncertain {
+                    generation,
+                    slot: target,
+                    source,
+                });
+            }
+        };
+        Ok(Some(MigrationCommitReport {
+            source_generation,
+            committed_generation: generation,
+            source_slot,
+            committed_slot: target,
+            source_envelope_sha256,
+            committed_envelope_sha256,
+            migration: migrated.report,
+            durability,
         }))
     }
 
