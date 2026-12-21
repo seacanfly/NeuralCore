@@ -1,6 +1,6 @@
 //! Crash-resilient local two-slot snapshot storage.
 //!
-//! The store delegates all payload encoding and validation to SnapshotCodec v1.
+//! The store delegates all payload encoding and validation to SnapshotCodec's strict versioned codecs.
 //! It never overwrites the only known-good generation.
 
 use std::error::Error;
@@ -331,6 +331,18 @@ impl SnapshotStore {
             operation: "write migrated snapshot temporary file",
             source,
         })?;
+        #[cfg(test)]
+        if test_failpoint_enabled("after_partial_write") {
+            let partial_len = bytes.len() / 2;
+            temporary.write_all(&bytes[..partial_len]).map_err(|source| SnapshotStoreError::Io {
+                operation: "write migrated snapshot temporary file",
+                source,
+            })?;
+            test_failpoint("after_partial_write").map_err(|source| SnapshotStoreError::Io {
+                operation: "write migrated snapshot temporary file",
+                source,
+            })?;
+        }
         temporary.write_all(&bytes).map_err(|source| SnapshotStoreError::Io {
             operation: "write migrated snapshot temporary file",
             source,
@@ -865,6 +877,30 @@ mod tests {
         command.status().unwrap()
     }
 
+    fn spawn_migration_failpoint_child(
+        directory: &Path,
+        failpoint: &str,
+        crash: bool,
+    ) -> ExitStatus {
+        let executable = std::env::current_exe().unwrap();
+        let mut command = Command::new(executable);
+        command
+            .args([
+                "--exact",
+                "persistence::store::tests::crash_child_entry",
+                "--nocapture",
+            ])
+            .env("NEURALCORE_M05_CHILD_DIR", directory)
+            .env("NEURALCORE_M05_CHILD_ACTION", "migrate")
+            .env("NEURALCORE_M05_TEST_FAILPOINT", failpoint);
+        if crash {
+            command.env("NEURALCORE_M05_TEST_CRASH", "1");
+        } else {
+            command.env_remove("NEURALCORE_M05_TEST_CRASH");
+        }
+        command.status().unwrap()
+    }
+
     #[test]
     fn crash_child_entry() {
         let Some(directory) = std::env::var_os("NEURALCORE_M05_CHILD_DIR") else {
@@ -886,6 +922,11 @@ mod tests {
             let loaded = store.load().unwrap().unwrap();
             assert_eq!(loaded.network.generation, 1);
             assert_eq!(loaded.recovery.rejected_slot, Some(SnapshotSlot::B));
+            return;
+        }
+        if action == "migrate" {
+            let result = store.migrate_to_current();
+            assert!(result.is_err(), "the migration failpoint did not interrupt SnapshotStore::migrate_to_current");
             return;
         }
         let (config, graph, models) = fixture();
@@ -1120,6 +1161,158 @@ mod tests {
         assert_eq!(loaded.network.generation, 8);
         assert_eq!(loaded.slot, SnapshotSlot::B);
         assert!(store.migrate_to_current().unwrap().is_none());
+    }
+
+    #[test]
+    fn migration_returned_failpoints_preserve_the_source_generation() {
+        let failpoints = [
+            "before_temp_create",
+            "after_temp_create",
+            "before_write",
+            "after_partial_write",
+            "before_file_sync",
+            "after_file_sync",
+            "before_replace",
+            "temp_cleanup",
+        ];
+
+        for failpoint in failpoints {
+            let directory = tempfile::tempdir().unwrap();
+            let (config, graph, models) = fixture();
+            let source = SnapshotCodec::encode_with_limits(
+                &config,
+                &graph,
+                &models,
+                7,
+                SnapshotLimits::default(),
+            )
+            .unwrap();
+            std::fs::write(directory.path().join("snapshot.a.ncs"), &source).unwrap();
+            if failpoint == "temp_cleanup" {
+                std::fs::write(
+                    directory.path().join(".neuralcore-snapshot-stale.tmp"),
+                    b"stale",
+                )
+                .unwrap();
+            }
+            let store = open_store(directory.path());
+
+            let status =
+                spawn_migration_failpoint_child(directory.path(), failpoint, false);
+            assert!(
+                status.success(),
+                "migration failpoint {failpoint} child failed: {status}"
+            );
+            assert_eq!(
+                std::fs::read(directory.path().join("snapshot.a.ncs")).unwrap(),
+                source,
+                "source slot changed at failpoint {failpoint}"
+            );
+            assert!(
+                !directory.path().join("snapshot.b.ncs").exists(),
+                "inactive slot was published at failpoint {failpoint}"
+            );
+            let loaded = store.load().unwrap().unwrap();
+            assert_eq!(loaded.network.generation, 7, "failpoint {failpoint}");
+            assert_eq!(loaded.slot, SnapshotSlot::A, "failpoint {failpoint}");
+        }
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn migration_post_replace_sync_error_keeps_source_and_reports_complete_target() {
+        let directory = tempfile::tempdir().unwrap();
+        let (config, graph, models) = fixture();
+        let source = SnapshotCodec::encode_with_limits(
+            &config,
+            &graph,
+            &models,
+            7,
+            SnapshotLimits::default(),
+        )
+        .unwrap();
+        std::fs::write(directory.path().join("snapshot.a.ncs"), &source).unwrap();
+        let store = open_store(directory.path());
+
+        let status = spawn_migration_failpoint_child(
+            directory.path(),
+            "after_replace_before_directory_sync",
+            false,
+        );
+        assert!(status.success());
+        assert_eq!(
+            std::fs::read(directory.path().join("snapshot.a.ncs")).unwrap(),
+            source
+        );
+        let target = std::fs::read(directory.path().join("snapshot.b.ncs")).unwrap();
+        assert_eq!(u16::from_le_bytes([target[12], target[13]]), 2);
+        assert_eq!(u64::from_le_bytes(target[14..22].try_into().unwrap()), 8);
+        let loaded = store.load().unwrap().unwrap();
+        assert_eq!(loaded.network.generation, 8);
+        assert_eq!(loaded.slot, SnapshotSlot::B);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn migration_process_crash_after_replace_keeps_source_and_complete_target() {
+        let directory = tempfile::tempdir().unwrap();
+        let (config, graph, models) = fixture();
+        let source = SnapshotCodec::encode_with_limits(
+            &config,
+            &graph,
+            &models,
+            7,
+            SnapshotLimits::default(),
+        )
+        .unwrap();
+        std::fs::write(directory.path().join("snapshot.a.ncs"), &source).unwrap();
+        let store = open_store(directory.path());
+
+        let status = spawn_migration_failpoint_child(
+            directory.path(),
+            "after_replace_before_directory_sync",
+            true,
+        );
+        assert_eq!(status.code(), Some(86));
+        assert_eq!(
+            std::fs::read(directory.path().join("snapshot.a.ncs")).unwrap(),
+            source
+        );
+        let loaded = store.load().unwrap().unwrap();
+        assert_eq!(loaded.network.generation, 8);
+        assert_eq!(loaded.slot, SnapshotSlot::B);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn migration_windows_replace_failure_preserves_the_source_generation() {
+        let directory = tempfile::tempdir().unwrap();
+        let (config, graph, models) = fixture();
+        let source = SnapshotCodec::encode_with_limits(
+            &config,
+            &graph,
+            &models,
+            7,
+            SnapshotLimits::default(),
+        )
+        .unwrap();
+        std::fs::write(directory.path().join("snapshot.a.ncs"), &source).unwrap();
+        let store = open_store(directory.path());
+
+        let status = spawn_migration_failpoint_child(
+            directory.path(),
+            "windows_movefileex",
+            false,
+        );
+        assert!(status.success());
+        assert_eq!(
+            std::fs::read(directory.path().join("snapshot.a.ncs")).unwrap(),
+            source
+        );
+        assert!(!directory.path().join("snapshot.b.ncs").exists());
+        let loaded = store.load().unwrap().unwrap();
+        assert_eq!(loaded.network.generation, 7);
+        assert_eq!(loaded.slot, SnapshotSlot::A);
     }
 
     #[test]
