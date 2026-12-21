@@ -5,10 +5,10 @@
 - Implementation PR: https://github.com/seacanfly/NeuralCore/pull/53 (draft)
 - Implementation branch: feat/M05-002-durable-store
 - Main base: b2f4b1a9d6f806f3a928b284a410207e17c008aa
-- Verified implementation head: 9a9e5e2300d5967fb39788c55b9362334bcc6bdc
-- Exact-head Rust CI: Run 50830215447 — PASS on Ubuntu 24.04 and Windows 2025.
-- Exact-head Documentation CI: Run 50830215845 — PASS on Ubuntu and Windows.
-- Implementation Verifier: PASS at 9a9e5e2300d5967fb39788c55b9362334bcc6bdc. Implementation Gate: pending final evidence synchronization and exact-head CI on the gate-decision commit.
+- Verified implementation head: 36a30e9b94010dd7bb8ee4474889f54b455eea37
+- Exact-head Rust CI: Run 50831407203 — PASS on Ubuntu 24.04 and Windows 2025.
+- Exact-head Documentation CI: Run 50831407063 — PASS on Ubuntu and Windows.
+- Implementation Verifier: PASS at source-review head 9a9e5e2300d5967fb39788c55b9362334bcc6bdc; docs-only follow-up through 36a30e9b94010dd7bb8ee4474889f54b455eea37 changed no source. Implementation Gate: ACCEPTED at 36a30e9b94010dd7bb8ee4474889f54b455eea37. Final gate-decision-doc commit requires one more exact-head CI run before PR #53 is marked ready.
 
 ## 1. Delivered implementation
 
@@ -44,19 +44,19 @@ Five warm-ups and 100 measured save/load cycles per size. Timings are runner-spe
 
 | Platform / filesystem | Fixture | Envelope bytes | Save median / p95 | Load median / p95 | Peak working set |
 |---|---:|---:|---:|---:|---:|
-| Ubuntu 24.04 / ext4 | 1k neurons | 713,933 | 9.935 / 224.276 ms | 4.858 / 5.352 ms | 8.97 MB |
-| Ubuntu 24.04 / ext4 | 10k neurons | 7,184,934 | 116.671 / 137.189 ms | 48.404 / 51.156 ms | 56.94 MB |
-| Windows 2025 / NTFS | 1k neurons | 713,933 | 34.085 / 38.557 ms | 10.104 / 11.014 ms | 11.90 MB |
-| Windows 2025 / NTFS | 10k neurons | 7,184,934 | 205.707 / 219.876 ms | 97.352 / 104.683 ms | 66.88 MB |
+| Ubuntu 24.04 / ext4 | 1k neurons | 713,933 | 11.237 / 61.843 ms | 5.027 / 5.171 ms | 9.00 MB |
+| Ubuntu 24.04 / ext4 | 10k neurons | 7,184,934 | 123.331 / 150.502 ms | 50.371 / 53.706 ms | 56.89 MB |
+| Windows 2025 / NTFS | 1k neurons | 713,933 | 37.712 / 49.004 ms | 9.011 / 10.053 ms | 11.96 MB |
+| Windows 2025 / NTFS | 10k neurons | 7,184,934 | 211.881 / 228.301 ms | 99.762 / 110.242 ms | 66.98 MB |
 
 - Configured read ceiling: 536,870,976 bytes (512 MiB payload ceiling + 64-byte conservative envelope overhead).
 - Maximum temp-file byte size equals the complete envelope size written before replacement.
-- Linux 1k save p95 contains a substantial runner outlier (224.276 ms); report it rather than treating it as an SLA failure.
+- Linux 1k save p95 contains a runner outlier (61.843 ms); report it rather than treating it as an SLA failure.
 - Benchmark output records filesystem/mount and runner metadata. No numeric latency requirement exists in M05-002.
 
 ## 4. Scope and remaining work
 
-- M05-002 implementation is in progress; PR #53 remains draft until the independent read-only Implementation Verifier and Implementation Gate review are recorded.
+- M05-002 Implementation Verifier PASS and Implementation Gate ACCEPTED; PR #53 remains draft only until the final gate-documentation-head exact CI passes, then it can be marked ready and merged.
 - The accepted Planning Gate and Planning Verifier were merged in PR #52. PR #52 is no longer an active PR.
 - M05-003 schema migration and M05-004 runtime migration remain planned and out of scope.
 - Physical power-loss behavior is not claimed as proven by hosted CI. Process-crash tests and conservative P-01..P-03 platform recovery expectations are separate evidence.
