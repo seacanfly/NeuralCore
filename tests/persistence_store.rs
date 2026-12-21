@@ -255,7 +255,7 @@ fn byte_identical_equal_generations_select_slot_a_deterministically() {
 fn oversized_slot_is_bounded_and_falls_back_to_the_other_slot() {
     let directory = tempfile::tempdir().unwrap();
     let limits = SnapshotLimits {
-        max_payload_bytes: 1024,
+        max_payload_bytes: 4096,
         ..SnapshotLimits::default()
     };
     let store = SnapshotStore::open(directory.path(), limits).unwrap();
@@ -264,7 +264,7 @@ fn oversized_slot_is_bounded_and_falls_back_to_the_other_slot() {
     store.save(&config, &graph, &models).unwrap();
     fs::write(
         directory.path().join("snapshot.b.ncs"),
-        vec![0_u8; 1024 + 65],
+        vec![0_u8; 4096 + 65],
     )
     .unwrap();
 
