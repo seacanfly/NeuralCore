@@ -360,6 +360,114 @@ impl SnapshotCodec {
         Ok(bytes)
     }
 
+    /// Encode using the current schema version. The legacy encode() method
+    /// intentionally remains a schema-v1 writer for byte-compatible callers.
+    pub fn encode_current(
+        config: &CoreConfig,
+        graph: &SparseGraph,
+        lif_neurons: &BTreeMap<NeuronId, LifNeuron>,
+        generation: u64,
+    ) -> Result<Vec<u8>, SnapshotError> {
+        Self::encode_current_with_limits(config, graph, lif_neurons, generation, SnapshotLimits::default())
+    }
+
+    pub fn encode_current_with_limits(
+        config: &CoreConfig,
+        graph: &SparseGraph,
+        lif_neurons: &BTreeMap<NeuronId, LifNeuron>,
+        generation: u64,
+        limits: SnapshotLimits,
+    ) -> Result<Vec<u8>, SnapshotError> {
+        limits.validate()?;
+        if generation == 0 {
+            return Err(SnapshotError::InvalidGeneration);
+        }
+        let (neuron_count, synapse_count, pending_event_count, neuron_allocator_slots, synapse_allocator_slots) =
+            graph.snapshot_counts();
+        if neuron_count > limits.max_neurons {
+            return Err(SnapshotError::ResourceLimitExceeded("neuron count"));
+        }
+        if synapse_count > limits.max_synapses {
+            return Err(SnapshotError::ResourceLimitExceeded("synapse count"));
+        }
+        if pending_event_count > limits.max_pending_events {
+            return Err(SnapshotError::ResourceLimitExceeded("pending event count"));
+        }
+        if neuron_allocator_slots > limits.max_neurons {
+            return Err(SnapshotError::ResourceLimitExceeded("neuron allocator slot count"));
+        }
+        if synapse_allocator_slots > limits.max_synapses {
+            return Err(SnapshotError::ResourceLimitExceeded("synapse allocator slot count"));
+        }
+        let graph_snapshot = graph.snapshot()?;
+        if lif_neurons.len() > limits.max_lif_models {
+            return Err(SnapshotError::ResourceLimitExceeded("neuron model count"));
+        }
+        let mut model_records = Vec::with_capacity(lif_neurons.len());
+        for (neuron_id, model) in lif_neurons {
+            if graph.query_neuron(*neuron_id).is_err() {
+                return Err(SnapshotError::InvalidModelReference);
+            }
+            let descriptor = model.descriptor();
+            if descriptor.model_id != "neuralcore.lif" || descriptor.version != "0.1.0" {
+                return Err(SnapshotError::InvalidNeuronModel("only neuralcore.lif version 0.1.0 is supported by schema v2".to_owned()));
+            }
+            let model_state = model.state();
+            LifNeuron::from_snapshot_state(model.parameters(), model_state)
+                .map_err(|error| SnapshotError::Neuron(error.to_string()))?;
+            model_records.push(NeuronModelSnapshotV2 {
+                neuron_id: IdSnapshot { slot: neuron_id.slot(), generation: neuron_id.generation() },
+                model_id: descriptor.model_id.to_owned(),
+                model_version: descriptor.version.to_owned(),
+                model_state: ModelStateV2::Lif(LifModelStateV2 {
+                    parameters: LifParametersSnapshot::from(model.parameters()),
+                    state: NeuronStateSnapshot::from(model_state),
+                }),
+            });
+        }
+        let payload = SnapshotPayloadV2 {
+            core_instance_name: config.instance_name().to_owned(),
+            graph: graph_snapshot,
+            neuron_models: model_records,
+        };
+        encode_envelope(&payload, generation, SCHEMA_VERSION_CURRENT, limits)
+    }
+
+    /// Migrate a supported historical envelope to the current schema in memory.
+    /// This function performs no filesystem writes.
+    pub fn migrate_to_current(bytes: &[u8], limits: SnapshotLimits) -> Result<MigratedSnapshot, SnapshotError> {
+        limits.validate()?;
+        if bytes.len() < HEADER_LEN {
+            return Err(SnapshotError::TruncatedHeader);
+        }
+        let source_schema = read_u16(bytes, 12);
+        let network = Self::decode_with_limits(bytes, limits)?;
+        if source_schema == SCHEMA_VERSION_CURRENT {
+            return Ok(MigratedSnapshot {
+                bytes: bytes.to_vec(),
+                report: MigrationReport {
+                    source_schema,
+                    target_schema: SCHEMA_VERSION_CURRENT,
+                    applied_migrations: Vec::new(),
+                },
+            });
+        }
+        if source_schema != SCHEMA_VERSION_V1 {
+            return Err(SnapshotError::UnsupportedSchemaVersion(source_schema));
+        }
+        let migrated_bytes = Self::encode_current_with_limits(
+            &network.config, &network.graph, &network.lif_neurons, network.generation, limits,
+        )?;
+        Ok(MigratedSnapshot {
+            bytes: migrated_bytes,
+            report: MigrationReport {
+                source_schema,
+                target_schema: SCHEMA_VERSION_CURRENT,
+                applied_migrations: vec!["m05-003-v1-to-v2".to_owned()],
+            },
+        })
+    }
+
     /// Decode and validate a snapshot into a new graph/model state.
     pub fn decode(bytes: &[u8]) -> Result<RestoredNetwork, SnapshotError> {
         Self::decode_with_limits(bytes, SnapshotLimits::default())
