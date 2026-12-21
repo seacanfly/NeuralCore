@@ -990,4 +990,71 @@ mod tests {
             Err(SnapshotError::ResourceLimitExceeded("LIF model count"))
         ));
     }
+
+    #[test]
+    fn schema_v1_migrates_to_v2_without_changing_restored_state() {
+        let source = encoded_fixture();
+        let source_network = SnapshotCodec::decode(&source).unwrap();
+
+        let migrated =
+            SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
+
+        assert_eq!(read_u16(&migrated.bytes, 12), 2);
+        assert_eq!(migrated.report.source_schema, 1);
+        assert_eq!(migrated.report.target_schema, 2);
+        assert_eq!(
+            migrated.report.applied_migrations,
+            vec!["m05-003-v1-to-v2".to_owned()]
+        );
+
+        let target_network = SnapshotCodec::decode(&migrated.bytes).unwrap();
+        assert_eq!(target_network.generation, source_network.generation);
+        assert_eq!(
+            target_network.config.instance_name(),
+            source_network.config.instance_name()
+        );
+        assert_eq!(
+            format!("{:?}", target_network.graph.snapshot().unwrap()),
+            format!("{:?}", source_network.graph.snapshot().unwrap())
+        );
+        assert_eq!(target_network.lif_neurons.len(), source_network.lif_neurons.len());
+        for (neuron_id, source_model) in &source_network.lif_neurons {
+            let target_model = target_network.lif_neurons.get(neuron_id).unwrap();
+            assert_eq!(target_model.parameters(), source_model.parameters());
+            assert_eq!(target_model.state(), source_model.state());
+        }
+    }
+
+    #[test]
+    fn schema_v2_migration_is_idempotent_and_does_not_rewrite_bytes() {
+        let source = encoded_fixture();
+        let first =
+            SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
+        let second =
+            SnapshotCodec::migrate_to_current(&first.bytes, SnapshotLimits::default()).unwrap();
+
+        assert_eq!(second.bytes, first.bytes);
+        assert_eq!(second.report.source_schema, 2);
+        assert_eq!(second.report.target_schema, 2);
+        assert!(second.report.applied_migrations.is_empty());
+    }
+
+    #[test]
+    fn schema_v2_rejects_unknown_model_state_tags() {
+        let source = encoded_fixture();
+        let migrated =
+            SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
+        let mut payload: serde_json::Value =
+            serde_json::from_slice(&migrated.bytes[HEADER_LEN..]).unwrap();
+        payload["neuron_models"][0]["model_state"]["kind"] =
+            serde_json::json!("unknown-model");
+        let payload = serde_json::to_vec(&payload).unwrap();
+        let corrupted = rebuild_with_payload(migrated.bytes[..HEADER_LEN].to_vec(), &payload);
+
+        assert!(matches!(
+            SnapshotCodec::decode(&corrupted),
+            Err(SnapshotError::InvalidPayload(_))
+        ));
+    }
+
 }
