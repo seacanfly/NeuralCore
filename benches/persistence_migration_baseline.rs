@@ -21,10 +21,10 @@ const MEASURED_CYCLES: usize = 100;
 const FIXTURE_GENERATION: u64 = 42;
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let rustc_version = std::env::var("NEURALCORE_RUSTC_VERSION")
-        .unwrap_or_else(|_| command_version("rustc"));
-    let cargo_version = std::env::var("NEURALCORE_CARGO_VERSION")
-        .unwrap_or_else(|_| command_version("cargo"));
+    let rustc_version =
+        std::env::var("NEURALCORE_RUSTC_VERSION").unwrap_or_else(|_| command_version("rustc"));
+    let cargo_version =
+        std::env::var("NEURALCORE_CARGO_VERSION").unwrap_or_else(|_| command_version("cargo"));
     println!(
         "environment os={} arch={} cpu_model={} rustc_version={} cargo_version={}",
         std::env::consts::OS,
@@ -38,8 +38,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         let config = CoreConfig::new(format!("schema-migration-bench-{neuron_count}"))?;
         let (graph, models) = build_ring_fixture(neuron_count)?;
         let limits = SnapshotLimits::default();
-        let source_bytes =
-            SnapshotCodec::encode(&config, &graph, &models, FIXTURE_GENERATION)?;
+        let source_bytes = SnapshotCodec::encode(&config, &graph, &models, FIXTURE_GENERATION)?;
         let expected_target =
             SnapshotCodec::encode_current(&config, &graph, &models, FIXTURE_GENERATION)?;
         let expected_migrations = vec!["m05-003-v1-to-v2".to_owned()];
