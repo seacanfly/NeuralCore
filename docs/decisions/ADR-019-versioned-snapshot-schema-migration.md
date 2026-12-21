@@ -98,3 +98,23 @@ Before source implementation, the canonical M05-SNAP-001 logical fixture is fixe
 ## 7. Boundaries
 
 This ADR does not implement runtime module migration, live hot-swap, plugin loading, ABI replacement, host restart orchestration, distributed migration or data authentication. Those require separate M05-004 planning and Gate evidence.
+
+
+## Implementation freeze addendum — 2026-12-22
+
+The accepted registry constraints are now concrete:
+- Every edge must be exactly one schema version forward: target_schema = source_schema + 1.
+- Migration IDs must be non-empty and globally unique within the static registry.
+- The maximum resolved path length is MAX_MIGRATION_STEPS = 8.
+- Duplicate edges, ambiguous outgoing edges, backward/skipped-version edges, cycles, missing paths and overlong paths fail closed before any transform or disk write.
+
+The canonical M05-SNAP-001 generation-42 fixture is frozen as follows:
+
+| Fingerprint | Payload / envelope bytes | SHA-256 |
+|---|---:|---|
+| v1 control payload | 2,660 | ff643344ae9ac49ac345b0e224512045959fd73fe1376b1945103b1467e4108d |
+| v1 source envelope | 2,722 | 5c659fe431a1b8bcf4fdc4751fabc032a1b5ae504a2acdb0aafc681856355db4 |
+| v2 target payload | 2,776 | 1a1fb91737f7a3d45f3efdac1b27c1c5174a977885f6c1c47fee214aba7eed74 |
+| v2 target envelope | 2,838 | 0be0db4e3c958e17fa513ee7de01d61e6e46e48492a88e471474db90f9cb3afb |
+
+These exact values are also frozen in docs/benchmarks/M05-003-schema-migration-vectors.md v0.2.0. The v1 control matched the accepted M05-SNAP-001 payload fingerprint before the v2 target was calculated. Rust/Serde tests must reproduce all four fingerprints exactly.
