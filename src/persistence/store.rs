@@ -309,6 +309,7 @@ impl SnapshotStore {
                     source,
                 });
             }
+            #[cfg(target_os = "linux")]
             Err(ReplaceFailure::AfterPublish(source)) => {
                 return Err(SnapshotStoreError::CommitDurabilityUncertain {
                     generation,
@@ -530,6 +531,7 @@ fn sha256(bytes: &[u8]) -> [u8; 32] {
 
 enum ReplaceFailure {
     BeforePublish(io::Error),
+    #[cfg(target_os = "linux")]
     AfterPublish(io::Error),
 }
 
