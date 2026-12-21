@@ -257,18 +257,62 @@ struct MigrationStep {
     id: &'static str,
 }
 
-const MAX_MIGRATION_STEPS: usize = 16;
+const MAX_MIGRATION_STEPS: usize = 8;
 const MIGRATION_STEPS: [MigrationStep; 1] = [MigrationStep {
     source_schema: SCHEMA_VERSION_V1,
     target_schema: SCHEMA_VERSION_CURRENT,
     id: "m05-003-v1-to-v2",
 }];
 
+fn validate_migration_registry(steps: &[MigrationStep]) -> Result<(), SnapshotError> {
+    let mut sources = Vec::new();
+    let mut edges = Vec::new();
+    let mut ids = Vec::new();
+
+    for step in steps {
+        if step.id.trim().is_empty() {
+            return Err(SnapshotError::InvalidMigrationRegistry(
+                "migration IDs must be non-empty",
+            ));
+        }
+        if ids.contains(&step.id) {
+            return Err(SnapshotError::InvalidMigrationRegistry(
+                "migration IDs must be unique",
+            ));
+        }
+        if step.source_schema == 0
+            || step.source_schema.checked_add(1) != Some(step.target_schema)
+        {
+            return Err(SnapshotError::InvalidMigrationRegistry(
+                "migration edges must advance exactly one schema version",
+            ));
+        }
+        if edges.contains(&(step.source_schema, step.target_schema)) {
+            return Err(SnapshotError::InvalidMigrationRegistry(
+                "duplicate migration edges are not permitted",
+            ));
+        }
+        if sources.contains(&step.source_schema) {
+            return Err(SnapshotError::InvalidMigrationRegistry(
+                "ambiguous outgoing migration edges are not permitted",
+            ));
+        }
+
+        ids.push(step.id);
+        edges.push((step.source_schema, step.target_schema));
+        sources.push(step.source_schema);
+    }
+
+    Ok(())
+}
+
 fn resolve_migration_path_from(
     steps: &[MigrationStep],
     source_schema: u16,
     target_schema: u16,
 ) -> Result<Vec<MigrationStep>, SnapshotError> {
+    validate_migration_registry(steps)?;
+
     if source_schema == target_schema {
         return Ok(Vec::new());
     }
@@ -278,41 +322,38 @@ fn resolve_migration_path_from(
             target_schema,
         });
     }
+
     let mut path = Vec::new();
     let mut visited = vec![source_schema];
     let mut current = source_schema;
+
     while current != target_schema {
         if path.len() >= MAX_MIGRATION_STEPS {
             return Err(SnapshotError::InvalidMigrationRegistry(
-                "migration chain exceeds maximum length",
+                "migration chain exceeds MAX_MIGRATION_STEPS",
             ));
         }
-        let mut outgoing = steps.iter().filter(|step| step.source_schema == current);
-        let Some(step) = outgoing.next().copied() else {
-            return Err(SnapshotError::MissingMigrationPath { source_schema, target_schema });
-        };
-        if outgoing.next().is_some() {
-            return Err(SnapshotError::InvalidMigrationRegistry(
-                "duplicate outgoing migration edges",
-            ));
-        }
-        if step.target_schema <= step.source_schema {
-            return Err(SnapshotError::InvalidMigrationRegistry(
-                "migration edges must be strictly monotonic",
-            ));
-        }
+
+        let step = steps
+            .iter()
+            .find(|step| step.source_schema == current)
+            .copied()
+            .ok_or(SnapshotError::MissingMigrationPath {
+                source_schema: current,
+                target_schema,
+            })?;
+
         if visited.contains(&step.target_schema) {
             return Err(SnapshotError::InvalidMigrationRegistry(
                 "migration graph contains a cycle",
             ));
         }
+
         path.push(step);
         current = step.target_schema;
         visited.push(current);
-        if current > target_schema {
-            return Err(SnapshotError::MissingMigrationPath { source_schema, target_schema });
-        }
     }
+
     Ok(path)
 }
 
@@ -556,7 +597,7 @@ impl SnapshotCodec {
             return Err(SnapshotError::TruncatedHeader);
         }
         let source_schema = read_u16(bytes, 12);
-        let network = Self::decode_with_limits(bytes, limits)?;
+        let _ = Self::decode_with_limits(bytes, limits)?;
         let path = migration_path(source_schema, SCHEMA_VERSION_CURRENT)?;
         if path.is_empty() {
             return Ok(MigratedSnapshot {
@@ -568,9 +609,13 @@ impl SnapshotCodec {
                 },
             });
         }
+
         let mut migrated_bytes = bytes.to_vec();
         let mut applied_migrations = Vec::with_capacity(path.len());
         for step in path {
+            // Each step consumes the validated output of the previous step;
+            // never reuse the original decoded runtime state for a later edge.
+            let network = Self::decode_with_limits(&migrated_bytes, limits)?;
             match step.id {
                 "m05-003-v1-to-v2" => {
                     migrated_bytes = Self::encode_current_with_limits(
@@ -587,8 +632,27 @@ impl SnapshotCodec {
                     ));
                 }
             }
+
+            if migrated_bytes.len() < HEADER_LEN {
+                return Err(SnapshotError::TruncatedHeader);
+            }
+            let actual_schema = read_u16(&migrated_bytes, 12);
+            if actual_schema != step.target_schema {
+                return Err(SnapshotError::InvalidMigrationRegistry(
+                    "migration output schema does not match its registered edge",
+                ));
+            }
+            let _ = Self::decode_with_limits(&migrated_bytes, limits)?;
             applied_migrations.push(step.id.to_owned());
         }
+
+        if read_u16(&migrated_bytes, 12) != SCHEMA_VERSION_CURRENT {
+            return Err(SnapshotError::MissingMigrationPath {
+                source_schema: read_u16(&migrated_bytes, 12),
+                target_schema: SCHEMA_VERSION_CURRENT,
+            });
+        }
+
         Ok(MigratedSnapshot {
             bytes: migrated_bytes,
             report: MigrationReport {
