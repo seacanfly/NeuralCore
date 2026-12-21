@@ -146,8 +146,8 @@ def main() -> int:
             '[target.\'cfg(windows)\'.dependencies]' in manifest
             and 'windows-sys = { version = "=0.61.2"' in manifest
             and 'tempfile = "=3.27.0"' in manifest
-            and 'tempfile 3.27.0' in adr018_text
-            and 'windows-sys 0.61.2' in adr018_text
+            and '"=3.27.0"' in adr018_text
+            and '"=0.61.2"' in adr018_text
         )
         if dependency_names and (
             dependency_names != allowed_m05_dependencies
