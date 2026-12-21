@@ -3,7 +3,10 @@
 mod snapshot;
 mod store;
 
-pub use snapshot::{RestoredNetwork, SnapshotCodec, SnapshotError, SnapshotLimits};
+pub use snapshot::{
+    MigratedSnapshot, MigrationReport, RestoredNetwork, SnapshotCodec, SnapshotError,
+    SnapshotLimits,
+};
 pub use store::{
     CommitReport, DurabilityConfirmation, LoadedSnapshot, RecoveryReport, SnapshotSlot,
     SnapshotStore, SnapshotStoreError,
