@@ -150,11 +150,8 @@ fn one_hundred_frozen_seed_fixtures_round_trip_and_continue_identically() {
 
         let expected_initial = SnapshotCodec::encode_current(&config, &graph, &models, 1).unwrap();
         let legacy_initial = SnapshotCodec::encode(&config, &graph, &models, 1).unwrap();
-        let migrated = SnapshotCodec::migrate_to_current(
-            &legacy_initial,
-            SnapshotLimits::default(),
-        )
-        .unwrap();
+        let migrated =
+            SnapshotCodec::migrate_to_current(&legacy_initial, SnapshotLimits::default()).unwrap();
         assert_eq!(
             migrated.bytes, expected_initial,
             "fixture {fixture_index}: migrated v1 bytes must equal the current-schema reference"
