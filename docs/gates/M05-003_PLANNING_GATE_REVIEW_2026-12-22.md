@@ -77,3 +77,10 @@ The independent Planning Verifier reviewed the actual M05-001 codec and M05-002 
 ## 6. Pre-implementation golden freeze addendum — 2026-12-22
 
 Before any source changes, the canonical M05-SNAP-001 generation-42 fixture has been frozen for both schemas in M05-003 vectors v0.2.0. v1 control payload/envelope: 2,660 / 2,722 bytes; payload SHA-256 ff643344ae9ac49ac345b0e224512045959fd73fe1376b1945103b1467e4108d; envelope SHA-256 5c659fe431a1b8bcf4fdc4751fabc032a1b5ae504a2acdb0aafc681856355db4. v2 target payload/envelope: 2,776 / 2,838 bytes; payload SHA-256 1a1fb91737f7a3d45f3efdac1b27c1c5174a977885f6c1c47fee214aba7eed74; envelope SHA-256 0be0db4e3c958e17fa513ee7de01d61e6e46e48492a88e471474db90f9cb3afb. The v1 control matched the accepted fixture before the v2 target was frozen. This addendum does not change the accepted schema shape or scope; exact Rust/Serde reproduction remains mandatory before Implementation Gate acceptance.
+
+
+## Implementation freeze addendum — 2026-12-22
+
+The accepted schema contract remains unchanged. The implementation registry is concretely bounded to one-step-forward edges, non-empty unique migration IDs and MAX_MIGRATION_STEPS = 8. The canonical M05-SNAP-001 generation-42 v1/v2 payload and envelope fingerprints are frozen in docs/benchmarks/M05-003-schema-migration-vectors.md v0.2.0. Rust/Serde tests must reproduce all four exact fingerprints; the v1 control must match before the v2 target is trusted.
+
+PR #56 merged the Public visibility/checkpoint documentation correction at efe5391b189743a980bfbf430ff34443db1ebf9b. Its automated Documentation CI did not start; the docs-only manual verification exception is recorded in PR #56. This does not count as M05-003 implementation CI or implementation acceptance.
