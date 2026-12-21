@@ -137,15 +137,25 @@ def main() -> int:
             dependency_names = set(
                 re.findall(r"^([A-Za-z0-9_-]+)\s*=", dependencies_match.group(1), flags=re.MULTILINE)
             )
-        allowed_m05_dependencies = {"serde", "serde_json", "sha2"}
+        allowed_m05_dependencies = {"serde", "serde_json", "sha2", "tempfile"}
         adr_file = ROOT / "docs/decisions/ADR-017-versioned-snapshots-and-atomic-commit.md"
         adr_text = adr_file.read_text(encoding="utf-8") if adr_file.is_file() else ""
+        adr018_file = ROOT / "docs/decisions/ADR-018-m05-two-slot-store-locking-and-fault-injection.md"
+        adr018_text = adr018_file.read_text(encoding="utf-8") if adr018_file.is_file() else ""
+        windows_dependencies_approved = (
+            '[target.\'cfg(windows)\'.dependencies]' in manifest
+            and 'windows-sys = { version = "=0.61.2"' in manifest
+            and 'tempfile = "=3.27.0"' in manifest
+            and 'tempfile 3.27.0' in adr018_text
+            and 'windows-sys 0.61.2' in adr018_text
+        )
         if dependency_names and (
             dependency_names != allowed_m05_dependencies
             or "Status: ACCEPTED for M05-001 planning" not in adr_text
+            or not windows_dependencies_approved
         ):
             errors.append(
-                "Third-party Rust dependencies must be explicitly approved by ADR-017; "
+                "M05 Rust dependencies must match the explicit ADR-017/ADR-018 approval; "
                 f"found {sorted(dependency_names)}"
             )
         if "[dev-dependencies]" in manifest:
