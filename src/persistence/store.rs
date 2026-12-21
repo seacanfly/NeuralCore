@@ -685,13 +685,7 @@ mod tests {
         let first = graph.add_neuron().unwrap();
         let second = graph.add_neuron().unwrap();
         graph
-            .add_synapse(
-                first,
-                second,
-                SynapsePolarity::Excitatory,
-                0.5,
-                2,
-            )
+            .add_synapse(first, second, SynapsePolarity::Excitatory, 0.5, 2)
             .unwrap();
         let parameters = LifParameters {
             dt_ms: 1.0,
