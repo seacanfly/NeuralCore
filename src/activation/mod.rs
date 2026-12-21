@@ -9,7 +9,7 @@ use crate::domain::{
     ActivationBudget, ActivationCandidate, ActivationDecision, ActivationReport,
     ActivationTraceRecord, GateDecision, GraphError, NeuronId, RegionId,
 };
-use crate::graph::SparseGraph;
+use crate::graph::{ContinuationLease, SparseGraph};
 
 /// Immutable, shared region assignments. Clones share the same backing map;
 /// callers must construct a new Arc to change assignments.
@@ -109,17 +109,17 @@ impl From<ActivationBudget> for EpisodeLimits {
     }
 }
 
-/// In-memory continuation. It is intentionally not serializable; M05 persists
-/// only completed, quiescent episodes. The caller must not mutate the graph
-/// between suspension and resume.
+/// In-memory continuation. It is intentionally not serializable. Its RAII
+/// lease prevents M05 snapshot capture until the episode completes or the
+/// continuation is explicitly dropped. The graph must not be mutated externally.
 #[derive(Debug)]
-/// A suspended episode is single-use. The caller must keep the same region-map
-/// object alive and unchanged until resume; its address is used as an identity
-/// token so the large map does not need to be cloned into the continuation.
+/// A suspended episode is single-use and bound to the same immutable shared
+/// RegionAssignments handle until resume.
 pub struct ActivationContinuation {
     graph_identity: Arc<u8>,
     graph_revision: u128,
     region_assignments: RegionAssignments,
+    _lease: ContinuationLease,
     policy_fingerprint: String,
     gate_fingerprint: String,
     limits: EpisodeLimits,
@@ -307,6 +307,7 @@ impl ActivationEngine {
             graph_identity: graph.identity_token(),
             graph_revision: graph.mutation_revision(),
             region_assignments: Arc::clone(regions),
+            _lease: graph.acquire_continuation_lease(),
             policy_fingerprint,
             gate_fingerprint,
             limits: budget.into(),

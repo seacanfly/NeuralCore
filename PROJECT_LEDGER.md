@@ -4,14 +4,14 @@
 
 | 項目 | 本次已核實結果 |
 |---|---|
-| Repository | seacanfly/NeuralCore（Private），default branch main |
-| Main SHA after M04 closeout (2026-12-21) | 0fa305e9103385e0237c95b83ad73b6a57507ad2；每次任務開始仍須 fetch live main |
+| Repository | seacanfly/NeuralCore（Public），default branch main |
+| Main SHA after M05 planning merge (2026-12-21) | ea3c6eaf492ad471542caf514de52dd15b5a7a15；每次任務開始仍須 fetch live main |
 | Main branch protection | protected=false；依 GOV-EXC-001 豁免，必須執行 PR／CI／Verifier／Integrator 補償流程 |
-| Latest main Documentation CI | [Run 50644490010](https://github.com/seacanfly/NeuralCore/actions/runs/50644490010)；Windows／Ubuntu PASS，main 0fa305e |
-| Latest main Rust CI | [Run 50644490088](https://github.com/seacanfly/NeuralCore/actions/runs/50644490088)；Windows／Ubuntu PASS，所有 workspace checks／tests／demo／benchmark steps 完成 |
-| Latest main Repository Backup | [Run 50644490038](https://github.com/seacanfly/NeuralCore/actions/runs/50644490038)；bundle verify、clean restore PASS；artifact 17373004390；SHA-256 `252a3239135fab1ea0088bc167474d47dce56928e302f5bfccdeb9d574a7fd07` |
-| Active workstream | M05-001；唯一執行 checkpoint：workstreams/M05-001.md；Planning Gate READY，implementation 尚未開始 |
-| Active PR | PR #48；plan/M05-001-versioned-snapshots；M05-001 planning package，等待 exact-head CI |
+| Latest main Documentation CI | [Run 50645476960](https://github.com/seacanfly/NeuralCore/actions/runs/50645476960)；Windows／Ubuntu PASS，main ea3c6ea |
+| Latest main Rust CI | [Run 50645476920](https://github.com/seacanfly/NeuralCore/actions/runs/50645476920)；Windows／Ubuntu PASS，所有 workspace checks／tests／demo／benchmark steps 完成 |
+| Latest main Repository Backup | [Run 50645476890](https://github.com/seacanfly/NeuralCore/actions/runs/50645476890)；bundle verify、clean restore PASS |
+| Active workstream | M05-001；唯一執行 checkpoint：workstreams/M05-001.md；Planning Gate PASS；implementation 與 task Gate ACCEPTED；PR #50 merge pending final docs-sync exact-head CI |
+| Active PR | PR #50；feat/M05-001-snapshot-roundtrip-ready；source/test baseline `7e73936f2cd9778527bb16872a6d35c7662d8eb1`；Documentation CI #50753403855／Rust CI #50753403874 PASS Windows／Ubuntu；100 tests per OS incl. encode-side allocator-slot preflight and stale-continuation rejection/no target mutation；Golden SHA-256 `ff643344ae9ac49ac345b0e224512045959fd73fe1376b1945103b1467e4108d`／2,660-byte payload；informational in-memory benchmark PASS；separate read-only Verifier PASS and M05-001 task Gate ACCEPTED (same-assistant fallback limitation disclosed); final docs/Gate synchronization exact-head CI pending |
 | PR #14 historical integration | histories diverged；原 PR／branch 保留且未合併；PR #45 已合併；PR #37、#39–#44 均關閉且分支保留，不可另行合併；PR #47 closeout docs merged |
 | M04 exact-head CI | PR #44 exact head cdf65d2: Docs #50642924793、Rust #50642924727 Windows／Ubuntu PASS；PR #45 final head e729b57: Docs #50643383164、Rust #50643383064 Windows／Ubuntu PASS；21 tests、Demo、Benchmark PASS；post-merge main CI／Backup 全部 PASS |
 | Local Owner clone／working tree | UNKNOWN；AI 不可推斷 Owner 電腦的未提交狀態 |
@@ -21,16 +21,21 @@
 ### Active task pointer
 
 - **M04-001** — COMPLETE / ACCEPTED / MERGED（PR #45；merge commit ce733cda；post-merge Documentation/Rust CI and Repository Backup PASS）。
-- **M05-001** — READY（Planning Gate PASS；Task Brief／ADR-017／reference fixture v1.0.0 ready；implementation NOT STARTED）。
-- Checkpoint：workstreams/M04-001.md
+- **M05-001** — IN_PROGRESS until PR #50 merge（Planning Gate PASS；versioned codec, graph/allocator/event restore, LIF state restore, continuation lease, bounded encode/decode resource checks and in-memory benchmark implemented; source/test SHA `7e73936` exact-head CI PASS Windows/Ubuntu, 100 tests per OS; separate read-only Verifier PASS and task Gate ACCEPTED; merge pending final docs-sync CI）。
+- Checkpoint：workstreams/M05-001.md
 - Recovery policy：docs/AI_INTERRUPTION_RECOVERY.md
-- Task Brief：tasks/M04-001-sparse-activation.md
-- Final merged PR：https://github.com/seacanfly/NeuralCore/pull/45
+- Task Brief：tasks/M05-001-versioned-state-persistence.md
+- M04 final merged PR：https://github.com/seacanfly/NeuralCore/pull/45
 - Historical PR #14：https://github.com/seacanfly/NeuralCore/pull/14 (diverged; do not merge as-is)
 - M05 checkpoint：workstreams/M05-001.md；Task Brief：tasks/M05-001-versioned-state-persistence.md；ADR：docs/decisions/ADR-017-versioned-snapshots-and-atomic-commit.md。
-- M05 Planning Gate：docs/gates/M05_PLANNING_GATE_REVIEW_2026-12-21.md — READY。
-- Active PR：https://github.com/seacanfly/NeuralCore/pull/48
-- 下一個動作：完成 PR #48 exact-head Docs/Rust CI 並合併；再開始 M05-001 implementation branch。
+- M05 Planning Gate：docs/gates/M05_PLANNING_GATE_REVIEW_2026-12-21.md — PASS。
+- Active PR：https://github.com/seacanfly/NeuralCore/pull/50
+- Verification guide：docs/verification/M05-001-versioned-snapshot.md
+- Recovery audit: active checkpoint validation and Ledger/checkpoint status consistency are enforced. Owner 固定口令「上次中斷了，現在繼續」會觸發唯讀 live-ref reconciliation，再從唯一 active checkpoint 的下一個安全動作續做；不要求 Owner 重述任務，也不從聊天最後一句猜測。PR #51 的外部 Provider endpoint 自動執行屬可選方案，不是本口令續接的必要條件。
+- PR #50 source/test baseline: `7e73936f2cd9778527bb16872a6d35c7662d8eb1`；Documentation CI #50753403855／Rust CI #50753403874 PASS Windows／Ubuntu；100 tests per OS. Latest docs/Gate synchronization commit a35ffb92b8e18d95086c0b26885b565ae8c6cfbf: Documentation CI #50754116111 PASS; Rust CI #50754116231 was in progress at checkpoint time and must be re-fetched before merge. PR #50 was ahead 136 / behind 0 against main `ea3c6eaf492ad471542caf514de52dd15b5a7a15` at the time of this checkpoint; always re-fetch refs.
+- Historical source/test and recovery CI evidence is retained in workstreams/M05-001.md. Historical source/test baseline `b9b806d8144dfdfea4aea22d5f78dd3059ac0dec`: Documentation CI #50670995375 and Rust CI #50670995334 both PASS on Windows 2025 and Ubuntu 24.04. The decoder uses streaming `DeserializeSeed` preflight before typed DTO vectors are materialized, enforcing neuron/synapse/pending-event/LIF-model and allocator slot/free-list limits; unit regression tests cover early rejection. The prior resource-limit blocker is resolved in source, including encode-side allocator-slot preflight. Separate read-only Verifier PASS and M05-001 task Implementation Gate ACCEPTED are recorded; PR #50 merge awaits final exact-head CI. PR #51 is optional and not required for the Owner's manual resume phrase.
+- Historical source/test baseline `bc97f0c145cd13aa3ae06b196ebfaeed628359ba` passed Documentation/Rust CI on Windows 2025 and Ubuntu 24.04. The current PR #50 adds pending-event restore regression coverage, hard encode/decode ceilings, and expanded preflight tests; its latest head is recorded in the Active PR row. PR #51 is optional and not required for the Owner's manual resume phrase.
+- 下一個動作：確認最終 Gate/evidence synchronization commit 的 exact-head Documentation/Rust CI PASS，合併 PR #50，確認 post-merge CI 與 Repository Backup PASS；再於新 branch 開始 M05-002 planning。
 
 ## 2. 最終目標與已接受架構基線
 
@@ -139,12 +144,12 @@ Owner-reserved actions remain as defined in GOV-AUTONOMY-001: final-goal changes
 - PR #14 historical head: bc35bc520d6d557d8766e40c57966a854817024e；不可直接合併。
 - PR #34 code-verification head: c6f852e2049cb534bf1f22abd616504690ba30fe；based on main 350dddf with 0 behind at verification.
 - Historical exact-head CI：Rust #50616938288、Docs #50616938272 在該 head 的 Windows／Ubuntu PASS。這些結果不可用來替同步後的新 head 背書。
-- Next action: start M05 persistence planning; no persistence code before M05 Planning Gate.
+- M04 closeout is COMPLETE; this historical section has no pending M04 action. M05 next action is indexed in the active workstream above and in workstreams/M05-001.md.
 - Do not mark M04 VERIFIED／ACCEPTED before its final implementation Gate.
 
 ### M05 — Persistence
 
-M05 remains PLANNED. 正式實作前仍需獨立 Task Brief、ADR、reference vectors、benchmark／acceptance matrix 和 Planning Gate。不要因 M04 的狀態而假設 M05 已 READY。
+M05-001 is IN_PROGRESS after its Planning Gate passed and implementation began. M05-002 remains BLOCKED until M05-001 is accepted; do not start disk persistence or schema migration early.
 
 ## 9. AI task checkpoint 與交接政策
 

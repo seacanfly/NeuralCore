@@ -1,7 +1,7 @@
 # M05-001 — Versioned State Snapshot and Restore
 
 - Milestone: M05 — Persistence, Snapshot, Recovery and Migration
-- Status: READY FOR IMPLEMENTATION after M05 Planning Gate
+- Status: IN_PROGRESS — M05-001 implementation, exact-head CI, separate read-only Verifier and task Implementation Gate are complete/ACCEPTED; PR #50 merge is pending. M05 overall remains IN_PROGRESS because M05-002/003/004 are not implemented.
 - Requirements: FR-013; FR-017 foundation; NFR-002; NFR-005; NFR-006; NFR-008
 - Dependencies: M02-001 LIF dynamics; M03-001 sparse graph/event propagation; M04-001 accepted selective activation
 - Parent: `06_ROADMAP_AND_ACCEPTANCE.md`; `23_REQUIREMENTS_TRACEABILITY_MATRIX.md`
@@ -22,7 +22,7 @@ Define and implement a portable, versioned snapshot of a NeuralCore simulation s
   - live synapse IDs, endpoints, polarity, weight and delay;
   - pending scheduled events, preserving event IDs and all delivery/provenance fields;
   - neuron and synapse slot allocator generations, occupied/retired flags and free-list order.
-- Rebuild derived adjacency, edge index, pending-event lookup and counters from validated authoritative records; do not serialize redundant indexes.
+- Rebuild derived adjacency, edge index, pending-event counters from validated authoritative records; do not serialize redundant indexes.
 - Snapshot and restore supported `LifNeuron` parameters and dynamic state keyed by `NeuronId`.
 - Reject malformed IDs, duplicate entities, stale references, invalid allocator state, invalid event references/order, non-finite values, invalid LIF parameters/state, unknown schema and payload bounds before exposing restored state.
 - Preserve pending graph events. Do not serialize raw pointers, graph identity, mutation revision, Arc identity, active M04 continuation, locks or OS-specific paths.
@@ -65,7 +65,7 @@ Define and implement a portable, versioned snapshot of a NeuralCore simulation s
 
 - Envelope: magic `NCORE\0SNAP`, format version, schema version, payload byte length, SHA-256 digest, then UTF-8 JSON payload.
 - Payload records use explicit numeric slot/generation fields and sorted arrays; no platform-sized `usize`, pointers or native-endian raw structs.
-- Default maximum file size: 512 MiB. Counts for neurons, synapses, pending events and LIF models are checked before allocation; limits are configurable within documented safe ceilings.
+- Hard resource ceilings (callers may lower limits, never raise them): payload 512 MiB; neurons 10,000,000; synapses 100,000,000; pending events 100,000,000; LIF models 10,000,000. Encode and decode enforce these ceilings before large allocations.
 - Reject trailing bytes, length mismatch, checksum mismatch, unknown mandatory fields/version and unsupported model descriptors.
 - SHA-256 provides corruption detection, not authenticity or protection against a maliciously replaced file.
 
@@ -81,7 +81,7 @@ Define and implement a portable, versioned snapshot of a NeuralCore simulation s
 - [ ] Corrupt newest slot falls back to the previous valid slot and reports the recovery decision; both corrupt slots fail closed.
 - [ ] Schema migration success, unknown future version, missing migration, migration failure and rollback are tested against frozen fixtures.
 - [ ] Windows 2025 and Ubuntu 24.04 clean-checkout CI, tests, demo and persistence benchmark pass.
-- [ ] Verifier and M05 implementation Gate pass before M05 is marked ACCEPTED.
+- [ ] Verifier and the final M05 implementation Gate pass before the complete M05 milestone is marked ACCEPTED.
 
 ## 6. Explicit exclusions
 
@@ -98,3 +98,23 @@ Define and implement a portable, versioned snapshot of a NeuralCore simulation s
 - M05-003: golden schema migration fixtures, migration chain validation, rollback and old-slot preservation.
 - M05-004: contract-level state migration tests only; runtime no-host-restart proof is deferred to M13/M14.
 - Every command, expected output and exact commit will be recorded in a self-contained M05 verification guide before implementation acceptance.
+
+
+## 8. Current implementation checkpoint — 2026-12-21
+
+Implemented in the current M05-001 branch; exact source/test CI passed on Windows 2025 and Ubuntu 24.04. The separate read-only Verifier passed and the M05-001 task Implementation Gate is ACCEPTED; PR #50 merge awaits final docs-sync exact-head CI:
+- Versioned envelope and bounded deterministic JSON payload encoder/decoder.
+- SHA-256 checksum, magic/version/generation/length validation and typed errors.
+- SparseGraph authoritative state capture/restore, allocator generation/free-list validation, pending-event preservation, derived-index rebuild and new graph identity.
+- LIF model parameter/state capture and domain-validated restore.
+- RAII continuation lease prevents capture while M04 ActivationContinuation is outstanding.
+- Seven integration tests plus focused unit tests for round-trip, event continuation, corruption, resource limits (including allocator slot history before encode allocation), allocator fidelity, graph references, identity reset, model validation, rejection of stale pre-restore continuations without mutating the restored graph, and exact subsequent LIF model-state equality after applying the same delivered events to original and restored executions.
+- Cargo.lock generated with serde, serde_json and sha2; the temporary lockfile workflow was removed from the final candidate branch.
+- Verification guide: docs/verification/M05-001-versioned-snapshot.md, pinned to source/test revision `7e73936f2cd9778527bb16872a6d35c7662d8eb1`.
+- Golden reference fixture: payload SHA-256 `ff643344ae9ac49ac345b0e224512045959fd73fe1376b1945103b1467e4108d`, 2,660-byte payload / 2,722-byte envelope.
+- Exact-head CI: Documentation #50753403855 and Rust #50753403874 PASS on Windows and Ubuntu; 100 tests passed on each platform.
+- Implementation report: `docs/verification/M05-001-implementation-report-2026-12-21.md`.
+- AI Verifier: PASS — `docs/gates/M05-001_IMPLEMENTATION_VERIFIER_REVIEW_2026-12-21.md` (separate read-only fallback; no second-model runtime available, disclosed).
+- AI Gate Manager: ACCEPTED for M05-001 only — `docs/gates/M05-001_IMPLEMENTATION_GATE_REVIEW_2026-12-21.md`; PR #50 merge pending.
+
+Implemented in this slice: an informational in-memory snapshot benchmark (`benches/persistence_snapshot_baseline.rs`) with CI smoke execution. Not yet implemented: atomic disk writes/two-slot recovery (M05-002), schema migration (M05-003), runtime migration integration (M05-004), disk-persistence benchmarks, final M05 Gate.

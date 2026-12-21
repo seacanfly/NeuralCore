@@ -2,8 +2,8 @@
 //!
 //! M02 adds a deterministic single-neuron LIF model and replaceable model
 //! contract. M03 adds sparse graph identity and deterministic delayed event
-//! delivery; M04 adds selective sparse activation. Learning, persistence and
-//! hot-swap are not implemented.
+//! delivery; M04 adds selective sparse activation; M05 adds versioned in-memory
+//! snapshots and restore. Atomic disk persistence and schema migration remain planned.
 
 #![forbid(unsafe_code)]
 
@@ -13,6 +13,7 @@ pub mod contracts;
 pub mod domain;
 pub mod graph;
 pub mod neuron;
+pub mod persistence;
 pub mod runtime;
 pub mod simulation;
 
@@ -30,8 +31,9 @@ pub use domain::{
     ScheduledSynapticEvent, SimStep, SpikeEvent, Synapse, SynapseId, SynapsePolarity,
     SynapseRemovalReport,
 };
-pub use graph::SparseGraph;
+pub use graph::{GraphSnapshotError, SparseGraph};
 pub use neuron::LifNeuron;
+pub use persistence::{RestoredNetwork, SnapshotCodec, SnapshotError, SnapshotLimits};
 pub use runtime::NeuralCore;
 pub use simulation::{BatchError, run_sequence};
 

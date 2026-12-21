@@ -129,10 +129,27 @@ def main() -> int:
         ):
             if required not in manifest:
                 errors.append("Cargo.toml is missing frozen M01 setting: " + required)
-        if "[dependencies]" in manifest or "[dev-dependencies]" in manifest:
-            errors.append(
-                "M01 baseline must remain free of third-party Rust dependencies; update ADR/benchmark/validator together if this changes"
+        dependencies_match = re.search(
+            r"(?ms)^\[dependencies\]\s*(.*?)(?=^\[|\Z)", manifest
+        )
+        dependency_names = set()
+        if dependencies_match:
+            dependency_names = set(
+                re.findall(r"^([A-Za-z0-9_-]+)\s*=", dependencies_match.group(1), flags=re.MULTILINE)
             )
+        allowed_m05_dependencies = {"serde", "serde_json", "sha2"}
+        adr_file = ROOT / "docs/decisions/ADR-017-versioned-snapshots-and-atomic-commit.md"
+        adr_text = adr_file.read_text(encoding="utf-8") if adr_file.is_file() else ""
+        if dependency_names and (
+            dependency_names != allowed_m05_dependencies
+            or "Status: ACCEPTED for M05-001 planning" not in adr_text
+        ):
+            errors.append(
+                "Third-party Rust dependencies must be explicitly approved by ADR-017; "
+                f"found {sorted(dependency_names)}"
+            )
+        if "[dev-dependencies]" in manifest:
+            errors.append("Unapproved dev-dependencies are not allowed in the M05-001 snapshot slice")
 
     if toolchain_file.is_file():
         toolchain = toolchain_file.read_text(encoding="utf-8")
@@ -517,7 +534,56 @@ def main() -> int:
     if ledger_file.is_file():
         ledger_text = ledger_file.read_text(encoding="utf-8")
         if "workstreams/M04-001.md" not in ledger_text:
-            errors.append("PROJECT_LEDGER must index the active M04 workstream checkpoint")
+            errors.append("PROJECT_LEDGER must retain the completed M04 checkpoint")
+        active_task_lines = [
+            line for line in ledger_text.splitlines()
+            if line.startswith("- **")
+            and ("— IN_PROGRESS" in line or "— BLOCKED" in line)
+        ]
+        active_task_ids = [
+            line.split("**", 2)[1]
+            for line in active_task_lines
+            if line.count("**") >= 2
+        ]
+        if len(active_task_ids) != 1:
+            errors.append(
+                "PROJECT_LEDGER must identify exactly one active or blocked workstream; "
+                f"found {active_task_ids}"
+            )
+        for task_id in active_task_ids:
+            active_checkpoint = ROOT / "workstreams" / f"{task_id}.md"
+            if not active_checkpoint.is_file():
+                errors.append(f"active workstream checkpoint is missing: {active_checkpoint.relative_to(ROOT)}")
+                continue
+            active_text = active_checkpoint.read_text(encoding="utf-8")
+            ledger_state = "BLOCKED" if "— BLOCKED" in active_task_lines[0] else "IN_PROGRESS"
+            checkpoint_state = "BLOCKED" if "Execution status: BLOCKED" in active_text else "IN_PROGRESS"
+            if ledger_state != checkpoint_state:
+                errors.append(
+                    f"{task_id} Ledger state {ledger_state} does not match checkpoint state {checkpoint_state}"
+                )
+            if not any(
+                state in active_text
+                for state in (
+                    "Execution status: ACTIVE",
+                    "Execution status: BLOCKED",
+                    "Execution status: PAUSED",
+                    "Execution status: COMPLETE",
+                )
+            ):
+                errors.append(f"{task_id} checkpoint is missing a recognized execution status")
+            for required in (
+                "Task branch live HEAD:",
+                "PR mergeable:",
+                "Last durable checkpoint commit:",
+                "Local Owner clone/worktree/uncommitted changes:",
+                "## 5. Current work in progress",
+                "## 6. Tests and CI evidence",
+                "## 8. Next single allowed action",
+                "## 10. Recovery integrity",
+            ):
+                if required not in active_text:
+                    errors.append(f"{task_id} checkpoint is missing recovery field: {required}")
 
     if agents_file.is_file():
         agents_text = agents_file.read_text(encoding="utf-8")

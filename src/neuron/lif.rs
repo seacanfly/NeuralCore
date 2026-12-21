@@ -38,6 +38,28 @@ impl LifNeuron {
         self.parameters
     }
 
+    /// Reconstruct a validated model from persisted parameters and dynamic state.
+    pub(crate) fn from_snapshot_state(
+        parameters: LifParameters,
+        state: NeuronState,
+    ) -> Result<Self, NeuronError> {
+        let mut model = Self::new(
+            parameters,
+            state.membrane_potential_mv,
+            state.simulation_time_ms,
+        )?;
+        if state
+            .refractory_until_ms
+            .is_some_and(|deadline| !deadline.is_finite() || deadline <= state.simulation_time_ms)
+        {
+            return Err(NeuronError::InvalidInitialState {
+                reason: "refractory deadline must be finite and later than simulation time",
+            });
+        }
+        model.state = state;
+        Ok(model)
+    }
+
     fn calculate_step(
         &self,
         input_current_na: f64,
@@ -552,6 +574,32 @@ mod tests {
                 name: "threshold_potential_mv",
                 ..
             })
+        ));
+    }
+
+    #[test]
+    fn snapshot_restore_rejects_non_finite_dynamic_state() {
+        let baseline = neuron();
+
+        let mut invalid_voltage = baseline.state();
+        invalid_voltage.membrane_potential_mv = f64::NAN;
+        assert!(matches!(
+            LifNeuron::from_snapshot_state(canonical_parameters(), invalid_voltage),
+            Err(NeuronError::InvalidInitialState { .. })
+        ));
+
+        let mut invalid_time = baseline.state();
+        invalid_time.simulation_time_ms = f64::INFINITY;
+        assert!(matches!(
+            LifNeuron::from_snapshot_state(canonical_parameters(), invalid_time),
+            Err(NeuronError::InvalidInitialState { .. })
+        ));
+
+        let mut invalid_refractory_deadline = baseline.state();
+        invalid_refractory_deadline.refractory_until_ms = Some(f64::INFINITY);
+        assert!(matches!(
+            LifNeuron::from_snapshot_state(canonical_parameters(), invalid_refractory_deadline),
+            Err(NeuronError::InvalidInitialState { .. })
         ));
     }
 

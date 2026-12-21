@@ -91,3 +91,6 @@ jobs:
 
       - name: Run informational sparse activation benchmark
         run: cargo bench --bench sparse_activation_baseline --locked
+
+      - name: Run informational in-memory snapshot benchmark
+        run: cargo bench --bench persistence_snapshot_baseline --locked

@@ -1,0 +1,993 @@
+//! Versioned, checksummed in-memory snapshot codec.
+//!
+//! This module deliberately does not perform filesystem I/O. M05-002 owns
+//! atomic storage; M05-001 owns a validated portable snapshot representation.
+
+use std::collections::BTreeMap;
+use std::error::Error;
+use std::fmt::{Display, Formatter};
+use std::io::{self, Write};
+
+use serde::de::{self, DeserializeSeed, IgnoredAny, MapAccess, SeqAccess, Visitor};
+
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+
+use crate::contracts::NeuronModel;
+use crate::domain::{CoreConfig, LifParameters, NeuronId, NeuronState};
+use crate::graph::IdSnapshot;
+use crate::graph::{GraphSnapshotError, SparseGraph, SparseGraphSnapshot};
+use crate::neuron::LifNeuron;
+
+const MAGIC: [u8; 10] = *b"NCORE\0SNAP";
+const FORMAT_VERSION: u16 = 1;
+const SCHEMA_VERSION: u16 = 1;
+const HEADER_LEN: usize = 10 + 2 + 2 + 8 + 8 + 32;
+
+#[derive(Debug)]
+pub enum SnapshotError {
+    InvalidMagic,
+    UnsupportedFormatVersion(u16),
+    UnsupportedSchemaVersion(u16),
+    TruncatedHeader,
+    PayloadLengthMismatch,
+    TrailingData,
+    ChecksumMismatch,
+    InvalidGeneration,
+    ResourceLimitExceeded(&'static str),
+    InvalidPayload(String),
+    InvalidCoreConfig,
+    InvalidNeuronModel(String),
+    InvalidModelReference,
+    DuplicateNeuronModel,
+    Graph(GraphSnapshotError),
+    Neuron(String),
+}
+
+impl Display for SnapshotError {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::InvalidMagic => write!(f, "invalid snapshot magic"),
+            Self::UnsupportedFormatVersion(version) => {
+                write!(f, "unsupported snapshot format version {version}")
+            }
+            Self::UnsupportedSchemaVersion(version) => {
+                write!(f, "unsupported snapshot schema version {version}")
+            }
+            Self::TruncatedHeader => write!(f, "snapshot header is truncated"),
+            Self::PayloadLengthMismatch => {
+                write!(f, "snapshot payload length does not match header")
+            }
+            Self::TrailingData => write!(f, "snapshot contains trailing data"),
+            Self::ChecksumMismatch => write!(f, "snapshot payload checksum mismatch"),
+            Self::InvalidGeneration => write!(f, "snapshot generation must be greater than zero"),
+            Self::ResourceLimitExceeded(name) => {
+                write!(f, "snapshot resource limit exceeded: {name}")
+            }
+            Self::InvalidPayload(reason) => write!(f, "snapshot payload is invalid: {reason}"),
+            Self::InvalidCoreConfig => write!(f, "snapshot core configuration is invalid"),
+            Self::InvalidNeuronModel(reason) => {
+                write!(f, "snapshot neuron model is invalid: {reason}")
+            }
+            Self::InvalidModelReference => {
+                write!(f, "snapshot neuron model references a missing graph neuron")
+            }
+            Self::DuplicateNeuronModel => {
+                write!(f, "snapshot contains duplicate neuron model state")
+            }
+            Self::Graph(error) => Display::fmt(error, f),
+            Self::Neuron(reason) => write!(f, "snapshot LIF state is invalid: {reason}"),
+        }
+    }
+}
+
+impl Error for SnapshotError {}
+
+impl From<GraphSnapshotError> for SnapshotError {
+    fn from(value: GraphSnapshotError) -> Self {
+        Self::Graph(value)
+    }
+}
+
+// These documented defaults are also hard safety ceilings. Callers may lower
+// limits for a constrained environment, but cannot opt into unbounded allocations.
+const MAX_SNAPSHOT_PAYLOAD_BYTES: usize = 512 * 1024 * 1024;
+const MAX_SNAPSHOT_NEURONS: usize = 10_000_000;
+const MAX_SNAPSHOT_SYNAPSES: usize = 100_000_000;
+const MAX_SNAPSHOT_PENDING_EVENTS: usize = 100_000_000;
+const MAX_SNAPSHOT_LIF_MODELS: usize = 10_000_000;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SnapshotLimits {
+    pub max_payload_bytes: usize,
+    pub max_neurons: usize,
+    pub max_synapses: usize,
+    pub max_pending_events: usize,
+    pub max_lif_models: usize,
+}
+
+impl Default for SnapshotLimits {
+    fn default() -> Self {
+        Self {
+            max_payload_bytes: MAX_SNAPSHOT_PAYLOAD_BYTES,
+            max_neurons: MAX_SNAPSHOT_NEURONS,
+            max_synapses: MAX_SNAPSHOT_SYNAPSES,
+            max_pending_events: MAX_SNAPSHOT_PENDING_EVENTS,
+            max_lif_models: MAX_SNAPSHOT_LIF_MODELS,
+        }
+    }
+}
+
+impl SnapshotLimits {
+    fn validate(self) -> Result<(), SnapshotError> {
+        if self.max_payload_bytes > MAX_SNAPSHOT_PAYLOAD_BYTES {
+            return Err(SnapshotError::ResourceLimitExceeded(
+                "configured payload limit",
+            ));
+        }
+        if self.max_neurons > MAX_SNAPSHOT_NEURONS {
+            return Err(SnapshotError::ResourceLimitExceeded(
+                "configured neuron limit",
+            ));
+        }
+        if self.max_synapses > MAX_SNAPSHOT_SYNAPSES {
+            return Err(SnapshotError::ResourceLimitExceeded(
+                "configured synapse limit",
+            ));
+        }
+        if self.max_pending_events > MAX_SNAPSHOT_PENDING_EVENTS {
+            return Err(SnapshotError::ResourceLimitExceeded(
+                "configured pending-event limit",
+            ));
+        }
+        if self.max_lif_models > MAX_SNAPSHOT_LIF_MODELS {
+            return Err(SnapshotError::ResourceLimitExceeded(
+                "configured LIF-model limit",
+            ));
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug)]
+pub struct RestoredNetwork {
+    pub generation: u64,
+    pub config: CoreConfig,
+    pub graph: SparseGraph,
+    pub lif_neurons: BTreeMap<NeuronId, LifNeuron>,
+}
+
+#[derive(Debug, Default, Clone, Copy)]
+pub struct SnapshotCodec;
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SnapshotPayloadV1 {
+    core_instance_name: String,
+    graph: SparseGraphSnapshot,
+    lif_neurons: Vec<LifNeuronSnapshot>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LifNeuronSnapshot {
+    neuron_id: IdSnapshot,
+    model_id: String,
+    model_version: String,
+    parameters: LifParametersSnapshot,
+    state: NeuronStateSnapshot,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LifParametersSnapshot {
+    dt_ms: f64,
+    tau_m_ms: f64,
+    resting_potential_mv: f64,
+    reset_potential_mv: f64,
+    threshold_potential_mv: f64,
+    membrane_resistance_mohm: f64,
+    refractory_period_ms: f64,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct NeuronStateSnapshot {
+    membrane_potential_mv: f64,
+    simulation_time_ms: f64,
+    refractory_until_ms: Option<f64>,
+    spike_count: u64,
+}
+
+impl SnapshotCodec {
+    /// Encode a complete in-memory state into the versioned binary envelope.
+    pub fn encode(
+        config: &CoreConfig,
+        graph: &SparseGraph,
+        lif_neurons: &BTreeMap<NeuronId, LifNeuron>,
+        generation: u64,
+    ) -> Result<Vec<u8>, SnapshotError> {
+        Self::encode_with_limits(
+            config,
+            graph,
+            lif_neurons,
+            generation,
+            SnapshotLimits::default(),
+        )
+    }
+
+    pub fn encode_with_limits(
+        config: &CoreConfig,
+        graph: &SparseGraph,
+        lif_neurons: &BTreeMap<NeuronId, LifNeuron>,
+        generation: u64,
+        limits: SnapshotLimits,
+    ) -> Result<Vec<u8>, SnapshotError> {
+        limits.validate()?;
+        if generation == 0 {
+            return Err(SnapshotError::InvalidGeneration);
+        }
+        let (
+            neuron_count,
+            synapse_count,
+            pending_event_count,
+            neuron_allocator_slots,
+            synapse_allocator_slots,
+        ) = graph.snapshot_counts();
+        if neuron_count > limits.max_neurons {
+            return Err(SnapshotError::ResourceLimitExceeded("neuron count"));
+        }
+        if synapse_count > limits.max_synapses {
+            return Err(SnapshotError::ResourceLimitExceeded("synapse count"));
+        }
+        if pending_event_count > limits.max_pending_events {
+            return Err(SnapshotError::ResourceLimitExceeded("pending event count"));
+        }
+        // Allocator history can exceed the number of currently live entities
+        // after repeated create/delete cycles. Bound it before cloning the
+        // allocator vectors into the snapshot DTO.
+        if neuron_allocator_slots > limits.max_neurons {
+            return Err(SnapshotError::ResourceLimitExceeded(
+                "neuron allocator slot count",
+            ));
+        }
+        if synapse_allocator_slots > limits.max_synapses {
+            return Err(SnapshotError::ResourceLimitExceeded(
+                "synapse allocator slot count",
+            ));
+        }
+        let graph_snapshot = graph.snapshot()?;
+
+        if lif_neurons.len() > limits.max_lif_models {
+            return Err(SnapshotError::ResourceLimitExceeded("LIF model count"));
+        }
+
+        let mut model_records = Vec::with_capacity(lif_neurons.len());
+        for (neuron_id, model) in lif_neurons {
+            if graph.query_neuron(*neuron_id).is_err() {
+                return Err(SnapshotError::InvalidModelReference);
+            }
+            let descriptor = model.descriptor();
+            if descriptor.model_id != "neuralcore.lif" || descriptor.version != "0.1.0" {
+                return Err(SnapshotError::InvalidNeuronModel(
+                    "only neuralcore.lif version 0.1.0 is supported by schema v1".to_owned(),
+                ));
+            }
+            let model_state = model.state();
+            LifNeuron::from_snapshot_state(model.parameters(), model_state)
+                .map_err(|error| SnapshotError::Neuron(error.to_string()))?;
+            model_records.push(LifNeuronSnapshot {
+                neuron_id: IdSnapshot {
+                    slot: neuron_id.slot(),
+                    generation: neuron_id.generation(),
+                },
+                model_id: descriptor.model_id.to_owned(),
+                model_version: descriptor.version.to_owned(),
+                parameters: LifParametersSnapshot::from(model.parameters()),
+                state: NeuronStateSnapshot::from(model_state),
+            });
+        }
+
+        let payload = SnapshotPayloadV1 {
+            core_instance_name: config.instance_name().to_owned(),
+            graph: graph_snapshot,
+            lif_neurons: model_records,
+        };
+        let mut payload_writer = BoundedVecWriter::new(limits.max_payload_bytes);
+        if let Err(error) = serde_json::to_writer(&mut payload_writer, &payload) {
+            if payload_writer.limit_exceeded {
+                return Err(SnapshotError::ResourceLimitExceeded("payload bytes"));
+            }
+            return Err(SnapshotError::InvalidPayload(error.to_string()));
+        }
+        let payload_bytes = payload_writer.into_inner();
+        let payload_len = u64::try_from(payload_bytes.len())
+            .map_err(|_| SnapshotError::ResourceLimitExceeded("payload bytes"))?;
+        let digest = Sha256::digest(&payload_bytes);
+
+        let mut bytes = Vec::with_capacity(HEADER_LEN + payload_bytes.len());
+        bytes.extend_from_slice(&MAGIC);
+        bytes.extend_from_slice(&FORMAT_VERSION.to_le_bytes());
+        bytes.extend_from_slice(&SCHEMA_VERSION.to_le_bytes());
+        bytes.extend_from_slice(&generation.to_le_bytes());
+        bytes.extend_from_slice(&payload_len.to_le_bytes());
+        bytes.extend_from_slice(&digest);
+        bytes.extend_from_slice(&payload_bytes);
+        Ok(bytes)
+    }
+
+    /// Decode and validate a snapshot into a new graph/model state.
+    pub fn decode(bytes: &[u8]) -> Result<RestoredNetwork, SnapshotError> {
+        Self::decode_with_limits(bytes, SnapshotLimits::default())
+    }
+
+    pub fn decode_with_limits(
+        bytes: &[u8],
+        limits: SnapshotLimits,
+    ) -> Result<RestoredNetwork, SnapshotError> {
+        limits.validate()?;
+        if bytes.len() < HEADER_LEN {
+            return Err(SnapshotError::TruncatedHeader);
+        }
+        if bytes[..MAGIC.len()] != MAGIC {
+            return Err(SnapshotError::InvalidMagic);
+        }
+
+        let format_version = read_u16(bytes, 10);
+        if format_version != FORMAT_VERSION {
+            return Err(SnapshotError::UnsupportedFormatVersion(format_version));
+        }
+        let schema_version = read_u16(bytes, 12);
+        if schema_version != SCHEMA_VERSION {
+            return Err(SnapshotError::UnsupportedSchemaVersion(schema_version));
+        }
+        let generation = read_u64(bytes, 14);
+        if generation == 0 {
+            return Err(SnapshotError::InvalidGeneration);
+        }
+        let payload_len = read_u64(bytes, 22);
+        let payload_len = usize::try_from(payload_len)
+            .map_err(|_| SnapshotError::ResourceLimitExceeded("payload bytes"))?;
+        if payload_len > limits.max_payload_bytes {
+            return Err(SnapshotError::ResourceLimitExceeded("payload bytes"));
+        }
+        let expected_len = HEADER_LEN
+            .checked_add(payload_len)
+            .ok_or(SnapshotError::ResourceLimitExceeded("payload bytes"))?;
+        if bytes.len() < expected_len {
+            return Err(SnapshotError::PayloadLengthMismatch);
+        }
+        if bytes.len() > expected_len {
+            return Err(SnapshotError::TrailingData);
+        }
+
+        let expected_digest = &bytes[30..HEADER_LEN];
+        let payload_bytes = &bytes[HEADER_LEN..];
+        let actual_digest = Sha256::digest(payload_bytes);
+        if expected_digest != &actual_digest[..] {
+            return Err(SnapshotError::ChecksumMismatch);
+        }
+
+        preflight_payload(payload_bytes, limits)?;
+        let payload: SnapshotPayloadV1 = serde_json::from_slice(payload_bytes)
+            .map_err(|error| SnapshotError::InvalidPayload(error.to_string()))?;
+        validate_graph_counts(&payload.graph, limits)?;
+        if payload.lif_neurons.len() > limits.max_lif_models {
+            return Err(SnapshotError::ResourceLimitExceeded("LIF model count"));
+        }
+
+        let config = CoreConfig::new(payload.core_instance_name)
+            .map_err(|_| SnapshotError::InvalidCoreConfig)?;
+        let graph = SparseGraph::from_snapshot(payload.graph)?;
+        let mut lif_neurons = BTreeMap::new();
+        for record in payload.lif_neurons {
+            if record.model_id != "neuralcore.lif" || record.model_version != "0.1.0" {
+                return Err(SnapshotError::InvalidNeuronModel(
+                    "unsupported model descriptor or version".to_owned(),
+                ));
+            }
+            let neuron_id = NeuronId::new(record.neuron_id.slot, record.neuron_id.generation);
+            if graph.query_neuron(neuron_id).is_err() {
+                return Err(SnapshotError::InvalidModelReference);
+            }
+            let parameters = record.parameters.into_parameters();
+            let state = record.state.into_state();
+            let model = LifNeuron::from_snapshot_state(parameters, state)
+                .map_err(|error| SnapshotError::Neuron(error.to_string()))?;
+            if lif_neurons.insert(neuron_id, model).is_some() {
+                return Err(SnapshotError::DuplicateNeuronModel);
+            }
+        }
+
+        Ok(RestoredNetwork {
+            generation,
+            config,
+            graph,
+            lif_neurons,
+        })
+    }
+}
+
+// Preflight array lengths with IgnoredAny before serde allocates the typed DTO
+// vectors. The payload byte limit bounds the input itself; this pass enforces
+// entity and allocator limits before materializing potentially large arrays.
+fn preflight_payload(payload_bytes: &[u8], limits: SnapshotLimits) -> Result<(), SnapshotError> {
+    let mut deserializer = serde_json::Deserializer::from_slice(payload_bytes);
+    let result = PayloadPreflightSeed { limits }
+        .deserialize(&mut deserializer)
+        .and_then(|()| deserializer.end());
+
+    if let Err(error) = result {
+        let message = error.to_string();
+        for resource in [
+            "neuron count",
+            "synapse count",
+            "pending event count",
+            "LIF model count",
+            "neuron allocator slot count",
+            "neuron allocator free-list count",
+            "synapse allocator slot count",
+            "synapse allocator free-list count",
+        ] {
+            if message.contains(&format!("M05_RESOURCE_LIMIT:{resource}")) {
+                return Err(SnapshotError::ResourceLimitExceeded(resource));
+            }
+        }
+        return Err(SnapshotError::InvalidPayload(message));
+    }
+    Ok(())
+}
+
+struct CountSeed {
+    limit: usize,
+    resource: &'static str,
+}
+
+impl<'de> DeserializeSeed<'de> for CountSeed {
+    type Value = usize;
+
+    fn deserialize<D>(self, deserializer: D) -> Result<Self::Value, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        deserializer.deserialize_seq(CountVisitor {
+            limit: self.limit,
+            resource: self.resource,
+        })
+    }
+}
+
+struct CountVisitor {
+    limit: usize,
+    resource: &'static str,
+}
+
+impl<'de> Visitor<'de> for CountVisitor {
+    type Value = usize;
+
+    fn expecting(&self, formatter: &mut Formatter<'_>) -> std::fmt::Result {
+        write!(
+            formatter,
+            "an array containing at most {} elements",
+            self.limit
+        )
+    }
+
+    fn visit_seq<A>(self, mut sequence: A) -> Result<Self::Value, A::Error>
+    where
+        A: SeqAccess<'de>,
+    {
+        let mut count = 0usize;
+        while sequence.next_element::<IgnoredAny>()?.is_some() {
+            count = count
+                .checked_add(1)
+                .ok_or_else(|| de::Error::custom("M05_RESOURCE_LIMIT:array length overflow"))?;
+            if count > self.limit {
+                return Err(de::Error::custom(format!(
+                    "M05_RESOURCE_LIMIT:{}",
+                    self.resource
+                )));
+            }
+        }
+        Ok(count)
+    }
+}
+
+struct PayloadPreflightSeed {
+    limits: SnapshotLimits,
+}
+
+impl<'de> DeserializeSeed<'de> for PayloadPreflightSeed {
+    type Value = ();
+
+    fn deserialize<D>(self, deserializer: D) -> Result<Self::Value, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        deserializer.deserialize_map(PayloadPreflightVisitor {
+            limits: self.limits,
+        })
+    }
+}
+
+struct PayloadPreflightVisitor {
+    limits: SnapshotLimits,
+}
+
+impl<'de> Visitor<'de> for PayloadPreflightVisitor {
+    type Value = ();
+
+    fn expecting(&self, formatter: &mut Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str("a versioned snapshot payload object")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: MapAccess<'de>,
+    {
+        while let Some(key) = map.next_key::<String>()? {
+            match key.as_str() {
+                "graph" => {
+                    map.next_value_seed(GraphPreflightSeed {
+                        limits: self.limits,
+                    })?;
+                }
+                "lif_neurons" => {
+                    map.next_value_seed(CountSeed {
+                        limit: self.limits.max_lif_models,
+                        resource: "LIF model count",
+                    })?;
+                }
+                _ => {
+                    let _: IgnoredAny = map.next_value()?;
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+struct GraphPreflightSeed {
+    limits: SnapshotLimits,
+}
+
+impl<'de> DeserializeSeed<'de> for GraphPreflightSeed {
+    type Value = ();
+
+    fn deserialize<D>(self, deserializer: D) -> Result<Self::Value, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        deserializer.deserialize_map(GraphPreflightVisitor {
+            limits: self.limits,
+        })
+    }
+}
+
+struct GraphPreflightVisitor {
+    limits: SnapshotLimits,
+}
+
+impl<'de> Visitor<'de> for GraphPreflightVisitor {
+    type Value = ();
+
+    fn expecting(&self, formatter: &mut Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str("a sparse graph snapshot object")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: MapAccess<'de>,
+    {
+        while let Some(key) = map.next_key::<String>()? {
+            match key.as_str() {
+                "neurons" => {
+                    map.next_value_seed(CountSeed {
+                        limit: self.limits.max_neurons,
+                        resource: "neuron count",
+                    })?;
+                }
+                "synapses" => {
+                    map.next_value_seed(CountSeed {
+                        limit: self.limits.max_synapses,
+                        resource: "synapse count",
+                    })?;
+                }
+                "pending_events" => {
+                    map.next_value_seed(CountSeed {
+                        limit: self.limits.max_pending_events,
+                        resource: "pending event count",
+                    })?;
+                }
+                "neuron_allocator" => {
+                    map.next_value_seed(AllocatorPreflightSeed {
+                        limit: self.limits.max_neurons,
+                        slots_resource: "neuron allocator slot count",
+                        free_resource: "neuron allocator free-list count",
+                    })?;
+                }
+                "synapse_allocator" => {
+                    map.next_value_seed(AllocatorPreflightSeed {
+                        limit: self.limits.max_synapses,
+                        slots_resource: "synapse allocator slot count",
+                        free_resource: "synapse allocator free-list count",
+                    })?;
+                }
+                _ => {
+                    let _: IgnoredAny = map.next_value()?;
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+struct AllocatorPreflightSeed {
+    limit: usize,
+    slots_resource: &'static str,
+    free_resource: &'static str,
+}
+
+impl<'de> DeserializeSeed<'de> for AllocatorPreflightSeed {
+    type Value = ();
+
+    fn deserialize<D>(self, deserializer: D) -> Result<Self::Value, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        deserializer.deserialize_map(AllocatorPreflightVisitor {
+            limit: self.limit,
+            slots_resource: self.slots_resource,
+            free_resource: self.free_resource,
+        })
+    }
+}
+
+struct AllocatorPreflightVisitor {
+    limit: usize,
+    slots_resource: &'static str,
+    free_resource: &'static str,
+}
+
+impl<'de> Visitor<'de> for AllocatorPreflightVisitor {
+    type Value = ();
+
+    fn expecting(&self, formatter: &mut Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str("a slot allocator snapshot object")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: MapAccess<'de>,
+    {
+        while let Some(key) = map.next_key::<String>()? {
+            match key.as_str() {
+                "slots" => {
+                    map.next_value_seed(CountSeed {
+                        limit: self.limit,
+                        resource: self.slots_resource,
+                    })?;
+                }
+                "free" => {
+                    map.next_value_seed(CountSeed {
+                        limit: self.limit,
+                        resource: self.free_resource,
+                    })?;
+                }
+                _ => {
+                    let _: IgnoredAny = map.next_value()?;
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+struct BoundedVecWriter {
+    bytes: Vec<u8>,
+    limit: usize,
+    limit_exceeded: bool,
+}
+
+impl BoundedVecWriter {
+    fn new(limit: usize) -> Self {
+        Self {
+            bytes: Vec::with_capacity(limit.min(64 * 1024)),
+            limit,
+            limit_exceeded: false,
+        }
+    }
+
+    fn into_inner(self) -> Vec<u8> {
+        self.bytes
+    }
+}
+
+impl Write for BoundedVecWriter {
+    fn write(&mut self, buffer: &[u8]) -> io::Result<usize> {
+        let Some(next_len) = self.bytes.len().checked_add(buffer.len()) else {
+            self.limit_exceeded = true;
+            return Err(io::Error::other("snapshot payload length overflow"));
+        };
+        if next_len > self.limit {
+            self.limit_exceeded = true;
+            return Err(io::Error::other(
+                "snapshot payload exceeds configured limit",
+            ));
+        }
+        self.bytes.extend_from_slice(buffer);
+        Ok(buffer.len())
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
+    }
+}
+
+fn validate_graph_counts(
+    graph: &SparseGraphSnapshot,
+    limits: SnapshotLimits,
+) -> Result<(), SnapshotError> {
+    if graph.neurons.len() > limits.max_neurons {
+        return Err(SnapshotError::ResourceLimitExceeded("neuron count"));
+    }
+    if graph.synapses.len() > limits.max_synapses {
+        return Err(SnapshotError::ResourceLimitExceeded("synapse count"));
+    }
+    if graph.pending_events.len() > limits.max_pending_events {
+        return Err(SnapshotError::ResourceLimitExceeded("pending event count"));
+    }
+    Ok(())
+}
+
+fn read_u16(bytes: &[u8], offset: usize) -> u16 {
+    u16::from_le_bytes([bytes[offset], bytes[offset + 1]])
+}
+
+fn read_u64(bytes: &[u8], offset: usize) -> u64 {
+    u64::from_le_bytes([
+        bytes[offset],
+        bytes[offset + 1],
+        bytes[offset + 2],
+        bytes[offset + 3],
+        bytes[offset + 4],
+        bytes[offset + 5],
+        bytes[offset + 6],
+        bytes[offset + 7],
+    ])
+}
+
+impl From<LifParameters> for LifParametersSnapshot {
+    fn from(value: LifParameters) -> Self {
+        Self {
+            dt_ms: value.dt_ms,
+            tau_m_ms: value.tau_m_ms,
+            resting_potential_mv: value.resting_potential_mv,
+            reset_potential_mv: value.reset_potential_mv,
+            threshold_potential_mv: value.threshold_potential_mv,
+            membrane_resistance_mohm: value.membrane_resistance_mohm,
+            refractory_period_ms: value.refractory_period_ms,
+        }
+    }
+}
+
+impl LifParametersSnapshot {
+    fn into_parameters(self) -> LifParameters {
+        LifParameters {
+            dt_ms: self.dt_ms,
+            tau_m_ms: self.tau_m_ms,
+            resting_potential_mv: self.resting_potential_mv,
+            reset_potential_mv: self.reset_potential_mv,
+            threshold_potential_mv: self.threshold_potential_mv,
+            membrane_resistance_mohm: self.membrane_resistance_mohm,
+            refractory_period_ms: self.refractory_period_ms,
+        }
+    }
+}
+
+impl From<NeuronState> for NeuronStateSnapshot {
+    fn from(value: NeuronState) -> Self {
+        Self {
+            membrane_potential_mv: value.membrane_potential_mv,
+            simulation_time_ms: value.simulation_time_ms,
+            refractory_until_ms: value.refractory_until_ms,
+            spike_count: value.spike_count,
+        }
+    }
+}
+
+impl NeuronStateSnapshot {
+    fn into_state(self) -> NeuronState {
+        NeuronState {
+            membrane_potential_mv: self.membrane_potential_mv,
+            simulation_time_ms: self.simulation_time_ms,
+            refractory_until_ms: self.refractory_until_ms,
+            spike_count: self.spike_count,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn encoded_fixture() -> Vec<u8> {
+        let config = CoreConfig::new("snapshot-unit").unwrap();
+        let mut graph = SparseGraph::new();
+        let neuron = graph.add_neuron().unwrap();
+        let parameters = LifParameters {
+            dt_ms: 1.0,
+            tau_m_ms: 10.0,
+            resting_potential_mv: -65.0,
+            reset_potential_mv: -65.0,
+            threshold_potential_mv: -50.0,
+            membrane_resistance_mohm: 100.0,
+            refractory_period_ms: 2.0,
+        };
+        let model = LifNeuron::new(parameters, -65.0, 0.0).unwrap();
+        let models = BTreeMap::from([(neuron, model)]);
+        SnapshotCodec::encode(&config, &graph, &models, 1).unwrap()
+    }
+
+    fn rebuild_with_payload(mut header: Vec<u8>, payload: &[u8]) -> Vec<u8> {
+        header[22..30].copy_from_slice(&(payload.len() as u64).to_le_bytes());
+        let digest = Sha256::digest(payload);
+        header[30..HEADER_LEN].copy_from_slice(&digest);
+        header.extend_from_slice(payload);
+        header
+    }
+
+    #[test]
+    fn configured_limits_cannot_exceed_documented_safety_ceilings() {
+        let config = CoreConfig::new("limit-ceilings").unwrap();
+        let graph = SparseGraph::new();
+        let models = BTreeMap::new();
+        let encoded = SnapshotCodec::encode(&config, &graph, &models, 1).unwrap();
+        let defaults = SnapshotLimits::default();
+        let over_limit = [
+            SnapshotLimits {
+                max_payload_bytes: MAX_SNAPSHOT_PAYLOAD_BYTES + 1,
+                ..defaults
+            },
+            SnapshotLimits {
+                max_neurons: MAX_SNAPSHOT_NEURONS + 1,
+                ..defaults
+            },
+            SnapshotLimits {
+                max_synapses: MAX_SNAPSHOT_SYNAPSES + 1,
+                ..defaults
+            },
+            SnapshotLimits {
+                max_pending_events: MAX_SNAPSHOT_PENDING_EVENTS + 1,
+                ..defaults
+            },
+            SnapshotLimits {
+                max_lif_models: MAX_SNAPSHOT_LIF_MODELS + 1,
+                ..defaults
+            },
+        ];
+
+        for limits in over_limit {
+            assert!(matches!(
+                SnapshotCodec::encode_with_limits(&config, &graph, &models, 1, limits),
+                Err(SnapshotError::ResourceLimitExceeded(_))
+            ));
+            assert!(matches!(
+                SnapshotCodec::decode_with_limits(&encoded, limits),
+                Err(SnapshotError::ResourceLimitExceeded(_))
+            ));
+        }
+    }
+
+    #[test]
+    fn decoder_rejects_non_finite_or_invalid_lif_state_after_checksum_passes() {
+        let encoded = encoded_fixture();
+        let mut payload: serde_json::Value =
+            serde_json::from_slice(&encoded[HEADER_LEN..]).unwrap();
+        payload["lif_neurons"][0]["state"]["membrane_potential_mv"] = serde_json::json!(-50.0);
+        let payload = serde_json::to_vec(&payload).unwrap();
+        let corrupted = rebuild_with_payload(encoded[..HEADER_LEN].to_vec(), &payload);
+
+        assert!(matches!(
+            SnapshotCodec::decode(&corrupted),
+            Err(SnapshotError::Neuron(_))
+        ));
+    }
+
+    #[test]
+    fn decoder_rejects_unknown_mandatory_fields_after_checksum_passes() {
+        let encoded = encoded_fixture();
+        let mut payload: serde_json::Value =
+            serde_json::from_slice(&encoded[HEADER_LEN..]).unwrap();
+        payload["unknown_mandatory_field"] = serde_json::json!(true);
+        let payload = serde_json::to_vec(&payload).unwrap();
+        let corrupted = rebuild_with_payload(encoded[..HEADER_LEN].to_vec(), &payload);
+
+        assert!(matches!(
+            SnapshotCodec::decode(&corrupted),
+            Err(SnapshotError::InvalidPayload(_))
+        ));
+    }
+
+    #[test]
+    fn decoder_rejects_non_numeric_lif_state_after_checksum_passes() {
+        let encoded = encoded_fixture();
+        let mut payload: serde_json::Value =
+            serde_json::from_slice(&encoded[HEADER_LEN..]).unwrap();
+        payload["lif_neurons"][0]["state"]["membrane_potential_mv"] = serde_json::Value::Null;
+        let payload = serde_json::to_vec(&payload).unwrap();
+        let corrupted = rebuild_with_payload(encoded[..HEADER_LEN].to_vec(), &payload);
+
+        assert!(matches!(
+            SnapshotCodec::decode(&corrupted),
+            Err(SnapshotError::InvalidPayload(_))
+        ));
+    }
+
+    #[test]
+    fn decoder_rejects_unsupported_neuron_model_descriptor() {
+        let encoded = encoded_fixture();
+        let mut payload: serde_json::Value =
+            serde_json::from_slice(&encoded[HEADER_LEN..]).unwrap();
+        payload["lif_neurons"][0]["model_id"] = serde_json::json!("unknown.model");
+        let payload = serde_json::to_vec(&payload).unwrap();
+        let corrupted = rebuild_with_payload(encoded[..HEADER_LEN].to_vec(), &payload);
+
+        assert!(matches!(
+            SnapshotCodec::decode(&corrupted),
+            Err(SnapshotError::InvalidNeuronModel(_))
+        ));
+    }
+
+    #[test]
+    fn decoder_enforces_collection_limits_before_typed_vector_materialization() {
+        let encoded = encoded_fixture();
+        let header = encoded[..HEADER_LEN].to_vec();
+        let limits = SnapshotLimits {
+            max_neurons: 1,
+            max_lif_models: 1,
+            ..SnapshotLimits::default()
+        };
+
+        let mut neuron_payload: serde_json::Value =
+            serde_json::from_slice(&encoded[HEADER_LEN..]).unwrap();
+        neuron_payload["graph"]["neurons"]
+            .as_array_mut()
+            .unwrap()
+            .push(serde_json::json!("not a neuron DTO"));
+        let bytes = serde_json::to_vec(&neuron_payload).unwrap();
+        let corrupted = rebuild_with_payload(header.clone(), &bytes);
+        assert!(matches!(
+            SnapshotCodec::decode_with_limits(&corrupted, limits),
+            Err(SnapshotError::ResourceLimitExceeded("neuron count"))
+        ));
+
+        let mut allocator_payload: serde_json::Value =
+            serde_json::from_slice(&encoded[HEADER_LEN..]).unwrap();
+        allocator_payload["graph"]["neuron_allocator"]["slots"]
+            .as_array_mut()
+            .unwrap()
+            .push(serde_json::json!("not a slot DTO"));
+        let bytes = serde_json::to_vec(&allocator_payload).unwrap();
+        let corrupted = rebuild_with_payload(header.clone(), &bytes);
+        assert!(matches!(
+            SnapshotCodec::decode_with_limits(&corrupted, limits),
+            Err(SnapshotError::ResourceLimitExceeded(
+                "neuron allocator slot count"
+            ))
+        ));
+
+        let mut model_payload: serde_json::Value =
+            serde_json::from_slice(&encoded[HEADER_LEN..]).unwrap();
+        model_payload["lif_neurons"]
+            .as_array_mut()
+            .unwrap()
+            .push(serde_json::json!("not a LIF model DTO"));
+        let bytes = serde_json::to_vec(&model_payload).unwrap();
+        let corrupted = rebuild_with_payload(header, &bytes);
+        assert!(matches!(
+            SnapshotCodec::decode_with_limits(&corrupted, limits),
+            Err(SnapshotError::ResourceLimitExceeded("LIF model count"))
+        ));
+    }
+}

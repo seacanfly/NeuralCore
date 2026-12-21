@@ -34,6 +34,8 @@
 - \`PROJECT_LEDGER.md\` 只索引 active task、branch、PR、Gate、checkpoint 路徑和工程證據，不再複製 checkpoint 的完整內容。
 - \`templates/HANDOFF.md\` 是交接時的短索引，只指向該 checkpoint；不是另一份進度紀錄。
 - checkpoint 必須存在於遠端 GitHub 可讀取的 commit。一般情況提交到該 task branch 並 push；若需要建立／修補跨分支的中央接手記錄，可透過治理 PR 將唯一 checkpoint 檔案合併到 main，再由 Ledger 指向它。不能只有本地磁碟、聊天、臨時容器或 Git stash；這些不算跨 AI 可恢復的持久化檢查點。
+
+- **Checkpoint commit 的自我引用規則：**更新 checkpoint 時，`Task branch live HEAD` 記錄的是寫入 checkpoint 前剛從 GitHub 觀察到的最新 task/code commit；保存 checkpoint 的 commit 會自然成為下一個 branch HEAD，因此 checkpoint 文件不可能在自身內容中預先寫入自己的 commit SHA。此時 `Last durable checkpoint commit` 指最後一個已保存的 task/code commit。接手 AI 必須確認包含 checkpoint 的 commit 是 live branch 的祖先，並檢查其後所有 commits；若唯一新增 commit 只是 checkpoint／Ledger 同步，不代表功能工作遺失。若有其他 commits，仍須逐一檢查 diff、PR 和 CI。
 - 新的 AI 接手時，必須先核對 checkpoint 中的 commit／branch 和 GitHub live 狀態。checkpoint 是最近一次已知狀態說明，不可凌駕於實際 repository。
 
 ## 3. 什麼時候必須更新 checkpoint
@@ -61,6 +63,8 @@ AI 必須在以下時點更新並持久化：
 **重要限制：**如果前一個 AI 的執行環境消失，而它最後的修改尚未 commit／push，遠端 GitHub 不可能憑空恢復那些本地變更。此時只能從最後一個遠端持久化 checkpoint 繼續，並如實記錄未保存工作的損失或不確定性。
 
 ## 5. 收到「AI 無回應／Message delivery timed out」後的恢復順序
+
+**Owner 的固定恢復口令：**「上次中斷了，現在繼續」。只要 Owner 說出這句，AI 就必須把它視為恢復既有 active task 的明確指令；不要求 Owner 重述任務、不另開新任務、不從聊天最後一句猜測程式位置，也不先詢問要做哪個里程碑。AI 自行依本節完成唯讀核對，確認唯一 active checkpoint 與 GitHub live refs 後，從 checkpoint 的唯一下一步續做。若存在多個互相衝突的 active task、未知遠端操作或無法確認的狀態，先停止寫入並釐清，不得猜測。
 
 接手 AI 必須先做唯讀核對，不可一開始就重跑上一條指令或直接修改程式。
 
