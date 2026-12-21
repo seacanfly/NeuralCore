@@ -34,7 +34,9 @@ fn test_failpoint(name: &str) -> io::Result<()> {
         if std::env::var_os("NEURALCORE_M05_TEST_CRASH").is_some() {
             std::process::exit(86);
         }
-        return Err(io::Error::other(format!("injected M05-002 failpoint: {name}")));
+        return Err(io::Error::other(format!(
+            "injected M05-002 failpoint: {name}"
+        )));
     }
     Ok(())
 }
@@ -320,10 +322,12 @@ impl SnapshotStore {
         #[cfg(test)]
         if test_failpoint_enabled("after_partial_write") {
             let partial_len = bytes.len() / 2;
-            temporary.write_all(&bytes[..partial_len]).map_err(|source| SnapshotStoreError::Io {
-                operation: "write snapshot temporary file",
-                source,
-            })?;
+            temporary
+                .write_all(&bytes[..partial_len])
+                .map_err(|source| SnapshotStoreError::Io {
+                    operation: "write snapshot temporary file",
+                    source,
+                })?;
             test_failpoint("after_partial_write").map_err(|source| SnapshotStoreError::Io {
                 operation: "write snapshot temporary file",
                 source,
@@ -708,11 +712,7 @@ mod tests {
         SnapshotStore::open(path, SnapshotLimits::default()).unwrap()
     }
 
-    fn spawn_failpoint_child(
-        directory: &Path,
-        failpoint: &str,
-        crash: bool,
-    ) -> ExitStatus {
+    fn spawn_failpoint_child(directory: &Path, failpoint: &str, crash: bool) -> ExitStatus {
         let executable = std::env::current_exe().unwrap();
         let mut command = Command::new(executable);
         command
@@ -771,7 +771,10 @@ mod tests {
             }
 
             let status = spawn_failpoint_child(directory.path(), failpoint, false);
-            assert!(status.success(), "failpoint {failpoint} child failed: {status}");
+            assert!(
+                status.success(),
+                "failpoint {failpoint} child failed: {status}"
+            );
             let loaded = store.load().unwrap().unwrap();
             assert_eq!(loaded.network.generation, 1, "failpoint {failpoint}");
             assert_eq!(loaded.slot, SnapshotSlot::A, "failpoint {failpoint}");
@@ -786,17 +789,19 @@ mod tests {
         let (config, graph, models) = fixture();
         store.save(&config, &graph, &models).unwrap();
 
-        let status =
-            spawn_failpoint_child(directory.path(), "after_replace_before_directory_sync", false);
+        let status = spawn_failpoint_child(
+            directory.path(),
+            "after_replace_before_directory_sync",
+            false,
+        );
         assert!(status.success());
         let loaded = store.load().unwrap().unwrap();
         assert_eq!(loaded.network.generation, 2);
         assert_eq!(loaded.slot, SnapshotSlot::B);
 
-        let older = SnapshotCodec::decode(
-            &std::fs::read(directory.path().join("snapshot.a.ncs")).unwrap(),
-        )
-        .unwrap();
+        let older =
+            SnapshotCodec::decode(&std::fs::read(directory.path().join("snapshot.a.ncs")).unwrap())
+                .unwrap();
         assert_eq!(older.generation, 1);
     }
 
@@ -852,8 +857,11 @@ mod tests {
     fn initial_save_process_crash_after_replace_leaves_complete_generation_one() {
         let directory = tempfile::tempdir().unwrap();
         let store = open_store(directory.path());
-        let status =
-            spawn_failpoint_child(directory.path(), "after_replace_before_directory_sync", true);
+        let status = spawn_failpoint_child(
+            directory.path(),
+            "after_replace_before_directory_sync",
+            true,
+        );
         assert_eq!(status.code(), Some(86));
         let loaded = store.load().unwrap().unwrap();
         assert_eq!(loaded.network.generation, 1);
