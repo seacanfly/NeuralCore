@@ -858,7 +858,7 @@ mod snapshot_tests {
     use crate::contracts::NeuronModel;
     use crate::domain::{CoreConfig, LifParameters, NeuronState};
     use crate::neuron::LifNeuron;
-    use crate::persistence::SnapshotCodec;
+    use crate::persistence::{SnapshotCodec, SnapshotLimits};
     use sha2::{Digest, Sha256};
 
     #[test]
