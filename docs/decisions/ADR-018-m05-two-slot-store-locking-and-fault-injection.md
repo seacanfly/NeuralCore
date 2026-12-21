@@ -45,7 +45,7 @@ The store delegates all serialization and payload validation to SnapshotCodec v1
 
 - Acquire a shared OS lock on the persistent lock file before inspecting slots.
 - Check slot metadata and reject non-regular files. Enforce the maximum envelope size (header plus configured payload maximum) before allocating a read buffer; use a bounded reader as defense against file growth between metadata inspection and read.
-- Decode each present slot independently with SnapshotCodec v1 and the configured limits.
+- Decode each present regular slot independently with SnapshotCodec v1 and the configured limits. A symlink/non-regular slot entry is an invalid candidate: fall back with a RecoveryReport if the other slot is valid; otherwise fail closed without following or modifying that path.
 - Select the highest supported valid generation under the rules above.
 - Ignore temporary files; they are never candidates for loading.
 - If both slots are missing, return Ok(None). If one or more slot files exist but no supported valid snapshot remains, return a typed no-valid-snapshot/unsupported-version error.

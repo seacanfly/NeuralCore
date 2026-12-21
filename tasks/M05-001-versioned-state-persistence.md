@@ -102,7 +102,7 @@ Define and implement a portable, versioned snapshot of a NeuralCore simulation s
 
 ## 8. Current implementation checkpoint — 2026-12-21
 
-Implemented in the current M05-001 branch; exact source/test CI passed on Windows 2025 and Ubuntu 24.04. The separate read-only Verifier passed and the M05-001 task Implementation Gate is ACCEPTED; PR #50 merge awaits final docs-sync exact-head CI:
+Implemented in the M05-001 branch and merged by PR #50 at 19221969a951dd88eefa6fd8519a6b1228259350. Post-merge Documentation CI #50754702903, Rust CI #50754703040 (100 tests per OS) and Repository Backup #50754702923 all passed. The separate read-only Verifier passed and the M05-001 task Implementation Gate is ACCEPTED:
 - Versioned envelope and bounded deterministic JSON payload encoder/decoder.
 - SHA-256 checksum, magic/version/generation/length validation and typed errors.
 - SparseGraph authoritative state capture/restore, allocator generation/free-list validation, pending-event preservation, derived-index rebuild and new graph identity.
@@ -115,6 +115,6 @@ Implemented in the current M05-001 branch; exact source/test CI passed on Window
 - Exact-head CI: Documentation #50753403855 and Rust #50753403874 PASS on Windows and Ubuntu; 100 tests passed on each platform.
 - Implementation report: `docs/verification/M05-001-implementation-report-2026-12-21.md`.
 - AI Verifier: PASS — `docs/gates/M05-001_IMPLEMENTATION_VERIFIER_REVIEW_2026-12-21.md` (separate read-only fallback; no second-model runtime available, disclosed).
-- AI Gate Manager: ACCEPTED for M05-001 only — `docs/gates/M05-001_IMPLEMENTATION_GATE_REVIEW_2026-12-21.md`; PR #50 merge pending.
+- AI Gate Manager: ACCEPTED for M05-001 only — `docs/gates/M05-001_IMPLEMENTATION_GATE_REVIEW_2026-12-21.md`; PR #50 merged at 19221969a951dd88eefa6fd8519a6b1228259350.
 
 Implemented in this slice: an informational in-memory snapshot benchmark (`benches/persistence_snapshot_baseline.rs`) with CI smoke execution. Not yet implemented: atomic disk writes/two-slot recovery (M05-002), schema migration (M05-003), runtime migration integration (M05-004), disk-persistence benchmarks, final M05 Gate.

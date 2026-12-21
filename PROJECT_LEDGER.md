@@ -11,7 +11,7 @@
 | Latest main Rust CI | [Run 50754703040](https://github.com/seacanfly/NeuralCore/actions/runs/50754703040)；Windows／Ubuntu PASS，100 workspace tests per OS; all checks/docs/build/demo/benchmark steps complete |
 | Latest main Repository Backup | [Run 50754702923](https://github.com/seacanfly/NeuralCore/actions/runs/50754702923)；verified Git bundle artifact 17417133500 uploaded; digest 990528562a95c9f56e3dd9ca44604e9917cd1d3389a6600c2311bd70d8dc4f10 |
 | Active workstream | M05-002 planning；唯一執行 checkpoint：workstreams/M05-002.md；M05-001 ACCEPTED/MERGED；M05-002 source implementation locked until Planning Gate ACCEPTED |
-| Active PR | PR #51 optional AI Auto Resume；branch fix/ai-auto-resume；base is behind main by one merge commit and GitHub reports mergeable=false; do not merge until branch sync/conflict review. No PR yet for M05-002 planning branch. PR #50 is merged at 19221969a951dd88eefa6fd8519a6b1228259350 |
+| Active PR | PR #52 draft M05-002 planning；branch feat/M05-002-atomic-two-slot-store；Planning Gate pending exact-head Docs/Rust CI and read-only Verifier. PR #51 optional AI Auto Resume remains behind main/mergeable=false and is not a prerequisite. PR #50 merged at 19221969a951dd88eefa6fd8519a6b1228259350 |
 | PR #14 historical integration | histories diverged；原 PR／branch 保留且未合併；PR #45 已合併；PR #37、#39–#44 均關閉且分支保留，不可另行合併；PR #47 closeout docs merged |
 | M04 exact-head CI | PR #44 exact head cdf65d2: Docs #50642924793、Rust #50642924727 Windows／Ubuntu PASS；PR #45 final head e729b57: Docs #50643383164、Rust #50643383064 Windows／Ubuntu PASS；21 tests、Demo、Benchmark PASS；post-merge main CI／Backup 全部 PASS |
 | Local Owner clone／working tree | UNKNOWN；AI 不可推斷 Owner 電腦的未提交狀態 |
@@ -38,9 +38,9 @@
 - Verification guide：docs/verification/M05-001-versioned-snapshot.md
 - Recovery audit: active checkpoint validation and Ledger/checkpoint status consistency are enforced. Owner 固定口令「上次中斷了，現在繼續」會觸發唯讀 live-ref reconciliation，再從唯一 active checkpoint 的下一個安全動作續做；不要求 Owner 重述任務，也不從聊天最後一句猜測。PR #51 的外部 Provider endpoint 自動執行屬可選方案，不是本口令續接的必要條件。
 - PR #50 source/test baseline: `7e73936f2cd9778527bb16872a6d35c7662d8eb1`；Documentation CI #50753403855／Rust CI #50753403874 PASS Windows／Ubuntu；100 tests per OS. Latest docs/Gate synchronization commit a35ffb92b8e18d95086c0b26885b565ae8c6cfbf: Documentation CI #50754116111 PASS; Rust CI #50754116231 was in progress at checkpoint time and must be re-fetched before merge. PR #50 was ahead 136 / behind 0 against main `ea3c6eaf492ad471542caf514de52dd15b5a7a15` at the time of this checkpoint; always re-fetch refs.
-- Historical source/test and recovery CI evidence is retained in workstreams/M05-001.md. Historical source/test baseline `b9b806d8144dfdfea4aea22d5f78dd3059ac0dec`: Documentation CI #50670995375 and Rust CI #50670995334 both PASS on Windows 2025 and Ubuntu 24.04. The decoder uses streaming `DeserializeSeed` preflight before typed DTO vectors are materialized, enforcing neuron/synapse/pending-event/LIF-model and allocator slot/free-list limits; unit regression tests cover early rejection. The prior resource-limit blocker is resolved in source, including encode-side allocator-slot preflight. Separate read-only Verifier PASS and M05-001 task Implementation Gate ACCEPTED are recorded; PR #50 merge awaits final exact-head CI. PR #51 is optional and not required for the Owner's manual resume phrase.
+- M05-001 closeout: PR #50 merged at 19221969a951dd88eefa6fd8519a6b1228259350; post-merge Documentation CI #50754702903, Rust CI #50754703040 (100 tests per OS) and Repository Backup #50754702923 all PASS. The in-memory SnapshotCodec and bounded encode/decode resource limits are accepted; M05-002 is now the active durable-store planning task. PR #51 remains optional and not required for manual recovery.
 - Historical source/test baseline `bc97f0c145cd13aa3ae06b196ebfaeed628359ba` passed Documentation/Rust CI on Windows 2025 and Ubuntu 24.04. The current PR #50 adds pending-event restore regression coverage, hard encode/decode ceilings, and expanded preflight tests; its latest head is recorded in the Active PR row. PR #51 is optional and not required for the Owner's manual resume phrase.
-- 下一個動作：在 feat/M05-002-atomic-two-slot-store 凍結 ADR-018、fault vectors 和 Planning Gate；完成 read-only Planning Verifier/Gate 後才開始實作。
+- 下一個動作：確認最新 M05-002 planning commit 的 exact-head Documentation/Rust CI，完成 read-only Planning Verifier/Gate；只有 Planning Gate ACCEPTED 後才開始 source implementation。
 
 ## 2. 最終目標與已接受架構基線
 
@@ -154,7 +154,7 @@ Owner-reserved actions remain as defined in GOV-AUTONOMY-001: final-goal changes
 
 ### M05 — Persistence
 
-M05-001 is IN_PROGRESS after its Planning Gate passed and implementation began. M05-002 remains BLOCKED until M05-001 is accepted; do not start disk persistence or schema migration early.
+M05-001 is COMPLETE/ACCEPTED/MERGED at 19221969a951dd88eefa6fd8519a6b1228259350. M05-002 is active in planning only; do not begin disk-store source implementation until its own Planning Gate is ACCEPTED. M05-003 schema migration and M05-004 runtime migration remain PLANNED and locked by their dependencies.
 
 ## 9. AI task checkpoint 與交接政策
 
