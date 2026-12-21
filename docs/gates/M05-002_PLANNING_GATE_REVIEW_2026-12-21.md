@@ -10,7 +10,7 @@
 
 ## 1. Scope reviewed
 
-M05-002 adds local durable disk storage over the accepted M05-001 SnapshotCodec v1. It implements exactly two generation slots, bounded slot reads, fallback/recovery reporting, shared/exclusive OS file locks, same-directory temporary files, file sync, atomic replacement and platform-specific durability confirmation.
+M05-002 adds local durable disk storage over the accepted M05-001 SnapshotCodec v1. Requirement scope: FR-013; NFR-001; NFR-002; NFR-005; NFR-006; NFR-008. It implements exactly two generation slots, bounded slot reads, fallback/recovery reporting, shared/exclusive OS file locks, same-directory temporary files, file sync, atomic replacement and platform-specific durability confirmation.
 
 M05-003 migration registry/rollback and M05-004 runtime migration are excluded. SnapshotCodec v1 and M05-SNAP-001 fingerprint remain frozen.
 
@@ -42,6 +42,7 @@ The design is tied to:
 - Rust File::sync_all: https://doc.rust-lang.org/std/fs/struct.File.html#method.sync_all
 - tempfile NamedTempFile: https://docs.rs/tempfile/latest/tempfile/struct.NamedTempFile.html
 - Microsoft MoveFileExW: https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-movefileexw
+- Rust SnapshotLimits validator is private today; the implementation may raise only its visibility to `pub(crate)` so open rejects invalid limits before reading; no codec behavior or wire format change.
 - Linux fsync(2): https://www.man7.org/linux/man-pages/man2/fsync.2.html
 
 Documentation is not implementation proof. Exact Windows/Linux CI and fault-injection evidence are mandatory.
@@ -50,11 +51,12 @@ Documentation is not implementation proof. Exact Windows/Linux CI and fault-inje
 
 - 100 deterministic fixed-seed fixtures using SplitMix64; manifest identity SHA-256: b1ab58ef80acab1ea00d05955271ba5d989f1f10efae133e522734de0716f5e7.
 - Slot-selection matrix S-01 through S-17.
-- Fault-injection matrix F-01 through F-23, including temp creation failure, initial-save interruption, update crash boundaries, temp cleanup failure, shared/exclusive lock contention, non-regular slot entries and bounded-read growth. Directory-open behavior O-01 and slot vectors S-01 through S-17 are also frozen.
+- Fault-injection matrix F-01 through F-23, including temp creation failure, initial-save interruption, update crash boundaries, temp cleanup failure, shared/exclusive lock contention, non-regular slot entries and bounded-read growth. Directory-open behavior O-01 and slot vectors S-01 through S-18 are also frozen.
 - Bounded read/path safety vectors; no symlink-following for slot files.
 - Disk benchmark at 1k and 10k network sizes; report save/load median and p95 plus OS/filesystem/CPU metadata. Baseline: no existing disk implementation; M05-001 in-memory numbers are not comparable. Threshold: N/A because M05 specifies no disk-latency SLA; any future numeric target requires a pre-implementation R2 Change Proposal.
 - Exact Windows 2025 and Ubuntu 24.04 CI; other operating systems are not claimed until included in the CI matrix.
 - Windows MoveFileExW is the only planned unsafe boundary; a single private wrapper must carry a pointer-lifetime/API Safety comment and no other unsafe code is allowed (NFR-001).
+- SnapshotLimits are validated before any file inspection; the only permitted snapshot.rs change is `fn validate` visibility to `pub(crate)`.
 - Benchmark sampling is frozen at 5 warm-up plus at least 100 measured save/load cycles per size; p95 uses nearest-rank selection.
 
 ## 5. M05 overall acceptance mapping

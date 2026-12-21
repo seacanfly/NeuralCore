@@ -64,6 +64,7 @@ For each of the 100 fixtures:
 | S-15 | valid gen 2 | symlink/non-regular entry | gen 2 + fallback report | no symlink follow; next save targets only invalid entry |
 | S-16 | valid envelope at max_payload_bytes | load succeeds | bounded read accepts max payload plus 64-byte overhead |
 | S-17 | envelope exceeds max_payload_bytes + 64 | bounded rejection | no unbounded allocation; fallback only if other slot is valid |
+| S-18 | caller supplies any SnapshotLimits field above its hard ceiling | open returns InvalidLimits | no slot inspection, file read or allocation occurs |
 
 A slot with an unsupported format/schema is not ordinary corruption. It must not be silently ignored in favor of an older version.
 
@@ -98,6 +99,8 @@ A slot with an unsupported format/schema is not ordinary corruption. It must not
 Crash points F-01/F-02/F-03/F-06/F-08/F-11/F-15/F-16 must use a child process terminated at the failpoint, not only a returned error. Returned-error injection alone does not prove process-termination cleanup behavior. For update cases, seed a valid generation 1 before injecting failure into generation 2; for initial-save cases, explicitly assert the empty-store/retry behavior.
 
 ## 5. Directory-open and file/path safety vectors
+
+- SnapshotStore::open validates all SnapshotLimits fields before calculating `max_payload_bytes + 64`; an invalid limit returns InvalidLimits before any slot file is inspected or allocated.
 
 - O-01: opening a directory that does not exist returns a typed path/I/O error and does not create any directory component. The caller must create and durably establish the store directory first.
 - Inspect slot paths with symlink_metadata (not metadata); reject symlinks and any non-regular entry without following it. If the other slot is valid, return it with a RecoveryReport; if no valid slot exists, fail closed without modifying the path.

@@ -22,11 +22,11 @@ Within one application-controlled local directory:
 
 Proposed API:
 
-- SnapshotStore::open(directory, limits) -> Result<SnapshotStore>; requires an existing application-controlled directory, canonicalizes it and verifies it is a directory. It does not create the directory. The caller is responsible for creating and durably establishing the directory before opening the store.
+- SnapshotStore::open(directory, limits) -> Result<SnapshotStore>; first validates SnapshotLimits using the existing codec validator, then requires an existing application-controlled directory, canonicalizes it and verifies it is a directory. It does not create the directory. The existing validator may be made `pub(crate)` so invalid limits are rejected before the store computes a read ceiling or reads files. The caller is responsible for creating and durably establishing the directory before opening the store.
 - SnapshotStore::load() -> Result<Option<LoadedSnapshot>, SnapshotStoreError>
 - SnapshotStore::save(config, graph, lif_neurons) -> Result<CommitReport, SnapshotStoreError>
 
-LoadedSnapshot contains RestoredNetwork, SHA-256 of the exact selected envelope bytes and RecoveryReport. CommitReport identifies the committed generation, slot, envelope SHA-256 and durability outcome. This file hash includes generation/header and is distinct from the payload checksum embedded by SnapshotCodec. Store errors are typed and distinguish NoValidSnapshot, UnsupportedFormat/UnsupportedSchema, corrupt slot, ConflictingGeneration, GenerationExhausted, StoreBusy, I/O failure, TempCleanupFailed and CommitDurabilityUncertain.
+LoadedSnapshot contains RestoredNetwork, SHA-256 of the exact selected envelope bytes and RecoveryReport. CommitReport identifies the committed generation, slot, envelope SHA-256 and durability outcome. This file hash includes generation/header and is distinct from the payload checksum embedded by SnapshotCodec. Store errors are typed and distinguish InvalidLimits, NoValidSnapshot, UnsupportedFormat/UnsupportedSchema, corrupt slot, ConflictingGeneration, GenerationExhausted, StoreBusy, I/O failure, TempCleanupFailed and CommitDurabilityUncertain.
 
 The store delegates all serialization and payload validation to SnapshotCodec v1. It must not duplicate or reinterpret graph/model serialization.
 
@@ -81,7 +81,7 @@ Before touching either slot:
 Then atomically replace only the inactive slot:
 
 - Linux: same-filesystem atomic rename of the synced temporary file to the inactive slot, followed by opening and sync_all on the containing directory.
-- Windows: call MoveFileExW with MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH. The temp file handle must be closed before the move. Capture and return the platform error immediately if the operation fails.
+- Windows: call MoveFileExW with MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH. The temp file handle must be closed before the move. Capture and return the platform error immediately if the operation fails. A successful return is recorded as Windows API-reported completion, not as a universal hardware power-loss guarantee: Microsoft's documentation says WRITE_THROUGH waits for the move to complete and explicitly describes a flush guarantee for copy/delete moves, but does not define a stronger same-volume namespace persistence guarantee for every filesystem/device. The previous active slot remains untouched; after an OS/power failure, recovery must yield a complete prior or new generation, and the newest generation may roll back. Windows CI validates the supported local runner/filesystem behavior only.
 
 NFR-001 safety boundary: the Windows MoveFileExW call must live in one small private wrapper. It is the only new unsafe block in this task. Build source/destination strings as NUL-terminated UTF-16 using the standard OsStrExt conversion, keep both buffers alive and immutable for the synchronous call, pass only the documented flags, and call `io::Error::last_os_error()` immediately on failure. Add a precise `// SAFETY:` comment explaining pointer validity/lifetime and the API contract. No raw pointer escapes the wrapper; no other unsafe code is permitted.
 
@@ -90,6 +90,7 @@ Return success only after the required platform durability operation succeeds. I
 tempfile and the Windows-only windows-sys binding are planned in ADR-017 but are not currently present in Cargo.lock. Before adding either dependency, the implementation PR must record exact selected versions, license metadata, maintenance status, MSRV, enabled features and platform scope; no dependency is considered approved merely because it appears as a planned option in ADR-017. No new database, async runtime, cloud SDK or third-party locking dependency is planned.
 
 Official references:
+- Windows MoveFileExW: https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-movefileexw
 - tempfile NamedTempFile::persist: https://docs.rs/tempfile/latest/tempfile/struct.NamedTempFile.html
 - Rust File::sync_all: https://doc.rust-lang.org/std/fs/struct.File.html#method.sync_all
 - Rust std::fs::rename: https://doc.rust-lang.org/std/fs/fn.rename.html
@@ -126,6 +127,7 @@ No error path may delete or overwrite the only known-good slot.
 - Fault injection at write, file-sync, replace and directory-sync boundaries, plus subprocess termination at crash windows. After every injected interruption, at least one previously committed valid generation must remain loadable.
 - Lock tests cover shared-reader compatibility, exclusive-writer contention, StoreBusy and OS lock release after child-process termination.
 - Exact durability/locking CI on Windows 2025 and Ubuntu 24.04. Other operating systems are not claimed as supported for M05-002 until added to the CI matrix.
+- Linux success requires parent-directory sync. Windows MoveFileExW WRITE_THROUGH success is reported as API completion; no universal hardware power-loss guarantee is claimed. The untouched previous slot must remain recoverable if the newest target entry is lost after an OS/power failure.
 - Disk benchmark uses the existing 1k/10k neuron ring fixtures, 5 warm-up cycles and at least 100 measured save/load cycles per size; p95 uses nearest-rank selection. Report filesystem, runner metadata and encoded bytes; no universal latency threshold is claimed.
 
 ## 10. Non-goals
