@@ -188,11 +188,9 @@ impl SnapshotStore {
         let max_envelope_bytes = limits
             .max_payload_bytes
             .checked_add(ENVELOPE_OVERHEAD)
-            .ok_or_else(|| {
-                SnapshotStoreError::InvalidLimits(SnapshotError::ResourceLimitExceeded(
-                    "configured envelope limit",
-                ))
-            })?;
+            .ok_or(SnapshotStoreError::InvalidLimits(
+                SnapshotError::ResourceLimitExceeded("configured envelope limit"),
+            ))?;
         let directory = fs::canonicalize(directory).map_err(|source| SnapshotStoreError::Io {
             operation: "canonicalize snapshot directory",
             source,
@@ -419,12 +417,12 @@ impl SnapshotStore {
         }
 
         match SnapshotCodec::decode_with_limits(&bytes, self.limits) {
-            Ok(network) => Ok(SlotState::Valid(ValidSlot {
+            Ok(network) => Ok(SlotState::Valid(Box::new(ValidSlot {
                 slot,
                 bytes,
                 generation: network.generation,
                 network: Some(network),
-            })),
+            }))),
             Err(SnapshotError::UnsupportedFormatVersion(version)) => {
                 Ok(SlotState::UnsupportedFormat(version))
             }
@@ -470,13 +468,15 @@ enum SlotState {
     Invalid(String),
     UnsupportedFormat(u16),
     UnsupportedSchema(u16),
-    Valid(ValidSlot),
+    Valid(Box<ValidSlot>),
 }
+
+type ActiveSelection<'a> = Option<(&'a ValidSlot, Option<(SnapshotSlot, String)>)>;
 
 fn select_active<'a>(
     a: &'a SlotState,
     b: &'a SlotState,
-) -> Result<Option<(&'a ValidSlot, Option<(SnapshotSlot, String)>)>, SnapshotStoreError> {
+) -> Result<ActiveSelection<'a>, SnapshotStoreError> {
     for state in [a, b] {
         match state {
             SlotState::UnsupportedFormat(version) => {
@@ -490,7 +490,7 @@ fn select_active<'a>(
     }
 
     let valid_a = match a {
-        SlotState::Valid(valid) => Some(valid),
+        SlotState::Valid(valid) => Some(valid.as_ref()),
         _ => None,
     };
     let valid_b = match b {
