@@ -5,13 +5,13 @@
 | 項目 | 本次已核實結果 |
 |---|---|
 | Repository | seacanfly/NeuralCore（Public），default branch main |
-| Main SHA after M05-003 planning merge (2026-12-21) | 06e03d61591e2c8743f16a49be387bf2aa3ddbfd；每次任務開始仍須 fetch live main |
+| Main SHA after docs reconciliation PR #56 (2026-12-22) | efe5391b189743a980bfbf430ff34443db1ebf9b；每次任務開始仍須 fetch live main |
 | Main branch protection | protected=false；依 GOV-EXC-001 豁免，必須執行 PR／CI／Verifier／Integrator 補償流程 |
-| Latest main Documentation CI | [Run 50879100008](https://github.com/seacanfly/NeuralCore/actions/runs/50879100008)；post-merge main 06e03d61591e2c8743f16a49be387bf2aa3ddbfd PASS on Ubuntu / Windows |
-| Latest main Rust CI | [Run 50879099886](https://github.com/seacanfly/NeuralCore/actions/runs/50879099886)；Ubuntu 24.04／Windows 2025 PASS on post-merge main 06e03d61591e2c8743f16a49be387bf2aa3ddbfd |
-| Latest main Repository Backup | [Run 50879099989](https://github.com/seacanfly/NeuralCore/actions/runs/50879099989)；create, verify and restore current main bundle all PASS on 06e03d61591e2c8743f16a49be387bf2aa3ddbfd |
-| Active workstream | M05-003 schema migration implementation；唯一執行 checkpoint：workstreams/M05-003.md；M05-001/#50、M05-002/#53、M05-003 Planning Gate/#55 均 ACCEPTED/MERGED；source implementation 尚未開始；目前先完成 Public visibility/checkpoint docs PR #56 |
-| Active PR | PR #55 M05-003 planning merged at 06e03d61591e2c8743f16a49be387bf2aa3ddbfd; exact-head Docs #50878620935/Rust #50878621148 PASS; post-merge Docs #50879100008/Rust #50879099886/Backup #50879099989 PASS. PR #56 docs-only visibility/checkpoint sync; branch docs/reconcile-public-visibility-and-M05-003-checkpoint; head 2f8bb271c428783811ec41333f105e64fc4160a8; base 06e03d61591e2c8743f16a49be387bf2aa3ddbfd; ahead 13／behind 0; mergeable false at last observation (recheck); exact-head Docs CI pending. PR #54 duplicate plan closed without merge. No source implementation PR exists yet. PR #51 remains optional and separate. PR #53 merged at a5de16cb5c0ace9cda3d275be1445b0339751f2f; PR #52 merged at b2f4b1a9d6f806f3a928b284a410207e17c008aa; PR #50 merged at 19221969a951dd88eefa6fd8519a6b1228259350 |
+| Latest main Documentation CI | Re-fetch after PR #56 merge; exact run details recorded in docs reconciliation PR timeline. |
+| Latest main Rust CI | Re-fetch after PR #56 merge; exact run details recorded in docs reconciliation PR timeline. |
+| Latest main Repository Backup | Re-fetch after PR #56 merge; exact run details recorded in docs reconciliation PR timeline. |
+| Active workstream | M05-003 schema migration implementation；唯一執行 checkpoint：workstreams/M05-003.md；Planning Gate #55 and docs reconciliation PR #56 merged; active implementation branch feat/M05-003-schema-migration-impl-sync |
+| Active PR | M05-003 implementation PR pending on feat/M05-003-schema-migration-impl-sync. PR #56 docs reconciliation merged at efe5391b189743a980bfbf430ff34443db1ebf9b. Previous implementation PR #57 is on a branch now behind main; close as superseded after replacement PR opens. PR #55 planning merged at 06e03d61591e2c8743f16a49be387bf2aa3ddbfd. PR #54 duplicate planning closed. PR #51 remains optional and separate. M05-002 PR #53, M05-001 PR #50, M05-002 planning PR #52 are merged. |
 | PR #14 historical integration | histories diverged；原 PR／branch 保留且未合併；PR #45 已合併；PR #37、#39–#44 均關閉且分支保留，不可另行合併；PR #47 closeout docs merged |
 | M04 exact-head CI | PR #44 exact head cdf65d2: Docs #50642924793、Rust #50642924727 Windows／Ubuntu PASS；PR #45 final head e729b57: Docs #50643383164、Rust #50643383064 Windows／Ubuntu PASS；21 tests、Demo、Benchmark PASS；post-merge main CI／Backup 全部 PASS |
 | Local Owner clone／working tree | UNKNOWN；AI 不可推斷 Owner 電腦的未提交狀態 |
@@ -23,7 +23,7 @@
 - **M04-001** — COMPLETE / ACCEPTED / MERGED（PR #45；merge commit ce733cda；post-merge Documentation/Rust CI and Repository Backup PASS）。
 - **M05-001** — COMPLETE / ACCEPTED / MERGED（PR #50; merge 19221969a951dd88eefa6fd8519a6b1228259350; post-merge Docs #50754702903, Rust #50754703040 and Backup #50754702923 PASS; 100 tests per OS）。
 - **M05-002** — COMPLETE / ACCEPTED / MERGED（PR #53 merge a5de16cb5c0ace9cda3d275be1445b0339751f2f；post-merge Rust/Docs/Backup PASS）。
-- **M05-003** — IN_PROGRESS（Planning Gate ACCEPTED/MERGED via PR #55；exact-head and post-merge Docs/Rust/Backup PASS；source implementation authorized but not started）。
+- **M05-003** — IN_PROGRESS（Planning Gate ACCEPTED/MERGED via PR #55；docs reconciliation PR #56 merged；source implementation active on feat/M05-003-schema-migration-impl-sync）。
 - Active checkpoint：workstreams/M05-003.md
 - Completed M05-001 checkpoint：workstreams/M05-001.md
 - Recovery policy：docs/AI_INTERRUPTION_RECOVERY.md
@@ -36,7 +36,7 @@
 - Historical PR #14：https://github.com/seacanfly/NeuralCore/pull/14 (diverged; do not merge as-is)
 - M05-001 closeout：workstreams/M05-001.md；Task Brief：tasks/M05-001-versioned-state-persistence.md；Gate docs in docs/gates/.
 - M05-002 closeout：workstreams/M05-002.md；PR #53 merged at a5de16cb5c0ace9cda3d275be1445b0339751f2f；post-merge Rust CI #50834958665, Docs CI #50834958729 and Backup #50834958608 PASS.
-- M05-003 planning：workstreams/M05-003.md；Task Brief tasks/M05-003-versioned-schema-migration.md；ADR-019 and MIG-001..023 vectors v0.2.0; Planning Verifier PASS; Planning Gate ACCEPTED and merged in PR #55 at 06e03d61591e2c8743f16a49be387bf2aa3ddbfd; exact-head and post-merge CI/Backup PASS; v1/v2 golden payload/envelope fingerprints frozen before source work.
+- M05-003 implementation：workstreams/M05-003.md；Task Brief tasks/M05-003-versioned-schema-migration.md；ADR-019 and MIG-001..023 vectors v0.2.0; Planning Gate #55 and docs reconciliation PR #56 merged; v1/v2 golden fingerprints frozen; implementation active on feat/M05-003-schema-migration-impl-sync.
 - M05 Planning Gate：docs/gates/M05_PLANNING_GATE_REVIEW_2026-12-21.md — PASS。
 - M05-001 merged PR：https://github.com/seacanfly/NeuralCore/pull/50
 - Optional AI Auto Resume PR #51 remains open; it is not a prerequisite for M05-003 and is not included in this workstream.
