@@ -2,7 +2,7 @@
 
 - Milestone: M05 — Persistence, Snapshot, Recovery and Migration
 - Status: IN_PROGRESS — planning only; source implementation is locked until the M05-002 Planning Gate is ACCEPTED.
-- Requirements: FR-013; NFR-001; NFR-002; NFR-005; NFR-006; NFR-008
+- Requirements: FR-013; NFR-001; NFR-002; NFR-003; NFR-005; NFR-006; NFR-008
 - Dependencies: M05-001 ACCEPTED/MERGED at main 19221969a951dd88eefa6fd8519a6b1228259350; M03 sparse graph/event model; M04 continuation lease boundary
 - Branch: feat/M05-002-atomic-two-slot-store
 - Unique checkpoint: workstreams/M05-002.md
@@ -85,7 +85,7 @@ Implementation phase after Planning Gate ACCEPTED:
 - Deterministic 100-fixture round-trip/continuation matrix with a frozen seed and generator.
 - Fault injection at each write/sync/replace/cleanup boundary; subprocess termination for crash windows that cannot be represented by a returned error. Keep injection private to a `#[cfg(test)]` unit-test harness in the persistence module; no public failpoint API or production environment-variable hook. Include both empty-store first-save and update-over-existing-generation cases.
 - Platform-specific exact CI on Ubuntu 24.04 and Windows 2025.
-- Informational disk benchmark at the existing 1k and 10k neuron/synapse/LIF fixture shapes; run 5 warm-up cycles and at least 100 measured save/load cycles per size. Report encoded bytes, save/load median and nearest-rank p95, filesystem and runner metadata. No unsupported universal latency threshold.
+- Informational disk benchmark at the existing 1k and 10k neuron/synapse/LIF fixture shapes; run 5 warm-up cycles and at least 100 measured save/load cycles per size. Report encoded bytes, configured read ceiling, maximum temp-file size, save/load median and nearest-rank p95, filesystem and runner metadata; peak working set is reported when available. No unsupported universal latency threshold.
 - Self-contained operation guide with exact commands, expected output, exit codes and failure triage.
 
 ## 7. Explicit non-goals and risks

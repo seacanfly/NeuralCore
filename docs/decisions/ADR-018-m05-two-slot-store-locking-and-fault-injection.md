@@ -3,7 +3,7 @@
 - Status: PROPOSED for M05-002 Planning Gate; not yet accepted for implementation
 - Date: 2026-12-21
 - Parent: ADR-017 — Versioned Snapshots, Atomic Two-Slot Persistence and Recovery
-- Scope: M05-002 only; requirements FR-013, NFR-001, NFR-002, NFR-005, NFR-006 and NFR-008; M05-001 SnapshotCodec v1 is accepted and merged at 19221969a951dd88eefa6fd8519a6b1228259350
+- Scope: M05-002 only; requirements FR-013, NFR-001, NFR-002, NFR-003, NFR-005, NFR-006 and NFR-008; M05-001 SnapshotCodec v1 is accepted and merged at 19221969a951dd88eefa6fd8519a6b1228259350
 
 ## 1. Context
 
@@ -128,7 +128,7 @@ No error path may delete or overwrite the only known-good slot.
 - Lock tests cover shared-reader compatibility, exclusive-writer contention, StoreBusy and OS lock release after child-process termination.
 - Exact durability/locking CI on Windows 2025 and Ubuntu 24.04. Other operating systems are not claimed as supported for M05-002 until added to the CI matrix.
 - Linux success requires parent-directory sync. Windows MoveFileExW WRITE_THROUGH success is reported as API completion; no universal hardware power-loss guarantee is claimed. Subprocess termination is not a power-loss simulation; P-01..P-03 define conservative reboot outcomes. The untouched previous slot must remain recoverable if the newest target entry is lost after an OS/power failure.
-- Disk benchmark uses the existing 1k/10k neuron ring fixtures, 5 warm-up cycles and at least 100 measured save/load cycles per size; p95 uses nearest-rank selection. Report filesystem, runner metadata and encoded bytes; no universal latency threshold is claimed.
+- Disk benchmark uses the existing 1k/10k neuron ring fixtures, 5 warm-up cycles and at least 100 measured save/load cycles per size; p95 uses nearest-rank selection. Report filesystem, runner metadata, encoded bytes, configured read ceiling and maximum temp-file size; report peak working set when available. No universal latency threshold is claimed.
 
 ## 10. Non-goals
 

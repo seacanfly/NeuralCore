@@ -10,7 +10,7 @@
 
 ## 1. Scope reviewed
 
-M05-002 adds local durable disk storage over the accepted M05-001 SnapshotCodec v1. Requirement scope: FR-013; NFR-001; NFR-002; NFR-005; NFR-006; NFR-008. It implements exactly two generation slots, bounded slot reads, fallback/recovery reporting, shared/exclusive OS file locks, same-directory temporary files, file sync, atomic replacement and platform-specific durability confirmation.
+M05-002 adds local durable disk storage over the accepted M05-001 SnapshotCodec v1. Requirement scope: FR-013; NFR-001; NFR-002; NFR-003; NFR-005; NFR-006; NFR-008. It implements exactly two generation slots, bounded slot reads, fallback/recovery reporting, shared/exclusive OS file locks, same-directory temporary files, file sync, atomic replacement and platform-specific durability confirmation.
 
 M05-003 migration registry/rollback and M05-004 runtime migration are excluded. SnapshotCodec v1 and M05-SNAP-001 fingerprint remain frozen.
 
@@ -59,7 +59,7 @@ Documentation is not implementation proof. Exact Windows/Linux CI and fault-inje
 - Dependency preflight freezes tempfile 3.27.0 (MIT OR Apache-2.0; MSRV 1.63) and Windows-only windows-sys 0.61.2 (MIT OR Apache-2.0; MSRV 1.71); the resolved Cargo.lock transitive license tree is reviewed in implementation.
 - SnapshotLimits are validated before any file inspection; the only permitted snapshot.rs change is `fn validate` visibility to `pub(crate)`.
 - Process-termination tests do not simulate power loss; P-01..P-03 specify the conservative platform recovery model.
-- Benchmark sampling is frozen at 5 warm-up plus at least 100 measured save/load cycles per size; p95 uses nearest-rank selection.
+- Benchmark sampling is frozen at 5 warm-up plus at least 100 measured save/load cycles per size; p95 uses nearest-rank selection. Resource metrics include encoded bytes, configured read ceiling and maximum temp-file size (NFR-003).
 
 ## 5. M05 overall acceptance mapping
 
