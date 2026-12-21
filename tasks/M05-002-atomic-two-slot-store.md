@@ -1,10 +1,10 @@
 # M05-002 — Atomic Two-Slot Durable Snapshot Store
 
 - Milestone: M05 — Persistence, Snapshot, Recovery and Migration
-- Status: IN_PROGRESS — M05-002 Planning Gate ACCEPTED; source implementation is authorized after the planning-only PR #52 is merged into main. Implementation Gate is still required before task completion.
+- Status: IN_PROGRESS — M05-002 Planning Gate ACCEPTED/merged via PR #52; independent Implementation Verifier PASS and Implementation Gate ACCEPTED at head 36a30e9b94010dd7bb8ee4474889f54b455eea37. PR #53 remains draft pending one final exact-head CI run after the gate-decision documentation commit, then merge and post-merge checks.
 - Requirements: FR-013; NFR-001; NFR-002; NFR-003; NFR-005; NFR-006; NFR-008
 - Dependencies: M05-001 ACCEPTED/MERGED at main 19221969a951dd88eefa6fd8519a6b1228259350; M03 sparse graph/event model; M04 continuation lease boundary
-- Branch: feat/M05-002-atomic-two-slot-store
+- Branch: feat/M05-002-durable-store
 - Unique checkpoint: workstreams/M05-002.md
 - Parent specification: 19_MILESTONE_EXECUTION_SPEC.md §M05; ADR-017; new ADR-018
 
@@ -58,8 +58,11 @@ Implementation phase after Planning Gate ACCEPTED:
 - platform-specific persistence helper module(s)
 - Cargo.toml / Cargo.lock for the exact dependency pins frozen in ADR-018 (`tempfile` 3.27.0 and Windows-only `windows-sys` 0.61.2); any other dependency requires a new ADR and independent verification
 - tests/persistence_store.rs and narrowly scoped test helpers/fixtures
-- benches/persistence_snapshot_store.rs
-- docs/verification/M05-002-two-slot-store.md
+- benches/persistence_store_baseline.rs
+- docs/verification/M05-002-atomic-two-slot-store.md
+- docs/verification/M05-002-implementation-report-2026-12-21.md
+- docs/gates/M05-002_IMPLEMENTATION_VERIFIER_REVIEW_2026-12-21.md
+- docs/gates/M05-002_IMPLEMENTATION_GATE_REVIEW_2026-12-21.md
 - related ADR, Task Brief, checkpoint, Catalog, Ledger and Gate evidence
 
 ## 5. Required acceptance criteria
@@ -99,6 +102,16 @@ Implementation phase after Planning Gate ACCEPTED:
 - Physical power-loss behavior cannot be fully proven by hosted CI. Subprocess tests prove process-crash behavior only; P-01..P-03 explicitly state the conservative OS/power-loss recovery model and platform-specific limits.
 - The store lock is cooperative/advisory; direct external writers that ignore the lock are unsupported. Slot symlinks/non-regular files are rejected as invalid slot candidates; if the other slot is valid, return it with a recovery warning, otherwise fail closed.
 
+## 7. Implementation progress
+
+- Implementation PR: #53, draft; branch `feat/M05-002-durable-store`.
+- Implemented API: `SnapshotStore::open/load/save`, A/B generation selection, bounded slot inspection, SHA-256 identity, shared/exclusive OS locks, tempfile + sync + atomic replacement, Linux directory sync and Windows MoveFileExW wrapper.
+- Verification: 56 Linux / 55 Windows library unit tests, 18 store integration tests and 100 deterministic continuation fixtures passed on exact-head CI #50828517999 (Windows 2025 / Ubuntu 24.04). Documentation CI #50828518007 passed.
+- Benchmark: 5 warm-ups + 100 measured save/load cycles at 1k/10k fixture sizes; results recorded in `docs/verification/M05-002-implementation-report-2026-12-21.md`.
+- Independent read-only Implementation Verifier: PASS.
+- M05-002 Implementation Gate: ACCEPTED at head 36a30e9b94010dd7bb8ee4474889f54b455eea37; exact-head Rust CI #50831407203 and Documentation CI #50831407063 PASS on Windows 2025 / Ubuntu 24.04.
+- PR #53 remains draft until final exact-head CI passes after this gate-decision documentation commit; then mark ready, merge and verify post-merge checks.
+
 ## 8. Planning Gate rule
 
-Planning Gate ACCEPTED at spec head `0e77a6ff452490f35b680e7b5798e679258f3dc8`; read-only Verifier PASS is recorded in `docs/gates/M05-002_PLANNING_VERIFIER_REVIEW_2026-12-21.md`. Source implementation may begin after PR #52 merges the planning artifacts into main. The separate M05-002 Implementation Gate remains mandatory before this task is marked complete.
+Planning Gate ACCEPTED and its Planning Verifier PASS were merged into main through PR #52 (merge commit `b2f4b1a9d6f806f3a928b284a410207e17c008aa`). Source implementation is active in PR #53; the separate M05-002 Implementation Verifier is PASS and Implementation Gate is ACCEPTED; PR #53 merge and post-merge CI/backup remain before this task is marked complete.

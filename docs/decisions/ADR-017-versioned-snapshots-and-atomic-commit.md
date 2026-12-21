@@ -141,6 +141,14 @@ Planned dependencies, subject to exact Cargo lockfile and license review:
 
 Keep persistence in a dedicated module; graph and neuron modules expose narrow snapshot conversion/validation APIs. Do not derive Serialize/Deserialize on live runtime objects or expose private allocator internals as general public API.
 
+## 8.1 M05-002 exact dependency approval
+
+The M05-002 Planning Gate and ADR-018 preflight approve the following implementation dependencies for the local durable store:
+
+- `tempfile = \"=3.27.0\"` as a general dependency for secure same-directory temporary files (MIT OR Apache-2.0; MSRV 1.63).
+- Windows-only `windows-sys = \"=0.61.2\"` with `Win32_Foundation` and `Win32_Storage_FileSystem` for the single MoveFileExW wrapper (MIT OR Apache-2.0; MSRV 1.71).
+- These exact pins are below the project's Rust 1.100 MSRV and are recorded in ADR-018. Cargo.lock's complete resolved dependency tree is subject to implementation CI and license review. No fs2 or other locking dependency is approved.
+
 ## 9. M05 task sequence
 
 - M05-001: snapshot DTOs, graph/LIF state round-trip, validation and active-continuation guard.
