@@ -23,7 +23,7 @@
 - **M04-001** — COMPLETE / ACCEPTED / MERGED（PR #45；merge commit ce733cda；post-merge Documentation/Rust CI and Repository Backup PASS）。
 - **M05-001** — COMPLETE / ACCEPTED / MERGED（PR #50; merge 19221969a951dd88eefa6fd8519a6b1228259350; post-merge Docs #50754702903, Rust #50754703040 and Backup #50754702923 PASS; 100 tests per OS）。
 - **M05-002** — COMPLETE / ACCEPTED / MERGED（PR #53 merge a5de16cb5c0ace9cda3d275be1445b0339751f2f；post-merge Rust/Docs/Backup PASS）。
-- **M05-003** — PLANNING GATE ACCEPTED；planning PR documentation CI pending；no source implementation started.
+- **M05-003** — IN_PROGRESS（Planning Gate ACCEPTED；PR #55 planning docs；exact-head Documentation CI repair pending；source implementation not started）。
 - Active checkpoint：workstreams/M05-003.md
 - Completed M05-001 checkpoint：workstreams/M05-001.md
 - Recovery policy：docs/AI_INTERRUPTION_RECOVERY.md
