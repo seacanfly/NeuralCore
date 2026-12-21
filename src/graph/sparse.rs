@@ -859,6 +859,7 @@ mod snapshot_tests {
     use crate::domain::{CoreConfig, LifParameters, NeuronState};
     use crate::neuron::LifNeuron;
     use crate::persistence::SnapshotCodec;
+    use sha2::{Digest, Sha256};
 
     #[test]
     fn graph_snapshot_rejects_stale_synapse_endpoint_and_invalid_weight() {
@@ -1257,6 +1258,29 @@ mod snapshot_tests {
         assert_eq!(
             format!("{digest}:{payload_length}"),
             "ff643344ae9ac49ac345b0e224512045959fd73fe1376b1945103b1467e4108d:2660"
+        );
+        assert_eq!(
+            format!("{:x}", Sha256::digest(&encoded)),
+            "5c659fe431a1b8bcf4fdc4751fabc032a1b5ae504a2acdb0aafc681856355db4"
+        );
+
+        let encoded_v2 =
+            SnapshotCodec::encode_current(&config, &graph, &lif_neurons, 42).unwrap();
+        let v2_payload_length = u64::from_le_bytes(encoded_v2[22..30].try_into().unwrap());
+        let v2_payload_digest = format!(
+            "{:x}",
+            Sha256::digest(&encoded_v2[62..])
+        );
+        assert_eq!(u16::from_le_bytes([encoded_v2[12], encoded_v2[13]]), 2);
+        assert_eq!(encoded_v2.len(), 2_838);
+        assert_eq!(v2_payload_length, 2_776);
+        assert_eq!(
+            v2_payload_digest,
+            "1a1fb91737f7a3d45f3efdac1b27c1c5174a977885f6c1c47fee214aba7eed74"
+        );
+        assert_eq!(
+            format!("{:x}", Sha256::digest(&encoded_v2)),
+            "0be0db4e3c958e17fa513ee7de01d61e6e46e48492a88e471474db90f9cb3afb"
         );
     }
 
