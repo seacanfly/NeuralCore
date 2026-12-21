@@ -1,6 +1,6 @@
 # ADR-018 — M05-002 Local Two-Slot Durable Snapshot Store
 
-- Status: PROPOSED for M05-002 Planning Gate; not yet accepted for implementation
+- Status: ACCEPTED by M05-002 Planning Gate at spec head 0e77a6ff452490f35b680e7b5798e679258f3dc8; implementation design frozen. This does not accept M05 overall or the M05-002 implementation.
 - Date: 2026-12-21
 - Parent: ADR-017 — Versioned Snapshots, Atomic Two-Slot Persistence and Recovery
 - Scope: M05-002 only; requirements FR-013, NFR-001, NFR-002, NFR-003, NFR-005, NFR-006 and NFR-008; M05-001 SnapshotCodec v1 is accepted and merged at 19221969a951dd88eefa6fd8519a6b1228259350

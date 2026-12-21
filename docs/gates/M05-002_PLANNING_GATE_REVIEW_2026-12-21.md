@@ -3,10 +3,10 @@
 - Milestone: M05 — Persistence, Snapshot, Recovery and Migration
 - Task: M05-002 — Atomic Two-Slot Durable Snapshot Store
 - Prerequisite: M05-001 ACCEPTED/MERGED at 19221969a951dd88eefa6fd8519a6b1228259350
-- Planning Gate: PENDING read-only Verifier; exact-head Documentation CI and Rust CI PASS
-- Implementation status: NOT STARTED; source changes are prohibited until this Gate is READY/ACCEPTED
+- Planning Gate: ACCEPTED — read-only Planning Verifier PASS; exact-head Documentation CI and Rust CI PASS
+- Implementation status: NOT STARTED; source implementation is authorized after planning PR #52 is merged. M05-002 Implementation Gate remains pending.
 - Branch: feat/M05-002-atomic-two-slot-store
-- Required artifacts: Task Brief, ADR-018, M05-002 storage/fault vectors and unique workstream checkpoint
+- Required artifacts: Task Brief, ADR-018, M05-002 storage/fault vectors, separate read-only Verifier review and unique workstream checkpoint
 
 ## 1. Scope reviewed
 
@@ -74,10 +74,12 @@ Documentation is not implementation proof. Exact Windows/Linux CI and fault-inje
 
 ## 6. Exact-head CI evidence
 
-- Planning specification/checkpoint commit `a76ca5403cda0afce9d78328a45835b19acd4b4e` — Documentation CI #50799574217 PASS.
-- Same exact commit — Rust CI #50799574214 PASS; Ubuntu 24.04 and Windows 2025 jobs completed successfully.
-- These CI results validate repository/documentation/workspace integrity only; they do not replace the independent Planning Verifier or Gate decision.
+- Frozen planning specification commit `0e77a6ff452490f35b680e7b5798e679258f3dc8` — Documentation CI #50802294986 PASS.
+- Same exact commit — Rust CI #50802294975 PASS; Ubuntu 24.04 and Windows 2025 jobs completed successfully.
+- These CI results validate repository/documentation/workspace integrity only; they do not replace the read-only Planning Verifier or Gate decision.
 
 ## 7. Planning Gate decision
 
-**PENDING read-only Verifier.** Exact-head Documentation and Rust CI have passed. The independent read-only Planning Verifier must now inspect the frozen Task Brief, ADR-018, fault vectors, requirements traceability and M05-001 compatibility. Only if all ambiguities and mandatory planning artifacts pass may the AI Gate Manager mark this Planning Gate ACCEPTED and unlock source implementation.
+**ACCEPTED — M05-002 planning only.** The read-only Planning Verifier PASS is recorded in `docs/gates/M05-002_PLANNING_VERIFIER_REVIEW_2026-12-21.md`. Exact-head Documentation and Rust CI passed on the reviewed spec commit. All planning blockers were resolved: unsupported-version fail-closed behavior, byte-identical same-generation selection, bounded reads and pre-read limit validation, fallback/uncertain-commit semantics, OS locking, temp cleanup, Windows unsafe boundary, process-crash versus power-loss expectations, benchmark sample size/resource metrics and requirement traceability.
+
+This ACCEPTED decision unlocks source implementation after planning PR #52 merges. It does not accept the M05-002 implementation, M05 overall, M05-003 or M05-004.

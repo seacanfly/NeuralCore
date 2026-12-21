@@ -1,7 +1,7 @@
 # M05-002 — Atomic Two-Slot Durable Snapshot Store
 
 - Milestone: M05 — Persistence, Snapshot, Recovery and Migration
-- Status: IN_PROGRESS — planning only; source implementation is locked until the M05-002 Planning Gate is ACCEPTED.
+- Status: IN_PROGRESS — M05-002 Planning Gate ACCEPTED; source implementation is authorized after the planning-only PR #52 is merged into main. Implementation Gate is still required before task completion.
 - Requirements: FR-013; NFR-001; NFR-002; NFR-003; NFR-005; NFR-006; NFR-008
 - Dependencies: M05-001 ACCEPTED/MERGED at main 19221969a951dd88eefa6fd8519a6b1228259350; M03 sparse graph/event model; M04 continuation lease boundary
 - Branch: feat/M05-002-atomic-two-slot-store
@@ -45,6 +45,7 @@ Planning phase:
 - docs/decisions/ADR-018-m05-two-slot-store-locking-and-fault-injection.md
 - docs/benchmarks/M05-002-storage-fault-vectors.md
 - docs/gates/M05-002_PLANNING_GATE_REVIEW_2026-12-21.md
+- docs/gates/M05-002_PLANNING_VERIFIER_REVIEW_2026-12-21.md
 - PROJECT_LEDGER.md
 - docs/FEATURE_VERIFICATION_CATALOG.md
 - 23_REQUIREMENTS_TRACEABILITY_MATRIX.md
@@ -100,4 +101,4 @@ Implementation phase after Planning Gate ACCEPTED:
 
 ## 8. Planning Gate rule
 
-No source implementation may begin until ADR-018, the 100-fixture/fault-injection vectors, this Task Brief and the M05-002 Planning Gate Review are frozen and pass Documentation CI plus a separate read-only Planning Verifier. The Gate must resolve all ambiguities around unsupported versions, equal generations, fallback, uncertain commit, locking and temp cleanup before coding.
+Planning Gate ACCEPTED at spec head `0e77a6ff452490f35b680e7b5798e679258f3dc8`; read-only Verifier PASS is recorded in `docs/gates/M05-002_PLANNING_VERIFIER_REVIEW_2026-12-21.md`. Source implementation may begin after PR #52 merges the planning artifacts into main. The separate M05-002 Implementation Gate remains mandatory before this task is marked complete.
