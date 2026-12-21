@@ -390,7 +390,7 @@ impl SnapshotStore {
         self.directory.join(slot.file_name())
     }
 
-    fn acquire_lock(&self, exclusive: bool) -> Result<File, SnapshotStoreError> {
+    fn acquire_lock(&self, exclusive: bool) -> Result<SnapshotLock, SnapshotStoreError> {
         let path = self.directory.join(LOCK_NAME);
         let file = OpenOptions::new()
             .read(true)
@@ -408,7 +408,7 @@ impl SnapshotStore {
             file.try_lock_shared()
         };
         match result {
-            Ok(()) => Ok(file),
+            Ok(()) => Ok(SnapshotLock { file }),
             Err(TryLockError::WouldBlock) => Err(SnapshotStoreError::StoreBusy),
             Err(TryLockError::Error(source)) => Err(SnapshotStoreError::Io {
                 operation: "acquire snapshot OS file lock",
@@ -528,6 +528,18 @@ impl SnapshotStore {
             }
         }
         Ok(())
+    }
+}
+
+struct SnapshotLock {
+    file: File,
+}
+
+impl Drop for SnapshotLock {
+    fn drop(&mut self) {
+        // Explicitly release the OS lock even if another duplicated/inherited
+        // descriptor still refers to this open file description.
+        let _ = self.file.unlock();
     }
 }
 
@@ -856,7 +868,9 @@ mod tests {
                 Some(86),
                 "child did not terminate at failpoint {failpoint}: {status}"
             );
-            let loaded = store.load().unwrap().unwrap();
+            let loaded = store.load().unwrap_or_else(|error| {
+                panic!("load after child failpoint {failpoint} failed: {error}")
+            }).unwrap();
             assert_eq!(
                 loaded.network.generation, expected_generation,
                 "failpoint {failpoint}"
