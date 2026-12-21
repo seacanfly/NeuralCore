@@ -1,14 +1,16 @@
 # M05-003 — Versioned Snapshot Schema Migration Foundation
 
 - Milestone: M05 — Persistence, Snapshot, Recovery and Migration
-- Execution status: PLANNING GATE ACCEPTED / MERGED — PR #55 merged at 06e03d61591e2c8743f16a49be387bf2aa3ddbfd; exact-head Documentation/Rust CI and post-merge Documentation/Rust/Backup CI PASS. Source implementation is now authorized within the frozen scope.
+- Execution status: IMPLEMENTATION ACTIVE — Planning Gate ACCEPTED / MERGED via PR #55; implementation work is in progress on the dedicated branch.
 - Requirements: FR-013; FR-017 migration foundation; NFR-001; NFR-002; NFR-003; NFR-005; NFR-006; NFR-008.
 - Dependencies: M05-001 SnapshotCodec v1 ACCEPTED/MERGED; M05-002 two-slot durable store ACCEPTED/MERGED.
 - Planning branch / PR: feat/M05-003-schema-migration / PR #55 (merged at 06e03d61591e2c8743f16a49be387bf2aa3ddbfd).
-- Implementation branch: feat/M05-003-schema-migration-impl-sync (synchronized to main efe5391b189743a980bfbf430ff34443db1ebf9b).
-- Unique checkpoint: workstreams/M05-003.md
-- Existing implementation baseline: src/persistence/snapshot.rs and src/persistence/store.rs on main a5de16cb5c0ace9cda3d275be1445b0339751f2f.
-- Related frozen specifications: ADR-017, ADR-018, M05-001 persistence vectors, M05-002 storage fault vectors.
+- Implementation branch: feat/M05-003-schema-migration-impl-sync.
+- Latest main baseline after PR #56 documentation merge: efe5391b189743a980bfbf430ff34443db1ebf9b.
+- Unique checkpoint: workstreams/M05-003.md.
+- Accepted ADR: docs/decisions/ADR-019-versioned-snapshot-schema-migration.md.
+- Frozen vectors: docs/benchmarks/M05-003-schema-migration-vectors.md v0.2.0.
+- Planning Verifier: PASS; Planning Gate: ACCEPTED / MERGED.
 - This task is not M05-004 runtime migration and does not implement live module hot-swap.
 
 ## 1. Objective
@@ -19,38 +21,41 @@ The current SnapshotCodec v1 wire format and M05-001 golden fingerprint are immu
 
 ## 2. Current baseline facts
 
-- Snapshot envelope currently contains magic, format version, schema version, generation, payload length, SHA-256 payload digest and JSON payload.
-- FORMAT_VERSION and SCHEMA_VERSION are both 1.
-- SnapshotPayloadV1 uses strict serde deny_unknown_fields and contains core_instance_name, SparseGraphSnapshot and lif_neurons.
-- SnapshotCodec::decode currently rejects any schema version other than 1; this is deliberate fail-closed behavior.
-- SnapshotStore owns two-slot generation rotation, bounded file reads, OS locks, durability and recovery.
-- Schema conversion must not be implemented by weakening v1 validation or changing v1 serialization.
+- Envelope format version remains 1. The envelope contains magic, format version, schema version, generation, payload length, SHA-256 payload digest and JSON payload.
+- Schema v1 remains a strict DTO with core_instance_name, SparseGraphSnapshot and lif_neurons.
+- Schema v2 is the current write schema. It keeps core_instance_name and graph and replaces lif_neurons with neuron_models.
+- Each v2 neuron_models entry contains neuron_id, model_id, model_version and model_state. The model_state uses kind and data; the only supported tag in M05-003 is lif, whose data contains parameters and state.
+- SnapshotCodec::decode accepts strict v1 and v2 envelopes and restores the same runtime network representation.
+- SnapshotCodec::encode remains the immutable v1 encoder for compatibility/golden tests. SnapshotCodec::encode_current writes v2.
+- SnapshotStore::save writes v2; SnapshotStore::load reads v1 or v2 without writing to disk.
+- SnapshotStore::migrate_to_current is explicit, uses the M05-002 exclusive lock and inactive-slot commit protocol, increments generation, and preserves the source slot.
+- The implementation branch currently contains the codec v2 DTO/encode/decode path, a codec migration path resolver, store v2 save and explicit durable migration, and initial tests. See §9 for exact progress and remaining gaps.
 
-## 3. Proposed scope
+## 3. Accepted scope
 
-Planning Gate must decide and freeze the exact public/internal API and concrete schema evolution before implementation. The implementation is expected to provide:
+- Add strict schema-v2 DTOs and the LIF tagged model-state representation.
+- Preserve the v1 decoder and v1 serialized bytes/fingerprint exactly.
+- Add a private static migration registry and deterministic version-path resolver.
+- Add pure bounded codec migration from supported historical schemas to the current schema.
+- Integrate explicit migration with the existing two-slot SnapshotStore durability protocol.
+- Preserve the original source slot/generation until the new current-schema generation is durably published.
+- Record migration IDs, source/target schema, generations, slots and envelope hashes without logging payload contents.
+- Cover semantic vectors MIG-001..MIG-023, exact golden fixtures, resource limits and store failure boundaries.
 
-1. A version-dispatch layer that parses the envelope header safely, validates format/version/length/checksum and selects only explicitly registered source schema handlers.
-2. Pure, deterministic migration steps with explicit source and target versions; no filesystem side effects inside transformation functions.
-3. A bounded migration chain with cycle/gap detection, maximum step count, payload/resource limits and validation after every step.
-4. A typed result/report recording source schema, target schema, applied steps, source generation, output generation and source/output envelope digests.
-5. A fail-closed policy for unknown future schemas, unsupported format versions, missing migration paths, malformed payloads, resource exhaustion and downgrade attempts.
-6. Integration with SnapshotStore that performs conversion and full target-schema validation before publishing a new generation to the inactive slot. The previous valid generation must remain recoverable until the migrated generation has completed the store's platform durability protocol.
-7. Crash/fault tests at every migration/commit boundary. A failure before publication leaves the old valid snapshot loadable; an uncertain post-publication durability result is reported using the existing typed store semantics and must not be mislabeled as a clean rollback.
-8. Deterministic fixtures, migration reference vectors, continuation-equivalence tests and an owner-facing self-contained operation guide.
+## 4. Frozen design decisions (Planning Gate ACCEPTED)
 
-## 4. Critical design decisions to freeze before coding
-
-- Define a real, justified next schema version and exact v1→v2 field transformation. Do not invent a dummy version bump solely to exercise a framework.
-- Preserve v1 encoding byte-for-byte and preserve its golden fingerprint.
-- Specify whether the migration layer returns an in-memory current-schema snapshot or commits directly through SnapshotStore; the preferred boundary is a pure migration engine plus a narrow store orchestration method.
-- Define rollback as preservation and continued loadability of the original slot/generation, not an unsafe reverse migration that may lose newly introduced fields.
-- Define behavior when the newest slot has a supported old schema and the older slot has current schema; migration must not accidentally replace the only current or recoverable copy.
-- Define how migration interacts with generation monotonicity, concurrent readers/writers, StoreBusy, equal-generation conflict and CommitDurabilityUncertain.
-- Define validation order: envelope integrity and resource bounds before allocation; source schema validation; one migration step; target schema validation; final envelope encoding; durable inactive-slot commit.
-- Decide whether unknown optional fields can ever be preserved; current v1 strict decoding rejects unknown fields, and this behavior cannot be relaxed retroactively.
-- Define migration determinism independent of wall-clock time, filesystem paths, machine identity and nondeterministic map iteration.
-- Define observability and privacy: reports may expose versions, step IDs, generations and hashes, but not payload contents or sensitive data.
+- Envelope format version stays 1; payload schema versions are independent.
+- v1 wire format, strict decoder behavior and M05-SNAP-001 fingerprint are immutable.
+- v2 uses top-level core_instance_name, graph and neuron_models. Model state is adjacent-tagged with kind and data; only lif is supported initially. Unknown fields/tags and model descriptor/tag mismatches fail closed.
+- New SnapshotStore saves use v2. Ordinary load may decode v1 in memory but never rewrites a slot.
+- Migration is explicit. The codec migration is pure and bounded; the store operation holds one exclusive lock for inspect, transform, validation and inactive-slot commit.
+- Registry edges must advance exactly one schema version. Migration IDs are non-empty and unique. Duplicate edges, ambiguous outgoing edges, backward/skipped-version edges, cycles, missing paths and chains longer than MAX_MIGRATION_STEPS=8 are rejected.
+- Every step validates the complete source and target envelope under SnapshotLimits before continuing.
+- Store migration writes only to the inactive/older slot at generation N+1. The source slot remains byte-identical and recoverable until durable publication succeeds.
+- Rollback means retaining and continuing to load the original source generation; no reverse migration or generation decrement is permitted.
+- Determinism excludes wall-clock time, environment, filesystem paths, randomness, process identity and unordered map iteration.
+- Migration reports may expose schema versions, stable migration IDs, generations, slots and hashes, but never payload contents.
+- No schema-v2 LIF field defaults are permitted; every v1 field maps exactly to its v2 counterpart.
 
 ## 5. Explicit non-goals
 
@@ -61,40 +66,87 @@ Planning Gate must decide and freeze the exact public/internal API and concrete 
 - No live runtime/module hot-swap, ABI replacement, host restart orchestration or plugin registry; these belong to M05-004 and later work.
 - No arbitrary user-provided migration code or dynamic plugin loading.
 - No claim of physical power-loss proof beyond the platform guarantees already documented by M05-002.
+- No non-LIF model implementation in M05-003.
 
-## 6. Planning deliverables
+## 6. Planning deliverables and gate evidence
 
-- This Task Brief with frozen scope and acceptance criteria.
-- ADR-019 covering schema versioning, migration chain, validation, transaction/rollback and compatibility policy.
-- Versioned deterministic migration reference vectors, including valid, invalid, missing-path, future-version and interrupted-commit cases.
-- A read-only Planning Verifier review.
-- A Planning Gate review with explicit PASS/ACCEPTED decision.
-- Updated workstream checkpoint, PROJECT_LEDGER, FEATURE_VERIFICATION_CATALOG and requirement traceability.
-- Documentation CI PASS on the exact planning PR head.
+- Task Brief: this file.
+- ADR-019: accepted by the M05-003 Planning Gate.
+- Reference vectors: M05-003 vectors v0.2.0, including exact v1/v2 payload and envelope fingerprints.
+- Planning Verifier: PASS in docs/gates/M05-003_PLANNING_VERIFIER_REVIEW_2026-12-22.md.
+- Planning Gate: ACCEPTED / MERGED via PR #55 at 06e03d61591e2c8743f16a49be387bf2aa3ddbfd.
+- PR #55 exact-head Documentation CI #50878620935 and Rust CI #50878621148 PASS.
+- PR #55 post-merge Documentation CI #50879100008, Rust CI #50879099886 and Repository Backup #50879099989 PASS.
+- PR #56 merged the Public visibility and checkpoint documentation correction at efe5391b189743a980bfbf430ff34443db1ebf9b. Its automated Documentation CI did not start; changed-file manual verification was recorded in the PR body under the Owner-authorized docs-only exception.
+- PR #54 duplicate/conflicting M05-003 planning proposal was closed without merging.
 
-## 7. Acceptance criteria for implementation (to be finalized by Planning Gate)
+## 7. Implementation acceptance criteria
 
 - Every supported historical schema has an explicit migration path to the current schema; missing paths fail closed.
-- Each migration step is deterministic, bounded, version-checked and validated before the next step.
-- v1 golden bytes/fingerprint and existing v1 decode semantics remain unchanged.
-- Migrated network state preserves all identity, allocator, graph, pending-event, neuron-model and scheduler semantics; any intentional field default is documented and reference-tested.
+- Each migration step is deterministic, bounded, exactly one schema version forward, uniquely identified and validated before the next step.
+- v1 golden payload/envelope bytes and existing v1 decode semantics remain unchanged.
+- The v2 canonical payload/envelope matches the frozen generation-42 fixture exactly.
+- Migrated network state preserves all identity, allocator, graph, pending-event, neuron-model and scheduler semantics.
 - Migrated snapshot can be committed as a new generation while preserving the original known-good generation until durable publication.
-- Injected failures at every conversion/commit boundary never silently destroy the previous valid snapshot.
+- Injected failures at conversion/commit boundaries never silently destroy the previous valid snapshot.
 - Unsupported future schemas and downgrade attempts fail closed without modifying source slots.
 - Migration followed by restore-and-continue matches the equivalent current-schema reference execution.
-- Fixed-seed fixture suite, resource-limit tests, Windows/Ubuntu CI, independent Verifier and Gate all pass.
+- Fixed-seed fixture suite, resource-limit tests, Windows/Ubuntu CI, independent Implementation Verifier and Implementation Gate all pass before merge.
 
-## 8. Frozen v2 shape and planning decision
+## 8. Frozen golden fixture M05-MIG-GOLDEN-001
 
-Schema v2 payload keeps core_instance_name and graph and replaces lif_neurons with neuron_models. Each neuron_models entry contains neuron_id, model_id, model_version and model_state. model_state is internally tagged with kind and data; only kind=lif is supported here, and its data contains parameters and state with exact v1 semantics. model_id must agree with the tag. All v1/v2 structures remain strict. The exact shape is frozen in ADR-019 and M05-003 vectors.
+The fixture uses the accepted M05-SNAP-001 logical graph and LIF states, generation 42, envelope format version 1 and schema version 2. Exact field order and shape are frozen in docs/benchmarks/M05-003-schema-migration-vectors.md v0.2.0.
 
-Planning Verifier PASS: docs/gates/M05-003_PLANNING_VERIFIER_REVIEW_2026-12-22.md.
-Planning Gate ACCEPTED: docs/gates/M05-003_PLANNING_GATE_REVIEW_2026-12-22.md.
+| Fingerprint | Payload / envelope bytes | SHA-256 |
+|---|---:|---|
+| v1 control payload | 2,660 | ff643344ae9ac49ac345b0e224512045959fd73fe1376b1945103b1467e4108d |
+| v1 source envelope | 2,722 | 5c659fe431a1b8bcf4fdc4751fabc032a1b5ae504a2acdb0aafc681856355db4 |
+| v2 target payload | 2,776 | 1a1fb91737f7a3d45f3efdac1b27c1c5174a977885f6c1c47fee214aba7eed74 |
+| v2 target envelope | 2,838 | 0be0db4e3c958e17fa513ee7de01d61e6e46e48492a88e471474db90f9cb3afb |
 
-## 9. Pre-implementation golden freeze
+The v1 control fingerprint was reproduced before freezing the v2 target. Rust/Serde tests must reproduce all four values exactly; any mismatch blocks implementation acceptance.
 
-The canonical M05-SNAP-001 generation-42 fixture is now frozen for schema v1 and schema v2. See docs/benchmarks/M05-003-schema-migration-vectors.md v0.2.0 for exact payload and envelope lengths/SHA-256. The v1 control payload and envelope are 2,660 / 2,722 bytes; the v2 target payload and envelope are 2,776 / 2,838 bytes. The first implementation tests must reproduce all four exact fingerprints before adding migration behavior.
+## 9. Implementation progress at current checkpoint
 
-## 10. Implementation status and first slice
+| Slice | Current implementation | Status |
+|---|---|---|
+| v2 DTO and strict model-state tag | SnapshotPayloadV2, NeuronModelSnapshotV2 and LIF model_state kind/data in src/persistence/snapshot.rs | Implemented; CI not run |
+| v1/v2 codec | v1 decode preserved; v2 decode and encode_current added | Implemented; golden tests added, not run |
+| Codec migration | MigrationReport, MigratedSnapshot and static one-step MigrationRegistry; path validation covers missing, duplicate, ambiguous, backward/skipped, duplicate/empty IDs and max 8 steps | Implemented; unit tests added, not run |
+| Store integration | SnapshotStore::save writes v2; explicit migrate_to_current commits to inactive slot and preserves source slot; migration pre/post-publish failpoint and crash tests added | Implemented; tests not run |
+| Exact golden verification | canonical M05-SNAP-001 test now asserts v1 and v2 payload/envelope lengths and SHA-256 | Added, not run |
+| Remaining | Remaining MIG-001..MIG-023 resource/restore-continuation cases, benchmark, operation guide, Implementation Verifier and Gate | NOT COMPLETE |
 
-Implementation is active on feat/M05-003-schema-migration-impl-sync. Initial source work adds strict v2 DTOs, current-schema encoding, pure in-memory v1→v2 conversion, v2 decoding, preflight model-array bounds, store save-to-v2 behavior, explicit durable migration, and initial semantic/idempotence/source-slot tests. The canonical M05-MIG-GOLDEN-001 v1/v2 payload and envelope fingerprints must be reproduced exactly before expanding the migration registry or store fault matrix.
+Current added/updated test names:
+- canonical_m05_snap_001_fixture_round_trips_with_frozen_digest
+- schema_v1_migrates_to_v2_without_changing_restored_state
+- schema_v2_migration_is_idempotent_and_does_not_rewrite_bytes
+- schema_v2_rejects_unknown_model_state_tags
+- migration_registry_resolves_only_explicit_monotonic_paths
+- migration_registry_rejects_missing_duplicate_and_non_monotonic_edges
+- migration_registry_rejects_skipped_edges_and_invalid_ids
+- migration_registry_enforces_maximum_chain_length
+- new_store_saves_schema_v2_snapshots
+- store_migrates_v1_to_v2_and_preserves_the_source_slot
+- migration_rejects_future_schema_without_modifying_source
+- migration_failpoints_before_publish_preserve_exact_v1_source_slot
+- migration_post_replace_directory_sync_error_is_uncertain_and_keeps_source
+- migration_process_crash_before_publish_keeps_v1_and_after_publish_keeps_both_generations
+- load_of_v1_snapshot_is_read_only
+- migration_uses_newest_generation_when_other_slot_is_already_v2
+- migration_noops_when_newest_generation_is_already_v2
+- migration_returns_store_busy_without_mutating_source
+- migration_windows_replace_failure_preserves_source_generation
+- schema_v2_rejects_unknown_nested_fields_and_model_descriptor_mismatch
+- canonical_m05_snap_001_fixture_round_trips_with_frozen_digest (includes the v1->v2 migrated-envelope equality assertion)
+
+Automated Rust tests and CI have not been run on the implementation branch. No test result is represented as PASS.
+
+## 10. Next implementation work
+
+1. Run exact-head cargo fmt, Rust unit/integration tests and Documentation CI on Ubuntu 24.04 and Windows 2025; no implementation tests have yet run.
+2. Complete the remaining MIG-001..MIG-023 semantic, resource-limit and restore-and-continue equivalence coverage.
+3. Review generation overflow, durability uncertainty and the full M05-002 failure boundary matrix; retain the original source slot on every failure.
+4. Add the deterministic 1k/10k benchmark with five warm-ups, at least 100 measured cycles and median/p95 reporting.
+5. Add the self-contained owner-facing verification/operation guide with exact commands, environment and observed results.
+6. Obtain a read-only Implementation Verifier PASS and Implementation Gate ACCEPTED before merging implementation.
