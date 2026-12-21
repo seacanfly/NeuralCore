@@ -83,10 +83,11 @@ The Planning Verifier must independently reproduce the v1 control and v2 target 
 
 - `LoadedSnapshot` adds `source_schema_version: u16` and `migration_required: bool`; `load` remains read-only.
 - `SnapshotStore::migrate_to_current() -> Result<MigrationReport, SnapshotStoreError>` performs explicit forward migration under the exclusive lock. It is a no-op for the current schema and does not increment generation.
-- `MigrationReport` records source/target schema versions, source generation/slot, migrated/no-op outcome, and optional committed generation/slot/envelope SHA-256.
+- `MigrationReport` fields: `source_schema_version`, `target_schema_version`, `source_generation`, `source_slot`, `migrated`, `committed_generation: Option<u64>`, `committed_slot: Option<SnapshotSlot>`, `envelope_sha256: Option<[u8; 32]>`.
 - `SnapshotStore::rollback_to_previous_generation() -> Result<RollbackReport, SnapshotStoreError>` restores the previous generation's network state as a new current-schema generation; it never decrements generation or writes an older schema.
-- `RollbackReport` records previous generation, committed generation, source slot, target slot and envelope SHA-256.
-- Missing previous generation returns typed `NoPreviousGeneration` without touching either slot.
+- `RollbackReport` fields: `previous_generation`, `committed_generation`, `source_slot`, `target_slot` and exact `envelope_sha256: [u8; 32]`.
+- Missing previous generation returns typed `SnapshotStoreError::NoPreviousGeneration` without touching either slot.
+- Registry validation errors use typed `MigrationPathMissing`, `InvalidMigrationRegistry` and `MigrationFailed` variants; the source/target versions are retained in diagnostics.
 - Migration registry and DTO types remain private; no runtime registration API is added.
 
 ## 10. Remaining Planning Gate work
