@@ -36,10 +36,10 @@ The fixture generator must never use wall-clock time, OS randomness, unordered-m
 For each of the 100 fixtures:
 1. Create a fresh temporary store directory.
 2. Save the initial network; expect generation 1 in slot A.
-3. Load; compare all M05-001 authoritative state and RecoveryReport selected slot/generation.
-4. Apply the frozen continuation sequence to original and loaded state; require exact event/model state equality.
+3. Before save, record the canonical payload SHA-256 and core graph statistics. Load; compare all M05-001 authoritative state, the identical canonical payload SHA-256, core statistics and RecoveryReport selected slot/generation.
+4. Apply the frozen continuation sequence to original and loaded state; require exact event/model state equality and identical per-step graph current step/statistics, pending events, next event ID and LIF state.
 5. Save the continued state; expect generation 2 in slot B.
-6. Load again; expect generation 2 and exact state equality.
+6. Load again; expect generation 2, identical canonical payload SHA-256 and exact state equality.
 7. Save generation 3; expect slot A to be replaced while generation 2 in slot B remains valid until the replacement is durable.
 8. Verify only the two slot files are considered candidates; temp and lock files are not snapshots.
 

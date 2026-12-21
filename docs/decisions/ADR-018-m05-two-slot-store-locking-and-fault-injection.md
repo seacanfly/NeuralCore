@@ -26,7 +26,7 @@ Proposed API:
 - SnapshotStore::load() -> Result<Option<LoadedSnapshot>, SnapshotStoreError>
 - SnapshotStore::save(config, graph, lif_models) -> Result<CommitReport, SnapshotStoreError>
 
-LoadedSnapshot contains RestoredNetwork and RecoveryReport. CommitReport identifies the committed generation, slot and durability outcome. Store errors are typed and distinguish NoValidSnapshot, UnsupportedFormat/UnsupportedSchema, corrupt slot, ConflictingGeneration, GenerationExhausted, StoreBusy, I/O failure, TempCleanupFailed and CommitDurabilityUncertain.
+LoadedSnapshot contains RestoredNetwork, canonical payload SHA-256 and RecoveryReport. CommitReport identifies the committed generation, slot, canonical payload SHA-256 and durability outcome. Store errors are typed and distinguish NoValidSnapshot, UnsupportedFormat/UnsupportedSchema, corrupt slot, ConflictingGeneration, GenerationExhausted, StoreBusy, I/O failure, TempCleanupFailed and CommitDurabilityUncertain.
 
 The store delegates all serialization and payload validation to SnapshotCodec v1. It must not duplicate or reinterpret graph/model serialization.
 
@@ -47,6 +47,7 @@ The store delegates all serialization and payload validation to SnapshotCodec v1
 - Check slot metadata and reject non-regular files. Enforce the maximum envelope size (header plus configured payload maximum) before allocating a read buffer; use a bounded reader as defense against file growth between metadata inspection and read.
 - Decode each present regular slot independently with SnapshotCodec v1 and the configured limits. A symlink/non-regular slot entry is an invalid candidate: fall back with a RecoveryReport if the other slot is valid; otherwise fail closed without following or modifying that path.
 - Select the highest supported valid generation under the rules above.
+- Expose the selected envelope's canonical payload SHA-256 in LoadedSnapshot/RecoveryReport so callers and tests can compare state identity independently of the generation header.
 - Ignore temporary files; they are never candidates for loading.
 - If both slots are missing, return Ok(None). If one or more slot files exist but no supported valid snapshot remains, return a typed no-valid-snapshot/unsupported-version error.
 
@@ -57,7 +58,8 @@ Use the standard library file-lock APIs; do not add an fs2-style lock dependency
 - Open .neuralcore-snapshot.lock with read and write access (not append).
 - load obtains File::try_lock_shared; save obtains File::try_lock.
 - A WouldBlock result maps to StoreBusy; operations do not wait indefinitely.
-- Each operation opens its own lock-file handle. Never attempt to re-lock the same handle.
+- Each operation opens its own lock-file handle and retains it for the entire operation. Never attempt to re-lock the same handle.
+- save must inspect slots through an internal helper while holding the exclusive lock; it must not call public load() and attempt a nested shared lock.
 - Keep the lock file permanently; do not unlink it during normal operation. OS releases the lock when the handle/process closes, including process termination.
 - All cooperating writers must use SnapshotStore. Non-cooperating external writers and network filesystems are unsupported.
 - The locks are OS-backed but may be advisory depending on platform/filesystem; the application-controlled directory is part of the contract. SnapshotStore::open requires that directory to already exist and be durable; it does not create directory components, avoiding an untracked parent-directory durability step.

@@ -55,6 +55,17 @@ Documentation is not implementation proof. Exact Windows/Linux CI and fault-inje
 - Disk benchmark at 1k and 10k network sizes; report save/load median and p95 plus OS/filesystem/CPU metadata; no unsupported universal latency threshold.
 - Exact Windows 2025 and Ubuntu 24.04 CI.
 
+## 5. M05 overall acceptance mapping
+
+| M05 requirement | Existing/next task coverage |
+|---|---|
+| Preserve IDs, parameters, weights, delays, event queue and version | M05-001 SnapshotCodec v1 authoritative DTO/restore tests; M05-002 store round-trip compares the full restored state and canonical payload digest. |
+| Continue the same input sequence with identical results | M05-001 continuation semantics; M05-002 100 fixed-seed fixtures run the same 8-step continuation on uninterrupted and restored state. |
+| Reject truncation/corruption/unknown schema/invalid references without overwriting source | M05-001 decoder validation; M05-002 two-slot fallback for corruption, fail-closed unsupported-version behavior and no-write vectors. |
+| Simulated interruption/disk errors preserve an older valid snapshot; incomplete files are ignored | M05-002 F-01..F-21 fault/subprocess matrix, inactive-slot replacement and temp-file isolation. |
+| At least 100 legal fixed-seed small-network fixtures | M05-002 deterministic SplitMix64 v1 manifest (100 fixtures; manifest identity SHA-256 b1ab58ef80acab1ea00d05955271ba5d989f1f10efae133e522734de0716f5e7). |
+| Snapshot-before/after state hash and core statistics | M05-002 records canonical payload SHA-256 and graph core statistics before save and verifies them after load/continuation. |
+
 ## 6. Planning Gate decision
 
 **PENDING.** The Task Brief, ADR-018 and fault vectors are drafted. Run exact Documentation CI on the current branch, then perform a separate read-only Planning Verifier review. Only if all ambiguities and mandatory planning artifacts pass may the AI Gate Manager mark this Planning Gate READY/ACCEPTED and unlock source implementation.
