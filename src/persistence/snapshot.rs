@@ -227,7 +227,13 @@ impl SnapshotCodec {
         if generation == 0 {
             return Err(SnapshotError::InvalidGeneration);
         }
-        let (neuron_count, synapse_count, pending_event_count) = graph.snapshot_counts();
+        let (
+            neuron_count,
+            synapse_count,
+            pending_event_count,
+            neuron_allocator_slots,
+            synapse_allocator_slots,
+        ) = graph.snapshot_counts();
         if neuron_count > limits.max_neurons {
             return Err(SnapshotError::ResourceLimitExceeded("neuron count"));
         }
@@ -236,6 +242,19 @@ impl SnapshotCodec {
         }
         if pending_event_count > limits.max_pending_events {
             return Err(SnapshotError::ResourceLimitExceeded("pending event count"));
+        }
+        // Allocator history can exceed the number of currently live entities
+        // after repeated create/delete cycles. Bound it before cloning the
+        // allocator vectors into the snapshot DTO.
+        if neuron_allocator_slots > limits.max_neurons {
+            return Err(SnapshotError::ResourceLimitExceeded(
+                "neuron allocator slot count",
+            ));
+        }
+        if synapse_allocator_slots > limits.max_synapses {
+            return Err(SnapshotError::ResourceLimitExceeded(
+                "synapse allocator slot count",
+            ));
         }
         let graph_snapshot = graph.snapshot()?;
 

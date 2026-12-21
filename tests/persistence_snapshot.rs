@@ -155,6 +155,65 @@ fn snapshot_preserves_pending_event_values_after_synapse_update() {
 }
 
 #[test]
+fn snapshot_encode_enforces_allocator_slot_limits_before_capture() {
+    let config = CoreConfig::new("allocator-slot-preflight-limits").unwrap();
+
+    let mut neuron_graph = SparseGraph::new();
+    let first = neuron_graph.add_neuron().unwrap();
+    let second = neuron_graph.add_neuron().unwrap();
+    neuron_graph.remove_neuron(first).unwrap();
+    neuron_graph.remove_neuron(second).unwrap();
+    assert_eq!(neuron_graph.stats().neuron_count, 0);
+    let neuron_limits = neuralcore::SnapshotLimits {
+        max_neurons: 1,
+        ..neuralcore::SnapshotLimits::default()
+    };
+    assert!(matches!(
+        SnapshotCodec::encode_with_limits(
+            &config,
+            &neuron_graph,
+            &BTreeMap::new(),
+            1,
+            neuron_limits
+        ),
+        Err(SnapshotError::ResourceLimitExceeded(
+            "neuron allocator slot count"
+        ))
+    ));
+
+    let mut synapse_graph = SparseGraph::new();
+    let source = synapse_graph.add_neuron().unwrap();
+    let first_target = synapse_graph.add_neuron().unwrap();
+    let second_target = synapse_graph.add_neuron().unwrap();
+    let first_synapse = synapse_graph
+        .add_synapse(source, first_target, SynapsePolarity::Excitatory, 0.5, 1)
+        .unwrap();
+    let second_synapse = synapse_graph
+        .add_synapse(source, second_target, SynapsePolarity::Excitatory, 0.5, 1)
+        .unwrap();
+    synapse_graph.remove_synapse(first_synapse).unwrap();
+    synapse_graph.remove_synapse(second_synapse).unwrap();
+    assert_eq!(synapse_graph.stats().synapse_count, 0);
+    let synapse_limits = neuralcore::SnapshotLimits {
+        max_neurons: 3,
+        max_synapses: 1,
+        ..neuralcore::SnapshotLimits::default()
+    };
+    assert!(matches!(
+        SnapshotCodec::encode_with_limits(
+            &config,
+            &synapse_graph,
+            &BTreeMap::new(),
+            1,
+            synapse_limits
+        ),
+        Err(SnapshotError::ResourceLimitExceeded(
+            "synapse allocator slot count"
+        ))
+    ));
+}
+
+#[test]
 fn snapshot_decode_enforces_synapse_and_pending_event_preflight_limits() {
     let config = CoreConfig::new("preflight-count-limits").unwrap();
     let (graph, ids) = graph_fixture();

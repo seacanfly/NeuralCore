@@ -59,6 +59,10 @@ impl SlotAllocator {
             .is_some_and(|state| state.occupied && !state.retired && state.generation == generation)
     }
 
+    pub(crate) fn slot_count(&self) -> usize {
+        self.slots.len()
+    }
+
     pub(crate) fn occupied_count(&self) -> usize {
         self.slots.iter().filter(|state| state.occupied).count()
     }

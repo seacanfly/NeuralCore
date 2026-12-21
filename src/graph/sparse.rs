@@ -654,11 +654,13 @@ impl SparseGraph {
         self.pending.values().map(Vec::len).sum()
     }
 
-    pub(crate) fn snapshot_counts(&self) -> (usize, usize, usize) {
+    pub(crate) fn snapshot_counts(&self) -> (usize, usize, usize, usize, usize) {
         (
             self.neurons.len(),
             self.synapses.len(),
             self.pending_event_count(),
+            self.neuron_ids.slot_count(),
+            self.synapse_ids.slot_count(),
         )
     }
 
