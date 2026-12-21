@@ -1072,4 +1072,74 @@ mod tests {
         assert_eq!(loaded.network.generation, 1);
         assert_eq!(loaded.slot, SnapshotSlot::A);
     }
+    #[test]
+    fn new_store_saves_schema_v2_snapshots() {
+        let directory = tempfile::tempdir().unwrap();
+        let store = open_store(directory.path());
+        let (config, graph, models) = fixture();
+
+        let commit = store.save(&config, &graph, &models).unwrap();
+        let path = directory.path().join("snapshot.a.ncs");
+        let bytes = std::fs::read(path).unwrap();
+
+        assert_eq!(commit.generation, 1);
+        assert_eq!(u16::from_le_bytes([bytes[12], bytes[13]]), 2);
+        assert_eq!(store.load().unwrap().unwrap().network.generation, 1);
+    }
+
+    #[test]
+    fn store_migrates_v1_to_v2_and_preserves_the_source_slot() {
+        let directory = tempfile::tempdir().unwrap();
+        let (config, graph, models) = fixture();
+        let source = SnapshotCodec::encode_with_limits(
+            &config,
+            &graph,
+            &models,
+            7,
+            SnapshotLimits::default(),
+        )
+        .unwrap();
+        std::fs::write(directory.path().join("snapshot.a.ncs"), &source).unwrap();
+        let store = open_store(directory.path());
+
+        let report = store.migrate_to_current().unwrap().unwrap();
+        assert_eq!(report.source_generation, 7);
+        assert_eq!(report.committed_generation, 8);
+        assert_eq!(report.source_slot, SnapshotSlot::A);
+        assert_eq!(report.committed_slot, SnapshotSlot::B);
+        assert_eq!(report.migration.source_schema, 1);
+        assert_eq!(report.migration.target_schema, 2);
+        assert_eq!(
+            std::fs::read(directory.path().join("snapshot.a.ncs")).unwrap(),
+            source
+        );
+        let migrated = std::fs::read(directory.path().join("snapshot.b.ncs")).unwrap();
+        assert_eq!(u16::from_le_bytes([migrated[12], migrated[13]]), 2);
+        assert_eq!(u64::from_le_bytes(migrated[14..22].try_into().unwrap()), 8);
+        let loaded = store.load().unwrap().unwrap();
+        assert_eq!(loaded.network.generation, 8);
+        assert_eq!(loaded.slot, SnapshotSlot::B);
+        assert!(store.migrate_to_current().unwrap().is_none());
+    }
+
+    #[test]
+    fn migration_rejects_future_schema_without_modifying_source() {
+        let directory = tempfile::tempdir().unwrap();
+        let (config, graph, models) = fixture();
+        let mut source =
+            SnapshotCodec::encode(&config, &graph, &models, 4).unwrap();
+        source[12..14].copy_from_slice(&3u16.to_le_bytes());
+        std::fs::write(directory.path().join("snapshot.a.ncs"), &source).unwrap();
+        let store = open_store(directory.path());
+
+        assert!(matches!(
+            store.migrate_to_current(),
+            Err(SnapshotStoreError::UnsupportedSchemaVersion(3))
+        ));
+        assert_eq!(
+            std::fs::read(directory.path().join("snapshot.a.ncs")).unwrap(),
+            source
+        );
+    }
+
 }
