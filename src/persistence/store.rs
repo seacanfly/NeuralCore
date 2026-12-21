@@ -331,18 +331,23 @@ impl SnapshotStore {
             operation: "write migrated snapshot temporary file",
             source,
         })?;
-        temporary.write_all(&bytes).map_err(|source| SnapshotStoreError::Io {
-            operation: "write migrated snapshot temporary file",
-            source,
-        })?;
+        temporary
+            .write_all(&bytes)
+            .map_err(|source| SnapshotStoreError::Io {
+                operation: "write migrated snapshot temporary file",
+                source,
+            })?;
         test_failpoint("before_file_sync").map_err(|source| SnapshotStoreError::Io {
             operation: "sync migrated snapshot temporary file",
             source,
         })?;
-        temporary.as_file().sync_all().map_err(|source| SnapshotStoreError::Io {
-            operation: "sync migrated snapshot temporary file",
-            source,
-        })?;
+        temporary
+            .as_file()
+            .sync_all()
+            .map_err(|source| SnapshotStoreError::Io {
+                operation: "sync migrated snapshot temporary file",
+                source,
+            })?;
         test_failpoint("after_file_sync").map_err(|source| SnapshotStoreError::Io {
             operation: "sync migrated snapshot temporary file",
             source,
@@ -403,8 +408,13 @@ impl SnapshotStore {
             None => (1, SnapshotSlot::A),
         };
 
-        let bytes =
-            SnapshotCodec::encode_current_with_limits(config, graph, lif_neurons, generation, self.limits)?;
+        let bytes = SnapshotCodec::encode_current_with_limits(
+            config,
+            graph,
+            lif_neurons,
+            generation,
+            self.limits,
+        )?;
         SnapshotCodec::decode_with_limits(&bytes, self.limits)?;
         let envelope_sha256 = sha256(&bytes);
 
@@ -1126,8 +1136,7 @@ mod tests {
     fn migration_rejects_future_schema_without_modifying_source() {
         let directory = tempfile::tempdir().unwrap();
         let (config, graph, models) = fixture();
-        let mut source =
-            SnapshotCodec::encode(&config, &graph, &models, 4).unwrap();
+        let mut source = SnapshotCodec::encode(&config, &graph, &models, 4).unwrap();
         source[12..14].copy_from_slice(&3u16.to_le_bytes());
         std::fs::write(directory.path().join("snapshot.a.ncs"), &source).unwrap();
         let store = open_store(directory.path());
@@ -1141,5 +1150,4 @@ mod tests {
             source
         );
     }
-
 }
