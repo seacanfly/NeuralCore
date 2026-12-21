@@ -39,7 +39,7 @@
 - Recovery audit: active checkpoint validation and Ledger/checkpoint status consistency are enforced. Owner 固定口令「上次中斷了，現在繼續」會觸發唯讀 live-ref reconciliation，再從唯一 active checkpoint 的下一個安全動作續做；不要求 Owner 重述任務，也不從聊天最後一句猜測。PR #51 的外部 Provider endpoint 自動執行屬可選方案，不是本口令續接的必要條件。
 - PR #50 source/test baseline: `7e73936f2cd9778527bb16872a6d35c7662d8eb1`；Documentation CI #50753403855／Rust CI #50753403874 PASS Windows／Ubuntu；100 tests per OS. Latest docs/Gate synchronization commit a35ffb92b8e18d95086c0b26885b565ae8c6cfbf: Documentation CI #50754116111 PASS; Rust CI #50754116231 was in progress at checkpoint time and must be re-fetched before merge. PR #50 was ahead 136 / behind 0 against main `ea3c6eaf492ad471542caf514de52dd15b5a7a15` at the time of this checkpoint; always re-fetch refs.
 - M05-001 closeout: PR #50 merged at 19221969a951dd88eefa6fd8519a6b1228259350; post-merge Documentation CI #50754702903, Rust CI #50754703040 (100 tests per OS) and Repository Backup #50754702923 all PASS. The in-memory SnapshotCodec and bounded encode/decode resource limits are accepted; M05-002 is now the active durable-store planning task. PR #51 remains optional and not required for manual recovery.
-- Historical source/test baseline `bc97f0c145cd13aa3ae06b196ebfaeed628359ba` passed Documentation/Rust CI on Windows 2025 and Ubuntu 24.04. The current PR #50 adds pending-event restore regression coverage, hard encode/decode ceilings, and expanded preflight tests; its latest head is recorded in the Active PR row. PR #51 is optional and not required for the Owner's manual resume phrase.
+- M05-001 historical source/test baseline `bc97f0c145cd13aa3ae06b196ebfaeed628359ba` passed Documentation/Rust CI on Windows 2025 and Ubuntu 24.04. Final PR #50 head `80f9825` was merged at 19221969a951dd88eefa6fd8519a6b1228259350; post-merge Docs #50754702903, Rust #50754703040 and Backup #50754702923 passed. PR #51 remains optional and is not required for manual recovery.
 - 下一個動作：確認最新 M05-002 planning commit 的 exact-head Documentation/Rust CI，完成 read-only Planning Verifier/Gate；只有 Planning Gate ACCEPTED 後才開始 source implementation。
 
 ## 2. 最終目標與已接受架構基線
@@ -149,7 +149,7 @@ Owner-reserved actions remain as defined in GOV-AUTONOMY-001: final-goal changes
 - PR #14 historical head: bc35bc520d6d557d8766e40c57966a854817024e；不可直接合併。
 - PR #34 code-verification head: c6f852e2049cb534bf1f22abd616504690ba30fe；based on main 350dddf with 0 behind at verification.
 - Historical exact-head CI：Rust #50616938288、Docs #50616938272 在該 head 的 Windows／Ubuntu PASS。這些結果不可用來替同步後的新 head 背書。
-- M04 closeout is COMPLETE; this historical section has no pending M04 action. M05 next action is indexed in the active workstream above and in workstreams/M05-001.md.
+- M04 closeout is COMPLETE; this historical section has no pending M04 action. M05 next action is indexed in the active workstream above and in workstreams/M05-002.md.
 - Do not mark M04 VERIFIED／ACCEPTED before its final implementation Gate.
 
 ### M05 — Persistence

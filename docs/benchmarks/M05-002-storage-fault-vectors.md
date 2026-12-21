@@ -24,10 +24,10 @@ Fixture construction order and draw rules:
 2. requested_synapse_count = next_u64() mod 49.
 3. For each requested edge, make at most 128 candidate attempts. Each attempt draws source = next_u64() mod neuron_count and target = next_u64() mod neuron_count. Reject self edges and duplicate directed pairs. If no pair is accepted after 128 attempts, stop adding edges for this fixture.
 4. After accepting a pair, draw polarity from the low bit of next_u64(); draw weight as (100 + next_u64() mod 9901) / 10000.0; draw delay as 1 + next_u64() mod 5.
-5. pending_count = next_u64() mod (min(10, neuron_count) + 1). Select unique event source neurons in ascending acceptance order using at most 128 draws per source; schedule each at simulation step 0.
+5. pending_count = next_u64() mod (min(10, neuron_count) + 1). Select unique event source neurons in ascending acceptance order using at most 128 draws per source; if a new unique source cannot be found within 128 draws, stop adding pending sources. Schedule each accepted source at simulation step 0.
 6. Create one LIF model per live neuron using M02-001 canonical parameters: dt=1 ms, tau=10 ms, resting/reset=-65 mV, threshold=-50 mV, resistance=100 MΩ and refractory=2 ms. Initial voltage/time are -65 mV/0 ms.
 7. For continuation steps 1 through 8, in ascending neuron ID order draw one external current per neuron: convert (next_u64() mod 2001) to signed i64, subtract 1000, then divide by 100.0 to obtain nA. Drain events due at that step, add each signed event current to its target neuron's external current, then step each LIF model exactly once in ascending ID order. Schedule a graph spike for each model that emits a spike at that step.
-8. Compare exact delivered event order, graph statistics, next event ID, pending-event state and every LIF dynamic state after each step.
+8. Compare exact delivered event order, graph current step/statistics, next event ID, pending-event state and every LIF dynamic state after each step.
 
 The fixture generator must never use wall-clock time, OS randomness, unordered-map iteration or platform-dependent float formatting. Use BTreeSet/BTreeMap for deterministic uniqueness and traversal. All PRNG arithmetic uses wrapping u64 where specified. Weight is computed from the integer numerator before conversion to f64; external-current subtraction is performed after conversion to signed i64.
 
