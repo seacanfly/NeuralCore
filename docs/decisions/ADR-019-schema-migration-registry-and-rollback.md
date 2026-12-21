@@ -1,6 +1,6 @@
 # ADR-019 — Snapshot Schema Migration Registry and Rollback
 
-- Status: PROPOSED — planning decision; not accepted for implementation yet.
+- Status: PROPOSED — schema-v2 representation and golden vectors frozen for Planning Gate review; not accepted for implementation yet.
 - Date: 2026-12-22
 - Parent: ADR-017 — Versioned Snapshots, Atomic Two-Slot Persistence and Recovery
 - Scope: M05-003 only; FR-013 and NFR-001/002/003/005/006/008.
@@ -37,15 +37,11 @@ M05-001 introduced SnapshotCodec schema v1 and froze the M05-SNAP-001 payload fi
 - Repeated migration of an already-current snapshot is a no-op.
 - Rollback re-encodes the previous state in the current schema and commits it as a new generation; it does not restore an obsolete schema version.
 
-## 4. Proposed schema v2 representation
+## 4. Frozen schema v2 representation
 
-`SnapshotPayloadV2` retains `core_instance_name` and `graph`, and replaces the v1 `lif_neurons` array with a `model_states` array.
+`SnapshotPayloadV2` serializes fields in this exact order: `core_instance_name`, `graph`, `model_states`. It retains `core_instance_name` and the complete v1 `graph` DTO, and replaces the v1 `lif_neurons` array with a `model_states` array.
 
-Each model-state record is tagged by a stable discriminator (initial value `lif`) and contains:
-- neuron ID;
-- model ID and model version;
-- typed model parameters;
-- typed dynamic state.
+Each model-state record is a Serde internally tagged enum serialized in this exact field order: `kind`, `neuron_id`, `model_id`, `model_version`, `parameters`, `state`. The first and only variant is `kind = \"lif\"`. Parameter and state subfield order is byte-for-byte the existing v1 order.
 
 The DTO remains private to persistence. No arbitrary `serde_json::Value`, raw runtime object, pointer, trait object or OS-specific value is serialized. This representation does not add non-LIF runtime support; later model variants require their own explicit schema and compatibility tests.
 
@@ -73,12 +69,30 @@ The DTO remains private to persistence. No arbitrary `serde_json::Value`, raw ru
 
 No M05-004 runtime module-state migration, host no-restart switching, dynamic plugin loader, cloud sync, distributed store, database, encryption/authentication, schema downgrade, lossy conversion or third-party migration framework.
 
-## 8. Open planning items before acceptance
+## 8. Frozen v2 golden fixture
 
-- Freeze exact serde tag/field names and field order for schema v2.
-- Produce the v2 golden payload length and SHA-256 from the frozen M05-SNAP-001 logical fixture.
-- Freeze exact public method/report/error names and their lock/slot semantics.
-- Freeze all migration/rollback test names, commands and expected outputs.
-- Complete independent Planning Verifier and Planning Gate review.
+Using the unchanged M05-SNAP-001 logical fixture, compact UTF-8 JSON and the exact field order in §4:
+
+- v1 control payload: 2,660 bytes; SHA-256 `ff643344ae9ac49ac345b0e224512045959fd73fe1376b1945103b1467e4108d` (matches the already accepted v1 golden fingerprint).
+- v2 payload: **2,700 bytes**; SHA-256 `0ba99594ecd67b94475ef7e599e20d12a3b755c3d85d0346563b76d03eaa4451`.
+- v2 envelope: **2,762 bytes** (62-byte header + payload).
+
+The Planning Verifier must independently reproduce the v1 control and v2 target digests. Any mismatch blocks the Planning Gate; do not update expected values to match an implementation without change control.
+
+## 9. Frozen API and operation semantics
+
+- `LoadedSnapshot` adds `source_schema_version: u16` and `migration_required: bool`; `load` remains read-only.
+- `SnapshotStore::migrate_to_current() -> Result<MigrationReport, SnapshotStoreError>` performs explicit forward migration under the exclusive lock. It is a no-op for the current schema and does not increment generation.
+- `MigrationReport` records source/target schema versions, source generation/slot, migrated/no-op outcome, and optional committed generation/slot/envelope SHA-256.
+- `SnapshotStore::rollback_to_previous_generation() -> Result<RollbackReport, SnapshotStoreError>` restores the previous generation's network state as a new current-schema generation; it never decrements generation or writes an older schema.
+- `RollbackReport` records previous generation, committed generation, source slot, target slot and envelope SHA-256.
+- Missing previous generation returns typed `NoPreviousGeneration` without touching either slot.
+- Migration registry and DTO types remain private; no runtime registration API is added.
+
+## 10. Remaining Planning Gate work
+
+- Freeze exact test function names and complete operation-guide commands/expected output.
+- Independently reproduce the v1/v2 golden digests.
+- Complete read-only Planning Verifier and Planning Gate review.
 
 No production implementation is authorized while this ADR remains PROPOSED.
