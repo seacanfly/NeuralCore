@@ -670,7 +670,8 @@ mod tests {
 
     use crate::domain::CoreConfig;
     use crate::graph::SparseGraph;
-    use crate::neuron::{LifNeuron, LifParameters};
+    use crate::neuron::LifNeuron;
+    use crate::{LifParameters, SynapsePolarity};
 
     use super::*;
 
@@ -687,7 +688,7 @@ mod tests {
             .add_synapse(
                 first,
                 second,
-                crate::graph::SynapsePolarity::Excitatory,
+                SynapsePolarity::Excitatory,
                 0.5,
                 2,
             )
