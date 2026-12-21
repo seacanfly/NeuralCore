@@ -1206,12 +1206,20 @@ mod tests {
             "before_file_sync",
             "after_file_sync",
             "before_replace",
+            "temp_cleanup",
         ];
         for failpoint in failpoints {
             let directory = tempfile::tempdir().unwrap();
             let (config, graph, models) = fixture();
             let source = SnapshotCodec::encode(&config, &graph, &models, 7).unwrap();
             std::fs::write(directory.path().join("snapshot.a.ncs"), &source).unwrap();
+            if failpoint == "temp_cleanup" {
+                std::fs::write(
+                    directory.path().join(".neuralcore-snapshot-stale.tmp"),
+                    b"stale",
+                )
+                .unwrap();
+            }
             let store = open_store(directory.path());
 
             let status = spawn_migration_failpoint_child(directory.path(), failpoint, false);
@@ -1229,6 +1237,118 @@ mod tests {
             assert_eq!(loaded.network.generation, 7);
             assert_eq!(loaded.slot, SnapshotSlot::A);
         }
+    }
+
+    #[test]
+    fn load_of_v1_snapshot_is_read_only() {
+        let directory = tempfile::tempdir().unwrap();
+        let (config, graph, models) = fixture();
+        let source = SnapshotCodec::encode(&config, &graph, &models, 7).unwrap();
+        std::fs::write(directory.path().join("snapshot.a.ncs"), &source).unwrap();
+        let store = open_store(directory.path());
+
+        let loaded = store.load().unwrap().unwrap();
+
+        assert_eq!(loaded.network.generation, 7);
+        assert_eq!(loaded.slot, SnapshotSlot::A);
+        assert_eq!(
+            std::fs::read(directory.path().join("snapshot.a.ncs")).unwrap(),
+            source
+        );
+        assert!(!directory.path().join("snapshot.b.ncs").exists());
+    }
+
+    #[test]
+    fn migration_uses_newest_generation_when_other_slot_is_already_v2() {
+        let directory = tempfile::tempdir().unwrap();
+        let (config, graph, models) = fixture();
+        let newest_v1 = SnapshotCodec::encode(&config, &graph, &models, 7).unwrap();
+        let older_v2 =
+            SnapshotCodec::encode_current(&config, &graph, &models, 6).unwrap();
+        std::fs::write(directory.path().join("snapshot.a.ncs"), &newest_v1).unwrap();
+        std::fs::write(directory.path().join("snapshot.b.ncs"), &older_v2).unwrap();
+        let store = open_store(directory.path());
+
+        let report = store.migrate_to_current().unwrap().unwrap();
+
+        assert_eq!(report.source_generation, 7);
+        assert_eq!(report.committed_generation, 8);
+        assert_eq!(report.source_slot, SnapshotSlot::A);
+        assert_eq!(report.committed_slot, SnapshotSlot::B);
+        assert_eq!(
+            std::fs::read(directory.path().join("snapshot.a.ncs")).unwrap(),
+            newest_v1
+        );
+        let loaded = store.load().unwrap().unwrap();
+        assert_eq!(loaded.network.generation, 8);
+        assert_eq!(loaded.slot, SnapshotSlot::B);
+    }
+
+    #[test]
+    fn migration_noops_when_newest_generation_is_already_v2() {
+        let directory = tempfile::tempdir().unwrap();
+        let (config, graph, models) = fixture();
+        let older_v1 = SnapshotCodec::encode(&config, &graph, &models, 6).unwrap();
+        let newest_v2 =
+            SnapshotCodec::encode_current(&config, &graph, &models, 7).unwrap();
+        std::fs::write(directory.path().join("snapshot.a.ncs"), &older_v1).unwrap();
+        std::fs::write(directory.path().join("snapshot.b.ncs"), &newest_v2).unwrap();
+        let store = open_store(directory.path());
+
+        assert!(store.migrate_to_current().unwrap().is_none());
+        assert_eq!(
+            std::fs::read(directory.path().join("snapshot.a.ncs")).unwrap(),
+            older_v1
+        );
+        assert_eq!(
+            std::fs::read(directory.path().join("snapshot.b.ncs")).unwrap(),
+            newest_v2
+        );
+        let loaded = store.load().unwrap().unwrap();
+        assert_eq!(loaded.network.generation, 7);
+        assert_eq!(loaded.slot, SnapshotSlot::B);
+    }
+
+    #[test]
+    fn migration_returns_store_busy_without_mutating_source() {
+        let directory = tempfile::tempdir().unwrap();
+        let (config, graph, models) = fixture();
+        let source = SnapshotCodec::encode(&config, &graph, &models, 7).unwrap();
+        std::fs::write(directory.path().join("snapshot.a.ncs"), &source).unwrap();
+        let store = open_store(directory.path());
+        let _held_lock = store.acquire_lock(true).unwrap();
+
+        assert!(matches!(
+            store.migrate_to_current(),
+            Err(SnapshotStoreError::StoreBusy)
+        ));
+        assert_eq!(
+            std::fs::read(directory.path().join("snapshot.a.ncs")).unwrap(),
+            source
+        );
+        assert!(!directory.path().join("snapshot.b.ncs").exists());
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn migration_windows_replace_failure_preserves_source_generation() {
+        let directory = tempfile::tempdir().unwrap();
+        let (config, graph, models) = fixture();
+        let source = SnapshotCodec::encode(&config, &graph, &models, 7).unwrap();
+        std::fs::write(directory.path().join("snapshot.a.ncs"), &source).unwrap();
+        let store = open_store(directory.path());
+
+        let status =
+            spawn_migration_failpoint_child(directory.path(), "windows_movefileex", false);
+        assert!(status.success());
+        assert_eq!(
+            std::fs::read(directory.path().join("snapshot.a.ncs")).unwrap(),
+            source
+        );
+        assert!(!directory.path().join("snapshot.b.ncs").exists());
+        let loaded = store.load().unwrap().unwrap();
+        assert_eq!(loaded.network.generation, 7);
+        assert_eq!(loaded.slot, SnapshotSlot::A);
     }
 
     #[cfg(target_os = "linux")]
