@@ -599,6 +599,34 @@ impl SnapshotCodec {
     }
 }
 
+fn encode_envelope<T: Serialize>(
+    payload: &T,
+    generation: u64,
+    schema_version: u16,
+    limits: SnapshotLimits,
+) -> Result<Vec<u8>, SnapshotError> {
+    let mut payload_writer = BoundedVecWriter::new(limits.max_payload_bytes);
+    if let Err(error) = serde_json::to_writer(&mut payload_writer, payload) {
+        if payload_writer.limit_exceeded {
+            return Err(SnapshotError::ResourceLimitExceeded("payload bytes"));
+        }
+        return Err(SnapshotError::InvalidPayload(error.to_string()));
+    }
+    let payload_bytes = payload_writer.into_inner();
+    let payload_len = u64::try_from(payload_bytes.len())
+        .map_err(|_| SnapshotError::ResourceLimitExceeded("payload bytes"))?;
+    let digest = Sha256::digest(&payload_bytes);
+    let mut bytes = Vec::with_capacity(HEADER_LEN + payload_bytes.len());
+    bytes.extend_from_slice(&MAGIC);
+    bytes.extend_from_slice(&FORMAT_VERSION.to_le_bytes());
+    bytes.extend_from_slice(&schema_version.to_le_bytes());
+    bytes.extend_from_slice(&generation.to_le_bytes());
+    bytes.extend_from_slice(&payload_len.to_le_bytes());
+    bytes.extend_from_slice(&digest);
+    bytes.extend_from_slice(&payload_bytes);
+    Ok(bytes)
+}
+
 // Preflight array lengths with IgnoredAny before serde allocates the typed DTO
 // vectors. The payload byte limit bounds the input itself; this pass enforces
 // entity and allocator limits before materializing potentially large arrays.
@@ -727,6 +755,12 @@ impl<'de> Visitor<'de> for PayloadPreflightVisitor {
                     map.next_value_seed(CountSeed {
                         limit: self.limits.max_lif_models,
                         resource: "LIF model count",
+                    })?;
+                }
+                "neuron_models" => {
+                    map.next_value_seed(CountSeed {
+                        limit: self.limits.max_lif_models,
+                        resource: "neuron model count",
                     })?;
                 }
                 _ => {
