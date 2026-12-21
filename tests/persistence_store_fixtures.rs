@@ -149,6 +149,20 @@ fn one_hundred_frozen_seed_fixtures_round_trip_and_continue_identically() {
         let store = SnapshotStore::open(directory.path(), SnapshotLimits::default()).unwrap();
 
         let expected_initial = SnapshotCodec::encode_current(&config, &graph, &models, 1).unwrap();
+        let legacy_initial = SnapshotCodec::encode(&config, &graph, &models, 1).unwrap();
+        let migrated = SnapshotCodec::migrate_to_current(
+            &legacy_initial,
+            SnapshotLimits::default(),
+        )
+        .unwrap();
+        assert_eq!(
+            migrated.bytes, expected_initial,
+            "fixture {fixture_index}: migrated v1 bytes must equal the current-schema reference"
+        );
+        let migrated_network = SnapshotCodec::decode(&migrated.bytes).unwrap();
+        let mut migrated_graph = migrated_network.graph;
+        let mut migrated_models = migrated_network.lif_neurons;
+
         let first_commit = store.save(&config, &graph, &models).unwrap();
         assert_eq!(first_commit.generation, 1, "fixture {fixture_index}");
         assert_eq!(first_commit.slot, neuralcore::SnapshotSlot::A);
@@ -184,9 +198,20 @@ fn one_hundred_frozen_seed_fixtures_round_trip_and_continue_identically() {
                 step,
                 &external_currents[step - 1],
             );
+            let migrated_events = continue_one_step(
+                &mut migrated_graph,
+                &mut migrated_models,
+                &ids,
+                step,
+                &external_currents[step - 1],
+            );
             assert_eq!(
                 actual_events, expected_events,
-                "fixture {fixture_index}, step {step}"
+                "store-restored fixture {fixture_index}, step {step}"
+            );
+            assert_eq!(
+                migrated_events, expected_events,
+                "migrated fixture {fixture_index}, step {step}"
             );
             assert_eq!(
                 restored_graph.stats(),
@@ -203,9 +228,16 @@ fn one_hundred_frozen_seed_fixtures_round_trip_and_continue_identically() {
             let actual_state =
                 SnapshotCodec::encode_current(&config, &restored_graph, &restored_models, 1)
                     .unwrap();
+            let migrated_state =
+                SnapshotCodec::encode_current(&config, &migrated_graph, &migrated_models, 1)
+                    .unwrap();
             assert_eq!(
                 actual_state, expected_state,
-                "full authoritative continuation state differs: fixture {fixture_index}, step {step}"
+                "full authoritative store continuation state differs: fixture {fixture_index}, step {step}"
+            );
+            assert_eq!(
+                migrated_state, expected_state,
+                "full authoritative migrated continuation state differs: fixture {fixture_index}, step {step}"
             );
         }
 
