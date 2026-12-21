@@ -15,8 +15,8 @@
 | PR | #50 |
 | Branch | `feat/M05-001-snapshot-roundtrip-ready` |
 | Base main SHA | `ea3c6eaf492ad471542caf514de52dd15b5a7a15` |
-| Exact source/test baseline | `a3c77f7a1aafc88730a9300a9e36c2ec0dfa39fa` |
-| Previous durable checkpoint | `a3c77f7a1aafc88730a9300a9e36c2ec0dfa39fa` |
+| Exact source/test baseline | `7e73936f2cd9778527bb16872a6d35c7662d8eb1` |
+| Previous durable checkpoint | `7e73936f2cd9778527bb16872a6d35c7662d8eb1` |
 | Task Brief | `tasks/M05-001-versioned-state-persistence.md` |
 | Verification guide | `docs/verification/M05-001-versioned-snapshot.md` |
 | Workstream checkpoint | `workstreams/M05-001.md` |
@@ -67,11 +67,11 @@ The report/checkpoint synchronization is documentation-only; the source/test bas
 
 ## 5. Verification evidence
 
-Exact source/test SHA `a3c77f7a1aafc88730a9300a9e36c2ec0dfa39fa`:
+Exact source/test SHA `7e73936f2cd9778527bb16872a6d35c7662d8eb1`:
 
-- Documentation CI #50678813603: **PASS** on Windows 2025 and Ubuntu 24.04.
-- Rust CI #50678813624: **PASS** on Windows 2025 and Ubuntu 24.04.
-- Workspace test result: **99 tests passed on each platform**.
+- Documentation CI #50753403855: **PASS** on Windows 2025 and Ubuntu 24.04.
+- Rust CI #50753403874: **PASS** on Windows 2025 and Ubuntu 24.04.
+- Workspace test result: **100 tests passed on each platform**.
 - Formatting, workspace check, both Clippy modes, documentation build, all-target build, demos and benchmark smoke steps passed on both platforms.
 - No local test execution is claimed; the evidence above is from the exact-head GitHub Actions runs.
 
@@ -96,7 +96,7 @@ cargo bench --bench sparse_activation_baseline --locked
 cargo bench --bench persistence_snapshot_baseline --locked
 ```
 
-Focused M05 evidence includes six integration tests and unit tests for the canonical fixture fingerprint, malformed/truncated envelopes, checksum and version rejection, resource preflight, duplicate IDs/edges/events, invalid pending-event references/order, unknown mandatory fields, LIF restore validation, allocator fidelity, active continuation snapshot guard, stale continuation rejection against a restored graph with no target mutation, and original/restored LIF models applying identical delivered events and ending in exact equal states.
+Focused M05 evidence includes seven integration tests and unit tests for the canonical fixture fingerprint, malformed/truncated envelopes, checksum and version rejection, resource preflight, duplicate IDs/edges/events, invalid pending-event references/order, unknown mandatory fields, LIF restore validation, allocator fidelity, active continuation snapshot guard, stale continuation rejection against a restored graph with no target mutation, and original/restored LIF models applying identical delivered events and ending in exact equal states.
 
 ## 6. Frozen canonical snapshot fingerprint
 
@@ -114,10 +114,10 @@ The benchmark is an in-memory encode/decode smoke benchmark, not a disk-persiste
 
 | OS / CPU | Neurons / synapses / LIF models | Encoded bytes | Median encode | Median decode | Peak working set |
 |---|---:|---:|---:|---:|---:|
-| Ubuntu 24.04 / Intel Xeon 6975P-C | 1,000 / 1,000 / 1,000 | 713,928 | 2,045 µs | 2,679 µs | 5,562,368 B |
-| Ubuntu 24.04 / Intel Xeon 6975P-C | 10,000 / 10,000 / 10,000 | 7,184,929 | 25,152 µs | 27,518 µs | 29,175,808 B |
-| Windows 2025 / AMD EPYC 9V45 96-Core | 1,000 / 1,000 / 1,000 | 713,928 | 2,073 µs | 2,754 µs | 7,970,816 B |
-| Windows 2025 / AMD EPYC 9V45 96-Core | 10,000 / 10,000 / 10,000 | 7,184,929 | 20,183 µs | 27,762 µs | 32,976,896 B |
+| Ubuntu 24.04 / Intel Xeon 6975P-C | 1,000 / 1,000 / 1,000 | 713,928 | 1,992 µs | 2,572 µs | 5,550,080 B |
+| Ubuntu 24.04 / Intel Xeon 6975P-C | 10,000 / 10,000 / 10,000 | 7,184,929 | 23,488 µs | 26,387 µs | 29,159,424 B |
+| Windows 2025 / AMD EPYC 9V45 96-Core | 1,000 / 1,000 / 1,000 | 713,928 | 3,648 µs | 3,409 µs | 7,933,952 B |
+| Windows 2025 / AMD EPYC 9V45 96-Core | 10,000 / 10,000 / 10,000 | 7,184,929 | 32,137 µs | 35,600 µs | 32,460,800 B |
 
 Different runner CPUs mean cross-OS timing comparisons are not controlled performance comparisons. Treat these values as first implementation reference data only.
 
@@ -135,7 +135,14 @@ Absolute ceilings enforced by encode and decode:
 
 SHA-256 provides corruption detection, not authenticity or protection against a malicious party able to rewrite both payload and digest. No external provider credentials or network endpoints are used by M05-001.
 
-## 9. Deferred work and limitations
+## 9. Verifier and task Gate
+
+- The separate read-only Verifier pass checked the frozen M05-001 Task Brief/ADR, complete source/test baseline, exact CI jobs and logs, canonical fixture fingerprint, allocator and event invariants, LIF restore validation, continuation lease behavior, bounded encode/decode paths and the updated allocator-slot encode preflight regression.
+- Verifier result: PASS for M05-001 only. No mandatory M05-001 criterion remains untested or failing.
+- Limitation: no separate second-model/agent runtime is available. The review was performed as a distinct read-only pass by the same assistant, consistent with the disclosed M00/M04 fallback precedent; it is not represented as an external provider review.
+- AI Gate Manager result: ACCEPTED for the M05-001 task slice only. PR #50 remains open pending final documentation-sync CI and merge.
+
+## 10. Deferred work and limitations
 
 - No disk writes, atomic rename/fsync, two-slot storage or crash recovery; these belong to M05-002.
 - No schema migration framework or old-version migration fixtures; these belong to M05-003.
@@ -144,10 +151,10 @@ SHA-256 provides corruption detection, not authenticity or protection against a 
 - No post-merge main-branch CI has run because PR #50 remains open.
 - Independent Verifier and M05-001 Implementation Gate are pending.
 
-## 10. Process notes
+## 11. Process notes
 
 - The canonical golden test was first run with a deliberate `TODO` expected fingerprint. Its expected failure yielded the actual digest and payload length; the value was then frozen and the exact source/test head passed on both platforms.
-- The pending-event schedule-time semantics regression test was added with its production fix; a separate pre-fix RED CI run was not captured. This is recorded as a TDD evidence limitation rather than claiming a RED run that did not occur.
+- The pending-event schedule-time semantics regression test was added with its production fix; a separate pre-fix RED CI run was not captured. The allocator-slot encode-preflight regression was also added with its implementation fix in one commit; no separate pre-fix RED run is claimed. These are recorded as TDD evidence limitations rather than claiming RED runs that did not occur.
 - Additional malformed-input tests were added to close explicit acceptance-criteria coverage gaps.
 - No test was removed or weakened to obtain a green result.
 
@@ -160,4 +167,4 @@ SHA-256 provides corruption detection, not authenticity or protection against a 
 - PR #50: **OPEN / NOT MERGED**.
 - M05 overall: **IN_PROGRESS**.
 
-Next action: run exact-head Documentation/Rust CI for the updated source/test baseline and report synchronization commit, then perform the separate read-only Verifier review. Merge PR #50 only after the Verifier and M05-001 Gate pass.
+Read-only Verifier: PASS — docs/gates/M05-001_IMPLEMENTATION_VERIFIER_REVIEW_2026-12-21.md. M05-001 task Implementation Gate: ACCEPTED — docs/gates/M05-001_IMPLEMENTATION_GATE_REVIEW_2026-12-21.md. PR #50 merge is pending final documentation-sync exact-head CI.

@@ -1,6 +1,6 @@
 # M05-001 Versioned Snapshot and Restore — Verification Guide
 
-> **Status: M05-001 implementation and exact-head CI passed; independent Verifier and task Gate pending. This guide verifies the in-memory M05-001 slice only.**
+> **Status: M05-001 implementation, exact-head CI, read-only Verifier and task Gate passed; PR #50 merge is pending. This guide verifies the in-memory M05-001 slice only.**
 > Passing these commands does not mean M05 as a whole is accepted. Atomic disk storage (M05-002) and schema migration (M05-003) are not implemented in this slice.
 
 ## 1. 測試這個切片
@@ -27,7 +27,7 @@ Preconditions and exact source revision
 - **必要工具：**Git; Rustup; Rust 1.100.1 stable; Cargo; rustfmt; Clippy. The repository rust-toolchain.toml selects the toolchain and components.
 - Public repository read access: https://github.com/seacanfly/NeuralCore.
 - No GPU, API key, external dataset or environment variable is required.
-- M05-001 source/test baseline: `a3c77f7a1aafc88730a9300a9e36c2ec0dfa39fa` (source/test changes are pinned; documentation-only commits may follow).
+- M05-001 source/test baseline: `7e73936f2cd9778527bb16872a6d35c7662d8eb1` (source/test changes are pinned; documentation-only commits may follow).
 - **工作目錄：Repository 根目錄** (`NeuralCore/`). All commands run from the repository root.
 
 Fresh clone (PowerShell or Bash):
@@ -36,7 +36,7 @@ Fresh clone (PowerShell or Bash):
 git clone https://github.com/seacanfly/NeuralCore.git
 cd NeuralCore
 git fetch origin
-git switch --detach a3c77f7a1aafc88730a9300a9e36c2ec0dfa39fa
+git switch --detach 7e73936f2cd9778527bb16872a6d35c7662d8eb1
 git status --short
 git rev-parse HEAD
 rustc --version --verbose
@@ -67,6 +67,7 @@ M05-001 focused tests
 
 ```bash
 cargo test --test persistence_snapshot --locked
+cargo test --test persistence_snapshot snapshot_encode_enforces_allocator_slot_limits_before_capture --locked
 cargo test --lib graph::ids::tests::snapshot_round_trip_preserves_free_list_order_and_retired_slots --locked
 cargo test --lib graph::ids::tests::snapshot_rejects_duplicate_or_invalid_free_slots --locked
 cargo test --lib graph::sparse::tests::graph_snapshot_rejects_stale_synapse_endpoint_and_invalid_weight --locked
@@ -79,7 +80,7 @@ cargo test --lib persistence::snapshot::tests::decoder_rejects_unknown_mandatory
 cargo test --lib persistence::snapshot::tests::decoder_rejects_non_numeric_lif_state_after_checksum_passes --locked
 ```
 
-Every command must exit 0. The integration target contains six M05 snapshot tests. Unit tests additionally cover the frozen canonical fingerprint, allocator free-list/retired-slot fidelity, invalid event references/order/IDs, unknown mandatory fields, non-numeric and non-finite LIF restore state, identity reset, unsupported model descriptors, and pre-allocation collection-limit rejection.
+Every command must exit 0. The integration target contains seven M05 snapshot tests. Unit tests additionally cover the frozen canonical fingerprint, allocator free-list/retired-slot fidelity, invalid event references/order/IDs, unknown mandatory fields, non-numeric and non-finite LIF restore state, identity reset, unsupported model descriptors, and pre-allocation collection-limit rejection.
 
 ## 4. 每項測試在驗證什麼
 
@@ -89,6 +90,7 @@ What each focused test checks
 |---|---|
 | snapshot_preserves_pending_event_values_after_synapse_update | A queued event retains the signed current and delivery step captured at emission even if the live synapse polarity, weight and delay change before delivery; snapshot round-trip must preserve that original event. |
 | snapshot_decode_enforces_synapse_and_pending_event_preflight_limits | Rejects oversized synapse and pending-event arrays during the streaming preflight pass, before typed DTO vectors are materialized. |
+| snapshot_encode_enforces_allocator_slot_limits_before_capture | Rejects oversized neuron/synapse allocator slot histories before cloning allocator arrays into the snapshot DTO, even when the number of live entities is zero. |
 | configured_limits_cannot_exceed_documented_safety_ceilings | Rejects caller-supplied limits above the documented absolute payload/entity ceilings on both encode and decode paths. |
 | snapshot_round_trip_preserves_graph_allocators_events_and_lif_state | Compare original and restored graph/model state, drain due events at the same steps and assert identical delivery order; apply each delivered current to both LIF model maps and assert exact subsequent model states, then compare the next scheduled event. |
 | snapshot_rejects_active_activation_continuation_but_allows_dropped_one | An outstanding continuation blocks capture; dropping it releases the lease and the pending event queue remains snapshot-able. A continuation created on a different graph instance is rejected against the restored graph with `ContinuationGraphMismatch`; the restored graph's stats and current step remain unchanged. |
@@ -121,7 +123,7 @@ cargo doc --workspace --no-deps --locked
 cargo build --workspace --all-targets --locked
 ```
 
-Every command must exit 0. The full workspace test protects M00–M04 behavior as well as M05-001.
+Every command must exit 0. The exact source/test SHA 7e73936f2cd9778527bb16872a6d35c7662d8eb1 passed Documentation CI #50753403855 and Rust CI #50753403874 on Windows 2025 and Ubuntu 24.04; the workspace reported 100 tests passed per platform. The full workspace test protects M00–M04 behavior as well as M05-001.
 
 ## 6. Demo and existing benchmark regression
 
@@ -147,3 +149,13 @@ For a failure, preserve:
 5. whether the failure occurred on Windows, Ubuntu or both.
 
 Do not remove tests, change frozen expected values or weaken validation to make CI green. M05-001 is only the in-memory snapshot/restore slice; M05-002 and M05-003 still require their own tests, Verifier and Gate.
+
+
+## 8. Verification and Gate status
+
+- Exact source/test SHA: 7e73936f2cd9778527bb16872a6d35c7662d8eb1.
+- Documentation CI: https://github.com/seacanfly/NeuralCore/actions/runs/50753403855 — Windows/Ubuntu PASS.
+- Rust CI: https://github.com/seacanfly/NeuralCore/actions/runs/50753403874 — Windows/Ubuntu PASS; 100 workspace tests per platform, fmt/check/Clippy/docs/build/demo/benchmark steps all PASS.
+- Read-only Verifier: PASS; see ../gates/M05-001_IMPLEMENTATION_VERIFIER_REVIEW_2026-12-21.md. Same-assistant fallback and absence of a second-model runtime are disclosed.
+- M05-001 task Implementation Gate: ACCEPTED; see ../gates/M05-001_IMPLEMENTATION_GATE_REVIEW_2026-12-21.md.
+- PR #50 is still open pending integration. This does not accept M05 as a whole; M05-002/003/004 remain outstanding.

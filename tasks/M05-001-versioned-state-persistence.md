@@ -1,7 +1,7 @@
 # M05-001 — Versioned State Snapshot and Restore
 
 - Milestone: M05 — Persistence, Snapshot, Recovery and Migration
-- Status: IN_PROGRESS — M05-001 implementation and exact-head CI complete; independent Verifier and task Gate pending. M05 overall remains IN_PROGRESS because M05-002/003/004 are not implemented.
+- Status: IN_PROGRESS — M05-001 implementation, exact-head CI, separate read-only Verifier and task Implementation Gate are complete/ACCEPTED; PR #50 merge is pending. M05 overall remains IN_PROGRESS because M05-002/003/004 are not implemented.
 - Requirements: FR-013; FR-017 foundation; NFR-002; NFR-005; NFR-006; NFR-008
 - Dependencies: M02-001 LIF dynamics; M03-001 sparse graph/event propagation; M04-001 accepted selective activation
 - Parent: `06_ROADMAP_AND_ACCEPTANCE.md`; `23_REQUIREMENTS_TRACEABILITY_MATRIX.md`
@@ -108,11 +108,13 @@ Implemented in the current M05-001 branch; exact-head CI passed on Windows 2025 
 - SparseGraph authoritative state capture/restore, allocator generation/free-list validation, pending-event preservation, derived-index rebuild and new graph identity.
 - LIF model parameter/state capture and domain-validated restore.
 - RAII continuation lease prevents capture while M04 ActivationContinuation is outstanding.
-- Six integration tests plus focused unit tests for round-trip, event continuation, corruption, resource limits, allocator fidelity, graph references, identity reset, model validation, rejection of stale pre-restore continuations without mutating the restored graph, and exact subsequent LIF model-state equality after applying the same delivered events to original and restored executions.
+- Seven integration tests plus focused unit tests for round-trip, event continuation, corruption, resource limits (including allocator slot history before encode allocation), allocator fidelity, graph references, identity reset, model validation, rejection of stale pre-restore continuations without mutating the restored graph, and exact subsequent LIF model-state equality after applying the same delivered events to original and restored executions.
 - Cargo.lock generated with serde, serde_json and sha2; the temporary lockfile workflow was removed from the final candidate branch.
-- Verification guide: docs/verification/M05-001-versioned-snapshot.md, pinned to source/test revision `a3c77f7a1aafc88730a9300a9e36c2ec0dfa39fa`.
+- Verification guide: docs/verification/M05-001-versioned-snapshot.md, pinned to source/test revision `7e73936f2cd9778527bb16872a6d35c7662d8eb1`.
 - Golden reference fixture: payload SHA-256 `ff643344ae9ac49ac345b0e224512045959fd73fe1376b1945103b1467e4108d`, 2,660-byte payload / 2,722-byte envelope.
-- Exact-head CI: Documentation #50678813603 and Rust #50678813624 PASS on Windows and Ubuntu; 99 tests passed on each platform.
+- Exact-head CI: Documentation #50753403855 and Rust #50753403874 PASS on Windows and Ubuntu; 100 tests passed on each platform.
 - Implementation report: `docs/verification/M05-001-implementation-report-2026-12-21.md`.
+- AI Verifier: PASS — `docs/gates/M05-001_IMPLEMENTATION_VERIFIER_REVIEW_2026-12-21.md` (separate read-only fallback; no second-model runtime available, disclosed).
+- AI Gate Manager: ACCEPTED for M05-001 only — `docs/gates/M05-001_IMPLEMENTATION_GATE_REVIEW_2026-12-21.md`; PR #50 merge pending.
 
 Implemented in this slice: an informational in-memory snapshot benchmark (`benches/persistence_snapshot_baseline.rs`) with CI smoke execution. Not yet implemented: atomic disk writes/two-slot recovery (M05-002), schema migration (M05-003), runtime migration integration (M05-004), disk-persistence benchmarks, final M05 Gate.
