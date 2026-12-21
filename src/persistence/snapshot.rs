@@ -368,7 +368,13 @@ impl SnapshotCodec {
         lif_neurons: &BTreeMap<NeuronId, LifNeuron>,
         generation: u64,
     ) -> Result<Vec<u8>, SnapshotError> {
-        Self::encode_current_with_limits(config, graph, lif_neurons, generation, SnapshotLimits::default())
+        Self::encode_current_with_limits(
+            config,
+            graph,
+            lif_neurons,
+            generation,
+            SnapshotLimits::default(),
+        )
     }
 
     pub fn encode_current_with_limits(
@@ -382,8 +388,13 @@ impl SnapshotCodec {
         if generation == 0 {
             return Err(SnapshotError::InvalidGeneration);
         }
-        let (neuron_count, synapse_count, pending_event_count, neuron_allocator_slots, synapse_allocator_slots) =
-            graph.snapshot_counts();
+        let (
+            neuron_count,
+            synapse_count,
+            pending_event_count,
+            neuron_allocator_slots,
+            synapse_allocator_slots,
+        ) = graph.snapshot_counts();
         if neuron_count > limits.max_neurons {
             return Err(SnapshotError::ResourceLimitExceeded("neuron count"));
         }
@@ -394,10 +405,14 @@ impl SnapshotCodec {
             return Err(SnapshotError::ResourceLimitExceeded("pending event count"));
         }
         if neuron_allocator_slots > limits.max_neurons {
-            return Err(SnapshotError::ResourceLimitExceeded("neuron allocator slot count"));
+            return Err(SnapshotError::ResourceLimitExceeded(
+                "neuron allocator slot count",
+            ));
         }
         if synapse_allocator_slots > limits.max_synapses {
-            return Err(SnapshotError::ResourceLimitExceeded("synapse allocator slot count"));
+            return Err(SnapshotError::ResourceLimitExceeded(
+                "synapse allocator slot count",
+            ));
         }
         let graph_snapshot = graph.snapshot()?;
         if lif_neurons.len() > limits.max_lif_models {
@@ -410,13 +425,18 @@ impl SnapshotCodec {
             }
             let descriptor = model.descriptor();
             if descriptor.model_id != "neuralcore.lif" || descriptor.version != "0.1.0" {
-                return Err(SnapshotError::InvalidNeuronModel("only neuralcore.lif version 0.1.0 is supported by schema v2".to_owned()));
+                return Err(SnapshotError::InvalidNeuronModel(
+                    "only neuralcore.lif version 0.1.0 is supported by schema v2".to_owned(),
+                ));
             }
             let model_state = model.state();
             LifNeuron::from_snapshot_state(model.parameters(), model_state)
                 .map_err(|error| SnapshotError::Neuron(error.to_string()))?;
             model_records.push(NeuronModelSnapshotV2 {
-                neuron_id: IdSnapshot { slot: neuron_id.slot(), generation: neuron_id.generation() },
+                neuron_id: IdSnapshot {
+                    slot: neuron_id.slot(),
+                    generation: neuron_id.generation(),
+                },
                 model_id: descriptor.model_id.to_owned(),
                 model_version: descriptor.version.to_owned(),
                 model_state: ModelStateV2::Lif(LifModelStateV2 {
@@ -435,7 +455,10 @@ impl SnapshotCodec {
 
     /// Migrate a supported historical envelope to the current schema in memory.
     /// This function performs no filesystem writes.
-    pub fn migrate_to_current(bytes: &[u8], limits: SnapshotLimits) -> Result<MigratedSnapshot, SnapshotError> {
+    pub fn migrate_to_current(
+        bytes: &[u8],
+        limits: SnapshotLimits,
+    ) -> Result<MigratedSnapshot, SnapshotError> {
         limits.validate()?;
         if bytes.len() < HEADER_LEN {
             return Err(SnapshotError::TruncatedHeader);
@@ -456,7 +479,11 @@ impl SnapshotCodec {
             return Err(SnapshotError::UnsupportedSchemaVersion(source_schema));
         }
         let migrated_bytes = Self::encode_current_with_limits(
-            &network.config, &network.graph, &network.lif_neurons, network.generation, limits,
+            &network.config,
+            &network.graph,
+            &network.lif_neurons,
+            network.generation,
+            limits,
         )?;
         Ok(MigratedSnapshot {
             bytes: migrated_bytes,
