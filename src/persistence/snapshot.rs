@@ -1475,6 +1475,147 @@ mod tests {
         assert!(second.report.applied_migrations.is_empty());
     }
 
+    fn identity_migration(
+        bytes: &[u8],
+        _limits: SnapshotLimits,
+    ) -> Result<Vec<u8>, SnapshotError> {
+        Ok(bytes.to_vec())
+    }
+
+    #[test]
+    fn migration_registry_resolves_a_unique_monotonic_path() {
+        let steps = [
+            MigrationStep {
+                source_schema: 1,
+                target_schema: 2,
+                id: "v1-to-v2",
+                migrate: identity_migration,
+            },
+            MigrationStep {
+                source_schema: 2,
+                target_schema: 3,
+                id: "v2-to-v3",
+                migrate: identity_migration,
+            },
+        ];
+        let registry = MigrationRegistry { steps: &steps };
+
+        let path = registry.resolve_path(1, 3).unwrap();
+
+        assert_eq!(
+            path.iter().map(|step| step.id).collect::<Vec<_>>(),
+            vec!["v1-to-v2", "v2-to-v3"]
+        );
+    }
+
+    #[test]
+    fn migration_registry_rejects_a_missing_path() {
+        let steps = [MigrationStep {
+            source_schema: 1,
+            target_schema: 2,
+            id: "v1-to-v2",
+            migrate: identity_migration,
+        }];
+        let registry = MigrationRegistry { steps: &steps };
+
+        assert!(matches!(
+            registry.resolve_path(1, 3),
+            Err(SnapshotError::MissingMigrationPath {
+                source_schema: 2,
+                target_schema: 3
+            })
+        ));
+    }
+
+    #[test]
+    fn migration_registry_rejects_duplicate_and_ambiguous_edges() {
+        let duplicate = [
+            MigrationStep {
+                source_schema: 1,
+                target_schema: 2,
+                id: "first",
+                migrate: identity_migration,
+            },
+            MigrationStep {
+                source_schema: 1,
+                target_schema: 2,
+                id: "duplicate",
+                migrate: identity_migration,
+            },
+        ];
+        assert!(matches!(
+            (MigrationRegistry { steps: &duplicate }).resolve_path(1, 2),
+            Err(SnapshotError::DuplicateMigrationEdge {
+                source_schema: 1,
+                target_schema: 2
+            })
+        ));
+
+        let ambiguous = [
+            MigrationStep {
+                source_schema: 1,
+                target_schema: 2,
+                id: "v1-to-v2",
+                migrate: identity_migration,
+            },
+            MigrationStep {
+                source_schema: 1,
+                target_schema: 3,
+                id: "v1-to-v3",
+                migrate: identity_migration,
+            },
+        ];
+        assert!(matches!(
+            (MigrationRegistry { steps: &ambiguous }).resolve_path(1, 3),
+            Err(SnapshotError::AmbiguousMigrationPath { source_schema: 1 })
+        ));
+    }
+
+    #[test]
+    fn migration_registry_rejects_backward_edges_and_cycles() {
+        let cyclic = [
+            MigrationStep {
+                source_schema: 1,
+                target_schema: 2,
+                id: "v1-to-v2",
+                migrate: identity_migration,
+            },
+            MigrationStep {
+                source_schema: 2,
+                target_schema: 1,
+                id: "v2-to-v1",
+                migrate: identity_migration,
+            },
+        ];
+        assert!(matches!(
+            (MigrationRegistry { steps: &cyclic }).resolve_path(1, 2),
+            Err(SnapshotError::NonMonotonicMigrationEdge {
+                source_schema: 2,
+                target_schema: 1
+            })
+        ));
+    }
+
+    #[test]
+    fn migration_registry_enforces_the_maximum_chain_length() {
+        let steps = (1..=MAX_MIGRATION_STEPS + 1)
+            .map(|version| MigrationStep {
+                source_schema: version as u16,
+                target_schema: version as u16 + 1,
+                id: "forward-step",
+                migrate: identity_migration,
+            })
+            .collect::<Vec<_>>();
+        let registry = MigrationRegistry { steps: &steps };
+
+        assert!(matches!(
+            registry.resolve_path(1, (MAX_MIGRATION_STEPS + 2) as u16),
+            Err(SnapshotError::MigrationChainTooLong {
+                max_steps: MAX_MIGRATION_STEPS
+            })
+        ));
+    }
+
     #[test]
     fn schema_v2_rejects_unknown_model_state_tags() {
         let source = encoded_fixture();
