@@ -1,8 +1,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use neuralcore::{
-    CoreConfig, LifNeuron, LifParameters, SimStep, SnapshotCodec, SnapshotLimits, SnapshotStore,
-    SparseGraph, SynapsePolarity,
+    CoreConfig, LifNeuron, LifParameters, NeuronModel, SimStep, SnapshotCodec, SnapshotLimits,
+    SnapshotStore, SparseGraph, SynapsePolarity,
 };
 use sha2::{Digest, Sha256};
 
@@ -79,7 +79,7 @@ fn build_fixture(
             SynapsePolarity::Inhibitory
         };
         let weight = (100 + rng.next_u64() % 9901) as f64 / 10_000.0;
-        let delay = 1 + (rng.next_u64() % 5) as u64;
+        let delay = 1 + (rng.next_u64() % 5) as u32;
         graph
             .add_synapse(ids[source], ids[target], polarity, weight, delay)
             .unwrap();
