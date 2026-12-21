@@ -218,7 +218,12 @@ struct NeuronModelSnapshotV2 {
 }
 
 #[derive(Debug, Serialize, Deserialize)]
-#[serde(tag = "kind", content = "data", rename_all = "snake_case", deny_unknown_fields)]
+#[serde(
+    tag = "kind",
+    content = "data",
+    rename_all = "snake_case",
+    deny_unknown_fields
+)]
 enum ModelStateV2 {
     Lif(LifModelStateV2),
 }
