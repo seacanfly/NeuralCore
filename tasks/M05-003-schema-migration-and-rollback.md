@@ -1,7 +1,7 @@
 # M05-003 — Versioned Snapshot Schema Migration Registry and Rollback
 
 - Milestone: M05 — Persistence, Snapshot, Recovery and Migration
-- Status: IN_PROGRESS — planning only; no migration source implementation is authorized yet.
+- Status: IN_PROGRESS — Planning Verifier PASS and Planning Gate ACCEPTED are recorded in PR #54; source implementation is authorized only after these planning artifacts merge into main.
 - Requirements: FR-013; NFR-001; NFR-002; NFR-003; NFR-005; NFR-006; NFR-008
 - Dependencies: M05-001 SnapshotCodec v1 ACCEPTED/MERGED; M05-002 Atomic Two-Slot Store ACCEPTED/MERGED.
 - Planning branch / PR: `docs/M05-002-closeout-sync` / PR #54 (planning artifacts are being established on this isolated documentation branch).
