@@ -10,8 +10,8 @@
 | Latest main Documentation CI | [Run 50754702903](https://github.com/seacanfly/NeuralCore/actions/runs/50754702903)；post-merge main 19221969a951dd88eefa6fd8519a6b1228259350 PASS |
 | Latest main Rust CI | [Run 50754703040](https://github.com/seacanfly/NeuralCore/actions/runs/50754703040)；Windows／Ubuntu PASS，100 workspace tests per OS; all checks/docs/build/demo/benchmark steps complete |
 | Latest main Repository Backup | [Run 50754702923](https://github.com/seacanfly/NeuralCore/actions/runs/50754702923)；verified Git bundle artifact 17417133500 uploaded; digest 990528562a95c9f56e3dd9ca44604e9917cd1d3389a6600c2311bd70d8dc4f10 |
-| Active workstream | M05-002 implementation；唯一執行 checkpoint：workstreams/M05-002.md；M05-001 ACCEPTED/MERGED；M05-002 Planning Gate ACCEPTED/merged via PR #52；implementation PR #53 draft |
-| Active PR | PR #53 draft M05-002 implementation；branch feat/M05-002-durable-store；last fully verified code head 2b13e8fe6503cabee4a3f81c536767f39022553b; exact-head Rust CI #50828517999 PASS and Documentation CI #50828518007 PASS on Windows 2025 / Ubuntu 24.04; 56/55 library unit tests, 18 store integration tests, 100 deterministic continuation fixtures; branch ahead 45 / behind 0 before docs sync; scope FR-013 + NFR-001/002/003/005/006/008. PR #52 planning merged at b2f4b1a9d6f806f3a928b284a410207e17c008aa. PR #51 remains optional and is not a prerequisite. PR #50 merged at 19221969a951dd88eefa6fd8519a6b1228259350 |
+| Active workstream | M05-002 implementation；唯一執行 checkpoint：workstreams/M05-002.md；M05-001 ACCEPTED/MERGED；M05-002 Planning Gate ACCEPTED/merged via PR #52；Implementation Verifier PASS and Implementation Gate ACCEPTED；PR #53 draft awaiting final exact-head CI |
+| Active PR | PR #53 draft M05-002 implementation；branch feat/M05-002-durable-store；reviewed head 36a30e9b94010dd7bb8ee4474889f54b455eea37; exact-head Rust CI #50831407203 PASS and Documentation CI #50831407063 PASS on Windows 2025 / Ubuntu 24.04; Implementation Verifier PASS and Implementation Gate ACCEPTED; 56/55 library unit tests, 18 store integration tests, 100 deterministic continuation fixtures; branch ahead 55 / behind 0 before gate-doc sync; scope FR-013 + NFR-001/002/003/005/006/008. PR #52 planning merged at b2f4b1a9d6f806f3a928b284a410207e17c008aa. PR #51 remains optional and is not a prerequisite. PR #50 merged at 19221969a951dd88eefa6fd8519a6b1228259350 |
 | PR #14 historical integration | histories diverged；原 PR／branch 保留且未合併；PR #45 已合併；PR #37、#39–#44 均關閉且分支保留，不可另行合併；PR #47 closeout docs merged |
 | M04 exact-head CI | PR #44 exact head cdf65d2: Docs #50642924793、Rust #50642924727 Windows／Ubuntu PASS；PR #45 final head e729b57: Docs #50643383164、Rust #50643383064 Windows／Ubuntu PASS；21 tests、Demo、Benchmark PASS；post-merge main CI／Backup 全部 PASS |
 | Local Owner clone／working tree | UNKNOWN；AI 不可推斷 Owner 電腦的未提交狀態 |
@@ -33,7 +33,7 @@
 - M04 final merged PR：https://github.com/seacanfly/NeuralCore/pull/45
 - Historical PR #14：https://github.com/seacanfly/NeuralCore/pull/14 (diverged; do not merge as-is)
 - M05-001 closeout：workstreams/M05-001.md；Task Brief：tasks/M05-001-versioned-state-persistence.md；Gate docs in docs/gates/.
-- M05-002 implementation：workstreams/M05-002.md；Task Brief：tasks/M05-002-atomic-two-slot-store.md；ADR-018／fault vectors frozen; Planning Verifier PASS and Planning Gate ACCEPTED; implementation PR #53 draft; latest code-head CI PASS, final docs-head recheck pending.
+- M05-002 implementation：workstreams/M05-002.md；Task Brief：tasks/M05-002-atomic-two-slot-store.md；ADR-018／fault vectors frozen; Planning Verifier PASS and Planning Gate ACCEPTED; Implementation Verifier PASS and Implementation Gate ACCEPTED; PR #53 draft; final exact-head CI after gate-decision commit pending.
 - M05 Planning Gate：docs/gates/M05_PLANNING_GATE_REVIEW_2026-12-21.md — PASS。
 - M05-001 merged PR：https://github.com/seacanfly/NeuralCore/pull/50
 - Optional AI Auto Resume PR #51 remains open and mergeability false after main advanced; it is not a prerequisite for M05-002.
@@ -42,7 +42,7 @@
 - PR #50 source/test baseline: `7e73936f2cd9778527bb16872a6d35c7662d8eb1`；Documentation CI #50753403855／Rust CI #50753403874 PASS Windows／Ubuntu；100 tests per OS. Latest docs/Gate synchronization commit a35ffb92b8e18d95086c0b26885b565ae8c6cfbf: Documentation CI #50754116111 PASS; Rust CI #50754116231 was in progress at checkpoint time and must be re-fetched before merge. PR #50 was ahead 136 / behind 0 against main `ea3c6eaf492ad471542caf514de52dd15b5a7a15` at the time of this checkpoint; always re-fetch refs.
 - M05-001 closeout: PR #50 merged at 19221969a951dd88eefa6fd8519a6b1228259350; post-merge Documentation CI #50754702903, Rust CI #50754703040 (100 tests per OS) and Repository Backup #50754702923 all PASS. The in-memory SnapshotCodec and bounded encode/decode resource limits are accepted; M05-002 is now the active durable-store planning task. PR #51 remains optional and not required for manual recovery.
 - M05-001 historical source/test baseline `bc97f0c145cd13aa3ae06b196ebfaeed628359ba` passed Documentation/Rust CI on Windows 2025 and Ubuntu 24.04. Final PR #50 head `80f9825` was merged at 19221969a951dd88eefa6fd8519a6b1228259350; post-merge Docs #50754702903, Rust #50754703040 and Backup #50754702923 passed. PR #51 remains optional and is not required for manual recovery.
-- 下一個動作：同步 implementation evidence/docs，完成獨立 read-only Verifier 和 Implementation Gate；final exact-head Rust/Documentation CI pass 後標記 PR #53 Ready 並 squash-merge，完成 post-merge Rust/Docs CI/Repository Backup。
+- 下一個動作：gate-decision docs commit 後 re-fetch live head，要求 exact-head Rust/Documentation CI PASS；然後 mark PR #53 Ready、squash-merge，完成 post-merge Rust/Docs CI/Repository Backup。
 
 ## 2. 最終目標與已接受架構基線
 
@@ -156,7 +156,7 @@ Owner-reserved actions remain as defined in GOV-AUTONOMY-001: final-goal changes
 
 ### M05 — Persistence
 
-M05-001 is COMPLETE/ACCEPTED/MERGED at 19221969a951dd88eefa6fd8519a6b1228259350. M05-002 Planning Gate is ACCEPTED and merged through PR #52 at b2f4b1a9d6f806f3a928b284a410207e17c008aa; source implementation is active in PR #53 and awaits Implementation Verifier/Gate. M05-003 schema migration and M05-004 runtime migration remain PLANNED and locked by their dependencies.
+M05-001 is COMPLETE/ACCEPTED/MERGED at 19221969a951dd88eefa6fd8519a6b1228259350. M05-002 Planning Gate is ACCEPTED and merged through PR #52 at b2f4b1a9d6f806f3a928b284a410207e17c008aa; Implementation Verifier PASS and Implementation Gate ACCEPTED at 36a30e9b94010dd7bb8ee4474889f54b455eea37; PR #53 awaits final exact-head CI after gate-decision docs and then merge/post-merge checks. M05-003 schema migration and M05-004 runtime migration remain PLANNED and locked by their dependencies.
 
 ## 9. AI task checkpoint 與交接政策
 
