@@ -5,10 +5,10 @@
 - Implementation PR: https://github.com/seacanfly/NeuralCore/pull/53 (draft)
 - Implementation branch: feat/M05-002-durable-store
 - Main base: b2f4b1a9d6f806f3a928b284a410207e17c008aa
-- Verified implementation head: 2b13e8fe6503cabee4a3f81c536767f39022553b
-- Exact-head Rust CI: Run 50828517999 — PASS on Ubuntu 24.04 and Windows 2025.
-- Exact-head Documentation CI: Run 50828518007 — PASS on Ubuntu and Windows.
-- Implementation Gate: pending independent read-only verifier and final evidence synchronization.
+- Verified implementation head: 9a9e5e2300d5967fb39788c55b9362334bcc6bdc
+- Exact-head Rust CI: Run 50830215447 — PASS on Ubuntu 24.04 and Windows 2025.
+- Exact-head Documentation CI: Run 50830215845 — PASS on Ubuntu and Windows.
+- Implementation Verifier: PASS at 9a9e5e2300d5967fb39788c55b9362334bcc6bdc. Implementation Gate: pending final evidence synchronization and exact-head CI on the gate-decision commit.
 
 ## 1. Delivered implementation
 
@@ -44,14 +44,14 @@ Five warm-ups and 100 measured save/load cycles per size. Timings are runner-spe
 
 | Platform / filesystem | Fixture | Envelope bytes | Save median / p95 | Load median / p95 | Peak working set |
 |---|---:|---:|---:|---:|---:|
-| Ubuntu 24.04 / ext4 | 1k neurons | 713,933 | 13.608 / 59.210 ms | 6.326 / 6.402 ms | 8.97 MB |
-| Ubuntu 24.04 / ext4 | 10k neurons | 7,184,934 | 176.566 / 191.753 ms | 65.619 / 66.850 ms | 57.11 MB |
-| Windows 2025 / NTFS | 1k neurons | 713,933 | 41.582 / 76.718 ms | 7.895 / 8.195 ms | 12.52 MB |
-| Windows 2025 / NTFS | 10k neurons | 7,184,934 | 173.607 / 202.216 ms | 75.382 / 81.266 ms | 67.78 MB |
+| Ubuntu 24.04 / ext4 | 1k neurons | 713,933 | 9.935 / 224.276 ms | 4.858 / 5.352 ms | 8.97 MB |
+| Ubuntu 24.04 / ext4 | 10k neurons | 7,184,934 | 116.671 / 137.189 ms | 48.404 / 51.156 ms | 56.94 MB |
+| Windows 2025 / NTFS | 1k neurons | 713,933 | 34.085 / 38.557 ms | 10.104 / 11.014 ms | 11.90 MB |
+| Windows 2025 / NTFS | 10k neurons | 7,184,934 | 205.707 / 219.876 ms | 97.352 / 104.683 ms | 66.88 MB |
 
 - Configured read ceiling: 536,870,976 bytes (512 MiB payload ceiling + 64-byte conservative envelope overhead).
 - Maximum temp-file byte size equals the complete envelope size written before replacement.
-- Linux 1k save p95 contains a runner outlier; report it rather than treating it as an SLA failure.
+- Linux 1k save p95 contains a substantial runner outlier (224.276 ms); report it rather than treating it as an SLA failure.
 - Benchmark output records filesystem/mount and runner metadata. No numeric latency requirement exists in M05-002.
 
 ## 4. Scope and remaining work
