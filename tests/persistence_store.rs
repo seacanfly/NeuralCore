@@ -188,3 +188,173 @@ fn non_regular_slot_is_rejected_without_following_it() {
         assert_eq!(fs::read(outside.path()).unwrap(), b"");
     }
 }
+
+#[test]
+fn generation_overflow_fails_without_touching_the_maximum_generation() {
+    let directory = tempfile::tempdir().unwrap();
+    let store = store(directory.path());
+    let (config, graph, models) = fixture();
+    let maximum = SnapshotCodec::encode(&config, &graph, &models, u64::MAX).unwrap();
+    fs::write(directory.path().join("snapshot.a.ncs"), &maximum).unwrap();
+
+    assert!(matches!(
+        store.save(&config, &graph, &models),
+        Err(SnapshotStoreError::GenerationExhausted)
+    ));
+    assert_eq!(
+        fs::read(directory.path().join("snapshot.a.ncs")).unwrap(),
+        maximum
+    );
+    assert!(!directory.path().join("snapshot.b.ncs").exists());
+}
+
+#[test]
+fn both_invalid_slots_fail_closed_and_are_not_repaired() {
+    let directory = tempfile::tempdir().unwrap();
+    let store = store(directory.path());
+    fs::write(directory.path().join("snapshot.a.ncs"), b"bad-a").unwrap();
+    fs::write(directory.path().join("snapshot.b.ncs"), b"bad-b").unwrap();
+    let (config, graph, models) = fixture();
+
+    assert!(matches!(
+        store.load(),
+        Err(SnapshotStoreError::NoValidSnapshot)
+    ));
+    assert!(matches!(
+        store.save(&config, &graph, &models),
+        Err(SnapshotStoreError::NoValidSnapshot)
+    ));
+    assert_eq!(fs::read(directory.path().join("snapshot.a.ncs")).unwrap(), b"bad-a");
+    assert_eq!(fs::read(directory.path().join("snapshot.b.ncs")).unwrap(), b"bad-b");
+}
+
+#[test]
+fn byte_identical_equal_generations_select_slot_a_deterministically() {
+    let directory = tempfile::tempdir().unwrap();
+    let store = store(directory.path());
+    let (config, graph, models) = fixture();
+    let bytes = SnapshotCodec::encode(&config, &graph, &models, 5).unwrap();
+    fs::write(directory.path().join("snapshot.a.ncs"), &bytes).unwrap();
+    fs::write(directory.path().join("snapshot.b.ncs"), &bytes).unwrap();
+
+    let loaded = store.load().unwrap().unwrap();
+    assert_eq!(loaded.slot, SnapshotSlot::A);
+    assert_eq!(loaded.network.generation, 5);
+    let next = store.save(&config, &graph, &models).unwrap();
+    assert_eq!(next.slot, SnapshotSlot::B);
+    assert_eq!(next.generation, 6);
+}
+
+#[test]
+fn oversized_slot_is_bounded_and_falls_back_to_the_other_slot() {
+    let directory = tempfile::tempdir().unwrap();
+    let limits = SnapshotLimits {
+        max_payload_bytes: 1024,
+        ..SnapshotLimits::default()
+    };
+    let store = SnapshotStore::open(directory.path(), limits).unwrap();
+    let (config, graph, models) = fixture();
+    store.save(&config, &graph, &models).unwrap();
+    store.save(&config, &graph, &models).unwrap();
+    fs::write(
+        directory.path().join("snapshot.b.ncs"),
+        vec![0_u8; 1024 + 65],
+    )
+    .unwrap();
+
+    let loaded = store.load().unwrap().unwrap();
+    assert_eq!(loaded.network.generation, 1);
+    assert_eq!(loaded.slot, SnapshotSlot::A);
+    assert_eq!(loaded.recovery.rejected_slot, Some(SnapshotSlot::B));
+}
+
+#[test]
+fn stale_exact_prefix_temp_files_are_removed_but_unrelated_files_are_kept() {
+    let directory = tempfile::tempdir().unwrap();
+    let store = store(directory.path());
+    let stale = directory
+        .path()
+        .join(".neuralcore-snapshot-stale.tmp");
+    let unrelated = directory.path().join("keep-me.tmp");
+    fs::write(&stale, b"stale").unwrap();
+    fs::write(&unrelated, b"keep").unwrap();
+    let (config, graph, models) = fixture();
+
+    store.save(&config, &graph, &models).unwrap();
+    assert!(!stale.exists());
+    assert_eq!(fs::read(unrelated).unwrap(), b"keep");
+}
+
+#[test]
+fn exclusive_lock_contention_returns_store_busy_without_reading_slots() {
+    use std::fs::OpenOptions;
+
+    let directory = tempfile::tempdir().unwrap();
+    let store = store(directory.path());
+    let lock_path = directory.path().join(".neuralcore-snapshot.lock");
+    let lock = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(lock_path)
+        .unwrap();
+    lock.try_lock().unwrap();
+
+    assert!(matches!(
+        store.load(),
+        Err(SnapshotStoreError::StoreBusy)
+    ));
+}
+
+#[test]
+fn shared_lock_contention_allows_another_shared_reader() {
+    use std::fs::OpenOptions;
+
+    let directory = tempfile::tempdir().unwrap();
+    let store = store(directory.path());
+    let lock_path = directory.path().join(".neuralcore-snapshot.lock");
+    let lock = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(lock_path)
+        .unwrap();
+    lock.try_lock_shared().unwrap();
+
+    assert!(store.load().unwrap().is_none());
+}
+
+#[test]
+fn opening_a_missing_directory_does_not_create_it() {
+    let directory = tempfile::tempdir().unwrap();
+    let missing = directory.path().join("not-created");
+    assert!(matches!(
+        SnapshotStore::open(&missing, SnapshotLimits::default()),
+        Err(SnapshotStoreError::Io { .. })
+    ));
+    assert!(!missing.exists());
+}
+
+#[test]
+fn unsupported_future_schema_fails_closed_without_downgrade() {
+    let directory = tempfile::tempdir().unwrap();
+    let store = store(directory.path());
+    let (config, graph, models) = fixture();
+    let first = SnapshotCodec::encode(&config, &graph, &models, 1).unwrap();
+    fs::write(directory.path().join("snapshot.a.ncs"), &first).unwrap();
+
+    let mut future = SnapshotCodec::encode(&config, &graph, &models, 2).unwrap();
+    future[12..14].copy_from_slice(&99_u16.to_le_bytes());
+    fs::write(directory.path().join("snapshot.b.ncs"), future).unwrap();
+
+    assert!(matches!(
+        store.load(),
+        Err(SnapshotStoreError::UnsupportedSchemaVersion(99))
+    ));
+    assert_eq!(
+        fs::read(directory.path().join("snapshot.a.ncs")).unwrap(),
+        first
+    );
+}
