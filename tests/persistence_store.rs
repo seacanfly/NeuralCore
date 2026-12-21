@@ -423,8 +423,9 @@ fn symlink_without_any_valid_other_slot_fails_closed_without_following_target() 
             store.load(),
             Err(SnapshotStoreError::NoValidSnapshot)
         ));
+        let (config, graph, models) = fixture();
         assert!(matches!(
-            store.save(&fixture().0, &fixture().1, &fixture().2),
+            store.save(&config, &graph, &models),
             Err(SnapshotStoreError::NoValidSnapshot)
         ));
         assert_eq!(fs::read(outside.path()).unwrap(), b"untouched");
