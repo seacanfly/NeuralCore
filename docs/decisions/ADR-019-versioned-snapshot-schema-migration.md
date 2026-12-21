@@ -22,11 +22,11 @@ The next schema should also prepare the snapshot boundary for the project's repl
 
 ### 2.2 Schema v2: model-neutral snapshot payload
 
-Schema v2 replaces the LIF-specific top-level collection lif_neurons with a typed neuron_models collection. Each entry contains stable neuron identity, model identifier, model version and a tagged model-specific state payload. The first and only supported variant in this task is lif; its parameters and dynamic state retain the exact v1 meanings and validation constraints.
+Schema v2 replaces the LIF-specific top-level collection lif_neurons with a typed neuron_models collection. Each entry is { neuron_id, model_id, model_version, model_state }. model_state uses an internally tagged strict enum with kind and data fields; the only supported variant in this task is kind=lif, whose data contains parameters and state with the exact v1 meanings and validation constraints. The descriptor must agree with the tagged variant (model_id=lif for kind=lif). Every struct and enum variant remains strict; unknown mandatory fields/tags are rejected.
 
 This is a justified structural evolution: persisted state becomes aligned with the already-existing model_id/model_version descriptor and replaceable NeuronModel contract, so later model implementations can add their own versioned state without changing the top-level snapshot shape. M05-003 does not add another neuron model.
 
-The exact serialized v2 JSON shape, enum tagging, field order/canonicalization and serde policy are frozen in the versioned reference vectors before implementation.
+The canonical v2 payload shape is: { core_instance_name, graph, neuron_models: [{ neuron_id, model_id, model_version, model_state: { kind: lif, data: { parameters, state } } }] }. The lif data field names and nested values preserve the v1 parameter/state semantics. Serialization order is struct declaration order; arrays retain deterministic source ordering; no unordered map is permitted in the canonical payload. All v2 payload structs and model-state variants deny unknown fields. This shape and policy are frozen in the versioned reference vectors before implementation.
 
 ### 2.3 Pure migration registry
 
