@@ -1,6 +1,6 @@
 # ADR-019 — Versioned Snapshot Schema Migration
 
-- Status: PROPOSED FOR M05-003 PLANNING GATE
+- Status: ACCEPTED by M05-003 Planning Gate; merged to main via PR #55 at 06e03d61591e2c8743f16a49be387bf2aa3ddbfd
 - Date: 2026-12-22
 - Scope: FR-013 schema migration foundation; FR-017 migration foundation only
 - Depends on: ADR-017 (SnapshotCodec v1), ADR-018 (atomic two-slot store)
