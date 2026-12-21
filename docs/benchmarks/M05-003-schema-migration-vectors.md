@@ -13,7 +13,11 @@
 - v2 serialization must have a separately frozen exact byte fixture and SHA-256 digest before implementation.
 - Hashes are over exact envelope bytes, not reserialized semantic values.
 
-## 2. Required semantic vectors
+## 2. Canonical v2 payload shape
+
+The v2 payload keeps core_instance_name and graph, and replaces lif_neurons with neuron_models. Each neuron_models entry contains neuron_id, model_id, model_version and model_state. The model_state object is internally tagged with kind and data; the only supported tag is lif. Its data object contains parameters and state with the exact schema-v1 LIF semantics. The model_id must match the tag. Struct field declaration order defines canonical object serialization; vectors must not rely on unordered maps. Unknown fields and tags are rejected.
+
+## 3. Required semantic vectors
 
 | ID | Source | Expected result | Required assertions |
 |---|---|---|---|
@@ -41,11 +45,11 @@
 | MIG-022 | Migrated snapshot restored and same continuation input applied | matches current-schema reference | State hash and deterministic output match exactly |
 | MIG-023 | v1 and v2 slots with different generations | newest supported valid generation governs | No preference for schema age over generation; future-version fail-closed rule retained |
 
-## 3. Required fixture metadata
+## 4. Required fixture metadata
 
 Each executable fixture must record vector ID/version, source schema/generation, exact source envelope bytes or stable fixture reference, source envelope SHA-256, expected target schema/migration IDs, expected target semantic state and exact target digest where canonical bytes are frozen, SnapshotLimits, expected error type for negative vectors, OS/toolchain for integration/fault vectors, command, exit code and actual result.
 
-## 4. Explicitly excluded claims
+## 5. Explicitly excluded claims
 
 - Process-crash vectors do not prove kernel-crash or physical power-loss behavior.
 - SHA-256 is not authentication.
