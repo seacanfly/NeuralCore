@@ -1,7 +1,7 @@
 # M05-003 — Versioned Snapshot Schema Migration Foundation
 
 - Milestone: M05 — Persistence, Snapshot, Recovery and Migration
-- Execution status: PLANNING — create and independently verify the Planning Gate before source changes.
+- Execution status: PLANNING GATE ACCEPTED — planning PR exact-head Documentation CI pending; source implementation remains prohibited until planning PR merge.
 - Requirements: FR-013; FR-017 migration foundation; NFR-001; NFR-002; NFR-003; NFR-005; NFR-006; NFR-008.
 - Dependencies: M05-001 SnapshotCodec v1 ACCEPTED/MERGED; M05-002 two-slot durable store ACCEPTED/MERGED.
 - Branch: feat/M05-003-schema-migration
@@ -83,6 +83,13 @@ Planning Gate must decide and freeze the exact public/internal API and concrete 
 - Migration followed by restore-and-continue matches the equivalent current-schema reference execution.
 - Fixed-seed fixture suite, resource-limit tests, Windows/Ubuntu CI, independent Verifier and Gate all pass.
 
-## 8. First allowed action
+## 8. Frozen v2 shape and planning decision
 
-Complete the read-only Planning Verifier pass over the current codec/store architecture and this brief; record unresolved design decisions before freezing ADR-019 and reference vectors. No source-code changes are allowed until the Planning Gate is ACCEPTED.
+Schema v2 payload keeps core_instance_name and graph and replaces lif_neurons with neuron_models. Each neuron_models entry contains neuron_id, model_id, model_version and model_state. model_state is internally tagged with kind and data; only kind=lif is supported here, and its data contains parameters and state with exact v1 semantics. model_id must agree with the tag. All v1/v2 structures remain strict. The exact shape is frozen in ADR-019 and M05-003 vectors.
+
+Planning Verifier PASS: docs/gates/M05-003_PLANNING_VERIFIER_REVIEW_2026-12-22.md.
+Planning Gate ACCEPTED: docs/gates/M05-003_PLANNING_GATE_REVIEW_2026-12-22.md.
+
+## 9. First allowed implementation action
+
+After the planning documentation PR is merged and live main is re-fetched, create the implementation slice. Start with tests that pin the unchanged v1 golden bytes and canonical v2 fixture, then implement isolated v1/v2 payload types and pure migration registry. No source changes are allowed on this planning PR.
