@@ -1,7 +1,7 @@
 # M05-002 — Atomic Two-Slot Durable Snapshot Store
 
 - Milestone: M05 — Persistence, Snapshot, Recovery and Migration
-- Status: IN_PROGRESS — M05-002 Planning Gate ACCEPTED/merged via PR #52; independent Implementation Verifier PASS and Implementation Gate ACCEPTED at head 36a30e9b94010dd7bb8ee4474889f54b455eea37. PR #53 remains draft pending one final exact-head CI run after the gate-decision documentation commit, then merge and post-merge checks.
+- Status: COMPLETE / ACCEPTED / MERGED — Implementation Verifier PASS and Implementation Gate ACCEPTED; PR #53 merged at a5de16cb5c0ace9cda3d275be1445b0339751f2f. Exact-head Rust/Docs CI and post-merge Rust/Docs/Repository Backup all PASS.
 - Requirements: FR-013; NFR-001; NFR-002; NFR-003; NFR-005; NFR-006; NFR-008
 - Dependencies: M05-001 ACCEPTED/MERGED at main 19221969a951dd88eefa6fd8519a6b1228259350; M03 sparse graph/event model; M04 continuation lease boundary
 - Branch: feat/M05-002-durable-store
@@ -110,7 +110,7 @@ Implementation phase after Planning Gate ACCEPTED:
 - Benchmark: 5 warm-ups + 100 measured save/load cycles at 1k/10k fixture sizes; results recorded in `docs/verification/M05-002-implementation-report-2026-12-21.md`.
 - Independent read-only Implementation Verifier: PASS.
 - M05-002 Implementation Gate: ACCEPTED at head 36a30e9b94010dd7bb8ee4474889f54b455eea37; exact-head Rust CI #50831407203 and Documentation CI #50831407063 PASS on Windows 2025 / Ubuntu 24.04.
-- PR #53 remains draft until final exact-head CI passes after this gate-decision documentation commit; then mark ready, merge and verify post-merge checks.
+- PR #53 is merged until final exact-head CI passes after this gate-decision documentation commit; then mark ready, merge and verify post-merge checks.
 
 ## 8. Planning Gate rule
 
