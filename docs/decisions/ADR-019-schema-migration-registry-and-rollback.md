@@ -1,6 +1,6 @@
 # ADR-019 — Snapshot Schema Migration Registry and Rollback
 
-- Status: PROPOSED — schema-v2 representation and golden vectors frozen for Planning Gate review; not accepted for implementation yet.
+- Status: ACCEPTED by M05-003 Planning Gate in PR #54; effective for implementation only after the planning artifacts merge into main.
 - Date: 2026-12-22
 - Parent: ADR-017 — Versioned Snapshots, Atomic Two-Slot Persistence and Recovery
 - Scope: M05-003 only; FR-013 and NFR-001/002/003/005/006/008.
