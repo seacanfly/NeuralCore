@@ -9,7 +9,7 @@
 - Exact-head Rust CI: [#50753403874](https://github.com/seacanfly/NeuralCore/actions/runs/50753403874) — Windows 2025 / Ubuntu 24.04 PASS
 - Workspace tests: 100 passed, 0 failed on each platform
 - AI Verifier: PASS — docs/gates/M05-001_IMPLEMENTATION_VERIFIER_REVIEW_2026-12-21.md
-- PR integration: pending final documentation-sync exact-head CI; PR #50 is not yet merged.
+- PR integration: PR #50 merged at 19221969a951dd88eefa6fd8519a6b1228259350; post-merge Documentation CI #50754702903, Rust CI #50754703040 (100 tests per OS) and Repository Backup #50754702923 all PASS.
 
 ## 1. Gate scope
 
@@ -49,6 +49,6 @@ The in-memory benchmark covers 1k and 10k neuron/synapse/LIF fixtures, five repe
 
 **ACCEPTED — M05-001 task slice.**
 
-All mandatory M05-001 criteria have matching source, focused tests, canonical fixture, exact-head Windows/Ubuntu CI and read-only Verifier evidence. This unlocks the next task-planning step for M05-002 after PR #50 is merged and post-merge CI/Repository Backup are verified.
+All mandatory M05-001 criteria have matching source, focused tests, canonical fixture, exact-head Windows/Ubuntu CI and read-only Verifier evidence. This unlocks the next task-planning step for M05-002 after PR #50 merged and post-merge CI/Repository Backup passed.
 
 **M05 overall remains IN_PROGRESS.** Do not mark the M05 milestone ACCEPTED or claim complete persistence until M05-002, M05-003 and M05-004 have their own accepted evidence and the final M05 Gate passes.

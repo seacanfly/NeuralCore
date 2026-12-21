@@ -1,6 +1,6 @@
 # M05-001 Versioned Snapshot and Restore — Verification Guide
 
-> **Status: M05-001 implementation, exact-head CI, read-only Verifier and task Gate passed; PR #50 merge is pending. This guide verifies the in-memory M05-001 slice only.**
+> **Status: M05-001 task Gate ACCEPTED and PR #50 merged at 19221969a951dd88eefa6fd8519a6b1228259350. Post-merge Documentation/Rust CI and Repository Backup passed. This guide verifies the in-memory M05-001 slice only.**
 > Passing these commands does not mean M05 as a whole is accepted. Atomic disk storage (M05-002) and schema migration (M05-003) are not implemented in this slice.
 
 ## 1. 測試這個切片
@@ -159,3 +159,12 @@ Do not remove tests, change frozen expected values or weaken validation to make 
 - Read-only Verifier: PASS; see ../gates/M05-001_IMPLEMENTATION_VERIFIER_REVIEW_2026-12-21.md. Same-assistant fallback and absence of a second-model runtime are disclosed.
 - M05-001 task Implementation Gate: ACCEPTED; see ../gates/M05-001_IMPLEMENTATION_GATE_REVIEW_2026-12-21.md.
 - PR #50 is still open pending integration. This does not accept M05 as a whole; M05-002/003/004 remain outstanding.
+
+
+## 9. Post-merge verification
+
+- Merge commit: 19221969a951dd88eefa6fd8519a6b1228259350.
+- Post-merge Documentation CI: https://github.com/seacanfly/NeuralCore/actions/runs/50754702903 — PASS.
+- Post-merge Rust CI: https://github.com/seacanfly/NeuralCore/actions/runs/50754703040 — PASS; Windows 2025 and Ubuntu 24.04 each report 100 workspace tests passed.
+- Repository Backup: https://github.com/seacanfly/NeuralCore/actions/runs/50754702923 — PASS; verified bundle artifact 17417133500, uploaded digest SHA-256 990528562a95c9f56e3dd9ca44604e9917cd1d3389a6600c2311bd70d8dc4f10.
+- M05-001 remains an in-memory codec only; M05-002 is the next task for atomic two-slot disk persistence.

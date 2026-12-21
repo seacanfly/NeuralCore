@@ -66,13 +66,14 @@ M03-001 is ACCEPTED by `docs/gates/M03_GATE_REVIEW_2026-12-20.md` and merged in 
 M04-001 is ACCEPTED and merged in PR #45 at `ce733cda74b59abf6f1c3c9fa0b15ed43ed0f667`. The final implementation has 21 integration tests, Windows/Linux exact-head CI, Verifier PASS and accepted Gate; post-merge Documentation CI, Rust CI and Repository Backup all passed. See `docs/gates/M04_IMPLEMENTATION_GATE_REVIEW_2026-12-21.md`.
 
 
-## 2.5 M05-001 task-level traceability
+## 2.5 M05 task-level traceability
 
 | Task | Requirement coverage | Planning / frozen implementation evidence |
 |---|---|---|
 | M05-001 versioned snapshot model and restore | FR-013; FR-017 foundation; NFR-002; NFR-005; NFR-006; NFR-008 | `tasks/M05-001-versioned-state-persistence.md`; `docs/decisions/ADR-017-versioned-snapshots-and-atomic-commit.md`; `docs/benchmarks/M05-001-persistence-reference-vectors.md` v1.0.0; `docs/gates/M05_PLANNING_GATE_REVIEW_2026-12-21.md` |
+| M05-002 atomic two-slot durable snapshot store | FR-013; NFR-001; NFR-002; NFR-003; NFR-005; NFR-006; NFR-008 | `tasks/M05-002-atomic-two-slot-store.md`; `docs/decisions/ADR-018-m05-two-slot-store-locking-and-fault-injection.md`; `docs/benchmarks/M05-002-storage-fault-vectors.md` v1.0.0; `docs/gates/M05-002_PLANNING_GATE_REVIEW_2026-12-21.md` |
 
-M05 Planning Gate is READY for M05-001 implementation only. M05-002 atomic two-slot persistence, M05-003 schema migration and M05-004 future FR-017 runtime foundation remain planned; M05 is NOT ACCEPTED until all implementation tasks and the final Gate pass.
+M05-001 implementation Gate is ACCEPTED and PR #50 is merged at 19221969a951dd88eefa6fd8519a6b1228259350. M05-002 atomic two-slot persistence is in planning on feat/M05-002-atomic-two-slot-store; its Planning Gate is pending exact-head CI and read-only verification. M05-003 schema migration and M05-004 FR-017 runtime foundation remain planned. M05 as a whole is NOT ACCEPTED until all implementation tasks and the final Gate pass.
 
 ## 3. 最終需求（FTS）追蹤
 
