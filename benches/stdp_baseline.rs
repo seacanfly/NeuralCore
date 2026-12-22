@@ -158,8 +158,8 @@ fn build_fixture(
         graph,
         neurons,
         spikes,
-        topology_sha256: hex_digest(topology.finalize().as_slice()),
-        event_sha256: hex_digest(event.finalize().as_slice()),
+        topology_sha256: hex_digest(&topology.finalize()),
+        event_sha256: hex_digest(&event.finalize()),
     })
 }
 
@@ -172,7 +172,7 @@ fn step(
         fixture.graph.schedule_spike(*source, current)?;
     }
     let report = engine.process_step(&mut fixture.graph, current, &fixture.spikes)?;
-    fixture.graph.drain_due(current.checked_add(1).ok_or("step overflow")?)?;
+    fixture.graph.drain_due(current.checked_add(1).ok_or_else(|| std::io::Error::other("simulation step overflow"))?)?;
     Ok(report.weight_updates.len())
 }
 
