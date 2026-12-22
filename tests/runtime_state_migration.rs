@@ -328,7 +328,7 @@ fn runtime_state_migration_fails_closed_for_missing_paths_and_unknown_versions()
     let target = target(MODULE, INSTANCE, "2.0.0", CONTRACT, 1, 0, SCHEMA, 4);
     assert!(matches!(
         registry().migrate(&unknown_source, &target, Default::default()),
-        Err(RuntimeStateMigrationError::InvalidRegistry(_))
+        Err(RuntimeStateMigrationError::UnknownSchemaVersion(4))
     ));
 }
 
