@@ -49,6 +49,8 @@ The in-memory ModuleStatePackage carries:
 
 It is an in-memory transfer DTO only. It is not a new persisted envelope, snapshot schema or serialization format. No M05-001/002/003 bytes or behavior change.
 
+Descriptor validation is frozen as follows: module_id, module_instance_id, contract_id and state_schema_id must be non-empty ASCII identifiers of 1–128 bytes, beginning with an alphanumeric character and containing only alphanumeric characters, dot, underscore, colon, slash or hyphen. implementation_version must be non-empty printable ASCII of 1–64 bytes. contract_major and contract_minor are u16 values; state_schema_version is a positive u16; state_revision is u64 (zero is valid for a newly initialized state). The payload digest is exactly 32 bytes. Constructors validate these constraints before a package can be migrated.
+
 ### 2. Allowed migration boundary
 
 A migration request may change implementation version and state-schema version, but must preserve:
