@@ -1562,6 +1562,7 @@ mod tests {
         let live = graph.add_neuron().unwrap();
         assert_eq!(retired_candidate.slot(), 0);
         assert_eq!(live.slot(), 1);
+        graph.remove_neuron(retired_candidate).unwrap();
         let parameters = LifParameters {
             dt_ms: 1.0,
             tau_m_ms: 10.0,
@@ -1579,6 +1580,7 @@ mod tests {
             serde_json::json!(u32::MAX);
         payload["graph"]["neuron_allocator"]["slots"][0]["occupied"] = serde_json::json!(false);
         payload["graph"]["neuron_allocator"]["slots"][0]["retired"] = serde_json::json!(true);
+        payload["graph"]["neuron_allocator"]["free"] = serde_json::json!([]);
         let payload = serde_json::to_vec(&payload).unwrap();
         let source = rebuild_with_payload(encoded[..HEADER_LEN].to_vec(), &payload);
 
