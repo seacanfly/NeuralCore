@@ -200,6 +200,8 @@
 
 **前置條件：**M03、M05 均 `ACCEPTED`；STDP 時間差正負慣例、時間常數、權重上下限、Hebbian 規則和 homeostasis 更新次序凍結。M03 提供突觸／spike event，M05 提供可恢復的持久狀態基礎。
 
+**任務拆分：**M06-001 deterministic pair-based STDP trace engine；M06-002 independent Hebbian association rule；M06-003 activity homeostasis、rule composition order、bounded learning event log and ablation. 每個子任務需獨立 Task Brief／ADR／vectors／benchmark／Verifier／Gate。
+
 **必須實現：**
 1. STDP pre/post traces 及衰減。
 2. Hebbian 關聯學習作為獨立 rule，不與 STDP 混成無法拆解的單一公式。
