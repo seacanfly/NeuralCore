@@ -82,16 +82,36 @@ impl ModuleStateDescriptor {
         Ok(())
     }
 
-    pub fn module_id(&self) -> &str { &self.module_id }
-    pub fn module_instance_id(&self) -> &str { &self.module_instance_id }
-    pub fn implementation_version(&self) -> &str { &self.implementation_version }
-    pub fn contract_id(&self) -> &str { &self.contract_id }
-    pub fn contract_major(&self) -> u16 { self.contract_major }
-    pub fn contract_minor(&self) -> u16 { self.contract_minor }
-    pub fn state_schema_id(&self) -> &str { &self.state_schema_id }
-    pub fn state_schema_version(&self) -> u16 { self.state_schema_version }
-    pub fn state_revision(&self) -> u64 { self.state_revision }
-    pub fn source_runtime_generation(&self) -> u64 { self.source_runtime_generation }
+    pub fn module_id(&self) -> &str {
+        &self.module_id
+    }
+    pub fn module_instance_id(&self) -> &str {
+        &self.module_instance_id
+    }
+    pub fn implementation_version(&self) -> &str {
+        &self.implementation_version
+    }
+    pub fn contract_id(&self) -> &str {
+        &self.contract_id
+    }
+    pub fn contract_major(&self) -> u16 {
+        self.contract_major
+    }
+    pub fn contract_minor(&self) -> u16 {
+        self.contract_minor
+    }
+    pub fn state_schema_id(&self) -> &str {
+        &self.state_schema_id
+    }
+    pub fn state_schema_version(&self) -> u16 {
+        self.state_schema_version
+    }
+    pub fn state_revision(&self) -> u64 {
+        self.state_revision
+    }
+    pub fn source_runtime_generation(&self) -> u64 {
+        self.source_runtime_generation
+    }
 }
 
 /// Requested target identity. Revision and runtime generation are inherited
@@ -151,7 +171,11 @@ impl ModuleStatePackage {
     ) -> Result<Self, RuntimeStateMigrationError> {
         descriptor.validate()?;
         let payload_sha256 = sha256(&payload);
-        Ok(Self { descriptor, payload, payload_sha256 })
+        Ok(Self {
+            descriptor,
+            payload,
+            payload_sha256,
+        })
     }
 
     /// Construct a package with a supplied digest. Intended for trusted
@@ -162,12 +186,22 @@ impl ModuleStatePackage {
         payload_sha256: [u8; 32],
     ) -> Result<Self, RuntimeStateMigrationError> {
         descriptor.validate()?;
-        Ok(Self { descriptor, payload, payload_sha256 })
+        Ok(Self {
+            descriptor,
+            payload,
+            payload_sha256,
+        })
     }
 
-    pub fn descriptor(&self) -> &ModuleStateDescriptor { &self.descriptor }
-    pub fn payload(&self) -> &[u8] { &self.payload }
-    pub fn payload_sha256(&self) -> &[u8; 32] { &self.payload_sha256 }
+    pub fn descriptor(&self) -> &ModuleStateDescriptor {
+        &self.descriptor
+    }
+    pub fn payload(&self) -> &[u8] {
+        &self.payload
+    }
+    pub fn payload_sha256(&self) -> &[u8; 32] {
+        &self.payload_sha256
+    }
 }
 
 /// Caller limits. Construction can only lower the frozen hard limits.
@@ -178,23 +212,36 @@ pub struct RuntimeStateMigrationLimits {
 }
 
 impl RuntimeStateMigrationLimits {
-    pub fn new(max_payload_bytes: usize, max_steps: usize) -> Result<Self, RuntimeStateMigrationError> {
+    pub fn new(
+        max_payload_bytes: usize,
+        max_steps: usize,
+    ) -> Result<Self, RuntimeStateMigrationError> {
         if max_payload_bytes == 0
             || max_payload_bytes > HARD_MAX_PAYLOAD_BYTES
             || max_steps > HARD_MAX_MIGRATION_STEPS
         {
             return Err(RuntimeStateMigrationError::InvalidLimits);
         }
-        Ok(Self { max_payload_bytes, max_steps })
+        Ok(Self {
+            max_payload_bytes,
+            max_steps,
+        })
     }
 
-    pub fn max_payload_bytes(self) -> usize { self.max_payload_bytes }
-    pub fn max_steps(self) -> usize { self.max_steps }
+    pub fn max_payload_bytes(self) -> usize {
+        self.max_payload_bytes
+    }
+    pub fn max_steps(self) -> usize {
+        self.max_steps
+    }
 }
 
 impl Default for RuntimeStateMigrationLimits {
     fn default() -> Self {
-        Self { max_payload_bytes: HARD_MAX_PAYLOAD_BYTES, max_steps: HARD_MAX_MIGRATION_STEPS }
+        Self {
+            max_payload_bytes: HARD_MAX_PAYLOAD_BYTES,
+            max_steps: HARD_MAX_MIGRATION_STEPS,
+        }
     }
 }
 
@@ -232,7 +279,11 @@ impl RuntimeStateMigrationDefinition {
             ));
         }
         Ok(Self {
-            id, module_id, state_schema_id, from_version, to_version,
+            id,
+            module_id,
+            state_schema_id,
+            from_version,
+            to_version,
             transform: Arc::new(transform),
         })
     }
@@ -247,9 +298,15 @@ pub struct RuntimeStateMigrationPlan {
 }
 
 impl RuntimeStateMigrationPlan {
-    pub fn source_schema_version(&self) -> u16 { self.source_schema_version }
-    pub fn target_schema_version(&self) -> u16 { self.target_schema_version }
-    pub fn migration_ids(&self) -> &[String] { &self.migration_ids }
+    pub fn source_schema_version(&self) -> u16 {
+        self.source_schema_version
+    }
+    pub fn target_schema_version(&self) -> u16 {
+        self.target_schema_version
+    }
+    pub fn migration_ids(&self) -> &[String] {
+        &self.migration_ids
+    }
 }
 
 /// Payload-free receipt for one successful migration.
@@ -275,9 +332,15 @@ pub struct MigratedModuleState {
 }
 
 impl MigratedModuleState {
-    pub fn descriptor(&self) -> &ModuleStateDescriptor { &self.descriptor }
-    pub fn payload(&self) -> &[u8] { &self.payload }
-    pub fn report(&self) -> &RuntimeStateMigrationReport { &self.report }
+    pub fn descriptor(&self) -> &ModuleStateDescriptor {
+        &self.descriptor
+    }
+    pub fn payload(&self) -> &[u8] {
+        &self.payload
+    }
+    pub fn report(&self) -> &RuntimeStateMigrationReport {
+        &self.report
+    }
 }
 
 /// Fail-closed errors. Error messages intentionally contain metadata only.
@@ -286,32 +349,86 @@ pub enum RuntimeStateMigrationError {
     InvalidLimits,
     InvalidDescriptor(&'static str),
     IdentityMismatch(&'static str),
-    DowngradeNotAllowed { source_version: u16, target_version: u16 },
+    DowngradeNotAllowed {
+        source_version: u16,
+        target_version: u16,
+    },
     ChecksumMismatch,
-    MissingMigrationPath { source_version: u16, target_version: u16 },
+    MissingMigrationPath {
+        source_version: u16,
+        target_version: u16,
+    },
     InvalidRegistry(&'static str),
-    PathTooLong { max_steps: usize },
-    PayloadTooLarge { stage: &'static str, max_bytes: usize, actual_bytes: usize },
-    SourceValidationFailed { schema_version: u16 },
-    MigrationStepFailed { migration_id: String },
-    TargetValidationFailed { schema_version: u16 },
+    PathTooLong {
+        max_steps: usize,
+    },
+    PayloadTooLarge {
+        stage: &'static str,
+        max_bytes: usize,
+        actual_bytes: usize,
+    },
+    SourceValidationFailed {
+        schema_version: u16,
+    },
+    MigrationStepFailed {
+        migration_id: String,
+    },
+    TargetValidationFailed {
+        schema_version: u16,
+    },
 }
 
 impl Display for RuntimeStateMigrationError {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::InvalidLimits => write!(f, "runtime state migration limits must be positive and cannot exceed hard limits"),
-            Self::InvalidDescriptor(reason) => write!(f, "invalid runtime state descriptor: {reason}"),
-            Self::IdentityMismatch(field) => write!(f, "runtime state migration identity mismatch: {field}"),
-            Self::DowngradeNotAllowed { source_version, target_version } => write!(f, "state schema downgrade is not allowed ({source_version} to {target_version})"),
+            Self::InvalidLimits => write!(
+                f,
+                "runtime state migration limits must be positive and cannot exceed hard limits"
+            ),
+            Self::InvalidDescriptor(reason) => {
+                write!(f, "invalid runtime state descriptor: {reason}")
+            }
+            Self::IdentityMismatch(field) => {
+                write!(f, "runtime state migration identity mismatch: {field}")
+            }
+            Self::DowngradeNotAllowed {
+                source_version,
+                target_version,
+            } => write!(
+                f,
+                "state schema downgrade is not allowed ({source_version} to {target_version})"
+            ),
             Self::ChecksumMismatch => write!(f, "runtime state source checksum mismatch"),
-            Self::MissingMigrationPath { source_version, target_version } => write!(f, "no runtime state migration path from {source_version} to {target_version}"),
-            Self::InvalidRegistry(reason) => write!(f, "runtime state migration registry is invalid: {reason}"),
-            Self::PathTooLong { max_steps } => write!(f, "runtime state migration path exceeds {max_steps} steps"),
-            Self::PayloadTooLarge { stage, max_bytes, actual_bytes } => write!(f, "runtime state payload too large at {stage}: {actual_bytes} bytes (limit {max_bytes})"),
-            Self::SourceValidationFailed { schema_version } => write!(f, "source state schema {schema_version} validation failed"),
-            Self::MigrationStepFailed { migration_id } => write!(f, "migration step {migration_id} failed"),
-            Self::TargetValidationFailed { schema_version } => write!(f, "target state schema {schema_version} validation failed"),
+            Self::MissingMigrationPath {
+                source_version,
+                target_version,
+            } => write!(
+                f,
+                "no runtime state migration path from {source_version} to {target_version}"
+            ),
+            Self::InvalidRegistry(reason) => {
+                write!(f, "runtime state migration registry is invalid: {reason}")
+            }
+            Self::PathTooLong { max_steps } => {
+                write!(f, "runtime state migration path exceeds {max_steps} steps")
+            }
+            Self::PayloadTooLarge {
+                stage,
+                max_bytes,
+                actual_bytes,
+            } => write!(
+                f,
+                "runtime state payload too large at {stage}: {actual_bytes} bytes (limit {max_bytes})"
+            ),
+            Self::SourceValidationFailed { schema_version } => {
+                write!(f, "source state schema {schema_version} validation failed")
+            }
+            Self::MigrationStepFailed { migration_id } => {
+                write!(f, "migration step {migration_id} failed")
+            }
+            Self::TargetValidationFailed { schema_version } => {
+                write!(f, "target state schema {schema_version} validation failed")
+            }
         }
     }
 }
@@ -329,7 +446,9 @@ pub struct RuntimeStateMigrationRegistry {
 }
 
 impl RuntimeStateMigrationRegistry {
-    pub fn new() -> Self { Self::default() }
+    pub fn new() -> Self {
+        Self::default()
+    }
 
     pub fn register_validator<F>(
         &mut self,
@@ -346,11 +465,15 @@ impl RuntimeStateMigrationRegistry {
         validate_identifier(&module_id, "module_id")?;
         validate_identifier(&state_schema_id, "state_schema_id")?;
         if schema_version == 0 {
-            return Err(RuntimeStateMigrationError::InvalidRegistry("validator schema version must be positive"));
+            return Err(RuntimeStateMigrationError::InvalidRegistry(
+                "validator schema version must be positive",
+            ));
         }
         let key = (module_id, state_schema_id, schema_version);
         if self.validators.contains_key(&key) {
-            return Err(RuntimeStateMigrationError::InvalidRegistry("duplicate schema validator"));
+            return Err(RuntimeStateMigrationError::InvalidRegistry(
+                "duplicate schema validator",
+            ));
         }
         self.validators.insert(key, Arc::new(validator));
         Ok(())
@@ -366,10 +489,14 @@ impl RuntimeStateMigrationRegistry {
             definition.from_version,
         );
         if self.migration_ids.contains(&definition.id) {
-            return Err(RuntimeStateMigrationError::InvalidRegistry("duplicate migration ID"));
+            return Err(RuntimeStateMigrationError::InvalidRegistry(
+                "duplicate migration ID",
+            ));
         }
         if self.migrations.contains_key(&key) {
-            return Err(RuntimeStateMigrationError::InvalidRegistry("duplicate or ambiguous outgoing migration edge"));
+            return Err(RuntimeStateMigrationError::InvalidRegistry(
+                "duplicate or ambiguous outgoing migration edge",
+            ));
         }
         self.migration_ids.insert(definition.id.clone());
         self.migrations.insert(key, definition);
@@ -378,11 +505,22 @@ impl RuntimeStateMigrationRegistry {
 
     pub fn validate(&self) -> Result<(), RuntimeStateMigrationError> {
         for ((module_id, schema_id, from), edge) in &self.migrations {
-            if !self.validators.contains_key(&(module_id.clone(), schema_id.clone(), *from)) {
-                return Err(RuntimeStateMigrationError::InvalidRegistry("migration source validator is missing"));
+            if !self
+                .validators
+                .contains_key(&(module_id.clone(), schema_id.clone(), *from))
+            {
+                return Err(RuntimeStateMigrationError::InvalidRegistry(
+                    "migration source validator is missing",
+                ));
             }
-            if !self.validators.contains_key(&(module_id.clone(), schema_id.clone(), edge.to_version)) {
-                return Err(RuntimeStateMigrationError::InvalidRegistry("migration target validator is missing"));
+            if !self.validators.contains_key(&(
+                module_id.clone(),
+                schema_id.clone(),
+                edge.to_version,
+            )) {
+                return Err(RuntimeStateMigrationError::InvalidRegistry(
+                    "migration target validator is missing",
+                ));
             }
         }
         Ok(())
@@ -401,10 +539,15 @@ impl RuntimeStateMigrationRegistry {
             return Err(RuntimeStateMigrationError::InvalidLimits);
         }
         if source_version == 0 || target_version == 0 {
-            return Err(RuntimeStateMigrationError::InvalidRegistry("schema versions must be positive"));
+            return Err(RuntimeStateMigrationError::InvalidRegistry(
+                "schema versions must be positive",
+            ));
         }
         if target_version < source_version {
-            return Err(RuntimeStateMigrationError::DowngradeNotAllowed { source_version, target_version });
+            return Err(RuntimeStateMigrationError::DowngradeNotAllowed {
+                source_version,
+                target_version,
+            });
         }
         let mut ids = Vec::new();
         let mut version = source_version;
@@ -412,10 +555,12 @@ impl RuntimeStateMigrationRegistry {
             if ids.len() >= max_steps {
                 return Err(RuntimeStateMigrationError::PathTooLong { max_steps });
             }
-            let edge = self.migrations
+            let edge = self
+                .migrations
                 .get(&(module_id.to_owned(), state_schema_id.to_owned(), version))
                 .ok_or(RuntimeStateMigrationError::MissingMigrationPath {
-                    source_version, target_version,
+                    source_version,
+                    target_version,
                 })?;
             ids.push(edge.id.clone());
             version = edge.to_version;
@@ -455,11 +600,16 @@ impl RuntimeStateMigrationRegistry {
             target.state_schema_version,
             limits.max_steps,
         )?;
-        let source_validator = self.validators.get(&(
-            source.descriptor.module_id.clone(),
-            source.descriptor.state_schema_id.clone(),
-            source.descriptor.state_schema_version,
-        )).ok_or(RuntimeStateMigrationError::InvalidRegistry("source validator is missing"))?;
+        let source_validator = self
+            .validators
+            .get(&(
+                source.descriptor.module_id.clone(),
+                source.descriptor.state_schema_id.clone(),
+                source.descriptor.state_schema_version,
+            ))
+            .ok_or(RuntimeStateMigrationError::InvalidRegistry(
+                "source validator is missing",
+            ))?;
         source_validator(&source.payload).map_err(|_| {
             RuntimeStateMigrationError::SourceValidationFailed {
                 schema_version: source.descriptor.state_schema_version,
@@ -469,29 +619,39 @@ impl RuntimeStateMigrationRegistry {
         let mut current = source.payload.clone();
         let mut current_version = source.descriptor.state_schema_version;
         for migration_id in &plan.migration_ids {
-            let edge = self.migrations.get(&(
-                source.descriptor.module_id.clone(),
-                source.descriptor.state_schema_id.clone(),
-                current_version,
-            )).ok_or(RuntimeStateMigrationError::MissingMigrationPath {
-                source_version: source.descriptor.state_schema_version,
-                target_version: target.state_schema_version,
-            })?;
+            let edge = self
+                .migrations
+                .get(&(
+                    source.descriptor.module_id.clone(),
+                    source.descriptor.state_schema_id.clone(),
+                    current_version,
+                ))
+                .ok_or(RuntimeStateMigrationError::MissingMigrationPath {
+                    source_version: source.descriptor.state_schema_version,
+                    target_version: target.state_schema_version,
+                })?;
             let output = (edge.transform)(&current).map_err(|_| {
                 RuntimeStateMigrationError::MigrationStepFailed {
                     migration_id: migration_id.clone(),
                 }
             })?;
-            check_payload_size("intermediate output", output.len(), limits.max_payload_bytes)?;
-            let validator = self.validators.get(&(
-                source.descriptor.module_id.clone(),
-                source.descriptor.state_schema_id.clone(),
-                edge.to_version,
-            )).ok_or(RuntimeStateMigrationError::InvalidRegistry("intermediate validator is missing"))?;
-            validator(&output).map_err(|_| {
-                RuntimeStateMigrationError::TargetValidationFailed {
-                    schema_version: edge.to_version,
-                }
+            check_payload_size(
+                "intermediate output",
+                output.len(),
+                limits.max_payload_bytes,
+            )?;
+            let validator = self
+                .validators
+                .get(&(
+                    source.descriptor.module_id.clone(),
+                    source.descriptor.state_schema_id.clone(),
+                    edge.to_version,
+                ))
+                .ok_or(RuntimeStateMigrationError::InvalidRegistry(
+                    "intermediate validator is missing",
+                ))?;
+            validator(&output).map_err(|_| RuntimeStateMigrationError::TargetValidationFailed {
+                schema_version: edge.to_version,
             })?;
             current = output;
             current_version = edge.to_version;
@@ -512,7 +672,11 @@ impl RuntimeStateMigrationRegistry {
             state_revision: source.descriptor.state_revision,
             source_runtime_generation: source.descriptor.source_runtime_generation,
         };
-        Ok(MigratedModuleState { descriptor, payload: current, report })
+        Ok(MigratedModuleState {
+            descriptor,
+            payload: current,
+            report,
+        })
     }
 }
 
@@ -524,19 +688,27 @@ fn validate_identity(
         return Err(RuntimeStateMigrationError::IdentityMismatch("module_id"));
     }
     if source.module_instance_id != target.module_instance_id {
-        return Err(RuntimeStateMigrationError::IdentityMismatch("module_instance_id"));
+        return Err(RuntimeStateMigrationError::IdentityMismatch(
+            "module_instance_id",
+        ));
     }
     if source.contract_id != target.contract_id {
         return Err(RuntimeStateMigrationError::IdentityMismatch("contract_id"));
     }
     if source.contract_major != target.contract_major {
-        return Err(RuntimeStateMigrationError::IdentityMismatch("contract_major"));
+        return Err(RuntimeStateMigrationError::IdentityMismatch(
+            "contract_major",
+        ));
     }
     if source.contract_minor != target.contract_minor {
-        return Err(RuntimeStateMigrationError::IdentityMismatch("contract_minor"));
+        return Err(RuntimeStateMigrationError::IdentityMismatch(
+            "contract_minor",
+        ));
     }
     if source.state_schema_id != target.state_schema_id {
-        return Err(RuntimeStateMigrationError::IdentityMismatch("state_schema_id"));
+        return Err(RuntimeStateMigrationError::IdentityMismatch(
+            "state_schema_id",
+        ));
     }
     Ok(())
 }
@@ -548,7 +720,9 @@ fn validate_target(target: &ModuleStateMigrationTarget) -> Result<(), RuntimeSta
     validate_identifier(&target.state_schema_id, "state_schema_id")?;
     validate_implementation_version(&target.implementation_version)?;
     if target.state_schema_version == 0 {
-        return Err(RuntimeStateMigrationError::InvalidDescriptor("state_schema_version must be positive"));
+        return Err(RuntimeStateMigrationError::InvalidDescriptor(
+            "state_schema_version must be positive",
+        ));
     }
     Ok(())
 }
@@ -566,10 +740,14 @@ fn validate_identifier(value: &str, field: &'static str) -> Result<(), RuntimeSt
 }
 
 fn validate_implementation_version(value: &str) -> Result<(), RuntimeStateMigrationError> {
-    if value.is_empty() || value.len() > 64 || !value.is_ascii()
+    if value.is_empty()
+        || value.len() > 64
+        || !value.is_ascii()
         || !value.bytes().all(|byte| (0x20..=0x7e).contains(&byte))
     {
-        return Err(RuntimeStateMigrationError::InvalidDescriptor("implementation_version"));
+        return Err(RuntimeStateMigrationError::InvalidDescriptor(
+            "implementation_version",
+        ));
     }
     Ok(())
 }
@@ -581,7 +759,9 @@ fn check_payload_size(
 ) -> Result<(), RuntimeStateMigrationError> {
     if actual_bytes > max_bytes {
         return Err(RuntimeStateMigrationError::PayloadTooLarge {
-            stage, max_bytes, actual_bytes,
+            stage,
+            max_bytes,
+            actual_bytes,
         });
     }
     Ok(())
