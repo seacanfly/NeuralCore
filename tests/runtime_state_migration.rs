@@ -370,6 +370,101 @@ fn runtime_state_migration_report_preserves_source_runtime_generation_without_al
     assert_eq!(output.report().state_revision, 42);
 }
 
+
+#[test]
+fn runtime_state_migration_checks_canonical_v1_hash_and_length() {
+    let input = source(1, V1);
+    assert_eq!(input.payload().len(), 27);
+    assert_eq!(input.payload_sha256(), &hex_digest("215ffd877263ff17aae89c71699f06f20218087a5763833103f27ff0d57615b4"));
+}
+
+#[test]
+fn runtime_state_migration_runs_each_intermediate_validator() {
+    let v2_calls = Arc::new(AtomicUsize::new(0));
+    let v3_calls = Arc::new(AtomicUsize::new(0));
+    let v2_observed = Arc::clone(&v2_calls);
+    let v3_observed = Arc::clone(&v3_calls);
+    let mut registry = RuntimeStateMigrationRegistry::new();
+    registry.register_validator(MODULE, SCHEMA, 1, validate_v1).unwrap();
+    registry.register_validator(MODULE, SCHEMA, 2, move |bytes| {
+        v2_observed.fetch_add(1, Ordering::SeqCst);
+        validate_v2(bytes)
+    }).unwrap();
+    registry.register_validator(MODULE, SCHEMA, 3, move |bytes| {
+        v3_observed.fetch_add(1, Ordering::SeqCst);
+        validate_v3(bytes)
+    }).unwrap();
+    registry.register_migration(RuntimeStateMigrationDefinition::new(
+        "counter-state-v1-to-v2", MODULE, SCHEMA, 1, 2, |bytes| {
+            let value: Value = serde_json::from_slice(bytes).map_err(|_| "bad v1".to_owned())?;
+            Ok(format!(r#"{{"label":"{}","total":{}}}"#, value["label"].as_str().unwrap(), value["count"].as_u64().unwrap()).into_bytes())
+        },
+    ).unwrap()).unwrap();
+    registry.register_migration(RuntimeStateMigrationDefinition::new(
+        "counter-state-v2-to-v3", MODULE, SCHEMA, 2, 3, |bytes| {
+            let value: Value = serde_json::from_slice(bytes).map_err(|_| "bad v2".to_owned())?;
+            Ok(format!(r#"{{"label":"{}","total":{},"status":"ready"}}"#, value["label"].as_str().unwrap(), value["total"].as_u64().unwrap()).into_bytes())
+        },
+    ).unwrap()).unwrap();
+
+    let result = registry.migrate(&source(1, V1), &target_v(3), Default::default()).unwrap();
+    assert_eq!(result.payload(), V3);
+    assert_eq!(v2_calls.load(Ordering::SeqCst), 1);
+    assert_eq!(v3_calls.load(Ordering::SeqCst), 1);
+}
+
+#[test]
+fn runtime_state_migration_checksum_failure_precedes_all_callbacks() {
+    let validator_calls = Arc::new(AtomicUsize::new(0));
+    let converter_calls = Arc::new(AtomicUsize::new(0));
+    let validator_observed = Arc::clone(&validator_calls);
+    let converter_observed = Arc::clone(&converter_calls);
+    let mut registry = RuntimeStateMigrationRegistry::new();
+    registry.register_validator(MODULE, SCHEMA, 1, move |_| {
+        validator_observed.fetch_add(1, Ordering::SeqCst);
+        Ok(())
+    }).unwrap();
+    registry.register_validator(MODULE, SCHEMA, 2, |_| Ok(())).unwrap();
+    registry.register_migration(RuntimeStateMigrationDefinition::new(
+        "counter-state-v1-to-v2", MODULE, SCHEMA, 1, 2, move |bytes| {
+            converter_observed.fetch_add(1, Ordering::SeqCst);
+            Ok(bytes.to_vec())
+        },
+    ).unwrap()).unwrap();
+
+    let corrupt = ModuleStatePackage::from_parts(descriptor(1), V1.to_vec(), [0; 32]).unwrap();
+    assert_eq!(
+        registry.migrate(&corrupt, &target_v(2), Default::default()).unwrap_err(),
+        ModuleStateMigrationError::ChecksumMismatch
+    );
+    assert_eq!(validator_calls.load(Ordering::SeqCst), 0);
+    assert_eq!(converter_calls.load(Ordering::SeqCst), 0);
+}
+
+#[test]
+fn runtime_state_migration_isolates_concurrent_module_instances() {
+    let shared_registry = Arc::new(registry());
+    let workers = (0..8).map(|index| {
+        let registry = Arc::clone(&shared_registry);
+        std::thread::spawn(move || {
+            let instance = format!("counter-instance-{index:04}");
+            let payload = format!(r#"{{"count":{index},"label":"instance{index}"}}"#).into_bytes();
+            let descriptor = ModuleStateDescriptor::new(
+                MODULE, &instance, "1.0.0", CONTRACT, 1, 0, SCHEMA, 1,
+                index as u64, 10 + index as u64,
+            ).unwrap();
+            let package = ModuleStatePackage::new(descriptor, payload).unwrap();
+            let target = target(MODULE, &instance, "2.0.0", CONTRACT, 1, 0, SCHEMA, 2);
+            let result = registry.migrate(&package, &target, Default::default()).unwrap();
+            assert_eq!(result.descriptor().module_instance_id(), instance);
+            assert_eq!(result.report().source_runtime_generation, 10 + index as u64);
+        })
+    }).collect::<Vec<_>>();
+    for worker in workers {
+        worker.join().unwrap();
+    }
+}
+
 fn hex_digest(hex: &str) -> [u8; 32] {
     let mut bytes = [0; 32];
     for (index, pair) in hex.as_bytes().chunks_exact(2).enumerate() {
