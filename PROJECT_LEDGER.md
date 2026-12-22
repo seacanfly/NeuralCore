@@ -159,7 +159,7 @@ Owner-reserved actions remain as defined in GOV-AUTONOMY-001: final-goal changes
 
 ### M05 — Persistence
 
-M05-001 is COMPLETE/ACCEPTED/MERGED at 19221969a951dd88eefa6fd8519a6b1228259350. M05-002 Planning Gate is ACCEPTED and merged through PR #52 at b2f4b1a9d6f806f3a928b284a410207e17c008aa; Implementation Verifier PASS and Implementation Gate ACCEPTED at 36a30e9b94010dd7bb8ee4474889f54b455eea37; PR #53 awaits final exact-head CI after gate-decision docs and then merge/post-merge checks. M05-003 schema migration and M05-004 runtime migration remain PLANNED and locked by their dependencies.
+M05-001 is COMPLETE/ACCEPTED/MERGED at 19221969a951dd88eefa6fd8519a6b1228259350. M05-002 Planning Gate is ACCEPTED and merged through PR #52 at b2f4b1a9d6f806f3a928b284a410207e17c008aa; Implementation Verifier PASS and Implementation Gate ACCEPTED at 36a30e9b94010dd7bb8ee4474889f54b455eea37; PR #53 awaits final exact-head CI after gate-decision docs and then merge/post-merge checks. M05-003 implementation Gate ACCEPTED pending final exact-head CI after decision-doc commit; M05-004 runtime migration remains PLANNED and locked by dependencies.
 
 ## 9. AI task checkpoint 與交接政策
 
