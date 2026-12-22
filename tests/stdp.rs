@@ -322,6 +322,19 @@ fn stdp_014_step_mismatch_and_repeated_processing_are_rejected() {
         Err(StdpError::StepMismatch { .. })
     ));
     assert_eq!(engine.snapshot(), before);
+
+    let (mut repeated_graph, source, _, _) =
+        one_edge(SynapsePolarity::Excitatory, 1.0, 1);
+    let mut original = StdpEngine::new(config()).unwrap();
+    original
+        .process_step(&mut repeated_graph, SimStep::ZERO, &[source])
+        .unwrap();
+    let snapshot = original.snapshot();
+    let mut restored = StdpEngine::restore(snapshot, &repeated_graph).unwrap();
+    assert!(matches!(
+        restored.process_step(&mut repeated_graph, SimStep::ZERO, &[]),
+        Err(StdpError::StepNotIncreasing { .. })
+    ));
 }
 
 #[test]
@@ -428,6 +441,7 @@ fn stdp_020_empty_spike_set_advances_trace_bookkeeping_without_weight_change() {
 fn stdp_021_tiny_tau_and_extreme_decay_remain_finite() {
     let mut cfg = config();
     cfg.tau_pre_steps = f64::MIN_POSITIVE;
+    assert_eq!(SimStep::new(u64::MAX).checked_add(1), None);
     let (mut graph, source, target, edge) = one_edge(SynapsePolarity::Excitatory, 1.0, 1);
     let mut engine = StdpEngine::new(cfg).unwrap();
     tick(&mut engine, &mut graph, &[source]);
@@ -441,6 +455,62 @@ fn stdp_021_tiny_tau_and_extreme_decay_remain_finite() {
             .all(|trace| trace.pre_trace.is_finite())
     );
     assert!(graph.synapse(edge).unwrap().weight_na.is_finite());
+}
+
+
+#[test]
+fn stdp_snapshot_rejects_invalid_version_duplicate_and_nonfinite_trace() {
+    let (mut graph, source, _, _) = one_edge(SynapsePolarity::Excitatory, 1.0, 1);
+    let mut engine = StdpEngine::new(config()).unwrap();
+    engine
+        .process_step(&mut graph, SimStep::ZERO, &[source])
+        .unwrap();
+    let snapshot = engine.snapshot();
+
+    let mut invalid_version = snapshot.clone();
+    invalid_version.schema_version += 1;
+    assert!(matches!(
+        StdpEngine::restore(invalid_version, &graph),
+        Err(StdpError::InvalidSnapshotVersion(_))
+    ));
+
+    let mut duplicate = snapshot.clone();
+    duplicate.traces.push(duplicate.traces[0]);
+    assert_eq!(
+        StdpEngine::restore(duplicate, &graph),
+        Err(StdpError::InvalidTrace)
+    );
+
+    let mut nonfinite = snapshot;
+    nonfinite.traces[0].pre_trace = f64::NAN;
+    assert_eq!(
+        StdpEngine::restore(nonfinite, &graph),
+        Err(StdpError::InvalidTrace)
+    );
+}
+
+#[test]
+fn stdp_010_computed_overflow_is_rejected_before_graph_or_trace_commit() {
+    let (mut graph, source, target, edge) =
+        one_edge(SynapsePolarity::Excitatory, 1.0, 1);
+    let mut engine = StdpEngine::new(config()).unwrap();
+    engine
+        .process_step(&mut graph, SimStep::ZERO, &[source])
+        .unwrap();
+    graph.drain_due(SimStep::new(1)).unwrap();
+
+    let mut snapshot = engine.snapshot();
+    snapshot.config.a_plus_na = f64::MAX;
+    snapshot.traces[0].pre_trace = f64::MAX;
+    let mut restored = StdpEngine::restore(snapshot, &graph).unwrap();
+    let before = restored.snapshot();
+    graph.schedule_spike(target, SimStep::new(1)).unwrap();
+    assert_eq!(
+        restored.process_step(&mut graph, SimStep::new(1), &[target]),
+        Err(StdpError::NumericalOverflow)
+    );
+    assert_eq!(restored.snapshot(), before);
+    assert_eq!(graph.synapse(edge).unwrap().weight_na, 1.0);
 }
 
 #[test]
