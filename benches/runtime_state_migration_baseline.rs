@@ -141,13 +141,12 @@ fn percentile(samples: &[Duration], quantile: f64) -> Duration {
 fn cpu_model() -> String {
     #[cfg(target_os = "linux")]
     {
-        if let Ok(cpuinfo) = std::fs::read_to_string("/proc/cpuinfo") {
-            if let Some(model) = cpuinfo
+        if let Ok(cpuinfo) = std::fs::read_to_string("/proc/cpuinfo")
+            && let Some(model) = cpuinfo
                 .lines()
                 .find_map(|line| line.strip_prefix("model name\t: ").map(str::to_owned))
-            {
-                return model.replace(',', ";");
-            }
+        {
+            return model.replace(',', ";");
         }
     }
     "unavailable".to_owned()
