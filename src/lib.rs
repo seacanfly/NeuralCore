@@ -3,7 +3,7 @@
 //! M02 adds a deterministic single-neuron LIF model and replaceable model
 //! contract. M03 adds sparse graph identity and deterministic delayed event
 //! delivery; M04 adds selective sparse activation; M05 adds versioned in-memory
-//! snapshots and restore. Atomic disk persistence is implemented by M05-002; schema migration remains planned.
+//! snapshots and restore. M05-004 adds a separate in-memory module-state migration primitive; snapshot schema migration remains in persistence.
 
 #![deny(unsafe_code)]
 
