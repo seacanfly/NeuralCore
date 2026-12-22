@@ -3,7 +3,7 @@
 - Benchmark ID: M05-RSM-BENCH-001
 - Milestone / task: M05 / M05-004
 - Version: 0.1.0
-- Status: PROPOSED; freeze before implementation benchmark execution.
+- Status: FROZEN for implementation; benchmark NOT RUN until the implementation task is authorized.
 - Requirement: FR-017 runtime state migration foundation.
 - Frozen before implementation: planning review only; no benchmark has run.
 
