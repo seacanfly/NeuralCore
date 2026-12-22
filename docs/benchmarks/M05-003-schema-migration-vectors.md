@@ -84,3 +84,17 @@ Each executable fixture must record vector ID/version, source schema/generation,
 - Registry tests: migration_registry_resolves_only_explicit_monotonic_paths; migration_registry_rejects_missing_duplicate_and_non_monotonic_edges; migration_registry_rejects_skipped_edges_and_invalid_ids; migration_registry_enforces_maximum_chain_length.
 - Store tests: new_store_saves_schema_v2_snapshots; store_migrates_v1_to_v2_and_preserves_the_source_slot; migration_failpoints_before_publish_preserve_exact_v1_source_slot; migration_post_replace_directory_sync_error_is_uncertain_and_keeps_source; migration_process_crash_before_publish_keeps_v1_and_after_publish_keeps_both_generations; load_of_v1_snapshot_is_read_only; mixed-schema generation, StoreBusy and Windows replace tests.
 - Exact-head Documentation CI #50884640543 and Rust CI #50884640542 PASS on head d797c1bf4f44811dbb37e4ce4689e976bdc5dbbe (Ubuntu and Windows). This verifies the current implemented subset; remaining MIG-001..MIG-023 semantic/resource/restore-continuation cases are still pending.
+
+
+## 7. Exact-head benchmark observation (2026-12-22)
+
+The dedicated `benches/persistence_migration_baseline.rs` was executed by Rust CI run [50887084786](https://github.com/seacanfly/NeuralCore/actions/runs/50887084786) on both Ubuntu 24.04 and Windows 2025, exact implementation head `cfa51c50ec745bdc52416a6ca07ee4c7c4c37a25`. Both jobs passed the complete Rust CI workflow, including this benchmark.
+
+| Runner | Fixture | Source → target bytes | Median migration | p95 migration | Peak working set |
+|---|---:|---:|---:|---:|---:|
+| Ubuntu 24.04 / Xeon Platinum 8573C | 1k neurons | 713,936 → 751,938 | 14,600 µs | 16,351 µs | 8,323,072 B |
+| Ubuntu 24.04 / Xeon Platinum 8573C | 10k neurons | 7,184,937 → 7,564,939 | 157,546 µs | 160,332 µs | 59,752,448 B |
+| Windows 2025 / Xeon Platinum 8370C | 1k neurons | 713,936 → 751,938 | 17,680 µs | 19,325 µs | 12,201,984 B |
+| Windows 2025 / Xeon Platinum 8370C | 10k neurons | 7,184,937 → 7,564,939 | 174,380 µs | 183,087 µs | 65,839,104 B |
+
+Each fixture used five warm-up and 100 measured cycles. Rust/Cargo 1.100.1. These are hosted-runner observations, not production SLOs or acceptance thresholds. The benchmark measures pure codec migration; durable replacement/flush costs are separate.
