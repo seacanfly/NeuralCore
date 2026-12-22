@@ -6,8 +6,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::error::Error;
 use std::fmt::{Display, Formatter};
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use sha2::{Digest, Sha256};
 
@@ -467,7 +467,9 @@ impl RuntimeStateMigrationRegistry {
         F: Fn(&[u8]) -> Result<(), String> + Send + Sync + 'static,
     {
         if self.sealed.load(Ordering::Acquire) {
-            return Err(RuntimeStateMigrationError::InvalidRegistry("registry is frozen"));
+            return Err(RuntimeStateMigrationError::InvalidRegistry(
+                "registry is frozen",
+            ));
         }
         let module_id = module_id.into();
         let state_schema_id = state_schema_id.into();
@@ -493,7 +495,9 @@ impl RuntimeStateMigrationRegistry {
         definition: RuntimeStateMigrationDefinition,
     ) -> Result<(), RuntimeStateMigrationError> {
         if self.sealed.load(Ordering::Acquire) {
-            return Err(RuntimeStateMigrationError::InvalidRegistry("registry is frozen"));
+            return Err(RuntimeStateMigrationError::InvalidRegistry(
+                "registry is frozen",
+            ));
         }
         let key = (
             definition.module_id.clone(),
