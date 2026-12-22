@@ -174,4 +174,4 @@ Use deterministic synthetic opaque-state payloads of 1 KiB, 64 KiB and 1 MiB and
 - [x] Exact-head Documentation CI #51129192105 passes at the same head.
 - [x] Benchmark completed on both platforms; all 24 cases matched frozen hashes and preserved source bytes.
 - [x] Read-only Implementation Verifier PASS with same-model/no-second-agent limitation disclosed.
-- [ ] Final evidence synchronization exact-head Documentation CI and Implementation Gate ACCEPTED.
+- [x] Implementation Gate ACCEPTED; exact evidence head 2955cb4103211a60cfd1b7755ccccfc6f044afc5 passed Rust CI #51130398816 and Documentation CI #51130398592. PR #61 remains Draft pending post-Gate exact-head checks.
