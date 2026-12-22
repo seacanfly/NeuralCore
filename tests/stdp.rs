@@ -1,6 +1,4 @@
-use neuralcore::{
-    SimStep, SparseGraph, StdpConfig, StdpEngine, StdpError, SynapsePolarity,
-};
+use neuralcore::{SimStep, SparseGraph, StdpConfig, StdpEngine, StdpError, SynapsePolarity};
 
 fn config() -> StdpConfig {
     StdpConfig {
@@ -17,7 +15,12 @@ fn one_edge(
     polarity: SynapsePolarity,
     weight: f64,
     delay: u32,
-) -> (SparseGraph, neuralcore::NeuronId, neuralcore::NeuronId, neuralcore::SynapseId) {
+) -> (
+    SparseGraph,
+    neuralcore::NeuronId,
+    neuralcore::NeuronId,
+    neuralcore::SynapseId,
+) {
     let mut graph = SparseGraph::new();
     let source = graph.add_neuron().unwrap();
     let target = graph.add_neuron().unwrap();
@@ -52,23 +55,50 @@ fn close(actual: f64, expected: f64) {
 fn stdp_001_validates_finite_config_and_parameter_boundaries() {
     assert!(StdpEngine::new(config()).is_ok());
     for invalid in [
-        StdpConfig { a_plus_na: f64::NAN, ..config() },
-        StdpConfig { a_minus_na: f64::INFINITY, ..config() },
-        StdpConfig { a_plus_na: -0.1, ..config() },
-        StdpConfig { tau_pre_steps: 0.0, ..config() },
-        StdpConfig { tau_post_steps: -1.0, ..config() },
-        StdpConfig { w_min_na: -0.1, ..config() },
-        StdpConfig { w_min_na: 2.1, w_max_na: 2.0, ..config() },
-        StdpConfig { w_max_na: f64::INFINITY, ..config() },
+        StdpConfig {
+            a_plus_na: f64::NAN,
+            ..config()
+        },
+        StdpConfig {
+            a_minus_na: f64::INFINITY,
+            ..config()
+        },
+        StdpConfig {
+            a_plus_na: -0.1,
+            ..config()
+        },
+        StdpConfig {
+            tau_pre_steps: 0.0,
+            ..config()
+        },
+        StdpConfig {
+            tau_post_steps: -1.0,
+            ..config()
+        },
+        StdpConfig {
+            w_min_na: -0.1,
+            ..config()
+        },
+        StdpConfig {
+            w_min_na: 2.1,
+            w_max_na: 2.0,
+            ..config()
+        },
+        StdpConfig {
+            w_max_na: f64::INFINITY,
+            ..config()
+        },
     ] {
-        assert!(matches!(StdpEngine::new(invalid), Err(StdpError::InvalidConfig)));
+        assert!(matches!(
+            StdpEngine::new(invalid),
+            Err(StdpError::InvalidConfig)
+        ));
     }
 }
 
 #[test]
 fn stdp_002_causal_pre_before_post_matches_analytic_reference() {
-    let (mut graph, source, target, edge) =
-        one_edge(SynapsePolarity::Excitatory, 1.0, 2);
+    let (mut graph, source, target, edge) = one_edge(SynapsePolarity::Excitatory, 1.0, 2);
     let mut engine = StdpEngine::new(config()).unwrap();
     tick(&mut engine, &mut graph, &[source]);
     for _ in 1..5 {
@@ -95,8 +125,7 @@ fn stdp_003_anti_causal_post_before_pre_matches_analytic_reference() {
 
 #[test]
 fn stdp_004_same_step_zero_lag_pair_is_neutral() {
-    let (mut graph, source, target, edge) =
-        one_edge(SynapsePolarity::Excitatory, 1.0, 1);
+    let (mut graph, source, target, edge) = one_edge(SynapsePolarity::Excitatory, 1.0, 1);
     let mut engine = StdpEngine::new(config()).unwrap();
     let report = tick(&mut engine, &mut graph, &[target, source]);
     assert_eq!(report.weight_updates.len(), 1);
@@ -110,8 +139,7 @@ fn stdp_004_same_step_zero_lag_pair_is_neutral() {
 #[test]
 fn stdp_005_pre_trace_decay_matches_all_frozen_time_deltas() {
     for delta in [1_u64, 2, 5, 10, 20] {
-        let (mut graph, source, _, _) =
-            one_edge(SynapsePolarity::Excitatory, 1.0, 1);
+        let (mut graph, source, _, _) = one_edge(SynapsePolarity::Excitatory, 1.0, 1);
         let mut engine = StdpEngine::new(config()).unwrap();
         tick(&mut engine, &mut graph, &[source]);
         for _ in 0..delta {
@@ -127,8 +155,7 @@ fn stdp_005_pre_trace_decay_matches_all_frozen_time_deltas() {
 #[test]
 fn stdp_006_post_trace_decay_matches_all_frozen_time_deltas() {
     for delta in [1_u64, 2, 5, 10, 20] {
-        let (mut graph, _, target, _) =
-            one_edge(SynapsePolarity::Excitatory, 1.0, 1);
+        let (mut graph, _, target, _) = one_edge(SynapsePolarity::Excitatory, 1.0, 1);
         let mut engine = StdpEngine::new(config()).unwrap();
         tick(&mut engine, &mut graph, &[target]);
         for _ in 0..delta {
@@ -149,8 +176,7 @@ fn stdp_007_all_same_step_contributions_use_prior_decayed_traces() {
     tick(&mut engine, &mut graph, &[source]);
     tick(&mut engine, &mut graph, &[target]);
     let report = tick(&mut engine, &mut graph, &[source, target]);
-    let expected = -0.12 * (-1.0_f64 / 25.0).exp()
-        + 0.1 * (-2.0_f64 / 20.0).exp();
+    let expected = -0.12 * (-1.0_f64 / 25.0).exp() + 0.1 * (-2.0_f64 / 20.0).exp();
     close(report.weight_updates[0].delta_na, expected);
     assert_eq!(graph.synapse(edge).unwrap().id, edge);
 }
@@ -161,12 +187,20 @@ fn stdp_008_multiple_synapses_are_reported_in_stable_id_order() {
     let a = graph.add_neuron().unwrap();
     let b = graph.add_neuron().unwrap();
     let c = graph.add_neuron().unwrap();
-    let first = graph.add_synapse(a, b, SynapsePolarity::Excitatory, 1.0, 1).unwrap();
-    let second = graph.add_synapse(c, b, SynapsePolarity::Inhibitory, 1.0, 2).unwrap();
+    let first = graph
+        .add_synapse(a, b, SynapsePolarity::Excitatory, 1.0, 1)
+        .unwrap();
+    let second = graph
+        .add_synapse(c, b, SynapsePolarity::Inhibitory, 1.0, 2)
+        .unwrap();
     let mut engine = StdpEngine::new(config()).unwrap();
     let report = tick(&mut engine, &mut graph, &[c, a]);
     assert_eq!(
-        report.weight_updates.iter().map(|item| item.synapse_id).collect::<Vec<_>>(),
+        report
+            .weight_updates
+            .iter()
+            .map(|item| item.synapse_id)
+            .collect::<Vec<_>>(),
         vec![first, second]
     );
 }
@@ -175,8 +209,7 @@ fn stdp_008_multiple_synapses_are_reported_in_stable_id_order() {
 fn stdp_009_weights_clamp_at_both_configured_bounds() {
     let mut upper = config();
     upper.a_plus_na = 5.0;
-    let (mut graph, source, target, edge) =
-        one_edge(SynapsePolarity::Excitatory, 1.9, 1);
+    let (mut graph, source, target, edge) = one_edge(SynapsePolarity::Excitatory, 1.9, 1);
     let mut engine = StdpEngine::new(upper).unwrap();
     tick(&mut engine, &mut graph, &[source]);
     let report = tick(&mut engine, &mut graph, &[target]);
@@ -185,8 +218,7 @@ fn stdp_009_weights_clamp_at_both_configured_bounds() {
 
     let mut lower = config();
     lower.a_minus_na = 5.0;
-    let (mut graph, source, target, edge) =
-        one_edge(SynapsePolarity::Inhibitory, 0.1, 1);
+    let (mut graph, source, target, edge) = one_edge(SynapsePolarity::Inhibitory, 0.1, 1);
     let mut engine = StdpEngine::new(lower).unwrap();
     tick(&mut engine, &mut graph, &[target]);
     let report = tick(&mut engine, &mut graph, &[source]);
@@ -196,9 +228,10 @@ fn stdp_009_weights_clamp_at_both_configured_bounds() {
 
 #[test]
 fn stdp_010_invalid_numeric_state_fails_without_mutation() {
-    let (mut graph, source, _, edge) =
-        one_edge(SynapsePolarity::Excitatory, 1.0, 1);
-    graph.update_synapse(edge, SynapsePolarity::Excitatory, 3.0, 1).unwrap();
+    let (mut graph, source, _, edge) = one_edge(SynapsePolarity::Excitatory, 1.0, 1);
+    graph
+        .update_synapse(edge, SynapsePolarity::Excitatory, 3.0, 1)
+        .unwrap();
     let mut engine = StdpEngine::new(config()).unwrap();
     let before = engine.snapshot();
     let result = engine.process_step(&mut graph, SimStep::ZERO, &[source]);
@@ -214,14 +247,24 @@ fn stdp_011_polarity_and_delay_are_preserved_for_both_synapse_types() {
     let b = graph.add_neuron().unwrap();
     let c = graph.add_neuron().unwrap();
     let d = graph.add_neuron().unwrap();
-    let exc = graph.add_synapse(a, b, SynapsePolarity::Excitatory, 1.0, 3).unwrap();
-    let inh = graph.add_synapse(c, d, SynapsePolarity::Inhibitory, 1.0, 5).unwrap();
+    let exc = graph
+        .add_synapse(a, b, SynapsePolarity::Excitatory, 1.0, 3)
+        .unwrap();
+    let inh = graph
+        .add_synapse(c, d, SynapsePolarity::Inhibitory, 1.0, 5)
+        .unwrap();
     let mut engine = StdpEngine::new(config()).unwrap();
     tick(&mut engine, &mut graph, &[a, c]);
     tick(&mut engine, &mut graph, &[b, d]);
-    assert_eq!(graph.synapse(exc).unwrap().polarity, SynapsePolarity::Excitatory);
+    assert_eq!(
+        graph.synapse(exc).unwrap().polarity,
+        SynapsePolarity::Excitatory
+    );
     assert_eq!(graph.synapse(exc).unwrap().delay_steps, 3);
-    assert_eq!(graph.synapse(inh).unwrap().polarity, SynapsePolarity::Inhibitory);
+    assert_eq!(
+        graph.synapse(inh).unwrap().polarity,
+        SynapsePolarity::Inhibitory
+    );
     assert_eq!(graph.synapse(inh).unwrap().delay_steps, 5);
 }
 
@@ -237,7 +280,10 @@ fn stdp_012_topology_and_generation_safe_synapse_ids_remain_unchanged() {
     let after = graph.synapse(edge).unwrap();
     assert_eq!(graph.stats().neuron_count, before.neuron_count);
     assert_eq!(graph.stats().synapse_count, before.synapse_count);
-    assert_eq!((after.id, after.source, after.target), (before_edge.id, before_edge.source, before_edge.target));
+    assert_eq!(
+        (after.id, after.source, after.target),
+        (before_edge.id, before_edge.source, before_edge.target)
+    );
 }
 
 #[test]
@@ -288,8 +334,12 @@ fn stdp_016_failed_step_preserves_all_weights_and_engine_trace_state() {
     let a = graph.add_neuron().unwrap();
     let b = graph.add_neuron().unwrap();
     let c = graph.add_neuron().unwrap();
-    let first = graph.add_synapse(a, b, SynapsePolarity::Excitatory, 1.0, 1).unwrap();
-    let second = graph.add_synapse(c, b, SynapsePolarity::Excitatory, 3.0, 1).unwrap();
+    let first = graph
+        .add_synapse(a, b, SynapsePolarity::Excitatory, 1.0, 1)
+        .unwrap();
+    let second = graph
+        .add_synapse(c, b, SynapsePolarity::Excitatory, 3.0, 1)
+        .unwrap();
     let mut engine = StdpEngine::new(config()).unwrap();
     let before = engine.snapshot();
     let result = engine.process_step(&mut graph, SimStep::ZERO, &[a, c]);
@@ -302,8 +352,7 @@ fn stdp_016_failed_step_preserves_all_weights_and_engine_trace_state() {
 #[test]
 fn stdp_017_fixed_sequence_replay_is_bit_deterministic() {
     fn replay() -> (f64, Vec<neuralcore::StdpTraceSnapshot>) {
-        let (mut graph, source, target, edge) =
-            one_edge(SynapsePolarity::Inhibitory, 1.0, 1);
+        let (mut graph, source, target, edge) = one_edge(SynapsePolarity::Inhibitory, 1.0, 1);
         let mut engine = StdpEngine::new(config()).unwrap();
         for index in 0..100 {
             if index % 2 == 0 {
@@ -312,21 +361,22 @@ fn stdp_017_fixed_sequence_replay_is_bit_deterministic() {
                 tick(&mut engine, &mut graph, &[target]);
             }
         }
-        (graph.synapse(edge).unwrap().weight_na, engine.snapshot().traces)
+        (
+            graph.synapse(edge).unwrap().weight_na,
+            engine.snapshot().traces,
+        )
     }
     assert_eq!(replay(), replay());
 }
 
 #[test]
 fn stdp_018_snapshot_restore_continuation_is_equivalent() {
-    let (mut graph_a, source_a, target_a, edge_a) =
-        one_edge(SynapsePolarity::Excitatory, 1.0, 1);
+    let (mut graph_a, source_a, target_a, edge_a) = one_edge(SynapsePolarity::Excitatory, 1.0, 1);
     let mut engine_a = StdpEngine::new(config()).unwrap();
     tick(&mut engine_a, &mut graph_a, &[source_a]);
     let snapshot = engine_a.snapshot();
 
-    let (mut graph_b, source_b, target_b, edge_b) =
-        one_edge(SynapsePolarity::Excitatory, 1.0, 1);
+    let (mut graph_b, source_b, target_b, edge_b) = one_edge(SynapsePolarity::Excitatory, 1.0, 1);
     graph_b.schedule_spike(source_b, SimStep::ZERO).unwrap();
     graph_b.drain_due(SimStep::new(1)).unwrap();
     let mut engine_b = StdpEngine::restore(snapshot, &graph_b).unwrap();
@@ -334,14 +384,16 @@ fn stdp_018_snapshot_restore_continuation_is_equivalent() {
     let report_a = tick(&mut engine_a, &mut graph_a, &[target_a]);
     let report_b = tick(&mut engine_b, &mut graph_b, &[target_b]);
     assert_eq!(report_a, report_b);
-    assert_eq!(graph_a.synapse(edge_a).unwrap().weight_na.to_bits(), graph_b.synapse(edge_b).unwrap().weight_na.to_bits());
+    assert_eq!(
+        graph_a.synapse(edge_a).unwrap().weight_na.to_bits(),
+        graph_b.synapse(edge_b).unwrap().weight_na.to_bits()
+    );
     assert_eq!(engine_a.snapshot(), engine_b.snapshot());
 }
 
 #[test]
 fn stdp_019_restore_rejects_stale_deleted_synapse_trace_entries() {
-    let (mut graph, source, _, edge) =
-        one_edge(SynapsePolarity::Excitatory, 1.0, 1);
+    let (mut graph, source, _, edge) = one_edge(SynapsePolarity::Excitatory, 1.0, 1);
     let mut engine = StdpEngine::new(config()).unwrap();
     tick(&mut engine, &mut graph, &[source]);
     let snapshot = engine.snapshot();
@@ -373,14 +425,19 @@ fn stdp_021_tiny_tau_and_extreme_decay_remain_finite() {
     tick(&mut engine, &mut graph, &[source]);
     let report = tick(&mut engine, &mut graph, &[target]);
     close(report.weight_updates[0].delta_na, 0.0);
-    assert!(engine.snapshot().traces.iter().all(|trace| trace.pre_trace.is_finite()));
+    assert!(
+        engine
+            .snapshot()
+            .traces
+            .iter()
+            .all(|trace| trace.pre_trace.is_finite())
+    );
     assert!(graph.synapse(edge).unwrap().weight_na.is_finite());
 }
 
 #[test]
 fn stdp_022_long_run_keeps_weights_and_traces_bounded_and_topology_fixed() {
-    let (mut graph, source, target, edge) =
-        one_edge(SynapsePolarity::Inhibitory, 1.0, 4);
+    let (mut graph, source, target, edge) = one_edge(SynapsePolarity::Inhibitory, 1.0, 4);
     let mut engine = StdpEngine::new(config()).unwrap();
     let before = graph.synapse(edge).unwrap();
     for index in 0..1_000 {
