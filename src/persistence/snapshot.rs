@@ -1513,6 +1513,8 @@ mod tests {
         let mut graph = SparseGraph::new();
         let first = graph.add_neuron().unwrap();
         let removed = graph.add_neuron().unwrap();
+        let free_slot = graph.add_neuron().unwrap();
+        graph.remove_neuron(free_slot).unwrap();
         graph.remove_neuron(removed).unwrap();
         let reused = graph.add_neuron().unwrap();
         assert_eq!(reused.slot(), removed.slot());
@@ -1550,6 +1552,142 @@ mod tests {
         assert!(restored.graph.query_neuron(removed).is_err());
         assert!(restored.graph.query_neuron(reused).is_ok());
         assert_eq!(restored.lif_neurons.len(), 2);
+    }
+
+    #[test]
+    fn migration_preserves_weighted_delayed_events_and_distinct_lif_states() {
+        let config = CoreConfig::new("weighted-delayed-multi-model-migration").unwrap();
+        let mut graph = SparseGraph::new();
+        let source_a = graph.add_neuron().unwrap();
+        let source_b = graph.add_neuron().unwrap();
+        let target_c = graph.add_neuron().unwrap();
+        let target_d = graph.add_neuron().unwrap();
+
+        graph
+            .add_synapse(source_a, target_c, SynapsePolarity::Excitatory, 0.25, 3)
+            .unwrap();
+        graph
+            .add_synapse(source_a, target_d, SynapsePolarity::Inhibitory, 0.75, 1)
+            .unwrap();
+        graph
+            .add_synapse(source_b, target_c, SynapsePolarity::Inhibitory, 0.50, 2)
+            .unwrap();
+        graph
+            .add_synapse(source_b, target_d, SynapsePolarity::Excitatory, 0.90, 4)
+            .unwrap();
+        graph
+            .add_synapse(target_c, target_d, SynapsePolarity::Excitatory, 0.33, 3)
+            .unwrap();
+
+        graph.schedule_spike(source_a, SimStep::ZERO).unwrap();
+        graph.schedule_spike(source_b, SimStep::ZERO).unwrap();
+        assert_eq!(graph.drain_due(SimStep::new(1)).unwrap().len(), 1);
+        assert_eq!(graph.drain_due(SimStep::new(2)).unwrap().len(), 1);
+        graph
+            .schedule_spike(target_c, SimStep::new(2))
+            .unwrap();
+
+        let parameters_a = LifParameters {
+            dt_ms: 1.0,
+            tau_m_ms: 10.0,
+            resting_potential_mv: -65.0,
+            reset_potential_mv: -65.0,
+            threshold_potential_mv: -50.0,
+            membrane_resistance_mohm: 100.0,
+            refractory_period_ms: 2.0,
+        };
+        let parameters_b = LifParameters {
+            dt_ms: 0.5,
+            tau_m_ms: 5.0,
+            resting_potential_mv: -70.0,
+            reset_potential_mv: -68.0,
+            threshold_potential_mv: -55.0,
+            membrane_resistance_mohm: 50.0,
+            refractory_period_ms: 1.5,
+        };
+        let parameters_c = LifParameters {
+            dt_ms: 2.5,
+            tau_m_ms: 30.0,
+            resting_potential_mv: -62.0,
+            reset_potential_mv: -63.0,
+            threshold_potential_mv: -48.0,
+            membrane_resistance_mohm: 80.0,
+            refractory_period_ms: 0.75,
+        };
+        let parameters_d = LifParameters {
+            dt_ms: 0.25,
+            tau_m_ms: 4.0,
+            resting_potential_mv: -68.0,
+            reset_potential_mv: -67.0,
+            threshold_potential_mv: -52.0,
+            membrane_resistance_mohm: 120.0,
+            refractory_period_ms: 0.0,
+        };
+        let mut models = BTreeMap::from([
+            (
+                source_a,
+                LifNeuron::new(parameters_a, -65.0, 0.25).unwrap(),
+            ),
+            (
+                source_b,
+                LifNeuron::new(parameters_b, -60.0, 2.25).unwrap(),
+            ),
+            (
+                target_c,
+                LifNeuron::new(parameters_c, -61.0, 5.5).unwrap(),
+            ),
+            (
+                target_d,
+                LifNeuron::new(parameters_d, -64.0, 9.125).unwrap(),
+            ),
+        ]);
+        models.get_mut(&source_a).unwrap().step(12.0).unwrap();
+        models.get_mut(&source_b).unwrap().step(20.0).unwrap();
+        models.get_mut(&target_c).unwrap().step(0.0).unwrap();
+        models.get_mut(&target_d).unwrap().step(3.0).unwrap();
+
+        assert_eq!(models[&source_a].state().spike_count, 1);
+        assert_eq!(models[&source_a].state().refractory_until_ms, Some(3.25));
+        assert_eq!(models[&source_b].state().spike_count, 1);
+        assert_eq!(models[&source_b].state().refractory_until_ms, Some(4.25));
+        assert_eq!(models[&target_d].state().spike_count, 1);
+        assert_eq!(models[&target_d].state().refractory_until_ms, None);
+
+        let source = SnapshotCodec::encode(&config, &graph, &models, 9).unwrap();
+        let source_network = SnapshotCodec::decode(&source).unwrap();
+        let migrated =
+            SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
+        let expected = SnapshotCodec::encode_current(&config, &graph, &models, 9).unwrap();
+        assert_eq!(migrated.bytes, expected);
+
+        let restored = SnapshotCodec::decode(&migrated.bytes).unwrap();
+        assert_eq!(restored.generation, 9);
+        assert_eq!(
+            format!("{:?}", restored.graph.snapshot().unwrap()),
+            format!("{:?}", source_network.graph.snapshot().unwrap())
+        );
+        assert_eq!(restored.graph.current_step(), SimStep::new(2));
+        assert_eq!(restored.lif_neurons.len(), 4);
+        for (neuron_id, source_model) in &source_network.lif_neurons {
+            let target_model = restored.lif_neurons.get(neuron_id).unwrap();
+            assert_eq!(target_model.descriptor(), source_model.descriptor());
+            assert_eq!(target_model.parameters(), source_model.parameters());
+            assert_eq!(target_model.state(), source_model.state());
+        }
+
+        let mut source_graph = source_network.graph;
+        let mut restored_graph = restored.graph;
+        for step in 3..=5 {
+            assert_eq!(
+                restored_graph.drain_due(SimStep::new(step)).unwrap(),
+                source_graph.drain_due(SimStep::new(step)).unwrap(),
+                "pending weighted/delayed event mismatch at step {step}"
+            );
+        }
+        assert_eq!(
+            format!("{:?}", restored_graph.snapshot().unwrap()),
+            format!("{:?}", source_graph.snapshot().unwrap())
+        );
     }
 
     #[test]
