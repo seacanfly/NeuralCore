@@ -490,12 +490,18 @@ impl SparseGraph {
             return Ok(());
         }
 
+        let mut changed = false;
         for (id, weight_na) in updates {
-            if let Some(synapse) = self.synapses.get_mut(id) {
+            if let Some(synapse) = self.synapses.get_mut(id)
+                && synapse.weight_na != *weight_na
+            {
                 synapse.weight_na = *weight_na;
+                changed = true;
             }
         }
-        self.mark_mutated();
+        if changed {
+            self.mark_mutated();
+        }
         Ok(())
     }
 
@@ -1380,6 +1386,10 @@ mod snapshot_tests {
         assert_eq!(updated.weight_na, 0.75);
         assert_eq!(updated.polarity, SynapsePolarity::Excitatory);
         assert_eq!(updated.delay_steps, 2);
+        assert_eq!(graph.mutation_revision(), revision_before_failure + 1);
+        graph
+            .update_synapse_weights_atomic(&[(live, 0.75)])
+            .unwrap();
         assert_eq!(graph.mutation_revision(), revision_before_failure + 1);
     }
 }
