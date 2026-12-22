@@ -12,7 +12,7 @@
 - Accepted ADR: docs/decisions/ADR-020-runtime-module-state-migration.md.
 - Frozen vectors: docs/benchmarks/M05-004-runtime-state-migration-vectors.md v0.1.0.
 - Benchmark specification: docs/benchmarks/M05-004-runtime-state-migration-benchmark.md.
-- Planning Verifier / Gate records: docs/gates/M05-004_PLANNING_VERIFIER_REVIEW_2026-12-23.md and docs/gates/M05-004_PLANNING_GATE_REVIEW_2026-12-23.md.
+- Planning Verifier / Gate records: docs/gates/M05-004_PLANNING_VERIFIER_REVIEW_2026-12-23.md and docs/gates/M05-004_PLANNING_GATE_REVIEW_2026-12-23.md. Implementation Verifier / Gate records: docs/gates/M05-004_IMPLEMENTATION_VERIFIER_REVIEW_2026-12-23.md and docs/gates/M05-004_IMPLEMENTATION_GATE_REVIEW_2026-12-23.md.
 
 ## 1. Problem
 
@@ -170,7 +170,8 @@ Use deterministic synthetic opaque-state payloads of 1 KiB, 64 KiB and 1 MiB and
 - [x] Add bounded registry/path planner, strict validator hooks, typed errors and redacted receipt.
 - [x] Add RSM-001..RSM-025 integration test cases.
 - [x] Add deterministic benchmark harness and CI invocation.
-- [ ] Exact-head Rust CI passes on Ubuntu 24.04 and Windows 2025.
-- [ ] Exact-head Documentation CI passes.
-- [ ] Run benchmark on both platforms and record p50/p95 plus fixture hashes.
-- [ ] Independent read-only Implementation Verifier and Implementation Gate.
+- [x] Exact-head Rust CI #51129191904 passes on Ubuntu 24.04 and Windows 2025 at 60d6390867574b8b8bd57dc71a8b6ed7337e7ff9.
+- [x] Exact-head Documentation CI #51129192105 passes at the same head.
+- [x] Benchmark completed on both platforms; all 24 cases matched frozen hashes and preserved source bytes.
+- [x] Read-only Implementation Verifier PASS with same-model/no-second-agent limitation disclosed.
+- [ ] Final evidence synchronization exact-head Documentation CI and Implementation Gate ACCEPTED.
