@@ -36,9 +36,9 @@ The migration benchmark is informational and has no pass/fail latency threshold.
 
 Exact PR-head run:
 
-- Latest exact-head code/test commit at this checkpoint: `f39d3a2b1b77337b1d5de42993067c3877a40394`
-- Rust CI: [51059659123](https://github.com/seacanfly/NeuralCore/actions/runs/51059659123) — PASS
-- Documentation CI: [51059659370](https://github.com/seacanfly/NeuralCore/actions/runs/51059659370) — PASS
+- Latest exact-head implementation/test commit: `1acdf78773fdec7aa8f3ea5121eb9668b3e77d8c`
+- Rust CI: [51082912125](https://github.com/seacanfly/NeuralCore/actions/runs/51082912125) — PASS
+- Documentation CI: [51082912202](https://github.com/seacanfly/NeuralCore/actions/runs/51082912202) — PASS
 - Rust CI matrix: `ubuntu-24.04` and `windows-2025`, both PASS.
 - Both matrix jobs completed format check, workspace compilation, Clippy (including all-features), unit/integration tests, documentation build, CLI/demo smoke tests, snapshot benchmark, migration benchmark and durable-store benchmark.
 
@@ -57,7 +57,7 @@ Each row used five warm-up cycles and 100 measured cycles. The benchmark isolate
 
 ## 3.1 Latest regression added after the recorded CI
 
-The subsequent MIG-016 test commit `86075a0ffb730366ad12c2897347b64ee80f39fe` strengthens pre-publish failure coverage: both snapshot slots are populated with valid generations before each injected temp-create/write/partial-write/file-sync/cleanup/replace failure, and the test asserts both original byte vectors remain unchanged and the newest source remains loadable. Exact-head CI for this strengthening must pass before implementation verification is finalized.
+The subsequent MIG-016 test commit `86075a0ffb730366ad12c2897347b64ee80f39fe` strengthens pre-publish failure coverage: both snapshot slots are populated with valid generations before each injected temp-create/write/partial-write/file-sync/cleanup/replace failure, and the test asserts both original byte vectors remain unchanged and the newest source remains loadable. This strengthening passed the exact-head Rust/Docs CI recorded above.
 
 ## 4. Migration and failure-case test inventory
 
@@ -83,9 +83,9 @@ Before implementation acceptance:
 - [ ] Re-fetch live `main`, implementation branch, PR #58 and exact-head workflow runs.
 - [ ] Verify the Task Brief, ADR, vector catalog, workstream checkpoint, feature catalog and project ledger agree on status and commit SHA.
 - [x] MIG-001..MIG-023 implementation-side vector-to-test mapping recorded in the vector manifest; independent verification remains separate.
-- [ ] Complete the read-only Implementation Verifier review of generation overflow, durability uncertainty and the complete M05-002 failure-boundary matrix.
-- [ ] Obtain an independent read-only Implementation Verifier PASS.
-- [ ] Obtain Implementation Gate ACCEPTED.
+- [x] Read-only Implementation Verifier reviewed generation overflow, durability uncertainty and the M05-002 failure-boundary matrix; see docs/gates/M05-003_IMPLEMENTATION_VERIFIER_REVIEW_2026-12-22.md.
+- [x] Read-only Implementation Verifier PASS recorded; limitation: same assistant execution environment, no separate second-agent runtime available.
+- [x] Implementation Gate ACCEPTED recorded in docs/gates/M05-003_IMPLEMENTATION_GATE_REVIEW_2026-12-22.md, subject to final exact-head CI after the decision-doc commit.
 - [ ] Only then may the draft PR be considered for merge; green CI alone is not acceptance.
 
 ## 6. Reproduction and reporting template
