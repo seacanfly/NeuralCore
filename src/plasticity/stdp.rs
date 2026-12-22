@@ -10,7 +10,7 @@ use std::sync::Arc;
 use crate::domain::{GraphError, NeuronId, SimStep, SynapseId};
 use crate::graph::SparseGraph;
 
-pub const STDP_SNAPSHOT_SCHEMA_VERSION: u32 = 1;
+pub const STDP_SNAPSHOT_SCHEMA_VERSION: u32 = 2;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct StdpConfig {
@@ -66,6 +66,7 @@ pub struct StdpEngineSnapshot {
     pub schema_version: u32,
     pub config: StdpConfig,
     pub enabled: bool,
+    pub traces_initialized: bool,
     pub last_processed_step: Option<SimStep>,
     pub traces: Vec<StdpTraceSnapshot>,
 }
@@ -167,6 +168,7 @@ pub struct StdpEngine {
     enabled: bool,
     last_processed_step: Option<SimStep>,
     traces: BTreeMap<SynapseId, TraceState>,
+    traces_initialized: bool,
     graph_identity: Option<Arc<u8>>,
 }
 
@@ -178,6 +180,7 @@ impl StdpEngine {
             enabled: true,
             last_processed_step: None,
             traces: BTreeMap::new(),
+            traces_initialized: false,
             graph_identity: None,
         })
     }
@@ -195,8 +198,9 @@ impl StdpEngine {
     }
 
     pub fn set_enabled(&mut self, enabled: bool) {
-        if self.enabled && !enabled {
+        if !enabled {
             self.traces.clear();
+            self.traces_initialized = false;
         }
         self.enabled = enabled;
     }
@@ -240,6 +244,7 @@ impl StdpEngine {
 
         if !self.enabled {
             self.traces.clear();
+            self.traces_initialized = false;
             self.last_processed_step = Some(step);
             self.graph_identity = Some(graph_identity);
             return Ok(StdpStepReport {
@@ -335,6 +340,7 @@ impl StdpEngine {
             .collect();
         graph.update_synapse_weights_atomic(&batch)?;
         self.traces = next_traces;
+        self.traces_initialized = true;
         self.last_processed_step = Some(step);
         self.graph_identity = Some(graph_identity);
 
@@ -352,6 +358,7 @@ impl StdpEngine {
             schema_version: STDP_SNAPSHOT_SCHEMA_VERSION,
             config: self.config,
             enabled: self.enabled,
+            traces_initialized: self.traces_initialized,
             last_processed_step: self.last_processed_step,
             traces: self
                 .traces
@@ -378,7 +385,10 @@ impl StdpEngine {
         {
             return Err(StdpError::SnapshotStepMismatch);
         }
-        if !snapshot.enabled && !snapshot.traces.is_empty() {
+        if (!snapshot.enabled && snapshot.traces_initialized)
+            || (!snapshot.traces_initialized && !snapshot.traces.is_empty())
+            || (snapshot.traces_initialized && snapshot.last_processed_step.is_none())
+        {
             return Err(StdpError::InvalidTrace);
         }
 
@@ -408,7 +418,7 @@ impl StdpEngine {
             );
         }
 
-        if snapshot.enabled && snapshot.last_processed_step.is_some() {
+        if snapshot.traces_initialized {
             let live_ids: BTreeSet<_> = graph
                 .all_synapses()
                 .iter()
@@ -425,6 +435,7 @@ impl StdpEngine {
             enabled: snapshot.enabled,
             last_processed_step: snapshot.last_processed_step,
             traces,
+            traces_initialized: snapshot.traces_initialized,
             graph_identity: Some(graph.identity_token()),
         })
     }
