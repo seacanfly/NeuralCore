@@ -5,6 +5,7 @@
 //! applies one atomic weight batch, and commits traces only after graph success.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 use crate::domain::{GraphError, NeuronId, SimStep, SynapseId};
 use crate::graph::SparseGraph;
@@ -92,6 +93,7 @@ pub enum StdpError {
     InvalidTrace,
     InvalidSnapshotVersion(u32),
     SnapshotStepMismatch,
+    GraphIdentityMismatch,
     DuplicateSpike(NeuronId),
     StepMismatch {
         graph: SimStep,
@@ -123,6 +125,9 @@ impl std::fmt::Display for StdpError {
             }
             Self::SnapshotStepMismatch => {
                 write!(formatter, "STDP snapshot step does not match graph step")
+            }
+            Self::GraphIdentityMismatch => {
+                write!(formatter, "STDP engine is bound to a different graph instance")
             }
             Self::DuplicateSpike(id) => write!(formatter, "duplicate spike in step: {id:?}"),
             Self::StepMismatch { graph, requested } => {
@@ -159,6 +164,7 @@ pub struct StdpEngine {
     enabled: bool,
     last_processed_step: Option<SimStep>,
     traces: BTreeMap<SynapseId, TraceState>,
+    graph_identity: Option<Arc<u8>>,
 }
 
 impl StdpEngine {
@@ -169,6 +175,7 @@ impl StdpEngine {
             enabled: true,
             last_processed_step: None,
             traces: BTreeMap::new(),
+            graph_identity: None,
         })
     }
 
@@ -197,6 +204,14 @@ impl StdpEngine {
         step: SimStep,
         spikes: &[NeuronId],
     ) -> Result<StdpStepReport, StdpError> {
+        let graph_identity = graph.identity_token();
+        if self
+            .graph_identity
+            .as_ref()
+            .is_some_and(|identity| !Arc::ptr_eq(identity, &graph_identity))
+        {
+            return Err(StdpError::GraphIdentityMismatch);
+        }
         if graph.current_step() != step {
             return Err(StdpError::StepMismatch {
                 graph: graph.current_step(),
@@ -223,6 +238,7 @@ impl StdpEngine {
         if !self.enabled {
             self.traces.clear();
             self.last_processed_step = Some(step);
+            self.graph_identity = Some(graph_identity);
             return Ok(StdpStepReport {
                 step,
                 enabled: false,
@@ -317,6 +333,7 @@ impl StdpEngine {
         graph.update_synapse_weights_atomic(&batch)?;
         self.traces = next_traces;
         self.last_processed_step = Some(step);
+        self.graph_identity = Some(graph_identity);
 
         Ok(StdpStepReport {
             step,
@@ -393,6 +410,7 @@ impl StdpEngine {
             enabled: snapshot.enabled,
             last_processed_step: snapshot.last_processed_step,
             traces,
+            graph_identity: Some(graph.identity_token()),
         })
     }
 }
