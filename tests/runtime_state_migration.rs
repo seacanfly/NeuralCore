@@ -132,7 +132,7 @@ fn runtime_state_migration_same_schema_is_validated_byte_preserving_noop() {
 fn runtime_state_migration_one_step_matches_frozen_golden() {
     let output = run(&source(1, V1), 2);
     assert_eq!(output.payload(), V2);
-    assert_eq!(output.report().migration_ids, ["counter-state-v1-to-v2"]);
+    assert_eq!(output.report().migration_ids, vec!["counter-state-v1-to-v2".to_owned()]);
     assert_eq!(output.report().output_sha256, hex_digest("96d42d1f97edaa1ac32edbe29ff059138367f4c4145f2fe58f1e74c7fb25c408"));
 }
 
@@ -140,7 +140,7 @@ fn runtime_state_migration_one_step_matches_frozen_golden() {
 fn runtime_state_migration_multistep_uses_ordered_validated_path() {
     let output = run(&source(1, V1), 3);
     assert_eq!(output.payload(), V3);
-    assert_eq!(output.report().migration_ids, ["counter-state-v1-to-v2", "counter-state-v2-to-v3"]);
+    assert_eq!(output.report().migration_ids, vec!["counter-state-v1-to-v2".to_owned(), "counter-state-v2-to-v3".to_owned()]);
     assert_eq!(output.report().output_sha256, hex_digest("659a53bd4b2e55c4b6a54ce57707be722cd3a088fb88bdfa4266c4e70494c33d"));
 }
 
@@ -306,6 +306,8 @@ fn runtime_state_migration_enforces_input_and_intermediate_size_limits() {
     let limits = RuntimeStateMigrationLimits::new(16, 8).unwrap();
     assert!(matches!(expanding.migrate(&source(1, b"small"), &target_v(2), limits), Err(ModuleStateMigrationError::PayloadTooLarge { stage: "intermediate output", .. })));
     assert!(RuntimeStateMigrationLimits::new(HARD_MAX_PAYLOAD_BYTES + 1, 8).is_err());
+    let oversized = ModuleStatePackage::new(descriptor(1), vec![0; HARD_MAX_PAYLOAD_BYTES + 1]).unwrap();
+    assert!(matches!(registry().migrate(&oversized, &target_v(1), Default::default()), Err(ModuleStateMigrationError::PayloadTooLarge { stage: "source", .. })));
 }
 
 #[test]
@@ -316,6 +318,9 @@ fn runtime_state_migration_rejects_invalid_descriptors_and_limits() {
     assert!(ModuleStateDescriptor::new(MODULE, INSTANCE, "has\nnewline", CONTRACT, 1, 0, SCHEMA, 1, 0, 1).is_err());
     assert!(RuntimeStateMigrationLimits::new(0, 1).is_err());
     assert!(RuntimeStateMigrationLimits::new(1, HARD_MAX_MIGRATION_STEPS + 1).is_err());
+    assert!(matches!(registry().plan(MODULE, SCHEMA, 1, 2, HARD_MAX_MIGRATION_STEPS + 1), Err(ModuleStateMigrationError::InvalidLimits)));
+    let too_long_id = "a".repeat(129);
+    assert!(ModuleStateDescriptor::new(&too_long_id, INSTANCE, "1", CONTRACT, 1, 0, SCHEMA, 1, 0, 1).is_err());
 }
 
 #[test]
