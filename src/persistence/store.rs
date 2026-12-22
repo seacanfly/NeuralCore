@@ -1274,8 +1274,10 @@ mod tests {
         for failpoint in failpoints {
             let directory = tempfile::tempdir().unwrap();
             let (config, graph, models) = fixture();
+            let older = SnapshotCodec::encode(&config, &graph, &models, 6).unwrap();
             let source = SnapshotCodec::encode(&config, &graph, &models, 7).unwrap();
-            std::fs::write(directory.path().join("snapshot.a.ncs"), &source).unwrap();
+            std::fs::write(directory.path().join("snapshot.a.ncs"), &older).unwrap();
+            std::fs::write(directory.path().join("snapshot.b.ncs"), &source).unwrap();
             if failpoint == "temp_cleanup" {
                 std::fs::write(
                     directory.path().join(".neuralcore-snapshot-stale.tmp"),
@@ -1292,13 +1294,17 @@ mod tests {
             );
             assert_eq!(
                 std::fs::read(directory.path().join("snapshot.a.ncs")).unwrap(),
-                source,
-                "source slot changed at failpoint {failpoint}"
+                older,
+                "older slot changed at failpoint {failpoint}"
             );
-            assert!(!directory.path().join("snapshot.b.ncs").exists());
+            assert_eq!(
+                std::fs::read(directory.path().join("snapshot.b.ncs")).unwrap(),
+                source,
+                "newest source slot changed at failpoint {failpoint}"
+            );
             let loaded = store.load().unwrap().unwrap();
             assert_eq!(loaded.network.generation, 7);
-            assert_eq!(loaded.slot, SnapshotSlot::A);
+            assert_eq!(loaded.slot, SnapshotSlot::B);
         }
     }
 
