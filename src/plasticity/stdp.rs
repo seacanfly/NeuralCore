@@ -339,8 +339,10 @@ impl StdpEngine {
             return Err(StdpError::InvalidSnapshotVersion(snapshot.schema_version));
         }
         snapshot.config.validate()?;
-        if snapshot.last_processed_step != Some(graph.current_step())
-            && !(snapshot.last_processed_step.is_none() && graph.current_step() == SimStep::ZERO)
+        if snapshot
+            .last_processed_step
+            .is_some_and(|last| last > graph.current_step())
+            || (snapshot.last_processed_step.is_none() && graph.current_step() != SimStep::ZERO)
         {
             return Err(StdpError::SnapshotStepMismatch);
         }
