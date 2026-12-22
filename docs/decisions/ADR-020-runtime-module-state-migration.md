@@ -45,11 +45,12 @@ The in-memory ModuleStatePackage carries:
 - stable contract_id, contract_major and contract_minor;
 - stable state_schema_id and state_schema_version;
 - logical state_revision;
+- source_runtime_generation (the active source generation from which the package was exported; the target generation is allocated later by a runtime host);
 - opaque payload bytes and exact SHA-256 digest.
 
 It is an in-memory transfer DTO only. It is not a new persisted envelope, snapshot schema or serialization format. No M05-001/002/003 bytes or behavior change.
 
-Descriptor validation is frozen as follows: module_id, module_instance_id, contract_id and state_schema_id must be non-empty ASCII identifiers of 1–128 bytes, beginning with an alphanumeric character and containing only alphanumeric characters, dot, underscore, colon, slash or hyphen. implementation_version must be non-empty printable ASCII of 1–64 bytes. contract_major and contract_minor are u16 values; state_schema_version is a positive u16; state_revision is u64 (zero is valid for a newly initialized state). The payload digest is exactly 32 bytes. Constructors validate these constraints before a package can be migrated.
+Descriptor validation is frozen as follows: module_id, module_instance_id, contract_id and state_schema_id must be non-empty ASCII identifiers of 1–128 bytes, beginning with an alphanumeric character and containing only alphanumeric characters, dot, underscore, colon, slash or hyphen. implementation_version must be non-empty printable ASCII of 1–64 bytes. contract_major and contract_minor are u16 values; state_schema_version is a positive u16; state_revision is u64 (zero is valid for a newly initialized state); source_runtime_generation is a positive u64. The payload digest is exactly 32 bytes. Constructors validate these constraints before a package can be migrated.
 
 ### 2. Allowed migration boundary
 
@@ -73,7 +74,7 @@ A same-version request is a validated no-op: source and target payload bytes, by
 - A migration function is a deterministic, side-effect-free function of immutable input bytes only. It may not read wall-clock time, environment, filesystem, randomness, process identity, network or mutable global state.
 - Dynamic/user-supplied migration functions and plugin loading are prohibited.
 - The path resolver is deterministic and bounded to at most 8 steps.
-- Every source and intermediate/target state is checked by its registered strict schema validator. Missing validators fail closed.
+- Every source and intermediate/target state is checked by its registered strict schema validator. Validators are deterministic, side-effect-free and version-specific; missing validators fail closed.
 - Source checksum is verified before validation/conversion; the exact output digest is calculated after successful validation.
 - A migration error never mutates the source package and never yields a success report.
 
@@ -88,9 +89,9 @@ A same-version request is a validated no-op: source and target payload bytes, by
 
 ### 5. Result and audit receipt
 
-The result contains the target descriptor, migrated payload and a report with source/target schema versions, ordered migration IDs, input/output byte lengths, source/output SHA-256 digests and logical state revision. The report must not include payload contents, raw secrets or arbitrary migration error payload dumps.
+The result contains the target descriptor, migrated payload and a report with source/target schema versions, ordered migration IDs, input/output byte lengths, source/output SHA-256 digests, logical state revision and source_runtime_generation. It does not allocate or predict a target runtime generation. The report must not include payload contents, raw secrets or arbitrary migration error payload dumps.
 
-The source package is borrowed immutably. The migration primitive does not write files, update durable state, allocate runtime generations, route requests or perform activation. Runtime-generation assignment, audit persistence, operation-ID idempotency, drain and rollback remain responsibilities of a later runtime host.
+The source package is borrowed immutably. The migration primitive does not write files, update durable state, allocate target runtime generations, route requests or perform activation. Runtime-generation assignment, audit persistence, operation-ID idempotency, drain and rollback remain responsibilities of a later runtime host.
 
 ### 6. Error semantics
 
