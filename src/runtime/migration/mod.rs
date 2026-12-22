@@ -400,7 +400,9 @@ impl Display for RuntimeStateMigrationError {
                 "state schema downgrade is not allowed ({source_version} to {target_version})"
             ),
             Self::ChecksumMismatch => write!(f, "runtime state source checksum mismatch"),
-            Self::UnknownSchemaVersion(version) => write!(f, "unknown runtime state schema version {version}"),
+            Self::UnknownSchemaVersion(version) => {
+                write!(f, "unknown runtime state schema version {version}")
+            }
             Self::MissingMigrationPath {
                 source_version,
                 target_version,
