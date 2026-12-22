@@ -158,7 +158,7 @@ impl std::fmt::Display for StdpError {
 
 impl std::error::Error for StdpError {}
 
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct StdpEngine {
     config: StdpConfig,
     enabled: bool,
