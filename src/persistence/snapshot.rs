@@ -1555,7 +1555,6 @@ mod tests {
     }
 
     #[test]
-    #[test]
     fn migration_preserves_retired_neuron_and_synapse_allocator_slots() {
         let config = CoreConfig::new("retired-allocator-migration").unwrap();
         let mut graph = SparseGraph::new();
