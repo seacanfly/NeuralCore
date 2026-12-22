@@ -197,8 +197,7 @@ fn stdp_007_all_same_step_contributions_use_prior_decayed_traces() {
 
 #[test]
 fn stdp_scheduler_keeps_already_queued_current_after_weight_update() {
-    let (mut graph, source, target, edge) =
-        one_edge(SynapsePolarity::Excitatory, 1.0, 1);
+    let (mut graph, source, target, edge) = one_edge(SynapsePolarity::Excitatory, 1.0, 1);
     let mut engine = StdpEngine::new(config()).unwrap();
 
     let step_zero = graph.current_step();
