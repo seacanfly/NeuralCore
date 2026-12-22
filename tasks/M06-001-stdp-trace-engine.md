@@ -3,7 +3,7 @@
 - Task ID: M06-001
 - Milestone: M06 — Fixed-Topology Synaptic Plasticity
 - Risk level: R2
-- Planning status: IN_PROGRESS; implementation locked until M06-001 Planning Gate ACCEPTED and planning PR merged.
+- Planning status: PLANNING GATE ACCEPTED; source implementation remains locked until planning PR #62 is merged and final exact-head checks pass.
 - Requirements: FR-005 (STDP foundation); NFR-001 deterministic state transitions; NFR-002 numerical validity; NFR-003 bounded work/state; NFR-006 observability.
 - Dependencies: M03 graph/synapse/event scheduler ACCEPTED; M05 aggregate persistence/snapshot/recovery/migration Gate ACCEPTED.
 - Planning branch: plan/M06-001-stdp-trace-engine.
@@ -178,4 +178,4 @@ Dedicated benchmark: benches/stdp_baseline.rs.
 - Benchmark specification: docs/benchmarks/M06-001-stdp-trace-benchmark.md v0.1.0 (PROPOSED).
 - Planning Verifier: docs/gates/M06-001_PLANNING_VERIFIER_REVIEW_2026-12-23.md — PASS WITH EXECUTION-INDEPENDENCE LIMITATION.
 - Planning Gate record: docs/gates/M06-001_PLANNING_GATE_REVIEW_2026-12-23.md — pending exact-head Documentation CI.
-- Source implementation remains locked until the exact planning PR head passes Documentation CI and the M06-001 Planning Gate is ACCEPTED.
+- Planning Gate ACCEPTED on exact head e277a8fe1e2a3d17ae5be987fa07fcd5eb66ddf8; Documentation CI #51136774886 and Rust CI #51136774850 PASS. Source implementation remains locked until planning PR #62 merge.
