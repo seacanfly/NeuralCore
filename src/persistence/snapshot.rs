@@ -1544,7 +1544,7 @@ mod tests {
         let expected = SnapshotCodec::encode_current(&config, &graph, &models, 1).unwrap();
         assert_eq!(migrated.bytes, expected);
 
-        let mut restored = SnapshotCodec::decode(&migrated.bytes).unwrap();
+        let restored = SnapshotCodec::decode(&migrated.bytes).unwrap();
         assert_eq!(
             format!("{:?}", restored.graph.snapshot().unwrap()),
             format!("{:?}", graph.snapshot().unwrap())
@@ -1587,7 +1587,7 @@ mod tests {
         let source_network = SnapshotCodec::decode(&source).unwrap();
         let migrated =
             SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
-        let restored = SnapshotCodec::decode(&migrated.bytes).unwrap();
+        let mut restored = SnapshotCodec::decode(&migrated.bytes).unwrap();
         assert_eq!(
             format!("{:?}", restored.graph.snapshot().unwrap()),
             format!("{:?}", source_network.graph.snapshot().unwrap())
