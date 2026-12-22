@@ -8,8 +8,11 @@
 - Frozen review vectors: docs/benchmarks/M06-001-stdp-trace-vectors.md STDP-001..022 v0.1.0.
 - Benchmark spec: docs/benchmarks/M06-001-stdp-trace-benchmark.md v0.1.0.
 - Planning Verifier: docs/gates/M06-001_PLANNING_VERIFIER_REVIEW_2026-12-23.md — PASS WITH EXECUTION-INDEPENDENCE LIMITATION.
-- Decision: **PENDING exact-head Documentation CI and final Planning Gate decision.**
-- Planning PR: not yet created.
+- Decision: **M06-001 PLANNING GATE ACCEPTED** (planning scope only).
+- Planning PR: #62 — https://github.com/seacanfly/NeuralCore/pull/62 (Draft at time of Gate decision).
+- Reviewed exact planning head: e277a8fe1e2a3d17ae5be987fa07fcd5eb66ddf8.
+- Exact-head Documentation CI #51136774886: PASS on Ubuntu and Windows.
+- Exact-head Rust CI #51136774850: PASS on Ubuntu 24.04 and Windows 2025 (additional confidence; planning Gate requires Docs CI).
 
 ## 1. Dependency Gate
 
@@ -40,8 +43,9 @@
 - [x] Nine benchmark fixtures independently cross-checked with Python SHA-256 and system sha256sum.
 - [x] Deterministic benchmark procedure frozen; no unsupported SLA.
 - [x] Read-only Planning Verifier PASS; same-model/no-second-agent limitation disclosed.
-- [ ] Exact-head Documentation CI passes on the planning PR head.
-- [ ] AI Planning Gate Manager final decision recorded against exact head.
+- [x] Exact-head Documentation CI #51136774886 PASS on e277a8fe1e2a3d17ae5be987fa07fcd5eb66ddf8.
+- [x] Exact-head Rust CI #51136774850 PASS on the same planning head.
+- [x] AI Planning Gate Manager decision recorded as ACCEPTED with the same-model/no-second-agent limitation explicitly considered.
 
 ## 4. Known limitations and non-claims
 
@@ -52,4 +56,4 @@
 
 ## 5. Final decision
 
-PENDING. Keep the planning PR Draft until exact-head Documentation CI passes and the Planning Gate is explicitly ACCEPTED. No source implementation may begin before that decision and planning PR merge.
+**M06-001 PLANNING GATE: ACCEPTED.** The accepted planning scope is the deterministic pair-based STDP trace engine described above. The same-model/no-second-agent verifier limitation is explicitly accepted as a disclosed process constraint, not represented as independent second-agent review. Source implementation remains locked until planning PR #62 is merged and final exact-head checks pass. This Gate does not accept M06-002 Hebbian, M06-003 homeostasis/composition/log or M06 milestone completion.
