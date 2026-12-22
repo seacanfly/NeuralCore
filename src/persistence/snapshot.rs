@@ -1555,6 +1555,53 @@ mod tests {
     }
 
     #[test]
+    fn migration_preserves_retired_neuron_allocator_slots() {
+        let config = CoreConfig::new("retired-allocator-migration").unwrap();
+        let mut graph = SparseGraph::new();
+        let retired_candidate = graph.add_neuron().unwrap();
+        let live = graph.add_neuron().unwrap();
+        assert_eq!(retired_candidate.slot(), 0);
+        assert_eq!(live.slot(), 1);
+        let parameters = LifParameters {
+            dt_ms: 1.0,
+            tau_m_ms: 10.0,
+            resting_potential_mv: -65.0,
+            reset_potential_mv: -65.0,
+            threshold_potential_mv: -50.0,
+            membrane_resistance_mohm: 100.0,
+            refractory_period_ms: 2.0,
+        };
+        let models = BTreeMap::from([(
+            live,
+            LifNeuron::new(parameters, -65.0, 0.0).unwrap(),
+        )]);
+        let encoded = SnapshotCodec::encode(&config, &graph, &models, 3).unwrap();
+        let mut payload: serde_json::Value =
+            serde_json::from_slice(&encoded[HEADER_LEN..]).unwrap();
+        payload["graph"]["neuron_allocator"]["slots"][0]["generation"] =
+            serde_json::json!(u32::MAX);
+        payload["graph"]["neuron_allocator"]["slots"][0]["occupied"] =
+            serde_json::json!(false);
+        payload["graph"]["neuron_allocator"]["slots"][0]["retired"] =
+            serde_json::json!(true);
+        let payload = serde_json::to_vec(&payload).unwrap();
+        let source = rebuild_with_payload(encoded[..HEADER_LEN].to_vec(), &payload);
+
+        let source_network = SnapshotCodec::decode(&source).unwrap();
+        let migrated =
+            SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
+        let restored = SnapshotCodec::decode(&migrated.bytes).unwrap();
+        assert_eq!(
+            format!("{:?}", restored.graph.snapshot().unwrap()),
+            format!("{:?}", source_network.graph.snapshot().unwrap())
+        );
+        assert_eq!(restored.lif_neurons.len(), 1);
+        assert_eq!(restored.graph.query_neuron(live).is_ok(), true);
+        let next = restored.graph.add_neuron().unwrap();
+        assert_eq!(next.slot(), 2, "retired slot zero must never be reused");
+    }
+
+    #[test]
     fn migration_preserves_weighted_delayed_events_and_distinct_lif_states() {
         let config = CoreConfig::new("weighted-delayed-multi-model-migration").unwrap();
         let mut graph = SparseGraph::new();
