@@ -41,6 +41,16 @@ Parameters:
 
 ### 3. Pair-based update and same-step ordering
 
+The host integration order for simulation step t is:
+1. graph.current_step() is t;
+2. schedule all neuron spikes for t via SparseGraph::schedule_spike (the scheduler captures the signed current using the weight as it exists at scheduling time);
+3. call StdpEngine::process_step for the complete spike set at t;
+4. call drain_due(t+1) to advance the graph.
+
+STDP requires step == graph.current_step(). Updated weights affect only future schedule_spike calls; pending events already queued retain the signed current captured when scheduled.
+
+### Pair-based update and same-step ordering
+
 For a presynaptic spike at step t:
 
 \[
