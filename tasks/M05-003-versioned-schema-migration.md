@@ -118,6 +118,11 @@ The v1 control fingerprint was reproduced before freezing the v2 target. Rust/Se
 | Remaining | Remaining individually traced MIG-001..MIG-023 semantic/resource-limit/restore-continuation cases, independent Implementation Verifier and Gate | NOT COMPLETE |
 
 Current added/updated test names:
+- migration_rejects_unknown_v1_fields_after_checksum_passes
+- migration_fails_closed_for_unsupported_format_and_future_schema
+- migration_enforces_neuron_and_model_count_limits_before_conversion
+- migration_selects_newest_v1_generation_and_preserves_it_in_the_other_slot
+- migration_generation_overflow_preserves_both_source_slots
 - canonical_m05_snap_001_fixture_round_trips_with_frozen_digest
 - schema_v1_migrates_to_v2_without_changing_restored_state
 - schema_v2_migration_is_idempotent_and_does_not_rewrite_bytes
@@ -140,7 +145,7 @@ Current added/updated test names:
 - schema_v2_rejects_unknown_nested_fields_and_model_descriptor_mismatch
 - canonical_m05_snap_001_fixture_round_trips_with_frozen_digest (includes the v1->v2 migrated-envelope equality assertion)
 
-Exact-head Documentation CI #50887084607 and Rust CI #50887084786 PASS on Ubuntu 24.04 and Windows 2025 for head cfa51c50ec745bdc52416a6ca07ee4c7c4c37a25. Rust CI ran the dedicated 1k/10k migration benchmark (5 warm-ups, 100 measured cycles) on both OS; observations are recorded in docs/benchmarks/M05-003-schema-migration-vectors.md and docs/operations/M05-003-schema-migration-verification.md. The 100-fixture migration restore/continue equivalence test is included in the test suite. No independent Implementation Verifier or Implementation Gate has run. Rust CI included formatting, workspace compilation, Clippy, unit/integration tests, documentation build and smoke/benchmark operations. Earlier runs found formatting and a missing test import; both were corrected before this passing head. No independent Implementation Verifier or Implementation Gate has run.
+Exact-head Documentation CI #51029877169 and Rust CI #51029877171 PASS on Ubuntu 24.04 and Windows 2025 for head 6c677dc4a774721a2081b5dc38cda740090e45f4. Rust CI includes the dedicated 1k/10k migration benchmark (5 warm-ups, 100 measured cycles) on both OS; observations are recorded in docs/benchmarks/M05-003-schema-migration-vectors.md and docs/operations/M05-003-schema-migration-verification.md. The suite includes 100-fixture migrated restore/continue equivalence, strict v1 unknown-field rejection, unsupported format/future-schema rejection, all configured resource limits, newest-v1 source-slot preservation and generation-overflow preservation. No independent Implementation Verifier or Implementation Gate has run. Rust CI included formatting, workspace compilation, Clippy, unit/integration tests, documentation build and smoke/benchmark operations. Earlier runs found formatting and a missing test import; both were corrected before this passing head. No independent Implementation Verifier or Implementation Gate has run.
 
 ## 10. Next implementation work
 
