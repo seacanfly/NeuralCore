@@ -25,6 +25,7 @@ struct RunResult {
     p50_ms: f64,
     p95_ms: f64,
     measured_events: usize,
+    measured_duration_seconds: f64,
     final_state_sha256: String,
     final_trace_count: usize,
     final_topology_sha256: String,
@@ -67,14 +68,13 @@ fn main() -> Result<(), Box<dyn Error>> {
                     fixture.spike_event_count, fixture.fixture_sha256
                 )).into());
             }
-            let measured_seconds = first.p50_ms * MEASURED_STEPS as f64 / 1_000.0;
-            let event_throughput = if measured_seconds > 0.0 {
-                first.measured_events as f64 / measured_seconds
+            let event_throughput = if first.measured_duration_seconds > 0.0 {
+                first.measured_events as f64 / first.measured_duration_seconds
             } else {
                 0.0
             };
             println!(
-                "fixture=directed_ring synapses={} neurons={} density_percent={} total_spike_events={} fixture_sha256={} topology_sha256={} final_topology_sha256={} final_state_sha256={} p50_step_ms={:.6} p95_step_ms={:.6} spike_events_per_second={:.0} measured_spike_events={} final_trace_entries={} peak_working_set_bytes={}",
+                "fixture=directed_ring synapses={} neurons={} density_percent={} total_spike_events={} fixture_sha256={} topology_sha256={} final_topology_sha256={} final_state_sha256={} p50_step_ms={:.6} p95_step_ms={:.6} measured_duration_seconds={:.6} spike_events_per_second={:.0} measured_spike_events={} final_trace_entries={} peak_working_set_bytes={}",
                 synapses,
                 synapses,
                 density,
@@ -85,6 +85,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                 first.final_state_sha256,
                 first.p50_ms,
                 first.p95_ms,
+                first.measured_duration_seconds,
                 event_throughput,
                 first.measured_events,
                 first.final_trace_count,
@@ -230,6 +231,7 @@ fn run_fixture(synapses: usize, density: usize) -> Result<RunResult, Box<dyn Err
         p50_ms: percentile(&mut latencies.clone(), 0.50),
         p95_ms: percentile(&mut latencies, 0.95),
         measured_events,
+        measured_duration_seconds: latencies.iter().sum::<f64>() / 1_000.0,
         final_state_sha256,
         final_trace_count: snapshot.traces.len(),
         final_topology_sha256,
