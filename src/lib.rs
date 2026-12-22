@@ -14,6 +14,7 @@ pub mod domain;
 pub mod graph;
 pub mod neuron;
 pub mod persistence;
+pub mod plasticity;
 pub mod runtime;
 pub mod simulation;
 
@@ -33,6 +34,10 @@ pub use domain::{
 };
 pub use graph::{GraphSnapshotError, SparseGraph};
 pub use neuron::LifNeuron;
+pub use plasticity::{
+    STDP_SNAPSHOT_SCHEMA_VERSION, StdpConfig, StdpEngine, StdpEngineSnapshot, StdpError,
+    StdpStepReport, StdpTraceSnapshot, StdpWeightUpdate,
+};
 pub use persistence::{
     CommitReport, DurabilityConfirmation, LoadedSnapshot, RecoveryReport, RestoredNetwork,
     SnapshotCodec, SnapshotError, SnapshotLimits, SnapshotSlot, SnapshotStore, SnapshotStoreError,
