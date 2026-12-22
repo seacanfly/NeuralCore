@@ -351,12 +351,15 @@ impl StdpEngine {
             return Err(StdpError::InvalidSnapshotVersion(snapshot.schema_version));
         }
         snapshot.config.validate()?;
-        if snapshot
-            .last_processed_step
-            .is_some_and(|last| last > graph.current_step())
-            || (snapshot.last_processed_step.is_none() && graph.current_step() != SimStep::ZERO)
+        if snapshot.last_processed_step.is_some_and(|last| {
+            last > graph.current_step()
+                || graph.current_step().value().saturating_sub(last.value()) > 1
+        }) || (snapshot.last_processed_step.is_none() && graph.current_step() != SimStep::ZERO)
         {
             return Err(StdpError::SnapshotStepMismatch);
+        }
+        if !snapshot.enabled && !snapshot.traces.is_empty() {
+            return Err(StdpError::InvalidTrace);
         }
 
         let mut traces = BTreeMap::new();
