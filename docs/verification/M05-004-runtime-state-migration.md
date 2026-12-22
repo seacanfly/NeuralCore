@@ -13,6 +13,12 @@
 
 ## 2. 前置條件和完整起點
 
+支援作業系統：Ubuntu 24.04 LTS 與 Windows Server 2025（正式 CI 驗證環境）。
+
+必要工具：Git 2.4x+、rustc/Cargo 1.100.1（20ddd0171）、PowerShell 7 或 Windows PowerShell 5.1；M05-004 沒有新增第三方依賴。
+
+工作目錄：Repository 根目錄，即包含 Cargo.toml 的 NeuralCore checkout 根目錄。
+
 ### 2.1 Supported operating systems
 
 - Ubuntu 24.04 LTS (CI reference environment).
