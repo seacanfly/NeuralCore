@@ -130,7 +130,20 @@ fn build_fixture(synapse_count: usize, density: usize) -> Result<Fixture, Box<dy
             1.0
         );
         fixture_hash.update(line.as_bytes());
-        topology_hash.update(line.as_bytes());
+        topology_hash.update(
+            format!(
+                "T,{},{},{},{},{},{},{:?},{}\n",
+                id.slot(),
+                id.generation(),
+                neurons[slot].slot(),
+                neurons[slot].generation(),
+                neurons[target].slot(),
+                neurons[target].generation(),
+                polarity,
+                1
+            )
+            .as_bytes(),
+        );
     }
 
     let mut spike_event_count = 0;
@@ -239,16 +252,20 @@ fn topology_digest(
     let mut hash = Sha256::new();
     for neuron in neurons {
         for synapse in graph.outgoing_synapses(*neuron)? {
-            hash.update(format!(
-                "S,{},{},{},{},{},{:?},{}\n",
-                synapse.id.slot(),
-                synapse.id.generation(),
-                synapse.source.slot(),
-                synapse.source.generation(),
-                synapse.target.slot(),
-                synapse.polarity,
-                synapse.delay_steps
-            ));
+            hash.update(
+                format!(
+                    "T,{},{},{},{},{},{},{:?},{}\n",
+                    synapse.id.slot(),
+                    synapse.id.generation(),
+                    synapse.source.slot(),
+                    synapse.source.generation(),
+                    synapse.target.slot(),
+                    synapse.target.generation(),
+                    synapse.polarity,
+                    synapse.delay_steps
+                )
+                .as_bytes(),
+            );
         }
     }
     Ok(hex_digest(&hash.finalize()))
