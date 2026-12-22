@@ -536,6 +536,13 @@ fn stdp_snapshot_rejects_invalid_version_duplicate_and_nonfinite_trace() {
         Err(StdpError::InvalidTrace)
     ));
 
+    let mut missing_trace = snapshot.clone();
+    missing_trace.traces.clear();
+    assert!(matches!(
+        StdpEngine::restore(missing_trace, &graph),
+        Err(StdpError::InvalidTrace)
+    ));
+
     let mut nonfinite = snapshot;
     nonfinite.traces[0].pre_trace = f64::NAN;
     assert!(matches!(
