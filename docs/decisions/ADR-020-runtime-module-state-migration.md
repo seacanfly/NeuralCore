@@ -1,6 +1,6 @@
 # ADR-020 — Runtime Module State Migration Primitive
 
-- Status: ACCEPTED by M05-004 Planning Gate; planning PR #60 merged at cee15c0e1b6c4b96240e43d459fafa1564f4101b after exact-head Rust/Documentation CI PASS. Implementation active on feat/M05-004-runtime-state-migration; implementation acceptance remains pending.
+- Status: ACCEPTED by M05-004 Planning Gate; planning PR #60 merged at cee15c0e1b6c4b96240e43d459fafa1564f4101b. Implementation active on feat/M05-004-runtime-state-migration; exact-head Rust CI #51129191904 and Documentation CI #51129192105 PASS on 60d6390867574b8b8bd57dc71a8b6ed7337e7ff9; benchmark PASS on Ubuntu/Windows; Implementation Verifier PASS with same-model limitation disclosed; Implementation Gate pending final evidence synchronization.
 - Date: 2026-12-23
 - Decision owner: AI Technical Lead under GOV-AUTONOMY-001
 - Related milestone / tasks: M05; M05-004; FR-017; FR-013 persistence foundation.
