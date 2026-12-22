@@ -17,6 +17,8 @@ M03 provides fixed-topology directed synapses, generation-safe IDs and determini
 
 This first M06 task isolates a deterministic pair-based STDP trace engine. Hebbian association, activity homeostasis, rule composition and durable learning-event audit remain separate M06 tasks.
 
+M03 scheduler order is frozen for the design: while graph.current_step() is t, the host schedules every neuron spike for t using schedule_spike (which captures the current signed synaptic current), then calls STDP process_step for the complete spike set at t, then drains t+1. Weight changes therefore affect future schedule_spike calls only; already queued events retain their captured signed current.
+
 ## 2. M06 decomposition
 
 - M06-001: deterministic pair-based STDP trace engine, bounded weight update, enable/disable semantics, per-synapse trace snapshot DTO and exact reference vectors.
@@ -58,7 +60,7 @@ Explicitly excluded:
 
 ## 4. Frozen STDP semantics for Planning Gate review
 
-The implementation proposal uses discrete simulation steps (SimStep), not wall-clock timestamps.
+The implementation proposal uses discrete simulation steps (SimStep), not wall-clock timestamps. process_step requires step == graph.current_step() and strictly advances the engine's last processed step; the host calls it after all schedule_spike calls for that step and before drain_due(step+1).
 
 For each synapse, maintain:
 - pre_trace and post_trace (finite, non-negative f64);
@@ -167,3 +169,10 @@ Dedicated benchmark: benches/stdp_baseline.rs.
 - Implementation PR remains Draft until exact-head Rust/Documentation CI, benchmark, Implementation Verifier and Implementation Gate pass.
 - Do not merge without exact-head checks and post-merge Rust/Docs/Backup verification.
 - M06-001 acceptance covers only the STDP foundation; M06 overall remains IN_PROGRESS until M06-002 and M06-003 are accepted.
+
+## 9. Planning evidence
+
+- ADR-021: docs/decisions/ADR-021-stdp-trace-semantics.md (PROPOSED).
+- Reference vectors: docs/benchmarks/M06-001-stdp-trace-vectors.md STDP-001..022 (PROPOSED).
+- Benchmark specification: docs/benchmarks/M06-001-stdp-trace-benchmark.md v0.1.0 (PROPOSED).
+- Source implementation remains locked until the exact planning PR head passes Documentation CI and the M06-001 Planning Gate is ACCEPTED.
