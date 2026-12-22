@@ -1,6 +1,6 @@
 # ADR-021 — Deterministic Pair-Based STDP Trace Semantics
 
-- Status: ACCEPTED by M06-001 Planning Gate on reviewed planning head e277a8fe1e2a3d17ae5be987fa07fcd5eb66ddf8; exact-head Documentation CI #51136774886 and Rust CI #51136774850 PASS. Source implementation remains locked until planning PR #62 is merged and final exact-head checks pass.
+- Status: ACCEPTED by M06-001 Planning Gate on reviewed planning head e277a8fe1e2a3d17ae5be987fa07fcd5eb66ddf8; exact-head Documentation CI #51136774886 and Rust CI #51136774850 PASS. Planning PR #62 merged as 104500b2188c30b5e1b4a10811fedecca4645ecc; implementation proceeds on feat/M06-001-stdp-trace-engine.
 - Date: 2026-12-23.
 - Task: M06-001.
 - Dependencies: M03 fixed-topology graph/synapse/event scheduler ACCEPTED; M05 Aggregate Gate ACCEPTED.
