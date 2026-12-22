@@ -60,6 +60,7 @@ A runtime state package is an in-memory transfer value, not a new durable file f
 - stable contract ID and exact contract major/minor version;
 - stable state-schema ID and state-schema version;
 - logical state revision;
+- source_runtime_generation (positive u64, identifying the active source instance generation; target generation is allocated by a later host);
 - opaque payload bytes and their SHA-256 digest.
 
 A migration request names the target implementation version and target state-schema version. The following must hold:
@@ -72,9 +73,9 @@ A migration request names the target implementation version and target state-sch
 - source bytes are immutable; every source/intermediate/target payload is validated by its registered strict validator;
 - default hard payload cap is 64 MiB per module-state package; caller limits may lower but never raise it; every step's output must satisfy the same cap before another step runs;
 - each migration function is built into the trusted host. Dynamic/user-provided migration code is prohibited;
-- report contains descriptors, versions, migration IDs, lengths and SHA-256 hashes only; it never contains payload bytes or secrets;
+- report contains descriptors, source runtime generation, versions, migration IDs, lengths and SHA-256 hashes only; it never contains payload bytes or secrets;
 - migration preserves logical state revision. Runtime generation allocation belongs to a later activation coordinator and is not changed here.
-- identifiers module_id, module_instance_id, contract_id and state_schema_id use 1–128 ASCII bytes with the grammar [A-Za-z0-9][A-Za-z0-9._:/-]*; implementation_version is 1–64 printable ASCII bytes; contract major/minor are u16; state_schema_version is positive u16; state_revision is u64 (zero allowed).
+- identifiers module_id, module_instance_id, contract_id and state_schema_id use 1–128 ASCII bytes with the grammar [A-Za-z0-9][A-Za-z0-9._:/-]*; implementation_version is 1–64 printable ASCII bytes; contract major/minor are u16; state_schema_version is positive u16; state_revision is u64 (zero allowed); source_runtime_generation is positive u64.
 
 ## 5. First implementation slice
 
@@ -119,6 +120,7 @@ Exact field visibility, constructors and function signatures are to be frozen by
 | RSM-022 | Canonical golden state package | Serialization/hash drift | Exact byte/hash fixture matches |
 | RSM-023 | Output expansion boundary | Converter bypasses output cap | Reject output above cap |
 | RSM-024 | Target implementation metadata | Output retains stale implementation descriptor | Target descriptor is applied; logical identity/revision preserved |
+| RSM-025 | Source runtime generation trace | Migrated state loses the generation it came from | Report preserves source_runtime_generation; target generation remains unassigned |
 
 Exact names, fixture bytes, expected hashes and commands are frozen in the vector document.
 
@@ -135,7 +137,7 @@ Use deterministic synthetic opaque-state payloads of 1 KiB, 64 KiB and 1 MiB and
 - [ ] Immutable source and exact same-version no-op semantics.
 - [ ] 64 MiB hard payload limit and 8-step hard path limit; callers can only lower limits.
 - [ ] Typed fail-closed errors for all negative vectors.
-- [ ] RSM-001..024 pass with frozen golden bytes/hashes.
+- [ ] RSM-001..025 pass with frozen golden bytes/hashes.
 - [ ] No new dynamic plugin execution, runtime registry or live activation behavior.
 - [ ] Existing M05-001/002/003 tests and frozen v1/v2 snapshot fingerprints remain unchanged.
 - [ ] Informational benchmark runs on Ubuntu 24.04 and Windows 2025; results are reported without unsupported SLA claims.
