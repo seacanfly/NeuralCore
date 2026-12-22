@@ -7,7 +7,7 @@ pub use core::NeuralCore;
 
 pub use migration::{
     HARD_MAX_MIGRATION_STEPS, HARD_MAX_PAYLOAD_BYTES, MigratedModuleState, ModuleStateDescriptor,
-    ModuleStateMigrationError, ModuleStateMigrationReport, ModuleStateMigrationTarget,
+    RuntimeStateMigrationError, RuntimeStateMigrationReport, ModuleStateMigrationTarget,
     ModuleStatePackage, RuntimeStateMigrationDefinition, RuntimeStateMigrationLimits,
     RuntimeStateMigrationPlan, RuntimeStateMigrationRegistry,
 };
