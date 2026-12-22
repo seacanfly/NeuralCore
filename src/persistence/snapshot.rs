@@ -1539,8 +1539,7 @@ mod tests {
 
         let migrated =
             SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
-        let expected =
-            SnapshotCodec::encode_current(&config, &graph, &models, 1).unwrap();
+        let expected = SnapshotCodec::encode_current(&config, &graph, &models, 1).unwrap();
         assert_eq!(migrated.bytes, expected);
 
         let restored = SnapshotCodec::decode(&migrated.bytes).unwrap();
