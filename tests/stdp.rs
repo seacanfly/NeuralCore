@@ -111,8 +111,7 @@ fn stdp_002_causal_pre_before_post_matches_analytic_reference() {
 
 #[test]
 fn stdp_003_anti_causal_post_before_pre_matches_analytic_reference() {
-    let (mut graph, source, target, edge) =
-        one_edge(SynapsePolarity::Excitatory, 1.0, 2);
+    let (mut graph, source, target, edge) = one_edge(SynapsePolarity::Excitatory, 1.0, 2);
     let mut engine = StdpEngine::new(config()).unwrap();
     tick(&mut engine, &mut graph, &[target]);
     for _ in 1..5 {
@@ -186,8 +185,7 @@ fn stdp_006_post_trace_decay_matches_all_frozen_time_deltas() {
 
 #[test]
 fn stdp_007_all_same_step_contributions_use_prior_decayed_traces() {
-    let (mut graph, source, target, edge) =
-        one_edge(SynapsePolarity::Excitatory, 1.0, 1);
+    let (mut graph, source, target, edge) = one_edge(SynapsePolarity::Excitatory, 1.0, 1);
     let mut engine = StdpEngine::new(config()).unwrap();
     tick(&mut engine, &mut graph, &[source]);
     tick(&mut engine, &mut graph, &[target]);
@@ -286,8 +284,7 @@ fn stdp_011_polarity_and_delay_are_preserved_for_both_synapse_types() {
 
 #[test]
 fn stdp_012_topology_and_generation_safe_synapse_ids_remain_unchanged() {
-    let (mut graph, source, target, edge) =
-        one_edge(SynapsePolarity::Excitatory, 1.0, 2);
+    let (mut graph, source, target, edge) = one_edge(SynapsePolarity::Excitatory, 1.0, 2);
     let before = graph.stats();
     let before_edge = graph.synapse(edge).unwrap();
     let mut engine = StdpEngine::new(config()).unwrap();
@@ -304,8 +301,7 @@ fn stdp_012_topology_and_generation_safe_synapse_ids_remain_unchanged() {
 
 #[test]
 fn stdp_013_duplicate_neuron_spikes_are_rejected_before_mutation() {
-    let (mut graph, source, _, _) =
-        one_edge(SynapsePolarity::Excitatory, 1.0, 1);
+    let (mut graph, source, _, _) = one_edge(SynapsePolarity::Excitatory, 1.0, 1);
     let mut engine = StdpEngine::new(config()).unwrap();
     let before = engine.snapshot();
     assert_eq!(
@@ -317,8 +313,7 @@ fn stdp_013_duplicate_neuron_spikes_are_rejected_before_mutation() {
 
 #[test]
 fn stdp_014_step_mismatch_and_repeated_processing_are_rejected() {
-    let (mut graph, source, _, _) =
-        one_edge(SynapsePolarity::Excitatory, 1.0, 1);
+    let (mut graph, source, _, _) = one_edge(SynapsePolarity::Excitatory, 1.0, 1);
     let mut engine = StdpEngine::new(config()).unwrap();
     tick(&mut engine, &mut graph, &[source]);
     let before = engine.snapshot();
@@ -331,8 +326,7 @@ fn stdp_014_step_mismatch_and_repeated_processing_are_rejected() {
 
 #[test]
 fn stdp_015_disable_clears_traces_and_prevents_latent_learning() {
-    let (mut graph, source, target, edge) =
-        one_edge(SynapsePolarity::Excitatory, 1.0, 1);
+    let (mut graph, source, target, edge) = one_edge(SynapsePolarity::Excitatory, 1.0, 1);
     let mut engine = StdpEngine::new(config()).unwrap();
     tick(&mut engine, &mut graph, &[source]);
     engine.set_enabled(false);
@@ -422,8 +416,7 @@ fn stdp_019_restore_rejects_stale_deleted_synapse_trace_entries() {
 
 #[test]
 fn stdp_020_empty_spike_set_advances_trace_bookkeeping_without_weight_change() {
-    let (mut graph, _, _, edge) =
-        one_edge(SynapsePolarity::Excitatory, 1.0, 1);
+    let (mut graph, _, _, edge) = one_edge(SynapsePolarity::Excitatory, 1.0, 1);
     let mut engine = StdpEngine::new(config()).unwrap();
     let report = tick(&mut engine, &mut graph, &[]);
     assert!(report.weight_updates.is_empty());
@@ -435,8 +428,7 @@ fn stdp_020_empty_spike_set_advances_trace_bookkeeping_without_weight_change() {
 fn stdp_021_tiny_tau_and_extreme_decay_remain_finite() {
     let mut cfg = config();
     cfg.tau_pre_steps = f64::MIN_POSITIVE;
-    let (mut graph, source, target, edge) =
-        one_edge(SynapsePolarity::Excitatory, 1.0, 1);
+    let (mut graph, source, target, edge) = one_edge(SynapsePolarity::Excitatory, 1.0, 1);
     let mut engine = StdpEngine::new(cfg).unwrap();
     tick(&mut engine, &mut graph, &[source]);
     let report = tick(&mut engine, &mut graph, &[target]);
