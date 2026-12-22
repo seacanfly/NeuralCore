@@ -611,8 +611,8 @@ impl RuntimeStateMigrationRegistry {
                 source.descriptor.state_schema_id.clone(),
                 source.descriptor.state_schema_version,
             ))
-            .ok_or(RuntimeStateMigrationError::InvalidRegistry(
-                "source validator is missing",
+            .ok_or(RuntimeStateMigrationError::UnknownSchemaVersion(
+                source.descriptor.state_schema_version,
             ))?;
         source_validator(&source.payload).map_err(|_| {
             RuntimeStateMigrationError::SourceValidationFailed {
