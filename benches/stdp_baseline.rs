@@ -442,7 +442,10 @@ fn peak_working_set_bytes() -> Option<u64> {
     if !output.status.success() {
         return None;
     }
-    String::from_utf8_lossy(&output.stdout).trim().parse::<u64>().ok()
+    String::from_utf8_lossy(&output.stdout)
+        .trim()
+        .parse::<u64>()
+        .ok()
 }
 
 #[cfg(not(any(target_os = "linux", windows)))]
