@@ -109,9 +109,9 @@ Transaction contract:
 - on any error, both graph weights and STDP trace state remain unchanged.
 
 Trace snapshot DTO contract:
-- expose a versioned, deterministic StdpEngineSnapshot DTO containing config identity, enabled state, last processed step and sorted per-synapse trace entries;
+- expose a versioned, deterministic StdpEngineSnapshot DTO containing config identity, enabled state, traces_initialized state, last processed step and sorted per-synapse trace entries;
 - strict restore validates every referenced SynapseId against the target graph and rejects duplicate, stale, missing/extra, non-finite or negative trace state; after the first processed step there is exactly one entry per live synapse;
-- this DTO is a module-state payload candidate; M06-001 does not alter M05 SnapshotCodec bytes or claim durable host integration.
+- schema-v2 uses traces_initialized to distinguish an initialized empty graph from a disabled/re-enabled engine that has not yet processed an enabled step; this DTO is a module-state payload candidate, and M06-001 does not alter M05 SnapshotCodec bytes or claim durable host integration.
 
 These semantics were frozen by accepted ADR-021, STDP-001..022 vectors and M06-001 Planning Gate; implementation and tests are required to preserve them.
 
