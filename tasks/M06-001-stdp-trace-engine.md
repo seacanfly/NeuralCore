@@ -58,9 +58,9 @@ Explicitly excluded:
 - changes to M05 snapshot wire bytes or M05 golden fingerprints;
 - claims that weight adaptation alone proves semantic learning.
 
-## 4. Frozen STDP semantics for Planning Gate review
+## 4. Accepted and frozen STDP semantics
 
-The implementation proposal uses discrete simulation steps (SimStep), not wall-clock timestamps. process_step requires step == graph.current_step() and strictly advances the engine's last processed step; the host calls it after all schedule_spike calls for that step and before drain_due(step+1).
+The implementation uses discrete simulation steps (SimStep), not wall-clock timestamps. process_step requires step == graph.current_step() and strictly advances the engine's last processed step; the host calls it after all schedule_spike calls for that step and before drain_due(step+1).
 
 For each synapse, maintain:
 - pre_trace and post_trace (finite, non-negative f64);
@@ -96,24 +96,24 @@ Weight rule:
 - tau_pre_steps and tau_post_steps are finite and strictly positive;
 - weight magnitude changes only; polarity and delay are preserved for excitatory and inhibitory synapses alike.
 
-Enable/disable proposal:
+Enable/disable semantics:
 - disabling plasticity clears all accumulated traces and produces no weight updates;
 - while disabled, steps may advance but no traces are accumulated;
 - re-enabling starts with empty traces, preventing latent pre-disable spikes from producing post-enable updates.
 
-Transaction proposal:
+Transaction contract:
 - compute all trace and weight changes in temporary state;
 - validate all target SynapseIds and all new weights before mutating the graph;
 - apply the batch atomically and increment graph mutation revision once only if one or more weights actually change;
 - commit the new trace state only after the graph batch succeeds;
 - on any error, both graph weights and STDP trace state remain unchanged.
 
-Persistence proposal:
+Trace snapshot DTO contract:
 - expose a versioned, deterministic StdpEngineSnapshot DTO containing config identity, enabled state, last processed step and sorted per-synapse trace entries;
-- strict restore validates every referenced SynapseId against the target graph and rejects duplicate, stale, non-finite or negative trace state;
+- strict restore validates every referenced SynapseId against the target graph and rejects duplicate, stale, missing/extra, non-finite or negative trace state; after the first processed step there is exactly one entry per live synapse;
 - this DTO is a module-state payload candidate; M06-001 does not alter M05 SnapshotCodec bytes or claim durable host integration.
 
-These are proposed planning decisions and become frozen only after ADR-021, vectors and the Planning Gate are accepted.
+These semantics were frozen by accepted ADR-021, STDP-001..022 vectors and M06-001 Planning Gate; implementation and tests are required to preserve them.
 
 ## 5. Required test vectors
 
