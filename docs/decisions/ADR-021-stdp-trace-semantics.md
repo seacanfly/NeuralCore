@@ -49,8 +49,6 @@ The host integration order for simulation step t is:
 
 STDP requires step == graph.current_step(). Updated weights affect only future schedule_spike calls; pending events already queued retain the signed current captured when scheduled.
 
-### Pair-based update and same-step ordering
-
 For a presynaptic spike at step t:
 
 \[
@@ -78,6 +76,7 @@ Therefore:
 
 - new_weight_na = clamp(old_weight_na + total_delta_na, w_min_na, w_max_na).
 - w_min_na >= 0; w_max_na >= w_min_na; all weights and bounds finite.
+- A touched synapse's current weight must already be within configured bounds; otherwise the step fails before mutation.
 - Computed non-finite deltas/weights fail before any mutation; they are not silently clamped.
 - The rule adjusts non-negative weight magnitude only.
 - Synapse polarity, delay, endpoints, ID, generation and topology are immutable under STDP.
