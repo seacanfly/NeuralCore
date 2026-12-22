@@ -475,7 +475,8 @@ fn stdp_snapshot_rejects_invalid_version_duplicate_and_nonfinite_trace() {
     ));
 
     let mut duplicate = snapshot.clone();
-    duplicate.traces.push(duplicate.traces[0]);
+    let first_trace = duplicate.traces[0];
+    duplicate.traces.push(first_trace);
     assert!(matches!(
         StdpEngine::restore(duplicate, &graph),
         Err(StdpError::InvalidTrace)
