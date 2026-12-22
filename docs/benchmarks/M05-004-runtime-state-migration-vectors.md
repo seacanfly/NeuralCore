@@ -1,7 +1,7 @@
 # M05-004 — Runtime Module State Migration Reference Vectors
 
 - Version: 0.1.0
-- Status: FROZEN; implementation active on feat/M05-004-runtime-state-migration. Vector tests are implemented; exact-head CI pending.
+- Status: FROZEN; RSM-001..025 executable integration coverage passed on exact implementation head 60d6390867574b8b8bd57dc71a8b6ed7337e7ff9 (Ubuntu 24.04 / Windows 2025).
 - Requirement: FR-017 runtime state migration foundation.
 - Related ADR: docs/decisions/ADR-020-runtime-module-state-migration.md.
 - Task Brief: tasks/M05-004-runtime-state-migration-foundation.md.
