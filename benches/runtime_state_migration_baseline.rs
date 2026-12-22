@@ -8,8 +8,7 @@ use std::time::{Duration, Instant};
 
 use neuralcore::{
     ModuleStateDescriptor, ModuleStateMigrationTarget, ModuleStatePackage,
-    RuntimeStateMigrationDefinition, RuntimeStateMigrationLimits,
-    RuntimeStateMigrationRegistry,
+    RuntimeStateMigrationDefinition, RuntimeStateMigrationLimits, RuntimeStateMigrationRegistry,
 };
 use sha2::{Digest, Sha256};
 
@@ -42,12 +41,20 @@ fn main() -> Result<(), Box<dyn Error>> {
             let source = ModuleStatePackage::new(source_descriptor, payload.clone())?;
             let target_version = 1 + steps;
             let target = ModuleStateMigrationTarget::new(
-                MODULE, INSTANCE, "2.0.0", CONTRACT, 1, 0, SCHEMA, target_version,
+                MODULE,
+                INSTANCE,
+                "2.0.0",
+                CONTRACT,
+                1,
+                0,
+                SCHEMA,
+                target_version,
             )?;
             let expected = transform(&payload, steps);
             let expected_hash = digest(&expected);
 
-            let check = registry.migrate(&source, &target, RuntimeStateMigrationLimits::default())?;
+            let check =
+                registry.migrate(&source, &target, RuntimeStateMigrationLimits::default())?;
             assert_eq!(check.payload(), expected);
             assert_eq!(check.report().output_sha256, expected_hash);
             assert_eq!(source.payload(), payload);
@@ -55,11 +62,8 @@ fn main() -> Result<(), Box<dyn Error>> {
             let mut samples = Vec::with_capacity(MEASURED);
             for iteration in 0..(WARM_UPS + MEASURED) {
                 let started = Instant::now();
-                let migrated = registry.migrate(
-                    &source,
-                    &target,
-                    RuntimeStateMigrationLimits::default(),
-                )?;
+                let migrated =
+                    registry.migrate(&source, &target, RuntimeStateMigrationLimits::default())?;
                 let elapsed = started.elapsed();
                 if iteration >= WARM_UPS {
                     samples.push(elapsed);
@@ -130,8 +134,7 @@ fn hex(input: &[u8; 32]) -> String {
 fn percentile(samples: &[Duration], quantile: f64) -> Duration {
     let mut ordered = samples.to_vec();
     ordered.sort_unstable();
-    let rank = ((quantile * ordered.len() as f64).ceil() as usize)
-        .clamp(1, ordered.len());
+    let rank = ((quantile * ordered.len() as f64).ceil() as usize).clamp(1, ordered.len());
     ordered[rank - 1]
 }
 
@@ -139,9 +142,10 @@ fn cpu_model() -> String {
     #[cfg(target_os = "linux")]
     {
         if let Ok(cpuinfo) = std::fs::read_to_string("/proc/cpuinfo") {
-            if let Some(model) = cpuinfo.lines().find_map(|line| {
-                line.strip_prefix("model name\t: ").map(str::to_owned)
-            }) {
+            if let Some(model) = cpuinfo
+                .lines()
+                .find_map(|line| line.strip_prefix("model name\t: ").map(str::to_owned))
+            {
                 return model.replace(',', ";");
             }
         }
