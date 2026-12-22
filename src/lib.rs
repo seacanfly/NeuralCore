@@ -39,7 +39,7 @@ pub use persistence::{
 };
 pub use runtime::{
     HARD_MAX_MIGRATION_STEPS, HARD_MAX_PAYLOAD_BYTES, MigratedModuleState, ModuleStateDescriptor,
-    ModuleStateMigrationError, ModuleStateMigrationReport, ModuleStateMigrationTarget,
+    RuntimeStateMigrationError, RuntimeStateMigrationReport, ModuleStateMigrationTarget,
     ModuleStatePackage, NeuralCore, RuntimeStateMigrationDefinition, RuntimeStateMigrationLimits,
     RuntimeStateMigrationPlan, RuntimeStateMigrationRegistry,
 };
