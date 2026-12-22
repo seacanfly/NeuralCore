@@ -226,7 +226,12 @@ fn run_fixture(synapses: usize, density: usize) -> Result<RunResult, Box<dyn Err
     }) {
         return Err(std::io::Error::other("STDP trace invariant failed").into());
     }
-    let final_state_sha256 = state_digest(&fixture.graph, &fixture.neurons, &snapshot.traces)?;
+    let final_state_sha256 = state_digest(
+        &fixture.graph,
+        &fixture.neurons,
+        &snapshot.traces,
+        snapshot.traces_initialized,
+    )?;
     Ok(RunResult {
         p50_ms: percentile(&mut latencies.clone(), 0.50),
         p95_ms: percentile(&mut latencies, 0.95),
@@ -277,8 +282,10 @@ fn state_digest(
     graph: &SparseGraph,
     neurons: &[neuralcore::NeuronId],
     traces: &[neuralcore::StdpTraceSnapshot],
+    traces_initialized: bool,
 ) -> Result<String, Box<dyn Error>> {
     let mut hash = Sha256::new();
+    hash.update([u8::from(traces_initialized)]);
     for neuron in neurons {
         for synapse in graph.outgoing_synapses(*neuron)? {
             hash.update(synapse.id.slot().to_le_bytes());
