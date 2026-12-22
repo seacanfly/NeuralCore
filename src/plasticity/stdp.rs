@@ -221,13 +221,13 @@ impl StdpEngine {
                 requested: step,
             });
         }
-        if let Some(previous) = self.last_processed_step {
-            if step <= previous {
-                return Err(StdpError::StepNotIncreasing {
-                    previous,
-                    requested: step,
-                });
-            }
+        if let Some(previous) = self.last_processed_step
+            && step <= previous
+        {
+            return Err(StdpError::StepNotIncreasing {
+                previous,
+                requested: step,
+            });
         }
 
         let mut spike_set = BTreeSet::new();
