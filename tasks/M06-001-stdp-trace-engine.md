@@ -90,6 +90,7 @@ Consequences:
 
 Weight rule:
 - new_weight_na = clamp(old_weight_na + total_delta_na, w_min_na, w_max_na);
+- a touched synapse's existing weight must already be inside configured bounds; otherwise reject the whole step before mutation.
 - bounds are finite, w_min_na >= 0 and w_max_na >= w_min_na;
 - a_plus_na and a_minus_na are finite and non-negative;
 - tau_pre_steps and tau_post_steps are finite and strictly positive;
