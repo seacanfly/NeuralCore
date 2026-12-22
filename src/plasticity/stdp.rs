@@ -320,12 +320,14 @@ impl StdpEngine {
                 if !new_weight.is_finite() {
                     return Err(StdpError::NumericalOverflow);
                 }
-                updates.push(StdpWeightUpdate {
-                    synapse_id: synapse.id,
-                    old_weight_na: synapse.weight_na,
-                    new_weight_na: new_weight,
-                    delta_na: delta,
-                });
+                if delta != 0.0 {
+                    updates.push(StdpWeightUpdate {
+                        synapse_id: synapse.id,
+                        old_weight_na: synapse.weight_na,
+                        new_weight_na: new_weight,
+                        delta_na: delta,
+                    });
+                }
             }
         }
 
