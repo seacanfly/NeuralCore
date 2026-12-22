@@ -3,7 +3,7 @@
 - Task ID: M06-001
 - Milestone: M06 — Fixed-Topology Synaptic Plasticity
 - Risk level: R2
-- Planning status: PLANNING GATE ACCEPTED; source implementation remains locked until planning PR #62 is merged and final exact-head checks pass.
+- Implementation status: IN_PROGRESS on feat/M06-001-stdp-trace-engine; planning PR #62 merged as 104500b2188c30b5e1b4a10811fedecca4645ecc.
 - Requirements: FR-005 (STDP foundation); NFR-001 deterministic state transitions; NFR-002 numerical validity; NFR-003 bounded work/state; NFR-006 observability.
 - Dependencies: M03 graph/synapse/event scheduler ACCEPTED; M05 aggregate persistence/snapshot/recovery/migration Gate ACCEPTED.
 - Planning branch: plan/M06-001-stdp-trace-engine.
@@ -173,9 +173,9 @@ Dedicated benchmark: benches/stdp_baseline.rs.
 
 ## 9. Planning evidence
 
-- ADR-021: docs/decisions/ADR-021-stdp-trace-semantics.md (PROPOSED).
-- Reference vectors: docs/benchmarks/M06-001-stdp-trace-vectors.md STDP-001..022 (PROPOSED).
-- Benchmark specification: docs/benchmarks/M06-001-stdp-trace-benchmark.md v0.1.0 (PROPOSED).
+- ADR-021: docs/decisions/ADR-021-stdp-trace-semantics.md (ACCEPTED).
+- Reference vectors: docs/benchmarks/M06-001-stdp-trace-vectors.md STDP-001..022 (FROZEN; all 22 mapped to tests/stdp.rs).
+- Benchmark specification: docs/benchmarks/M06-001-stdp-trace-benchmark.md v0.1.0 (FROZEN; benches/stdp_baseline.rs registered in CI).
 - Planning Verifier: docs/gates/M06-001_PLANNING_VERIFIER_REVIEW_2026-12-23.md — PASS WITH EXECUTION-INDEPENDENCE LIMITATION.
-- Planning Gate record: docs/gates/M06-001_PLANNING_GATE_REVIEW_2026-12-23.md — pending exact-head Documentation CI.
-- Planning Gate ACCEPTED on exact head e277a8fe1e2a3d17ae5be987fa07fcd5eb66ddf8; Documentation CI #51136774886 and Rust CI #51136774850 PASS. Source implementation remains locked until planning PR #62 merge.
+- Planning Gate record: docs/gates/M06-001_PLANNING_GATE_REVIEW_2026-12-23.md — ACCEPTED.
+- Planning Gate ACCEPTED; planning PR #62 merged as 104500b2188c30b5e1b4a10811fedecca4645ecc. Implementation may proceed on isolated branch feat/M06-001-stdp-trace-engine.
