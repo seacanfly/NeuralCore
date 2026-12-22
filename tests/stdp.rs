@@ -105,7 +105,7 @@ fn stdp_002_causal_pre_before_post_matches_analytic_reference() {
         tick(&mut engine, &mut graph, &[]);
     }
     let report = tick(&mut engine, &mut graph, &[target]);
-    close(report.weight_updates[0].delta_na, 0.07788007830714050);
+    close(report.weight_updates[0].delta_na, 0.077_880_078_307_140_5);
     close(graph.synapse(edge).unwrap().weight_na, 1.0778800783071405);
 }
 
