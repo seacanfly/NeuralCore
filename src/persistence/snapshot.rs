@@ -1571,19 +1571,14 @@ mod tests {
             membrane_resistance_mohm: 100.0,
             refractory_period_ms: 2.0,
         };
-        let models = BTreeMap::from([(
-            live,
-            LifNeuron::new(parameters, -65.0, 0.0).unwrap(),
-        )]);
+        let models = BTreeMap::from([(live, LifNeuron::new(parameters, -65.0, 0.0).unwrap())]);
         let encoded = SnapshotCodec::encode(&config, &graph, &models, 3).unwrap();
         let mut payload: serde_json::Value =
             serde_json::from_slice(&encoded[HEADER_LEN..]).unwrap();
         payload["graph"]["neuron_allocator"]["slots"][0]["generation"] =
             serde_json::json!(u32::MAX);
-        payload["graph"]["neuron_allocator"]["slots"][0]["occupied"] =
-            serde_json::json!(false);
-        payload["graph"]["neuron_allocator"]["slots"][0]["retired"] =
-            serde_json::json!(true);
+        payload["graph"]["neuron_allocator"]["slots"][0]["occupied"] = serde_json::json!(false);
+        payload["graph"]["neuron_allocator"]["slots"][0]["retired"] = serde_json::json!(true);
         let payload = serde_json::to_vec(&payload).unwrap();
         let source = rebuild_with_payload(encoded[..HEADER_LEN].to_vec(), &payload);
 
@@ -1630,9 +1625,7 @@ mod tests {
         graph.schedule_spike(source_b, SimStep::ZERO).unwrap();
         assert_eq!(graph.drain_due(SimStep::new(1)).unwrap().len(), 1);
         assert_eq!(graph.drain_due(SimStep::new(2)).unwrap().len(), 1);
-        graph
-            .schedule_spike(target_c, SimStep::new(2))
-            .unwrap();
+        graph.schedule_spike(target_c, SimStep::new(2)).unwrap();
 
         let parameters_a = LifParameters {
             dt_ms: 1.0,
@@ -1671,18 +1664,9 @@ mod tests {
             refractory_period_ms: 0.0,
         };
         let mut models = BTreeMap::from([
-            (
-                source_a,
-                LifNeuron::new(parameters_a, -65.0, 0.25).unwrap(),
-            ),
-            (
-                source_b,
-                LifNeuron::new(parameters_b, -60.0, 2.25).unwrap(),
-            ),
-            (
-                target_c,
-                LifNeuron::new(parameters_c, -61.0, 5.5).unwrap(),
-            ),
+            (source_a, LifNeuron::new(parameters_a, -65.0, 0.25).unwrap()),
+            (source_b, LifNeuron::new(parameters_b, -60.0, 2.25).unwrap()),
+            (target_c, LifNeuron::new(parameters_c, -61.0, 5.5).unwrap()),
             (
                 target_d,
                 LifNeuron::new(parameters_d, -64.0, 9.125).unwrap(),
