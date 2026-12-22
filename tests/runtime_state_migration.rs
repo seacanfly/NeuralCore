@@ -672,7 +672,7 @@ fn runtime_state_migration_report_never_contains_payload() {
     let output = run(&source(1, V1), 2);
     let report = format!("{:?}", output.report());
     assert!(!report.contains("alpha"));
-    assert!(!report.contains("count"));
+    assert!(!report.contains(r#"{"count":7"#));
     assert!(report.contains("source_runtime_generation: 7"));
     assert!(report.contains("counter-state-v1-to-v2"));
 }
