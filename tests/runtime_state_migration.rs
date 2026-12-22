@@ -865,20 +865,36 @@ fn runtime_state_migration_isolates_concurrent_module_instances() {
     }
 }
 
-
 #[test]
 fn runtime_state_migration_registry_freezes_after_successful_validation() {
     let mut registry = registry();
     registry.validate().unwrap();
     assert!(matches!(
-        registry.register_validator("org.neuralcore.other", "org.neuralcore.other.state", 1, |_| Ok(())),
-        Err(RuntimeStateMigrationError::InvalidRegistry("registry is frozen"))
+        registry.register_validator(
+            "org.neuralcore.other",
+            "org.neuralcore.other.state",
+            1,
+            |_| Ok(())
+        ),
+        Err(RuntimeStateMigrationError::InvalidRegistry(
+            "registry is frozen"
+        ))
     ));
     assert!(matches!(
-        registry.register_migration(RuntimeStateMigrationDefinition::new(
-            "late-edge", "org.neuralcore.other", "org.neuralcore.other.state", 1, 2, |bytes| Ok(bytes.to_vec()),
-        ).unwrap()),
-        Err(RuntimeStateMigrationError::InvalidRegistry("registry is frozen"))
+        registry.register_migration(
+            RuntimeStateMigrationDefinition::new(
+                "late-edge",
+                "org.neuralcore.other",
+                "org.neuralcore.other.state",
+                1,
+                2,
+                |bytes| Ok(bytes.to_vec()),
+            )
+            .unwrap()
+        ),
+        Err(RuntimeStateMigrationError::InvalidRegistry(
+            "registry is frozen"
+        ))
     ));
 }
 
