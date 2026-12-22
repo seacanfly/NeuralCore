@@ -1,7 +1,7 @@
 # M06-001 STDP Benchmark Specification
 
 - Version: 0.1.0.
-- Status: PROPOSED; freeze before implementation benchmark execution.
+- Status: FROZEN for implementation after M06-001 Planning Gate ACCEPTED; benchmark NOT RUN until implementation PR exact-head CI passes.
 - Task: M06-001.
 - Benchmark: benches/stdp_baseline.rs.
 - Purpose: measure deterministic per-step STDP update cost and state growth, not biological learning quality.
