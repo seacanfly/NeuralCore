@@ -98,7 +98,7 @@ For a single post spike followed by a pre spike after delta steps:
 | STDP-015 | stdp_015_disable_clears_traces_and_prevents_latent_learning |
 | STDP-016 | stdp_016_failed_step_preserves_all_weights_and_engine_trace_state; atomic_weight_batch_validates_every_entry_before_mutation (src/graph/sparse.rs unit test) |
 | STDP-017 | stdp_017_fixed_sequence_replay_is_bit_deterministic |
-| STDP-018 | stdp_018_snapshot_restore_continuation_is_equivalent |
+| STDP-018 | stdp_018_snapshot_restore_continuation_is_equivalent; stdp_snapshot_rejects_invalid_version_duplicate_and_nonfinite_trace (includes missing live-synapse entry) |
 | STDP-019 | stdp_019_restore_rejects_stale_deleted_synapse_trace_entries |
 | STDP-020 | stdp_020_empty_spike_set_advances_trace_bookkeeping_without_weight_change (empty and unrelated-spike/no-eligible cases) |
 | STDP-021 | stdp_021_tiny_tau_and_extreme_decay_remain_finite (including SimStep overflow boundary) |
