@@ -3,7 +3,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use neuralcore::{
     HARD_MAX_MIGRATION_STEPS, HARD_MAX_PAYLOAD_BYTES, ModuleStateDescriptor,
-    ModuleStateMigrationError, ModuleStateMigrationTarget, ModuleStatePackage,
+    RuntimeStateMigrationError, ModuleStateMigrationTarget, ModuleStatePackage,
     RuntimeStateMigrationDefinition, RuntimeStateMigrationLimits, RuntimeStateMigrationRegistry,
 };
 use serde_json::Value;
@@ -241,7 +241,7 @@ fn runtime_state_migration_rejects_module_identity_mismatches() {
     );
     assert!(matches!(
         registry().migrate(&input, &wrong_module, Default::default()),
-        Err(ModuleStateMigrationError::IdentityMismatch("module_id"))
+        Err(RuntimeStateMigrationError::IdentityMismatch("module_id"))
     ));
     let wrong_instance = target(
         MODULE,
@@ -255,7 +255,7 @@ fn runtime_state_migration_rejects_module_identity_mismatches() {
     );
     assert!(matches!(
         registry().migrate(&input, &wrong_instance, Default::default()),
-        Err(ModuleStateMigrationError::IdentityMismatch(
+        Err(RuntimeStateMigrationError::IdentityMismatch(
             "module_instance_id"
         ))
     ));
@@ -276,19 +276,19 @@ fn runtime_state_migration_rejects_contract_identity_and_version_mismatches() {
     );
     assert!(matches!(
         registry().migrate(&input, &wrong_id, Default::default()),
-        Err(ModuleStateMigrationError::IdentityMismatch("contract_id"))
+        Err(RuntimeStateMigrationError::IdentityMismatch("contract_id"))
     ));
     let wrong_major = target(MODULE, INSTANCE, "2.0.0", CONTRACT, 2, 0, SCHEMA, 2);
     assert!(matches!(
         registry().migrate(&input, &wrong_major, Default::default()),
-        Err(ModuleStateMigrationError::IdentityMismatch(
+        Err(RuntimeStateMigrationError::IdentityMismatch(
             "contract_major"
         ))
     ));
     let wrong_minor = target(MODULE, INSTANCE, "2.0.0", CONTRACT, 1, 1, SCHEMA, 2);
     assert!(matches!(
         registry().migrate(&input, &wrong_minor, Default::default()),
-        Err(ModuleStateMigrationError::IdentityMismatch(
+        Err(RuntimeStateMigrationError::IdentityMismatch(
             "contract_minor"
         ))
     ));
@@ -309,7 +309,7 @@ fn runtime_state_migration_rejects_unrelated_schema_lineage() {
     );
     assert!(matches!(
         registry().migrate(&input, &wrong_schema, Default::default()),
-        Err(ModuleStateMigrationError::IdentityMismatch(
+        Err(RuntimeStateMigrationError::IdentityMismatch(
             "state_schema_id"
         ))
     ));
@@ -321,13 +321,13 @@ fn runtime_state_migration_fails_closed_for_missing_paths_and_unknown_versions()
     let missing = target(MODULE, INSTANCE, "2.0.0", CONTRACT, 1, 0, SCHEMA, 4);
     assert!(matches!(
         registry().migrate(&input, &missing, Default::default()),
-        Err(ModuleStateMigrationError::MissingMigrationPath { .. })
+        Err(RuntimeStateMigrationError::MissingMigrationPath { .. })
     ));
     let unknown_source = source(4, b"opaque");
     let target = target(MODULE, INSTANCE, "2.0.0", CONTRACT, 1, 0, SCHEMA, 4);
     assert!(matches!(
         registry().migrate(&unknown_source, &target, Default::default()),
-        Err(ModuleStateMigrationError::InvalidRegistry(_))
+        Err(RuntimeStateMigrationError::InvalidRegistry(_))
     ));
 }
 
@@ -339,7 +339,7 @@ fn runtime_state_migration_registry_rejects_duplicate_ids_edges_and_validators()
         .unwrap();
     assert!(matches!(
         duplicate_validator.register_validator(MODULE, SCHEMA, 1, |_| Ok(())),
-        Err(ModuleStateMigrationError::InvalidRegistry(_))
+        Err(RuntimeStateMigrationError::InvalidRegistry(_))
     ));
 
     let mut duplicate_id = registry();
@@ -354,7 +354,7 @@ fn runtime_state_migration_registry_rejects_duplicate_ids_edges_and_validators()
     .unwrap();
     assert!(matches!(
         duplicate_id.register_migration(repeated),
-        Err(ModuleStateMigrationError::InvalidRegistry(_))
+        Err(RuntimeStateMigrationError::InvalidRegistry(_))
     ));
 
     let mut duplicate_edge = registry();
@@ -369,7 +369,7 @@ fn runtime_state_migration_registry_rejects_duplicate_ids_edges_and_validators()
     .unwrap();
     assert!(matches!(
         duplicate_edge.register_migration(repeated_edge),
-        Err(ModuleStateMigrationError::InvalidRegistry(_))
+        Err(RuntimeStateMigrationError::InvalidRegistry(_))
     ));
 }
 
@@ -414,7 +414,7 @@ fn runtime_state_migration_rejects_paths_longer_than_eight_steps() {
     }
     assert!(matches!(
         registry.plan(MODULE, SCHEMA, 1, 10, HARD_MAX_MIGRATION_STEPS),
-        Err(ModuleStateMigrationError::PathTooLong { max_steps: 8 })
+        Err(RuntimeStateMigrationError::PathTooLong { max_steps: 8 })
     ));
 }
 
@@ -434,7 +434,7 @@ fn runtime_state_migration_rejects_source_checksum_mismatch_before_callbacks() {
         registry
             .migrate(&bad, &target_v(1), Default::default())
             .unwrap_err(),
-        ModuleStateMigrationError::ChecksumMismatch
+        RuntimeStateMigrationError::ChecksumMismatch
     );
     assert_eq!(calls.load(Ordering::SeqCst), 0);
 }
@@ -468,7 +468,7 @@ fn runtime_state_migration_validates_source_before_conversion() {
         .unwrap();
     assert!(matches!(
         registry.migrate(&source(1, V1), &target_v(2), Default::default()),
-        Err(ModuleStateMigrationError::SourceValidationFailed { .. })
+        Err(RuntimeStateMigrationError::SourceValidationFailed { .. })
     ));
     assert_eq!(converted.load(Ordering::SeqCst), 0);
 }
@@ -499,7 +499,7 @@ fn runtime_state_migration_validates_every_output_and_preserves_source() {
         .unwrap();
     assert!(matches!(
         registry.migrate(&input, &target_v(2), Default::default()),
-        Err(ModuleStateMigrationError::TargetValidationFailed {
+        Err(RuntimeStateMigrationError::TargetValidationFailed {
             schema_version: 2,
             ..
         })
@@ -533,7 +533,7 @@ fn runtime_state_migration_propagates_step_error_without_mutating_source() {
         .unwrap();
     assert!(matches!(
         registry.migrate(&input, &target_v(2), Default::default()),
-        Err(ModuleStateMigrationError::MigrationStepFailed { .. })
+        Err(RuntimeStateMigrationError::MigrationStepFailed { .. })
     ));
     assert_eq!(input, original);
 }
@@ -543,7 +543,7 @@ fn runtime_state_migration_enforces_input_and_intermediate_size_limits() {
     let small_limits = RuntimeStateMigrationLimits::new(8, 8).unwrap();
     assert!(matches!(
         registry().migrate(&source(1, V1), &target_v(2), small_limits),
-        Err(ModuleStateMigrationError::PayloadTooLarge {
+        Err(RuntimeStateMigrationError::PayloadTooLarge {
             stage: "source",
             ..
         })
@@ -567,7 +567,7 @@ fn runtime_state_migration_enforces_input_and_intermediate_size_limits() {
     let limits = RuntimeStateMigrationLimits::new(16, 8).unwrap();
     assert!(matches!(
         expanding.migrate(&source(1, b"small"), &target_v(2), limits),
-        Err(ModuleStateMigrationError::PayloadTooLarge {
+        Err(RuntimeStateMigrationError::PayloadTooLarge {
             stage: "intermediate output",
             ..
         })
@@ -577,7 +577,7 @@ fn runtime_state_migration_enforces_input_and_intermediate_size_limits() {
         ModuleStatePackage::new(descriptor(1), vec![0; HARD_MAX_PAYLOAD_BYTES + 1]).unwrap();
     assert!(matches!(
         registry().migrate(&oversized, &target_v(1), Default::default()),
-        Err(ModuleStateMigrationError::PayloadTooLarge {
+        Err(RuntimeStateMigrationError::PayloadTooLarge {
             stage: "source",
             ..
         })
@@ -614,7 +614,7 @@ fn runtime_state_migration_rejects_invalid_descriptors_and_limits() {
     assert!(RuntimeStateMigrationLimits::new(1, HARD_MAX_MIGRATION_STEPS + 1).is_err());
     assert!(matches!(
         registry().plan(MODULE, SCHEMA, 1, 2, HARD_MAX_MIGRATION_STEPS + 1),
-        Err(ModuleStateMigrationError::InvalidLimits)
+        Err(RuntimeStateMigrationError::InvalidLimits)
     ));
     let too_long_id = "a".repeat(129);
     assert!(
@@ -820,7 +820,7 @@ fn runtime_state_migration_checksum_failure_precedes_all_callbacks() {
         registry
             .migrate(&corrupt, &target_v(2), Default::default())
             .unwrap_err(),
-        ModuleStateMigrationError::ChecksumMismatch
+        RuntimeStateMigrationError::ChecksumMismatch
     );
     assert_eq!(validator_calls.load(Ordering::SeqCst), 0);
     assert_eq!(converter_calls.load(Ordering::SeqCst), 0);
