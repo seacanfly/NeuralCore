@@ -1508,6 +1508,52 @@ mod tests {
     }
 
     #[test]
+    fn migration_preserves_reused_neuron_ids_and_pending_graph_state() {
+        let config = CoreConfig::new("reused-id-migration").unwrap();
+        let mut graph = SparseGraph::new();
+        let first = graph.add_neuron().unwrap();
+        let removed = graph.add_neuron().unwrap();
+        graph.remove_neuron(removed).unwrap();
+        let reused = graph.add_neuron().unwrap();
+        assert_eq!(reused.slot(), removed.slot());
+        assert_eq!(reused.generation(), removed.generation() + 1);
+        graph
+            .add_synapse(first, reused, SynapsePolarity::Excitatory, 0.75, 3)
+            .unwrap();
+        graph.schedule_spike(first, SimStep::ZERO).unwrap();
+
+        let parameters = LifParameters {
+            dt_ms: 1.0,
+            tau_m_ms: 10.0,
+            resting_potential_mv: -65.0,
+            reset_potential_mv: -65.0,
+            threshold_potential_mv: -50.0,
+            membrane_resistance_mohm: 100.0,
+            refractory_period_ms: 2.0,
+        };
+        let models = BTreeMap::from([
+            (first, LifNeuron::new(parameters, -65.0, 0.0).unwrap()),
+            (reused, LifNeuron::new(parameters, -64.0, 1.0).unwrap()),
+        ]);
+        let source = SnapshotCodec::encode(&config, &graph, &models, 1).unwrap();
+
+        let migrated =
+            SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
+        let expected =
+            SnapshotCodec::encode_current(&config, &graph, &models, 1).unwrap();
+        assert_eq!(migrated.bytes, expected);
+
+        let restored = SnapshotCodec::decode(&migrated.bytes).unwrap();
+        assert_eq!(
+            format!("{:?}", restored.graph.snapshot().unwrap()),
+            format!("{:?}", graph.snapshot().unwrap())
+        );
+        assert!(restored.graph.query_neuron(removed).is_err());
+        assert!(restored.graph.query_neuron(reused).is_ok());
+        assert_eq!(restored.lif_neurons.len(), 2);
+    }
+
+    #[test]
     fn migration_repeats_the_same_v1_input_deterministically() {
         let source = encoded_fixture();
         let first = SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
