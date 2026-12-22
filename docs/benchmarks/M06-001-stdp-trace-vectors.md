@@ -72,7 +72,7 @@ For a single post spike followed by a pre spike after delta steps:
 
 - Source graph topology and IDs are unchanged.
 - A failed step changes neither graph weights nor engine trace state.
-- Graph revision increments once for a successful non-empty batch and not at all for an empty batch.
+- Graph revision increments once if a successful batch changes one or more weights; empty or all-no-op batches do not advance the revision.
 - The STDP snapshot is sorted by (synapse slot, generation), contains no duplicate ID and rejects unknown fields/versions.
 - Already scheduled events retain the signed current captured at schedule time; updated weights apply only to future scheduling.
 - Self-loop synapses are supported; first same-step event has zero delta and increments both traces.
