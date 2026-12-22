@@ -1,7 +1,7 @@
 # M06-001 STDP Benchmark Specification
 
 - Version: 0.1.0.
-- Status: FROZEN; implementation benchmark harness added, exact fixture hashes and event counts are asserted at runtime; benchmark NOT YET RUN.
+- Status: FROZEN; implementation benchmark executed successfully on Ubuntu 24.04 and Windows 2025 in Rust CI #51157757673.
 - Task: M06-001.
 - Benchmark: benches/stdp_baseline.rs.
 - Purpose: measure deterministic per-step STDP update cost and state growth, not biological learning quality.
