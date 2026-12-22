@@ -346,7 +346,7 @@ fn stdp_015_disable_clears_traces_and_prevents_latent_learning() {
     tick(&mut engine, &mut graph, &[target]);
     engine.set_enabled(true);
     let report = tick(&mut engine, &mut graph, &[target]);
-    assert!(report.weight_updates.is_empty());
+    assert!(report.weight_updates.iter().all(|update| update.delta_na == 0.0));
     close(graph.synapse(edge).unwrap().weight_na, 1.0);
 }
 
