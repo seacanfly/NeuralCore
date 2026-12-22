@@ -6,6 +6,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::error::Error;
 use std::fmt::{Display, Formatter};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
 use sha2::{Digest, Sha256};
@@ -447,6 +448,7 @@ pub struct RuntimeStateMigrationRegistry {
     validators: BTreeMap<(String, String, u16), Validator>,
     migrations: BTreeMap<(String, String, u16), RuntimeStateMigrationDefinition>,
     migration_ids: BTreeSet<String>,
+    sealed: AtomicBool,
 }
 
 impl RuntimeStateMigrationRegistry {
@@ -464,6 +466,9 @@ impl RuntimeStateMigrationRegistry {
     where
         F: Fn(&[u8]) -> Result<(), String> + Send + Sync + 'static,
     {
+        if self.sealed.load(Ordering::Acquire) {
+            return Err(RuntimeStateMigrationError::InvalidRegistry("registry is frozen"));
+        }
         let module_id = module_id.into();
         let state_schema_id = state_schema_id.into();
         validate_identifier(&module_id, "module_id")?;
@@ -487,6 +492,9 @@ impl RuntimeStateMigrationRegistry {
         &mut self,
         definition: RuntimeStateMigrationDefinition,
     ) -> Result<(), RuntimeStateMigrationError> {
+        if self.sealed.load(Ordering::Acquire) {
+            return Err(RuntimeStateMigrationError::InvalidRegistry("registry is frozen"));
+        }
         let key = (
             definition.module_id.clone(),
             definition.state_schema_id.clone(),
@@ -527,6 +535,7 @@ impl RuntimeStateMigrationRegistry {
                 ));
             }
         }
+        self.sealed.store(true, Ordering::Release);
         Ok(())
     }
 
