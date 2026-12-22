@@ -176,4 +176,6 @@ Dedicated benchmark: benches/stdp_baseline.rs.
 - ADR-021: docs/decisions/ADR-021-stdp-trace-semantics.md (PROPOSED).
 - Reference vectors: docs/benchmarks/M06-001-stdp-trace-vectors.md STDP-001..022 (PROPOSED).
 - Benchmark specification: docs/benchmarks/M06-001-stdp-trace-benchmark.md v0.1.0 (PROPOSED).
+- Planning Verifier: docs/gates/M06-001_PLANNING_VERIFIER_REVIEW_2026-12-23.md — PASS WITH EXECUTION-INDEPENDENCE LIMITATION.
+- Planning Gate record: docs/gates/M06-001_PLANNING_GATE_REVIEW_2026-12-23.md — pending exact-head Documentation CI.
 - Source implementation remains locked until the exact planning PR head passes Documentation CI and the M06-001 Planning Gate is ACCEPTED.
