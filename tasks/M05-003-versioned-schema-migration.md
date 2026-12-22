@@ -119,7 +119,7 @@ The v1 control fingerprint was reproduced before freezing the v2 target. Rust/Se
 
 Current added/updated test names:
 - migration_preserves_reused_neuron_ids_and_pending_graph_state
-- migration_preserves_retired_neuron_allocator_slots
+- migration_preserves_retired_neuron_and_synapse_allocator_slots
 - migration_preserves_weighted_delayed_events_and_distinct_lif_states
 - migration_rejects_unknown_v1_fields_after_checksum_passes
 - migration_fails_closed_for_unsupported_format_and_future_schema
