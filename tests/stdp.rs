@@ -498,8 +498,7 @@ fn stdp_snapshot_rejects_invalid_version_duplicate_and_nonfinite_trace() {
 
 #[test]
 fn stdp_010_computed_overflow_is_rejected_before_graph_or_trace_commit() {
-    let (mut graph, source, target, edge) =
-        one_edge(SynapsePolarity::Excitatory, 1.0, 1);
+    let (mut graph, source, target, edge) = one_edge(SynapsePolarity::Excitatory, 1.0, 1);
     let mut engine = StdpEngine::new(config()).unwrap();
     engine
         .process_step(&mut graph, SimStep::ZERO, &[source])
