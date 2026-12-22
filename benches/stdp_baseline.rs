@@ -37,8 +37,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         std::env::consts::OS,
         std::env::consts::ARCH,
         cpu_model(),
-        total_ram_bytes()
-            .map_or_else(|| "unavailable".to_owned(), |bytes| bytes.to_string())
+        total_ram_bytes().map_or_else(|| "unavailable".to_owned(), |bytes| bytes.to_string())
     );
     println!("rustc={}", command_version("rustc"));
     println!("cargo={}", command_version("cargo"));
@@ -49,10 +48,15 @@ fn main() -> Result<(), Box<dyn Error>> {
             let first = run_fixture(synapses, density)?;
             let second = run_fixture(synapses, density)?;
             if first.final_state_sha256 != second.final_state_sha256 {
-                return Err(std::io::Error::other("same-platform final-state replay digest mismatch").into());
+                return Err(std::io::Error::other(
+                    "same-platform final-state replay digest mismatch",
+                )
+                .into());
             }
             if first.final_topology_sha256 != second.final_topology_sha256 {
-                return Err(std::io::Error::other("same-platform topology replay digest mismatch").into());
+                return Err(
+                    std::io::Error::other("same-platform topology replay digest mismatch").into(),
+                );
             }
             let fixture = build_fixture(synapses, density)?;
             if fixture.fixture_sha256 != expected_fixture_hash(synapses, density)
@@ -63,8 +67,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                     fixture.spike_event_count, fixture.fixture_sha256
                 )).into());
             }
-            let measured_seconds =
-                first.p50_ms * MEASURED_STEPS as f64 / 1_000.0;
+            let measured_seconds = first.p50_ms * MEASURED_STEPS as f64 / 1_000.0;
             let event_throughput = if measured_seconds > 0.0 {
                 first.measured_events as f64 / measured_seconds
             } else {
@@ -188,8 +191,7 @@ fn run_fixture(synapses: usize, density: usize) -> Result<RunResult, Box<dyn Err
             .iter()
             .enumerate()
             .filter_map(|(slot, neuron)| {
-                selects_spike(SEED, step, slot as u32, fixture.density_percent)
-                    .then_some(*neuron)
+                selects_spike(SEED, step, slot as u32, fixture.density_percent).then_some(*neuron)
             })
             .collect();
         let started = Instant::now();
@@ -235,9 +237,7 @@ fn run_fixture(synapses: usize, density: usize) -> Result<RunResult, Box<dyn Err
 }
 
 fn selects_spike(seed: u64, step: u64, neuron_slot: u32, density: usize) -> bool {
-    let mut value = seed
-        ^ step.wrapping_mul(0x9E37_79B9_7F4A_7C15)
-        ^ u64::from(neuron_slot);
+    let mut value = seed ^ step.wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ u64::from(neuron_slot);
     value ^= value >> 12;
     value ^= value << 25;
     value ^= value >> 27;
@@ -351,7 +351,9 @@ fn cpu_model() -> String {
         .and_then(|text| {
             text.lines().find_map(|line| {
                 line.strip_prefix("model name").and_then(|value| {
-                    value.split_once(':').map(|(_, name)| name.trim().to_owned())
+                    value
+                        .split_once(':')
+                        .map(|(_, name)| name.trim().to_owned())
                 })
             })
         })
@@ -387,7 +389,11 @@ fn total_ram_bytes() -> Option<u64> {
         .lines()
         .find_map(|line| {
             let rest = line.strip_prefix("MemTotal:")?;
-            rest.split_whitespace().next()?.parse::<u64>().ok()?.checked_mul(1024)
+            rest.split_whitespace()
+                .next()?
+                .parse::<u64>()
+                .ok()?
+                .checked_mul(1024)
         })
 }
 
@@ -405,7 +411,10 @@ fn total_ram_bytes() -> Option<u64> {
     if !output.status.success() {
         return None;
     }
-    String::from_utf8_lossy(&output.stdout).trim().parse::<u64>().ok()
+    String::from_utf8_lossy(&output.stdout)
+        .trim()
+        .parse::<u64>()
+        .ok()
 }
 
 #[cfg(not(any(target_os = "linux", windows)))]
