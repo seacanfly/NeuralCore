@@ -1237,6 +1237,8 @@ impl NeuronStateSnapshot {
 
 #[cfg(test)]
 mod tests {
+    use crate::{SimStep, SynapsePolarity};
+
     use super::*;
 
     fn encoded_fixture() -> Vec<u8> {
