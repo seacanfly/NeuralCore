@@ -33,6 +33,7 @@ Common descriptor:
 - contract_major/minor: 1/0
 - state_schema_id: org.neuralcore.test.counter.state
 - state_revision: 42
+- source_runtime_generation: 7
 
 Canonical payloads (exact UTF-8 bytes, no trailing newline):
 
@@ -74,8 +75,9 @@ These are test-only built-in functions. The schema validators must reject unknow
 | RSM-020 | Duplicate validator for one schema version | Invalid registry | Registry rejects duplicate registration |
 | RSM-021 | Empty/invalid IDs, invalid identifier characters/lengths, empty/oversized implementation version or zero state-schema version | Invalid descriptor | Reject before path resolution |
 | RSM-022 | Two module instances migrated concurrently/sequentially | Isolation | No state or metadata cross-contamination |
-| RSM-023 | Audit receipt inspection | Redaction | Contains IDs, versions, ordered migration IDs, sizes and hashes; never payload |
+| RSM-023 | Audit receipt inspection | Redaction | Contains IDs, versions, source runtime generation, ordered migration IDs, sizes and hashes; never payload |
 | RSM-024 | Target implementation version changes while state schema advances | Descriptor transition | Target implementation metadata is applied; module/instance/contract/state revision preserved |
+| RSM-025 | Source package came from runtime generation 7 | Migration receipt | source_runtime_generation=7 is retained; no target runtime generation is allocated |
 
 ## 4. Golden fixture freeze
 
@@ -100,3 +102,4 @@ The exact fixture bytes, lengths and SHA-256 values are frozen above. The planni
 | RSM-022 | runtime_state_migration_isolates_module_instances |
 | RSM-023 | runtime_state_migration_report_never_contains_payload |
 | RSM-024 | runtime_state_migration_updates_only_target_implementation_metadata |
+| RSM-025 | runtime_state_migration_report_preserves_source_runtime_generation_without_allocating_target_generation |
