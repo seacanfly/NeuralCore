@@ -470,7 +470,8 @@ impl SparseGraph {
     /// Atomically update only synapse weight magnitudes.
     ///
     /// Every ID, duplicate and value is validated before any mutation. A
-    /// successful non-empty batch advances the graph mutation revision once.
+    /// batch that changes one or more weights advances the mutation revision once;
+    /// an all-no-op batch does not advance it.
     pub(crate) fn update_synapse_weights_atomic(
         &mut self,
         updates: &[(SynapseId, f64)],
