@@ -1532,6 +1532,92 @@ mod tests {
     }
 
     #[test]
+    fn migration_rejects_unknown_v1_fields_after_checksum_passes() {
+        let source = encoded_fixture();
+        let mut payload: serde_json::Value =
+            serde_json::from_slice(&source[HEADER_LEN..]).unwrap();
+        payload["unexpected_migration_field"] = serde_json::json!(true);
+        let payload = serde_json::to_vec(&payload).unwrap();
+        let malformed = rebuild_with_payload(source[..HEADER_LEN].to_vec(), &payload);
+
+        assert!(matches!(
+            SnapshotCodec::migrate_to_current(&malformed, SnapshotLimits::default()),
+            Err(SnapshotError::InvalidPayload(_))
+        ));
+        assert_eq!(malformed[..HEADER_LEN], source[..HEADER_LEN]);
+    }
+
+    #[test]
+    fn migration_fails_closed_for_unsupported_format_and_future_schema() {
+        let source = encoded_fixture();
+
+        let mut unsupported_format = source.clone();
+        unsupported_format[10..12].copy_from_slice(&(FORMAT_VERSION + 1).to_le_bytes());
+        assert!(matches!(
+            SnapshotCodec::migrate_to_current(&unsupported_format, SnapshotLimits::default()),
+            Err(SnapshotError::UnsupportedFormatVersion(_))
+        ));
+
+        let mut future_schema = source;
+        future_schema[12..14].copy_from_slice(&(SCHEMA_VERSION_CURRENT + 1).to_le_bytes());
+        assert!(matches!(
+            SnapshotCodec::migrate_to_current(&future_schema, SnapshotLimits::default()),
+            Err(SnapshotError::UnsupportedSchemaVersion(_))
+        ));
+    }
+
+    #[test]
+    fn migration_enforces_neuron_and_model_count_limits_before_conversion() {
+        let config = CoreConfig::new("migration-resource-limits").unwrap();
+        let mut graph = SparseGraph::new();
+        let first = graph.add_neuron().unwrap();
+        let second = graph.add_neuron().unwrap();
+        graph
+            .add_synapse(first, second, SynapsePolarity::Excitatory, 0.5, 1)
+            .unwrap();
+        graph.schedule_spike(first, SimStep::ZERO).unwrap();
+        let parameters = LifParameters {
+            dt_ms: 1.0,
+            tau_m_ms: 10.0,
+            resting_potential_mv: -65.0,
+            reset_potential_mv: -65.0,
+            threshold_potential_mv: -50.0,
+            membrane_resistance_mohm: 100.0,
+            refractory_period_ms: 2.0,
+        };
+        let models = BTreeMap::from([
+            (first, LifNeuron::new(parameters, -65.0, 0.0).unwrap()),
+            (second, LifNeuron::new(parameters, -65.0, 0.0).unwrap()),
+        ]);
+        let source = SnapshotCodec::encode(&config, &graph, &models, 1).unwrap();
+
+        let limits = [
+            SnapshotLimits {
+                max_neurons: 1,
+                ..SnapshotLimits::default()
+            },
+            SnapshotLimits {
+                max_synapses: 0,
+                ..SnapshotLimits::default()
+            },
+            SnapshotLimits {
+                max_pending_events: 0,
+                ..SnapshotLimits::default()
+            },
+            SnapshotLimits {
+                max_lif_models: 1,
+                ..SnapshotLimits::default()
+            },
+        ];
+        for limits in limits {
+            assert!(matches!(
+                SnapshotCodec::migrate_to_current(&source, limits),
+                Err(SnapshotError::ResourceLimitExceeded(_))
+            ));
+        }
+    }
+
+    #[test]
     fn migration_output_validation_rejects_wrong_schema_and_invalid_model_state() {
         let source = encoded_fixture();
         let migrated =
