@@ -1545,7 +1545,7 @@ mod tests {
             SnapshotCodec::migrate_to_current(&malformed, SnapshotLimits::default()),
             Err(SnapshotError::InvalidPayload(_))
         ));
-        assert_eq!(malformed[..HEADER_LEN], source[..HEADER_LEN]);
+        assert!(SnapshotCodec::decode(&source).is_ok());
     }
 
     #[test]
