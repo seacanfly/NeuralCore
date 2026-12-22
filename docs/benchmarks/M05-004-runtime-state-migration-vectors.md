@@ -72,7 +72,7 @@ These are test-only built-in functions. The schema validators must reject unknow
 | RSM-018 | Input payload exceeds caller or hard 64 MiB cap | Resource limit | Reject before validation/conversion |
 | RSM-019 | Intermediate output exceeds cap | Resource limit | Reject before next step/validator |
 | RSM-020 | Duplicate validator for one schema version | Invalid registry | Registry rejects duplicate registration |
-| RSM-021 | Empty/invalid IDs, zero schema version or malformed implementation version | Invalid descriptor | Reject before path resolution |
+| RSM-021 | Empty/invalid IDs, invalid identifier characters/lengths, empty/oversized implementation version or zero state-schema version | Invalid descriptor | Reject before path resolution |
 | RSM-022 | Two module instances migrated concurrently/sequentially | Isolation | No state or metadata cross-contamination |
 | RSM-023 | Audit receipt inspection | Redaction | Contains IDs, versions, ordered migration IDs, sizes and hashes; never payload |
 | RSM-024 | Target implementation version changes while state schema advances | Descriptor transition | Target implementation metadata is applied; module/instance/contract/state revision preserved |
