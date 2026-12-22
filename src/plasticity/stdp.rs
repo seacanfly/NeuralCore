@@ -408,6 +408,18 @@ impl StdpEngine {
             );
         }
 
+        if snapshot.enabled && snapshot.last_processed_step.is_some() {
+            let live_ids: BTreeSet<_> = graph
+                .all_synapses()
+                .iter()
+                .map(|synapse| synapse.id)
+                .collect();
+            let snapshot_ids: BTreeSet<_> = traces.keys().copied().collect();
+            if live_ids != snapshot_ids {
+                return Err(StdpError::InvalidTrace);
+            }
+        }
+
         Ok(Self {
             config: snapshot.config,
             enabled: snapshot.enabled,
