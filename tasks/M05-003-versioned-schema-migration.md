@@ -115,7 +115,7 @@ The v1 control fingerprint was reproduced before freezing the v2 target. Rust/Se
 | Codec migration | MigrationReport, MigratedSnapshot and static one-step MigrationRegistry; path validation covers missing, duplicate, ambiguous, backward/skipped, duplicate/empty IDs and max 8 steps | Implemented; registry tests PASS on Ubuntu/Windows |
 | Store integration | SnapshotStore::save writes v2; explicit migrate_to_current commits to inactive slot and preserves source slot; migration pre/post-publish failpoint and crash tests added | Implemented; exact-head Rust CI PASS on Ubuntu/Windows |
 | Exact golden verification | canonical M05-SNAP-001 test now asserts v1 and v2 payload/envelope lengths and SHA-256 | Added; exact-head CI PASS |
-| Remaining | Remaining MIG-001..MIG-023 resource/restore-continuation cases, benchmark, operation guide, Implementation Verifier and Gate | NOT COMPLETE |
+| Remaining | Remaining individually traced MIG-001..MIG-023 semantic/resource-limit/restore-continuation cases, independent Implementation Verifier and Gate | NOT COMPLETE |
 
 Current added/updated test names:
 - canonical_m05_snap_001_fixture_round_trips_with_frozen_digest
@@ -140,12 +140,12 @@ Current added/updated test names:
 - schema_v2_rejects_unknown_nested_fields_and_model_descriptor_mismatch
 - canonical_m05_snap_001_fixture_round_trips_with_frozen_digest (includes the v1->v2 migrated-envelope equality assertion)
 
-Exact-head Documentation CI #50884640543 and Rust CI #50884640542 PASS on Ubuntu and Windows for head d797c1bf4f44811dbb37e4ce4689e976bdc5dbbe. Rust CI included formatting, workspace compilation, Clippy, unit/integration tests, documentation build and smoke/benchmark operations. Earlier runs found formatting and a missing test import; both were corrected before this passing head. No independent Implementation Verifier or Implementation Gate has run.
+Exact-head Documentation CI #50887084607 and Rust CI #50887084786 PASS on Ubuntu 24.04 and Windows 2025 for head cfa51c50ec745bdc52416a6ca07ee4c7c4c37a25. Rust CI ran the dedicated 1k/10k migration benchmark (5 warm-ups, 100 measured cycles) on both OS; observations are recorded in docs/benchmarks/M05-003-schema-migration-vectors.md and docs/operations/M05-003-schema-migration-verification.md. The 100-fixture migration restore/continue equivalence test is included in the test suite. No independent Implementation Verifier or Implementation Gate has run. Rust CI included formatting, workspace compilation, Clippy, unit/integration tests, documentation build and smoke/benchmark operations. Earlier runs found formatting and a missing test import; both were corrected before this passing head. No independent Implementation Verifier or Implementation Gate has run.
 
 ## 10. Next implementation work
 
 1. Complete the remaining MIG-001..MIG-023 semantic, resource-limit and restore-and-continue equivalence coverage.
 2. Review generation overflow, durability uncertainty and the full M05-002 failure boundary matrix; retain the original source slot on every failure.
 3. Add the dedicated deterministic 1k/10k migration benchmark with five warm-ups, at least 100 measured cycles and median/p95 reporting.
-4. Add the self-contained owner-facing verification/operation guide with exact commands, environment and observed results.
-5. Obtain a read-only Implementation Verifier PASS and Implementation Gate ACCEPTED before merging implementation.
+4. Keep the owner-facing verification/operation guide current: `docs/operations/M05-003-schema-migration-verification.md` records exact commands, safety boundaries, CI evidence and measured benchmark observations.
+5. Complete independent read-only Implementation Verifier PASS and Implementation Gate ACCEPTED before merging implementation.
