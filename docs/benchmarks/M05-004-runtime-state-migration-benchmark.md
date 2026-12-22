@@ -3,7 +3,7 @@
 - Benchmark ID: M05-RSM-BENCH-001
 - Milestone / task: M05 / M05-004
 - Version: 0.1.0
-- Status: FROZEN for implementation; benchmark NOT RUN until the implementation task is authorized.
+- Status: FROZEN; implementation active. Benchmark NOT RUN until exact-head CI validates the harness.
 - Requirement: FR-017 runtime state migration foundation.
 - Frozen before implementation: planning review only; no benchmark has run.
 
@@ -19,6 +19,23 @@ A pure, sequential, bounded state-schema migration primitive can transform small
 - Path lengths: 0 (validated no-op), 1, 4 and 8 one-step migrations.
 - Each fixture stores exact input SHA-256, expected output SHA-256 and byte length in the benchmark source/docs.
 - No train/validation/holdout split is applicable; this is a systems benchmark, not a learning-quality benchmark.
+
+## Frozen fixture SHA-256 values
+
+| Payload bytes | Input SHA-256 | Steps | Expected output SHA-256 |
+|---:|---|---:|---|
+| 1,024 | e716a03d070f20cff7a3f3b8888a4cdff436065d77d75ce9d357144b1e0d118f | 0 | e716a03d070f20cff7a3f3b8888a4cdff436065d77d75ce9d357144b1e0d118f |
+| 1,024 | e716a03d070f20cff7a3f3b8888a4cdff436065d77d75ce9d357144b1e0d118f | 1 | 51b718b7eb44d5b97606df8de90672345d1bb5f0b2ed7b9a60b397c5d6182db4 |
+| 1,024 | e716a03d070f20cff7a3f3b8888a4cdff436065d77d75ce9d357144b1e0d118f | 4 | 7a21c30b677b952b16bdf516bc07fe8224aaa851ccc71abedd1aa271ff8121f2 |
+| 1,024 | e716a03d070f20cff7a3f3b8888a4cdff436065d77d75ce9d357144b1e0d118f | 8 | e035d799885b255124f766a88c51656bacc055e7a42de440709b4a6762110268 |
+| 65,536 | f6bf1afdd95d45b81dc8c60d274f4fecb49579da144893d6f513977e9c16c23c | 0 | f6bf1afdd95d45b81dc8c60d274f4fecb49579da144893d6f513977e9c16c23c |
+| 65,536 | f6bf1afdd95d45b81dc8c60d274f4fecb49579da144893d6f513977e9c16c23c | 1 | a5c4b967a1dad7efd5b11b8beac032b9cdbe6724d8f826268728e62edf1bebdd |
+| 65,536 | f6bf1afdd95d45b81dc8c60d274f4fecb49579da144893d6f513977e9c16c23c | 4 | 936a3f20ca1009c4403e106b521001b39df89adc402f76a3710af00d8eba5be4 |
+| 65,536 | f6bf1afdd95d45b81dc8c60d274f4fecb49579da144893d6f513977e9c16c23c | 8 | 09b55b6c22da03b589994d253ef45f345a26d7a3a92a18bb8ce9ccd358b40e6f |
+| 1,048,576 | 1414d2af8236a70343d03130218194d30ff49ad094579d7c5d11484d27899190 | 0 | 1414d2af8236a70343d03130218194d30ff49ad094579d7c5d11484d27899190 |
+| 1,048,576 | 1414d2af8236a70343d03130218194d30ff49ad094579d7c5d11484d27899190 | 1 | 56d52970ca7c826d0cde612264051338e66911f4d02d5579baf0a2f76cb3209a |
+| 1,048,576 | 1414d2af8236a70343d03130218194d30ff49ad094579d7c5d11484d27899190 | 4 | 012b074bad381f860a97e39a6f4ebd8d3fb94f43e54923fcfedb8a612144024a |
+| 1,048,576 | 1414d2af8236a70343d03130218194d30ff49ad094579d7c5d11484d27899190 | 8 | 1d6457ccbc53b92ee05db09afa29705cae971dbae45de3fdb186172feb233926 |
 - Fixture generation and migration functions are deterministic and contain no wall-clock or environment-dependent payload fields.
 
 ## Environment
