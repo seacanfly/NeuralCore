@@ -56,4 +56,4 @@
 
 ## 5. Final decision
 
-**M06-001 PLANNING GATE: ACCEPTED.** The accepted planning scope is the deterministic pair-based STDP trace engine described above. The same-model/no-second-agent verifier limitation is explicitly accepted as a disclosed process constraint, not represented as independent second-agent review. Source implementation remains locked until planning PR #62 is merged and final exact-head checks pass. This Gate does not accept M06-002 Hebbian, M06-003 homeostasis/composition/log or M06 milestone completion.
+**M06-001 PLANNING GATE: ACCEPTED.** The accepted planning scope is the deterministic pair-based STDP trace engine described above. The same-model/no-second-agent verifier limitation is explicitly accepted as a disclosed process constraint, not represented as independent second-agent review. Planning PR #62 merged as 104500b2188c30b5e1b4a10811fedecca4645ecc after post-Gate exact-head Docs/Rust CI passed; implementation may proceed on feat/M06-001-stdp-trace-engine. This Gate does not accept M06-002 Hebbian, M06-003 homeostasis/composition/log or M06 milestone completion.
