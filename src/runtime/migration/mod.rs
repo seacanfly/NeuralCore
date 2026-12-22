@@ -292,9 +292,9 @@ pub enum RuntimeStateMigrationError {
     InvalidRegistry(&'static str),
     PathTooLong { max_steps: usize },
     PayloadTooLarge { stage: &'static str, max_bytes: usize, actual_bytes: usize },
-    SourceValidationFailed { schema_version: u16, reason: String },
-    MigrationStepFailed { migration_id: String, reason: String },
-    TargetValidationFailed { schema_version: u16, reason: String },
+    SourceValidationFailed { schema_version: u16 },
+    MigrationStepFailed { migration_id: String },
+    TargetValidationFailed { schema_version: u16 },
 }
 
 impl Display for RuntimeStateMigrationError {
@@ -309,9 +309,9 @@ impl Display for RuntimeStateMigrationError {
             Self::InvalidRegistry(reason) => write!(f, "runtime state migration registry is invalid: {reason}"),
             Self::PathTooLong { max_steps } => write!(f, "runtime state migration path exceeds {max_steps} steps"),
             Self::PayloadTooLarge { stage, max_bytes, actual_bytes } => write!(f, "runtime state payload too large at {stage}: {actual_bytes} bytes (limit {max_bytes})"),
-            Self::SourceValidationFailed { schema_version, reason } => write!(f, "source state schema {schema_version} validation failed: {reason}"),
-            Self::MigrationStepFailed { migration_id, reason } => write!(f, "migration step {migration_id} failed: {reason}"),
-            Self::TargetValidationFailed { schema_version, reason } => write!(f, "target state schema {schema_version} validation failed: {reason}"),
+            Self::SourceValidationFailed { schema_version } => write!(f, "source state schema {schema_version} validation failed"),
+            Self::MigrationStepFailed { migration_id } => write!(f, "migration step {migration_id} failed"),
+            Self::TargetValidationFailed { schema_version } => write!(f, "target state schema {schema_version} validation failed"),
         }
     }
 }
@@ -397,6 +397,9 @@ impl RuntimeStateMigrationRegistry {
         max_steps: usize,
     ) -> Result<RuntimeStateMigrationPlan, RuntimeStateMigrationError> {
         self.validate()?;
+        if max_steps > HARD_MAX_MIGRATION_STEPS {
+            return Err(RuntimeStateMigrationError::InvalidLimits);
+        }
         if source_version == 0 || target_version == 0 {
             return Err(RuntimeStateMigrationError::InvalidRegistry("schema versions must be positive"));
         }
@@ -457,10 +460,9 @@ impl RuntimeStateMigrationRegistry {
             source.descriptor.state_schema_id.clone(),
             source.descriptor.state_schema_version,
         )).ok_or(RuntimeStateMigrationError::InvalidRegistry("source validator is missing"))?;
-        source_validator(&source.payload).map_err(|reason| {
+        source_validator(&source.payload).map_err(|_| {
             RuntimeStateMigrationError::SourceValidationFailed {
                 schema_version: source.descriptor.state_schema_version,
-                reason,
             }
         })?;
 
@@ -475,10 +477,9 @@ impl RuntimeStateMigrationRegistry {
                 source_version: source.descriptor.state_schema_version,
                 target_version: target.state_schema_version,
             })?;
-            let output = (edge.transform)(&current).map_err(|reason| {
+            let output = (edge.transform)(&current).map_err(|_| {
                 RuntimeStateMigrationError::MigrationStepFailed {
                     migration_id: migration_id.clone(),
-                    reason,
                 }
             })?;
             check_payload_size("intermediate output", output.len(), limits.max_payload_bytes)?;
@@ -487,10 +488,9 @@ impl RuntimeStateMigrationRegistry {
                 source.descriptor.state_schema_id.clone(),
                 edge.to_version,
             )).ok_or(RuntimeStateMigrationError::InvalidRegistry("intermediate validator is missing"))?;
-            validator(&output).map_err(|reason| {
+            validator(&output).map_err(|_| {
                 RuntimeStateMigrationError::TargetValidationFailed {
                     schema_version: edge.to_version,
-                    reason,
                 }
             })?;
             current = output;
