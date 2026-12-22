@@ -196,6 +196,32 @@ fn stdp_007_all_same_step_contributions_use_prior_decayed_traces() {
 }
 
 #[test]
+fn stdp_scheduler_keeps_already_queued_current_after_weight_update() {
+    let (mut graph, source, target, edge) =
+        one_edge(SynapsePolarity::Excitatory, 1.0, 1);
+    let mut engine = StdpEngine::new(config()).unwrap();
+
+    let step_zero = graph.current_step();
+    graph.schedule_spike(source, step_zero).unwrap();
+    engine
+        .process_step(&mut graph, step_zero, &[source])
+        .unwrap();
+    graph.drain_due(step_zero.checked_add(1).unwrap()).unwrap();
+
+    let step_one = graph.current_step();
+    graph.schedule_spike(source, step_one).unwrap();
+    graph.schedule_spike(target, step_one).unwrap();
+    let report = engine
+        .process_step(&mut graph, step_one, &[source, target])
+        .unwrap();
+    assert!(report.weight_updates[0].new_weight_na > 1.0);
+    let delivered = graph.drain_due(step_one.checked_add(1).unwrap()).unwrap();
+    assert_eq!(delivered.len(), 1);
+    close(delivered[0].signed_current_na, 1.0);
+    assert!(graph.synapse(edge).unwrap().weight_na > 1.0);
+}
+
+#[test]
 fn stdp_008_multiple_synapses_are_reported_in_stable_id_order() {
     let mut graph = SparseGraph::new();
     let a = graph.add_neuron().unwrap();
