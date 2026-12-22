@@ -21,7 +21,8 @@ use crate::neuron::LifNeuron;
 
 const MAGIC: [u8; 10] = *b"NCORE\0SNAP";
 const FORMAT_VERSION: u16 = 1;
-const SCHEMA_VERSION: u16 = 1;
+const SCHEMA_VERSION_V1: u16 = 1;
+const SCHEMA_VERSION_CURRENT: u16 = 2;
 const HEADER_LEN: usize = 10 + 2 + 2 + 8 + 8 + 32;
 
 #[derive(Debug)]
@@ -29,6 +30,11 @@ pub enum SnapshotError {
     InvalidMagic,
     UnsupportedFormatVersion(u16),
     UnsupportedSchemaVersion(u16),
+    MissingMigrationPath {
+        source_schema: u16,
+        target_schema: u16,
+    },
+    InvalidMigrationRegistry(&'static str),
     TruncatedHeader,
     PayloadLengthMismatch,
     TrailingData,
@@ -53,6 +59,16 @@ impl Display for SnapshotError {
             }
             Self::UnsupportedSchemaVersion(version) => {
                 write!(f, "unsupported snapshot schema version {version}")
+            }
+            Self::MissingMigrationPath {
+                source_schema,
+                target_schema,
+            } => write!(
+                f,
+                "no snapshot migration path from schema {source_schema} to {target_schema}"
+            ),
+            Self::InvalidMigrationRegistry(reason) => {
+                write!(f, "snapshot migration registry is invalid: {reason}")
             }
             Self::TruncatedHeader => write!(f, "snapshot header is truncated"),
             Self::PayloadLengthMismatch => {
@@ -199,6 +215,184 @@ struct NeuronStateSnapshot {
     spike_count: u64,
 }
 
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SnapshotPayloadV2 {
+    core_instance_name: String,
+    graph: SparseGraphSnapshot,
+    neuron_models: Vec<NeuronModelSnapshotV2>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct NeuronModelSnapshotV2 {
+    neuron_id: IdSnapshot,
+    model_id: String,
+    model_version: String,
+    model_state: ModelStateV2,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(
+    tag = "kind",
+    content = "data",
+    rename_all = "snake_case",
+    deny_unknown_fields
+)]
+enum ModelStateV2 {
+    Lif(LifModelStateV2),
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LifModelStateV2 {
+    parameters: LifParametersSnapshot,
+    state: NeuronStateSnapshot,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct MigrationStep {
+    source_schema: u16,
+    target_schema: u16,
+    id: &'static str,
+}
+
+const MAX_MIGRATION_STEPS: usize = 8;
+const MIGRATION_STEPS: [MigrationStep; 1] = [MigrationStep {
+    source_schema: SCHEMA_VERSION_V1,
+    target_schema: SCHEMA_VERSION_CURRENT,
+    id: "m05-003-v1-to-v2",
+}];
+
+fn validate_migration_registry(steps: &[MigrationStep]) -> Result<(), SnapshotError> {
+    let mut sources = Vec::new();
+    let mut edges = Vec::new();
+    let mut ids = Vec::new();
+
+    for step in steps {
+        if step.id.trim().is_empty() {
+            return Err(SnapshotError::InvalidMigrationRegistry(
+                "migration IDs must be non-empty",
+            ));
+        }
+        if ids.contains(&step.id) {
+            return Err(SnapshotError::InvalidMigrationRegistry(
+                "migration IDs must be unique",
+            ));
+        }
+        if step.source_schema == 0 || step.source_schema.checked_add(1) != Some(step.target_schema)
+        {
+            return Err(SnapshotError::InvalidMigrationRegistry(
+                "migration edges must advance exactly one schema version",
+            ));
+        }
+        if edges.contains(&(step.source_schema, step.target_schema)) {
+            return Err(SnapshotError::InvalidMigrationRegistry(
+                "duplicate migration edges are not permitted",
+            ));
+        }
+        if sources.contains(&step.source_schema) {
+            return Err(SnapshotError::InvalidMigrationRegistry(
+                "ambiguous outgoing migration edges are not permitted",
+            ));
+        }
+
+        ids.push(step.id);
+        edges.push((step.source_schema, step.target_schema));
+        sources.push(step.source_schema);
+    }
+
+    Ok(())
+}
+
+fn resolve_migration_path_from(
+    steps: &[MigrationStep],
+    source_schema: u16,
+    target_schema: u16,
+) -> Result<Vec<MigrationStep>, SnapshotError> {
+    validate_migration_registry(steps)?;
+
+    if source_schema == target_schema {
+        return Ok(Vec::new());
+    }
+    if source_schema > target_schema {
+        return Err(SnapshotError::MissingMigrationPath {
+            source_schema,
+            target_schema,
+        });
+    }
+
+    let mut path = Vec::new();
+    let mut visited = vec![source_schema];
+    let mut current = source_schema;
+
+    while current != target_schema {
+        if path.len() >= MAX_MIGRATION_STEPS {
+            return Err(SnapshotError::InvalidMigrationRegistry(
+                "migration chain exceeds MAX_MIGRATION_STEPS",
+            ));
+        }
+
+        let step = steps
+            .iter()
+            .find(|step| step.source_schema == current)
+            .copied()
+            .ok_or(SnapshotError::MissingMigrationPath {
+                source_schema: current,
+                target_schema,
+            })?;
+
+        if visited.contains(&step.target_schema) {
+            return Err(SnapshotError::InvalidMigrationRegistry(
+                "migration graph contains a cycle",
+            ));
+        }
+
+        path.push(step);
+        current = step.target_schema;
+        visited.push(current);
+    }
+
+    Ok(path)
+}
+
+fn migration_path(
+    source_schema: u16,
+    target_schema: u16,
+) -> Result<Vec<MigrationStep>, SnapshotError> {
+    resolve_migration_path_from(&MIGRATION_STEPS, source_schema, target_schema)
+}
+
+fn validate_migration_output(
+    bytes: &[u8],
+    expected_schema: u16,
+    limits: SnapshotLimits,
+) -> Result<(), SnapshotError> {
+    if bytes.len() < HEADER_LEN {
+        return Err(SnapshotError::TruncatedHeader);
+    }
+    let actual_schema = read_u16(bytes, 12);
+    if actual_schema != expected_schema {
+        return Err(SnapshotError::InvalidMigrationRegistry(
+            "migration output schema does not match its registered edge",
+        ));
+    }
+    let _ = SnapshotCodec::decode_with_limits(bytes, limits)?;
+    Ok(())
+}
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MigrationReport {
+    pub source_schema: u16,
+    pub target_schema: u16,
+    pub applied_migrations: Vec<String>,
+}
+
+#[derive(Debug)]
+pub struct MigratedSnapshot {
+    pub bytes: Vec<u8>,
+    pub report: MigrationReport,
+}
+
 impl SnapshotCodec {
     /// Encode a complete in-memory state into the versioned binary envelope.
     pub fn encode(
@@ -308,12 +502,173 @@ impl SnapshotCodec {
         let mut bytes = Vec::with_capacity(HEADER_LEN + payload_bytes.len());
         bytes.extend_from_slice(&MAGIC);
         bytes.extend_from_slice(&FORMAT_VERSION.to_le_bytes());
-        bytes.extend_from_slice(&SCHEMA_VERSION.to_le_bytes());
+        bytes.extend_from_slice(&SCHEMA_VERSION_V1.to_le_bytes());
         bytes.extend_from_slice(&generation.to_le_bytes());
         bytes.extend_from_slice(&payload_len.to_le_bytes());
         bytes.extend_from_slice(&digest);
         bytes.extend_from_slice(&payload_bytes);
         Ok(bytes)
+    }
+
+    /// Encode using the current schema version. The legacy encode() method
+    /// intentionally remains a schema-v1 writer for byte-compatible callers.
+    pub fn encode_current(
+        config: &CoreConfig,
+        graph: &SparseGraph,
+        lif_neurons: &BTreeMap<NeuronId, LifNeuron>,
+        generation: u64,
+    ) -> Result<Vec<u8>, SnapshotError> {
+        Self::encode_current_with_limits(
+            config,
+            graph,
+            lif_neurons,
+            generation,
+            SnapshotLimits::default(),
+        )
+    }
+
+    pub fn encode_current_with_limits(
+        config: &CoreConfig,
+        graph: &SparseGraph,
+        lif_neurons: &BTreeMap<NeuronId, LifNeuron>,
+        generation: u64,
+        limits: SnapshotLimits,
+    ) -> Result<Vec<u8>, SnapshotError> {
+        limits.validate()?;
+        if generation == 0 {
+            return Err(SnapshotError::InvalidGeneration);
+        }
+        let (
+            neuron_count,
+            synapse_count,
+            pending_event_count,
+            neuron_allocator_slots,
+            synapse_allocator_slots,
+        ) = graph.snapshot_counts();
+        if neuron_count > limits.max_neurons {
+            return Err(SnapshotError::ResourceLimitExceeded("neuron count"));
+        }
+        if synapse_count > limits.max_synapses {
+            return Err(SnapshotError::ResourceLimitExceeded("synapse count"));
+        }
+        if pending_event_count > limits.max_pending_events {
+            return Err(SnapshotError::ResourceLimitExceeded("pending event count"));
+        }
+        if neuron_allocator_slots > limits.max_neurons {
+            return Err(SnapshotError::ResourceLimitExceeded(
+                "neuron allocator slot count",
+            ));
+        }
+        if synapse_allocator_slots > limits.max_synapses {
+            return Err(SnapshotError::ResourceLimitExceeded(
+                "synapse allocator slot count",
+            ));
+        }
+        let graph_snapshot = graph.snapshot()?;
+        if lif_neurons.len() > limits.max_lif_models {
+            return Err(SnapshotError::ResourceLimitExceeded("neuron model count"));
+        }
+        let mut model_records = Vec::with_capacity(lif_neurons.len());
+        for (neuron_id, model) in lif_neurons {
+            if graph.query_neuron(*neuron_id).is_err() {
+                return Err(SnapshotError::InvalidModelReference);
+            }
+            let descriptor = model.descriptor();
+            if descriptor.model_id != "neuralcore.lif" || descriptor.version != "0.1.0" {
+                return Err(SnapshotError::InvalidNeuronModel(
+                    "only neuralcore.lif version 0.1.0 is supported by schema v2".to_owned(),
+                ));
+            }
+            let model_state = model.state();
+            LifNeuron::from_snapshot_state(model.parameters(), model_state)
+                .map_err(|error| SnapshotError::Neuron(error.to_string()))?;
+            model_records.push(NeuronModelSnapshotV2 {
+                neuron_id: IdSnapshot {
+                    slot: neuron_id.slot(),
+                    generation: neuron_id.generation(),
+                },
+                model_id: descriptor.model_id.to_owned(),
+                model_version: descriptor.version.to_owned(),
+                model_state: ModelStateV2::Lif(LifModelStateV2 {
+                    parameters: LifParametersSnapshot::from(model.parameters()),
+                    state: NeuronStateSnapshot::from(model_state),
+                }),
+            });
+        }
+        let payload = SnapshotPayloadV2 {
+            core_instance_name: config.instance_name().to_owned(),
+            graph: graph_snapshot,
+            neuron_models: model_records,
+        };
+        encode_envelope(&payload, generation, SCHEMA_VERSION_CURRENT, limits)
+    }
+
+    /// Migrate a supported historical envelope to the current schema in memory.
+    /// This function performs no filesystem writes.
+    pub fn migrate_to_current(
+        bytes: &[u8],
+        limits: SnapshotLimits,
+    ) -> Result<MigratedSnapshot, SnapshotError> {
+        limits.validate()?;
+        if bytes.len() < HEADER_LEN {
+            return Err(SnapshotError::TruncatedHeader);
+        }
+        let source_schema = read_u16(bytes, 12);
+        let _ = Self::decode_with_limits(bytes, limits)?;
+        let path = migration_path(source_schema, SCHEMA_VERSION_CURRENT)?;
+        if path.is_empty() {
+            return Ok(MigratedSnapshot {
+                bytes: bytes.to_vec(),
+                report: MigrationReport {
+                    source_schema,
+                    target_schema: SCHEMA_VERSION_CURRENT,
+                    applied_migrations: Vec::new(),
+                },
+            });
+        }
+
+        let mut migrated_bytes = bytes.to_vec();
+        let mut applied_migrations = Vec::with_capacity(path.len());
+        for step in path {
+            // Each step consumes the validated output of the previous step;
+            // never reuse the original decoded runtime state for a later edge.
+            let network = Self::decode_with_limits(&migrated_bytes, limits)?;
+            match step.id {
+                "m05-003-v1-to-v2" => {
+                    migrated_bytes = Self::encode_current_with_limits(
+                        &network.config,
+                        &network.graph,
+                        &network.lif_neurons,
+                        network.generation,
+                        limits,
+                    )?;
+                }
+                _ => {
+                    return Err(SnapshotError::InvalidMigrationRegistry(
+                        "migration edge has no registered implementation",
+                    ));
+                }
+            }
+
+            validate_migration_output(&migrated_bytes, step.target_schema, limits)?;
+            applied_migrations.push(step.id.to_owned());
+        }
+
+        if read_u16(&migrated_bytes, 12) != SCHEMA_VERSION_CURRENT {
+            return Err(SnapshotError::MissingMigrationPath {
+                source_schema: read_u16(&migrated_bytes, 12),
+                target_schema: SCHEMA_VERSION_CURRENT,
+            });
+        }
+
+        Ok(MigratedSnapshot {
+            bytes: migrated_bytes,
+            report: MigrationReport {
+                source_schema,
+                target_schema: SCHEMA_VERSION_CURRENT,
+                applied_migrations,
+            },
+        })
     }
 
     /// Decode and validate a snapshot into a new graph/model state.
@@ -338,7 +693,7 @@ impl SnapshotCodec {
             return Err(SnapshotError::UnsupportedFormatVersion(format_version));
         }
         let schema_version = read_u16(bytes, 12);
-        if schema_version != SCHEMA_VERSION {
+        if schema_version != SCHEMA_VERSION_V1 && schema_version != SCHEMA_VERSION_CURRENT {
             return Err(SnapshotError::UnsupportedSchemaVersion(schema_version));
         }
         let generation = read_u64(bytes, 14);
@@ -369,6 +724,45 @@ impl SnapshotCodec {
         }
 
         preflight_payload(payload_bytes, limits)?;
+        if schema_version == SCHEMA_VERSION_CURRENT {
+            let payload: SnapshotPayloadV2 = serde_json::from_slice(payload_bytes)
+                .map_err(|error| SnapshotError::InvalidPayload(error.to_string()))?;
+            validate_graph_counts(&payload.graph, limits)?;
+            if payload.neuron_models.len() > limits.max_lif_models {
+                return Err(SnapshotError::ResourceLimitExceeded("neuron model count"));
+            }
+            let config = CoreConfig::new(payload.core_instance_name)
+                .map_err(|_| SnapshotError::InvalidCoreConfig)?;
+            let graph = SparseGraph::from_snapshot(payload.graph)?;
+            let mut lif_neurons = BTreeMap::new();
+            for record in payload.neuron_models {
+                if record.model_id != "neuralcore.lif" || record.model_version != "0.1.0" {
+                    return Err(SnapshotError::InvalidNeuronModel(
+                        "unsupported model descriptor or version".to_owned(),
+                    ));
+                }
+                let neuron_id = NeuronId::new(record.neuron_id.slot, record.neuron_id.generation);
+                if graph.query_neuron(neuron_id).is_err() {
+                    return Err(SnapshotError::InvalidModelReference);
+                }
+                let (parameters, state) = match record.model_state {
+                    ModelStateV2::Lif(data) => {
+                        (data.parameters.into_parameters(), data.state.into_state())
+                    }
+                };
+                let model = LifNeuron::from_snapshot_state(parameters, state)
+                    .map_err(|error| SnapshotError::Neuron(error.to_string()))?;
+                if lif_neurons.insert(neuron_id, model).is_some() {
+                    return Err(SnapshotError::DuplicateNeuronModel);
+                }
+            }
+            return Ok(RestoredNetwork {
+                generation,
+                config,
+                graph,
+                lif_neurons,
+            });
+        }
         let payload: SnapshotPayloadV1 = serde_json::from_slice(payload_bytes)
             .map_err(|error| SnapshotError::InvalidPayload(error.to_string()))?;
         validate_graph_counts(&payload.graph, limits)?;
@@ -406,6 +800,34 @@ impl SnapshotCodec {
             lif_neurons,
         })
     }
+}
+
+fn encode_envelope<T: Serialize>(
+    payload: &T,
+    generation: u64,
+    schema_version: u16,
+    limits: SnapshotLimits,
+) -> Result<Vec<u8>, SnapshotError> {
+    let mut payload_writer = BoundedVecWriter::new(limits.max_payload_bytes);
+    if let Err(error) = serde_json::to_writer(&mut payload_writer, payload) {
+        if payload_writer.limit_exceeded {
+            return Err(SnapshotError::ResourceLimitExceeded("payload bytes"));
+        }
+        return Err(SnapshotError::InvalidPayload(error.to_string()));
+    }
+    let payload_bytes = payload_writer.into_inner();
+    let payload_len = u64::try_from(payload_bytes.len())
+        .map_err(|_| SnapshotError::ResourceLimitExceeded("payload bytes"))?;
+    let digest = Sha256::digest(&payload_bytes);
+    let mut bytes = Vec::with_capacity(HEADER_LEN + payload_bytes.len());
+    bytes.extend_from_slice(&MAGIC);
+    bytes.extend_from_slice(&FORMAT_VERSION.to_le_bytes());
+    bytes.extend_from_slice(&schema_version.to_le_bytes());
+    bytes.extend_from_slice(&generation.to_le_bytes());
+    bytes.extend_from_slice(&payload_len.to_le_bytes());
+    bytes.extend_from_slice(&digest);
+    bytes.extend_from_slice(&payload_bytes);
+    Ok(bytes)
 }
 
 // Preflight array lengths with IgnoredAny before serde allocates the typed DTO
@@ -536,6 +958,12 @@ impl<'de> Visitor<'de> for PayloadPreflightVisitor {
                     map.next_value_seed(CountSeed {
                         limit: self.limits.max_lif_models,
                         resource: "LIF model count",
+                    })?;
+                }
+                "neuron_models" => {
+                    map.next_value_seed(CountSeed {
+                        limit: self.limits.max_lif_models,
+                        resource: "neuron model count",
                     })?;
                 }
                 _ => {
@@ -809,6 +1237,8 @@ impl NeuronStateSnapshot {
 
 #[cfg(test)]
 mod tests {
+    use crate::{SimStep, SynapsePolarity};
+
     use super::*;
 
     fn encoded_fixture() -> Vec<u8> {
@@ -988,6 +1418,667 @@ mod tests {
         assert!(matches!(
             SnapshotCodec::decode_with_limits(&corrupted, limits),
             Err(SnapshotError::ResourceLimitExceeded("LIF model count"))
+        ));
+    }
+
+    #[test]
+    fn schema_v1_migrates_to_v2_without_changing_restored_state() {
+        let source = encoded_fixture();
+        let source_network = SnapshotCodec::decode(&source).unwrap();
+
+        let migrated =
+            SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
+
+        assert_eq!(read_u16(&migrated.bytes, 12), 2);
+        assert_eq!(migrated.report.source_schema, 1);
+        assert_eq!(migrated.report.target_schema, 2);
+        assert_eq!(
+            migrated.report.applied_migrations,
+            vec!["m05-003-v1-to-v2".to_owned()]
+        );
+
+        let target_network = SnapshotCodec::decode(&migrated.bytes).unwrap();
+        assert_eq!(target_network.generation, source_network.generation);
+        assert_eq!(
+            target_network.config.instance_name(),
+            source_network.config.instance_name()
+        );
+        assert_eq!(
+            format!("{:?}", target_network.graph.snapshot().unwrap()),
+            format!("{:?}", source_network.graph.snapshot().unwrap())
+        );
+        assert_eq!(
+            target_network.lif_neurons.len(),
+            source_network.lif_neurons.len()
+        );
+        for (neuron_id, source_model) in &source_network.lif_neurons {
+            let target_model = target_network.lif_neurons.get(neuron_id).unwrap();
+            assert_eq!(target_model.parameters(), source_model.parameters());
+            assert_eq!(target_model.state(), source_model.state());
+        }
+    }
+
+    #[test]
+    fn schema_v2_migration_is_idempotent_and_does_not_rewrite_bytes() {
+        let source = encoded_fixture();
+        let first = SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
+        let second =
+            SnapshotCodec::migrate_to_current(&first.bytes, SnapshotLimits::default()).unwrap();
+
+        assert_eq!(second.bytes, first.bytes);
+        assert_eq!(second.report.source_schema, 2);
+        assert_eq!(second.report.target_schema, 2);
+        assert!(second.report.applied_migrations.is_empty());
+    }
+
+    #[test]
+    fn schema_v2_rejects_unknown_model_state_tags() {
+        let source = encoded_fixture();
+        let migrated =
+            SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
+        let mut payload: serde_json::Value =
+            serde_json::from_slice(&migrated.bytes[HEADER_LEN..]).unwrap();
+        payload["neuron_models"][0]["model_state"]["kind"] = serde_json::json!("unknown-model");
+        let payload = serde_json::to_vec(&payload).unwrap();
+        let corrupted = rebuild_with_payload(migrated.bytes[..HEADER_LEN].to_vec(), &payload);
+
+        assert!(matches!(
+            SnapshotCodec::decode(&corrupted),
+            Err(SnapshotError::InvalidPayload(_))
+        ));
+    }
+    #[test]
+    fn schema_v1_empty_network_migrates_to_v2() {
+        let config = CoreConfig::new("empty-migration").unwrap();
+        let graph = SparseGraph::new();
+        let models = BTreeMap::new();
+        let source = SnapshotCodec::encode(&config, &graph, &models, 1).unwrap();
+
+        let migrated =
+            SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
+        let restored = SnapshotCodec::decode(&migrated.bytes).unwrap();
+
+        assert_eq!(restored.generation, 1);
+        assert_eq!(restored.config.instance_name(), "empty-migration");
+        assert!(restored.lif_neurons.is_empty());
+        assert_eq!(
+            format!("{:?}", restored.graph.snapshot().unwrap()),
+            format!("{:?}", graph.snapshot().unwrap())
+        );
+    }
+
+    #[test]
+    fn migration_preserves_reused_neuron_ids_and_pending_graph_state() {
+        let config = CoreConfig::new("reused-id-migration").unwrap();
+        let mut graph = SparseGraph::new();
+        let first = graph.add_neuron().unwrap();
+        let removed = graph.add_neuron().unwrap();
+        let free_slot = graph.add_neuron().unwrap();
+        graph.remove_neuron(free_slot).unwrap();
+        graph.remove_neuron(removed).unwrap();
+        let reused = graph.add_neuron().unwrap();
+        assert_eq!(reused.slot(), removed.slot());
+        assert_eq!(reused.generation(), removed.generation() + 1);
+        graph
+            .add_synapse(first, reused, SynapsePolarity::Excitatory, 0.75, 3)
+            .unwrap();
+        graph.schedule_spike(first, SimStep::ZERO).unwrap();
+
+        let parameters = LifParameters {
+            dt_ms: 1.0,
+            tau_m_ms: 10.0,
+            resting_potential_mv: -65.0,
+            reset_potential_mv: -65.0,
+            threshold_potential_mv: -50.0,
+            membrane_resistance_mohm: 100.0,
+            refractory_period_ms: 2.0,
+        };
+        let models = BTreeMap::from([
+            (first, LifNeuron::new(parameters, -65.0, 0.0).unwrap()),
+            (reused, LifNeuron::new(parameters, -64.0, 1.0).unwrap()),
+        ]);
+        let source = SnapshotCodec::encode(&config, &graph, &models, 1).unwrap();
+
+        let migrated =
+            SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
+        let expected = SnapshotCodec::encode_current(&config, &graph, &models, 1).unwrap();
+        assert_eq!(migrated.bytes, expected);
+
+        let restored = SnapshotCodec::decode(&migrated.bytes).unwrap();
+        assert_eq!(
+            format!("{:?}", restored.graph.snapshot().unwrap()),
+            format!("{:?}", graph.snapshot().unwrap())
+        );
+        assert!(restored.graph.query_neuron(removed).is_err());
+        assert!(restored.graph.query_neuron(reused).is_ok());
+        assert_eq!(restored.lif_neurons.len(), 2);
+    }
+
+    #[test]
+    fn migration_preserves_retired_neuron_and_synapse_allocator_slots() {
+        let config = CoreConfig::new("retired-allocator-migration").unwrap();
+        let mut graph = SparseGraph::new();
+        let retired_candidate = graph.add_neuron().unwrap();
+        let live = graph.add_neuron().unwrap();
+        let target_one = graph.add_neuron().unwrap();
+        let target_two = graph.add_neuron().unwrap();
+        assert_eq!(retired_candidate.slot(), 0);
+        assert_eq!(live.slot(), 1);
+        graph.remove_neuron(retired_candidate).unwrap();
+
+        let retired_synapse = graph
+            .add_synapse(live, target_one, SynapsePolarity::Excitatory, 0.25, 1)
+            .unwrap();
+        let active_synapse = graph
+            .add_synapse(live, target_two, SynapsePolarity::Inhibitory, 0.75, 2)
+            .unwrap();
+        assert_eq!(retired_synapse.slot(), 0);
+        assert_eq!(active_synapse.slot(), 1);
+        graph.remove_synapse(retired_synapse).unwrap();
+
+        let parameters = LifParameters {
+            dt_ms: 1.0,
+            tau_m_ms: 10.0,
+            resting_potential_mv: -65.0,
+            reset_potential_mv: -65.0,
+            threshold_potential_mv: -50.0,
+            membrane_resistance_mohm: 100.0,
+            refractory_period_ms: 2.0,
+        };
+        let models = BTreeMap::from([(live, LifNeuron::new(parameters, -65.0, 0.0).unwrap())]);
+        let encoded = SnapshotCodec::encode(&config, &graph, &models, 3).unwrap();
+        let mut payload: serde_json::Value =
+            serde_json::from_slice(&encoded[HEADER_LEN..]).unwrap();
+        payload["graph"]["neuron_allocator"]["slots"][0]["generation"] =
+            serde_json::json!(u32::MAX);
+        payload["graph"]["neuron_allocator"]["slots"][0]["occupied"] = serde_json::json!(false);
+        payload["graph"]["neuron_allocator"]["slots"][0]["retired"] = serde_json::json!(true);
+        payload["graph"]["neuron_allocator"]["free"] = serde_json::json!([]);
+        payload["graph"]["synapse_allocator"]["slots"][0]["generation"] =
+            serde_json::json!(u32::MAX);
+        payload["graph"]["synapse_allocator"]["slots"][0]["occupied"] = serde_json::json!(false);
+        payload["graph"]["synapse_allocator"]["slots"][0]["retired"] = serde_json::json!(true);
+        payload["graph"]["synapse_allocator"]["free"] = serde_json::json!([]);
+        let payload = serde_json::to_vec(&payload).unwrap();
+        let source = rebuild_with_payload(encoded[..HEADER_LEN].to_vec(), &payload);
+
+        let source_network = SnapshotCodec::decode(&source).unwrap();
+        let migrated =
+            SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
+        let mut restored = SnapshotCodec::decode(&migrated.bytes).unwrap();
+        assert_eq!(
+            format!("{:?}", restored.graph.snapshot().unwrap()),
+            format!("{:?}", source_network.graph.snapshot().unwrap())
+        );
+        assert_eq!(restored.lif_neurons.len(), 1);
+        assert!(restored.graph.query_neuron(live).is_ok());
+        assert_eq!(
+            restored.graph.synapse(active_synapse).unwrap().id,
+            active_synapse
+        );
+        let next_neuron = restored.graph.add_neuron().unwrap();
+        assert_eq!(
+            next_neuron.slot(),
+            4,
+            "retired neuron slot zero must not be reused"
+        );
+        let next_synapse = restored
+            .graph
+            .add_synapse(live, target_one, SynapsePolarity::Excitatory, 0.5, 1)
+            .unwrap();
+        assert_eq!(
+            next_synapse.slot(),
+            2,
+            "retired synapse slot zero must not be reused"
+        );
+    }
+
+    #[test]
+    fn migration_preserves_weighted_delayed_events_and_distinct_lif_states() {
+        let config = CoreConfig::new("weighted-delayed-multi-model-migration").unwrap();
+        let mut graph = SparseGraph::new();
+        let source_a = graph.add_neuron().unwrap();
+        let source_b = graph.add_neuron().unwrap();
+        let target_c = graph.add_neuron().unwrap();
+        let target_d = graph.add_neuron().unwrap();
+
+        graph
+            .add_synapse(source_a, target_c, SynapsePolarity::Excitatory, 0.25, 3)
+            .unwrap();
+        graph
+            .add_synapse(source_a, target_d, SynapsePolarity::Inhibitory, 0.75, 1)
+            .unwrap();
+        graph
+            .add_synapse(source_b, target_c, SynapsePolarity::Inhibitory, 0.50, 2)
+            .unwrap();
+        graph
+            .add_synapse(source_b, target_d, SynapsePolarity::Excitatory, 0.90, 4)
+            .unwrap();
+        graph
+            .add_synapse(target_c, target_d, SynapsePolarity::Excitatory, 0.33, 3)
+            .unwrap();
+
+        graph.schedule_spike(source_a, SimStep::ZERO).unwrap();
+        graph.schedule_spike(source_b, SimStep::ZERO).unwrap();
+        assert_eq!(graph.drain_due(SimStep::new(1)).unwrap().len(), 1);
+        assert_eq!(graph.drain_due(SimStep::new(2)).unwrap().len(), 1);
+        graph.schedule_spike(target_c, SimStep::new(2)).unwrap();
+
+        let parameters_a = LifParameters {
+            dt_ms: 1.0,
+            tau_m_ms: 10.0,
+            resting_potential_mv: -65.0,
+            reset_potential_mv: -65.0,
+            threshold_potential_mv: -50.0,
+            membrane_resistance_mohm: 100.0,
+            refractory_period_ms: 2.0,
+        };
+        let parameters_b = LifParameters {
+            dt_ms: 0.5,
+            tau_m_ms: 5.0,
+            resting_potential_mv: -70.0,
+            reset_potential_mv: -68.0,
+            threshold_potential_mv: -55.0,
+            membrane_resistance_mohm: 50.0,
+            refractory_period_ms: 1.5,
+        };
+        let parameters_c = LifParameters {
+            dt_ms: 2.5,
+            tau_m_ms: 30.0,
+            resting_potential_mv: -62.0,
+            reset_potential_mv: -63.0,
+            threshold_potential_mv: -48.0,
+            membrane_resistance_mohm: 80.0,
+            refractory_period_ms: 0.75,
+        };
+        let parameters_d = LifParameters {
+            dt_ms: 0.25,
+            tau_m_ms: 4.0,
+            resting_potential_mv: -68.0,
+            reset_potential_mv: -67.0,
+            threshold_potential_mv: -52.0,
+            membrane_resistance_mohm: 120.0,
+            refractory_period_ms: 0.0,
+        };
+        let mut models = BTreeMap::from([
+            (source_a, LifNeuron::new(parameters_a, -65.0, 0.25).unwrap()),
+            (source_b, LifNeuron::new(parameters_b, -60.0, 2.25).unwrap()),
+            (target_c, LifNeuron::new(parameters_c, -61.0, 5.5).unwrap()),
+            (
+                target_d,
+                LifNeuron::new(parameters_d, -64.0, 9.125).unwrap(),
+            ),
+        ]);
+        models.get_mut(&source_a).unwrap().step(12.0).unwrap();
+        models.get_mut(&source_b).unwrap().step(20.0).unwrap();
+        models.get_mut(&target_c).unwrap().step(0.0).unwrap();
+        models.get_mut(&target_d).unwrap().step(3.0).unwrap();
+
+        assert_eq!(models[&source_a].state().spike_count, 1);
+        assert_eq!(models[&source_a].state().refractory_until_ms, Some(3.25));
+        assert_eq!(models[&source_b].state().spike_count, 1);
+        assert_eq!(models[&source_b].state().refractory_until_ms, Some(4.25));
+        assert_eq!(models[&target_d].state().spike_count, 1);
+        assert_eq!(models[&target_d].state().refractory_until_ms, None);
+
+        let source = SnapshotCodec::encode(&config, &graph, &models, 9).unwrap();
+        let source_network = SnapshotCodec::decode(&source).unwrap();
+        let migrated =
+            SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
+        let expected = SnapshotCodec::encode_current(&config, &graph, &models, 9).unwrap();
+        assert_eq!(migrated.bytes, expected);
+
+        let restored = SnapshotCodec::decode(&migrated.bytes).unwrap();
+        assert_eq!(restored.generation, 9);
+        assert_eq!(
+            format!("{:?}", restored.graph.snapshot().unwrap()),
+            format!("{:?}", source_network.graph.snapshot().unwrap())
+        );
+        assert_eq!(restored.graph.current_step(), SimStep::new(2));
+        assert_eq!(restored.lif_neurons.len(), 4);
+        for (neuron_id, source_model) in &source_network.lif_neurons {
+            let target_model = restored.lif_neurons.get(neuron_id).unwrap();
+            assert_eq!(target_model.descriptor(), source_model.descriptor());
+            assert_eq!(target_model.parameters(), source_model.parameters());
+            assert_eq!(target_model.state(), source_model.state());
+        }
+
+        let mut source_graph = source_network.graph;
+        let mut restored_graph = restored.graph;
+        for step in 3..=5 {
+            assert_eq!(
+                restored_graph.drain_due(SimStep::new(step)).unwrap(),
+                source_graph.drain_due(SimStep::new(step)).unwrap(),
+                "pending weighted/delayed event mismatch at step {step}"
+            );
+        }
+        assert_eq!(
+            format!("{:?}", restored_graph.snapshot().unwrap()),
+            format!("{:?}", source_graph.snapshot().unwrap())
+        );
+    }
+
+    #[test]
+    fn migration_repeats_the_same_v1_input_deterministically() {
+        let source = encoded_fixture();
+        let first = SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
+        let second = SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
+
+        assert_eq!(first.bytes, second.bytes);
+        assert_eq!(
+            first.report.applied_migrations,
+            second.report.applied_migrations
+        );
+    }
+
+    #[test]
+    fn migration_enforces_payload_limit_on_the_target_schema() {
+        let source = encoded_fixture();
+        let source_payload_len = read_u64(&source, 22) as usize;
+        let limits = SnapshotLimits {
+            max_payload_bytes: source_payload_len,
+            ..SnapshotLimits::default()
+        };
+
+        assert!(SnapshotCodec::decode_with_limits(&source, limits).is_ok());
+        assert!(SnapshotCodec::migrate_to_current(&source, limits).is_err());
+    }
+
+    #[test]
+    fn migration_rejects_unknown_v1_fields_after_checksum_passes() {
+        let source = encoded_fixture();
+        let mut payload: serde_json::Value = serde_json::from_slice(&source[HEADER_LEN..]).unwrap();
+        payload["unexpected_migration_field"] = serde_json::json!(true);
+        let payload = serde_json::to_vec(&payload).unwrap();
+        let malformed = rebuild_with_payload(source[..HEADER_LEN].to_vec(), &payload);
+
+        assert!(matches!(
+            SnapshotCodec::migrate_to_current(&malformed, SnapshotLimits::default()),
+            Err(SnapshotError::InvalidPayload(_))
+        ));
+        assert!(SnapshotCodec::decode(&source).is_ok());
+    }
+
+    #[test]
+    fn migration_fails_closed_for_unsupported_format_and_future_schema() {
+        let source = encoded_fixture();
+
+        let mut unsupported_format = source.clone();
+        unsupported_format[10..12].copy_from_slice(&(FORMAT_VERSION + 1).to_le_bytes());
+        assert!(matches!(
+            SnapshotCodec::migrate_to_current(&unsupported_format, SnapshotLimits::default()),
+            Err(SnapshotError::UnsupportedFormatVersion(_))
+        ));
+
+        let mut future_schema = source;
+        future_schema[12..14].copy_from_slice(&(SCHEMA_VERSION_CURRENT + 1).to_le_bytes());
+        assert!(matches!(
+            SnapshotCodec::migrate_to_current(&future_schema, SnapshotLimits::default()),
+            Err(SnapshotError::UnsupportedSchemaVersion(_))
+        ));
+    }
+
+    #[test]
+    fn migration_enforces_neuron_and_model_count_limits_before_conversion() {
+        let config = CoreConfig::new("migration-resource-limits").unwrap();
+        let mut graph = SparseGraph::new();
+        let first = graph.add_neuron().unwrap();
+        let second = graph.add_neuron().unwrap();
+        graph
+            .add_synapse(first, second, SynapsePolarity::Excitatory, 0.5, 1)
+            .unwrap();
+        graph.schedule_spike(first, SimStep::ZERO).unwrap();
+        let parameters = LifParameters {
+            dt_ms: 1.0,
+            tau_m_ms: 10.0,
+            resting_potential_mv: -65.0,
+            reset_potential_mv: -65.0,
+            threshold_potential_mv: -50.0,
+            membrane_resistance_mohm: 100.0,
+            refractory_period_ms: 2.0,
+        };
+        let models = BTreeMap::from([
+            (first, LifNeuron::new(parameters, -65.0, 0.0).unwrap()),
+            (second, LifNeuron::new(parameters, -65.0, 0.0).unwrap()),
+        ]);
+        let source = SnapshotCodec::encode(&config, &graph, &models, 1).unwrap();
+
+        let limits = [
+            SnapshotLimits {
+                max_neurons: 1,
+                ..SnapshotLimits::default()
+            },
+            SnapshotLimits {
+                max_synapses: 0,
+                ..SnapshotLimits::default()
+            },
+            SnapshotLimits {
+                max_pending_events: 0,
+                ..SnapshotLimits::default()
+            },
+            SnapshotLimits {
+                max_lif_models: 1,
+                ..SnapshotLimits::default()
+            },
+        ];
+        for limits in limits {
+            assert!(matches!(
+                SnapshotCodec::migrate_to_current(&source, limits),
+                Err(SnapshotError::ResourceLimitExceeded(_))
+            ));
+        }
+    }
+
+    #[test]
+    fn migration_output_validation_rejects_wrong_schema_and_invalid_model_state() {
+        let source = encoded_fixture();
+        let migrated =
+            SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
+
+        assert!(matches!(
+            validate_migration_output(
+                &migrated.bytes,
+                SCHEMA_VERSION_CURRENT + 1,
+                SnapshotLimits::default()
+            ),
+            Err(SnapshotError::InvalidMigrationRegistry(_))
+        ));
+
+        let mut payload: serde_json::Value =
+            serde_json::from_slice(&migrated.bytes[HEADER_LEN..]).unwrap();
+        payload["neuron_models"][0]["model_state"]["kind"] = serde_json::json!("unknown-model");
+        let payload = serde_json::to_vec(&payload).unwrap();
+        let corrupted = rebuild_with_payload(migrated.bytes[..HEADER_LEN].to_vec(), &payload);
+
+        assert!(matches!(
+            validate_migration_output(
+                &corrupted,
+                SCHEMA_VERSION_CURRENT,
+                SnapshotLimits::default()
+            ),
+            Err(SnapshotError::InvalidPayload(_))
+        ));
+    }
+
+    #[test]
+    fn migration_registry_rejects_missing_duplicate_and_non_monotonic_edges() {
+        assert!(matches!(
+            resolve_migration_path_from(&[], 1, 2),
+            Err(SnapshotError::MissingMigrationPath {
+                source_schema: 1,
+                target_schema: 2
+            })
+        ));
+
+        let duplicate = [
+            MigrationStep {
+                source_schema: 1,
+                target_schema: 2,
+                id: "first",
+            },
+            MigrationStep {
+                source_schema: 1,
+                target_schema: 3,
+                id: "duplicate",
+            },
+        ];
+        assert!(matches!(
+            resolve_migration_path_from(&duplicate, 1, 3),
+            Err(SnapshotError::InvalidMigrationRegistry(_))
+        ));
+
+        let non_monotonic = [
+            MigrationStep {
+                source_schema: 1,
+                target_schema: 2,
+                id: "upgrade",
+            },
+            MigrationStep {
+                source_schema: 2,
+                target_schema: 1,
+                id: "downgrade",
+            },
+        ];
+        assert!(matches!(
+            resolve_migration_path_from(&non_monotonic, 1, 3),
+            Err(SnapshotError::InvalidMigrationRegistry(_))
+        ));
+    }
+
+    #[test]
+    fn migration_registry_resolves_only_explicit_monotonic_paths() {
+        let steps = [
+            MigrationStep {
+                source_schema: 1,
+                target_schema: 2,
+                id: "one-to-two",
+            },
+            MigrationStep {
+                source_schema: 2,
+                target_schema: 3,
+                id: "two-to-three",
+            },
+        ];
+        let path = resolve_migration_path_from(&steps, 1, 3).unwrap();
+        assert_eq!(
+            path.iter().map(|step| step.id).collect::<Vec<_>>(),
+            vec!["one-to-two", "two-to-three"]
+        );
+        assert!(matches!(
+            resolve_migration_path_from(&steps, 3, 1),
+            Err(SnapshotError::MissingMigrationPath { .. })
+        ));
+    }
+
+    #[test]
+    fn migration_registry_rejects_skipped_edges_and_invalid_ids() {
+        let skipped = [MigrationStep {
+            source_schema: 1,
+            target_schema: 3,
+            id: "v1-to-v3",
+        }];
+        assert!(matches!(
+            resolve_migration_path_from(&skipped, 1, 3),
+            Err(SnapshotError::InvalidMigrationRegistry(_))
+        ));
+
+        let empty_id = [MigrationStep {
+            source_schema: 1,
+            target_schema: 2,
+            id: "",
+        }];
+        assert!(matches!(
+            resolve_migration_path_from(&empty_id, 1, 2),
+            Err(SnapshotError::InvalidMigrationRegistry(_))
+        ));
+
+        let duplicate_ids = [
+            MigrationStep {
+                source_schema: 1,
+                target_schema: 2,
+                id: "same-id",
+            },
+            MigrationStep {
+                source_schema: 2,
+                target_schema: 3,
+                id: "same-id",
+            },
+        ];
+        assert!(matches!(
+            resolve_migration_path_from(&duplicate_ids, 1, 3),
+            Err(SnapshotError::InvalidMigrationRegistry(_))
+        ));
+
+        let duplicate_edges = [
+            MigrationStep {
+                source_schema: 1,
+                target_schema: 2,
+                id: "first",
+            },
+            MigrationStep {
+                source_schema: 1,
+                target_schema: 2,
+                id: "second",
+            },
+        ];
+        assert!(matches!(
+            resolve_migration_path_from(&duplicate_edges, 1, 2),
+            Err(SnapshotError::InvalidMigrationRegistry(_))
+        ));
+    }
+
+    #[test]
+    fn migration_registry_enforces_maximum_chain_length() {
+        let steps = (1..=MAX_MIGRATION_STEPS + 1)
+            .map(|version| MigrationStep {
+                source_schema: version as u16,
+                target_schema: version as u16 + 1,
+                id: match version {
+                    1 => "step-1",
+                    2 => "step-2",
+                    3 => "step-3",
+                    4 => "step-4",
+                    5 => "step-5",
+                    6 => "step-6",
+                    7 => "step-7",
+                    8 => "step-8",
+                    _ => "step-9",
+                },
+            })
+            .collect::<Vec<_>>();
+
+        assert!(matches!(
+            resolve_migration_path_from(&steps, 1, (MAX_MIGRATION_STEPS + 2) as u16),
+            Err(SnapshotError::InvalidMigrationRegistry(_))
+        ));
+    }
+
+    #[test]
+    fn schema_v2_rejects_unknown_nested_fields_and_model_descriptor_mismatch() {
+        let source = encoded_fixture();
+        let migrated =
+            SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
+
+        let mut unknown_field: serde_json::Value =
+            serde_json::from_slice(&migrated.bytes[HEADER_LEN..]).unwrap();
+        unknown_field["neuron_models"][0]["model_state"]["data"]["unexpected"] =
+            serde_json::json!(true);
+        let payload = serde_json::to_vec(&unknown_field).unwrap();
+        let corrupted = rebuild_with_payload(migrated.bytes[..HEADER_LEN].to_vec(), &payload);
+        assert!(matches!(
+            SnapshotCodec::decode(&corrupted),
+            Err(SnapshotError::InvalidPayload(_))
+        ));
+
+        let mut mismatched_descriptor: serde_json::Value =
+            serde_json::from_slice(&migrated.bytes[HEADER_LEN..]).unwrap();
+        mismatched_descriptor["neuron_models"][0]["model_id"] =
+            serde_json::json!("neuralcore.other");
+        let payload = serde_json::to_vec(&mismatched_descriptor).unwrap();
+        let corrupted = rebuild_with_payload(migrated.bytes[..HEADER_LEN].to_vec(), &payload);
+        assert!(matches!(
+            SnapshotCodec::decode(&corrupted),
+            Err(SnapshotError::InvalidNeuronModel(_))
         ));
     }
 }

@@ -95,5 +95,8 @@ jobs:
       - name: Run informational in-memory snapshot benchmark
         run: cargo bench --bench persistence_snapshot_baseline --locked
 
+      - name: Run informational schema migration benchmark
+        run: cargo bench --bench persistence_migration_baseline --locked
+
       - name: Run informational durable snapshot-store benchmark
         run: cargo bench --bench persistence_store_baseline --locked

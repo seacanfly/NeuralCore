@@ -49,7 +49,7 @@ Golden test names to implement:
 | MIG-008 | Unsupported future schema version | fail closed | No downgrade, no slot modification |
 | MIG-009 | Unsupported format version | fail closed | No migration attempt |
 | MIG-010 | Missing migration edge | reject | No partial conversion or write |
-| MIG-011 | Duplicate/cyclic/non-monotonic registry edges | registry validation rejects | Deterministic path resolution |
+| MIG-011 | Duplicate/cyclic/non-monotonic registry edges, duplicate/empty migration IDs, skipped-version edges or a chain longer than 8 steps | registry validation rejects | Deterministic path resolution; each edge advances exactly one schema version |
 | MIG-012 | Payload exceeds byte/entity/event limits | reject before excessive allocation | Resource ceilings preserved at every step |
 | MIG-013 | Migration output violates v2 semantic invariant | reject | Source envelope and both slots unchanged |
 | MIG-014 | Explicit migration called on already-current newest slot | no-op | No generation increment or disk write |
@@ -73,3 +73,77 @@ Each executable fixture must record vector ID/version, source schema/generation,
 - SHA-256 is not authentication.
 - A successful v1-to-v2 migration does not prove arbitrary future migration chains.
 - M05-003 does not prove live runtime module hot-swap.
+
+
+## Registry bounds and current implementation test map
+
+- Every registry edge is exactly one version forward (target_schema = source_schema + 1).
+- Migration IDs are non-empty and unique.
+- MAX_MIGRATION_STEPS = 8.
+- The canonical test canonical_m05_snap_001_fixture_round_trips_with_frozen_digest asserts v1/v2 payload and envelope fingerprints and that v1 migration output equals the frozen v2 envelope.
+- Registry tests: migration_registry_resolves_only_explicit_monotonic_paths; migration_registry_rejects_missing_duplicate_and_non_monotonic_edges; migration_registry_rejects_skipped_edges_and_invalid_ids; migration_registry_enforces_maximum_chain_length.
+- Store tests: new_store_saves_schema_v2_snapshots; store_migrates_v1_to_v2_and_preserves_the_source_slot; migration_failpoints_before_publish_preserve_exact_v1_source_slot; migration_post_replace_directory_sync_error_is_uncertain_and_keeps_source; migration_process_crash_before_publish_keeps_v1_and_after_publish_keeps_both_generations; load_of_v1_snapshot_is_read_only; mixed-schema generation, StoreBusy and Windows replace tests.
+- Exact-head Documentation CI #50884640543 and Rust CI #50884640542 PASS on head d797c1bf4f44811dbb37e4ce4689e976bdc5dbbe (Ubuntu and Windows). This verifies the current implemented subset; remaining MIG-001..MIG-023 semantic/resource/restore-continuation cases are still pending.
+
+
+## 7. Exact-head benchmark observation (2026-12-22)
+
+The dedicated `benches/persistence_migration_baseline.rs` was executed by Rust CI run [50887084786](https://github.com/seacanfly/NeuralCore/actions/runs/50887084786) on both Ubuntu 24.04 and Windows 2025, exact implementation head `cfa51c50ec745bdc52416a6ca07ee4c7c4c37a25`. Both jobs passed the complete Rust CI workflow, including this benchmark.
+
+| Runner | Fixture | Source → target bytes | Median migration | p95 migration | Peak working set |
+|---|---:|---:|---:|---:|---:|
+| Ubuntu 24.04 / Xeon Platinum 8573C | 1k neurons | 713,936 → 751,938 | 14,600 µs | 16,351 µs | 8,323,072 B |
+| Ubuntu 24.04 / Xeon Platinum 8573C | 10k neurons | 7,184,937 → 7,564,939 | 157,546 µs | 160,332 µs | 59,752,448 B |
+| Windows 2025 / Xeon Platinum 8370C | 1k neurons | 713,936 → 751,938 | 17,680 µs | 19,325 µs | 12,201,984 B |
+| Windows 2025 / Xeon Platinum 8370C | 10k neurons | 7,184,937 → 7,564,939 | 174,380 µs | 183,087 µs | 65,839,104 B |
+
+Each fixture used five warm-up and 100 measured cycles. Rust/Cargo 1.100.1. These are hosted-runner observations, not production SLOs or acceptance thresholds. The benchmark measures pure codec migration; durable replacement/flush costs are separate.
+
+
+## 8. Additional migration vector coverage (exact-head CI 2026-12-22)
+
+The following executable checks were added after the initial benchmark run and passed in exact-head Rust CI #51029877171 on Ubuntu 24.04 and Windows 2025 (commit `6c677dc4a774721a2081b5dc38cda740090e45f4`):
+
+| Vector | Test | Verified behavior |
+|---|---|---|
+| MIG-002 | `migration_preserves_reused_neuron_ids_and_pending_graph_state` | Deleted neuron slot reuse increments its generation; migrated graph retains active/stale identity, delayed edge and pending event state exactly. |
+| MIG-006 | `migration_rejects_unknown_v1_fields_after_checksum_passes` | A recomputed valid envelope checksum does not bypass strict v1 unknown-field rejection; the original valid source remains decodable. |
+| MIG-008 / MIG-009 | `migration_fails_closed_for_unsupported_format_and_future_schema` | Unsupported envelope format and future schema are rejected before migration. |
+| MIG-012 | `migration_enforces_neuron_and_model_count_limits_before_conversion` plus payload-limit test | Neuron, synapse, pending-event, LIF-model and payload ceilings are enforced on migration input/target. |
+| MIG-013 | `migration_rejects_invalid_output_without_mutating_both_source_slots` | Invalid generated target output is rejected before temporary-file creation; both source slots remain byte-identical and the newest source remains loadable. |
+| MIG-015 | `migration_selects_newest_v1_generation_and_preserves_it_in_the_other_slot` | Newest v1 generation is migrated into the inactive slot; original source bytes remain unchanged. |
+| Generation overflow | `migration_generation_overflow_preserves_both_source_slots` | A max-generation source returns GenerationExhausted without modifying either slot. |
+
+The exact-head CI run also passed the full existing unit/integration suite, including the reused-ID allocator-state test, and both platform benchmark operations. This table records implemented checks; it does not assert that every MIG vector has a unique standalone test. Remaining vector-level traceability still requires independent review.
+
+## 9. Implementation vector-to-test traceability
+
+This is the implementation-side test map for the frozen MIG-001..MIG-023 vectors above. A test may cover more than one vector where the assertions are inseparable; this table does not replace the independent Implementation Verifier.
+
+| Vector | Executable test evidence | Coverage note |
+|---|---|---|
+| MIG-001 | `schema_v1_empty_network_migrates_to_v2`; `schema_v1_migrates_to_v2_without_changing_restored_state` | Empty and populated v1 snapshots migrate to v2 while preserving core/graph/model semantics. |
+| MIG-002 | `migration_preserves_reused_neuron_ids_and_pending_graph_state`; `migration_preserves_retired_neuron_and_synapse_allocator_slots` | Reused generation-safe IDs and free-list order, plus retired maximum-generation slots in both neuron and synapse allocators, survive migration. |
+| MIG-003 | `migration_preserves_weighted_delayed_events_and_distinct_lif_states` | Explicit excitatory/inhibitory weights, distinct delays, pending event IDs/order/due steps, and scheduler step are compared before/after migration and drained through subsequent steps. |
+| MIG-004 | `migration_preserves_weighted_delayed_events_and_distinct_lif_states` | Four LIF models use distinct parameters and time/voltage states; spike count and refractory deadlines are asserted and all model descriptors/parameters/states are compared. Non-integral membrane potential values are checked through exact migrated-envelope equality; serde_json `float_roundtrip` prevents one-ULP parse drift. |
+| MIG-005 | `migration_repeats_the_same_v1_input_deterministically`; `schema_v2_migration_is_idempotent_and_does_not_rewrite_bytes` | Repeated conversion of the same v1 bytes is byte-identical; current-schema migration is a no-op. |
+| MIG-006 | `migration_rejects_unknown_v1_fields_after_checksum_passes` | Recomputed checksum does not bypass strict v1 DTO validation. |
+| MIG-007 | `schema_v2_rejects_unknown_model_state_tags`; `schema_v2_rejects_unknown_nested_fields_and_model_descriptor_mismatch` | Unknown tag, nested mandatory field and mismatched model descriptor are rejected. |
+| MIG-008 | `migration_fails_closed_for_unsupported_format_and_future_schema`; `migration_rejects_future_schema_without_modifying_source` | Future schema fails closed in codec and durable store paths. |
+| MIG-009 | `migration_fails_closed_for_unsupported_format_and_future_schema` | Unsupported envelope format is rejected before conversion. |
+| MIG-010 | `migration_registry_rejects_missing_duplicate_and_non_monotonic_edges` | Missing source-to-target migration path is rejected. |
+| MIG-011 | `migration_registry_rejects_missing_duplicate_and_non_monotonic_edges`; `migration_registry_rejects_skipped_edges_and_invalid_ids`; `migration_registry_enforces_maximum_chain_length` | Duplicate/ambiguous edges, non-monotonic or skipped edges, invalid IDs and overlong chains are rejected. A cycle cannot satisfy the strictly increasing edge invariant. |
+| MIG-012 | `migration_enforces_payload_limit_on_the_target_schema`; `migration_enforces_neuron_and_model_count_limits_before_conversion`; `decoder_enforces_collection_limits_before_typed_vector_materialization` | Payload, neuron, synapse, pending-event, model and allocator collection ceilings are checked before conversion/materialization. |
+| MIG-013 | `migration_output_validation_rejects_wrong_schema_and_invalid_model_state`; `migration_rejects_invalid_output_without_mutating_both_source_slots` | Wrong target schema and invalid target model state fail output validation; a durable-store regression injects a v2-payload/v1-envelope mismatch and proves both source slots remain byte-identical and loadable. |
+| MIG-014 | `migration_noops_when_newest_generation_is_already_v2` | Explicit migration is a no-op when the newest valid generation is already current; both slots remain byte-identical. |
+| MIG-015 | `migration_selects_newest_v1_generation_and_preserves_it_in_the_other_slot` | Newest v1 source is migrated to generation N+1 in the inactive slot; source bytes remain unchanged. |
+| MIG-016 | `migration_failpoints_before_publish_preserve_exact_v1_source_slot` | Temp creation, write, partial write, file sync, cleanup and pre-replace failures preserve both existing slots byte-for-byte; newest source remains loadable. |
+| MIG-017 | `migration_failpoints_before_publish_preserve_exact_v1_source_slot`; `migration_windows_replace_failure_preserves_source_generation` | Atomic replace failures preserve the prior valid generation. |
+| MIG-018 | `migration_post_replace_directory_sync_error_is_uncertain_and_keeps_source` | Linux post-replace directory-sync uncertainty reports an uncertain commit while retaining the original source generation. |
+| MIG-019 | `migration_process_crash_before_publish_keeps_v1_and_after_publish_keeps_both_generations` | Child-process crashes before publication recover the original v1 generation. |
+| MIG-020 | `migration_process_crash_before_publish_keeps_v1_and_after_publish_keeps_both_generations` | Linux child-process crash after replacement recovers a complete published generation, never partial bytes. This is process-crash evidence, not power-loss evidence. |
+| MIG-021 | `migration_returns_store_busy_without_mutating_source` | A cooperating exclusive lock makes migration return StoreBusy without writing. |
+| MIG-022 | `one_hundred_frozen_seed_fixtures_round_trip_and_continue_identically` | 100 fixed-seed fixtures each compare eight continuation steps, delivered events and authoritative current-schema bytes against both direct and migrated references. |
+| MIG-023 | `migration_uses_newest_generation_when_other_slot_is_already_v2`; `migration_noops_when_newest_generation_is_already_v2` | Newest generation wins across mixed v1/v2 slots; schema age does not override generation ordering. |
+
+The new focused MIG-003/MIG-004 test and the retired neuron/synapse allocator MIG-002 test were added after the previous exact-head CI. The non-integral membrane-potential fixture exposed a one-ULP JSON float parse difference; the implementation now enables serde_json `float_roundtrip` so v1→v2 migration preserves the original f64 value exactly. The expanded tests and reconciled documentation passed exact-head Rust CI [#51056909885](https://github.com/seacanfly/NeuralCore/actions/runs/51056909885) and Documentation CI [#51056910029](https://github.com/seacanfly/NeuralCore/actions/runs/51056910029) on commit `0986fd861d79ec7d3bcc627d6ad410a3bc51a3f5`, on Ubuntu 24.04 and Windows 2025. Exact-head Rust CI #51059659123 and Documentation CI #51059659370 PASS on commit `f39d3a2b1b77337b1d5de42993067c3877a40394` (Ubuntu 24.04/Windows 2025), including the MIG-013 invalid-output/both-slot-preservation regression. Exact-head Rust CI #51082912125 and Documentation CI #51082912202 PASS on 1acdf78773fdec7aa8f3ea5121eb9668b3e77d8c (Ubuntu 24.04/Windows 2025), including the MIG-016 two-slot pre-publish failure strengthening. Read-only Implementation Verifier PASS and Implementation Gate ACCEPTED are recorded in docs/gates; the verifier's same-agent/no-second-agent limitation and the Linux-only post-replace crash simulation are explicit. Final exact-head CI is required after the gate-decision documentation commit.
