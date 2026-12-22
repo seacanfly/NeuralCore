@@ -3,16 +3,16 @@
 - Task ID: M05-004
 - Milestone: M05 — Persistence, Snapshot, Recovery and Migration
 - Risk level: R2
-- Planning status: PLANNING GATE ACCEPTED; source implementation remains locked until planning PR #60 is merged and final exact-head checks pass.
+- Implementation status: IN_PROGRESS; planning PR #60 merged at cee15c0e1b6c4b96240e43d459fafa1564f4101b. Implementation branch: feat/M05-004-runtime-state-migration.
 - Requirements: FR-017 (runtime state migration foundation); FR-013 (reuse accepted persistence guarantees only).
 - Dependencies: M05-001 SnapshotCodec v1 ACCEPTED/MERGED; M05-002 Atomic Two-Slot Store ACCEPTED/MERGED; M05-003 Snapshot Schema Migration Foundation ACCEPTED/MERGED.
 - Baseline main: d3ea813d9a7003e329cf86d30c532c871f5ad775.
-- Planning branch: plan/M05-004-runtime-state-migration.
+- Planning branch: plan/M05-004-runtime-state-migration (merged PR #60).
 - Unique checkpoint: workstreams/M05-004.md.
-- Proposed ADR: docs/decisions/ADR-020-runtime-module-state-migration.md.
+- Accepted ADR: docs/decisions/ADR-020-runtime-module-state-migration.md.
 - Frozen vectors: docs/benchmarks/M05-004-runtime-state-migration-vectors.md v0.1.0.
 - Benchmark specification: docs/benchmarks/M05-004-runtime-state-migration-benchmark.md.
-- Planning Verifier / Gate records: docs/gates/M05-004_PLANNING_VERIFIER_REVIEW_2026-12-23.md and docs/gates/M05-004_PLANNING_GATE_REVIEW_2026-12-23.md.
+- Planning Verifier / Gate records: docs/gates/M05-004_PLANNING_VERIFIER_REVIEW_2026-12-23.md and docs/gates/M05-004_PLANNING_GATE_REVIEW_2026-12-23.md. Implementation Verifier / Gate records: docs/gates/M05-004_IMPLEMENTATION_VERIFIER_REVIEW_2026-12-23.md and docs/gates/M05-004_IMPLEMENTATION_GATE_REVIEW_2026-12-23.md.
 
 ## 1. Problem
 
@@ -28,7 +28,7 @@ This is a migration foundation only. It does not activate or route a runtime gen
 
 ## 3. Scope
 
-### Allowed paths after Planning Gate ACCEPTED
+### Allowed paths after Planning Gate ACCEPTED and planning PR merge
 
 - src/runtime/migration/mod.rs — runtime module-state migration contracts, descriptors, registry, resolver, executor and typed errors.
 - src/runtime/mod.rs — expose the migration module and public types.
@@ -161,4 +161,17 @@ Use deterministic synthetic opaque-state payloads of 1 KiB, 64 KiB and 1 MiB and
 - AI Technical Lead planning decision: ACCEPTED under ADR-020 and M05-004 Planning Gate review.
 - AI Planning Verifier: PASS WITH EXECUTION-INDEPENDENCE LIMITATION; see docs/gates/M05-004_PLANNING_VERIFIER_REVIEW_2026-12-23.md.
 - Owner authorization required: NO for this routine R2 planning and implementation within the stated scope under GOV-AUTONOMY-001. Any future change to repository visibility, secrets, credentials, billing, ownership or external release remains reserved.
-- No source implementation may begin until the Planning Gate is ACCEPTED and the exact planning PR head passes Documentation CI.
+- Planning Gate ACCEPTED; PR #60 merged after exact-head Rust/Documentation CI PASS. Implementation is now authorized within the allowed paths.
+
+## 9. Implementation progress
+
+- [x] Planning Gate accepted and planning PR #60 merged.
+- [x] Add private-field descriptors, immutable package and payload digest verification.
+- [x] Add bounded registry/path planner, strict validator hooks, typed errors and redacted receipt.
+- [x] Add RSM-001..RSM-025 integration test cases.
+- [x] Add deterministic benchmark harness and CI invocation.
+- [x] Exact-head Rust CI #51129191904 passes on Ubuntu 24.04 and Windows 2025 at 60d6390867574b8b8bd57dc71a8b6ed7337e7ff9.
+- [x] Exact-head Documentation CI #51129192105 passes at the same head.
+- [x] Benchmark completed on both platforms; all 24 cases matched frozen hashes and preserved source bytes.
+- [x] Read-only Implementation Verifier PASS with same-model/no-second-agent limitation disclosed.
+- [x] Implementation Gate ACCEPTED; exact evidence head 2955cb4103211a60cfd1b7755ccccfc6f044afc5 passed Rust CI #51130398816 and Documentation CI #51130398592. PR #61 remains Draft pending post-Gate exact-head checks.

@@ -3,7 +3,7 @@
 //! M02 adds a deterministic single-neuron LIF model and replaceable model
 //! contract. M03 adds sparse graph identity and deterministic delayed event
 //! delivery; M04 adds selective sparse activation; M05 adds versioned in-memory
-//! snapshots and restore. Atomic disk persistence is implemented by M05-002; schema migration remains planned.
+//! snapshots and restore. M05-004 adds a separate in-memory module-state migration primitive; snapshot schema migration remains in persistence.
 
 #![deny(unsafe_code)]
 
@@ -37,7 +37,12 @@ pub use persistence::{
     CommitReport, DurabilityConfirmation, LoadedSnapshot, RecoveryReport, RestoredNetwork,
     SnapshotCodec, SnapshotError, SnapshotLimits, SnapshotSlot, SnapshotStore, SnapshotStoreError,
 };
-pub use runtime::NeuralCore;
+pub use runtime::{
+    HARD_MAX_MIGRATION_STEPS, HARD_MAX_PAYLOAD_BYTES, MigratedModuleState, ModuleStateDescriptor,
+    ModuleStateMigrationTarget, ModuleStatePackage, NeuralCore, RuntimeStateMigrationDefinition,
+    RuntimeStateMigrationError, RuntimeStateMigrationLimits, RuntimeStateMigrationPlan,
+    RuntimeStateMigrationRegistry, RuntimeStateMigrationReport,
+};
 pub use simulation::{BatchError, run_sequence};
 
 /// Version of the NeuralCore package.

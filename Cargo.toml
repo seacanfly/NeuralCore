@@ -49,3 +49,7 @@ harness = false
 [[bench]]
 name = "persistence_migration_baseline"
 harness = false
+
+[[bench]]
+name = "runtime_state_migration_baseline"
+harness = false

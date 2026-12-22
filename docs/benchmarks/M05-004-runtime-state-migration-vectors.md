@@ -1,7 +1,7 @@
 # M05-004 — Runtime Module State Migration Reference Vectors
 
 - Version: 0.1.0
-- Status: FROZEN FOR IMPLEMENTATION after M05-004 Planning Gate ACCEPTED; implementation is still gated on planning PR merge and final exact-head CI.
+- Status: FROZEN; RSM-001..025 executable integration coverage passed on exact implementation head 60d6390867574b8b8bd57dc71a8b6ed7337e7ff9 (Ubuntu 24.04 / Windows 2025).
 - Requirement: FR-017 runtime state migration foundation.
 - Related ADR: docs/decisions/ADR-020-runtime-module-state-migration.md.
 - Task Brief: tasks/M05-004-runtime-state-migration-foundation.md.
@@ -83,23 +83,29 @@ These are test-only built-in functions. The schema validators must reject unknow
 
 The exact fixture bytes, lengths and SHA-256 values are frozen above. The planning verifier must independently recompute the values from the literal UTF-8 bytes. The implementation tests must assert byte equality, not merely JSON semantic equality. No placeholder, guessed digest or hash copied from an unverified source is acceptable.
 
-## 5. Test mapping after implementation
+## 5. Executable test mapping
 
-| Vector | Planned test name |
+| Vector(s) | Executable integration test |
 |---|---|
 | RSM-001 | runtime_state_migration_same_schema_is_validated_byte_preserving_noop |
-| RSM-002 | runtime_state_migration_one_step_matches_frozen_golden |
-| RSM-003 | runtime_state_migration_multistep_uses_ordered_validated_path |
+| RSM-002 | runtime_state_migration_one_step_matches_frozen_golden; runtime_state_migration_checks_canonical_v1_hash_and_length |
+| RSM-003 | runtime_state_migration_multistep_uses_ordered_validated_path; runtime_state_migration_runs_each_intermediate_validator |
 | RSM-004 | runtime_state_migration_is_deterministic_across_repeated_runs |
-| RSM-005–009 | runtime_state_migration_rejects_identity_and_contract_mismatches |
-| RSM-010–013 | runtime_state_migration_registry_rejects_invalid_or_unbounded_paths |
-| RSM-014 | runtime_state_migration_rejects_source_checksum_mismatch |
+| RSM-005–006 | runtime_state_migration_rejects_module_identity_mismatches |
+| RSM-007–008 | runtime_state_migration_rejects_contract_identity_and_version_mismatches |
+| RSM-009 | runtime_state_migration_rejects_unrelated_schema_lineage |
+| RSM-010 | runtime_state_migration_fails_closed_for_missing_paths_and_unknown_versions |
+| RSM-011 | runtime_state_migration_registry_rejects_duplicate_ids_edges_and_validators |
+| RSM-012 | runtime_state_migration_registry_rejects_backward_and_skipped_edges |
+| RSM-013 | runtime_state_migration_rejects_paths_longer_than_eight_steps |
+| RSM-014 | runtime_state_migration_rejects_source_checksum_mismatch_before_callbacks; runtime_state_migration_checksum_failure_precedes_all_callbacks |
 | RSM-015 | runtime_state_migration_validates_source_before_conversion |
 | RSM-016 | runtime_state_migration_validates_every_output_and_preserves_source |
 | RSM-017 | runtime_state_migration_propagates_step_error_without_mutating_source |
 | RSM-018–019 | runtime_state_migration_enforces_input_and_intermediate_size_limits |
-| RSM-020–021 | runtime_state_migration_rejects_invalid_registry_and_descriptors |
-| RSM-022 | runtime_state_migration_isolates_module_instances |
+| RSM-020–021 | runtime_state_migration_registry_rejects_duplicate_ids_edges_and_validators; runtime_state_migration_rejects_invalid_descriptors_and_limits |
+| RSM-022 | runtime_state_migration_isolates_module_instances; runtime_state_migration_isolates_concurrent_module_instances |
 | RSM-023 | runtime_state_migration_report_never_contains_payload |
 | RSM-024 | runtime_state_migration_updates_only_target_implementation_metadata |
 | RSM-025 | runtime_state_migration_report_preserves_source_runtime_generation_without_allocating_target_generation |
+
