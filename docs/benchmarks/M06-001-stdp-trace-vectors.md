@@ -84,7 +84,7 @@ For a single post spike followed by a pre spike after delta steps:
 | STDP-001 | stdp_001_validates_finite_config_and_parameter_boundaries |
 | STDP-002 | stdp_002_causal_pre_before_post_matches_analytic_reference |
 | STDP-003 | stdp_003_anti_causal_post_before_pre_matches_analytic_reference |
-| STDP-004 | stdp_004_same_step_zero_lag_pair_is_neutral |
+| STDP-004 | stdp_004_same_step_zero_lag_pair_is_neutral; stdp_self_loop_same_step_spike_updates_both_traces_without_pair_delta |
 | STDP-005 | stdp_005_pre_trace_decay_matches_all_frozen_time_deltas |
 | STDP-006 | stdp_006_post_trace_decay_matches_all_frozen_time_deltas |
 | STDP-007 | stdp_007_all_same_step_contributions_use_prior_decayed_traces |
@@ -96,7 +96,7 @@ For a single post spike followed by a pre spike after delta steps:
 | STDP-013 | stdp_013_duplicate_neuron_spikes_are_rejected_before_mutation |
 | STDP-014 | stdp_014_step_mismatch_and_repeated_processing_are_rejected |
 | STDP-015 | stdp_015_disable_clears_traces_and_prevents_latent_learning |
-| STDP-016 | stdp_016_failed_step_preserves_all_weights_and_engine_trace_state |
+| STDP-016 | stdp_016_failed_step_preserves_all_weights_and_engine_trace_state; atomic_weight_batch_validates_every_entry_before_mutation (src/graph/sparse.rs unit test) |
 | STDP-017 | stdp_017_fixed_sequence_replay_is_bit_deterministic |
 | STDP-018 | stdp_018_snapshot_restore_continuation_is_equivalent |
 | STDP-019 | stdp_019_restore_rejects_stale_deleted_synapse_trace_entries |
