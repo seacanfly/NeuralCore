@@ -114,3 +114,35 @@ The following executable checks were added after the initial benchmark run and p
 | Generation overflow | `migration_generation_overflow_preserves_both_source_slots` | A max-generation source returns GenerationExhausted without modifying either slot. |
 
 The exact-head CI run also passed the full existing unit/integration suite, including the reused-ID allocator-state test, and both platform benchmark operations. This table records implemented checks; it does not assert that every MIG vector has a unique standalone test. Remaining vector-level traceability still requires independent review.
+
+## 9. Implementation vector-to-test traceability
+
+This is the implementation-side test map for the frozen MIG-001..MIG-023 vectors above. A test may cover more than one vector where the assertions are inseparable; this table does not replace the independent Implementation Verifier.
+
+| Vector | Executable test evidence | Coverage note |
+|---|---|---|
+| MIG-001 | `schema_v1_empty_network_migrates_to_v2`; `schema_v1_migrates_to_v2_without_changing_restored_state` | Empty and populated v1 snapshots migrate to v2 while preserving core/graph/model semantics. |
+| MIG-002 | `migration_preserves_reused_neuron_ids_and_pending_graph_state`; `migration_preserves_retired_neuron_allocator_slots` | Reused generation-safe IDs, a remaining free-list slot, and a retired maximum-generation slot survive migration. |
+| MIG-003 | `migration_preserves_weighted_delayed_events_and_distinct_lif_states` | Explicit excitatory/inhibitory weights, distinct delays, pending event IDs/order/due steps, and scheduler step are compared before/after migration and drained through subsequent steps. |
+| MIG-004 | `migration_preserves_weighted_delayed_events_and_distinct_lif_states` | Four LIF models use distinct parameters and time/voltage states; spike count and refractory deadlines are asserted and all model descriptors/parameters/states are compared. |
+| MIG-005 | `migration_repeats_the_same_v1_input_deterministically`; `schema_v2_migration_is_idempotent_and_does_not_rewrite_bytes` | Repeated conversion of the same v1 bytes is byte-identical; current-schema migration is a no-op. |
+| MIG-006 | `migration_rejects_unknown_v1_fields_after_checksum_passes` | Recomputed checksum does not bypass strict v1 DTO validation. |
+| MIG-007 | `schema_v2_rejects_unknown_model_state_tags`; `schema_v2_rejects_unknown_nested_fields_and_model_descriptor_mismatch` | Unknown tag, nested mandatory field and mismatched model descriptor are rejected. |
+| MIG-008 | `migration_fails_closed_for_unsupported_format_and_future_schema`; `migration_rejects_future_schema_without_modifying_source` | Future schema fails closed in codec and durable store paths. |
+| MIG-009 | `migration_fails_closed_for_unsupported_format_and_future_schema` | Unsupported envelope format is rejected before conversion. |
+| MIG-010 | `migration_registry_rejects_missing_duplicate_and_non_monotonic_edges` | Missing source-to-target migration path is rejected. |
+| MIG-011 | `migration_registry_rejects_missing_duplicate_and_non_monotonic_edges`; `migration_registry_rejects_skipped_edges_and_invalid_ids`; `migration_registry_enforces_maximum_chain_length` | Duplicate/ambiguous edges, non-monotonic or skipped edges, invalid IDs and overlong chains are rejected. A cycle cannot satisfy the strictly increasing edge invariant. |
+| MIG-012 | `migration_enforces_payload_limit_on_the_target_schema`; `migration_enforces_neuron_and_model_count_limits_before_conversion`; `decoder_enforces_collection_limits_before_typed_vector_materialization` | Payload, neuron, synapse, pending-event, model and allocator collection ceilings are checked before conversion/materialization. |
+| MIG-013 | `migration_output_validation_rejects_wrong_schema_and_invalid_model_state` | Wrong target schema and invalid target model state fail output validation before a store commit can be accepted. |
+| MIG-014 | `migration_noops_when_newest_generation_is_already_v2` | Explicit migration is a no-op when the newest valid generation is already current; both slots remain byte-identical. |
+| MIG-015 | `migration_selects_newest_v1_generation_and_preserves_it_in_the_other_slot` | Newest v1 source is migrated to generation N+1 in the inactive slot; source bytes remain unchanged. |
+| MIG-016 | `migration_failpoints_before_publish_preserve_exact_v1_source_slot` | Temp creation, write, partial write, file sync, cleanup and pre-replace failures preserve the exact source slot. |
+| MIG-017 | `migration_failpoints_before_publish_preserve_exact_v1_source_slot`; `migration_windows_replace_failure_preserves_source_generation` | Atomic replace failures preserve the prior valid generation. |
+| MIG-018 | `migration_post_replace_directory_sync_error_is_uncertain_and_keeps_source` | Linux post-replace directory-sync uncertainty reports an uncertain commit while retaining the original source generation. |
+| MIG-019 | `migration_process_crash_before_publish_keeps_v1_and_after_publish_keeps_both_generations` | Child-process crashes before publication recover the original v1 generation. |
+| MIG-020 | `migration_process_crash_before_publish_keeps_v1_and_after_publish_keeps_both_generations` | Linux child-process crash after replacement recovers a complete published generation, never partial bytes. This is process-crash evidence, not power-loss evidence. |
+| MIG-021 | `migration_returns_store_busy_without_mutating_source` | A cooperating exclusive lock makes migration return StoreBusy without writing. |
+| MIG-022 | `one_hundred_frozen_seed_fixtures_round_trip_and_continue_identically` | 100 fixed-seed fixtures each compare eight continuation steps, delivered events and authoritative current-schema bytes against both direct and migrated references. |
+| MIG-023 | `migration_uses_newest_generation_when_other_slot_is_already_v2`; `migration_noops_when_newest_generation_is_already_v2` | Newest generation wins across mixed v1/v2 slots; schema age does not override generation ordering. |
+
+The new focused MIG-003/MIG-004 test and the retired allocator MIG-002 test were added after the previous exact-head CI. The implementation map is now explicit, but these new tests and all documentation changes still require exact-head CI; independent Implementation Verifier and Implementation Gate remain pending.
