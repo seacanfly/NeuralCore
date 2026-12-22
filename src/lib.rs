@@ -37,7 +37,13 @@ pub use persistence::{
     CommitReport, DurabilityConfirmation, LoadedSnapshot, RecoveryReport, RestoredNetwork,
     SnapshotCodec, SnapshotError, SnapshotLimits, SnapshotSlot, SnapshotStore, SnapshotStoreError,
 };
-pub use runtime::NeuralCore;
+pub use runtime::{
+    HARD_MAX_MIGRATION_STEPS, HARD_MAX_PAYLOAD_BYTES, MigratedModuleState,
+    ModuleStateDescriptor, ModuleStateMigrationError, ModuleStateMigrationReport,
+    ModuleStateMigrationTarget, ModuleStatePackage, NeuralCore,
+    RuntimeStateMigrationDefinition, RuntimeStateMigrationLimits,
+    RuntimeStateMigrationPlan, RuntimeStateMigrationRegistry,
+};
 pub use simulation::{BatchError, run_sequence};
 
 /// Version of the NeuralCore package.
