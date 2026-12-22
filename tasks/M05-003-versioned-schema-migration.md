@@ -115,10 +115,12 @@ The v1 control fingerprint was reproduced before freezing the v2 target. Rust/Se
 | Codec migration | MigrationReport, MigratedSnapshot and static one-step MigrationRegistry; path validation covers missing, duplicate, ambiguous, backward/skipped, duplicate/empty IDs and max 8 steps | Implemented; registry tests PASS on Ubuntu/Windows |
 | Store integration | SnapshotStore::save writes v2; explicit migrate_to_current commits to inactive slot and preserves source slot; migration pre/post-publish failpoint and crash tests added | Implemented; exact-head Rust CI PASS on Ubuntu/Windows |
 | Exact golden verification | canonical M05-SNAP-001 test now asserts v1 and v2 payload/envelope lengths and SHA-256 | Added; exact-head CI PASS |
-| Remaining | Remaining individually traced MIG-001..MIG-023 semantic/resource-limit/restore-continuation cases, independent Implementation Verifier and Gate | NOT COMPLETE |
+| Remaining | Exact-head CI for the expanded MIG-001..MIG-023 test map; independent Implementation Verifier and Gate | PENDING |
 
 Current added/updated test names:
 - migration_preserves_reused_neuron_ids_and_pending_graph_state
+- migration_preserves_retired_neuron_allocator_slots
+- migration_preserves_weighted_delayed_events_and_distinct_lif_states
 - migration_rejects_unknown_v1_fields_after_checksum_passes
 - migration_fails_closed_for_unsupported_format_and_future_schema
 - migration_enforces_neuron_and_model_count_limits_before_conversion
@@ -150,8 +152,7 @@ Exact-head Documentation CI #51031593887 and Rust CI #51031593989 PASS on Ubuntu
 
 ## 10. Next implementation work
 
-1. Complete the remaining MIG-001..MIG-023 semantic, resource-limit and restore-and-continue equivalence coverage.
-2. Review generation overflow, durability uncertainty and the full M05-002 failure boundary matrix; retain the original source slot on every failure.
-3. Add the dedicated deterministic 1k/10k migration benchmark with five warm-ups, at least 100 measured cycles and median/p95 reporting.
+1. Run exact-head Windows/Ubuntu CI for the expanded MIG-001..MIG-023 coverage and resolve any failures.
+2. Perform a separate read-only implementation verification against the frozen ADR, vectors, source diff and CI evidence; record any residual limitations rather than overstating coverage.
+3. Obtain Implementation Gate ACCEPTED only after Verifier PASS and exact-head CI PASS; keep PR #58 Draft until then.
 4. Keep the owner-facing verification/operation guide current: `docs/operations/M05-003-schema-migration-verification.md` records exact commands, safety boundaries, CI evidence and measured benchmark observations.
-5. Complete independent read-only Implementation Verifier PASS and Implementation Gate ACCEPTED before merging implementation.
