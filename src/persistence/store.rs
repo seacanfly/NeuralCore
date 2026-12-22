@@ -307,6 +307,12 @@ impl SnapshotStore {
         let target = source_slot.other();
         let mut bytes = migrated.bytes;
         bytes[14..22].copy_from_slice(&generation.to_le_bytes());
+        #[cfg(test)]
+        if test_failpoint_enabled("invalid_migration_output") {
+            // Keep the v2 payload but relabel the envelope as v1 so strict
+            // target validation rejects it before any temporary file is created.
+            bytes[12..14].copy_from_slice(&1_u16.to_le_bytes());
+        }
         SnapshotCodec::decode_with_limits(&bytes, self.limits)?;
         let source_envelope_sha256 = sha256(&source_bytes);
         let committed_envelope_sha256 = sha256(&bytes);
@@ -1362,6 +1368,34 @@ mod tests {
         let loaded = store.load().unwrap().unwrap();
         assert_eq!(loaded.network.generation, 7);
         assert_eq!(loaded.slot, SnapshotSlot::B);
+    }
+
+    #[test]
+    fn migration_rejects_invalid_output_without_mutating_both_source_slots() {
+        let directory = tempfile::tempdir().unwrap();
+        let store = open_store(directory.path());
+        let (config, graph, models) = fixture();
+        let source_a = SnapshotCodec::encode(&config, &graph, &models, 2).unwrap();
+        let source_b = SnapshotCodec::encode(&config, &graph, &models, 1).unwrap();
+        std::fs::write(store.slot_path(SnapshotSlot::A), &source_a).unwrap();
+        std::fs::write(store.slot_path(SnapshotSlot::B), &source_b).unwrap();
+        let before_a = std::fs::read(store.slot_path(SnapshotSlot::A)).unwrap();
+        let before_b = std::fs::read(store.slot_path(SnapshotSlot::B)).unwrap();
+
+        let status =
+            spawn_migration_failpoint_child(directory.path(), "invalid_migration_output", false);
+        assert!(status.success(), "invalid-output child failed: {status}");
+        assert_eq!(
+            std::fs::read(store.slot_path(SnapshotSlot::A)).unwrap(),
+            before_a
+        );
+        assert_eq!(
+            std::fs::read(store.slot_path(SnapshotSlot::B)).unwrap(),
+            before_b
+        );
+        let loaded = store.load().unwrap().unwrap();
+        assert_eq!(loaded.network.generation, 2);
+        assert_eq!(loaded.slot, SnapshotSlot::A);
     }
 
     #[test]
