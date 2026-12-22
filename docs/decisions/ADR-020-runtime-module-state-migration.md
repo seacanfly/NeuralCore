@@ -1,6 +1,6 @@
 # ADR-020 — Runtime Module State Migration Primitive
 
-- Status: PROPOSED; requires M05-004 Planning Verifier and Planning Gate.
+- Status: ACCEPTED by M05-004 Planning Gate on reviewed planning head 03e17c8452be14df8679b90d485a89344a97b5a0; exact-head Rust/Documentation CI #51109648804/#51109648786 PASS. Source implementation remains locked until planning PR #60 is merged and final exact-head checks pass.
 - Date: 2026-12-23
 - Decision owner: AI Technical Lead under GOV-AUTONOMY-001
 - Related milestone / tasks: M05; M05-004; FR-017; FR-013 persistence foundation.
