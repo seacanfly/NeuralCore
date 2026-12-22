@@ -7,11 +7,12 @@
 - Accepted ADR: docs/decisions/ADR-020-runtime-module-state-migration.md.
 - Frozen vectors: RSM-001..025.
 - Implementation Verifier: docs/gates/M05-004_IMPLEMENTATION_VERIFIER_REVIEW_2026-12-23.md — PASS WITH EXECUTION-INDEPENDENCE LIMITATION.
-- Reviewed implementation head: 60d6390867574b8b8bd57dc71a8b6ed7337e7ff9.
-- Rust CI #51129191904: PASS (Ubuntu 24.04 / Windows 2025).
-- Documentation CI #51129192105: PASS (Ubuntu / Windows).
+- Reviewed exact evidence-synchronization head: 2955cb4103211a60cfd1b7755ccccfc6f044afc5.
+- Rust CI #51130398816: PASS on exact head (Ubuntu 24.04 / Windows 2025).
+- Documentation CI #51130398592: PASS on exact head (Ubuntu / Windows).
+- Earlier implementation source/test/benchmark head: 60d6390867574b8b8bd57dc71a8b6ed7337e7ff9; code unchanged by subsequent evidence-only commits.
 - Benchmark: PASS, 12 cases per platform, all frozen hashes and source immutability checks passed.
-- Decision: **PENDING final evidence synchronization and exact-head Documentation CI.**
+- Decision: **IMPLEMENTATION GATE ACCEPTED** for the pure in-memory module-state migration primitive only.
 
 ## 1. Implementation acceptance checklist
 
@@ -29,8 +30,8 @@
 - [x] Benchmark correctness and immutability pass on Ubuntu 24.04 and Windows 2025.
 - [x] Rust CI exact-head PASS on reviewed implementation head.
 - [x] Read-only Implementation Verifier PASS; same-model/no-second-agent limitation disclosed.
-- [ ] Final evidence-synchronization commit passes exact-head Documentation CI.
-- [ ] AI Implementation Gate Manager final decision.
+- [x] Final evidence-synchronization head passes exact-head Rust CI #51130398816 and Documentation CI #51130398592.
+- [x] AI Implementation Gate Manager decision recorded as ACCEPTED with the same-model/no-second-agent verifier limitation explicitly considered.
 
 ## 2. Known limitations and non-claims
 
@@ -42,4 +43,4 @@
 
 ## 3. Final decision
 
-PENDING. Keep PR #61 Draft until evidence synchronization is committed and the latest exact-head Documentation CI passes. Then record the final Gate decision against that exact head. Merge only after Implementation Gate ACCEPTED and exact-head Rust/Documentation CI PASS.
+**IMPLEMENTATION GATE: ACCEPTED.** The accepted scope is only the pure in-memory module-state migration primitive described in ADR-020. The same-model/no-second-agent verifier limitation is explicitly accepted as a disclosed process constraint, not represented as independent second-agent review. PR #61 remains Draft pending post-Gate exact-head CI for this decision-record commit. Merge only after that exact-head Rust/Documentation CI passes. This Gate does not accept live hot-swap, runtime activation, FR-017 end-to-end switching or the M05 milestone.
