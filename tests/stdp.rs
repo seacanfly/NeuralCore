@@ -552,7 +552,6 @@ fn stdp_snapshot_rejects_invalid_version_duplicate_and_nonfinite_trace() {
 }
 
 #[test]
-#[test]
 fn stdp_snapshot_after_reenable_before_next_enabled_step_restores_empty_trace_state() {
     let (mut graph, source, target, edge) = one_edge(SynapsePolarity::Excitatory, 1.0, 1);
     let mut engine = StdpEngine::new(config()).unwrap();
@@ -585,6 +584,7 @@ fn stdp_snapshot_after_reenable_before_next_enabled_step_restores_empty_trace_st
     assert_eq!(report.weight_updates[0].new_weight_na, 1.0);
 }
 
+#[test]
 fn stdp_010_computed_overflow_is_rejected_before_graph_or_trace_commit() {
     let (mut graph, source, target, edge) = one_edge(SynapsePolarity::Excitatory, 1.0, 1);
     let mut engine = StdpEngine::new(config()).unwrap();
