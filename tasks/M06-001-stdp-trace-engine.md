@@ -3,7 +3,7 @@
 - Task ID: M06-001
 - Milestone: M06 — Fixed-Topology Synaptic Plasticity
 - Risk level: R2
-- Planning status: IN_PROGRESS; implementation locked until M06-001 Planning Gate ACCEPTED and planning PR merged.
+- Planning status: PLANNING GATE ACCEPTED; source implementation remains locked until planning PR #62 is merged and final exact-head checks pass.
 - Requirements: FR-005 (STDP foundation); NFR-001 deterministic state transitions; NFR-002 numerical validity; NFR-003 bounded work/state; NFR-006 observability.
 - Dependencies: M03 graph/synapse/event scheduler ACCEPTED; M05 aggregate persistence/snapshot/recovery/migration Gate ACCEPTED.
 - Planning branch: plan/M06-001-stdp-trace-engine.
@@ -16,6 +16,8 @@
 M03 provides fixed-topology directed synapses, generation-safe IDs and deterministic delayed spike events. M05 provides accepted durable snapshots/recovery and migration foundations. Neither currently adjusts synapse weights from pre/post spike timing. M06 must add learning rules without changing graph topology or conflating synaptic weight magnitude with polarity.
 
 This first M06 task isolates a deterministic pair-based STDP trace engine. Hebbian association, activity homeostasis, rule composition and durable learning-event audit remain separate M06 tasks.
+
+M03 scheduler order is frozen for the design: while graph.current_step() is t, the host schedules every neuron spike for t using schedule_spike (which captures the current signed synaptic current), then calls STDP process_step for the complete spike set at t, then drains t+1. Weight changes therefore affect future schedule_spike calls only; already queued events retain their captured signed current.
 
 ## 2. M06 decomposition
 
@@ -58,7 +60,7 @@ Explicitly excluded:
 
 ## 4. Frozen STDP semantics for Planning Gate review
 
-The implementation proposal uses discrete simulation steps (SimStep), not wall-clock timestamps.
+The implementation proposal uses discrete simulation steps (SimStep), not wall-clock timestamps. process_step requires step == graph.current_step() and strictly advances the engine's last processed step; the host calls it after all schedule_spike calls for that step and before drain_due(step+1).
 
 For each synapse, maintain:
 - pre_trace and post_trace (finite, non-negative f64);
@@ -88,6 +90,7 @@ Consequences:
 
 Weight rule:
 - new_weight_na = clamp(old_weight_na + total_delta_na, w_min_na, w_max_na);
+- a touched synapse's existing weight must already be inside configured bounds; otherwise reject the whole step before mutation.
 - bounds are finite, w_min_na >= 0 and w_max_na >= w_min_na;
 - a_plus_na and a_minus_na are finite and non-negative;
 - tau_pre_steps and tau_post_steps are finite and strictly positive;
@@ -167,3 +170,12 @@ Dedicated benchmark: benches/stdp_baseline.rs.
 - Implementation PR remains Draft until exact-head Rust/Documentation CI, benchmark, Implementation Verifier and Implementation Gate pass.
 - Do not merge without exact-head checks and post-merge Rust/Docs/Backup verification.
 - M06-001 acceptance covers only the STDP foundation; M06 overall remains IN_PROGRESS until M06-002 and M06-003 are accepted.
+
+## 9. Planning evidence
+
+- ADR-021: docs/decisions/ADR-021-stdp-trace-semantics.md (PROPOSED).
+- Reference vectors: docs/benchmarks/M06-001-stdp-trace-vectors.md STDP-001..022 (PROPOSED).
+- Benchmark specification: docs/benchmarks/M06-001-stdp-trace-benchmark.md v0.1.0 (PROPOSED).
+- Planning Verifier: docs/gates/M06-001_PLANNING_VERIFIER_REVIEW_2026-12-23.md — PASS WITH EXECUTION-INDEPENDENCE LIMITATION.
+- Planning Gate record: docs/gates/M06-001_PLANNING_GATE_REVIEW_2026-12-23.md — pending exact-head Documentation CI.
+- Planning Gate ACCEPTED on exact head e277a8fe1e2a3d17ae5be987fa07fcd5eb66ddf8; Documentation CI #51136774886 and Rust CI #51136774850 PASS. Source implementation remains locked until planning PR #62 merge.
