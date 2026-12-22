@@ -93,8 +93,14 @@ pub enum StdpError {
     InvalidSnapshotVersion(u32),
     SnapshotStepMismatch,
     DuplicateSpike(NeuronId),
-    StepMismatch { graph: SimStep, requested: SimStep },
-    StepNotIncreasing { previous: SimStep, requested: SimStep },
+    StepMismatch {
+        graph: SimStep,
+        requested: SimStep,
+    },
+    StepNotIncreasing {
+        previous: SimStep,
+        requested: SimStep,
+    },
     StaleTrace(SynapseId),
     WeightOutsideBounds(SynapseId),
     NumericalOverflow,
@@ -120,15 +126,24 @@ impl std::fmt::Display for StdpError {
             }
             Self::DuplicateSpike(id) => write!(formatter, "duplicate spike in step: {id:?}"),
             Self::StepMismatch { graph, requested } => {
-                write!(formatter, "STDP step {requested:?} differs from graph step {graph:?}")
+                write!(
+                    formatter,
+                    "STDP step {requested:?} differs from graph step {graph:?}"
+                )
             }
-            Self::StepNotIncreasing { previous, requested } => write!(
+            Self::StepNotIncreasing {
+                previous,
+                requested,
+            } => write!(
                 formatter,
                 "STDP step {requested:?} is not after previous step {previous:?}"
             ),
             Self::StaleTrace(id) => write!(formatter, "STDP trace references stale synapse {id:?}"),
             Self::WeightOutsideBounds(id) => {
-                write!(formatter, "synapse {id:?} weight is outside configured bounds")
+                write!(
+                    formatter,
+                    "synapse {id:?} weight is outside configured bounds"
+                )
             }
             Self::NumericalOverflow => write!(formatter, "STDP numeric operation was non-finite"),
             Self::Graph(error) => write!(formatter, "graph update failed: {error}"),
@@ -331,10 +346,7 @@ impl StdpEngine {
         }
     }
 
-    pub fn restore(
-        snapshot: StdpEngineSnapshot,
-        graph: &SparseGraph,
-    ) -> Result<Self, StdpError> {
+    pub fn restore(snapshot: StdpEngineSnapshot, graph: &SparseGraph) -> Result<Self, StdpError> {
         if snapshot.schema_version != STDP_SNAPSHOT_SCHEMA_VERSION {
             return Err(StdpError::InvalidSnapshotVersion(snapshot.schema_version));
         }
