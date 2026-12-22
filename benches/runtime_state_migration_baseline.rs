@@ -4,9 +4,9 @@
 //! checks. No filesystem persistence or runtime activation is involved.
 
 use std::error::Error;
-use std::time::{Duration, Instant};
 #[cfg(windows)]
 use std::process::Command;
+use std::time::{Duration, Instant};
 
 use neuralcore::{
     ModuleStateDescriptor, ModuleStateMigrationTarget, ModuleStatePackage,
@@ -31,7 +31,9 @@ fn main() -> Result<(), Box<dyn Error>> {
         cpu_model(),
         total_memory_bytes()
     );
-    println!("input_bytes,output_bytes,path_steps,input_sha256,output_sha256,p50_us,p95_us,iterations");
+    println!(
+        "input_bytes,output_bytes,path_steps,input_sha256,output_sha256,p50_us,p95_us,iterations"
+    );
 
     let registry = build_registry()?;
     for size in [1_024usize, 65_536, 1_048_576] {
@@ -56,7 +58,10 @@ fn main() -> Result<(), Box<dyn Error>> {
             )?;
             let expected = transform(&payload, steps);
             let expected_hash = digest(&expected);
-            assert_eq!(expected_hash, parse_sha256(expected_output_hash(size, steps)));
+            assert_eq!(
+                expected_hash,
+                parse_sha256(expected_output_hash(size, steps))
+            );
 
             let check =
                 registry.migrate(&source, &target, RuntimeStateMigrationLimits::default())?;
@@ -227,7 +232,12 @@ fn total_memory_bytes() -> String {
                 if key.trim() != "MemTotal" {
                     return None;
                 }
-                value.split_whitespace().next()?.parse::<u64>().ok().map(|kb| kb * 1024)
+                value
+                    .split_whitespace()
+                    .next()?
+                    .parse::<u64>()
+                    .ok()
+                    .map(|kb| kb * 1024)
             })
         })
         .map(|bytes| bytes.to_string())
