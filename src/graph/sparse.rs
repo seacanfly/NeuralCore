@@ -1344,4 +1344,43 @@ mod snapshot_tests {
         assert_eq!(restored.mutation_revision(), 0);
         assert!(restored.query_neuron(neuron).is_ok());
     }
+    #[test]
+    fn atomic_weight_batch_validates_every_entry_before_mutation() {
+        let mut graph = SparseGraph::new();
+        let source = graph.add_neuron().unwrap();
+        let middle = graph.add_neuron().unwrap();
+        let target = graph.add_neuron().unwrap();
+        let live = graph
+            .add_synapse(source, middle, SynapsePolarity::Excitatory, 1.0, 2)
+            .unwrap();
+        let removed = graph
+            .add_synapse(middle, target, SynapsePolarity::Inhibitory, 0.5, 3)
+            .unwrap();
+        graph.remove_synapse(removed).unwrap();
+
+        let revision_before_failure = graph.mutation_revision();
+        assert_eq!(
+            graph.update_synapse_weights_atomic(&[(live, 0.75), (removed, 0.25)]),
+            Err(GraphError::StaleSynapseId(removed))
+        );
+        assert_eq!(graph.synapse(live).unwrap().weight_na, 1.0);
+        assert_eq!(graph.mutation_revision(), revision_before_failure);
+
+        assert_eq!(
+            graph.update_synapse_weights_atomic(&[(live, 0.75), (live, 0.5)]),
+            Err(GraphError::DuplicateSynapseWeightUpdate(live))
+        );
+        assert_eq!(graph.synapse(live).unwrap().weight_na, 1.0);
+        assert_eq!(graph.mutation_revision(), revision_before_failure);
+
+        graph
+            .update_synapse_weights_atomic(&[(live, 0.75)])
+            .unwrap();
+        let updated = graph.synapse(live).unwrap();
+        assert_eq!(updated.weight_na, 0.75);
+        assert_eq!(updated.polarity, SynapsePolarity::Excitatory);
+        assert_eq!(updated.delay_steps, 2);
+        assert_eq!(graph.mutation_revision(), revision_before_failure + 1);
+    }
+
 }
