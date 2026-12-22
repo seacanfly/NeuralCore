@@ -1,6 +1,6 @@
 # M05-003 — Schema Migration Verification and Operations
 
-- Status: implementation verification reference; not an acceptance record.
+- Status: M05-003 implementation operations and verification reference; acceptance recorded in docs/gates/M05-003_IMPLEMENTATION_GATE_REVIEW_2026-12-22.md.
 - Scope: deterministic schema-v1 to schema-v2 snapshot migration (M05-003).
 - Out of scope: live runtime/module hot-swap (M05-004), kernel crash and physical power-loss guarantees.
 - Canonical task: `tasks/M05-003-versioned-schema-migration.md`
@@ -59,6 +59,14 @@ Each row used five warm-up cycles and 100 measured cycles. The benchmark isolate
 
 The subsequent MIG-016 test commit `86075a0ffb730366ad12c2897347b64ee80f39fe` strengthens pre-publish failure coverage: both snapshot slots are populated with valid generations before each injected temp-create/write/partial-write/file-sync/cleanup/replace failure, and the test asserts both original byte vectors remain unchanged and the newest source remains loadable. This strengthening passed the exact-head Rust/Docs CI recorded above.
 
+## 3.2 Merge and post-merge verification
+
+- Implementation PR #58 merged via squash at main commit 03423b5b425bb45f88c4110fab89053b10921fb0.
+- Final exact-head Rust CI #51085507567 and Documentation CI #51085507551 PASS on reviewed head 8a2d5cf5461f999e9defa4d01df54bc961264d3c.
+- Post-merge Rust CI #51086421879 and Documentation CI #51086421893 PASS on main merge commit 03423b5b425bb45f88c4110fab89053b10921fb0.
+- Repository Backup #51086421858 PASS; artifact 17556709657 (901,562 bytes) was created, verified and restored.
+- AI Implementation Verifier PASS and Implementation Gate ACCEPTED; the verifier report discloses that no separate second-agent runtime was available.
+
 ## 4. Migration and failure-case test inventory
 
 The current implementation tests include:
@@ -80,13 +88,13 @@ The list above describes tests present in the source tree at the recorded exact-
 
 Before implementation acceptance:
 
-- [ ] Re-fetch live `main`, implementation branch, PR #58 and exact-head workflow runs.
-- [ ] Verify the Task Brief, ADR, vector catalog, workstream checkpoint, feature catalog and project ledger agree on status and commit SHA.
+- [x] Re-fetch live main, implementation branch, PR #58 and exact-head workflow runs.
+- [x] Verify the Task Brief, ADR, vector catalog, workstream checkpoint, feature catalog and project ledger agree on status and commit SHA.
 - [x] MIG-001..MIG-023 implementation-side vector-to-test mapping recorded in the vector manifest; independent verification remains separate.
 - [x] Read-only Implementation Verifier reviewed generation overflow, durability uncertainty and the M05-002 failure-boundary matrix; see docs/gates/M05-003_IMPLEMENTATION_VERIFIER_REVIEW_2026-12-22.md.
 - [x] Read-only Implementation Verifier PASS recorded; limitation: same assistant execution environment, no separate second-agent runtime available.
 - [x] Implementation Gate ACCEPTED recorded in docs/gates/M05-003_IMPLEMENTATION_GATE_REVIEW_2026-12-22.md, subject to final exact-head CI after the decision-doc commit.
-- [ ] Only then may the draft PR be considered for merge; green CI alone is not acceptance.
+- [x] PR #58 merged only after Implementation Verifier PASS, Gate ACCEPTED and final exact-head CI PASS; post-merge CI and backup PASS.
 
 ## 6. Reproduction and reporting template
 
