@@ -1596,7 +1596,7 @@ mod tests {
             format!("{:?}", source_network.graph.snapshot().unwrap())
         );
         assert_eq!(restored.lif_neurons.len(), 1);
-        assert_eq!(restored.graph.query_neuron(live).is_ok(), true);
+        assert!(restored.graph.query_neuron(live).is_ok());
         let next = restored.graph.add_neuron().unwrap();
         assert_eq!(next.slot(), 2, "retired slot zero must never be reused");
     }
