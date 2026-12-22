@@ -1382,5 +1382,4 @@ mod snapshot_tests {
         assert_eq!(updated.delay_steps, 2);
         assert_eq!(graph.mutation_revision(), revision_before_failure + 1);
     }
-
 }
