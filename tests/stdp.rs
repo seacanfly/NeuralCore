@@ -323,8 +323,7 @@ fn stdp_014_step_mismatch_and_repeated_processing_are_rejected() {
     ));
     assert_eq!(engine.snapshot(), before);
 
-    let (mut repeated_graph, source, _, _) =
-        one_edge(SynapsePolarity::Excitatory, 1.0, 1);
+    let (mut repeated_graph, source, _, _) = one_edge(SynapsePolarity::Excitatory, 1.0, 1);
     let mut original = StdpEngine::new(config()).unwrap();
     original
         .process_step(&mut repeated_graph, SimStep::ZERO, &[source])
@@ -429,11 +428,19 @@ fn stdp_019_restore_rejects_stale_deleted_synapse_trace_entries() {
 
 #[test]
 fn stdp_020_empty_spike_set_advances_trace_bookkeeping_without_weight_change() {
-    let (mut graph, _, _, edge) = one_edge(SynapsePolarity::Excitatory, 1.0, 1);
+    let mut graph = SparseGraph::new();
+    let source = graph.add_neuron().unwrap();
+    let target = graph.add_neuron().unwrap();
+    let unrelated = graph.add_neuron().unwrap();
+    let edge = graph
+        .add_synapse(source, target, SynapsePolarity::Excitatory, 1.0, 1)
+        .unwrap();
     let mut engine = StdpEngine::new(config()).unwrap();
-    let report = tick(&mut engine, &mut graph, &[]);
-    assert!(report.weight_updates.is_empty());
-    assert_eq!(report.trace_count, 1);
+    let empty_report = tick(&mut engine, &mut graph, &[]);
+    assert!(empty_report.weight_updates.is_empty());
+    let unrelated_report = tick(&mut engine, &mut graph, &[unrelated]);
+    assert!(unrelated_report.weight_updates.is_empty());
+    assert_eq!(unrelated_report.trace_count, 1);
     close(graph.synapse(edge).unwrap().weight_na, 1.0);
 }
 
@@ -456,7 +463,6 @@ fn stdp_021_tiny_tau_and_extreme_decay_remain_finite() {
     );
     assert!(graph.synapse(edge).unwrap().weight_na.is_finite());
 }
-
 
 #[test]
 fn stdp_snapshot_rejects_invalid_version_duplicate_and_nonfinite_trace() {
