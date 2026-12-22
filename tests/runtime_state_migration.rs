@@ -3,8 +3,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use neuralcore::{
     HARD_MAX_MIGRATION_STEPS, HARD_MAX_PAYLOAD_BYTES, ModuleStateDescriptor,
-    RuntimeStateMigrationError, ModuleStateMigrationTarget, ModuleStatePackage,
-    RuntimeStateMigrationDefinition, RuntimeStateMigrationLimits, RuntimeStateMigrationRegistry,
+    ModuleStateMigrationTarget, ModuleStatePackage, RuntimeStateMigrationDefinition,
+    RuntimeStateMigrationError, RuntimeStateMigrationLimits, RuntimeStateMigrationRegistry,
 };
 use serde_json::Value;
 
