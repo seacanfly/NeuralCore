@@ -26,7 +26,7 @@
 | FR-002 | 固定輸入下符合已凍結 LIF 方程與時間行為 | Neuron Model API、LIF implementation | M02 | analytic/numeric reference vectors、boundary and determinism tests |
 | FR-003 | 只向有效 target 投遞，delay／weight／排序正確 | Sparse Graph、Event Scheduler | M03 | hand-calculated single/multi-hop、delay、branch/fan-in、event-order fixtures |
 | FR-004 | 活動集合可限制，未觸及節點不進入本輪計算 | Sparse Activation Engine | M04 | active-frontier counters、noise-node scaling、precision/recall tests |
-| FR-005 | 可重現強化／削弱且權重有界 | Plasticity Engine | M06 | STDP/Hebbian reference vectors、weight bounds、ablation、stability tests |
+| FR-005 | 部分：M06-001 STDP foundation implementation in progress；M06-002/003 未完成 | Plasticity Engine | M06-001 / M06-002 / M06-003 | `tests/stdp.rs` STDP-001..022 mapping；weight bounds、trace replay/snapshot、topology invariants；Hebbian/ablation/stability remain pending |
 | FR-006 | 自動建邊／修剪並遵守 budget、去重及 ID 安全 | Structural Plasticity | M07 | growth/prune fixtures、100k update stress、budget and topology-hash tests |
 | FR-007 | 接收有來源的標準輸入事件 | Ingestion API、Observation Model | M08 | schema validation、idempotency、size limits、invalid-input isolation |
 | FR-008 | 已知／相似／新穎／歧義概念處理 | Concept Resolver、Assembly Manager | M09 | frozen synthetic split、macro-F1、novel/abstain and false-merge tests |
