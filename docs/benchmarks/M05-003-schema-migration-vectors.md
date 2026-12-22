@@ -98,3 +98,18 @@ The dedicated `benches/persistence_migration_baseline.rs` was executed by Rust C
 | Windows 2025 / Xeon Platinum 8370C | 10k neurons | 7,184,937 → 7,564,939 | 174,380 µs | 183,087 µs | 65,839,104 B |
 
 Each fixture used five warm-up and 100 measured cycles. Rust/Cargo 1.100.1. These are hosted-runner observations, not production SLOs or acceptance thresholds. The benchmark measures pure codec migration; durable replacement/flush costs are separate.
+
+
+## 8. Additional migration vector coverage (exact-head CI 2026-12-22)
+
+The following executable checks were added after the initial benchmark run and passed in exact-head Rust CI #51029877171 on Ubuntu 24.04 and Windows 2025 (commit `6c677dc4a774721a2081b5dc38cda740090e45f4`):
+
+| Vector | Test | Verified behavior |
+|---|---|---|
+| MIG-006 | `migration_rejects_unknown_v1_fields_after_checksum_passes` | A recomputed valid envelope checksum does not bypass strict v1 unknown-field rejection; the original valid source remains decodable. |
+| MIG-008 / MIG-009 | `migration_fails_closed_for_unsupported_format_and_future_schema` | Unsupported envelope format and future schema are rejected before migration. |
+| MIG-012 | `migration_enforces_neuron_and_model_count_limits_before_conversion` plus payload-limit test | Neuron, synapse, pending-event, LIF-model and payload ceilings are enforced on migration input/target. |
+| MIG-015 | `migration_selects_newest_v1_generation_and_preserves_it_in_the_other_slot` | Newest v1 generation is migrated into the inactive slot; original source bytes remain unchanged. |
+| Generation overflow | `migration_generation_overflow_preserves_both_source_slots` | A max-generation source returns GenerationExhausted without modifying either slot. |
+
+The exact-head CI run also passed the full existing unit/integration suite and both platform benchmark operations. This table records implemented checks; it does not assert that every MIG vector has a unique standalone test. Remaining vector-level traceability still requires independent review.
