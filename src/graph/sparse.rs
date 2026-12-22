@@ -462,6 +462,43 @@ impl SparseGraph {
         Ok(updated)
     }
 
+    /// Return all live synapses in stable generation-safe ID order.
+    pub(crate) fn all_synapses(&self) -> Vec<Synapse> {
+        self.synapses.values().copied().collect()
+    }
+
+    /// Atomically update only synapse weight magnitudes.
+    ///
+    /// Every ID, duplicate and value is validated before any mutation. A
+    /// successful non-empty batch advances the graph mutation revision once.
+    pub(crate) fn update_synapse_weights_atomic(
+        &mut self,
+        updates: &[(SynapseId, f64)],
+    ) -> Result<(), GraphError> {
+        let mut seen = BTreeSet::new();
+        for (id, weight_na) in updates {
+            if !seen.insert(*id) {
+                return Err(GraphError::DuplicateSynapseWeightUpdate(*id));
+            }
+            validate_weight(*weight_na)?;
+            if !self.synapses.contains_key(id) {
+                return Err(GraphError::StaleSynapseId(*id));
+            }
+        }
+
+        if updates.is_empty() {
+            return Ok(());
+        }
+
+        for (id, weight_na) in updates {
+            if let Some(synapse) = self.synapses.get_mut(id) {
+                synapse.weight_na = *weight_na;
+            }
+        }
+        self.mark_mutated();
+        Ok(())
+    }
+
     pub fn synapse(&self, id: SynapseId) -> Result<Synapse, GraphError> {
         self.synapses
             .get(&id)
