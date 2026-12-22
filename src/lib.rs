@@ -34,13 +34,13 @@ pub use domain::{
 };
 pub use graph::{GraphSnapshotError, SparseGraph};
 pub use neuron::LifNeuron;
-pub use plasticity::{
-    STDP_SNAPSHOT_SCHEMA_VERSION, StdpConfig, StdpEngine, StdpEngineSnapshot, StdpError,
-    StdpStepReport, StdpTraceSnapshot, StdpWeightUpdate,
-};
 pub use persistence::{
     CommitReport, DurabilityConfirmation, LoadedSnapshot, RecoveryReport, RestoredNetwork,
     SnapshotCodec, SnapshotError, SnapshotLimits, SnapshotSlot, SnapshotStore, SnapshotStoreError,
+};
+pub use plasticity::{
+    STDP_SNAPSHOT_SCHEMA_VERSION, StdpConfig, StdpEngine, StdpEngineSnapshot, StdpError,
+    StdpStepReport, StdpTraceSnapshot, StdpWeightUpdate,
 };
 pub use runtime::{
     HARD_MAX_MIGRATION_STEPS, HARD_MAX_PAYLOAD_BYTES, MigratedModuleState, ModuleStateDescriptor,
