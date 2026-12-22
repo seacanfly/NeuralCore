@@ -3,7 +3,7 @@
 - Task ID: M06-001
 - Milestone: M06 — Fixed-Topology Synaptic Plasticity
 - Risk level: R2
-- Implementation status: IN_PROGRESS on feat/M06-001-stdp-trace-engine; planning PR #62 merged as 104500b2188c30b5e1b4a10811fedecca4645ecc.
+- Implementation status: IMPLEMENTATION GATE ACCEPTED; planning PR #62 merged as 104500b2188c30b5e1b4a10811fedecca4645ecc; implementation PR #63 is Draft pending final exact-head CI and merge.
 - Requirements: FR-005 (STDP foundation); NFR-001 deterministic state transitions; NFR-002 numerical validity; NFR-003 bounded work/state; NFR-006 observability.
 - Dependencies: M03 graph/synapse/event scheduler ACCEPTED; M05 aggregate persistence/snapshot/recovery/migration Gate ACCEPTED.
 - Planning branch: plan/M06-001-stdp-trace-engine.
@@ -177,5 +177,8 @@ Dedicated benchmark: benches/stdp_baseline.rs.
 - Reference vectors: docs/benchmarks/M06-001-stdp-trace-vectors.md STDP-001..022 (FROZEN; all 22 mapped to tests/stdp.rs).
 - Benchmark specification: docs/benchmarks/M06-001-stdp-trace-benchmark.md v0.1.0 (FROZEN; benches/stdp_baseline.rs registered in CI).
 - Planning Verifier: docs/gates/M06-001_PLANNING_VERIFIER_REVIEW_2026-12-23.md — PASS WITH EXECUTION-INDEPENDENCE LIMITATION.
+- Implementation Verifier: docs/gates/M06-001_IMPLEMENTATION_VERIFIER_REVIEW_2026-12-23.md — PASS WITH DISCLOSED SAME-MODEL LIMITATION.
+- Implementation Gate: docs/gates/M06-001_IMPLEMENTATION_GATE_REVIEW_2026-12-23.md — ACCEPTED; PR #63 remains Draft until final exact-head Rust/Docs CI.
 - Planning Gate record: docs/gates/M06-001_PLANNING_GATE_REVIEW_2026-12-23.md — ACCEPTED.
-- Planning Gate ACCEPTED; planning PR #62 merged as 104500b2188c30b5e1b4a10811fedecca4645ecc. Implementation may proceed on isolated branch feat/M06-001-stdp-trace-engine.
+- Planning Gate ACCEPTED; planning PR #62 merged as 104500b2188c30b5e1b4a10811fedecca4645ecc.
+- Implementation Gate ACCEPTED on reviewed code head 65aee78c4b0dfe0afb271be79abea0de9481c243; Rust CI #51159590480 and Docs CI #51159590356 PASS; final Gate/checkpoint exact-head CI remains required before PR #63 merge.
