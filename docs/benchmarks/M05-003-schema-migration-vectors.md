@@ -106,10 +106,11 @@ The following executable checks were added after the initial benchmark run and p
 
 | Vector | Test | Verified behavior |
 |---|---|---|
+| MIG-002 | `migration_preserves_reused_neuron_ids_and_pending_graph_state` | Deleted neuron slot reuse increments its generation; migrated graph retains active/stale identity, delayed edge and pending event state exactly. |
 | MIG-006 | `migration_rejects_unknown_v1_fields_after_checksum_passes` | A recomputed valid envelope checksum does not bypass strict v1 unknown-field rejection; the original valid source remains decodable. |
 | MIG-008 / MIG-009 | `migration_fails_closed_for_unsupported_format_and_future_schema` | Unsupported envelope format and future schema are rejected before migration. |
 | MIG-012 | `migration_enforces_neuron_and_model_count_limits_before_conversion` plus payload-limit test | Neuron, synapse, pending-event, LIF-model and payload ceilings are enforced on migration input/target. |
 | MIG-015 | `migration_selects_newest_v1_generation_and_preserves_it_in_the_other_slot` | Newest v1 generation is migrated into the inactive slot; original source bytes remain unchanged. |
 | Generation overflow | `migration_generation_overflow_preserves_both_source_slots` | A max-generation source returns GenerationExhausted without modifying either slot. |
 
-The exact-head CI run also passed the full existing unit/integration suite and both platform benchmark operations. This table records implemented checks; it does not assert that every MIG vector has a unique standalone test. Remaining vector-level traceability still requires independent review.
+The exact-head CI run also passed the full existing unit/integration suite, including the reused-ID allocator-state test, and both platform benchmark operations. This table records implemented checks; it does not assert that every MIG vector has a unique standalone test. Remaining vector-level traceability still requires independent review.
