@@ -3,7 +3,7 @@
 - Task ID: M05-004
 - Milestone: M05 — Persistence, Snapshot, Recovery and Migration
 - Risk level: R2
-- Planning status: PROPOSED; implementation is locked until the M05-004 Planning Gate is ACCEPTED.
+- Planning status: PLANNING GATE ACCEPTED; source implementation remains locked until planning PR #60 is merged and final exact-head checks pass.
 - Requirements: FR-017 (runtime state migration foundation); FR-013 (reuse accepted persistence guarantees only).
 - Dependencies: M05-001 SnapshotCodec v1 ACCEPTED/MERGED; M05-002 Atomic Two-Slot Store ACCEPTED/MERGED; M05-003 Snapshot Schema Migration Foundation ACCEPTED/MERGED.
 - Baseline main: d3ea813d9a7003e329cf86d30c532c871f5ad775.
@@ -158,7 +158,7 @@ Use deterministic synthetic opaque-state payloads of 1 KiB, 64 KiB and 1 MiB and
 
 ## 10. Decision and authorization
 
-- AI Technical Lead planning decision: PROPOSED pending Planning Verifier and Planning Gate.
-- AI Verifier: NOT RUN.
+- AI Technical Lead planning decision: ACCEPTED under ADR-020 and M05-004 Planning Gate review.
+- AI Planning Verifier: PASS WITH EXECUTION-INDEPENDENCE LIMITATION; see docs/gates/M05-004_PLANNING_VERIFIER_REVIEW_2026-12-23.md.
 - Owner authorization required: NO for this routine R2 planning and implementation within the stated scope under GOV-AUTONOMY-001. Any future change to repository visibility, secrets, credentials, billing, ownership or external release remains reserved.
 - No source implementation may begin until the Planning Gate is ACCEPTED and the exact planning PR head passes Documentation CI.
