@@ -3,7 +3,7 @@
 - Benchmark ID: M05-RSM-BENCH-001
 - Milestone / task: M05 / M05-004
 - Version: 0.1.0
-- Status: FROZEN; implementation active. Benchmark NOT RUN until exact-head CI validates the harness.
+- Status: FROZEN; benchmark executed successfully on Ubuntu 24.04 and Windows 2025 at exact PR head 60d6390867574b8b8bd57dc71a8b6ed7337e7ff9.
 - Requirement: FR-017 runtime state migration foundation.
 - Frozen before implementation: planning review only; no benchmark has run.
 
@@ -54,6 +54,34 @@ A pure, sequential, bounded state-schema migration primitive can transform small
 5. Verify every output digest and source byte-for-byte immutability outside the timed region.
 6. Report p50/p95 latency, payload sizes, path length, platform and toolchain.
 7. Benchmark no-op and migration paths separately; do not combine file I/O or snapshot-store durability cost.
+
+## Executed results — exact implementation head
+
+- Exact commit: `60d6390867574b8b8bd57dc71a8b6ed7337e7ff9`.
+- Rust CI: #51129191904 PASS on Ubuntu 24.04 and Windows 2025.
+- Documentation CI: #51129192105 PASS on Ubuntu and Windows.
+- Rust toolchain: rustc 1.100.1 (20ddd0171 2026-11-25).
+- Linux runner: AMD EPYC 9V45 96-Core Processor; total memory 16,760,320,000 bytes.
+- Windows runner: AMD EPYC 9V45 96-Core Processor; total memory 17,174,360,064 bytes.
+- Warm-ups: 5; measured iterations: 100 per case.
+- All 24 cases matched their frozen input/output SHA-256 values; source payload remained byte-identical after all runs.
+
+| Payload bytes | Steps | Ubuntu p50/p95 (µs) | Windows p50/p95 (µs) |
+|---:|---:|---:|---:|
+| 1,024 | 0 | 2 / 2 | 4 / 4 |
+| 1,024 | 1 | 2 / 2 | 5 / 5 |
+| 1,024 | 4 | 2 / 2 | 6 / 6 |
+| 1,024 | 8 | 3 / 3 | 7 / 8 |
+| 65,536 | 0 | 61 / 71 | 85 / 91 |
+| 65,536 | 1 | 62 / 67 | 106 / 120 |
+| 65,536 | 4 | 65 / 70 | 108 / 120 |
+| 65,536 | 8 | 68 / 74 | 113 / 178 |
+| 1,048,576 | 0 | 975 / 985 | 1,146 / 1,171 |
+| 1,048,576 | 1 | 1,593 / 1,646 | 1,380 / 1,454 |
+| 1,048,576 | 4 | 1,601 / 1,671 | 1,991 / 2,024 |
+| 1,048,576 | 8 | 1,117 / 1,136 | 2,870 / 2,939 |
+
+Interpretation: timing is informational and runner-specific. The non-monotonic Linux 1 MiB eight-step sample is retained as observed rather than normalized or hidden; no absolute latency SLA or cross-platform speed claim is made. The benchmark has no filesystem I/O and does not measure runtime activation.
 
 ## Metrics and exact formulas
 
