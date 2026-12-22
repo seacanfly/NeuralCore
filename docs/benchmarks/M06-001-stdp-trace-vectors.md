@@ -1,7 +1,7 @@
 # M06-001 STDP Reference Vectors — STDP-001..022
 
 - Version: 0.1.0.
-- Status: PROPOSED / FROZEN FOR PLANNING REVIEW ONLY.
+- Status: FROZEN FOR IMPLEMENTATION after M06-001 Planning Gate ACCEPTED; source implementation remains gated on planning PR #62 merge and final exact-head CI.
 - Task: M06-001.
 - ADR: docs/decisions/ADR-021-stdp-trace-semantics.md.
 - Numeric comparison: absolute tolerance 1e-12 for f64 reference values.
