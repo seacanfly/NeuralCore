@@ -8,7 +8,7 @@
 - Implementation Verifier: docs/gates/M05-003_IMPLEMENTATION_VERIFIER_REVIEW_2026-12-22.md — PASS (same-agent execution limitation disclosed)
 - Rust CI: #51082912125 — PASS (Ubuntu 24.04 and Windows 2025)
 - Documentation CI: #51082912202 — PASS (Ubuntu and Windows)
-- Decision: **ACCEPTED**, subject to final exact-head CI after this decision-document commit.
+- Decision: **ACCEPTED**; final exact-head and post-merge verification completed.
 
 ## 1. Requirement coverage
 
@@ -60,4 +60,4 @@
 
 The frozen implementation scope, traceability, semantic and failure tests, benchmark, operational guide, read-only verifier evidence and exact-head CI satisfy the M05-003 acceptance criteria. The verifier's same-agent/no-second-agent limitation is disclosed and was considered explicitly; no blocking implementation defect remains in the available execution environment.
 
-This Gate decision is conditional on the final exact-head Rust and Documentation CI after the verifier/Gate decision-document commit. If either fails, PR #58 must remain Draft and this Gate must be revisited. If both pass, PR #58 may be marked ready and merged; then verify post-merge Rust CI, Documentation CI and Repository Backup. M05 as a whole remains IN_PROGRESS until M05-004 and the final M05 Gate are complete.
+Final exact-head Rust CI #51085507567 and Documentation CI #51085507551 PASS on 8a2d5cf5461f999e9defa4d01df54bc961264d3c after this verifier/Gate decision-document commit. PR #58 was marked ready and squash-merged at 03423b5b425bb45f88c4110fab89053b10921fb0. Post-merge Rust CI #51086421879, Documentation CI #51086421893 and Repository Backup #51086421858 all PASS; recovery artifact 17556709657 was created, verified and restored. M05-003 is COMPLETE/ACCEPTED/MERGED. M05 as a whole remains IN_PROGRESS until M05-004 and the final M05 Gate are complete.
