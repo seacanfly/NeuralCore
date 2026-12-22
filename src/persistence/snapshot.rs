@@ -1613,20 +1613,25 @@ mod tests {
         );
         assert_eq!(restored.lif_neurons.len(), 1);
         assert!(restored.graph.query_neuron(live).is_ok());
-        assert_eq!(restored.graph.synapse(active_synapse).unwrap().id, active_synapse);
+        assert_eq!(
+            restored.graph.synapse(active_synapse).unwrap().id,
+            active_synapse
+        );
         let next_neuron = restored.graph.add_neuron().unwrap();
-        assert_eq!(next_neuron.slot(), 4, "retired neuron slot zero must not be reused");
+        assert_eq!(
+            next_neuron.slot(),
+            4,
+            "retired neuron slot zero must not be reused"
+        );
         let next_synapse = restored
             .graph
-            .add_synapse(
-                live,
-                target_one,
-                SynapsePolarity::Excitatory,
-                0.5,
-                1,
-            )
+            .add_synapse(live, target_one, SynapsePolarity::Excitatory, 0.5, 1)
             .unwrap();
-        assert_eq!(next_synapse.slot(), 2, "retired synapse slot zero must not be reused");
+        assert_eq!(
+            next_synapse.slot(),
+            2,
+            "retired synapse slot zero must not be reused"
+        );
     }
 
     #[test]
