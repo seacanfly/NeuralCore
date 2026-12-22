@@ -104,7 +104,7 @@ Enable/disable proposal:
 Transaction proposal:
 - compute all trace and weight changes in temporary state;
 - validate all target SynapseIds and all new weights before mutating the graph;
-- apply the batch atomically and increment graph mutation revision once;
+- apply the batch atomically and increment graph mutation revision once only if one or more weights actually change;
 - commit the new trace state only after the graph batch succeeds;
 - on any error, both graph weights and STDP trace state remain unchanged.
 
