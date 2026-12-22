@@ -136,6 +136,7 @@ Use deterministic synthetic opaque-state payloads of 1 KiB, 64 KiB and 1 MiB and
 - [ ] Strict source/intermediate/target validation and checksum verification.
 - [ ] Immutable source and exact same-version no-op semantics.
 - [ ] 64 MiB hard payload limit and 8-step hard path limit; callers can only lower limits.
+- [ ] Source runtime generation is preserved in the receipt; target runtime generation is never assigned by the migrator.
 - [ ] Typed fail-closed errors for all negative vectors.
 - [ ] RSM-001..025 pass with frozen golden bytes/hashes.
 - [ ] No new dynamic plugin execution, runtime registry or live activation behavior.
