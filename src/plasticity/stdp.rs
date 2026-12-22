@@ -127,7 +127,10 @@ impl std::fmt::Display for StdpError {
                 write!(formatter, "STDP snapshot step does not match graph step")
             }
             Self::GraphIdentityMismatch => {
-                write!(formatter, "STDP engine is bound to a different graph instance")
+                write!(
+                    formatter,
+                    "STDP engine is bound to a different graph instance"
+                )
             }
             Self::DuplicateSpike(id) => write!(formatter, "duplicate spike in step: {id:?}"),
             Self::StepMismatch { graph, requested } => {
