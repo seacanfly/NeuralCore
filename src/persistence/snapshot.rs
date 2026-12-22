@@ -1534,8 +1534,7 @@ mod tests {
     #[test]
     fn migration_rejects_unknown_v1_fields_after_checksum_passes() {
         let source = encoded_fixture();
-        let mut payload: serde_json::Value =
-            serde_json::from_slice(&source[HEADER_LEN..]).unwrap();
+        let mut payload: serde_json::Value = serde_json::from_slice(&source[HEADER_LEN..]).unwrap();
         payload["unexpected_migration_field"] = serde_json::json!(true);
         let payload = serde_json::to_vec(&payload).unwrap();
         let malformed = rebuild_with_payload(source[..HEADER_LEN].to_vec(), &payload);
