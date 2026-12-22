@@ -415,10 +415,8 @@ fn stdp_018_snapshot_restore_continuation_is_equivalent() {
 
 #[test]
 fn stdp_engine_rejects_a_different_graph_instance_with_matching_local_ids() {
-    let (mut graph_a, source_a, _, _) =
-        one_edge(SynapsePolarity::Excitatory, 1.0, 1);
-    let (mut graph_b, source_b, _, edge_b) =
-        one_edge(SynapsePolarity::Excitatory, 1.0, 1);
+    let (mut graph_a, source_a, _, _) = one_edge(SynapsePolarity::Excitatory, 1.0, 1);
+    let (mut graph_b, source_b, _, edge_b) = one_edge(SynapsePolarity::Excitatory, 1.0, 1);
     let mut engine = StdpEngine::new(config()).unwrap();
     engine
         .process_step(&mut graph_a, SimStep::ZERO, &[source_a])
