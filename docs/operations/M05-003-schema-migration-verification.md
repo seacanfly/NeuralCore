@@ -36,9 +36,9 @@ The migration benchmark is informational and has no pass/fail latency threshold.
 
 Exact PR-head run:
 
-- Commit: `cfa51c50ec745bdc52416a6ca07ee4c7c4c37a25`
-- Rust CI: [50887084786](https://github.com/seacanfly/NeuralCore/actions/runs/50887084786) — PASS
-- Documentation CI: [50887084607](https://github.com/seacanfly/NeuralCore/actions/runs/50887084607) — PASS
+- Latest exact-head code/test commit at this checkpoint: `f39d3a2b1b77337b1d5de42993067c3877a40394`
+- Rust CI: [51059659123](https://github.com/seacanfly/NeuralCore/actions/runs/51059659123) — PASS
+- Documentation CI: [51059659370](https://github.com/seacanfly/NeuralCore/actions/runs/51059659370) — PASS
 - Rust CI matrix: `ubuntu-24.04` and `windows-2025`, both PASS.
 - Both matrix jobs completed format check, workspace compilation, Clippy (including all-features), unit/integration tests, documentation build, CLI/demo smoke tests, snapshot benchmark, migration benchmark and durable-store benchmark.
 
@@ -55,6 +55,10 @@ Toolchain on both runners: Rust/Cargo 1.100.1. Measurements are runner-specific 
 
 Each row used five warm-up cycles and 100 measured cycles. The benchmark isolates codec migration; it excludes durable slot replacement, filesystem flush and lock acquisition. See the exact workflow logs for raw environment and run output.
 
+## 3.1 Latest regression added after the recorded CI
+
+The subsequent MIG-016 test commit `86075a0ffb730366ad12c2897347b64ee80f39fe` strengthens pre-publish failure coverage: both snapshot slots are populated with valid generations before each injected temp-create/write/partial-write/file-sync/cleanup/replace failure, and the test asserts both original byte vectors remain unchanged and the newest source remains loadable. Exact-head CI for this strengthening must pass before implementation verification is finalized.
+
 ## 4. Migration and failure-case test inventory
 
 The current implementation tests include:
@@ -70,7 +74,7 @@ The current implementation tests include:
 - Windows replacement-failure preservation.
 - Frozen 100-fixture restore/continue equivalence coverage for the migration path.
 
-The list above describes tests present in the current source tree and covered by the exact-head CI run. It does not mean every MIG-001..MIG-023 vector has an individually materialized, separately named fixture. The traceability matrix and feature verification catalog remain authoritative for outstanding vector-level gaps.
+The list above describes tests present in the source tree at the recorded exact-head CI run. Later test additions are called out explicitly below. It does not mean every MIG-001..MIG-023 vector has an individually materialized, separately named fixture. The vector manifest §9 is the authoritative implementation-side MIG-001..MIG-023 test map; independent verification and Gate acceptance remain separate.
 
 ## 5. Owner acceptance checklist
 
@@ -78,8 +82,8 @@ Before implementation acceptance:
 
 - [ ] Re-fetch live `main`, implementation branch, PR #58 and exact-head workflow runs.
 - [ ] Verify the Task Brief, ADR, vector catalog, workstream checkpoint, feature catalog and project ledger agree on status and commit SHA.
-- [ ] Complete the remaining MIG-001..MIG-023 semantic/resource-limit/restore-continuation coverage, or document each deliberate exclusion with evidence and approved disposition.
-- [ ] Independently review generation overflow, durability uncertainty and the complete M05-002 failure-boundary matrix.
+- [x] MIG-001..MIG-023 implementation-side vector-to-test mapping recorded in the vector manifest; independent verification remains separate.
+- [ ] Complete the read-only Implementation Verifier review of generation overflow, durability uncertainty and the complete M05-002 failure-boundary matrix.
 - [ ] Obtain an independent read-only Implementation Verifier PASS.
 - [ ] Obtain Implementation Gate ACCEPTED.
 - [ ] Only then may the draft PR be considered for merge; green CI alone is not acceptance.
