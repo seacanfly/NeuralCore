@@ -137,6 +137,22 @@ fn stdp_004_same_step_zero_lag_pair_is_neutral() {
 }
 
 #[test]
+fn stdp_self_loop_same_step_spike_updates_both_traces_without_pair_delta() {
+    let mut graph = SparseGraph::new();
+    let neuron = graph.add_neuron().unwrap();
+    let edge = graph
+        .add_synapse(neuron, neuron, SynapsePolarity::Excitatory, 1.0, 1)
+        .unwrap();
+    let mut engine = StdpEngine::new(config()).unwrap();
+
+    let report = tick(&mut engine, &mut graph, &[neuron]);
+    close(report.weight_updates[0].delta_na, 0.0);
+    close(graph.synapse(edge).unwrap().weight_na, 1.0);
+    close(engine.snapshot().traces[0].pre_trace, 1.0);
+    close(engine.snapshot().traces[0].post_trace, 1.0);
+}
+
+#[test]
 fn stdp_005_pre_trace_decay_matches_all_frozen_time_deltas() {
     for delta in [1_u64, 2, 5, 10, 20] {
         let (mut graph, source, _, _) = one_edge(SynapsePolarity::Excitatory, 1.0, 1);
