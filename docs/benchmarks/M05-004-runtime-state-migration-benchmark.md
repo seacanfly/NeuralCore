@@ -14,7 +14,7 @@ A pure, sequential, bounded state-schema migration primitive can transform small
 ## Dataset and provenance
 
 - Synthetic payloads only; no user data, external dataset or license dependency.
-- Fixture generator: deterministic counter-state generator with fixed seed 0x4E43524D.
+- Fixture generator: deterministic opaque byte payload with fixed seed 0x4E43524D; byte at index i is (i × 31 + 0x4D) modulo 256. Each benchmark migration step XORs every byte with a distinct frozen step constant. This measures bounded byte transformation without introducing JSON parsing or filesystem I/O.
 - Payload sizes: 1 KiB, 64 KiB and 1 MiB.
 - Path lengths: 0 (validated no-op), 1, 4 and 8 one-step migrations.
 - Each fixture stores exact input SHA-256, expected output SHA-256 and byte length in the benchmark source/docs.
