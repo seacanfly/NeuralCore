@@ -102,9 +102,9 @@ Therefore:
 ### 7. Snapshot DTO
 
 - Provide a deterministic, versioned StdpEngineSnapshot DTO.
-- It contains schema version, config, enabled state, last processed step and sorted trace entries keyed by SynapseId slot+generation.
+- It contains schema version 2, config, enabled state, traces_initialized state, last processed step and sorted trace entries keyed by SynapseId slot+generation.
 - Restore validates config, finite/non-negative traces, monotonic step relationships, sorted/unique IDs and exact live SynapseId generation in the target graph.
-- After the first processed step, the snapshot must contain exactly one trace entry for every live synapse; a missing or extra entry is invalid. A never-processed engine may have no entries.
+- After the first processed step, the snapshot must contain exactly one trace entry for every live synapse; a missing or extra entry is invalid. A never-processed engine or an engine disabled/re-enabled but not yet processed in enabled mode may have no entries; traces_initialized distinguishes this state from a fully initialized empty graph.
 - Runtime engine state is bound to the graph instance on first successful process; restore binds to the target graph instance, preventing accidental reuse with another graph that happens to have matching local IDs.
 - This DTO is suitable as a module-state package payload but M06-001 does not change M05 SnapshotCodec bytes or claim durable host integration.
 
