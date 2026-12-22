@@ -122,7 +122,7 @@ This is the implementation-side test map for the frozen MIG-001..MIG-023 vectors
 | Vector | Executable test evidence | Coverage note |
 |---|---|---|
 | MIG-001 | `schema_v1_empty_network_migrates_to_v2`; `schema_v1_migrates_to_v2_without_changing_restored_state` | Empty and populated v1 snapshots migrate to v2 while preserving core/graph/model semantics. |
-| MIG-002 | `migration_preserves_reused_neuron_ids_and_pending_graph_state`; `migration_preserves_retired_neuron_allocator_slots` | Reused generation-safe IDs, a remaining free-list slot, and a retired maximum-generation slot survive migration. |
+| MIG-002 | `migration_preserves_reused_neuron_ids_and_pending_graph_state`; `migration_preserves_retired_neuron_and_synapse_allocator_slots` | Reused generation-safe IDs and free-list order, plus retired maximum-generation slots in both neuron and synapse allocators, survive migration. |
 | MIG-003 | `migration_preserves_weighted_delayed_events_and_distinct_lif_states` | Explicit excitatory/inhibitory weights, distinct delays, pending event IDs/order/due steps, and scheduler step are compared before/after migration and drained through subsequent steps. |
 | MIG-004 | `migration_preserves_weighted_delayed_events_and_distinct_lif_states` | Four LIF models use distinct parameters and time/voltage states; spike count and refractory deadlines are asserted and all model descriptors/parameters/states are compared. |
 | MIG-005 | `migration_repeats_the_same_v1_input_deterministically`; `schema_v2_migration_is_idempotent_and_does_not_rewrite_bytes` | Repeated conversion of the same v1 bytes is byte-identical; current-schema migration is a no-op. |
