@@ -552,6 +552,39 @@ fn stdp_snapshot_rejects_invalid_version_duplicate_and_nonfinite_trace() {
 }
 
 #[test]
+#[test]
+fn stdp_snapshot_after_reenable_before_next_enabled_step_restores_empty_trace_state() {
+    let (mut graph, source, target, edge) = one_edge(SynapsePolarity::Excitatory, 1.0, 1);
+    let mut engine = StdpEngine::new(config()).unwrap();
+    engine
+        .process_step(&mut graph, SimStep::ZERO, &[source])
+        .unwrap();
+
+    engine.set_enabled(false);
+    graph.drain_due(SimStep::new(1)).unwrap();
+    engine
+        .process_step(&mut graph, SimStep::new(1), &[])
+        .unwrap();
+    engine.set_enabled(true);
+
+    let snapshot = engine.snapshot();
+    assert!(!snapshot.traces_initialized);
+    assert!(snapshot.traces.is_empty());
+
+    let mut restored = StdpEngine::restore(snapshot, &graph).unwrap();
+    graph.drain_due(SimStep::new(2)).unwrap();
+    let report = restored
+        .process_step(&mut graph, SimStep::new(2), &[target])
+        .unwrap();
+
+    assert!(restored.snapshot().traces_initialized);
+    assert_eq!(report.trace_count, 1);
+    assert_eq!(report.weight_updates.len(), 1);
+    assert_eq!(report.weight_updates[0].synapse_id, edge);
+    assert_eq!(report.weight_updates[0].delta_na, 0.0);
+    assert_eq!(report.weight_updates[0].new_weight_na, 1.0);
+}
+
 fn stdp_010_computed_overflow_is_rejected_before_graph_or_trace_commit() {
     let (mut graph, source, target, edge) = one_edge(SynapsePolarity::Excitatory, 1.0, 1);
     let mut engine = StdpEngine::new(config()).unwrap();
