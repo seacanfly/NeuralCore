@@ -32,6 +32,7 @@ fn descriptor(schema_version: u16) -> ModuleStateDescriptor {
     .unwrap()
 }
 
+#[allow(clippy::too_many_arguments)]
 fn target(
     module: &str,
     instance: &str,
@@ -866,7 +867,7 @@ fn runtime_state_migration_isolates_concurrent_module_instances() {
 
 fn hex_digest(hex: &str) -> [u8; 32] {
     let mut bytes = [0; 32];
-    for (index, pair) in hex.as_bytes().chunks_exact(2).enumerate() {
+    for (index, pair) in hex.as_bytes().as_chunks::<2>().0.iter().enumerate() {
         let digit = |value: u8| match value {
             b'0'..=b'9' => value - b'0',
             b'a'..=b'f' => value - b'a' + 10,
