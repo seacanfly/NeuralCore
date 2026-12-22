@@ -87,7 +87,7 @@ Therefore:
 - Build the touched-synapse set in stable SynapseId order.
 - Compute candidate trace state and weight updates in temporary memory.
 - Validate every target ID, duplicate, finite weight and configured bound before graph mutation.
-- SparseGraph receives one atomic batch weight update; it validates all entries before applying any and increments graph mutation revision once.
+- SparseGraph receives one atomic batch weight update; it validates all entries before applying any and increments graph mutation revision once if at least one weight actually changes. Empty or all-no-op batches do not advance the revision.
 - Commit the engine's new trace state only after the graph batch succeeds.
 - On any error, graph weights and engine traces remain unchanged.
 - Already scheduled delayed events retain the signed current captured when scheduled; STDP affects future scheduling only.
