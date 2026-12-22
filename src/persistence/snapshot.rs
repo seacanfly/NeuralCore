@@ -1555,14 +1555,28 @@ mod tests {
     }
 
     #[test]
-    fn migration_preserves_retired_neuron_allocator_slots() {
+    #[test]
+    fn migration_preserves_retired_neuron_and_synapse_allocator_slots() {
         let config = CoreConfig::new("retired-allocator-migration").unwrap();
         let mut graph = SparseGraph::new();
         let retired_candidate = graph.add_neuron().unwrap();
         let live = graph.add_neuron().unwrap();
+        let target_one = graph.add_neuron().unwrap();
+        let target_two = graph.add_neuron().unwrap();
         assert_eq!(retired_candidate.slot(), 0);
         assert_eq!(live.slot(), 1);
         graph.remove_neuron(retired_candidate).unwrap();
+
+        let retired_synapse = graph
+            .add_synapse(live, target_one, SynapsePolarity::Excitatory, 0.25, 1)
+            .unwrap();
+        let active_synapse = graph
+            .add_synapse(live, target_two, SynapsePolarity::Inhibitory, 0.75, 2)
+            .unwrap();
+        assert_eq!(retired_synapse.slot(), 0);
+        assert_eq!(active_synapse.slot(), 1);
+        graph.remove_synapse(retired_synapse).unwrap();
+
         let parameters = LifParameters {
             dt_ms: 1.0,
             tau_m_ms: 10.0,
@@ -1581,6 +1595,11 @@ mod tests {
         payload["graph"]["neuron_allocator"]["slots"][0]["occupied"] = serde_json::json!(false);
         payload["graph"]["neuron_allocator"]["slots"][0]["retired"] = serde_json::json!(true);
         payload["graph"]["neuron_allocator"]["free"] = serde_json::json!([]);
+        payload["graph"]["synapse_allocator"]["slots"][0]["generation"] =
+            serde_json::json!(u32::MAX);
+        payload["graph"]["synapse_allocator"]["slots"][0]["occupied"] = serde_json::json!(false);
+        payload["graph"]["synapse_allocator"]["slots"][0]["retired"] = serde_json::json!(true);
+        payload["graph"]["synapse_allocator"]["free"] = serde_json::json!([]);
         let payload = serde_json::to_vec(&payload).unwrap();
         let source = rebuild_with_payload(encoded[..HEADER_LEN].to_vec(), &payload);
 
@@ -1594,8 +1613,20 @@ mod tests {
         );
         assert_eq!(restored.lif_neurons.len(), 1);
         assert!(restored.graph.query_neuron(live).is_ok());
-        let next = restored.graph.add_neuron().unwrap();
-        assert_eq!(next.slot(), 2, "retired slot zero must never be reused");
+        assert_eq!(restored.graph.synapse(active_synapse).unwrap().id, active_synapse);
+        let next_neuron = restored.graph.add_neuron().unwrap();
+        assert_eq!(next_neuron.slot(), 4, "retired neuron slot zero must not be reused");
+        let next_synapse = restored
+            .graph
+            .add_synapse(
+                live,
+                target_one,
+                SynapsePolarity::Excitatory,
+                0.5,
+                1,
+            )
+            .unwrap();
+        assert_eq!(next_synapse.slot(), 2, "retired synapse slot zero must not be reused");
     }
 
     #[test]
