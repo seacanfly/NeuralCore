@@ -258,8 +258,8 @@ impl StdpEngine {
                 return Err(StdpError::NumericalOverflow);
             }
 
-            let next_pre = pre_before + f64::from(source_spiked);
-            let next_post = post_before + f64::from(target_spiked);
+            let next_pre = pre_before + if source_spiked { 1.0 } else { 0.0 };
+            let next_post = post_before + if target_spiked { 1.0 } else { 0.0 };
             if !next_pre.is_finite() || !next_post.is_finite() {
                 return Err(StdpError::NumericalOverflow);
             }
