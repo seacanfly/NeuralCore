@@ -77,7 +77,7 @@ For a single post spike followed by a pre spike after delta steps:
 - Already scheduled events retain the signed current captured at schedule time; updated weights apply only to future scheduling.
 - Self-loop synapses are supported; first same-step event has zero delta and increments both traces.
 
-## 6. Executable test mapping
+## 5. Executable test mapping
 
 | Vector | Executable test in tests/stdp.rs |
 |---|---|
@@ -104,6 +104,3 @@ For a single post spike followed by a pre spike after delta steps:
 | STDP-021 | stdp_021_tiny_tau_and_extreme_decay_remain_finite |
 | STDP-022 | stdp_022_long_run_keeps_weights_and_traces_bounded_and_topology_fixed |
 
-## 5. Executable mapping requirement
-
-Before implementation, every STDP-001..022 vector must be mapped to at least one named test in tests/stdp.rs. The Planning Gate must reject an incomplete mapping.
