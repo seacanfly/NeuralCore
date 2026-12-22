@@ -142,7 +142,7 @@ fn build_fixture(synapse_count: usize, density: usize) -> Result<Fixture, Box<dy
                 neurons[slot].generation(),
                 neurons[target].slot(),
                 neurons[target].generation(),
-                polarity,
+                SynapsePolarity::Excitatory,
                 1
             )
             .as_bytes(),
