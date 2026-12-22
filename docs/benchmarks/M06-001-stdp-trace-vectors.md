@@ -92,7 +92,7 @@ For a single post spike followed by a pre spike after delta steps:
 | STDP-009 | stdp_009_weights_clamp_at_both_configured_bounds |
 | STDP-010 | stdp_001_validates_finite_config_and_parameter_boundaries; stdp_010_invalid_numeric_state_fails_without_mutation; stdp_010_computed_overflow_is_rejected_before_graph_or_trace_commit; stdp_snapshot_rejects_invalid_version_duplicate_and_nonfinite_trace |
 | STDP-011 | stdp_011_polarity_and_delay_are_preserved_for_both_synapse_types |
-| STDP-012 | stdp_012_topology_and_generation_safe_synapse_ids_remain_unchanged |
+| STDP-012 | stdp_012_topology_and_generation_safe_synapse_ids_remain_unchanged; stdp_engine_rejects_a_different_graph_instance_with_matching_local_ids |
 | STDP-013 | stdp_013_duplicate_neuron_spikes_are_rejected_before_mutation |
 | STDP-014 | stdp_014_step_mismatch_and_repeated_processing_are_rejected (includes restored same-step repeat) |
 | STDP-015 | stdp_015_disable_clears_traces_and_prevents_latent_learning |
