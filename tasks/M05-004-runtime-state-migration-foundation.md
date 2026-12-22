@@ -3,7 +3,7 @@
 - Task ID: M05-004
 - Milestone: M05 — Persistence, Snapshot, Recovery and Migration
 - Risk level: R2
-- Implementation status: IN_PROGRESS; planning PR #60 merged at cee15c0e1b6c4b96240e43d459fafa1564f4101b. Implementation branch: feat/M05-004-runtime-state-migration.
+- Implementation status: COMPLETE / IMPLEMENTATION GATE ACCEPTED / MERGED via PR #61 at b02eee08a83837b05a284e48dd337e01cd3fe708. Post-merge Rust CI #51132366042, Documentation CI #51132366337 and Repository Backup #51132366210 all PASS.
 - Requirements: FR-017 (runtime state migration foundation); FR-013 (reuse accepted persistence guarantees only).
 - Dependencies: M05-001 SnapshotCodec v1 ACCEPTED/MERGED; M05-002 Atomic Two-Slot Store ACCEPTED/MERGED; M05-003 Snapshot Schema Migration Foundation ACCEPTED/MERGED.
 - Baseline main: d3ea813d9a7003e329cf86d30c532c871f5ad775.
@@ -140,7 +140,7 @@ Use deterministic synthetic opaque-state payloads of 1 KiB, 64 KiB and 1 MiB and
 - [ ] Typed fail-closed errors for all negative vectors.
 - [ ] RSM-001..025 pass with frozen golden bytes/hashes.
 - [ ] No new dynamic plugin execution, runtime registry or live activation behavior.
-- [ ] Existing M05-001/002/003 tests and frozen v1/v2 snapshot fingerprints remain unchanged.
+- [x] Existing M05-001/002/003 tests and frozen v1/v2 snapshot fingerprints remain unchanged.
 - [ ] Informational benchmark runs on Ubuntu 24.04 and Windows 2025; results are reported without unsupported SLA claims.
 - [ ] Self-contained owner-facing verification guide and feature/requirement traceability updated.
 - [ ] Exact-head Rust and Documentation CI pass on Ubuntu/Windows.
@@ -175,3 +175,13 @@ Use deterministic synthetic opaque-state payloads of 1 KiB, 64 KiB and 1 MiB and
 - [x] Benchmark completed on both platforms; all 24 cases matched frozen hashes and preserved source bytes.
 - [x] Read-only Implementation Verifier PASS with same-model/no-second-agent limitation disclosed.
 - [x] Implementation Gate ACCEPTED; exact evidence head 2955cb4103211a60cfd1b7755ccccfc6f044afc5 passed Rust CI #51130398816 and Documentation CI #51130398592. PR #61 remains Draft pending post-Gate exact-head checks.
+
+## 10. Final M05 Aggregate Acceptance
+
+- M05 Aggregate Verifier: PASS WITH EXECUTION-INDEPENDENCE LIMITATION; docs/gates/M05_AGGREGATE_VERIFIER_REVIEW_2026-12-23.md.
+- M05 Aggregate Gate: ACCEPTED; docs/gates/M05_AGGREGATE_GATE_REVIEW_2026-12-23.md.
+- Main merge commit: b02eee08a83837b05a284e48dd337e01cd3fe708.
+- Post-merge Rust CI #51132366042 PASS (Ubuntu 24.04 / Windows 2025).
+- Post-merge Documentation CI #51132366337 PASS (Ubuntu / Windows).
+- Post-merge Repository Backup #51132366210 PASS; artifact 17577114148 (986,691 bytes), uploaded ZIP SHA-256 3157902a7ee531334b3b9b98c74d7b3e0e0ed34a77ade64be856a219237b5009; bundle verification, clean restore and restored docs validation PASS.
+- M05 is COMPLETE / ACCEPTED / MERGED at its defined scope. Live hot-swap and M13/M14 runtime activation remain out of scope.
