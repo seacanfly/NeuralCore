@@ -5,12 +5,12 @@
 | 項目 | 本次已核實結果 |
 |---|---|
 | Repository | seacanfly/NeuralCore（Public），default branch main |
-| Main SHA after M05-003 merge (2026-12-22) | 03423b5b425bb45f88c4110fab89053b10921fb0；post-merge Rust/Docs/Backup all PASS |
+| Live main SHA observed 2026-12-23 | d3ea813d9a7003e329cf86d30c532c871f5ad775；Rust CI #51088182478 PASS; Documentation CI #51088182465 FAIL (zero active workstreams); Repository Backup #51088182521 FAIL at clean-restore docs validation for same Ledger invariant |
 | Main branch protection | protected=false；依 GOV-EXC-001 豁免，必須執行 PR／CI／Verifier／Integrator 補償流程 |
 | Latest main Documentation CI | [Run 50879100008](https://github.com/seacanfly/NeuralCore/actions/runs/50879100008) PASS on prior main 06e03d61591e2c8743f16a49be387bf2aa3ddbfd. PR #56 docs-only merge at efe5391b189743a980bfbf430ff34443db1ebf9b had no automated run; manual changed-doc verification recorded in PR body. |
-| Latest main Rust CI | [Run 50879099886](https://github.com/seacanfly/NeuralCore/actions/runs/50879099886) PASS on prior main 06e03d61591e2c8743f16a49be387bf2aa3ddbfd; PR #56 changed no source/Cargo files. |
-| Latest main Repository Backup | [Run 50879099989](https://github.com/seacanfly/NeuralCore/actions/runs/50879099989) PASS (create / verify / restore) on prior main 06e03d61591e2c8743f16a49be387bf2aa3ddbfd. |
-| Active workstream | M05-003 completed/merged; next planned task M05-004 runtime migration; M05-003 evidence/checkpoint: workstreams/M05-003.md |
+| Latest main Rust CI | [Run 51088182478](https://github.com/seacanfly/NeuralCore/actions/runs/51088182478) PASS on d3ea813d9a7003e329cf86d30c532c871f5ad775 (Ubuntu/Windows). |
+| Latest main Repository Backup | [Run 51088182521](https://github.com/seacanfly/NeuralCore/actions/runs/51088182521) FAIL on d3ea813d9a7003e329cf86d30c532c871f5ad775; clean-restore docs validation found the same missing active workstream. |
+| Active workstream | M05-004 planning ACTIVE on plan/M05-004-runtime-state-migration; unique checkpoint workstreams/M05-004.md; Task Brief tasks/M05-004-runtime-state-migration-foundation.md. M05-003 remains completed/merged; unrelated PR #51 remains open/mergeable=false and untouched. |
 | Last completed PR | PR #58 MERGED via squash at 03423b5b425bb45f88c4110fab89053b10921fb0. Final exact-head Rust #51085507567 and Docs #51085507551 PASS on 8a2d5cf5461f999e9defa4d01df54bc961264d3c; post-merge Rust #51086421879, Docs #51086421893 and Repository Backup #51086421858 PASS. Backup artifact 17556709657 (901,562 bytes) created, verified and restored. Read-only AI Implementation Verifier PASS and Implementation Gate ACCEPTED; no separate second-agent runtime was available and limitation is recorded. Dedicated migration benchmark, 100-fixture migration continuation, strict v1/future-version, all resource-limit, newest-v1 slot and generation-overflow tests PASS. PR #59 duplicate branch was verified superseded and is CLOSED. PR #57 is closed/superseded. PR #56 docs reconciliation merged at efe5391b189743a980bfbf430ff34443db1ebf9b; automated PR CI not triggered, manual docs-only exception recorded. PR #55 planning merged at 06e03d61591e2c8743f16a49be387bf2aa3ddbfd; PR #54 duplicate planning closed. PR #51 remains optional and separate. M05-002 PR #53, M05-001 PR #50, M05-002 planning PR #52 are merged. |
 | PR #14 historical integration | histories diverged；原 PR／branch 保留且未合併；PR #45 已合併；PR #37、#39–#44 均關閉且分支保留，不可另行合併；PR #47 closeout docs merged |
 | M04 exact-head CI | PR #44 exact head cdf65d2: Docs #50642924793、Rust #50642924727 Windows／Ubuntu PASS；PR #45 final head e729b57: Docs #50643383164、Rust #50643383064 Windows／Ubuntu PASS；21 tests、Demo、Benchmark PASS；post-merge main CI／Backup 全部 PASS |
@@ -24,6 +24,7 @@
 - **M05-001** — COMPLETE / ACCEPTED / MERGED（PR #50; merge 19221969a951dd88eefa6fd8519a6b1228259350; post-merge Docs #50754702903, Rust #50754703040 and Backup #50754702923 PASS; 100 tests per OS）。
 - **M05-002** — COMPLETE / ACCEPTED / MERGED（PR #53 merge a5de16cb5c0ace9cda3d275be1445b0339751f2f；post-merge Rust/Docs/Backup PASS）。
 - **M05-003** — COMPLETE / ACCEPTED / MERGED（Planning Gate #55 and Implementation Gate ACCEPTED; PR #58 squash-merged at 03423b5b425bb45f88c4110fab89053b10921fb0; final exact-head Rust/Docs CI #51085507567/#51085507551 PASS; post-merge Rust/Docs/Backup #51086421879/#51086421893/#51086421858 PASS; backup artifact 17556709657 verified; MIG-001..MIG-023 mapped to executable tests; 100 fixed-seed continuation fixtures; 1k/10k migration benchmark; verifier same-agent/no-second-agent limitation disclosed in docs/gates）。
+- **M05-004** — IN_PROGRESS（Planning only; isolated branch plan/M05-004-runtime-state-migration; Task Brief/ADR-020/RSM vectors/benchmark drafted; source implementation locked until Planning Gate ACCEPTED；checkpoint：workstreams/M05-004.md）
 - Active checkpoint：workstreams/M05-003.md
 - Completed M05-001 checkpoint：workstreams/M05-001.md
 - Recovery policy：docs/AI_INTERRUPTION_RECOVERY.md
@@ -45,7 +46,7 @@
 - PR #50 source/test baseline: `7e73936f2cd9778527bb16872a6d35c7662d8eb1`；Documentation CI #50753403855／Rust CI #50753403874 PASS Windows／Ubuntu；100 tests per OS. Latest docs/Gate synchronization commit a35ffb92b8e18d95086c0b26885b565ae8c6cfbf: Documentation CI #50754116111 PASS; Rust CI #50754116231 was in progress at checkpoint time and must be re-fetched before merge. PR #50 was ahead 136 / behind 0 against main `ea3c6eaf492ad471542caf514de52dd15b5a7a15` at the time of this checkpoint; always re-fetch refs.
 - M05-001 closeout: PR #50 merged at 19221969a951dd88eefa6fd8519a6b1228259350; post-merge Documentation CI #50754702903, Rust CI #50754703040 (100 tests per OS) and Repository Backup #50754702923 all PASS. The in-memory SnapshotCodec and bounded encode/decode resource limits are accepted; M05-002 is now the active durable-store planning task. PR #51 remains optional and not required for manual recovery.
 - M05-001 historical source/test baseline `bc97f0c145cd13aa3ae06b196ebfaeed628359ba` passed Documentation/Rust CI on Windows 2025 and Ubuntu 24.04. Final PR #50 head `80f9825` was merged at 19221969a951dd88eefa6fd8519a6b1228259350; post-merge Docs #50754702903, Rust #50754703040 and Backup #50754702923 passed. PR #51 remains optional and is not required for manual recovery.
-- 下一個動作：M05-003 is complete; prepare M05-004 runtime migration planning only after its own Task Brief/ADR/vectors are reviewed and its Planning Gate is ACCEPTED.
+- 下一個動作：complete M05-004 read-only Planning Verifier review, verify exact-head Documentation CI, then record Planning Gate decision; do not implement source before Gate ACCEPTED.
 
 ## 2. 最終目標與已接受架構基線
 
@@ -159,7 +160,7 @@ Owner-reserved actions remain as defined in GOV-AUTONOMY-001: final-goal changes
 
 ### M05 — Persistence
 
-M05-001 is COMPLETE/ACCEPTED/MERGED at 19221969a951dd88eefa6fd8519a6b1228259350. M05-002 Planning Gate is ACCEPTED and merged through PR #52 at b2f4b1a9d6f806f3a928b284a410207e17c008aa; Implementation Verifier PASS and Implementation Gate ACCEPTED at 36a30e9b94010dd7bb8ee4474889f54b455eea37; PR #53 awaits final exact-head CI after gate-decision docs and then merge/post-merge checks. M05-003 Implementation Gate ACCEPTED and merged at 03423b5b425bb45f88c4110fab89053b10921fb0; final exact-head Rust/Docs and post-merge Rust/Docs/Backup all PASS. M05-004 runtime migration remains PLANNED and requires its own Planning Gate before implementation.
+M05-001 is COMPLETE/ACCEPTED/MERGED at 19221969a951dd88eefa6fd8519a6b1228259350. M05-002 Planning Gate is ACCEPTED and merged through PR #52 at b2f4b1a9d6f806f3a928b284a410207e17c008aa; Implementation Verifier PASS and Implementation Gate ACCEPTED at 36a30e9b94010dd7bb8ee4474889f54b455eea37; PR #53 awaits final exact-head CI after gate-decision docs and then merge/post-merge checks. M05-003 Implementation Gate ACCEPTED and merged at 03423b5b425bb45f88c4110fab89053b10921fb0; final exact-head Rust/Docs and post-merge Rust/Docs/Backup all PASS. M05-004 runtime module-state migration planning is IN_PROGRESS on plan/M05-004-runtime-state-migration; implementation remains locked pending its own Planning Gate.
 
 ## 9. AI task checkpoint 與交接政策
 
