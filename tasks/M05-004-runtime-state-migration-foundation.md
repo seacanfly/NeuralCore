@@ -74,6 +74,7 @@ A migration request names the target implementation version and target state-sch
 - each migration function is built into the trusted host. Dynamic/user-provided migration code is prohibited;
 - report contains descriptors, versions, migration IDs, lengths and SHA-256 hashes only; it never contains payload bytes or secrets;
 - migration preserves logical state revision. Runtime generation allocation belongs to a later activation coordinator and is not changed here.
+- identifiers module_id, module_instance_id, contract_id and state_schema_id use 1–128 ASCII bytes with the grammar [A-Za-z0-9][A-Za-z0-9._:/-]*; implementation_version is 1–64 printable ASCII bytes; contract major/minor are u16; state_schema_version is positive u16; state_revision is u64 (zero allowed).
 
 ## 5. First implementation slice
 
