@@ -1,6 +1,6 @@
 # M06-002 Hebbian Benchmark Specification
 
-- Version: 0.1.0 (PROPOSED; NOT FROZEN).
+- Version: 1.0.0 (FROZEN).
 - Task: M06-002.
 - Rule candidate: ADR-022.
 - Vectors candidate: docs/benchmarks/M06-002-hebbian-reference-vectors.md.
@@ -54,7 +54,7 @@ It is followed by all graph lines in target/offset order, then all spike lines i
 | H3-10 | 10% | 5,459,561 | 10,477 | 104,677 | 943,023 | `fb3f53ddd5d0c3aaec4d367099283b63615607af1312f9cd6a3dfcdac08dc4c2` |
 | H3-50 | 50% | 5,830,091 | 52,384 | 2,613,054 | 2,625,346 | `7fe30ec6962cfc5a9b29e94d50a0086eb12f4af71232578fef542147201919fe` |
 
-The fixture hashes and counts are candidate frozen constants; Planning Gate must confirm the canonical serialization and independently cross-check SHA-256 before implementation.
+The fixture hashes, byte lengths and event counts are frozen constants. The implementation must reproduce the canonical serialization and every SHA-256/count before any performance claim.
 
 ## 3. Required measurements
 
