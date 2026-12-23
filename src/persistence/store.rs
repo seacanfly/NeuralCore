@@ -414,6 +414,27 @@ impl SnapshotStore {
         graph: &crate::graph::SparseGraph,
         lif_neurons: &std::collections::BTreeMap<crate::domain::NeuronId, crate::neuron::LifNeuron>,
     ) -> Result<CommitReport, SnapshotStoreError> {
+        self.save_internal(config, graph, lif_neurons, None)
+    }
+
+    /// Atomically persist the graph, neuron models and plasticity coordinator in one v3 payload.
+    pub fn save_with_plasticity(
+        &self,
+        config: &crate::domain::CoreConfig,
+        graph: &crate::graph::SparseGraph,
+        lif_neurons: &std::collections::BTreeMap<crate::domain::NeuronId, crate::neuron::LifNeuron>,
+        plasticity: &crate::plasticity::PlasticityCoordinator,
+    ) -> Result<CommitReport, SnapshotStoreError> {
+        self.save_internal(config, graph, lif_neurons, Some(plasticity))
+    }
+
+    fn save_internal(
+        &self,
+        config: &crate::domain::CoreConfig,
+        graph: &crate::graph::SparseGraph,
+        lif_neurons: &std::collections::BTreeMap<crate::domain::NeuronId, crate::neuron::LifNeuron>,
+        plasticity: Option<&crate::plasticity::PlasticityCoordinator>,
+    ) -> Result<CommitReport, SnapshotStoreError> {
         let _lock = self.acquire_lock(true)?;
         self.cleanup_stale_temps()?;
         let (a, b) = self.inspect_slots()?;
@@ -428,11 +449,12 @@ impl SnapshotStore {
             None => (1, SnapshotSlot::A),
         };
 
-        let bytes = SnapshotCodec::encode_current_with_limits(
+        let bytes = SnapshotCodec::encode_current_with_plasticity_and_limits(
             config,
             graph,
             lif_neurons,
             generation,
+            plasticity,
             self.limits,
         )?;
         SnapshotCodec::decode_with_limits(&bytes, self.limits)?;
