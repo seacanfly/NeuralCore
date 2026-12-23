@@ -300,7 +300,11 @@ fn hc_010_resets_window_counters_between_consecutive_windows() {
     }
     close(graph.synapse(edge).unwrap().weight_na, 1.1);
     for index in 0..10 {
-        let report = process(&mut engine, &mut graph, if index < 2 { &[target] } else { &[] });
+        let report = process(
+            &mut engine,
+            &mut graph,
+            if index < 2 { &[target] } else { &[] },
+        );
         if index == 9 {
             assert!(report.window_completed);
             assert!(report.weight_updates.is_empty());
