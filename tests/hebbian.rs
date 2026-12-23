@@ -1,5 +1,5 @@
 use neuralcore::{
-    HebbianConfig, HebbianEngine, HebbianError, HebbianUpdateReason, SimStep, SparseGraph,
+    HebbianConfig, HebbianEngine, HebbianError, HebbianUpdateReason, SparseGraph,
     SynapsePolarity,
 };
 
@@ -151,7 +151,3 @@ fn hebbian_003_source_only_is_noop_but_target_only_depresses_incoming_weight() {
     assert_eq!(empty.spike_count, 0);
     assert!(empty.weight_updates.is_empty());
 }
-
-// Keep the type imported while the initial red tests establish the public
-// error contract used by subsequent HB vectors.
-const _: Option<SimStep> = None;
