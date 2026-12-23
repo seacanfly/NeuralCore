@@ -1,0 +1,107 @@
+use neuralcore::{
+    HebbianConfig, HebbianEngine, HomeostasisConfig, HomeostasisEngine, LearningEventLog,
+    LearningRule, PlasticityCoordinator, PlasticityCoordinatorError, PlasticityMode, SimStep,
+    SparseGraph, StdpConfig, StdpEngine, SynapsePolarity,
+};
+
+fn stdp() -> StdpEngine {
+    StdpEngine::new(StdpConfig {
+        a_plus_na: 0.1,
+        a_minus_na: 0.12,
+        tau_pre_steps: 20.0,
+        tau_post_steps: 25.0,
+        w_min_na: 0.0,
+        w_max_na: 2.0,
+    })
+    .unwrap()
+}
+
+fn hebbian(w_max_na: f64) -> HebbianEngine {
+    HebbianEngine::new(HebbianConfig {
+        eta: 0.25,
+        w_max_na,
+    })
+    .unwrap()
+}
+
+fn graph_with_edge(weight: f64) -> (SparseGraph, neuralcore::NeuronId, neuralcore::NeuronId, neuralcore::NeuronId, neuralcore::SynapseId) {
+    let mut graph = SparseGraph::new();
+    let source = graph.add_neuron().unwrap();
+    let target = graph.add_neuron().unwrap();
+    let population_member = graph.add_neuron().unwrap();
+    let edge = graph
+        .add_synapse(source, target, SynapsePolarity::Excitatory, weight, 1)
+        .unwrap();
+    (graph, source, target, population_member, edge)
+}
+
+fn tick(
+    coordinator: &mut PlasticityCoordinator,
+    graph: &mut SparseGraph,
+    spikes: &[neuralcore::NeuronId],
+) -> Result<neuralcore::PlasticityStepReport, PlasticityCoordinatorError> {
+    let step = graph.current_step();
+    let report = coordinator.process_step(graph, step, spikes)?;
+    graph.drain_due(step.checked_add(1).unwrap()).unwrap();
+    Ok(report)
+}
+
+fn combined(
+    graph: &SparseGraph,
+    target: neuralcore::NeuronId,
+    hebbian_max: f64,
+) -> PlasticityCoordinator {
+    PlasticityCoordinator::new(
+        PlasticityMode::Combined,
+        Some(stdp()),
+        Some(hebbian(hebbian_max)),
+        Some(HomeostasisEngine::new(HomeostasisConfig::default(), vec![target], graph).unwrap()),
+        LearningEventLog::default(),
+    )
+    .unwrap()
+}
+
+#[test]
+fn coordinator_runs_rules_in_order_and_commits_chained_event_weights() {
+    let (mut graph, source, target, population_member, edge) = graph_with_edge(0.5);
+    let mut coordinator = combined(&graph, population_member, 2.0);
+
+    let first = tick(&mut coordinator, &mut graph, &[source]).unwrap();
+    assert_eq!(first.mode, PlasticityMode::Combined);
+    assert!(first.appended_events.is_empty());
+
+    let second = tick(&mut coordinator, &mut graph, &[target]).unwrap();
+    assert_eq!(second.appended_events.len(), 2);
+    assert_eq!(second.appended_events[0].rule, LearningRule::Stdp);
+    assert_eq!(second.appended_events[1].rule, LearningRule::Hebbian);
+    assert_eq!(
+        second.appended_events[0].synapse_id,
+        second.appended_events[1].synapse_id
+    );
+    assert_eq!(
+        second.appended_events[0].new_weight_na,
+        second.appended_events[1].old_weight_na
+    );
+    assert_eq!(
+        coordinator.event_log().events().count(),
+        2
+    );
+    let final_weight = graph.synapse(edge).unwrap().weight_na;
+    assert_eq!(final_weight, second.appended_events[1].new_weight_na);
+}
+
+#[test]
+fn coordinator_rolls_back_earlier_rule_proposals_when_later_rule_rejects() {
+    let (mut graph, source, target, population_member, edge) = graph_with_edge(0.6);
+    let mut coordinator = combined(&graph, population_member, 0.5);
+    let before = graph.synapse(edge).unwrap().weight_na;
+
+    let result = tick(&mut coordinator, &mut graph, &[source, target]);
+
+    assert!(matches!(
+        result,
+        Err(PlasticityCoordinatorError::Hebbian(_))
+    ));
+    assert_eq!(graph.synapse(edge).unwrap().weight_na, before);
+    assert_eq!(coordinator.event_log().events().count(), 0);
+}
