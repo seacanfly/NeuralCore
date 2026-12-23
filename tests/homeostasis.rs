@@ -184,11 +184,8 @@ fn hc_003_scales_one_spike_population_to_1_05() {
     let (mut graph, _, target, edge) = graph_with_edge(SynapsePolarity::Excitatory, 1.0);
     let mut engine = HomeostasisEngine::new(valid(), vec![target], &graph).unwrap();
     for index in 0..10 {
-        process(
-            &mut engine,
-            &mut graph,
-            if index == 4 { &[target] } else { &[] },
-        );
+        let spikes = if index == 4 { vec![target] } else { Vec::new() };
+        process(&mut engine, &mut graph, &spikes);
     }
     close(graph.synapse(edge).unwrap().weight_na, 1.05);
     assert_eq!(engine.spike_count(target), Some(0));
@@ -199,11 +196,8 @@ fn hc_004_preserves_target_rate_as_exact_noop() {
     let (mut graph, _, target, edge) = graph_with_edge(SynapsePolarity::Excitatory, 1.0);
     let mut engine = HomeostasisEngine::new(valid(), vec![target], &graph).unwrap();
     for index in 0..10 {
-        process(
-            &mut engine,
-            &mut graph,
-            if index < 2 { &[target] } else { &[] },
-        );
+        let spikes = if index < 2 { vec![target] } else { Vec::new() };
+        process(&mut engine, &mut graph, &spikes);
     }
     close(graph.synapse(edge).unwrap().weight_na, 1.0);
     assert_eq!(engine.spike_count(target), Some(0));
@@ -214,11 +208,8 @@ fn hc_005_scales_three_spike_population_to_0_95() {
     let (mut graph, _, target, edge) = graph_with_edge(SynapsePolarity::Excitatory, 1.0);
     let mut engine = HomeostasisEngine::new(valid(), vec![target], &graph).unwrap();
     for index in 0..10 {
-        process(
-            &mut engine,
-            &mut graph,
-            if index < 3 { &[target] } else { &[] },
-        );
+        let spikes = if index < 3 { vec![target] } else { Vec::new() };
+        process(&mut engine, &mut graph, &spikes);
     }
     close(graph.synapse(edge).unwrap().weight_na, 0.95);
     assert_eq!(engine.spike_count(target), Some(0));
@@ -300,11 +291,8 @@ fn hc_010_resets_window_counters_between_consecutive_windows() {
     }
     close(graph.synapse(edge).unwrap().weight_na, 1.1);
     for index in 0..10 {
-        let report = process(
-            &mut engine,
-            &mut graph,
-            if index < 2 { &[target] } else { &[] },
-        );
+        let spikes = if index < 2 { vec![target] } else { Vec::new() };
+        let report = process(&mut engine, &mut graph, &spikes);
         if index == 9 {
             assert!(report.window_completed);
             assert!(report.weight_updates.is_empty());
