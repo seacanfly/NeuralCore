@@ -251,21 +251,39 @@ fn hc_021_restores_mid_window_and_matches_uninterrupted_execution() {
     )
     .unwrap();
 
-    let _ = tick(&mut uninterrupted, &mut graph_a, &[]).unwrap();
-    graph_b.drain_due(neuralcore::SimStep::new(1)).unwrap();
+    for _ in 0..4 {
+        tick(&mut uninterrupted, &mut graph_a, &[]).unwrap();
+    }
+    for next_step in 1..=4 {
+        graph_b
+            .drain_due(neuralcore::SimStep::new(next_step))
+            .unwrap();
+    }
     let snapshot = uninterrupted.snapshot();
     let mut resumed = PlasticityCoordinator::restore(snapshot, &graph_b).unwrap();
 
-    let uninterrupted_report = tick(&mut uninterrupted, &mut graph_a, &[source_a]).unwrap();
-    let resumed_report = tick(&mut resumed, &mut graph_b, &[source_b]).unwrap();
-    assert_eq!(
-        uninterrupted_report.appended_events,
-        resumed_report.appended_events
-    );
-    assert_eq!(
-        uninterrupted.event_log().snapshot(),
-        resumed.event_log().snapshot()
-    );
+    for offset in 0..6 {
+        let spikes_a = if offset % 2 == 0 {
+            vec![source_a]
+        } else {
+            vec![target_a]
+        };
+        let spikes_b = if offset % 2 == 0 {
+            vec![source_b]
+        } else {
+            vec![target_b]
+        };
+        let uninterrupted_report = tick(&mut uninterrupted, &mut graph_a, &spikes_a).unwrap();
+        let resumed_report = tick(&mut resumed, &mut graph_b, &spikes_b).unwrap();
+        assert_eq!(
+            uninterrupted_report.appended_events,
+            resumed_report.appended_events
+        );
+        assert_eq!(
+            uninterrupted.event_log().snapshot(),
+            resumed.event_log().snapshot()
+        );
+    }
     assert_eq!(
         graph_a.synapse(edge_a).unwrap().weight_na,
         graph_b.synapse(edge_b).unwrap().weight_na
