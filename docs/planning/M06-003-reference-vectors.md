@@ -37,7 +37,7 @@ Constants: W=10, target=0.2, eta=0.5, factor clamp [0.5,1.5], weight clamp [0,2.
 | HC-029 | Combined mode uses mismatched STDP/Hebbian/Homeostasis weight bounds or graph contains an initial weight outside the shared interval. | Coordinator construction rejects before binding; graph remains unchanged. |
 | HC-030 | After first step, submit a skipped or non-consecutive SimStep (including overflow after u64::MAX). | Reject before mutation; no window count, trace, last-step or log change.
 
-Every HC ID must map to a named Rust test and the verification guide. HC-015 uses a naturally invalid later-rule precondition (e.g. Hebbian w_max below the overlaid STDP weight) to prove proposals do not partially commit. HC-016 may use an internal test-only graph commit seam; no production failpoint/environment backdoor.
+HC-015 uses only a private test-only proposal seam to fail after STDP proposal preparation; HC-016 may use a private test-only graph commit seam. Neither creates a production failpoint or environment-controlled backdoor.
 
 
 | HC-031 | Construct with a live population ID, then remove that neuron and reuse its allocator slot with a new generation before the next process call. | The next call rejects the stale population ID before any graph, engine, counter or log mutation. |
@@ -51,3 +51,50 @@ Every HC ID must map to a named Rust test and the verification guide. HC-015 use
 | HC-039 | Configure the maximum permitted event-log capacity and encode a full valid plasticity snapshot near the payload ceiling. | Snapshot encoding either succeeds within the 512 MiB hard payload ceiling or fails with a typed resource-limit error before unbounded allocation; no partial snapshot is returned. |
 
 Every HC ID must map to a named Rust test and the verification guide. HC-015 uses only a private test-only proposal seam; HC-016 may use a private test-only graph commit seam. Neither creates a production failpoint or environment-controlled backdoor.
+
+
+## Canonical test-name mapping (frozen with this proposal)
+
+The following names are reserved as the one-to-one Rust integration/unit test mapping. Implementation must use these exact names or record an explicit, reviewed rename before the Implementation Gate; every HC vector must be exercised.
+
+| Vector | Canonical Rust test name |
+|---|---|
+| HC-001 | `hc_001_rejects_invalid_homeostasis_and_log_configuration` |
+| HC-002 | `hc_002_scales_zero_activity_population_to_1_10` |
+| HC-003 | `hc_003_scales_one_spike_population_to_1_05` |
+| HC-004 | `hc_004_preserves_target_rate_as_exact_noop` |
+| HC-005 | `hc_005_scales_three_spike_population_to_0_95` |
+| HC-006 | `hc_006_scales_maximum_activity_population_to_0_60` |
+| HC-007 | `hc_007_clamps_homeostasis_weight_at_upper_bound` |
+| HC-008 | `hc_008_scales_excitatory_but_not_inhibitory_incoming_edges` |
+| HC-009 | `hc_009_defers_homeostasis_until_tenth_successful_call` |
+| HC-010 | `hc_010_resets_window_counters_between_consecutive_windows` |
+| HC-011 | `hc_011_rejects_empty_duplicate_and_stale_population_ids` |
+| HC-012 | `hc_012_rejects_duplicate_stale_spikes_and_invalid_steps_atomically` |
+| HC-013 | `hc_013_composes_stdp_hebbian_and_homeostasis_with_frozen_arithmetic` |
+| HC-014 | `hc_014_orders_multiple_rule_events_by_synapse_id` |
+| HC-015 | `hc_015_keeps_all_state_unchanged_when_hebbian_proposal_fails` |
+| HC-016 | `hc_016_keeps_all_state_unchanged_when_final_graph_batch_fails` |
+| HC-017 | `hc_017_evicts_oldest_events_and_tracks_drop_count` |
+| HC-018 | `hc_018_preflights_sequence_and_drop_counter_overflow` |
+| HC-019 | `hc_019_omits_zero_delta_and_clamp_noop_events` |
+| HC-020 | `hc_020_retains_newest_capacity_events_when_append_batch_overflows` |
+| HC-021 | `hc_021_restores_mid_window_and_matches_uninterrupted_execution` |
+| HC-022 | `hc_022_migrates_schema_v2_to_v3_without_plasticity_state` |
+| HC-023 | `hc_023_rejects_invalid_plasticity_snapshot_before_exposing_coordinator` |
+| HC-024 | `hc_024_enforces_each_ablation_mode_without_inactive_rule_mutation` |
+| HC-025 | `hc_025_keeps_weights_finite_bounded_over_ten_thousand_steps` |
+| HC-026 | `hc_026_replays_identical_fixture_to_identical_digests` |
+| HC-027 | `hc_027_restores_after_window_boundary_without_duplicate_update` |
+| HC-028 | `hc_028_counts_population_without_incoming_excitatory_edges` |
+| HC-029 | `hc_029_rejects_incompatible_combined_weight_bounds_before_binding` |
+| HC-030 | `hc_030_rejects_nonconsecutive_steps_without_mutation` |
+| HC-031 | `hc_031_rejects_population_id_reused_with_new_generation` |
+| HC-032 | `hc_032_documents_zero_weight_edge_cannot_be_revived_by_scaling` |
+| HC-033 | `hc_033_rejects_factor_bounds_that_exclude_neutral_factor_one` |
+| HC-034 | `hc_034_starts_windows_from_first_successful_call_not_step_modulo` |
+| HC-035 | `hc_035_preserves_v1_writer_and_v1_v2_v3_snapshot_migration` |
+| HC-036 | `hc_036_preflights_all_variable_length_plasticity_arrays` |
+| HC-037 | `hc_037_requires_exact_zero_to_wmax_combined_weight_interval` |
+| HC-038 | `hc_038_omits_zero_delta_stdp_candidate_from_event_audit` |
+| HC-039 | `hc_039_bounds_snapshot_encoding_at_payload_and_log_capacity_limits` |
