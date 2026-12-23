@@ -1332,7 +1332,12 @@ struct PlasticityArrayPreflightVisitor {
 impl<'de> Visitor<'de> for PlasticityArrayPreflightVisitor {
     type Value = ();
 
-    fn visit_unit<E>(self) -> Result<Self::Value, E> where E: de::Error { Ok(()) }
+    fn visit_unit<E>(self) -> Result<Self::Value, E>
+    where
+        E: de::Error,
+    {
+        Ok(())
+    }
 
     fn expecting(&self, formatter: &mut Formatter<'_>) -> std::fmt::Result {
         formatter.write_str("a plasticity engine snapshot object")
