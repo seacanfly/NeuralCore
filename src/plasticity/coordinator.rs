@@ -175,7 +175,7 @@ impl PlasticityCoordinator {
             let old_weight = original_weights
                 .get(&synapse.id)
                 .copied()
-                .ok_or(GraphError::SynapseNotFound(synapse.id))?;
+                .ok_or(GraphError::StaleSynapseId(synapse.id))?;
             if old_weight != synapse.weight_na {
                 final_weights.push((synapse.id, synapse.weight_na));
             }
