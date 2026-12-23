@@ -5,13 +5,17 @@ use neuralcore::{
 };
 
 fn stdp() -> StdpEngine {
+    stdp_with_max(2.0)
+}
+
+fn stdp_with_max(w_max_na: f64) -> StdpEngine {
     StdpEngine::new(StdpConfig {
         a_plus_na: 0.1,
         a_minus_na: 0.12,
         tau_pre_steps: 20.0,
         tau_post_steps: 25.0,
         w_min_na: 0.0,
-        w_max_na: 2.0,
+        w_max_na,
     })
     .unwrap()
 }
@@ -156,17 +160,7 @@ fn coordinator_rejects_preexisting_weight_outside_combined_interval() {
     .unwrap();
     let mut coordinator = PlasticityCoordinator::new(
         PlasticityMode::Combined,
-        Some(StdpEngine::new(StdpConfig {
-            w_max_na: 1.0,
-            ..StdpConfig {
-                a_plus_na: 0.1,
-                a_minus_na: 0.12,
-                tau_pre_steps: 20.0,
-                tau_post_steps: 25.0,
-                w_min_na: 0.0,
-                w_max_na: 2.0,
-            }
-        }).unwrap()),
+        Some(stdp_with_max(1.0)),
         Some(hebbian(1.0)),
         Some(homeostasis),
         LearningEventLog::default(),
