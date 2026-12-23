@@ -141,7 +141,7 @@ The exact formulas, parameter values, reference numbers, tolerances and final te
 
 ## 10. Manual reproduction (Owner-facing)
 
-- Full prerequisites, versions, Repository, branch, working directory, exact commands and expected outputs will be recorded in docs/verification/M06-002-hebbian.md before implementation is accepted.
+- Full prerequisites, versions, Repository, branch, working directory, exact commands, expected outputs and safe existing-clone handling are recorded in docs/verification/M06-002-hebbian.md; the guide remains planning-only until implementation is merged.
 - Current planning-only state: no feature command exists yet; do not attempt to run a non-existent Hebbian engine.
 
 ## 11. Risk and compatibility
@@ -170,4 +170,4 @@ The exact formulas, parameter values, reference numbers, tolerances and final te
 - Ledger/status files updated: YES (PROJECT_LEDGER.md and docs/FEATURE_VERIFICATION_CATALOG.md updated on planning branch).
 - Gate review required: YES.
 - Workstream checkpoint updated and pushed: YES (latest checkpoint commit to be refreshed after final planning slice).
-- Exact last durable checkpoint commit: ca5fbe8e32c7c2984642058cfe88fb228518cbfe.
+- Exact last durable checkpoint commit: 2cddeef9c4ba3da9923e3b6d76cd4f4d7a9bd2f2.
