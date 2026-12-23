@@ -60,10 +60,16 @@ impl Display for PlasticityCoordinatorError {
                 write!(formatter, "plasticity engines do not match selected mode")
             }
             Self::IncompatibleCombinedBounds => {
-                write!(formatter, "combined plasticity rules must share the [0, w_max] interval")
+                write!(
+                    formatter,
+                    "combined plasticity rules must share the [0, w_max] interval"
+                )
             }
             Self::ExistingWeightOutsideCombinedBounds(id) => {
-                write!(formatter, "synapse {id:?} is outside the combined [0, w_max] interval")
+                write!(
+                    formatter,
+                    "synapse {id:?} is outside the combined [0, w_max] interval"
+                )
             }
             Self::Stdp(error) => Display::fmt(error, formatter),
             Self::Hebbian(error) => Display::fmt(error, formatter),
@@ -167,11 +173,7 @@ impl PlasticityCoordinator {
         if self.mode == PlasticityMode::Combined {
             let stdp_config = self.stdp.as_ref().expect("mode validated").config();
             let hebbian_config = self.hebbian.as_ref().expect("mode validated").config();
-            let homeostasis_config = self
-                .homeostasis
-                .as_ref()
-                .expect("mode validated")
-                .config();
+            let homeostasis_config = self.homeostasis.as_ref().expect("mode validated").config();
             if stdp_config.w_min_na != 0.0
                 || stdp_config.w_max_na != hebbian_config.w_max_na
                 || homeostasis_config.weight_min_na != 0.0
@@ -185,9 +187,7 @@ impl PlasticityCoordinator {
                     || synapse.weight_na > hebbian_config.w_max_na
                 {
                     return Err(
-                        PlasticityCoordinatorError::ExistingWeightOutsideCombinedBounds(
-                            synapse.id,
-                        ),
+                        PlasticityCoordinatorError::ExistingWeightOutsideCombinedBounds(synapse.id),
                     );
                 }
             }
