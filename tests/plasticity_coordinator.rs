@@ -1,6 +1,6 @@
 use neuralcore::{
     HebbianConfig, HebbianEngine, HomeostasisConfig, HomeostasisEngine, LearningEventLog,
-    LearningRule, PlasticityCoordinator, PlasticityCoordinatorError, PlasticityMode, SimStep,
+    LearningRule, PlasticityCoordinator, PlasticityCoordinatorError, PlasticityMode,
     SparseGraph, StdpConfig, StdpEngine, SynapsePolarity,
 };
 
@@ -119,7 +119,7 @@ fn coordinator_rolls_back_earlier_rule_proposals_when_later_rule_rejects() {
 
 #[test]
 fn coordinator_rejects_incompatible_combined_rule_intervals() {
-    let (mut graph, _source, _target, population_member, edge) = graph_with_edge(0.5);
+    let (graph, _source, _target, population_member, edge) = graph_with_edge(0.5);
     let homeostasis = HomeostasisEngine::new(
         HomeostasisConfig {
             weight_max_na: 3.0,
@@ -146,7 +146,7 @@ fn coordinator_rejects_incompatible_combined_rule_intervals() {
 
 #[test]
 fn coordinator_rejects_preexisting_weight_outside_combined_interval() {
-    let (mut graph, _source, _target, population_member, edge) = graph_with_edge(1.5);
+    let (graph, _source, _target, population_member, edge) = graph_with_edge(1.5);
     let homeostasis = HomeostasisEngine::new(
         HomeostasisConfig {
             weight_max_na: 1.0,
