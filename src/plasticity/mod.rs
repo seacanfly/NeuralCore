@@ -1,9 +1,14 @@
 //! Fixed-topology synaptic plasticity primitives.
 
+mod coordinator;
 mod event_log;
 mod hebbian;
 mod homeostasis;
 mod stdp;
+
+pub use coordinator::{
+    PlasticityCoordinator, PlasticityCoordinatorError, PlasticityMode, PlasticityStepReport,
+};
 
 pub use event_log::{
     LearningEvent, LearningEventDraft, LearningEventLog, LearningEventLogError,
