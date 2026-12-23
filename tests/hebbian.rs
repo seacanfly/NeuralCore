@@ -498,8 +498,12 @@ fn hebbian_014_hebbian_only_stdp_only_and_no_learning_controls_are_isolated() {
     .unwrap();
     let mut stdp = StdpEngine::new(stdp_config()).unwrap();
     stdp.set_enabled(false);
-    let (hebbian_report, stdp_report) =
-        dual_tick(&mut hebb_graph, &mut hebbian, &mut stdp, &[hebb_source, hebb_target]);
+    let (hebbian_report, stdp_report) = dual_tick(
+        &mut hebb_graph,
+        &mut hebbian,
+        &mut stdp,
+        &[hebb_source, hebb_target],
+    );
     assert_eq!(hebbian_report.potentiated_count, 1);
     assert!(stdp_report.weight_updates.is_empty());
     close(hebb_graph.synapse(hebb_edge).unwrap().weight_na, 1.25);
@@ -542,7 +546,10 @@ fn hebbian_014_hebbian_only_stdp_only_and_no_learning_controls_are_isolated() {
     assert!(no_learning_hebbian.weight_updates.is_empty());
     assert!(no_learning_stdp.weight_updates.is_empty());
     close(
-        no_learning_graph.synapse(no_learning_edge).unwrap().weight_na,
+        no_learning_graph
+            .synapse(no_learning_edge)
+            .unwrap()
+            .weight_na,
         1.0,
     );
 }
