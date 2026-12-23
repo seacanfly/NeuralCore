@@ -162,7 +162,7 @@ impl std::fmt::Display for StdpError {
 
 impl std::error::Error for StdpError {}
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct StdpEngine {
     config: StdpConfig,
     enabled: bool,
