@@ -338,7 +338,10 @@ mod tests {
         let mut log = LearningEventLog::new(3).unwrap();
         log.append_batch(
             SimStep::ZERO,
-            &[draft(LearningRule::Stdp, 1), draft(LearningRule::Hebbian, 2)],
+            &[
+                draft(LearningRule::Stdp, 1),
+                draft(LearningRule::Hebbian, 2),
+            ],
         )
         .unwrap();
         log.append_batch(
@@ -410,7 +413,6 @@ mod tests {
         );
     }
 
-
     #[test]
     fn hc_020_retains_newest_capacity_events_when_append_batch_overflows() {
         let mut log = LearningEventLog::new(3).unwrap();
@@ -428,7 +430,10 @@ mod tests {
             .unwrap();
 
         assert_eq!(
-            appended.iter().map(|event| event.sequence).collect::<Vec<_>>(),
+            appended
+                .iter()
+                .map(|event| event.sequence)
+                .collect::<Vec<_>>(),
             vec![1, 2, 3, 4, 5]
         );
         assert_eq!(
