@@ -227,10 +227,22 @@ impl LearningEventLog {
         {
             return Err(LearningEventLogError::InvalidSnapshot);
         }
-        let mut previous = 0_u64;
+        let retained_count = u64::try_from(snapshot.events.len())
+            .map_err(|_| LearningEventLogError::InvalidSnapshot)?;
+        let recorded_count = snapshot
+            .dropped_count
+            .checked_add(retained_count)
+            .ok_or(LearningEventLogError::InvalidSnapshot)?;
+        if recorded_count != snapshot.next_sequence - 1 {
+            return Err(LearningEventLogError::InvalidSnapshot);
+        }
+
+        let mut expected_sequence = snapshot
+            .dropped_count
+            .checked_add(1)
+            .ok_or(LearningEventLogError::InvalidSnapshot)?;
         for event in &snapshot.events {
-            if event.sequence <= previous
-                || event.sequence >= snapshot.next_sequence
+            if event.sequence != expected_sequence
                 || !event.old_weight_na.is_finite()
                 || !event.new_weight_na.is_finite()
                 || event.old_weight_na == event.new_weight_na
@@ -238,7 +250,9 @@ impl LearningEventLog {
             {
                 return Err(LearningEventLogError::InvalidSnapshot);
             }
-            previous = event.sequence;
+            expected_sequence = expected_sequence
+                .checked_add(1)
+                .ok_or(LearningEventLogError::InvalidSnapshot)?;
         }
         Ok(Self {
             capacity: snapshot.capacity,
@@ -330,6 +344,10 @@ mod tests {
     #[test]
     fn event_log_rejects_invalid_capacity_event_and_snapshot_atomically() {
         assert!(matches!(LearningEventLog::new(0), Err(LearningEventLogError::InvalidCapacity)));
+        assert_eq!(
+            LearningEventLog::new(MAX_LEARNING_EVENT_LOG_CAPACITY).unwrap().capacity(),
+            MAX_LEARNING_EVENT_LOG_CAPACITY
+        );
         assert!(matches!(
             LearningEventLog::new(MAX_LEARNING_EVENT_LOG_CAPACITY + 1),
             Err(LearningEventLogError::InvalidCapacity)
@@ -356,9 +374,9 @@ mod tests {
     #[test]
     fn event_log_sequence_and_drop_overflow_leave_state_unchanged() {
         let mut sequence_log = LearningEventLog::new(1).unwrap();
-        let mut snapshot = sequence_log.snapshot();
-        snapshot.next_sequence = u64::MAX;
-        sequence_log = LearningEventLog::from_snapshot(snapshot).unwrap();
+        sequence_log.append_batch(SimStep::ZERO, &[draft(LearningRule::Stdp, 1)]).unwrap();
+        sequence_log.next_sequence = u64::MAX;
+        sequence_log.dropped_count = u64::MAX - 2;
         assert_eq!(
             sequence_log.append_batch(SimStep::ZERO, &[draft(LearningRule::Stdp, 1)]),
             Err(LearningEventLogError::SequenceOverflow)
@@ -368,9 +386,7 @@ mod tests {
 
         let mut drop_log = LearningEventLog::new(1).unwrap();
         drop_log.append_batch(SimStep::ZERO, &[draft(LearningRule::Stdp, 1)]).unwrap();
-        let mut snapshot = drop_log.snapshot();
-        snapshot.dropped_count = u64::MAX;
-        drop_log = LearningEventLog::from_snapshot(snapshot).unwrap();
+        drop_log.dropped_count = u64::MAX;
         assert_eq!(
             drop_log.append_batch(SimStep::new(1), &[draft(LearningRule::Hebbian, 2)]),
             Err(LearningEventLogError::DroppedCountOverflow)
