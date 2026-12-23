@@ -127,7 +127,7 @@ The exact formulas, parameter values, reference numbers, tolerances and final te
 - [ ] Fixed-input replay is deterministic on each platform; cross-platform numeric tolerance is frozen in advance.
 - [ ] Hebbian-only, STDP-only and no-learning controls isolate the Hebbian contribution; no semantic-learning claim is made.
 - [ ] At least 10,000 fixed-seed updates remain finite and bounded.
-- [ ] Applicable snapshot/restore continuation is deterministic and strict; no M05 wire-format change.
+- [ ] No per-synapse snapshot DTO is introduced; graph-instance binding and strictly increasing step guards are verified; no M05 wire-format change.
 - [ ] Dedicated benchmark passes on Ubuntu 24.04 and Windows 2025 with fixture and final-state digests agreeing.
 - [ ] Exact-head Rust and Documentation CI pass on Ubuntu and Windows.
 - [ ] Read-only Implementation Verifier PASS and Implementation Gate ACCEPTED before merge.
