@@ -6,9 +6,9 @@
 - Created / updated: 2026-12-23
 - Milestone: M06 — Fixed-Topology Synaptic Plasticity
 - Risk level: R2
-- Status: IN_PROGRESS (planning investigation only; Planning Gate not accepted; no implementation authorized)
+- Status: READY FOR IMPLEMENTATION (Planning Gate ACCEPTED 2026-12-24; implementation not yet started)
 - Baseline branch and commit: main @ 66c8d39cf09cfffc39f2c5edfe972bcd81cc0db0
-- Working branch/worktree: plan/M06-003-design-decisions-mainbase (remote branch; no local worktree)
+- Planning branch: plan/M06-003-design-decisions-mainbase (PR #70); implementation branch will be created from live main after planning PR merge.
 - PR #66: merged at fdfe3121d3de030ca379edf562bb4ad24ecc3079 (initial M06-003 planning baseline).
 - Unique durable workstream checkpoint path: workstreams/M06-003.md
 - PR #66 planning baseline merge: fdfe3121d3de030ca379edf562bb4ad24ecc3079.
