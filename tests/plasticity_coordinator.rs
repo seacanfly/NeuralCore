@@ -1,7 +1,8 @@
 use neuralcore::{
     HebbianConfig, HebbianEngine, HomeostasisConfig, HomeostasisEngine, LearningEventLog,
     LearningEvent, LearningEventLogError, LearningEventLogSnapshot, LearningEventReason,
-    LearningRule, PlasticityCoordinator, PlasticityCoordinatorError, PlasticityMode, SparseGraph,
+    LearningRule, PlasticityCoordinator, PlasticityCoordinatorError, PlasticityMode, SimStep,
+    SparseGraph,
     StdpConfig, StdpEngine, SynapsePolarity,
 };
 
