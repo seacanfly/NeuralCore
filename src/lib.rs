@@ -50,8 +50,8 @@ pub use plasticity::{
     LearningEventReason, LearningRule, MAX_LEARNING_EVENT_LOG_CAPACITY,
     PLASTICITY_COORDINATOR_SNAPSHOT_SCHEMA_VERSION, PlasticityCoordinator,
     PlasticityCoordinatorError, PlasticityCoordinatorSnapshot, PlasticityMode,
-    PlasticityStepReport, STDP_SNAPSHOT_SCHEMA_VERSION, StdpConfig, StdpEngine,
-    StdpEngineSnapshot, StdpError, StdpStepReport, StdpTraceSnapshot, StdpWeightUpdate,
+    PlasticityStepReport, STDP_SNAPSHOT_SCHEMA_VERSION, StdpConfig, StdpEngine, StdpEngineSnapshot,
+    StdpError, StdpStepReport, StdpTraceSnapshot, StdpWeightUpdate,
 };
 pub use runtime::{
     HARD_MAX_MIGRATION_STEPS, HARD_MAX_PAYLOAD_BYTES, MigratedModuleState, ModuleStateDescriptor,
