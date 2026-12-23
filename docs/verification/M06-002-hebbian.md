@@ -12,7 +12,7 @@ M06-002 implements a deterministic binary Oja-style Hebbian rule for fixed-topol
 
 This is a local numeric association rule. It does not establish semantic similarity, truth or causality.
 
-**Current state: IMPLEMENTATION GATE ACCEPTED; PR #65 merge pending.** The engine, public API, 15 HB tests and deterministic nine-fixture benchmark are implemented. Exact-head Rust CI #51339882736 and Documentation CI #51339882976 pass on Ubuntu 24.04 and Windows 2025. The initial tests-only compile failure is historical TDD RED evidence, not the current status.
+**Current state: COMPLETE / ACCEPTED / MERGED.** PR #65 merged at 7bc80723fa73a759939a13b06a79af277b91cb94. Post-merge Rust CI #51342672717, Documentation CI #51342672589 and Repository Backup #51342672549 all PASS. The initial tests-only compile failure is historical TDD RED evidence, not the current status.
 
 ## 2. 前置條件和完整起點
 
@@ -37,7 +37,7 @@ Repository: `https://github.com/seacanfly/NeuralCore`
 
 Working directory: the repository root, `NeuralCore/`, containing `Cargo.toml`, `Cargo.lock` and `rust-toolchain.toml`.
 
-Implementation baseline main commit: `86eb3ee58b62f97d3bb755273738c9e159d4f438`. Reviewed implementation head: `0cff2d2857590c7ea1a9851fdff0ed405072608b`. PR #65 is still Draft pending final documentation-sync exact-head CI.
+Implementation merge commit: `7bc80723fa73a759939a13b06a79af277b91cb94`. Reviewed implementation head: `0cff2d2857590c7ea1a9851fdff0ed405072608b`. PR #65 is merged.
 
 Always record the actual tested commit using:
 

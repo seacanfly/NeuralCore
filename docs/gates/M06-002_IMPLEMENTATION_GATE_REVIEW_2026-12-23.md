@@ -51,4 +51,4 @@
 
 The implementation satisfies the frozen task scope, all 15 reference vectors, transactional graph invariants, cross-platform CI and deterministic benchmark requirements.
 
-PR #65 must remain Draft until the final documentation/gate synchronization commit passes exact-head Rust CI and Documentation CI on Ubuntu and Windows. If the PR head and mergeability remain unchanged, mark Ready and squash-merge. After merge, verify main Rust CI, Documentation CI and Repository Backup before marking M06-002 complete in the feature catalog and ledger. M06/FR-005 remains PARTIAL until M06-003 is completed.
+PR #65 was marked Ready and squash-merged at 7bc80723fa73a759939a13b06a79af277b91cb94. Post-merge main Rust CI #51342672717 and Documentation CI #51342672589 passed on Ubuntu and Windows. Repository Backup #51342672549 passed; artifact 17665838334 (1,099,939 bytes), SHA-256 6fa4321a3beb6911ece7c601e9afe31d973dc92222e3e732814083829e33dc52; workflow created and verified the current-main bundle before upload. M06-002 is COMPLETE / ACCEPTED / MERGED. M06/FR-005 remains PARTIAL until M06-003 is completed.

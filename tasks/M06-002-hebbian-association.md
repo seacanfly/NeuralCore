@@ -6,11 +6,11 @@
 - Created / updated: 2026-12-23
 - Milestone: M06 — Fixed-Topology Synaptic Plasticity
 - Risk level: R2
-- Status: IN_PROGRESS (implementation complete; exact-head dual-platform CI and benchmark PASS; Implementation Gate ACCEPTED; PR merge pending)
-- Baseline branch and commit: main @ 86eb3ee58b62f97d3bb755273738c9e159d4f438
-- Working branch/worktree: feat/M06-002-hebbian-association (remote branch; no local worktree)
+- Status: COMPLETE / ACCEPTED / MERGED
+- Baseline branch and commit: main @ 7bc80723fa73a759939a13b06a79af277b91cb94
+- Working branch/worktree: feat/M06-002-hebbian-association (PR #65 squash-merged to main at 7bc80723fa73a759939a13b06a79af277b91cb94)
 - Unique durable workstream checkpoint path: workstreams/M06-002.md
-- Last pushed checkpoint commit: 904ddd6aa90115de77ed6b9c9692833b9fe1e60f (implementation verifier, gate, benchmark results and checkpoint synchronization)
+- Last pushed checkpoint commit: 17047a612f0f276c8024157a91cc2b04a67d9e78 (final implementation checkpoint before PR merge)
 
 ## 1. Problem
 
@@ -178,10 +178,10 @@ The exact formulas, parameter values, reference numbers, tolerances and final te
 - Update only the M06 Hebbian feature row in docs/FEATURE_VERIFICATION_CATALOG.md.
 - Update docs/verification/M06-002-hebbian.md.
 - Changed paths: src/plasticity/hebbian.rs; public exports; tests/hebbian.rs; benches/hebbian_baseline.rs; Cargo.toml; .github/workflows/rust-ci.yml; M06-002 docs and gate records.
-- Implementation code exact-head commit: 0cff2d2857590c7ea1a9851fdff0ed405072608b. Documentation/gate sync commit: pending.
-- Tests run: HB-001..015 15/15 PASS on Ubuntu and Windows; workspace suite PASS; fmt and both Clippy profiles PASS; nine benchmark fixtures PASS with identical final-state digests across platforms (Rust CI #51339882736, Docs CI #51339882976).
+- Implementation code exact-head commit: 0cff2d2857590c7ea1a9851fdff0ed405072608b. Final pre-merge PR head: 17047a612f0f276c8024157a91cc2b04a67d9e78. Main merge commit: 7bc80723fa73a759939a13b06a79af277b91cb94.
+- Tests run: HB-001..015 15/15 PASS on Ubuntu and Windows; workspace suite PASS; fmt and both Clippy profiles PASS; nine benchmark fixtures PASS with identical final-state digests across platforms (PR Rust #51341589025, PR Docs #51341589003; post-merge main Rust #51342672717, Docs #51342672589, Backup #51342672549).
 - Known limitations: numeric association only; no semantic inference; no homeostasis/rule composition/audit log; benchmark timings are informational, not an SLA.
 - Ledger/status files updated: YES (PROJECT_LEDGER.md and docs/FEATURE_VERIFICATION_CATALOG.md updated on planning branch).
-- Gate review: Planning Gate ACCEPTED; Implementation Gate ACCEPTED; PR #65 remains Draft pending exact-head CI after this documentation sync, then squash merge and post-merge CI/Backup.
+- Gate review: Planning Gate ACCEPTED; Implementation Gate ACCEPTED; PR #65 squash-merged at 7bc80723fa73a759939a13b06a79af277b91cb94; post-merge Rust #51342672717, Documentation #51342672589 and Repository Backup #51342672549 all PASS.
 - Workstream checkpoint updated and pushed: YES (refresh after final CI/PR metadata update).
-- Exact last durable checkpoint commit: 904ddd6aa90115de77ed6b9c9692833b9fe1e60f.
+- Exact last durable checkpoint commit: 17047a612f0f276c8024157a91cc2b04a67d9e78.
