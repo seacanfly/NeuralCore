@@ -10,7 +10,7 @@
 - Baseline branch and commit: main @ 86eb3ee58b62f97d3bb755273738c9e159d4f438
 - Working branch/worktree: feat/M06-002-hebbian-association (remote branch; no local worktree)
 - Unique durable workstream checkpoint path: workstreams/M06-002.md
-- Last pushed checkpoint commit: 0cff2d2857590c7ea1a9851fdff0ed405072608b (implementation and benchmark code exact-head commit; checkpoint sync follows)
+- Last pushed checkpoint commit: 904ddd6aa90115de77ed6b9c9692833b9fe1e60f (implementation verifier, gate, benchmark results and checkpoint synchronization)
 
 ## 1. Problem
 
@@ -184,4 +184,4 @@ The exact formulas, parameter values, reference numbers, tolerances and final te
 - Ledger/status files updated: YES (PROJECT_LEDGER.md and docs/FEATURE_VERIFICATION_CATALOG.md updated on planning branch).
 - Gate review: Planning Gate ACCEPTED; Implementation Gate ACCEPTED; PR #65 remains Draft pending exact-head CI after this documentation sync, then squash merge and post-merge CI/Backup.
 - Workstream checkpoint updated and pushed: YES (refresh after final CI/PR metadata update).
-- Exact last durable checkpoint commit: 0cff2d2857590c7ea1a9851fdff0ed405072608b; refresh after checkpoint documentation commit.
+- Exact last durable checkpoint commit: 904ddd6aa90115de77ed6b9c9692833b9fe1e60f.
