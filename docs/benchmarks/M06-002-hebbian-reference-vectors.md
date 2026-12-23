@@ -3,13 +3,13 @@
 - Version: 1.0.0 (FROZEN).
 - Status: FROZEN by M06-002 Planning Gate; changes require a versioned spec change proposal and verifier review.
 - Task: M06-002.
-- ADR candidate: docs/decisions/ADR-022-hebbian-association-semantics.md.
+- Accepted ADR: docs/decisions/ADR-022-hebbian-association-semantics.md.
 - Time base: discrete SimStep; activity is binary.
-- Numeric comparison candidate: absolute tolerance 1e-12 for analytic values.
+- Numeric comparison tolerance: absolute tolerance 1e-12 for analytic values.
 
-## 1. Candidate reference configuration
+## 1. Frozen reference configuration
 
-| Parameter | Candidate value |
+| Parameter | Frozen reference value |
 |---|---:|
 | Dimensionless learning rate eta | 0.25 |
 | Per-synapse minimum | 0.0 nA (implicit) |
@@ -18,9 +18,9 @@
 | Eligible polarity | excitatory only |
 | Normalization | binary Oja-style postsynaptic normalization per incoming edge |
 
-These values are frozen reference-fixture values, not mandatory production defaults. The candidate rule uses a dimensionless learning rate eta and binary Oja-style activity.
+These values are frozen reference-fixture values, not mandatory production defaults. The accepted rule uses a dimensionless learning rate eta and binary Oja-style activity.
 
-## 2. Candidate analytic examples
+## 2. Analytic examples
 
 ### 2.1 Repeated co-activity and soft saturation
 
@@ -50,7 +50,7 @@ For two incoming excitatory edges to one target:
 - \(w_{\max}=1.0\) nA;
 - \(\eta=0.25\).
 
-Candidate Oja-style updates:
+Oja-style updates:
 - A: \(0.8+0.25(1.0-0.8)=0.85\) nA;
 - B: \(0.6-0.25(0.6)=0.45\) nA.
 
@@ -80,7 +80,7 @@ A co-active input strengthens while an inactive input to the active target weake
 ## 4. Transaction and invariants
 
 - All target and synapse IDs are validated before mutation.
-- All candidate values must remain finite.
+- All computed values must remain finite.
 - A failed update leaves every graph weight and rule bookkeeping unchanged.
 - Only weight magnitude may change; graph topology, IDs, endpoints, polarity and delay remain unchanged.
 - Inhibitory synapses are not modified by this initial excitatory association rule.

@@ -48,7 +48,7 @@ Consequences:
 
 ## 3. Public API and report contract
 
-Accepted candidate public API:
+Accepted public API:
 - HebbianConfig { eta, w_max_na }.
 - HebbianEngine::new, set_enabled, and process_step(graph, step, spikes).
 - HebbianStepReport reports step, enabled state, spike count, visited incoming excitatory edge count, potentiation/depression counts and changed weight records.

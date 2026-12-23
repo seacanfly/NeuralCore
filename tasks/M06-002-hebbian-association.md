@@ -99,7 +99,7 @@ The exact formulas, parameter values, reference numbers, tolerances and final te
 | HB-015 | Long-run stability | frozen deterministic repeated and mixed fixtures | Detect saturation, overflow or drift | All weights remain finite and bounded for at least 10,000 updates | cargo test --test hebbian |
 
 - TDD sequence: first add failing tests for config and the smallest co-activity fixture (RED); implement the minimal rule (GREEN); add postsynaptic-only depression, transaction, directed-edge eligibility and replay regression tests; refactor without changing frozen vectors.
-- Research spike exception? NO for production source. Planning may compare candidate equations in isolated written analysis only; no production prototype or untracked code.
+- Research spike exception? NO for production source. The equations are frozen by Planning Gate; any change requires a versioned specification-change proposal and verifier review. No production prototype or untracked code.
 
 ## 7. Required implementation
 
@@ -130,7 +130,7 @@ The exact formulas, parameter values, reference numbers, tolerances and final te
 ## 9. Implementation acceptance criteria
 
 - [ ] ADR-022 freezes the mathematical update, co-activity timing, Oja update, weight bounds and report semantics, disable semantics and graph transaction contract.
-- [ ] HB reference vectors provide analytic expected values and map every mandatory vector to executable tests.
+- [x] HB reference vectors v1.0.0 provide analytic expected values and map every mandatory vector to executable tests.
 - [ ] Positive co-activity, source-only/target-only controls, existing directed-edge eligibility and repeated learning produce the expected results.
 - [ ] Per-synapse bounds hold after every update; only incoming excitatory edges of active targets are visited; no global all-graph scan is introduced.
 - [ ] All invalid inputs and non-finite/out-of-range candidates fail before any graph/rule state mutation.

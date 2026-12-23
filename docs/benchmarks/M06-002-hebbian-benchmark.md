@@ -2,14 +2,14 @@
 
 - Version: 1.0.0 (FROZEN).
 - Task: M06-002.
-- Rule candidate: ADR-022.
-- Vectors candidate: docs/benchmarks/M06-002-hebbian-reference-vectors.md.
+- Accepted rule: ADR-022.
+- Frozen vectors: docs/benchmarks/M06-002-hebbian-reference-vectors.md.
 
 ## 1. Purpose
 
-Measure deterministic Hebbian update cost as graph size, active-target density, co-activity density and incoming fan-in vary. The candidate Oja-style rule visits incoming excitatory edges only for active targets; the benchmark measures fan-in scaling. The benchmark is informational; it is not a hardware-independent latency SLA.
+Measure deterministic Hebbian update cost as graph size, active-target density, co-activity density and incoming fan-in vary. The accepted Oja-style rule visits incoming excitatory edges only for active targets; the benchmark measures fan-in scaling. The benchmark is informational; it is not a hardware-independent latency SLA.
 
-## 2. Candidate deterministic fixtures
+## 2. Frozen deterministic fixtures
 
 All nine fixtures use:
 - seed: `0x48454242` (decimal 1,212,498,498);
@@ -76,7 +76,7 @@ The fixture hashes, byte lengths and event counts are frozen constants. The impl
 - No benchmark may silently skip a fixture or report zero throughput as a pass when the measured workload is empty; empty-activity fixtures are controls and must be labelled separately.
 - Timing values are informational and must not be used to claim a performance improvement without a same-machine baseline.
 
-## 5. Candidate exact command
+## 5. Implementation command
 
 `cargo bench --bench hebbian_baseline --locked`
 

@@ -10,9 +10,9 @@
 
 M06-001 provides temporal pre/post traces and timing-dependent potentiation/depression. M06-002 must provide a distinct local association rule. The current graph stores directed synapses with non-negative weight magnitude and separate excitatory/inhibitory polarity. The scheduler processes a complete spike set at a discrete SimStep and captures signed current when events are scheduled.
 
-The M06 roadmap requires a distinct Hebbian rule and control experiments. The current feature catalog also calls out weight direction, normalization, saturation and repeated-input behavior. This ADR records a candidate design for review; it is not yet accepted.
+The M06 roadmap requires a distinct Hebbian rule and control experiments. The current feature catalog also calls out weight direction, normalization, saturation and repeated-input behavior. This ADR records the accepted M06-002 semantics.
 
-## Candidate decision under review
+## Accepted decision
 
 ### 1. Activity and timing
 
@@ -24,7 +24,7 @@ The M06 roadmap requires a distinct Hebbian rule and control experiments. The cu
 - Each neuron may appear at most once in the step input.
 - The rule is memoryless apart from enabled state, last processed step and graph-instance binding; no per-synapse learning trace or snapshot DTO is required.
 
-### 2. Candidate binary Oja-normalized Hebbian update
+### 2. Accepted binary Oja-normalized Hebbian update
 
 Represent each eligible excitatory weight as a normalized scalar:
 
@@ -44,7 +44,7 @@ Convert back to physical weight:
 w'_{ij}=w_{\max}u'_{ij}
 \]
 
-Candidate constraints:
+Frozen constraints:
 - \(x_i\) and \(y_j\) are binary spike indicators for the same completed simulation step.
 - \(0<\eta\leq1\); \(w_{\max}\) is finite and strictly positive.
 - Existing and resulting weights must be finite and in \([0,w_{\max}]\).
@@ -56,7 +56,7 @@ Candidate constraints:
 - Every candidate value is checked for finiteness and bounds before mutation. Invalid pre-existing weights or overflow reject the entire step.
 - No population-level L1 budget is imposed in this task. Such a budget would interact with STDP weight changes and is not part of this local rule.
 
-This is a candidate, not a frozen formula. Planning Verifier must confirm that the binary Oja-normalized update is the best balance of interpretable association, boundedness, deterministic execution and independence from M06-001.
+This formula is frozen by the M06-002 Planning Gate. Any change requires a versioned specification-change proposal and verifier review.
 
 
 ### 3. Host integration order
@@ -89,7 +89,7 @@ Weight changes affect only future schedule_spike calls. Already queued events re
 
 ### 6. Public API and report contract
 
-Candidate public API names and signatures:
+Accepted public API names and signatures:
 - `HebbianConfig { eta: f64, w_max_na: f64 }`.
 - `HebbianEngine::new(config) -> Result<HebbianEngine, HebbianError>`.
 - `HebbianEngine::set_enabled(enabled: bool)`.
@@ -112,7 +112,7 @@ Report rules:
 ## Alternatives considered
 
 1. **Unbounded additive Hebb (w += eta):** rejected because repeated co-activity can grow without bound.
-2. **Independent per-edge soft-bound Hebb:** simpler candidate; does not include the postsynaptic-only depression term and was not selected as the current candidate.
+2. **Independent per-edge soft-bound Hebb:** simpler alternative; does not include the postsynaptic-only depression term and is not the accepted rule.
 3. **Binary Oja-style update (current candidate):** selected for review; binary x/y activity gives a bounded per-edge update and explicit postsynaptic-only depression without a population-wide normalization pass.
 4. **Per-target incoming L1 budget:** rejected for this task because it introduces cross-edge coupling and interacts awkwardly with independent STDP updates; reconsider only with a dedicated normalization requirement.
 5. **Temporal co-activity traces:** rejected for this task because it overlaps M06-001 STDP semantics and blurs rule attribution.
@@ -121,8 +121,8 @@ Report rules:
 ## Consequences and open questions
 
 - A memoryless rule can be deterministic and needs no per-synapse snapshot state.
-- The candidate Oja update requires incoming-synapse lookup for active targets, not a full graph scan.
+- The Oja update requires incoming-synapse lookup for active targets, not a full graph scan.
 - The benchmark must vary fan-in, active-target density and co-activity density to measure incoming-edge traversal and update cost.
-- Planning Gate must decide whether to freeze the binary Oja candidate or choose the simpler soft-bound alternative.
+- The accepted binary Oja rule is frozen; any switch to the soft-bound alternative requires a versioned change proposal.
 - Hebbian co-activity is an association statistic, not evidence of semantic similarity, truth or causality.
 - M06-003 retains homeostasis, rule composition order and bounded learning-event audit.
