@@ -7,7 +7,7 @@
 
 ## 1. Purpose
 
-Measure deterministic Hebbian update cost as graph size, active-target density, co-activity density and incoming fan-in vary. The benchmark is informational; it is not a hardware-independent latency SLA.
+Measure deterministic Hebbian update cost as graph size, active-target density, co-activity density and incoming fan-in vary. The candidate Oja-style rule visits incoming excitatory edges only for active targets; the benchmark measures fan-in scaling. The benchmark is informational; it is not a hardware-independent latency SLA.
 
 ## 2. Candidate frozen fixtures
 
@@ -15,13 +15,14 @@ Measure deterministic Hebbian update cost as graph size, active-target density, 
 |---|---:|---:|---:|---:|---:|
 | H1 | 100 | 1,000 | 10 | 5 | 100 |
 | H2 | 1,000 | 10,000 | 10 | 5 | 100 |
-| H3 | 10,000 | 100,000 | 10 | 5 | 100 |
+| H3 | 1,000 | 100,000 | 100 | 5 | 100 |
 
 Candidate topology: deterministic directed regular graph; each target receives 10 unique source edges selected by fixed modular offsets. No self-loop unless a separate self-loop fixture is added. Each fixture must have a canonical input serialization and SHA-256 hash.
 
 Candidate activity dimensions:
 - active target fraction: 1%, 10%, 50%;
-- co-active incoming-source fraction: 0%, 25%, 50%, 100%;
+- co-active incoming-source fraction among active targets: 0%, 25%, 50%, 100%;
+- post-only target fraction: independently labelled to measure normalization/competition;
 - deterministic seed: 0x48454242;
 - two identical executions per fixture for replay digest verification.
 
@@ -34,7 +35,7 @@ The final fixture generator, hashes and event counts must be frozen before imple
 - Warm-up and measured step counts.
 - p50 and p95 step duration.
 - Measured wall-clock duration and co-activity events per second.
-- Number of candidate weight changes, normalization passes and normalized incoming edges.
+- Number of co-active potentiations, postsynaptic-only depressions and visited incoming edges.
 - Final topology digest and final weight-state SHA-256.
 - Same-platform replay digest equality.
 - Peak working-set memory where supported; otherwise explicitly unavailable.
