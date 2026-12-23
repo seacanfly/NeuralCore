@@ -3,7 +3,7 @@
 - Task: M06-003.
 - Review scope: ADR-023, Task Brief, HC-001..039, MB-001..009, planning verification guide, design investigation, feature catalog and current STDP/Hebbian/Graph/SnapshotCodec contracts.
 - Reviewed design revision before this report: 37a9cc9cb93889126144101960702bfae8ee091f.
-- Current review result: **CONDITIONAL PASS — design findings corrected; final Planning Gate remains NOT ACCEPTED pending exact-head CI and Gate record.**
+- Current review result: **PASS WITH DISCLOSED SAME-MODEL / NO-SECOND-AGENT LIMITATION.** All listed design findings were corrected in the planning proposal. Final exact-head Documentation CI #51385466799 and Rust CI #51385466666 both PASS on Ubuntu and Windows for planning head cbd6b3e698b5b73a5001f8ab5cb4d5a7047fa266. Later commits update the test-name mapping and gate records; their exact-head CI is required before merge.
 - Production implementation: not authorized and not present in this planning PR.
 
 ## 1. Verified implementation constraints
@@ -36,4 +36,4 @@
 
 ## 4. Verdict
 
-The design proposal is internally coherent after the listed corrections and is suitable to proceed to final exact-head CI and Planning Gate review. This is **not** the Planning Gate decision and does not authorize production code.
+The design proposal is internally coherent after the listed corrections. The review PASS is subject to the disclosed execution-independence limitation. The Planning Gate decision is recorded separately in docs/gates/M06-003_PLANNING_GATE_REVIEW_2026-12-24.md.
