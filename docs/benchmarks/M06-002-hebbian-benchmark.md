@@ -34,7 +34,7 @@ The final fixture generator, hashes and event counts must be frozen before imple
 - Fixture ID, neuron/synapse counts, in-degree, activity fractions, seed, canonical fixture SHA-256 and topology SHA-256.
 - Warm-up and measured step counts.
 - p50 and p95 step duration.
-- Measured wall-clock duration and co-activity events per second.
+- Measured wall-clock duration and processed incoming-edge updates per second.
 - Number of co-active potentiations, postsynaptic-only depressions and visited incoming edges.
 - Final topology digest and final weight-state SHA-256.
 - Same-platform replay digest equality.
