@@ -149,7 +149,6 @@ fn hebbian_003_source_only_is_noop_but_target_only_depresses_incoming_weight() {
     assert!(empty.weight_updates.is_empty());
 }
 
-
 #[test]
 fn hebbian_004_updates_only_existing_directed_edges_and_preserves_reciprocal_edges() {
     let mut graph = SparseGraph::new();
@@ -180,8 +179,7 @@ fn hebbian_004_updates_only_existing_directed_edges_and_preserves_reciprocal_edg
 
 #[test]
 fn hebbian_005_repeated_coactivity_follows_soft_saturation_recurrence() {
-    let (mut graph, source, target, edge) =
-        one_edge(SynapsePolarity::Excitatory, 0.5);
+    let (mut graph, source, target, edge) = one_edge(SynapsePolarity::Excitatory, 0.5);
     let mut engine = HebbianEngine::new(config()).unwrap();
     let iterations = 100_u32;
 
@@ -201,22 +199,10 @@ fn hebbian_006_coactive_and_inactive_inputs_follow_binary_oja_update() {
     let inactive_source = graph.add_neuron().unwrap();
     let target = graph.add_neuron().unwrap();
     let active_edge = graph
-        .add_synapse(
-            active_source,
-            target,
-            SynapsePolarity::Excitatory,
-            0.8,
-            1,
-        )
+        .add_synapse(active_source, target, SynapsePolarity::Excitatory, 0.8, 1)
         .unwrap();
     let inactive_edge = graph
-        .add_synapse(
-            inactive_source,
-            target,
-            SynapsePolarity::Excitatory,
-            0.6,
-            1,
-        )
+        .add_synapse(inactive_source, target, SynapsePolarity::Excitatory, 0.6, 1)
         .unwrap();
     let mut engine = HebbianEngine::new(config()).unwrap();
 
@@ -244,22 +230,10 @@ fn hebbian_007_zero_and_maximum_weights_remain_within_configured_bounds() {
     let source_max = graph.add_neuron().unwrap();
     let target = graph.add_neuron().unwrap();
     let zero_edge = graph
-        .add_synapse(
-            source_zero,
-            target,
-            SynapsePolarity::Excitatory,
-            0.0,
-            1,
-        )
+        .add_synapse(source_zero, target, SynapsePolarity::Excitatory, 0.0, 1)
         .unwrap();
     let max_edge = graph
-        .add_synapse(
-            source_max,
-            target,
-            SynapsePolarity::Excitatory,
-            1.0,
-            1,
-        )
+        .add_synapse(source_max, target, SynapsePolarity::Excitatory, 1.0, 1)
         .unwrap();
     let mut engine = HebbianEngine::new(config()).unwrap();
 
@@ -280,22 +254,10 @@ fn hebbian_008_out_of_range_existing_weight_fails_without_partial_graph_mutation
     let inactive_source = graph.add_neuron().unwrap();
     let target = graph.add_neuron().unwrap();
     let first = graph
-        .add_synapse(
-            active_source,
-            target,
-            SynapsePolarity::Excitatory,
-            0.4,
-            1,
-        )
+        .add_synapse(active_source, target, SynapsePolarity::Excitatory, 0.4, 1)
         .unwrap();
     let second = graph
-        .add_synapse(
-            inactive_source,
-            target,
-            SynapsePolarity::Excitatory,
-            0.9,
-            1,
-        )
+        .add_synapse(inactive_source, target, SynapsePolarity::Excitatory, 0.9, 1)
         .unwrap();
     let mut engine = HebbianEngine::new(HebbianConfig {
         eta: 0.25,
@@ -368,8 +330,7 @@ fn hebbian_009_inhibitory_exclusion_self_loop_and_topology_are_preserved() {
 
 #[test]
 fn hebbian_010_rejects_duplicate_spikes_step_mismatch_and_repeated_steps() {
-    let (mut graph, source, target, _) =
-        one_edge(SynapsePolarity::Excitatory, 0.5);
+    let (mut graph, source, target, _) = one_edge(SynapsePolarity::Excitatory, 0.5);
     let mut engine = HebbianEngine::new(config()).unwrap();
     let step = graph.current_step();
 
@@ -382,7 +343,9 @@ fn hebbian_010_rejects_duplicate_spikes_step_mismatch_and_repeated_steps() {
         Err(HebbianError::StepMismatch { .. })
     ));
 
-    engine.process_step(&mut graph, step, &[source, target]).unwrap();
+    engine
+        .process_step(&mut graph, step, &[source, target])
+        .unwrap();
     assert!(matches!(
         engine.process_step(&mut graph, step, &[]),
         Err(HebbianError::StepNotIncreasing { .. })
