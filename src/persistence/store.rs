@@ -868,7 +868,7 @@ mod tests {
     use crate::neuron::LifNeuron;
     use crate::plasticity::{
         HebbianConfig, HebbianEngine, HomeostasisConfig, HomeostasisEngine, LearningEventLog,
-        PlasticityMode, StdpConfig, StdpEngine,
+        PlasticityCoordinator, PlasticityMode, StdpConfig, StdpEngine,
     };
     use crate::{LifParameters, SynapsePolarity};
 
