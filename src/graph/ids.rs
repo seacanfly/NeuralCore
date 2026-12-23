@@ -9,7 +9,7 @@ struct SlotState {
     retired: bool,
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Clone, Default)]
 pub(crate) struct SlotAllocator {
     slots: Vec<SlotState>,
     free: Vec<u32>,
