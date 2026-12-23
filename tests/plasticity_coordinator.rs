@@ -146,6 +146,57 @@ fn hc_037_requires_exact_zero_to_wmax_combined_weight_interval() {
         Err(PlasticityCoordinatorError::IncompatibleCombinedBounds)
     ));
     assert_eq!(graph.synapse(edge).unwrap().weight_na, 0.5);
+
+    let homeostasis = HomeostasisEngine::new(
+        HomeostasisConfig::default(),
+        vec![population_member],
+        &graph,
+    )
+    .unwrap();
+    let positive_stdp_min = StdpEngine::new(StdpConfig {
+        w_min_na: 0.1,
+        ..StdpConfig {
+            a_plus_na: 0.1,
+            a_minus_na: 0.12,
+            tau_pre_steps: 20.0,
+            tau_post_steps: 25.0,
+            w_min_na: 0.0,
+            w_max_na: 2.0,
+        }
+    })
+    .unwrap();
+    assert!(matches!(
+        PlasticityCoordinator::new(
+            PlasticityMode::Combined,
+            &graph,
+            Some(positive_stdp_min),
+            Some(hebbian(2.0)),
+            Some(homeostasis),
+            LearningEventLog::default(),
+        ),
+        Err(PlasticityCoordinatorError::IncompatibleCombinedBounds)
+    ));
+
+    let positive_homeostasis_min = HomeostasisEngine::new(
+        HomeostasisConfig {
+            weight_min_na: 0.1,
+            ..HomeostasisConfig::default()
+        },
+        vec![population_member],
+        &graph,
+    )
+    .unwrap();
+    assert!(matches!(
+        PlasticityCoordinator::new(
+            PlasticityMode::Combined,
+            &graph,
+            Some(stdp()),
+            Some(hebbian(2.0)),
+            Some(positive_homeostasis_min),
+            LearningEventLog::default(),
+        ),
+        Err(PlasticityCoordinatorError::IncompatibleCombinedBounds)
+    ));
 }
 
 #[test]
