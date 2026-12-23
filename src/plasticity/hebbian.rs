@@ -57,14 +57,8 @@ pub struct HebbianStepReport {
 pub enum HebbianError {
     InvalidConfig,
     GraphIdentityMismatch,
-    StepMismatch {
-        expected: SimStep,
-        actual: SimStep,
-    },
-    StepNotIncreasing {
-        last: SimStep,
-        attempted: SimStep,
-    },
+    StepMismatch { expected: SimStep, actual: SimStep },
+    StepNotIncreasing { last: SimStep, attempted: SimStep },
     DuplicateSpike(NeuronId),
     WeightOutsideBounds(SynapseId),
     NumericalFailure(SynapseId),
@@ -76,10 +70,16 @@ impl Display for HebbianError {
         match self {
             Self::InvalidConfig => write!(formatter, "invalid Hebbian configuration"),
             Self::GraphIdentityMismatch => {
-                write!(formatter, "Hebbian engine is bound to a different graph instance")
+                write!(
+                    formatter,
+                    "Hebbian engine is bound to a different graph instance"
+                )
             }
             Self::StepMismatch { expected, actual } => {
-                write!(formatter, "Hebbian step mismatch: expected {expected:?}, got {actual:?}")
+                write!(
+                    formatter,
+                    "Hebbian step mismatch: expected {expected:?}, got {actual:?}"
+                )
             }
             Self::StepNotIncreasing { last, attempted } => write!(
                 formatter,
@@ -87,10 +87,16 @@ impl Display for HebbianError {
             ),
             Self::DuplicateSpike(id) => write!(formatter, "duplicate spike ID: {id:?}"),
             Self::WeightOutsideBounds(id) => {
-                write!(formatter, "synapse weight is outside configured bounds: {id:?}")
+                write!(
+                    formatter,
+                    "synapse weight is outside configured bounds: {id:?}"
+                )
             }
             Self::NumericalFailure(id) => {
-                write!(formatter, "non-finite or out-of-bounds Hebbian result: {id:?}")
+                write!(
+                    formatter,
+                    "non-finite or out-of-bounds Hebbian result: {id:?}"
+                )
             }
             Self::Graph(error) => Display::fmt(error, formatter),
         }
@@ -257,9 +263,7 @@ impl HebbianEngine {
 
         let potentiated_count = weight_updates
             .iter()
-            .filter(|update| {
-                update.reason == HebbianUpdateReason::CoActivityPotentiation
-            })
+            .filter(|update| update.reason == HebbianUpdateReason::CoActivityPotentiation)
             .count();
         let depressed_count = weight_updates.len() - potentiated_count;
 
