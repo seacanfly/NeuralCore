@@ -2,7 +2,7 @@
 
 ## 1. 測試這項功能
 
-M06-002 is planned as a deterministic binary Oja-style Hebbian rule for fixed-topology excitatory synapses.
+M06-002 implements a deterministic binary Oja-style Hebbian rule for fixed-topology excitatory synapses.
 
 - When pre- and postsynaptic neurons spike in the same SimStep, the existing directed excitatory synapse strengthens toward its configured maximum.
 - When the postsynaptic neuron spikes but the presynaptic neuron does not, that incoming excitatory weight weakens through the Oja normalization term.
@@ -12,7 +12,7 @@ M06-002 is planned as a deterministic binary Oja-style Hebbian rule for fixed-to
 
 This is a local numeric association rule. It does not establish semantic similarity, truth or causality.
 
-**Current state: PLANNING ONLY.** No production Hebbian engine, test target or benchmark exists yet. Do not treat this guide as evidence of implementation or acceptance.
+**Current state: IMPLEMENTATION GATE ACCEPTED; PR #65 merge pending.** The engine, public API, 15 HB tests and deterministic nine-fixture benchmark are implemented. Exact-head Rust CI #51339882736 and Documentation CI #51339882976 pass on Ubuntu 24.04 and Windows 2025. The initial tests-only compile failure is historical TDD RED evidence, not the current status.
 
 ## 2. 前置條件和完整起點
 
@@ -37,7 +37,7 @@ Repository: `https://github.com/seacanfly/NeuralCore`
 
 Working directory: the repository root, `NeuralCore/`, containing `Cargo.toml`, `Cargo.lock` and `rust-toolchain.toml`.
 
-Planning baseline main commit: `327d6e275e76b714b71babdeb57d242da101ca01`. The implementation commit does not exist yet. When implementation is merged, this guide must be updated with that exact merge SHA before the guide is considered executable.
+Implementation baseline main commit: `86eb3ee58b62f97d3bb755273738c9e159d4f438`. Reviewed implementation head: `0cff2d2857590c7ea1a9851fdff0ed405072608b`. PR #65 is still Draft pending final documentation-sync exact-head CI.
 
 Always record the actual tested commit using:
 
@@ -50,12 +50,13 @@ git rev-parse HEAD
 ```sh
 git clone https://github.com/seacanfly/NeuralCore.git
 cd NeuralCore
-git switch --detach 327d6e275e76b714b71babdeb57d242da101ca01
+git fetch origin feat/M06-002-hebbian-association:feat/M06-002-hebbian-association
+git switch feat/M06-002-hebbian-association
 git rev-parse HEAD
 git status --short
 ```
 
-Expected commit output is the planning baseline SHA above; `git status --short` should print nothing for a clean fresh checkout.
+Expected commit output at the initial red-test stage was `cc66fe794d92c6dc48bc4959671d12aa0b8adb46`; later commits change HEAD, so always record the exact current SHA with `git rev-parse HEAD`. `git status --short` should print nothing for a clean fresh checkout.
 
 ### Existing local clone — safe handling
 
@@ -73,13 +74,14 @@ If the working tree is clean, update without rewriting local history:
 
 ```sh
 git fetch origin
-git switch --detach 327d6e275e76b714b71babdeb57d242da101ca01
+git fetch origin feat/M06-002-hebbian-association:feat/M06-002-hebbian-association
+git switch feat/M06-002-hebbian-association
 git rev-parse HEAD
 ```
 
 ## 3. 執行
 
-Run from the repository root after the M06-002 implementation PR is merged and this guide has been updated with the exact implementation merge SHA. The commands below are the planned commands; they are NOT RUN in the current planning-only state.
+Run from the repository root on `feat/M06-002-hebbian-association`. The initial TDD red stage is resolved. All commands below passed on exact head `0cff2d2` under Rust CI #51339882736 on Ubuntu 24.04 and Windows 2025; re-run after future source changes.
 
 ### Ubuntu 24.04
 
@@ -119,7 +121,7 @@ if ($LASTEXITCODE -ne 0) { throw "Hebbian benchmark failed: exit code $LASTEXITC
 
 Every command is expected to return exit code 0 after implementation. In PowerShell, check `$LASTEXITCODE` immediately after every external command; do not rely on `$ErrorActionPreference` alone to detect native executable failures.
 
-At the current planning-only baseline, `cargo test --test hebbian` and `cargo bench --bench hebbian_baseline` are expected to report that the targets do not exist. Do not count that as a feature test; implementation must add the targets first.
+Historical TDD evidence only: the first tests-only commit intentionally failed to compile because the API had not yet been implemented. The current implementation exports HebbianConfig, HebbianEngine, HebbianError, HebbianUpdateReason, HebbianWeightUpdate and HebbianStepReport; HB-001..015 now pass.
 
 ## 4. 每項測試在驗證什麼
 
@@ -141,7 +143,7 @@ The planned HB-001..015 vectors map to executable tests as follows:
 - HB-014: Hebbian-only, STDP-only and no-learning controls isolate effects.
 - HB-015: at least 10,000 deterministic updates remain finite and bounded.
 
-The nine candidate benchmark fixtures cover 1k/10k/100k synapses, fan-in 10/10/100 and 1%/10%/50% activity density. Their canonical input hashes and event counts are recorded in `docs/benchmarks/M06-002-hebbian-benchmark.md`; the implementation benchmark must reproduce them exactly before reporting performance.
+The nine frozen benchmark fixtures cover 1k/10k/100k synapses, fan-in 10/10/100 and 1%/10%/50% activity density. Their canonical input hashes and event counts are recorded in `docs/benchmarks/M06-002-hebbian-benchmark.md`; the implementation benchmark reproduces them exactly on both platforms. Observed results are in `docs/benchmarks/M06-002-hebbian-results-2026-12-23.md`.
 
 ## 5. 預期結果與錯誤回報
 
@@ -154,5 +156,5 @@ After implementation and acceptance:
 - Graph topology, synapse IDs, endpoints, polarity and delay remain unchanged.
 - Exact-head Rust and Documentation CI pass on Ubuntu and Windows.
 
-Every successful command must exit with code 0. On failure, preserve the exact command, exit code, full output, OS, `rustc --version`, `cargo --version`, and `git rev-parse HEAD`. Do not edit reference vectors or reduce tolerances merely to make tests pass.
+During the initial red stage, the expected test compile failure exits non-zero (Rust CI #51333757947 observed exit 101 on Ubuntu and exit 1 on Windows); after implementation, every successful command must exit with code 0. On failure, preserve the exact command, exit code, full output, OS, `rustc --version`, `cargo --version`, and `git rev-parse HEAD`. Do not edit reference vectors or reduce tolerances merely to make tests pass.
 

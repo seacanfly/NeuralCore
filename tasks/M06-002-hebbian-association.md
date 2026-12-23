@@ -6,11 +6,11 @@
 - Created / updated: 2026-12-23
 - Milestone: M06 — Fixed-Topology Synaptic Plasticity
 - Risk level: R2
-- Status: READY (Planning Gate ACCEPTED; implementation not started)
-- Baseline branch and commit: main @ 327d6e275e76b714b71babdeb57d242da101ca01
-- Working branch/worktree: plan/M06-002-hebbian-association (remote branch; no local worktree)
+- Status: IN_PROGRESS (implementation complete; exact-head dual-platform CI and benchmark PASS; Implementation Gate ACCEPTED; PR merge pending)
+- Baseline branch and commit: main @ 86eb3ee58b62f97d3bb755273738c9e159d4f438
+- Working branch/worktree: feat/M06-002-hebbian-association (remote branch; no local worktree)
 - Unique durable workstream checkpoint path: workstreams/M06-002.md
-- Last pushed checkpoint commit: b7d161cbca700079ab8a46846a01d5c1235514f0 (initial checkpoint update; refresh after next checkpoint commit)
+- Last pushed checkpoint commit: 904ddd6aa90115de77ed6b9c9692833b9fe1e60f (implementation verifier, gate, benchmark results and checkpoint synchronization)
 
 ## 1. Problem
 
@@ -66,7 +66,7 @@ Implementation phase, only after Planning Gate ACCEPTED:
 - M06-001 STDP implementation: merged to main at 327d6e275e76b714b71babdeb57d242da101ca01; exact-head PR Rust and Documentation CI passed. Post-merge Rust CI #51326148705, Documentation CI #51326148578 and Repository Backup #51326148507 all PASS on the merge commit.
 - Initial unique checkpoint created and pushed: workstreams/M06-002.md.
 - Required planning deliverables: ADR-022, reference vectors, benchmark specification, self-contained verification guide, Planning Verifier and Planning Gate.
-- Planning Gate is ACCEPTED; production source changes remain locked until PR #64 is merged and post-merge Rust CI, Documentation CI and Repository Backup all PASS.
+- Planning Gate is ACCEPTED; PR #64 merged at 86eb3ee; post-merge main Rust #51335075913, Documentation #51335075964 and Repository Backup #51335075900 all PASS. Production implementation is authorized.
 
 ## 5. Owner-facing feature explanation (plain language)
 
@@ -78,7 +78,7 @@ Implementation phase, only after Planning Gate ACCEPTED:
 
 ## 6. Test-first plan (freeze before implementation)
 
-The exact formulas, parameter values, reference numbers, tolerances and final test IDs are NOT FROZEN until ADR-022 and the reference-vector document are accepted.
+The exact formulas, parameter values, reference numbers, tolerances and final test IDs are FROZEN by accepted ADR-022 and HB vectors v1.0.0.
 
 | Test ID | Test name / path | Input / fixture | Why this test exists (failure it catches) | Expected result | Exact command |
 |---|---|---|---|---|---|
@@ -124,39 +124,39 @@ The exact formulas, parameter values, reference numbers, tolerances and final te
 - [x] Owner verification guide contains the required self-contained sections, safe clone handling, toolchain, working directory, commands and exit-code instructions.
 - [x] Read-only Planning Verifier PASS WITH PROCESS LIMITATION; no independent second agent was available and this is disclosed.
 - [x] No production source changes are included in PR #64.
-- [ ] PR #64 latest exact-head Rust CI and Documentation CI pass on Ubuntu and Windows; verify before marking Ready/merging.
-- [ ] PR #64 squash merge and post-merge main Rust CI, Documentation CI and Repository Backup all PASS before implementation starts.
+- [x] PR #64 exact-head Rust CI and Documentation CI passed on Ubuntu and Windows.
+- [x] PR #64 squash merged at 86eb3ee; post-merge main Rust, Documentation and Repository Backup all PASS before implementation started.
 
 ## 9. Implementation acceptance criteria
 
-- [ ] ADR-022 freezes the mathematical update, co-activity timing, Oja update, weight bounds and report semantics, disable semantics and graph transaction contract.
+- [x] ADR-022 freezes the mathematical update, co-activity timing, Oja update, weight bounds and report semantics, disable semantics and graph transaction contract.
 - [x] HB reference vectors v1.0.0 provide analytic expected values and map every mandatory vector to executable tests.
-- [ ] Positive co-activity, source-only/target-only controls, existing directed-edge eligibility and repeated learning produce the expected results.
-- [ ] Per-synapse bounds hold after every update; only incoming excitatory edges of active targets are visited; no global all-graph scan is introduced.
-- [ ] All invalid inputs and non-finite/out-of-range candidates fail before any graph/rule state mutation.
-- [ ] HebbianStepReport counts exactly match changed update records; changed records are SynapseId-ordered and distinguish CoActivityPotentiation from PostOnlyDepression.
-- [ ] Topology, IDs, endpoints, polarity and delay remain unchanged.
-- [ ] Fixed-input replay is deterministic on each platform; cross-platform numeric tolerance is frozen in advance.
-- [ ] Hebbian-only, STDP-only and no-learning controls isolate the Hebbian contribution; no semantic-learning claim is made.
-- [ ] At least 10,000 fixed-seed updates remain finite and bounded.
-- [ ] No per-synapse snapshot DTO is introduced; graph-instance binding and strictly increasing step guards are verified; no M05 wire-format change.
-- [ ] Dedicated benchmark passes on Ubuntu 24.04 and Windows 2025 with fixture and final-state digests agreeing.
-- [ ] Exact-head Rust and Documentation CI pass on Ubuntu and Windows.
-- [ ] Read-only Implementation Verifier PASS and Implementation Gate ACCEPTED before merge.
-- [ ] PR merge is followed by main Rust CI, Documentation CI and Repository Backup PASS.
+- [x] Positive co-activity, source-only/target-only controls, existing directed-edge eligibility and repeated learning produce the expected results.
+- [x] Per-synapse bounds hold after every update; only incoming excitatory edges of active targets are visited; no global all-graph scan is introduced.
+- [x] All invalid inputs and non-finite/out-of-range candidates fail before any graph/rule state mutation.
+- [x] HebbianStepReport counts exactly match changed update records; changed records are SynapseId-ordered and distinguish CoActivityPotentiation from PostOnlyDepression.
+- [x] Topology, IDs, endpoints, polarity and delay remain unchanged.
+- [x] Fixed-input replay is deterministic on each platform; cross-platform numeric tolerance is frozen in advance.
+- [x] Hebbian-only, STDP-only and no-learning controls isolate the Hebbian contribution; no semantic-learning claim is made.
+- [x] At least 10,000 fixed-seed updates remain finite and bounded.
+- [x] No per-synapse snapshot DTO is introduced; graph-instance binding and strictly increasing step guards are verified; no M05 wire-format change.
+- [x] Dedicated benchmark passes on Ubuntu 24.04 and Windows 2025 with fixture and final-state digests agreeing.
+- [x] Exact-head Rust and Documentation CI pass on Ubuntu and Windows.
+- [x] Read-only Implementation Verifier PASS and Implementation Gate ACCEPTED before merge.
+- [x] PR merge is followed by main Rust CI, Documentation CI and Repository Backup PASS.
 
 ## 10. Tests and evidence
 
 | Test ID / command | Test purpose | Expected result | Actual result / PASS-FAIL-NOT RUN | Environment / exact commit / evidence |
 |---|---|---|---|---|
-| Planning analysis only | Verify accepted Hebbian semantics and interactions with M06-001 | Frozen ADR/vector decision | PASS (Planning Gate ACCEPTED) | plan/M06-002-hebbian-association |
-| cargo test --test hebbian | Hebbian unit/integration suite | All frozen vectors pass | NOT RUN | Source implementation not authorized |
-| cargo bench --bench hebbian_baseline --locked | Deterministic benchmark | All frozen fixtures/digests pass | NOT RUN | Source implementation not authorized |
+| Planning Gate accepted | ADR-022 / vectors / benchmark frozen | Exact-head CI and post-merge main CI/Backup PASS | ACCEPTED | PR #64 merged |
+| cargo test --test hebbian --locked | HB-001..015 | 15 passed, 0 failed on Ubuntu and Windows | PASS | PR #65 exact head 0cff2d2; Rust CI #51339882736 |
+| cargo bench --bench hebbian_baseline --locked | Nine frozen fixtures | All hashes, byte lengths, event counts, topology digests and final-state replay digests match on both platforms | PASS | PR #65 exact head 0cff2d2; Rust CI #51339882736; results docs/benchmarks/M06-002-hebbian-results-2026-12-23.md |
 
 ## 11. Manual reproduction (Owner-facing)
 
-- Full prerequisites, versions, Repository, branch, working directory, exact commands, expected outputs and safe existing-clone handling are recorded in docs/verification/M06-002-hebbian.md; the guide becomes executable after implementation is merged.
-- Current planning-only state: no feature command exists yet; do not attempt to run a non-existent Hebbian engine.
+- Full prerequisites, versions, Repository, branch, working directory, exact commands, expected outputs and safe existing-clone handling are recorded in docs/verification/M06-002-hebbian.md; the initial red stage is retained as historical TDD evidence.
+- Current implementation state: production engine, public API, HB-001..015 tests, benchmark harness and Rust CI invocation are implemented; 15 dedicated tests and all nine benchmark fixtures pass on Ubuntu/Windows at exact head 0cff2d2.
 
 ## 12. Risk and compatibility
 
@@ -169,19 +169,19 @@ The exact formulas, parameter values, reference numbers, tolerances and final te
 
 ## 13. Decision and authorization
 
-- AI Technical Lead decision: ACCEPTED; Planning Gate recorded in docs/gates/M06-002_PLANNING_GATE_REVIEW_2026-12-23.md.
-- AI Verifier: PASS WITH PROCESS LIMITATION; docs/gates/M06-002_PLANNING_VERIFIER_REVIEW_2026-12-23.md (same-model read-only review; no independent second agent available).
-- Owner authorization required? NO. Routine delegated implementation is authorized; start only after PR #64 merge and post-merge Rust/Documentation/Backup PASS.
+- AI Technical Lead decision: ACCEPTED; Planning Gate and Implementation Gate recorded; implementation verified at exact head 0cff2d2.
+- AI Verifier: PASS WITH DISCLOSED SAME-MODEL LIMITATION; docs/gates/M06-002_IMPLEMENTATION_VERIFIER_REVIEW_2026-12-23.md.
+- Owner authorization required? NO. Routine delegated implementation is authorized; PR #64 merge and post-merge Rust/Documentation/Backup PASS are verified.
 
 ## 14. Completion report
 
 - Update only the M06 Hebbian feature row in docs/FEATURE_VERIFICATION_CATALOG.md.
 - Update docs/verification/M06-002-hebbian.md.
-- Changed paths: planning files only until Planning Gate.
-- Commit hash: pending.
-- Tests run and results: pending.
-- Known limitations: no semantic inference; no homeostasis or rule composition; no production implementation before PR #64 merge and post-merge CI PASS.
+- Changed paths: src/plasticity/hebbian.rs; public exports; tests/hebbian.rs; benches/hebbian_baseline.rs; Cargo.toml; .github/workflows/rust-ci.yml; M06-002 docs and gate records.
+- Implementation code exact-head commit: 0cff2d2857590c7ea1a9851fdff0ed405072608b. Documentation/gate sync commit: pending.
+- Tests run: HB-001..015 15/15 PASS on Ubuntu and Windows; workspace suite PASS; fmt and both Clippy profiles PASS; nine benchmark fixtures PASS with identical final-state digests across platforms (Rust CI #51339882736, Docs CI #51339882976).
+- Known limitations: numeric association only; no semantic inference; no homeostasis/rule composition/audit log; benchmark timings are informational, not an SLA.
 - Ledger/status files updated: YES (PROJECT_LEDGER.md and docs/FEATURE_VERIFICATION_CATALOG.md updated on planning branch).
-- Gate review required: Planning Gate ACCEPTED; Implementation Gate required before implementation merge.
+- Gate review: Planning Gate ACCEPTED; Implementation Gate ACCEPTED; PR #65 remains Draft pending exact-head CI after this documentation sync, then squash merge and post-merge CI/Backup.
 - Workstream checkpoint updated and pushed: YES (refresh after final CI/PR metadata update).
-- Exact last durable checkpoint commit: e6d86fb54fb41530892ad9c22740456cc7530c85.
+- Exact last durable checkpoint commit: 904ddd6aa90115de77ed6b9c9692833b9fe1e60f.

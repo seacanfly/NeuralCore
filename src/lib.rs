@@ -39,8 +39,9 @@ pub use persistence::{
     SnapshotCodec, SnapshotError, SnapshotLimits, SnapshotSlot, SnapshotStore, SnapshotStoreError,
 };
 pub use plasticity::{
-    STDP_SNAPSHOT_SCHEMA_VERSION, StdpConfig, StdpEngine, StdpEngineSnapshot, StdpError,
-    StdpStepReport, StdpTraceSnapshot, StdpWeightUpdate,
+    HebbianConfig, HebbianEngine, HebbianError, HebbianStepReport, HebbianUpdateReason,
+    HebbianWeightUpdate, STDP_SNAPSHOT_SCHEMA_VERSION, StdpConfig, StdpEngine, StdpEngineSnapshot,
+    StdpError, StdpStepReport, StdpTraceSnapshot, StdpWeightUpdate,
 };
 pub use runtime::{
     HARD_MAX_MIGRATION_STEPS, HARD_MAX_PAYLOAD_BYTES, MigratedModuleState, ModuleStateDescriptor,
