@@ -86,6 +86,29 @@ Weight changes affect only future schedule_spike calls. Already queued events re
 - Step bookkeeping remains strictly increasing while enabled or disabled.
 - Exact disabled reporting behavior will be frozen in the vectors.
 
+
+### 6. Public API and report contract
+
+Candidate public API names and signatures:
+- `HebbianConfig { eta: f64, w_max_na: f64 }`.
+- `HebbianEngine::new(config) -> Result<HebbianEngine, HebbianError>`.
+- `HebbianEngine::set_enabled(enabled: bool)`.
+- `HebbianEngine::process_step(&mut self, graph: &mut SparseGraph, step: SimStep, spikes: &[NeuronId]) -> Result<HebbianStepReport, HebbianError>`.
+- `HebbianWeightUpdate { synapse_id, old_weight_na, new_weight_na, delta_na, reason }`.
+- `HebbianUpdateReason::{CoActivityPotentiation, PostOnlyDepression}`.
+- `HebbianStepReport { step, enabled, spike_count, visited_incoming_excitatory_count, potentiated_count, depressed_count, weight_updates }`.
+
+Report rules:
+- `weight_updates` contains only edges whose numeric weight actually changed; entries are sorted by SynapseId.
+- `potentiated_count` and `depressed_count` count changed records by reason and sum to `weight_updates.len()`.
+- `visited_incoming_excitatory_count` counts every incoming excitatory edge inspected for active targets, including edges already at a bound that therefore do not change. Inhibitory edges are not counted.
+- A disabled successful step reports `enabled=false`, zero visited edges, zero counts and an empty update list. It validates graph identity, exact current step, unique live spike IDs and monotonic step order before committing the step guard.
+- An enabled step with no active target or no incoming excitatory edges returns a successful no-op report.
+- A successful no-op does not advance graph mutation revision.
+- The engine binds to one graph instance and accepts exactly `graph.current_step()`; a repeated or decreasing step is rejected.
+- All candidate values and report records are computed before one atomic graph batch. The engine commits graph identity and last-processed-step bookkeeping only after the graph batch succeeds. Any error leaves graph weights and engine bookkeeping unchanged.
+- There is no per-synapse trace state and no snapshot DTO in this task. The host must retain the engine instance for duplicate-step protection during its in-memory lifetime.
+
 ## Alternatives considered
 
 1. **Unbounded additive Hebb (w += eta):** rejected because repeated co-activity can grow without bound.
