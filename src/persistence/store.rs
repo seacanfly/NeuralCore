@@ -1218,10 +1218,10 @@ mod tests {
     fn store_saves_and_loads_plasticity_state_in_schema_v3_payload() {
         let directory = tempfile::tempdir().unwrap();
         let (config, mut graph, models) = fixture();
-        let mut neurons = graph.neuron_ids();
+        let mut neurons = models.keys().copied();
         let source = neurons.next().unwrap();
         let target = neurons.next().unwrap();
-        let edge = graph.synapse_ids().next().unwrap();
+        let edge = graph.incoming_synapses(target).unwrap()[0].id;
         let mut coordinator = PlasticityCoordinator::new(
             PlasticityMode::Combined,
             &graph,
