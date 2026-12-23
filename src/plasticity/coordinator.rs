@@ -5,7 +5,6 @@
 //! graph, engine states and event log are committed only after every rule and
 //! the complete event batch validate successfully.
 
-use std::collections::BTreeMap;
 use std::error::Error;
 use std::fmt::{Display, Formatter};
 
