@@ -72,7 +72,7 @@ PowerShell 7 must check `$LASTEXITCODE` immediately after every native command; 
 - HC-013..016: exact overlapping-rule arithmetic, deterministic event order and full-step transaction failure semantics.
 - HC-017..020: FIFO retention, dropped count, checked sequence overflow and no-op event suppression.
 - HC-021..023: mid-window restore, v2→v3 migration and invalid snapshot rejection.
-- HC-024..028: four ablations, 10,000-step bounded stability, deterministic replay, boundary restore and no-incoming-edge limitation.
+- HC-024..030: four ablations, 10,000-step bounded stability, deterministic replay, boundary restore and no-incoming-edge limitation.
 - MB-001..009: deterministic sparse/dense activity, overlapping rules, window boundaries, log overflow and scale observation.
 
 Every ID must map to a named Rust test in the implementation. See `docs/planning/M06-003-reference-vectors.md` and `docs/planning/M06-003-benchmark-spec.md`.

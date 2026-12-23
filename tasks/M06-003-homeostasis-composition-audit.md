@@ -73,7 +73,7 @@ The following are proposals for Verifier review; none is accepted until Planning
 
 ## 7. Proposed reference-vector coverage (IDs not frozen)
 
-HC-001..028 are drafted in docs/planning/M06-003-reference-vectors.md. They cover analytic homeostasis values, window timing, population validation, transactional composition, event-log overflow, snapshot/migration, ablations and long-run determinism. MB-001..009 are drafted in docs/planning/M06-003-benchmark-spec.md. Both remain PROPOSED/UNFROZEN.
+HC-001..030 are drafted in docs/planning/M06-003-reference-vectors.md. They cover analytic homeostasis values, window timing, population validation, transactional composition, event-log overflow, snapshot/migration, ablations and long-run determinism. MB-001..009 are drafted in docs/planning/M06-003-benchmark-spec.md. Both remain PROPOSED/UNFROZEN.
 
 ## 8. Planning Gate acceptance
 
@@ -82,7 +82,7 @@ HC-001..028 are drafted in docs/planning/M06-003-reference-vectors.md. They cove
 - [ ] Cross-rule failure/atomicity semantics frozen; no silent partial commit.
 - [ ] Bounded event-log schema, capacity, eviction, dropped count, sequence overflow and snapshot/restore behavior frozen.
 - [ ] M05 persistence compatibility decision documented; no wire-format change without migration tests.
-- [ ] HC-001..028 reference vectors and numeric tolerances frozen.
+- [ ] HC-001..030 reference vectors and numeric tolerances frozen.
 - [ ] MB-001..009 benchmark fixtures and complexity/memory bounds frozen.
 - [ ] Deterministic benchmark fixture sizes, activity generation, event counts, hashes and throughput measurements frozen.
 - [ ] Four ablation modes have independent reference scenarios and expected outputs.

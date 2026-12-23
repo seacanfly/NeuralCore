@@ -34,6 +34,7 @@ Proposed constants (subject to Planning Verifier):
 - Apply only to existing incoming excitatory synapses; inhibitory edges remain unchanged.
 - Apply after STDP and Hebbian on the tenth step, then reset window counters.
 - Population is non-empty, sorted, duplicate-free and immutable; construction validates each generation-safe NeuronId against the bound graph. No implicit graph enumeration.
+- In Combined mode, all three rules must share one compatible weight interval: STDP w_min/w_max, Hebbian w_max and Homeostasis w_min/w_max must agree (default [0,2] nA). Coordinator construction rejects mismatches and any pre-existing graph weight outside the shared interval. This prevents one rule from producing a value that the next rule rejects.
 
 Analytic values for initial weight 1.0 nA:
 
@@ -56,7 +57,7 @@ It could affect neurons with no incoming excitatory edges, but requires mutable 
 Combined mode order: **STDP → Hebbian → Homeostasis**. All active rules consume the same complete duplicate-free spike set and SimStep. Homeostasis runs only at a completed 10-step boundary. Within each rule, updates sort by SynapseId; across rules, events follow rule order. Multiple updates to one edge form a continuous before/after chain.
 
 Preferred transaction: pure proposal/commit pipeline, not sequential calls to today's committing APIs:
-1. Validate graph identity, step, population, spikes, config and log counter capacity.
+1. Validate graph identity, step, population, spikes, config and log counter capacity. After the first processed step, require exact contiguous SimSteps (previous+1); the first step must equal graph.current_step. A gap is rejected before mutation.
 2. Obtain STDP proposal against current graph weights.
 3. Apply proposed weights to a deterministic in-memory overlay.
 4. Obtain Hebbian proposal against that overlay; update overlay.
@@ -98,6 +99,6 @@ This is an M06-driven, explicitly versioned M05 codec extension. It requires an 
 
 ## 7. Vectors, benchmark and Planning Gate
 
-HC-001..028 are proposed in docs/planning/M06-003-reference-vectors.md. HC-013 freezes one overlapping-rule arithmetic chain using an existing STDP trace snapshot, Hebbian co-activity and a homeostasis window boundary. MB-001..009 and deterministic generators are proposed in docs/planning/M06-003-benchmark-spec.md. Complexity target: O(E+P+L) per processed step (E traversed synapses, P population, L emitted events); no full graph clone and no unbounded event history. Benchmarks report throughput and memory, but no hardware-independent absolute ops/s target is imposed.
+HC-001..030 are proposed in docs/planning/M06-003-reference-vectors.md. HC-013 freezes one overlapping-rule arithmetic chain using an existing STDP trace snapshot, Hebbian co-activity and a homeostasis window boundary. MB-001..009 and deterministic generators are proposed in docs/planning/M06-003-benchmark-spec.md. Complexity target: O(E+P+L) per processed step (E traversed synapses, P population, L emitted events); no full graph clone and no unbounded event history. Benchmarks report throughput and memory, but no hardware-independent absolute ops/s target is imposed.
 
 Planning Gate requires acceptance of the formula/population, proposal/commit transaction, event schema/overflow, v3 migration, HC vectors/tolerances, MB fixtures/complexity, verification guide, read-only Planning Verifier PASS and Gate ACCEPTED. Until then ADR-023 remains PROPOSED and production code changes are prohibited.

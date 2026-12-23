@@ -34,5 +34,7 @@ Constants: W=10, target=0.2, eta=0.5, factor clamp [0.5,1.5], weight clamp [0,2.
 | HC-026 | Replay same fixture 100 times. | Identical event sequence, final weight/topology digests and snapshot bytes. |
 | HC-027 | Restore immediately after a completed window boundary. | Next window starts at zero counters; no duplicate/skipped update. |
 | HC-028 | Population member has no incoming excitatory edges. | Activity counted/snapshotted; no event or topology change. |
+| HC-029 | Combined mode uses mismatched STDP/Hebbian/Homeostasis weight bounds or graph contains an initial weight outside the shared interval. | Coordinator construction rejects before binding; graph remains unchanged. |
+| HC-030 | After first step, submit a skipped or non-consecutive SimStep (including overflow after u64::MAX). | Reject before mutation; no window count, trace, last-step or log change.
 
 Every HC ID must map to a named Rust test and the verification guide. HC-015 uses a naturally invalid later-rule precondition (e.g. Hebbian w_max below the overlaid STDP weight) to prove proposals do not partially commit. HC-016 may use an internal test-only graph commit seam; no production failpoint/environment backdoor.
