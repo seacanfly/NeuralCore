@@ -1,7 +1,7 @@
 use neuralcore::{
     HebbianConfig, HebbianEngine, HomeostasisConfig, HomeostasisEngine, LearningEventLog,
-    LearningRule, PlasticityCoordinator, PlasticityCoordinatorError, PlasticityMode,
-    SparseGraph, StdpConfig, StdpEngine, SynapsePolarity,
+    LearningRule, PlasticityCoordinator, PlasticityCoordinatorError, PlasticityMode, SparseGraph,
+    StdpConfig, StdpEngine, SynapsePolarity,
 };
 
 fn stdp() -> StdpEngine {
