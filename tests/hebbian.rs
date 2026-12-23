@@ -118,8 +118,7 @@ fn hebbian_002_same_step_coactivity_potentiates_existing_excitatory_edge() {
 
 #[test]
 fn hebbian_003_source_only_is_noop_but_target_only_depresses_incoming_weight() {
-    let (mut graph, source, target, edge) =
-        one_edge(SynapsePolarity::Excitatory, 0.5);
+    let (mut graph, source, target, edge) = one_edge(SynapsePolarity::Excitatory, 0.5);
     let unrelated = graph.add_neuron().unwrap();
     let mut engine = HebbianEngine::new(config()).unwrap();
 
