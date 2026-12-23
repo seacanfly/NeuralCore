@@ -5,12 +5,11 @@ mod homeostasis;
 mod stdp;
 
 pub use homeostasis::{
-    HomeostasisConfig, HomeostasisEngine, HomeostasisError, HomeostasisStepReport,
-    HomeostasisUpdateReason, HomeostasisWeightUpdate, LearningEventLogConfig,
-    DEFAULT_HOMEOSTASIS_FACTOR_MAX, DEFAULT_HOMEOSTASIS_FACTOR_MIN,
-    DEFAULT_HOMEOSTASIS_GAIN, DEFAULT_HOMEOSTASIS_WEIGHT_MAX_NA,
-    DEFAULT_LEARNING_EVENT_LOG_CAPACITY, DEFAULT_TARGET_RATE_PER_STEP,
-    HOMEOSTASIS_WINDOW_STEPS, MAX_LEARNING_EVENT_LOG_CAPACITY,
+    DEFAULT_HOMEOSTASIS_FACTOR_MAX, DEFAULT_HOMEOSTASIS_FACTOR_MIN, DEFAULT_HOMEOSTASIS_GAIN,
+    DEFAULT_HOMEOSTASIS_WEIGHT_MAX_NA, DEFAULT_LEARNING_EVENT_LOG_CAPACITY,
+    DEFAULT_TARGET_RATE_PER_STEP, HOMEOSTASIS_WINDOW_STEPS, HomeostasisConfig, HomeostasisEngine,
+    HomeostasisError, HomeostasisStepReport, HomeostasisUpdateReason, HomeostasisWeightUpdate,
+    LearningEventLogConfig, MAX_LEARNING_EVENT_LOG_CAPACITY,
 };
 
 pub use hebbian::{
