@@ -6,7 +6,7 @@
 - Created / updated: 2026-12-23
 - Milestone: M06 — Fixed-Topology Synaptic Plasticity
 - Risk level: R2
-- Status: READY FOR IMPLEMENTATION (Planning Gate ACCEPTED 2026-12-24; implementation not yet started)
+- Status: PLANNING GATE ACCEPTED — WAITING FOR PR #70 MERGE AND POST-MERGE CHECKS
 - Baseline branch and commit: main @ 66c8d39cf09cfffc39f2c5edfe972bcd81cc0db0
 - Planning branch: plan/M06-003-design-decisions-mainbase (PR #70); implementation branch will be created from live main after planning PR merge.
 - PR #66: merged at fdfe3121d3de030ca379edf562bb4ad24ecc3079 (initial M06-003 planning baseline).
@@ -88,9 +88,9 @@ HC-001..039 are drafted in docs/planning/M06-003-reference-vectors.md. They cove
 - [ ] Four ablation modes have independent reference scenarios and expected outputs.
 - [x] Self-contained planning verification guide and unique checkpoint complete; implementation-specific outputs remain reserved until implementation.
 - [x] Read-only Planning Verifier PASS WITH DISCLOSED SAME-MODEL / NO-SECOND-AGENT LIMITATION; Planning Gate decision recorded separately.
-- [ ] Exact-head Documentation CI and any applicable Rust CI pass before implementation branch is marked ready.
+- [ ] Final exact-head Documentation CI and Rust CI pass on Ubuntu and Windows before PR #70 merge; post-merge Rust/Documentation/Repository Backup pass before implementation branch creation.
 
-## 9. Implementation acceptance criteria (future; not authorized yet)
+## 9. Implementation acceptance criteria (frozen; implementation starts after PR merge)
 
 - [ ] Homeostasis rate measurements and weight changes match all frozen HC vectors.
 - [ ] Every weight remains finite and within the frozen [w_min, w_max] bounds.
@@ -123,17 +123,17 @@ After Planning Gate acceptance and implementation, the Owner should be able to r
 ## 13. Decision and authorization
 
 - Planning Gate: ACCEPTED after final exact-head Documentation CI and Rust CI PASS; see docs/gates/M06-003_PLANNING_GATE_REVIEW_2026-12-24.md.
-- Production implementation authorization: GRANTED for the frozen scope only.
-- Current authorization: implement M06-003 on a new feature branch using TDD; no changes to frozen STDP/Hebbian formulas, no topology mutation, and no scope expansion.
+- Production implementation authorization: conditional on PR #70 merge and post-merge Rust/Documentation/Repository Backup PASS.
+- Current authorization: documentation-only planning PR may be finalized; create the implementation branch only after the merge and post-merge checks. Then implement frozen scope using TDD; no changes to frozen STDP/Hebbian formulas, no topology mutation, and no scope expansion.
 - Owner approval required? NO for routine planning within the M06 roadmap; no external service, billing, credential or irreversible action is involved.
 
 ## 14. Completion report
 
-- Planning Gate: ACCEPTED (see gate record; final PR-head CI required and recorded there).
+- Planning Gate: ACCEPTED; final PR-head CI is the mandatory merge precondition recorded in the Gate document.
 - Implementation Gate: NOT STARTED.
 - Production code: none in the planning PR.
 - Planning tests: static specification review only; no M06-003 executable tests or benchmarks run.
-- Next single allowed action: after PR #70 is merged and post-merge CI/backup pass, create a fresh implementation branch from live main and begin TDD with HC-001.
+- Next single allowed action: finalize PR #70 exact-head CI, merge it, verify post-merge Rust/Documentation/Backup, then create a fresh implementation branch from live main and begin TDD with HC-001.
 
 
 ## 15. Additional planning constraints from repository contract review
