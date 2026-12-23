@@ -4,7 +4,7 @@
 
 ## 1. What this feature is intended to do
 
-The proposed Hebbian rule strengthens a directed excitatory synapse when its source and target neurons satisfy the frozen same-step co-activity condition. It is deliberately separate from M06-001 STDP, which uses the relative timing of pre/post spikes.
+The proposed binary Oja-style rule updates incoming excitatory synapses when the postsynaptic neuron spikes: a co-active presynaptic input strengthens toward the maximum, while an inactive input to that active target weakens. A source-only spike does not update the edge. It is deliberately separate from M06-001 STDP, which uses the relative timing of pre/post spikes.
 
 The rule does not establish semantic similarity, truth or causality. It only changes a numeric synaptic weight according to an explicit activity rule.
 
@@ -26,7 +26,7 @@ The implementation test suite is planned to verify:
 1. Same-step source/target co-activity strengthens only the eligible directed excitatory synapse.
 2. Source-only, target-only, unrelated and empty activity do not change weights.
 3. Repeated co-activity follows the frozen numeric reference and saturates within configured bounds.
-4. Incoming normalization (if retained by the accepted ADR) respects the per-target budget and has deterministic, explicit competitive effects.
+4. Incoming Oja-style postsynaptic normalization follows the accepted per-edge recurrence and has deterministic, explicit competitive effects.
 5. Invalid configuration, stale IDs, duplicate spikes, wrong steps and numeric overflow fail without partial graph mutation.
 6. Synapse topology, IDs, endpoints, polarity and delay remain unchanged.
 7. Disabled mode does not learn or retain latent activity.
