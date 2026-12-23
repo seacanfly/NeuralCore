@@ -125,6 +125,7 @@ pub struct PlasticityCoordinator {
 impl PlasticityCoordinator {
     pub fn new(
         mode: PlasticityMode,
+        graph: &SparseGraph,
         stdp: Option<StdpEngine>,
         hebbian: Option<HebbianEngine>,
         homeostasis: Option<HomeostasisEngine>,
@@ -147,6 +148,7 @@ impl PlasticityCoordinator {
         if !valid {
             return Err(PlasticityCoordinatorError::InvalidModeConfiguration);
         }
+        validate_combined_bounds(mode, graph, stdp.as_ref(), hebbian.as_ref(), homeostasis.as_ref())?;
         Ok(Self {
             mode,
             stdp,
@@ -170,34 +172,13 @@ impl PlasticityCoordinator {
         step: SimStep,
         spikes: &[NeuronId],
     ) -> Result<PlasticityStepReport, PlasticityCoordinatorError> {
-        if self.mode == PlasticityMode::Combined {
-            let stdp_config = self.stdp.as_ref().expect("mode validated").config();
-            let hebbian_config = self.hebbian.as_ref().expect("mode validated").config();
-            let homeostasis_config = self
-                .homeostasis
-                .as_ref()
-                .expect("mode validated")
-                .config();
-            if stdp_config.w_min_na != 0.0
-                || stdp_config.w_max_na != hebbian_config.w_max_na
-                || homeostasis_config.weight_min_na != 0.0
-                || homeostasis_config.weight_max_na != hebbian_config.w_max_na
-            {
-                return Err(PlasticityCoordinatorError::IncompatibleCombinedBounds);
-            }
-            for synapse in graph.all_synapses() {
-                if !synapse.weight_na.is_finite()
-                    || synapse.weight_na < 0.0
-                    || synapse.weight_na > hebbian_config.w_max_na
-                {
-                    return Err(
-                        PlasticityCoordinatorError::ExistingWeightOutsideCombinedBounds(
-                            synapse.id,
-                        ),
-                    );
-                }
-            }
-        }
+        validate_combined_bounds(
+            self.mode,
+            graph,
+            self.stdp.as_ref(),
+            self.hebbian.as_ref(),
+            self.homeostasis.as_ref(),
+        )?;
 
         // The staged graph shares the graph identity token, but all graph
         // weight mutations remain isolated until the final atomic batch.
@@ -319,4 +300,37 @@ impl PlasticityCoordinator {
             committed_weight_updates: final_weights.len(),
         })
     }
+}
+
+fn validate_combined_bounds(
+    mode: PlasticityMode,
+    graph: &SparseGraph,
+    stdp: Option<&StdpEngine>,
+    hebbian: Option<&HebbianEngine>,
+    homeostasis: Option<&HomeostasisEngine>,
+) -> Result<(), PlasticityCoordinatorError> {
+    if mode != PlasticityMode::Combined {
+        return Ok(());
+    }
+    let stdp_config = stdp.expect("mode validated").config();
+    let hebbian_config = hebbian.expect("mode validated").config();
+    let homeostasis_config = homeostasis.expect("mode validated").config();
+    if stdp_config.w_min_na != 0.0
+        || stdp_config.w_max_na != hebbian_config.w_max_na
+        || homeostasis_config.weight_min_na != 0.0
+        || homeostasis_config.weight_max_na != hebbian_config.w_max_na
+    {
+        return Err(PlasticityCoordinatorError::IncompatibleCombinedBounds);
+    }
+    for synapse in graph.all_synapses() {
+        if !synapse.weight_na.is_finite()
+            || synapse.weight_na < 0.0
+            || synapse.weight_na > hebbian_config.w_max_na
+        {
+            return Err(PlasticityCoordinatorError::ExistingWeightOutsideCombinedBounds(
+                synapse.id,
+            ));
+        }
+    }
+    Ok(())
 }
