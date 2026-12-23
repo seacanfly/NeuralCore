@@ -167,7 +167,7 @@ The exact formulas, parameter values, reference numbers, tolerances and final te
 - Commit hash: pending.
 - Tests run and results: pending.
 - Known limitations: no semantic inference; no homeostasis or rule composition; no production implementation before Planning Gate.
-- Ledger/status files updated: NO (planning work in progress).
+- Ledger/status files updated: YES (engineering evidence and feature catalog updated on planning branch).
 - Gate review required: YES.
-- Workstream checkpoint updated and pushed: YES (initial checkpoint ff2acee507b8e2dcc4ffad796e12f793f79a91f7).
-- Exact last durable checkpoint commit: ff2acee507b8e2dcc4ffad796e12f793f79a91f7.
+- Workstream checkpoint updated and pushed: YES (latest checkpoint commit to be refreshed after final planning slice).
+- Exact last durable checkpoint commit: see live workstreams/M06-002.md; refresh after final planning slice.
