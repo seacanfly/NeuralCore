@@ -1,6 +1,6 @@
 # ADR-023 — Activity Homeostasis, Rule Composition and Bounded Learning Events
 
-- Status: PROPOSED — Planning Gate NOT ACCEPTED.
+- Status: ACCEPTED — M06-003 Planning Gate accepted 2026-12-24; implementation remains subject to the frozen scope and Implementation Gate.
 - Date: 2026-12-23.
 - Milestone: M06 — Fixed-Topology Synaptic Plasticity.
 - Task: M06-003.
@@ -105,7 +105,7 @@ HC-001..039 are proposed in docs/planning/M06-003-reference-vectors.md. HC-013 f
 Planning Gate requires acceptance of the formula/population, proposal/commit transaction, event schema/overflow, v3 migration, HC vectors/tolerances, MB fixtures/complexity, verification guide, read-only Planning Verifier PASS and Gate ACCEPTED. Until then ADR-023 remains PROPOSED and production code changes are prohibited.
 
 
-## 8. Verifier clarifications required before Planning Gate
+## 8. Verifier clarifications incorporated into the accepted design
 
 - Window alignment is call-count based: the first successful call is the first step of a window, regardless of the numeric SimStep value. Ten consecutive successful calls close one window. Snapshot state must make the partial-window start and processed-call count unambiguous.
 - A fixed population is revalidated against the live graph on each call; graph identity alone does not detect removal/reuse of a NeuronId in the same graph.
