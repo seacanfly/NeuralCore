@@ -25,12 +25,12 @@ These values are proposed fixtures, not accepted production defaults. The candid
 
 ### 2.1 Repeated co-activity and soft saturation
 
-For one directed excitatory edge with initial normalized weight u_0 = 0.5, eta = 0.25 and w_max = 1.0 nA, each same-step source/target co-activity applies:
+For one directed excitatory edge with initial normalized weight \(u_0=0.5\), \(\eta=0.25\) and \(w_{\max}=1.0\) nA, each same-step source/target co-activity applies:
 
-\n\\[
-u_{n+1}=u_n+0.25(1-u_n),\\qquad
+\[
+u_{n+1}=u_n+0.25(1-u_n),\qquad
 u_n=1-(1-u_0)(0.75)^n
-\\]
+\]
 
 | Co-active target steps | Expected weight (nA) |
 |---:|---:|
@@ -41,21 +41,23 @@ u_n=1-(1-u_0)(0.75)^n
 | 4 | 0.841796875 |
 | 5 | 0.88134765625 |
 
-The weight approaches w_max without exceeding it. Source-only activity does not update the edge.
+The weight approaches \(w_{\max}\) without exceeding it. Source-only activity does not update the edge.
 
 ### 2.2 Postsynaptic-only normalization
 
 For two incoming excitatory edges to one target:
 - edge A: 0.8 nA; its source spikes with the target;
 - edge B: 0.6 nA; its source does not spike;
-- w_max = 1.0 nA;
-- eta = 0.25.
+- \(w_{\max}=1.0\) nA;
+- \(\eta=0.25\).
 
 Candidate Oja-style updates:
-- A: 0.8 + 0.25 × (1.0 - 0.8) = 0.85 nA;
-- B: 0.6 - 0.25 × 0.6 = 0.45 nA.
+- A: \(0.8+0.25(1.0-0.8)=0.85\) nA;
+- B: \(0.6-0.25(0.6)=0.45\) nA.
 
 A co-active input strengthens while an inactive input to the active target weakens. The rule does not impose a total incoming L1 budget; it normalizes each eligible weight independently.
+
+
 ## 3. Required vectors
 
 | Vector | Input / condition | Expected result |
