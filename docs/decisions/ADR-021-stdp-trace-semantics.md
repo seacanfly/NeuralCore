@@ -1,6 +1,6 @@
 # ADR-021 — Deterministic Pair-Based STDP Trace Semantics
 
-- Status: ACCEPTED by M06-001 Planning Gate on reviewed planning head e277a8fe1e2a3d17ae5be987fa07fcd5eb66ddf8; exact-head Documentation CI #51136774886 and Rust CI #51136774850 PASS. Source implementation remains locked until planning PR #62 is merged and final exact-head checks pass.
+- Status: ACCEPTED by M06-001 Planning Gate on reviewed planning head e277a8fe1e2a3d17ae5be987fa07fcd5eb66ddf8; exact-head Documentation CI #51136774886 and Rust CI #51136774850 PASS. Planning PR #62 merged as 104500b2188c30b5e1b4a10811fedecca4645ecc; implementation proceeds on feat/M06-001-stdp-trace-engine.
 - Date: 2026-12-23.
 - Task: M06-001.
 - Dependencies: M03 fixed-topology graph/synapse/event scheduler ACCEPTED; M05 Aggregate Gate ACCEPTED.
@@ -84,10 +84,10 @@ Therefore:
 
 ### 5. Complete-step transaction
 
-- Build the touched-synapse set in stable SynapseId order.
+- Iterate all live synapses in stable SynapseId order so every trace is advanced to the current step; only synapses incident to a spiking neuron produce weight-update records.
 - Compute candidate trace state and weight updates in temporary memory.
 - Validate every target ID, duplicate, finite weight and configured bound before graph mutation.
-- SparseGraph receives one atomic batch weight update; it validates all entries before applying any and increments graph mutation revision once.
+- SparseGraph receives one atomic batch weight update; it validates all entries before applying any and increments graph mutation revision once if at least one weight actually changes. Empty or all-no-op batches do not advance the revision.
 - Commit the engine's new trace state only after the graph batch succeeds.
 - On any error, graph weights and engine traces remain unchanged.
 - Already scheduled delayed events retain the signed current captured when scheduled; STDP affects future scheduling only.
@@ -102,9 +102,10 @@ Therefore:
 ### 7. Snapshot DTO
 
 - Provide a deterministic, versioned StdpEngineSnapshot DTO.
-- It contains schema version, config, enabled state, last processed step and sorted trace entries keyed by SynapseId slot+generation.
+- It contains schema version 2, config, enabled state, traces_initialized state, last processed step and sorted trace entries keyed by SynapseId slot+generation.
 - Restore validates config, finite/non-negative traces, monotonic step relationships, sorted/unique IDs and exact live SynapseId generation in the target graph.
-- Missing trace entry means a zero trace; stale/deleted/reused IDs are rejected.
+- After the first processed step, the snapshot must contain exactly one trace entry for every live synapse; a missing or extra entry is invalid. A never-processed engine or an engine disabled/re-enabled but not yet processed in enabled mode may have no entries; traces_initialized distinguishes this state from a fully initialized empty graph.
+- Runtime engine state is bound to the graph instance on first successful process; restore binds to the target graph instance, preventing accidental reuse with another graph that happens to have matching local IDs.
 - This DTO is suitable as a module-state package payload but M06-001 does not change M05 SnapshotCodec bytes or claim durable host integration.
 
 ### 8. Numeric determinism

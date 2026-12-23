@@ -3,7 +3,7 @@
 - Task ID: M06-001
 - Milestone: M06 — Fixed-Topology Synaptic Plasticity
 - Risk level: R2
-- Planning status: PLANNING GATE ACCEPTED; source implementation remains locked until planning PR #62 is merged and final exact-head checks pass.
+- Implementation status: IMPLEMENTATION GATE ACCEPTED; planning PR #62 merged as 104500b2188c30b5e1b4a10811fedecca4645ecc; implementation PR #63 is Draft pending final exact-head CI and merge.
 - Requirements: FR-005 (STDP foundation); NFR-001 deterministic state transitions; NFR-002 numerical validity; NFR-003 bounded work/state; NFR-006 observability.
 - Dependencies: M03 graph/synapse/event scheduler ACCEPTED; M05 aggregate persistence/snapshot/recovery/migration Gate ACCEPTED.
 - Planning branch: plan/M06-001-stdp-trace-engine.
@@ -58,9 +58,9 @@ Explicitly excluded:
 - changes to M05 snapshot wire bytes or M05 golden fingerprints;
 - claims that weight adaptation alone proves semantic learning.
 
-## 4. Frozen STDP semantics for Planning Gate review
+## 4. Accepted and frozen STDP semantics
 
-The implementation proposal uses discrete simulation steps (SimStep), not wall-clock timestamps. process_step requires step == graph.current_step() and strictly advances the engine's last processed step; the host calls it after all schedule_spike calls for that step and before drain_due(step+1).
+The implementation uses discrete simulation steps (SimStep), not wall-clock timestamps. process_step requires step == graph.current_step() and strictly advances the engine's last processed step; the host calls it after all schedule_spike calls for that step and before drain_due(step+1).
 
 For each synapse, maintain:
 - pre_trace and post_trace (finite, non-negative f64);
@@ -96,24 +96,24 @@ Weight rule:
 - tau_pre_steps and tau_post_steps are finite and strictly positive;
 - weight magnitude changes only; polarity and delay are preserved for excitatory and inhibitory synapses alike.
 
-Enable/disable proposal:
+Enable/disable semantics:
 - disabling plasticity clears all accumulated traces and produces no weight updates;
 - while disabled, steps may advance but no traces are accumulated;
 - re-enabling starts with empty traces, preventing latent pre-disable spikes from producing post-enable updates.
 
-Transaction proposal:
+Transaction contract:
 - compute all trace and weight changes in temporary state;
 - validate all target SynapseIds and all new weights before mutating the graph;
-- apply the batch atomically and increment graph mutation revision once;
+- apply the batch atomically and increment graph mutation revision once only if one or more weights actually change;
 - commit the new trace state only after the graph batch succeeds;
 - on any error, both graph weights and STDP trace state remain unchanged.
 
-Persistence proposal:
-- expose a versioned, deterministic StdpEngineSnapshot DTO containing config identity, enabled state, last processed step and sorted per-synapse trace entries;
-- strict restore validates every referenced SynapseId against the target graph and rejects duplicate, stale, non-finite or negative trace state;
-- this DTO is a module-state payload candidate; M06-001 does not alter M05 SnapshotCodec bytes or claim durable host integration.
+Trace snapshot DTO contract:
+- expose a versioned, deterministic StdpEngineSnapshot DTO containing config identity, enabled state, traces_initialized state, last processed step and sorted per-synapse trace entries;
+- strict restore validates every referenced SynapseId against the target graph and rejects duplicate, stale, missing/extra, non-finite or negative trace state; after the first processed step there is exactly one entry per live synapse;
+- schema-v2 uses traces_initialized to distinguish an initialized empty graph from a disabled/re-enabled engine that has not yet processed an enabled step; this DTO is a module-state payload candidate, and M06-001 does not alter M05 SnapshotCodec bytes or claim durable host integration.
 
-These are proposed planning decisions and become frozen only after ADR-021, vectors and the Planning Gate are accepted.
+These semantics were frozen by accepted ADR-021, STDP-001..022 vectors and M06-001 Planning Gate; implementation and tests are required to preserve them.
 
 ## 5. Required test vectors
 
@@ -173,9 +173,12 @@ Dedicated benchmark: benches/stdp_baseline.rs.
 
 ## 9. Planning evidence
 
-- ADR-021: docs/decisions/ADR-021-stdp-trace-semantics.md (PROPOSED).
-- Reference vectors: docs/benchmarks/M06-001-stdp-trace-vectors.md STDP-001..022 (PROPOSED).
-- Benchmark specification: docs/benchmarks/M06-001-stdp-trace-benchmark.md v0.1.0 (PROPOSED).
+- ADR-021: docs/decisions/ADR-021-stdp-trace-semantics.md (ACCEPTED).
+- Reference vectors: docs/benchmarks/M06-001-stdp-trace-vectors.md STDP-001..022 (FROZEN; all 22 mapped to tests/stdp.rs).
+- Benchmark specification: docs/benchmarks/M06-001-stdp-trace-benchmark.md v0.1.0 (FROZEN; benches/stdp_baseline.rs registered in CI).
 - Planning Verifier: docs/gates/M06-001_PLANNING_VERIFIER_REVIEW_2026-12-23.md — PASS WITH EXECUTION-INDEPENDENCE LIMITATION.
-- Planning Gate record: docs/gates/M06-001_PLANNING_GATE_REVIEW_2026-12-23.md — pending exact-head Documentation CI.
-- Planning Gate ACCEPTED on exact head e277a8fe1e2a3d17ae5be987fa07fcd5eb66ddf8; Documentation CI #51136774886 and Rust CI #51136774850 PASS. Source implementation remains locked until planning PR #62 merge.
+- Implementation Verifier: docs/gates/M06-001_IMPLEMENTATION_VERIFIER_REVIEW_2026-12-23.md — PASS WITH DISCLOSED SAME-MODEL LIMITATION.
+- Implementation Gate: docs/gates/M06-001_IMPLEMENTATION_GATE_REVIEW_2026-12-23.md — ACCEPTED; PR #63 remains Draft until final exact-head Rust/Docs CI.
+- Planning Gate record: docs/gates/M06-001_PLANNING_GATE_REVIEW_2026-12-23.md — ACCEPTED.
+- Planning Gate ACCEPTED; planning PR #62 merged as 104500b2188c30b5e1b4a10811fedecca4645ecc.
+- Implementation Gate ACCEPTED on reviewed code head 65aee78c4b0dfe0afb271be79abea0de9481c243; Rust CI #51159590480 and Docs CI #51159590356 PASS; final Gate/checkpoint exact-head CI remains required before PR #63 merge.

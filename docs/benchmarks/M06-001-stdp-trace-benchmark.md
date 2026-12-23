@@ -1,7 +1,7 @@
 # M06-001 STDP Benchmark Specification
 
 - Version: 0.1.0.
-- Status: FROZEN for implementation after M06-001 Planning Gate ACCEPTED; benchmark NOT RUN until implementation PR exact-head CI passes.
+- Status: FROZEN; implementation benchmark executed successfully on Ubuntu 24.04 and Windows 2025 in Rust CI #51159590480 (schema-v2 trace snapshots).
 - Task: M06-001.
 - Benchmark: benches/stdp_baseline.rs.
 - Purpose: measure deterministic per-step STDP update cost and state growth, not biological learning quality.
@@ -54,7 +54,33 @@ UTF-8 text with LF line endings and no locale-dependent formatting:
 - Fixture generation and graph construction are excluded from timed regions.
 - No filesystem persistence, host activation or module loading is included.
 
-## 5. Interpretation
+## 5. Observed CI results
+
+- Exact source/test/benchmark head: \`65aee78c4b0dfe0afb271be79abea0de9481c243\`.
+- Rust CI: [run #51159590480](https://github.com/seacanfly/NeuralCore/actions/runs/51159590480), Ubuntu 24.04 and Windows 2025 both PASS, including all 9 fixture hash/count assertions, deterministic replay checks, topology preservation and the complete benchmark matrix.
+- Documentation CI: [run #51159590356](https://github.com/seacanfly/NeuralCore/actions/runs/51159590356), Ubuntu and Windows both PASS.
+- Toolchain on both runners: rustc 1.100.1 (20ddd0171 2026-11-25), cargo 1.100.1 (3acc79c0c 2026-11-05).
+- Linux runner: AMD EPYC 7763 64-Core Processor; total RAM 16,760,315,904 bytes.
+- Windows runner: AMD EPYC 7763 64-Core Processor; total RAM 17,174,360,064 bytes.
+- Seed printed by harness: 1,398,031,440 (0x53544450); 5 warm-up and 100 measured steps per fixture.
+- All nine input fixture hashes and event counts matched the frozen table in §3.
+- Final topology hashes were identical before/after learning; final state digests (including the schema-v2 \`traces_initialized\` bit) were identical between Linux and Windows and repeated same-platform runs.
+
+| Synapses | Density | Linux p50 / p95 ms | Linux events/s | Windows p50 / p95 ms | Windows events/s | Final state SHA-256 |
+|---:|---:|---:|---:|---:|---:|---|
+| 1,000 | 1% | 0.188291 / 0.213168 | 53,019 | 0.202600 / 0.247100 | 47,823 | \`7414518648da78d9f8782095462487c90bc09abf0dcf73f70018a2c00bd3d4f9\` |
+| 1,000 | 10% | 0.294609 / 0.310068 | 337,145 | 0.344900 / 0.437000 | 279,240 | \`ba385064ecbf84422f27ea99c2b4bf7a8cc7e967aad309ff75ce56027a82a61\` |
+| 1,000 | 50% | 0.607032 / 0.752434 | 808,712 | 0.792500 / 0.851400 | 625,807 | \`dfa77cc3cd7fa8c05eda0f3a1159ddf4fe74da57ef2e0aa57da850d781e7e3e7\` |
+| 10,000 | 1% | 2.144649 / 2.537742 | 45,019 | 2.410600 / 2.809900 | 40,545 | \`fe41042602f67202e27f9682d2dfe6e65d57d29edd554b812fd654802010a160\` |
+| 10,000 | 10% | 3.378431 / 3.551664 | 294,313 | 3.866600 / 4.257900 | 256,714 | \`a4a0e677a76aa19e2241221146cb6c433c0462a47948083a6273080f762649f7\` |
+| 10,000 | 50% | 6.679207 / 6.922881 | 744,050 | 8.517700 / 9.029000 | 584,308 | \`25cb4758d6bfe132657df2bc88eb368fbe63b88089c7c5d3715c0276289efe3f\` |
+| 100,000 | 1% | 27.208495 / 28.584210 | 36,552 | 31.883100 / 33.833400 | 30,947 | \`6b2eeac3aead06d9e6d0fa12560ca2cdb180f41721431adf1592b7e951a95756\` |
+| 100,000 | 10% | 45.625790 / 49.865495 | 217,088 | 54.668600 / 60.220800 | 181,906 | \`170afb6311dda50a05d9db5092df81f7ff56cceb5adffb66d042bc96d9d8978d\` |
+| 100,000 | 50% | 92.674679 / 96.688916 | 538,536 | 118.579700 / 124.565200 | 419,668 | \`937806f49be31e87ed7a6943f05d2cf274b45057948c8cd00517dac3ab946aef\` |
+
+Throughput is measured spike events divided by the actual summed wall time of the 100 measured steps (not inferred from p50). These are hosted CI runner observations, not production hardware guarantees or a performance SLA.
+
+## 6. Interpretation
 
 - This is an informational systems benchmark, not an ML quality benchmark.
 - No absolute latency SLA is defined before real production workloads and target hardware exist.

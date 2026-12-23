@@ -101,5 +101,8 @@ jobs:
       - name: Run informational runtime state migration benchmark
         run: cargo bench --bench runtime_state_migration_baseline --locked
 
+      - name: Run informational STDP benchmark
+        run: cargo bench --bench stdp_baseline --locked
+
       - name: Run informational durable snapshot-store benchmark
         run: cargo bench --bench persistence_store_baseline --locked

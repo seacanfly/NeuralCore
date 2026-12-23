@@ -176,6 +176,7 @@ pub enum GraphError {
     StaleNeuronId(NeuronId),
     StaleSynapseId(SynapseId),
     DuplicateSynapse { source: NeuronId, target: NeuronId },
+    DuplicateSynapseWeightUpdate(SynapseId),
     InvalidWeight,
     InvalidDelay,
     DuplicateSpikeEmission { source: NeuronId, step: SimStep },
@@ -197,6 +198,9 @@ impl Display for GraphError {
                     formatter,
                     "duplicate directed synapse {source:?} -> {target:?}"
                 )
+            }
+            Self::DuplicateSynapseWeightUpdate(id) => {
+                write!(formatter, "duplicate weight update for synapse {id:?}")
             }
             Self::InvalidWeight => {
                 write!(formatter, "synapse weight must be finite and non-negative")

@@ -1,7 +1,7 @@
 # M06-001 STDP Reference Vectors — STDP-001..022
 
 - Version: 0.1.0.
-- Status: FROZEN FOR IMPLEMENTATION after M06-001 Planning Gate ACCEPTED; source implementation remains gated on planning PR #62 merge and final exact-head CI.
+- Status: FROZEN FOR IMPLEMENTATION; planning PR #62 merged as 104500b2188c30b5e1b4a10811fedecca4645ecc.
 - Task: M06-001.
 - ADR: docs/decisions/ADR-021-stdp-trace-semantics.md.
 - Numeric comparison: absolute tolerance 1e-12 for f64 reference values.
@@ -72,11 +72,35 @@ For a single post spike followed by a pre spike after delta steps:
 
 - Source graph topology and IDs are unchanged.
 - A failed step changes neither graph weights nor engine trace state.
-- Graph revision increments once for a successful non-empty batch and not at all for an empty batch.
+- Graph revision increments once if a successful batch changes one or more weights; empty or all-no-op batches do not advance the revision.
 - The STDP snapshot is sorted by (synapse slot, generation), contains no duplicate ID and rejects unknown fields/versions.
 - Already scheduled events retain the signed current captured at schedule time; updated weights apply only to future scheduling.
 - Self-loop synapses are supported; first same-step event has zero delta and increments both traces.
 
-## 5. Executable mapping requirement
+## 5. Executable test mapping
 
-Before implementation, every STDP-001..022 vector must be mapped to at least one named test in tests/stdp.rs. The Planning Gate must reject an incomplete mapping.
+| Vector | Executable test in tests/stdp.rs |
+|---|---|
+| STDP-001 | stdp_001_validates_finite_config_and_parameter_boundaries |
+| STDP-002 | stdp_002_causal_pre_before_post_matches_analytic_reference |
+| STDP-003 | stdp_003_anti_causal_post_before_pre_matches_analytic_reference |
+| STDP-004 | stdp_004_same_step_zero_lag_pair_is_neutral; stdp_self_loop_same_step_spike_updates_both_traces_without_pair_delta |
+| STDP-005 | stdp_005_pre_trace_decay_matches_all_frozen_time_deltas |
+| STDP-006 | stdp_006_post_trace_decay_matches_all_frozen_time_deltas |
+| STDP-007 | stdp_007_all_same_step_contributions_use_prior_decayed_traces |
+| STDP-008 | stdp_008_multiple_synapses_are_reported_in_stable_id_order |
+| STDP-009 | stdp_009_weights_clamp_at_both_configured_bounds |
+| STDP-010 | stdp_001_validates_finite_config_and_parameter_boundaries; stdp_010_invalid_numeric_state_fails_without_mutation; stdp_010_computed_overflow_is_rejected_before_graph_or_trace_commit; stdp_snapshot_rejects_invalid_version_duplicate_and_nonfinite_trace |
+| STDP-011 | stdp_011_polarity_and_delay_are_preserved_for_both_synapse_types; stdp_scheduler_keeps_already_queued_current_after_weight_update |
+| STDP-012 | stdp_012_topology_and_generation_safe_synapse_ids_remain_unchanged; stdp_engine_rejects_a_different_graph_instance_with_matching_local_ids |
+| STDP-013 | stdp_013_duplicate_neuron_spikes_are_rejected_before_mutation |
+| STDP-014 | stdp_014_step_mismatch_and_repeated_processing_are_rejected (includes restored same-step repeat) |
+| STDP-015 | stdp_015_disable_clears_traces_and_prevents_latent_learning |
+| STDP-016 | stdp_016_failed_step_preserves_all_weights_and_engine_trace_state; atomic_weight_batch_validates_every_entry_before_mutation (src/graph/sparse.rs unit test) |
+| STDP-017 | stdp_017_fixed_sequence_replay_is_bit_deterministic |
+| STDP-018 | stdp_018_snapshot_restore_continuation_is_equivalent; stdp_snapshot_rejects_invalid_version_duplicate_and_nonfinite_trace (includes missing live-synapse entry); stdp_snapshot_after_reenable_before_next_enabled_step_restores_empty_trace_state |
+| STDP-019 | stdp_019_restore_rejects_stale_deleted_synapse_trace_entries |
+| STDP-020 | stdp_020_empty_spike_set_advances_trace_bookkeeping_without_weight_change (empty and unrelated-spike/no-eligible cases) |
+| STDP-021 | stdp_021_tiny_tau_and_extreme_decay_remain_finite (including SimStep overflow boundary) |
+| STDP-022 | stdp_022_long_run_keeps_weights_and_traces_bounded_and_topology_fixed |
+
