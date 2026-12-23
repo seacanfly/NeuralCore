@@ -104,5 +104,8 @@ jobs:
       - name: Run informational STDP benchmark
         run: cargo bench --bench stdp_baseline --locked
 
+      - name: Run informational Hebbian benchmark
+        run: cargo bench --bench hebbian_baseline --locked
+
       - name: Run informational durable snapshot-store benchmark
         run: cargo bench --bench persistence_store_baseline --locked
