@@ -124,3 +124,232 @@ impl LearningEventLogConfig {
         Ok(())
     }
 }
+
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
+
+use crate::domain::{GraphError, NeuronId, SimStep, SynapseId, SynapsePolarity};
+use crate::graph::SparseGraph;
+
+/// Reason for an actual homeostatic synaptic weight change.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HomeostasisUpdateReason {
+    BelowTargetPotentiation,
+    AboveTargetDepression,
+}
+
+/// One changed excitatory synapse, ordered by SynapseId.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct HomeostasisWeightUpdate {
+    pub synapse_id: SynapseId,
+    pub old_weight_na: f64,
+    pub new_weight_na: f64,
+    pub delta_na: f64,
+    pub reason: HomeostasisUpdateReason,
+}
+
+/// Result of one successfully processed homeostasis call.
+#[derive(Debug, Clone, PartialEq)]
+pub struct HomeostasisStepReport {
+    pub step: SimStep,
+    pub population_size: usize,
+    pub processed_calls_in_window: u32,
+    pub window_completed: bool,
+    pub weight_updates: Vec<HomeostasisWeightUpdate>,
+}
+
+/// Stateful fixed-population, fixed-window homeostatic controller.
+#[derive(Debug)]
+pub struct HomeostasisEngine {
+    config: HomeostasisConfig,
+    population: Vec<NeuronId>,
+    spike_counts: BTreeMap<NeuronId, u32>,
+    processed_calls_in_window: u32,
+    last_processed_step: Option<SimStep>,
+    graph_identity: Option<Arc<u8>>,
+}
+
+impl HomeostasisEngine {
+    /// Bind an immutable, non-empty population to a live graph.
+    pub fn new(
+        config: HomeostasisConfig,
+        mut population: Vec<NeuronId>,
+        graph: &SparseGraph,
+    ) -> Result<Self, HomeostasisError> {
+        config.validate()?;
+        if population.is_empty() {
+            return Err(HomeostasisError::InvalidPopulation);
+        }
+        population.sort_unstable();
+        if population.windows(2).any(|pair| pair[0] == pair[1]) {
+            return Err(HomeostasisError::InvalidPopulation);
+        }
+        for neuron_id in &population {
+            graph.query_neuron(*neuron_id)?;
+        }
+        let spike_counts = population.iter().copied().map(|id| (id, 0)).collect();
+        Ok(Self {
+            config,
+            population,
+            spike_counts,
+            processed_calls_in_window: 0,
+            last_processed_step: None,
+            graph_identity: Some(graph.identity_token()),
+        })
+    }
+
+    pub fn config(&self) -> HomeostasisConfig {
+        self.config
+    }
+
+    pub fn population(&self) -> &[NeuronId] {
+        &self.population
+    }
+
+    pub fn processed_calls_in_window(&self) -> u32 {
+        self.processed_calls_in_window
+    }
+
+    pub fn spike_count(&self, neuron_id: NeuronId) -> Option<u32> {
+        self.spike_counts.get(&neuron_id).copied()
+    }
+
+    pub fn last_processed_step(&self) -> Option<SimStep> {
+        self.last_processed_step
+    }
+
+    /// Process one complete spike set. State and graph weights commit only after
+    /// all validation, arithmetic and the single atomic graph batch succeed.
+    pub fn process_step(
+        &mut self,
+        graph: &mut SparseGraph,
+        step: SimStep,
+        spikes: &[NeuronId],
+    ) -> Result<HomeostasisStepReport, HomeostasisError> {
+        let graph_identity = graph.identity_token();
+        if self
+            .graph_identity
+            .as_ref()
+            .is_some_and(|bound| !Arc::ptr_eq(bound, &graph_identity))
+        {
+            return Err(HomeostasisError::GraphIdentityMismatch);
+        }
+
+        let graph_step = graph.current_step();
+        if graph_step != step {
+            return Err(HomeostasisError::StepMismatch {
+                expected: graph_step,
+                actual: step,
+            });
+        }
+        if let Some(last) = self.last_processed_step {
+            let expected_value = last.value().checked_add(1).ok_or(HomeostasisError::StepOverflow)?;
+            let expected = SimStep::new(expected_value);
+            if step != expected {
+                return Err(HomeostasisError::StepNotContiguous {
+                    expected,
+                    actual: step,
+                });
+            }
+        }
+
+        let mut spike_set = BTreeSet::new();
+        for neuron_id in spikes {
+            if !spike_set.insert(*neuron_id) {
+                return Err(HomeostasisError::DuplicateSpike(*neuron_id));
+            }
+            graph.query_neuron(*neuron_id)?;
+        }
+        // Revalidate every immutable population handle on every call. Graph
+        // identity alone cannot detect same-graph removal and slot reuse.
+        for neuron_id in &self.population {
+            graph.query_neuron(*neuron_id)?;
+        }
+
+        let mut next_spike_counts = self.spike_counts.clone();
+        for neuron_id in &spike_set {
+            if let Some(count) = next_spike_counts.get_mut(neuron_id) {
+                *count = count.checked_add(1).ok_or(HomeostasisError::CounterOverflow)?;
+            }
+        }
+        let next_calls = self
+            .processed_calls_in_window
+            .checked_add(1)
+            .ok_or(HomeostasisError::CounterOverflow)?;
+        let window_completed = next_calls == HOMEOSTASIS_WINDOW_STEPS;
+        let mut weight_updates = Vec::new();
+
+        if window_completed {
+            for target in &self.population {
+                let spike_count = *next_spike_counts
+                    .get(target)
+                    .ok_or(HomeostasisError::InvalidPopulation)?;
+                let rate = f64::from(spike_count) / f64::from(HOMEOSTASIS_WINDOW_STEPS);
+                let raw_factor = 1.0 + self.config.gain * (self.config.target_rate_per_step - rate);
+                if !rate.is_finite() || !raw_factor.is_finite() {
+                    return Err(HomeostasisError::NumericalFailure);
+                }
+                let factor = raw_factor.clamp(self.config.factor_min, self.config.factor_max);
+                for synapse in graph.incoming_synapses(*target)? {
+                    if synapse.polarity != SynapsePolarity::Excitatory {
+                        continue;
+                    }
+                    let old_weight_na = synapse.weight_na;
+                    if !old_weight_na.is_finite()
+                        || old_weight_na < self.config.weight_min_na
+                        || old_weight_na > self.config.weight_max_na
+                    {
+                        return Err(HomeostasisError::WeightOutsideBounds(synapse.id));
+                    }
+                    let raw_weight = factor * old_weight_na;
+                    if !raw_weight.is_finite() {
+                        return Err(HomeostasisError::NumericalFailure);
+                    }
+                    let new_weight_na = raw_weight.clamp(
+                        self.config.weight_min_na,
+                        self.config.weight_max_na,
+                    );
+                    if new_weight_na != old_weight_na {
+                        weight_updates.push(HomeostasisWeightUpdate {
+                            synapse_id: synapse.id,
+                            old_weight_na,
+                            new_weight_na,
+                            delta_na: new_weight_na - old_weight_na,
+                            reason: if rate < self.config.target_rate_per_step {
+                                HomeostasisUpdateReason::BelowTargetPotentiation
+                            } else {
+                                HomeostasisUpdateReason::AboveTargetDepression
+                            },
+                        });
+                    }
+                }
+            }
+            weight_updates.sort_by_key(|update| update.synapse_id);
+        }
+
+        let graph_updates = weight_updates
+            .iter()
+            .map(|update| (update.synapse_id, update.new_weight_na))
+            .collect::<Vec<_>>();
+        graph.update_synapse_weights_atomic(&graph_updates)?;
+
+        if window_completed {
+            next_spike_counts.values_mut().for_each(|count| *count = 0);
+            self.processed_calls_in_window = 0;
+        } else {
+            self.processed_calls_in_window = next_calls;
+        }
+        self.spike_counts = next_spike_counts;
+        self.last_processed_step = Some(step);
+        self.graph_identity = Some(graph_identity);
+
+        Ok(HomeostasisStepReport {
+            step,
+            population_size: self.population.len(),
+            processed_calls_in_window: self.processed_calls_in_window,
+            window_completed,
+            weight_updates,
+        })
+    }
+}
