@@ -154,15 +154,12 @@ fn hc_037_requires_exact_zero_to_wmax_combined_weight_interval() {
     )
     .unwrap();
     let positive_stdp_min = StdpEngine::new(StdpConfig {
+        a_plus_na: 0.1,
+        a_minus_na: 0.12,
+        tau_pre_steps: 20.0,
+        tau_post_steps: 25.0,
         w_min_na: 0.1,
-        ..StdpConfig {
-            a_plus_na: 0.1,
-            a_minus_na: 0.12,
-            tau_pre_steps: 20.0,
-            tau_post_steps: 25.0,
-            w_min_na: 0.0,
-            w_max_na: 2.0,
-        }
+        w_max_na: 2.0,
     })
     .unwrap();
     assert!(matches!(
