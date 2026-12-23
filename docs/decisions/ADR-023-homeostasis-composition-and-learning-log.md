@@ -24,10 +24,11 @@ Measure a fixed, explicit population and scale each member's existing incoming e
 This fits the existing graph/plasticity boundary, preserves fixed topology, and composes with STDP/Hebbian. A population member with no incoming excitatory edge can be measured but cannot be corrected; record this limitation rather than silently adding intrinsic adaptation.
 
 Proposed constants (subject to Planning Verifier):
-- Window: exactly 10 consecutive processed simulation steps.
+- Window: fixed at exactly 10 consecutive processed simulation steps for M06-003; it is not a runtime configuration field.
 - Activity: unique spikes per population neuron per window; max one per step.
 - Rate: r=n/10 spikes per processed step (not Hz; no dt dependency).
 - Target r*=0.2 spikes/step (2 spikes/window).
+- Config validation: target is finite in [0,1]; gain is finite in (0,1]; factor bounds are finite with 0<min<=max; weight bounds are finite with 0<=min<max. Window length is a fixed constant, not a configurable field.
 - Gain eta=0.5.
 - Factor f=clamp(1+0.5(0.2-r), 0.5, 1.5).
 - Weight w'=clamp(f*w, 0, 2.0 nA).

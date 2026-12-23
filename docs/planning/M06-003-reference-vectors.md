@@ -6,7 +6,7 @@ Constants: W=10, target=0.2, eta=0.5, factor clamp [0.5,1.5], weight clamp [0,2.
 
 | ID | Setup | Expected |
 |---|---|---|
-| HC-001 | Invalid W, NaN/infinite values, invalid target/gain/factor/weight bounds, or capacity outside 1..=1,000,000. | Config rejected; no mutation. |
+| HC-001 | NaN/infinite target/gain/factor/weight bounds; target outside [0,1]; gain outside (0,1]; factor bounds with min<=0 or min>max; weight bounds with min<0 or min>=max; log capacity outside 1..=1,000,000. Window is a fixed 10-step constant, not a config field. | Config rejected; no mutation. |
 | HC-002 | W=10, n=0, w=1.0. | r=0, f=1.10, w'=1.10. |
 | HC-003 | W=10, n=1, w=1.0. | r=0.1, f=1.05, w'=1.05. |
 | HC-004 | W=10, n=2, w=1.0. | r=0.2, f=1.00, w'=1.00; no event. |
