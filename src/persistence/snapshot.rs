@@ -18,7 +18,9 @@ use crate::domain::{CoreConfig, LifParameters, NeuronId, NeuronState};
 use crate::graph::IdSnapshot;
 use crate::graph::{GraphSnapshotError, SparseGraph, SparseGraphSnapshot};
 use crate::neuron::LifNeuron;
-use crate::plasticity::{PlasticityCoordinator, PlasticityCoordinatorSnapshot};
+use crate::plasticity::{
+    PlasticityCoordinator, PlasticityCoordinatorSnapshot, MAX_LEARNING_EVENT_LOG_CAPACITY,
+};
 
 const MAGIC: [u8; 10] = *b"NCORE\0SNAP";
 const FORMAT_VERSION: u16 = 1;
@@ -1017,6 +1019,10 @@ fn preflight_payload(payload_bytes: &[u8], limits: SnapshotLimits) -> Result<(),
             "neuron allocator free-list count",
             "synapse allocator slot count",
             "synapse allocator free-list count",
+            "plasticity STDP trace count",
+            "plasticity population count",
+            "plasticity spike-count entry count",
+            "learning event count",
         ] {
             if message.contains(&format!("M05_RESOURCE_LIMIT:{resource}")) {
                 return Err(SnapshotError::ResourceLimitExceeded(resource));
@@ -1133,9 +1139,167 @@ impl<'de> Visitor<'de> for PayloadPreflightVisitor {
                         resource: "neuron model count",
                     })?;
                 }
+                "plasticity" => {
+                    map.next_value_seed(PlasticityPreflightSeed { limits: self.limits })?;
+                }
                 _ => {
                     let _: IgnoredAny = map.next_value()?;
                 }
+            }
+        }
+        Ok(())
+    }
+}
+
+struct PlasticityPreflightSeed {
+    limits: SnapshotLimits,
+}
+
+impl<'de> DeserializeSeed<'de> for PlasticityPreflightSeed {
+    type Value = ();
+
+    fn deserialize<D>(self, deserializer: D) -> Result<Self::Value, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        deserializer.deserialize_map(PlasticityPreflightVisitor { limits: self.limits })
+    }
+}
+
+struct PlasticityPreflightVisitor {
+    limits: SnapshotLimits,
+}
+
+impl<'de> Visitor<'de> for PlasticityPreflightVisitor {
+    type Value = ();
+
+    fn expecting(&self, formatter: &mut Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str("a plasticity coordinator snapshot object")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: MapAccess<'de>,
+    {
+        while let Some(key) = map.next_key::<String>()? {
+            match key.as_str() {
+                "stdp" => map.next_value_seed(PlasticityArrayPreflightSeed {
+                    array_name: "traces",
+                    limit: self.limits.max_synapses,
+                    resource: "plasticity STDP trace count",
+                })?,
+                "homeostasis" => map.next_value_seed(HomeostasisPreflightSeed {
+                    limits: self.limits,
+                })?,
+                "event_log" => map.next_value_seed(PlasticityArrayPreflightSeed {
+                    array_name: "events",
+                    limit: MAX_LEARNING_EVENT_LOG_CAPACITY,
+                    resource: "learning event count",
+                })?,
+                _ => {
+                    let _: IgnoredAny = map.next_value()?;
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+struct HomeostasisPreflightSeed {
+    limits: SnapshotLimits,
+}
+
+impl<'de> DeserializeSeed<'de> for HomeostasisPreflightSeed {
+    type Value = ();
+
+    fn deserialize<D>(self, deserializer: D) -> Result<Self::Value, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        deserializer.deserialize_map(HomeostasisPreflightVisitor { limits: self.limits })
+    }
+}
+
+struct HomeostasisPreflightVisitor {
+    limits: SnapshotLimits,
+}
+
+impl<'de> Visitor<'de> for HomeostasisPreflightVisitor {
+    type Value = ();
+
+    fn expecting(&self, formatter: &mut Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str("a homeostasis engine snapshot object")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: MapAccess<'de>,
+    {
+        while let Some(key) = map.next_key::<String>()? {
+            match key.as_str() {
+                "population" => map.next_value_seed(CountSeed {
+                    limit: self.limits.max_neurons,
+                    resource: "plasticity population count",
+                })?,
+                "spike_counts" => map.next_value_seed(CountSeed {
+                    limit: self.limits.max_neurons,
+                    resource: "plasticity spike-count entry count",
+                })?,
+                _ => {
+                    let _: IgnoredAny = map.next_value()?;
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+struct PlasticityArrayPreflightSeed {
+    array_name: &'static str,
+    limit: usize,
+    resource: &'static str,
+}
+
+impl<'de> DeserializeSeed<'de> for PlasticityArrayPreflightSeed {
+    type Value = ();
+
+    fn deserialize<D>(self, deserializer: D) -> Result<Self::Value, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        deserializer.deserialize_map(PlasticityArrayPreflightVisitor {
+            array_name: self.array_name,
+            limit: self.limit,
+            resource: self.resource,
+        })
+    }
+}
+
+struct PlasticityArrayPreflightVisitor {
+    array_name: &'static str,
+    limit: usize,
+    resource: &'static str,
+}
+
+impl<'de> Visitor<'de> for PlasticityArrayPreflightVisitor {
+    type Value = ();
+
+    fn expecting(&self, formatter: &mut Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str("a plasticity engine snapshot object")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: MapAccess<'de>,
+    {
+        while let Some(key) = map.next_key::<String>()? {
+            if key == self.array_name {
+                map.next_value_seed(CountSeed {
+                    limit: self.limit,
+                    resource: self.resource,
+                })?;
+            } else {
+                let _: IgnoredAny = map.next_value()?;
             }
         }
         Ok(())
