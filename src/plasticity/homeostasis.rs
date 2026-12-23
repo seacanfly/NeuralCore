@@ -5,6 +5,8 @@ use std::error::Error;
 use std::fmt::{Display, Formatter};
 use std::sync::Arc;
 
+use serde::{Deserialize, Serialize};
+
 use crate::domain::{GraphError, NeuronId, SimStep, SynapseId, SynapsePolarity};
 use crate::graph::SparseGraph;
 
@@ -26,7 +28,7 @@ pub const DEFAULT_LEARNING_EVENT_LOG_CAPACITY: usize = 4_096;
 pub const MAX_LEARNING_EVENT_LOG_CAPACITY: usize = 1_000_000;
 
 /// Configuration for ten-call multiplicative activity homeostasis.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct HomeostasisConfig {
     /// Target unique spikes per processed simulation step; finite and in [0, 1].
     pub target_rate_per_step: f64,
