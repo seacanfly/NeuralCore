@@ -39,7 +39,6 @@ pub use persistence::{
     SnapshotCodec, SnapshotError, SnapshotLimits, SnapshotSlot, SnapshotStore, SnapshotStoreError,
 };
 pub use plasticity::{
-    PlasticityCoordinator, PlasticityCoordinatorError, PlasticityMode, PlasticityStepReport,
     DEFAULT_HOMEOSTASIS_FACTOR_MAX, DEFAULT_HOMEOSTASIS_FACTOR_MIN, DEFAULT_HOMEOSTASIS_GAIN,
     DEFAULT_HOMEOSTASIS_WEIGHT_MAX_NA, DEFAULT_LEARNING_EVENT_LOG_CAPACITY,
     DEFAULT_TARGET_RATE_PER_STEP, HOMEOSTASIS_WINDOW_STEPS, HebbianConfig, HebbianEngine,
@@ -47,8 +46,10 @@ pub use plasticity::{
     HomeostasisEngine, HomeostasisError, HomeostasisStepReport, HomeostasisUpdateReason,
     HomeostasisWeightUpdate, LearningEvent, LearningEventDraft, LearningEventLog,
     LearningEventLogConfig, LearningEventLogError, LearningEventLogSnapshot, LearningEventReason,
-    LearningRule, MAX_LEARNING_EVENT_LOG_CAPACITY, STDP_SNAPSHOT_SCHEMA_VERSION, StdpConfig,
-    StdpEngine, StdpEngineSnapshot, StdpError, StdpStepReport, StdpTraceSnapshot, StdpWeightUpdate,
+    LearningRule, MAX_LEARNING_EVENT_LOG_CAPACITY, PlasticityCoordinator,
+    PlasticityCoordinatorError, PlasticityMode, PlasticityStepReport, STDP_SNAPSHOT_SCHEMA_VERSION,
+    StdpConfig, StdpEngine, StdpEngineSnapshot, StdpError, StdpStepReport, StdpTraceSnapshot,
+    StdpWeightUpdate,
 };
 pub use runtime::{
     HARD_MAX_MIGRATION_STEPS, HARD_MAX_PAYLOAD_BYTES, MigratedModuleState, ModuleStateDescriptor,
