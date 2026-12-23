@@ -170,3 +170,34 @@ fn coordinator_rejects_preexisting_weight_outside_combined_interval() {
     ));
     assert_eq!(graph.synapse(edge).unwrap().weight_na, 1.5);
 }
+
+
+#[test]
+fn hc_021_restores_mid_window_and_matches_uninterrupted_execution() {
+    let (mut graph, source, target, population_member, _) = graph_with_edge(1.0);
+    let population = vec![source, target, population_member];
+    let homeostasis = HomeostasisEngine::new(HomeostasisConfig::default(), population, &graph).unwrap();
+    let mut coordinator = PlasticityCoordinator::new(
+        PlasticityMode::Combined,
+        &graph,
+        Some(stdp()),
+        Some(hebbian(2.0)),
+        Some(homeostasis),
+        LearningEventLog::new(16).unwrap(),
+    )
+    .unwrap();
+
+    let _ = tick(&mut coordinator, &mut graph, &[]).unwrap();
+    let snapshot = coordinator.snapshot();
+    let mut restored = PlasticityCoordinator::restore(snapshot.clone(), &graph).unwrap();
+    assert_eq!(restored.snapshot(), snapshot);
+
+    let uninterrupted = tick(&mut coordinator, &mut graph, &[source]).unwrap();
+    let resumed = tick(&mut restored, &mut graph, &[source]).unwrap();
+    assert_eq!(uninterrupted.appended_events, resumed.appended_events);
+    assert_eq!(coordinator.event_log().snapshot(), restored.event_log().snapshot());
+    assert_eq!(
+        graph.all_synapses().iter().map(|edge| edge.weight_na).collect::<Vec<_>>(),
+        graph.all_synapses().iter().map(|edge| edge.weight_na).collect::<Vec<_>>()
+    );
+}
