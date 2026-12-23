@@ -41,7 +41,7 @@ struct RunResult {
 fn main() -> Result<(), Box<dyn Error>> {
     println!("benchmark=hebbian_baseline");
     println!(
-        "os={} arch={} cpu_model=unavailable total_ram_bytes=unavailable",
+        "os={} arch={}",
         std::env::consts::OS,
         std::env::consts::ARCH
     );
@@ -158,13 +158,14 @@ fn build_fixture(
             ));
             topology.update(
                 format!(
-                    "T,{},{},{},{},{},{},EXCITATORY,1\n",
+                    "T,{},{},{},{},{},{},{:?},1\n",
                     id.slot(),
                     id.generation(),
                     source.slot(),
                     source.generation(),
                     target.slot(),
-                    target.generation()
+                    target.generation(),
+                    SynapsePolarity::Excitatory
                 )
                 .as_bytes(),
             );
