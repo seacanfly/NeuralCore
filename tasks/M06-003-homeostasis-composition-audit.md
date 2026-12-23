@@ -7,13 +7,13 @@
 - Milestone: M06 — Fixed-Topology Synaptic Plasticity
 - Risk level: R2
 - Status: IN_PROGRESS (planning investigation only; Planning Gate not accepted; no implementation authorized)
-- Baseline branch and commit: main @ fdfe3121d3de030ca379edf562bb4ad24ecc3079
-- Working branch/worktree: plan/M06-003-homeostasis-design (remote branch; no local worktree)
-- Pull request: #66 Draft, base main
+- Baseline branch and commit: main @ 11fced10239a3400cbcb4f81d6c49cd5e9b258fd
+- Working branch/worktree: docs/M06-003-post-merge-checkpoint (remote branch; no local worktree)
+- PR #66: merged at fdfe3121d3de030ca379edf562bb4ad24ecc3079 (initial M06-003 planning baseline).
 - Unique durable workstream checkpoint path: workstreams/M06-003.md
 - PR #66 planning baseline merge: fdfe3121d3de030ca379edf562bb4ad24ecc3079.
-- Pull request: #67 Draft, base main.
-- Last pushed checkpoint commit: a51e36df6dce5aacacadfb84f1242a10f9647d05 (ADR-023 proposal and persistence investigation).
+- PR #67: merged at 11fced10239a3400cbcb4f81d6c49cd5e9b258fd (ADR-023 proposal and persistence investigation).
+- Last pushed planning checkpoint: 907e81374bfd552f857f548fa1b325754b92df15; merged into main by PR #67.
 
 ## 1. Problem
 
@@ -50,7 +50,7 @@ Plan, specify, implement and verify activity homeostasis, deterministic composit
 - M05 persistence base ACCEPTED.
 - M06-001 STDP COMPLETE / ACCEPTED / MERGED (PR #63).
 - M06-002 Hebbian COMPLETE / ACCEPTED / MERGED (PR #65 at 7bc80723).
-- Main post-merge Rust #51342672717, Documentation #51342672589 and Repository Backup #51342672549 all PASS. PR #66 planning/closeout docs merged at fdfe3121d3de030ca379edf562bb4ad24ecc3079; its post-merge main checks are running.
+- PR #67 exact-head Rust CI #51346810930 PASS on Ubuntu/Windows and Documentation CI #51346810903 PASS on Ubuntu/Windows. Main merge commit 11fced10239a3400cbcb4f81d6c49cd5e9b258fd: Documentation CI #51357221680 PASS on Ubuntu/Windows; Repository Backup #51357221697 PASS; Rust CI #51357221700 was still running at checkpoint update.
 
 ## 5. Owner-facing feature explanation (plain language)
 
