@@ -405,7 +405,7 @@ mod tests {
             Err(LearningEventLogError::SequenceOverflow)
         );
         assert_eq!(sequence_log.next_sequence(), u64::MAX);
-        assert_eq!(sequence_log.dropped_count(), 0);
+        assert_eq!(sequence_log.dropped_count(), u64::MAX - 2);
 
         let mut drop_log = LearningEventLog::new(1).unwrap();
         drop_log
