@@ -166,8 +166,7 @@ impl LearningEventLog {
             .ok_or(LearningEventLogError::DroppedCountOverflow)?;
 
         let mut appended = Vec::with_capacity(ordered.len());
-        let mut sequence = self.next_sequence;
-        for draft in ordered {
+        for (sequence, draft) in (self.next_sequence..).zip(ordered) {
             appended.push(LearningEvent {
                 sequence,
                 step,
@@ -177,7 +176,6 @@ impl LearningEventLog {
                 new_weight_na: draft.new_weight_na,
                 reason: draft.reason,
             });
-            sequence += 1;
         }
 
         for event in &appended {
