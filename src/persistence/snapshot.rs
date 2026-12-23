@@ -1627,11 +1627,11 @@ impl NeuronStateSnapshot {
 
 #[cfg(test)]
 mod tests {
-    use crate::{SimStep, SynapsePolarity};
     use crate::plasticity::{
         HebbianConfig, HebbianEngine, HomeostasisConfig, HomeostasisEngine, LearningEventLog,
         PlasticityMode, StdpConfig, StdpEngine,
     };
+    use crate::{SimStep, SynapsePolarity};
 
     use super::*;
 
