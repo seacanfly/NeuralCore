@@ -1243,7 +1243,7 @@ mod tests {
             newest
         );
         let migrated = std::fs::read(directory.path().join("snapshot.a.ncs")).unwrap();
-        assert_eq!(u16::from_le_bytes([migrated[12], migrated[13]]), 2);
+        assert_eq!(u16::from_le_bytes([migrated[12], migrated[13]]), 3);
         assert_eq!(u64::from_le_bytes(migrated[14..22].try_into().unwrap()), 8);
         let loaded = store.load().unwrap().unwrap();
         assert_eq!(loaded.network.generation, 8);
