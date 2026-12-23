@@ -58,4 +58,9 @@ Homeostasis needs activity-window counters to resume deterministically mid-windo
 
 The evidence favors multiplicative synaptic scaling over intrinsic adaptation for M06-003: SparseGraph owns synapses but not neuron models, LifNeuron parameters are immutable through the public API, and no graph/model registry exists. Use an explicit immutable population. The preferred cross-rule design is a pure proposal/commit pipeline with one final atomic graph batch; sequential calls to today's independent APIs can partially commit. For crash consistency, prefer an optional plasticity DTO inside SnapshotCodec schema v3 rather than a non-atomic sidecar.
 
-ADR-023 records these as proposed decisions. HC-001..028 analytic/integration vectors and MB-001..009 deterministic workload specifications are drafted. They remain UNFROZEN until read-only Planning Verifier review. No production code changes until Planning Gate ACCEPTED.
+ADR-023 records these as proposed decisions. HC-001..039 analytic/integration vectors and MB-001..009 deterministic workload specifications are drafted. They remain UNFROZEN until read-only Planning Verifier review. No production code changes until Planning Gate ACCEPTED.
+
+
+## 9. 2026-12-24 verifier reconciliation
+
+The detailed proposal now defines exact benchmark activity counts/step sequences and records the following required invariants: ten-call windows beginning at the first processed graph step; factor bounds containing 1; a common Combined interval of [0,w_max] because Hebbian has no positive lower bound; per-step population liveness validation; the zero-weight multiplicative-scaling limitation; v1/v2/v3 SnapshotCodec compatibility and migration; and streaming preflight for plasticity DTO arrays. HC inventory is HC-001..039 and MB inventory is MB-001..009. These remain proposed until exact-head CI, read-only verifier and Planning Gate are complete.
