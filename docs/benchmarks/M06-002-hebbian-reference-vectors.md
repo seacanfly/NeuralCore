@@ -1,7 +1,7 @@
 # M06-002 Hebbian Reference Vectors — HB-001..015
 
-- Version: 0.1.0 (PROPOSED; NOT FROZEN).
-- Status: Planning candidate; Planning Gate has not accepted this file.
+- Version: 1.0.0 (FROZEN).
+- Status: FROZEN by M06-002 Planning Gate; changes require a versioned spec change proposal and verifier review.
 - Task: M06-002.
 - ADR candidate: docs/decisions/ADR-022-hebbian-association-semantics.md.
 - Time base: discrete SimStep; activity is binary.
@@ -18,7 +18,7 @@
 | Eligible polarity | excitatory only |
 | Normalization | binary Oja-style postsynaptic normalization per incoming edge |
 
-These values are proposed fixtures, not accepted production defaults. The candidate rule uses a dimensionless learning rate eta and binary Oja-style activity.
+These values are frozen reference-fixture values, not mandatory production defaults. The candidate rule uses a dimensionless learning rate eta and binary Oja-style activity.
 
 ## 2. Candidate analytic examples
 
