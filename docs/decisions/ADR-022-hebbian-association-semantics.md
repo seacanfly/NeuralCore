@@ -19,7 +19,7 @@ The M06 roadmap requires a distinct Hebbian rule and control experiments. The cu
 - Use discrete SimStep only.
 - The host submits the complete unique neuron-spike set for the current graph step.
 - A directed excitatory synapse source -> target is eligible only when both source and target are present in the same step's spike set.
-- Source-only, target-only, unrelated and reverse-direction-only activity do not strengthen the directed synapse.
+- Source-only and unrelated activity do not update the directed synapse; target-only activity weakens its incoming excitatory weights through the Oja normalization term.
 - There is no temporal trace and no cross-step pairing in this rule. Delayed STDP association remains M06-001's separate responsibility.
 - Each neuron may appear at most once in the step input.
 - The rule is memoryless apart from enabled state, last processed step and graph-instance binding; no per-synapse learning trace or snapshot DTO is required.
@@ -87,17 +87,17 @@ Weight changes affect only future schedule_spike calls. Already queued events re
 ## Alternatives considered
 
 1. **Unbounded additive Hebb (w += eta):** rejected because repeated co-activity can grow without bound.
-2. **Independent per-edge soft-bound Hebb:** candidate alternative; simpler and avoids competition, but does not impose a target-level incoming strength budget.
-3. **Oja-style activity-dependent normalization:** candidate alternative; mathematically principled but introduces a different update law and requires deciding continuous/binary activity scaling.
-4. **Per-target incoming L1 budget (candidate above):** offers explicit local capacity and deterministic normalization but can weaken non-coactive incoming edges. Requires verifier review and clear owner-facing explanation.
+2. **Independent per-edge soft-bound Hebb:** simpler candidate; does not include the postsynaptic-only depression term and was not selected as the current candidate.
+3. **Binary Oja-style update (current candidate):** selected for review; binary x/y activity gives a bounded per-edge update and explicit postsynaptic-only depression without a population-wide normalization pass.
+4. **Per-target incoming L1 budget:** rejected for this task because it introduces cross-edge coupling and interacts awkwardly with independent STDP updates; reconsider only with a dedicated normalization requirement.
 5. **Temporal co-activity traces:** rejected for this task because it overlaps M06-001 STDP semantics and blurs rule attribution.
 6. **Apply to inhibitory synapses identically:** rejected for the initial rule because increasing inhibitory magnitude under co-activity does not represent the intended excitatory association; inhibitory plasticity needs a separately specified objective.
 
 ## Consequences and open questions
 
 - A memoryless rule can be deterministic and needs no per-synapse snapshot state.
-- The candidate target-local normalization requires incoming-synapse lookup for active targets, not a full graph scan.
-- The benchmark must vary fan-in and co-activity density to measure normalization cost.
-- Planning Gate must decide whether to freeze the L1 normalization candidate or choose a simpler Oja/soft-bound alternative.
+- The candidate Oja update requires incoming-synapse lookup for active targets, not a full graph scan.
+- The benchmark must vary fan-in, active-target density and co-activity density to measure incoming-edge traversal and update cost.
+- Planning Gate must decide whether to freeze the binary Oja candidate or choose the simpler soft-bound alternative.
 - Hebbian co-activity is an association statistic, not evidence of semantic similarity, truth or causality.
 - M06-003 retains homeostasis, rule composition order and bounded learning-event audit.
