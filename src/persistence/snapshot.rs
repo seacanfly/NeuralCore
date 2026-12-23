@@ -2471,4 +2471,92 @@ mod tests {
             Err(SnapshotError::InvalidNeuronModel(_))
         ));
     }
+
+    #[test]
+    fn schema_v2_migrates_to_v3_without_changing_graph_or_generation() {
+        let config = CoreConfig::new("v2-to-v3-migration").unwrap();
+        let mut graph = SparseGraph::new();
+        graph.add_neuron().unwrap();
+        let models = BTreeMap::new();
+        let source = SnapshotCodec::encode_v2_with_limits(
+            &config,
+            &graph,
+            &models,
+            9,
+            SnapshotLimits::default(),
+        )
+        .unwrap();
+        assert_eq!(read_u16(&source, 12), SCHEMA_VERSION_V2);
+
+        let source_network = SnapshotCodec::decode(&source).unwrap();
+        let migrated =
+            SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
+        assert_eq!(read_u16(&migrated.bytes, 12), SCHEMA_VERSION_CURRENT);
+        assert_eq!(migrated.report.applied_migrations, vec!["m06-003-v2-to-v3"]);
+
+        let restored = SnapshotCodec::decode(&migrated.bytes).unwrap();
+        assert_eq!(restored.generation, source_network.generation);
+        assert_eq!(
+            format!("{:?}", restored.graph.snapshot().unwrap()),
+            format!("{:?}", source_network.graph.snapshot().unwrap())
+        );
+        assert!(restored.plasticity.is_none());
+    }
+
+    #[test]
+    fn plasticity_preflight_rejects_oversized_variable_length_arrays() {
+        let limits = SnapshotLimits {
+            max_neurons: 1,
+            max_synapses: 1,
+            ..SnapshotLimits::default()
+        };
+        let stdp_payload = serde_json::json!({
+            "graph": {},
+            "neuron_models": [],
+            "plasticity": {
+                "stdp": { "traces": [null, null] },
+                "homeostasis": null,
+                "event_log": { "events": [] }
+            }
+        });
+        assert!(matches!(
+            preflight_payload(&serde_json::to_vec(&stdp_payload).unwrap(), limits),
+            Err(SnapshotError::ResourceLimitExceeded(
+                "plasticity STDP trace count"
+            ))
+        ));
+
+        let population_payload = serde_json::json!({
+            "graph": {},
+            "neuron_models": [],
+            "plasticity": {
+                "stdp": null,
+                "homeostasis": { "population": [null, null], "spike_counts": [] },
+                "event_log": { "events": [] }
+            }
+        });
+        assert!(matches!(
+            preflight_payload(&serde_json::to_vec(&population_payload).unwrap(), limits),
+            Err(SnapshotError::ResourceLimitExceeded(
+                "plasticity population count"
+            ))
+        ));
+
+        let counters_payload = serde_json::json!({
+            "graph": {},
+            "neuron_models": [],
+            "plasticity": {
+                "stdp": null,
+                "homeostasis": { "population": [null], "spike_counts": [null, null] },
+                "event_log": { "events": [] }
+            }
+        });
+        assert!(matches!(
+            preflight_payload(&serde_json::to_vec(&counters_payload).unwrap(), limits),
+            Err(SnapshotError::ResourceLimitExceeded(
+                "plasticity spike-count entry count"
+            ))
+        ));
+    }
+
 }
