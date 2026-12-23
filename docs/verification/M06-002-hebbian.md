@@ -1,95 +1,158 @@
-# M06-002 Hebbian Association — Owner Verification Guide
+# M06-002 — Hebbian Association Verification Guide
 
-> Status: PLANNING DRAFT. This feature is not implemented. The commands below become usable only after the implementation PR is merged to main. Do not treat this guide as evidence that Hebbian learning currently exists.
+## 1. 測試這項功能
 
-## 1. What this feature is intended to do
+M06-002 is planned as a deterministic binary Oja-style Hebbian rule for fixed-topology excitatory synapses.
 
-The proposed binary Oja-style rule updates incoming excitatory synapses when the postsynaptic neuron spikes: a co-active presynaptic input strengthens toward the maximum, while an inactive input to that active target weakens. A source-only spike does not update the edge. It is deliberately separate from M06-001 STDP, which uses the relative timing of pre/post spikes.
+- When pre- and postsynaptic neurons spike in the same SimStep, the existing directed excitatory synapse strengthens toward its configured maximum.
+- When the postsynaptic neuron spikes but the presynaptic neuron does not, that incoming excitatory weight weakens through the Oja normalization term.
+- Presynaptic-only activity does not change the weight.
+- Inhibitory synapses are excluded and remain unchanged.
+- The rule changes existing weight magnitudes only; it does not create or remove synapses.
 
-The rule does not establish semantic similarity, truth or causality. It only changes a numeric synaptic weight according to an explicit activity rule.
+This is a local numeric association rule. It does not establish semantic similarity, truth or causality.
 
-## 2. Current status and prerequisites
+**Current state: PLANNING ONLY.** No production Hebbian engine, test target or benchmark exists yet. Do not treat this guide as evidence of implementation or acceptance.
 
-- Repository: https://github.com/seacanfly/NeuralCore
-- Current planning branch: plan/M06-002-hebbian-association
-- Baseline main commit: 327d6e275e76b714b71babdeb57d242da101ca01
-- Current implementation availability: NOT IMPLEMENTED.
-- Planning Gate: NOT ACCEPTED.
-- Required baseline: M03 and M05 accepted; M06-001 merged.
-- Supported CI platforms intended: Ubuntu 24.04 and Windows 2025.
+## 2. 前置條件和完整起點
 
-No production source changes are permitted until the Planning Gate is ACCEPTED.
+### 作業系統
 
-## 3. What the eventual tests will verify
+Target CI platforms:
+- Ubuntu 24.04.
+- Windows Server 2025 / PowerShell 7.
 
-The implementation test suite is planned to verify:
-1. Same-step source/target co-activity strengthens only the eligible directed excitatory synapse.
-2. Source-only, unrelated and empty activity do not change weights; target-only activity weakens incoming excitatory weights by the frozen Oja normalization term.
-3. Repeated co-activity follows the frozen numeric reference and saturates within configured bounds.
-4. Incoming Oja-style postsynaptic normalization follows the accepted per-edge recurrence and has deterministic, explicit competitive effects.
-5. Invalid configuration, stale IDs, duplicate spikes, wrong steps and numeric overflow fail without partial graph mutation.
-6. Synapse topology, IDs, endpoints, polarity and delay remain unchanged.
-7. Disabled mode does not learn or retain latent activity.
-8. Fixed input replay is deterministic.
-9. Hebbian-only, STDP-only and no-learning controls distinguish the independent rule effects.
-10. A fixed-seed long run remains finite and bounded.
+Other operating systems may work but are not the frozen CI acceptance platforms.
 
-## 4. Planned local verification commands
+### 必要工具
 
-After implementation has been merged and the required Rust toolchain is installed:
+- Git.
+- Rustup.
+- Rust toolchain pinned by the repository's `rust-toolchain.toml`: Rust/Cargo 1.100.1, minimal profile, rustfmt and clippy.
+- Network access to GitHub for clone/fetch.
 
-### Windows PowerShell
+### Repository 根目錄與精確版本
 
-```powershell
+Repository: `https://github.com/seacanfly/NeuralCore`
+
+Working directory: the repository root, `NeuralCore/`, containing `Cargo.toml`, `Cargo.lock` and `rust-toolchain.toml`.
+
+Planning baseline main commit: `327d6e275e76b714b71babdeb57d242da101ca01`. The implementation commit does not exist yet. When implementation is merged, this guide must be updated with that exact merge SHA before the guide is considered executable.
+
+Always record the actual tested commit using:
+
+```sh
+git rev-parse HEAD
+```
+
+### Fresh clone
+
+```sh
 git clone https://github.com/seacanfly/NeuralCore.git
 cd NeuralCore
-git switch main
-git pull --ff-only
-rustc --version
-cargo --version
-cargo fmt --all -- --check
-cargo test --test hebbian
-cargo test --workspace --all-targets
-cargo clippy --workspace --all-targets -- -D warnings
-cargo bench --bench hebbian_baseline --locked
+git switch --detach 327d6e275e76b714b71babdeb57d242da101ca01
+git rev-parse HEAD
+git status --short
 ```
+
+Expected commit output is the planning baseline SHA above; `git status --short` should print nothing for a clean fresh checkout.
+
+### Existing local clone — safe handling
+
+Do not overwrite or discard local work. In the existing `NeuralCore` directory, first run:
+
+```sh
+git status --short
+git rev-parse HEAD
+git remote -v
+```
+
+If `git status --short` prints any changes, stop and preserve them; commit or back them up yourself before switching versions. Do not run `git reset --hard`, `git clean -fd`, or force checkout as a troubleshooting shortcut.
+
+If the working tree is clean, update without rewriting local history:
+
+```sh
+git fetch origin
+git switch --detach 327d6e275e76b714b71babdeb57d242da101ca01
+git rev-parse HEAD
+```
+
+## 3. 執行
+
+Run from the repository root after the M06-002 implementation PR is merged and this guide has been updated with the exact implementation merge SHA. The commands below are the planned commands; they are NOT RUN in the current planning-only state.
 
 ### Ubuntu 24.04
 
 ```bash
-git clone https://github.com/seacanfly/NeuralCore.git
-cd NeuralCore
-git switch main
-git pull --ff-only
+set -e
 rustc --version
 cargo --version
 cargo fmt --all -- --check
-cargo test --test hebbian
-cargo test --workspace --all-targets
-cargo clippy --workspace --all-targets -- -D warnings
+cargo test --test hebbian --locked
+cargo test --workspace --locked
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 cargo bench --bench hebbian_baseline --locked
 ```
 
-These commands are planned; the test target and benchmark do not exist yet. The exact Rust toolchain version and any additional all-features checks will be synchronized with the repository's pinned toolchain and CI workflow before the guide is marked executable.
+### Windows PowerShell 7
 
-## 5. Expected result after implementation
+```powershell
+$ErrorActionPreference = "Stop"
+rustc --version
+if ($LASTEXITCODE -ne 0) { throw "rustc failed: exit code $LASTEXITCODE" }
+cargo --version
+if ($LASTEXITCODE -ne 0) { throw "cargo failed: exit code $LASTEXITCODE" }
+cargo fmt --all -- --check
+if ($LASTEXITCODE -ne 0) { throw "fmt failed: exit code $LASTEXITCODE" }
+cargo test --test hebbian --locked
+if ($LASTEXITCODE -ne 0) { throw "Hebbian tests failed: exit code $LASTEXITCODE" }
+cargo test --workspace --locked
+if ($LASTEXITCODE -ne 0) { throw "workspace tests failed: exit code $LASTEXITCODE" }
+cargo clippy --workspace --all-targets --locked -- -D warnings
+if ($LASTEXITCODE -ne 0) { throw "clippy failed: exit code $LASTEXITCODE" }
+cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+if ($LASTEXITCODE -ne 0) { throw "all-features clippy failed: exit code $LASTEXITCODE" }
+cargo bench --bench hebbian_baseline --locked
+if ($LASTEXITCODE -ne 0) { throw "Hebbian benchmark failed: exit code $LASTEXITCODE" }
+```
 
+Every command is expected to return exit code 0 after implementation. In PowerShell, check `$LASTEXITCODE` immediately after every external command; do not rely on `$ErrorActionPreference` alone to detect native executable failures.
+
+At the current planning-only baseline, `cargo test --test hebbian` and `cargo bench --bench hebbian_baseline` are expected to report that the targets do not exist. Do not count that as a feature test; implementation must add the targets first.
+
+## 4. 每項測試在驗證什麼
+
+The planned HB-001..015 vectors map to executable tests as follows:
+
+- HB-001: finite config values, learning-rate bounds and maximum-weight validation.
+- HB-002: same-step source/target co-activity potentiation.
+- HB-003: source-only and unrelated no-op; target-only postsynaptic depression.
+- HB-004: only existing directed edges are updated; reciprocal edges independently qualify when both endpoints spike; no edge is synthesized.
+- HB-005: repeated co-activity follows the analytic soft-saturation recurrence.
+- HB-006: co-active input potentiation and inactive incoming input depression match the Oja reference.
+- HB-007: zero/maximum bounds and invalid pre-existing weights.
+- HB-008: non-finite/out-of-range values and invalid/stale IDs fail transactionally.
+- HB-009: topology, IDs, endpoints, polarity and delay remain unchanged; inhibitory and self-loop behavior are explicit.
+- HB-010: duplicate spike IDs and wrong/repeated/decreasing SimStep are rejected.
+- HB-011: disable/re-enable has no latent activity.
+- HB-012: fixed input replay produces identical same-platform state/report digest.
+- HB-013: engine is memoryless apart from graph binding and step guards; no per-synapse trace DTO.
+- HB-014: Hebbian-only, STDP-only and no-learning controls isolate effects.
+- HB-015: at least 10,000 deterministic updates remain finite and bounded.
+
+The nine candidate benchmark fixtures cover 1k/10k/100k synapses, fan-in 10/10/100 and 1%/10%/50% activity density. Their canonical input hashes and event counts are recorded in `docs/benchmarks/M06-002-hebbian-benchmark.md`; the implementation benchmark must reproduce them exactly before reporting performance.
+
+## 5. 預期結果與錯誤回報
+
+After implementation and acceptance:
 - Every frozen HB vector passes.
 - Workspace tests, formatting and Clippy pass.
-- Benchmark fixture hashes and deterministic replay digests match the accepted reference.
-- No graph topology, synapse ID, endpoint, polarity or delay changes.
+- The nine benchmark input hashes, event counts and replay digests match the frozen specification.
+- All updated weights remain finite and within [0, w_max].
+- Only incoming excitatory edges of active targets are visited; no global all-graph scan is introduced.
+- Graph topology, synapse IDs, endpoints, polarity and delay remain unchanged.
 - Exact-head Rust and Documentation CI pass on Ubuntu and Windows.
-- Implementation Verifier and Implementation Gate are ACCEPTED.
 
-A CI pass alone does not mean the feature is accepted.
+Every successful command must exit with code 0. On failure, preserve the exact command, exit code, full output, OS, `rustc --version`, `cargo --version`, and `git rev-parse HEAD`. Do not edit reference vectors or reduce tolerances merely to make tests pass.
 
-## 6. If a test fails
-
-Do not edit reference vectors or reduce tolerances to make the test pass. Capture:
-- exact main commit SHA and branch;
-- full command and exit code;
-- complete test output;
-- OS, architecture, rustc and cargo versions;
-- benchmark fixture ID and input/final-state hashes, if applicable.
-
-The AI implementation workflow will classify the failure, preserve the evidence, correct the implementation or propose a versioned specification change, and rerun the complete relevant regression suite.
