@@ -212,11 +212,9 @@ fn main() -> Result<(), Box<dyn Error>> {
         print!("{}", String::from_utf8_lossy(&output.stdout));
         if !output.status.success() {
             eprint!("{}", String::from_utf8_lossy(&output.stderr));
-            return Err(std::io::Error::other(format!(
-                "{} benchmark subprocess failed",
-                spec.id
-            ))
-            .into());
+            return Err(
+                std::io::Error::other(format!("{} benchmark subprocess failed", spec.id)).into(),
+            );
         }
     }
     println!("note=informational_only_no_absolute_throughput_threshold");
@@ -224,7 +222,10 @@ fn main() -> Result<(), Box<dyn Error>> {
 }
 
 fn run_spec(spec: Spec, smoke: bool) -> Result<(), Box<dyn Error>> {
-    println!("benchmark=plasticity_composition_baseline fixture_process={}", spec.id);
+    println!(
+        "benchmark=plasticity_composition_baseline fixture_process={}",
+        spec.id
+    );
     println!(
         "os={} arch={} cpu_model={} total_ram_bytes={} rustc={} cargo={} commit={}",
         std::env::consts::OS,
@@ -492,7 +493,10 @@ fn emit_summary(spec: Spec, samples: &[Sample]) -> Result<(), Box<dyn Error>> {
     let stdp_invocations = samples.iter().map(|s| s.stdp_invocations).sum::<usize>();
     let hebbian_invocations = samples.iter().map(|s| s.hebbian_invocations).sum::<usize>();
     let hebbian_visits = samples.iter().map(|s| s.hebbian_edge_visits).sum::<usize>();
-    let homeostasis_invocations = samples.iter().map(|s| s.homeostasis_invocations).sum::<usize>();
+    let homeostasis_invocations = samples
+        .iter()
+        .map(|s| s.homeostasis_invocations)
+        .sum::<usize>();
     let windows = samples.iter().map(|s| s.homeostasis_windows).sum::<usize>();
     let traversed_synapses =
         spec.synapses * steps + hebbian_visits + first.homeostasis_incoming_edges * windows;
