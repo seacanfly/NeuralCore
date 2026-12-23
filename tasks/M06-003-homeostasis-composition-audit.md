@@ -12,7 +12,8 @@
 - Pull request: #66 Draft, base main
 - Unique durable workstream checkpoint path: workstreams/M06-003.md
 - PR #66 planning baseline merge: fdfe3121d3de030ca379edf562bb4ad24ecc3079.
-- Last pushed checkpoint commit: initial branch at fdfe3121d3de030ca379edf562bb4ad24ecc3079; first design commit pending.
+- Pull request: #67 Draft, base main.
+- Last pushed checkpoint commit: a51e36df6dce5aacacadfb84f1242a10f9647d05 (ADR-023 proposal and persistence investigation).
 
 ## 1. Problem
 

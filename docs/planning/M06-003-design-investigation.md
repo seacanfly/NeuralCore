@@ -56,4 +56,4 @@ Homeostasis needs activity-window counters to resume deterministically mid-windo
 
 ## 8. Verified design findings and immediate next action
 
-The exact M05 snapshot schema and M06-001 STDP snapshot implementation have been inspected. Mid-window homeostasis state, population membership, last processed step, audit-log records, next sequence and dropped count all require a defined recovery contract. Draft ADR-023 alternatives and propose frozen HC vectors next. No production code changes until the Planning Gate is ACCEPTED.
+The exact M05 snapshot schema and M06-001 STDP snapshot implementation have been inspected. Mid-window homeostasis state, population membership, last processed step, audit-log records, next sequence and dropped count all require a defined recovery contract. ADR-023 is now PROPOSED. Next compare Option A and B, settle M05 snapshot atomicity, then freeze exact HC vectors and benchmark fixtures. No production code changes until the Planning Gate is ACCEPTED.
