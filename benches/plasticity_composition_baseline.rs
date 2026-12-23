@@ -306,7 +306,9 @@ fn run_iteration(spec: Spec) -> Result<Sample, Box<dyn Error>> {
                     && event.synapse_id == edge
                     && event.step == SimStep::new(9)
             })
-            .ok_or_else(|| std::io::Error::other("MB-006 missing the expected step-9 homeostasis event"))?;
+            .ok_or_else(|| {
+                std::io::Error::other("MB-006 missing the expected step-9 homeostasis event")
+            })?;
         if (event.new_weight_na - event.old_weight_na * 0.95).abs() > 1.0e-12 {
             return Err(
                 std::io::Error::other("MB-006 homeostasis factor differs from 0.95").into(),
@@ -545,14 +547,24 @@ fn cpu_model() -> String {
     #[cfg(target_os = "linux")]
     {
         if let Ok(contents) = std::fs::read_to_string("/proc/cpuinfo") {
-            if let Some(value) = contents.lines().find_map(|line| line.strip_prefix("model name\t: ")) {
+            if let Some(value) = contents
+                .lines()
+                .find_map(|line| line.strip_prefix("model name\t: "))
+            {
                 return value.to_owned();
             }
         }
     }
     #[cfg(windows)]
     {
-        if let Some(value) = command_output("powershell", &["-NoProfile", "-Command", "(Get-CimInstance Win32_Processor | Select-Object -First 1 -ExpandProperty Name)"]) {
+        if let Some(value) = command_output(
+            "powershell",
+            &[
+                "-NoProfile",
+                "-Command",
+                "(Get-CimInstance Win32_Processor | Select-Object -First 1 -ExpandProperty Name)",
+            ],
+        ) {
             return value;
         }
     }
@@ -564,13 +576,26 @@ fn total_ram_bytes() -> Option<u64> {
     {
         let contents = std::fs::read_to_string("/proc/meminfo").ok()?;
         let kib = contents.lines().find_map(|line| {
-            line.strip_prefix("MemTotal:")?.split_whitespace().next()?.parse::<u64>().ok()
+            line.strip_prefix("MemTotal:")?
+                .split_whitespace()
+                .next()?
+                .parse::<u64>()
+                .ok()
         })?;
         return Some(kib * 1024);
     }
     #[cfg(windows)]
     {
-        return command_output("powershell", &["-NoProfile", "-Command", "(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory"])?.parse().ok();
+        return command_output(
+            "powershell",
+            &[
+                "-NoProfile",
+                "-Command",
+                "(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory",
+            ],
+        )?
+        .parse()
+        .ok();
     }
     #[allow(unreachable_code)]
     None
@@ -581,14 +606,27 @@ fn peak_rss_bytes() -> Option<u64> {
     {
         let contents = std::fs::read_to_string("/proc/self/status").ok()?;
         let kib = contents.lines().find_map(|line| {
-            line.strip_prefix("VmHWM:")?.split_whitespace().next()?.parse::<u64>().ok()
+            line.strip_prefix("VmHWM:")?
+                .split_whitespace()
+                .next()?
+                .parse::<u64>()
+                .ok()
         })?;
         return Some(kib * 1024);
     }
     #[cfg(windows)]
     {
         let pid = std::process::id().to_string();
-        return command_output("powershell", &["-NoProfile", "-Command", &format!("(Get-Process -Id {pid}).PeakWorkingSet64")])?.parse().ok();
+        return command_output(
+            "powershell",
+            &[
+                "-NoProfile",
+                "-Command",
+                &format!("(Get-Process -Id {pid}).PeakWorkingSet64"),
+            ],
+        )?
+        .parse()
+        .ok();
     }
     #[allow(unreachable_code)]
     None
