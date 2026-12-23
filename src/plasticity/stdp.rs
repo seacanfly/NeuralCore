@@ -7,12 +7,14 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
+use serde::{Deserialize, Serialize};
+
 use crate::domain::{GraphError, NeuronId, SimStep, SynapseId};
 use crate::graph::SparseGraph;
 
 pub const STDP_SNAPSHOT_SCHEMA_VERSION: u32 = 2;
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct StdpConfig {
     pub a_plus_na: f64,
     pub a_minus_na: f64,
@@ -53,7 +55,7 @@ struct TraceState {
     last_trace_step: SimStep,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct StdpTraceSnapshot {
     pub synapse_id: SynapseId,
     pub pre_trace: f64,
@@ -61,7 +63,7 @@ pub struct StdpTraceSnapshot {
     pub last_trace_step: SimStep,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct StdpEngineSnapshot {
     pub schema_version: u32,
     pub config: StdpConfig,
