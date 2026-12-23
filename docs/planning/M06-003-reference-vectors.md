@@ -18,9 +18,9 @@ Constants: W=10, target=0.2, eta=0.5, factor clamp [0.5,1.5], weight clamp [0,2.
 | HC-010 | Consecutive windows with n=0 then n=2. | Factors 1.10 then 1.00; counters reset exactly at boundary. |
 | HC-011 | Empty, duplicate or stale-generation population ID. | Construction rejects; graph unchanged. |
 | HC-012 | Duplicate/stale spike, graph mismatch, wrong/non-increasing step. | Reject before mutation; counters and last step unchanged. |
-| HC-013 | One edge starts at 1.0 nA. STDP snapshot has pre_trace=1.0, post_trace=0.0, last_trace_step=9; tau_pre=tau_post=1; a_plus=a_minus=0.1; both endpoints spike at step 10. Hebbian eta=0.1, w_max=2.0. Homeostasis window closes at step 10 with target neuron count n=3/10. | STDP: 1.0→1.0367879441171441; Hebbian: 1.0367879441171441→1.1331091497054298; Homeostasis: 1.1331091497054298→1.0764536922201582 (factor 0.95). Three events in rule order; each before equals prior after.
+| HC-013 | Graph current step=10; restore coordinator last_processed_step=9 with a 10-step window that started at step 1, processed_steps=9 and target count=2. STDP snapshot has pre_trace=1.0, post_trace=0.0, last_trace_step=9; tau_pre=tau_post=1; a_plus=a_minus=0.1. At step 10 both endpoints spike. Hebbian eta=0.1, w_max=2.0. The target count becomes 3/10 and closes the window. | STDP: 1.0→1.0367879441171441; Hebbian: 1.0367879441171441→1.1331091497054298; Homeostasis: 1.1331091497054298→1.0764536922201582 (factor 0.95). Three events in rule order; each before equals prior after.
 | HC-014 | Multiple changed edges in one rule. | Events sorted by SynapseId; stable across replay. |
-| HC-015 | Use a natural invalid later-rule precondition (Hebbian w_max below the overlaid STDP weight) after STDP proposal. | Graph, all engine state and log remain byte-identical. |
+| HC-015 | Private unit-test-only seam returns a typed error from the Hebbian proposal after a valid STDP proposal has been prepared; no production failpoint/API is exposed. | Graph, all engine state and log remain byte-identical; no rollback write occurs. |
 | HC-016 | Inject final atomic graph-batch validation failure. | Same no-mutation invariant; no rollback write. |
 | HC-017 | Capacity 3; append five events to empty log. | Retain sequence [3,4,5], dropped=2, next=6. |
 | HC-018 | Sequence or dropped counter append would overflow u64. | Preflight rejects before graph/engine commit. |
@@ -38,3 +38,16 @@ Constants: W=10, target=0.2, eta=0.5, factor clamp [0.5,1.5], weight clamp [0,2.
 | HC-030 | After first step, submit a skipped or non-consecutive SimStep (including overflow after u64::MAX). | Reject before mutation; no window count, trace, last-step or log change.
 
 Every HC ID must map to a named Rust test and the verification guide. HC-015 uses a naturally invalid later-rule precondition (e.g. Hebbian w_max below the overlaid STDP weight) to prove proposals do not partially commit. HC-016 may use an internal test-only graph commit seam; no production failpoint/environment backdoor.
+
+
+| HC-031 | Construct with a live population ID, then remove that neuron and reuse its allocator slot with a new generation before the next process call. | The next call rejects the stale population ID before any graph, engine, counter or log mutation. |
+| HC-032 | A population member has one or more incoming excitatory edges whose weights are all exactly zero and its activity is below target. | Counters update; all weights remain zero; no event is emitted. This documents the multiplicative-scaling limitation. |
+| HC-033 | Factor bounds are finite and ordered but lie wholly above 1 or wholly below 1 (e.g. [1.1,1.5] or [0.5,0.9]). | Config rejected; the target-rate no-op invariant cannot be violated. |
+| HC-034 | Start a fresh coordinator when graph.current_step is an arbitrary value (including 0 and a non-multiple of 10); process exactly ten consecutive calls. | First call begins the window; calls 1..9 do not apply homeostasis; call 10 applies it once and resets counters. Windowing is by successful calls, not SimStep modulo. |
+| HC-035 | Verify legacy encode() remains schema v1 byte-compatible; encode_current() writes v3 with plasticity=None; migrate a frozen v2 fixture to v3 and a frozen v1 fixture through v2 to v3. | v1/v2 historical fixture bytes remain unchanged; migration report lists v1→v2→v3; graph/LIF/generation remain identical and plasticity is None. |
+| HC-036 | Decode v3 payloads with oversized population, STDP trace, window-counter or event arrays. | Streaming preflight rejects before typed DTO vectors are materialized; payload and graph ceilings remain enforced. |
+| HC-037 | Attempt Combined construction with STDP w_min>0, differing STDP/Hebbian/Homeostasis maxima, or Homeostasis w_min>0. | Reject before graph binding; the only compatible common interval is [0,w_max]. |
+| HC-038 | STDP produces a zero-delta candidate for an incident synapse; a later rule may or may not change it. | No zero-delta event is appended; event before/after values chain from the previous overlay value. |
+| HC-039 | Configure the maximum permitted event-log capacity and encode a full valid plasticity snapshot near the payload ceiling. | Snapshot encoding either succeeds within the 512 MiB hard payload ceiling or fails with a typed resource-limit error before unbounded allocation; no partial snapshot is returned. |
+
+Every HC ID must map to a named Rust test and the verification guide. HC-015 uses only a private test-only proposal seam; HC-016 may use a private test-only graph commit seam. Neither creates a production failpoint or environment-controlled backdoor.
