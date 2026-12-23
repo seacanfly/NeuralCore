@@ -86,13 +86,23 @@ fn main() -> Result<(), Box<dyn Error>> {
                 .into());
             }
 
-            let updates_per_second = if first.measured_duration_seconds > 0.0 {
+            let measured_spike_events_per_second = if first.measured_duration_seconds > 0.0 {
+                first.measured_spike_events as f64 / first.measured_duration_seconds
+            } else {
+                0.0
+            };
+            let processed_incoming_edges_per_second = if first.measured_duration_seconds > 0.0 {
+                first.measured_visited_edges as f64 / first.measured_duration_seconds
+            } else {
+                0.0
+            };
+            let changed_updates_per_second = if first.measured_duration_seconds > 0.0 {
                 (first.potentiated + first.depressed) as f64 / first.measured_duration_seconds
             } else {
                 0.0
             };
             println!(
-                "fixture=N{neurons}-K{fan_in}-D{density} neurons={neurons} synapses={} fan_in={fan_in} density_percent={density} input_bytes={} spike_events={} coactive_edge_events={} post_only_edge_updates={} fixture_sha256={} topology_sha256={} final_topology_sha256={} final_state_sha256={} p50_step_ms={:.6} p95_step_ms={:.6} measured_duration_seconds={:.6} measured_spike_events={} measured_visited_edges={} updates_per_second={:.0} potentiated={} depressed={} peak_working_set_bytes={}",
+                "fixture=N{neurons}-K{fan_in}-D{density} neurons={neurons} synapses={} fan_in={fan_in} density_percent={density} input_bytes={} spike_events={} coactive_edge_events={} post_only_edge_updates={} fixture_sha256={} topology_sha256={} final_topology_sha256={} final_state_sha256={} p50_step_ms={:.6} p95_step_ms={:.6} measured_duration_seconds={:.6} measured_spike_events={} measured_spike_events_per_second={:.0} measured_visited_edges={} processed_incoming_edges_per_second={:.0} changed_updates_per_second={:.0} potentiated={} depressed={} peak_working_set_bytes={}",
                 fixture.synapse_count,
                 fixture.input_bytes,
                 fixture.spike_events,
@@ -106,8 +116,10 @@ fn main() -> Result<(), Box<dyn Error>> {
                 first.p95_step_ms,
                 first.measured_duration_seconds,
                 first.measured_spike_events,
+                measured_spike_events_per_second,
                 first.measured_visited_edges,
-                updates_per_second,
+                processed_incoming_edges_per_second,
+                changed_updates_per_second,
                 first.potentiated,
                 first.depressed,
                 peak_working_set_bytes()
