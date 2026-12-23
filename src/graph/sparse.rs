@@ -26,7 +26,7 @@ struct NeuronRecord {
 /// The graph deliberately does not own concrete neuron-model instances. The
 /// host steps its models and submits emitted spikes using the completed step
 /// index; this type schedules and returns deliveries for the host to route.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct SparseGraph {
     neuron_ids: SlotAllocator,
     synapse_ids: SlotAllocator,
@@ -76,6 +76,26 @@ impl SparseGraph {
     /// to the graph instance that created them.
     pub(crate) fn identity_token(&self) -> Arc<u8> {
         Arc::clone(&self.identity)
+    }
+
+    /// Clone graph state for an isolated plasticity transaction while keeping
+    /// the same opaque graph identity and continuation lease counter.
+    pub(crate) fn staged_clone(&self) -> Self {
+        Self {
+            neuron_ids: self.neuron_ids.clone(),
+            synapse_ids: self.synapse_ids.clone(),
+            neurons: self.neurons.clone(),
+            synapses: self.synapses.clone(),
+            outgoing: self.outgoing.clone(),
+            incoming: self.incoming.clone(),
+            edge_index: self.edge_index.clone(),
+            pending: self.pending.clone(),
+            current_step: self.current_step,
+            next_event_id: self.next_event_id,
+            identity: Arc::clone(&self.identity),
+            mutation_revision: self.mutation_revision,
+            active_continuations: Arc::clone(&self.active_continuations),
+        }
     }
 
     /// O(1) monotonic revision of all externally observable graph mutations.
