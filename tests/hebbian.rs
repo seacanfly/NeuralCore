@@ -429,8 +429,9 @@ fn hebbian_013_engine_is_bound_to_one_graph_and_has_no_trace_snapshot_api() {
     let (mut first_graph, source, target, _) =
         one_edge(SynapsePolarity::Excitatory, 0.5);
     let mut engine = HebbianEngine::new(config()).unwrap();
+    let first_step = first_graph.current_step();
     engine
-        .process_step(&mut first_graph, first_graph.current_step(), &[source, target])
+        .process_step(&mut first_graph, first_step, &[source, target])
         .unwrap();
 
     let (mut second_graph, second_source, second_target, _) =
