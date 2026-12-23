@@ -28,28 +28,28 @@ The M06 roadmap requires a distinct Hebbian rule and control experiments. The cu
 
 Represent each eligible excitatory weight as a normalized scalar:
 
-\n\\[
-u_{ij}=w_{ij}/w_{max},\qquad u_{ij}\in[0,1]
-\\]
+\[
+u_{ij}=w_{ij}/w_{\max},\qquad u_{ij}\in[0,1]
+\]
 
-For a presynaptic binary activity x_i and postsynaptic binary activity y_j at the same SimStep:
+For a presynaptic binary activity \(x_i\) and postsynaptic binary activity \(y_j\) at the same SimStep:
 
-\n\\[
-u'_{ij}=u_{ij}+\\eta y_j(x_i-y_j u_{ij})
-\\]
+\[
+u'_{ij}=u_{ij}+\eta y_j(x_i-y_j u_{ij})
+\]
 
-and convert back to physical weight:
+Convert back to physical weight:
 
-\n\\[
-w'_{ij}=w_{max}u'_{ij}
-\\]
+\[
+w'_{ij}=w_{\max}u'_{ij}
+\]
 
 Candidate constraints:
-- x_i and y_j are binary spike indicators for the same completed simulation step.
-- 0 < eta <= 1; w_max is finite and strictly positive.
-- Existing and resulting weights must be finite and in [0, w_max].
-- When both source and target spike, the weight increases toward w_max: u' = u + eta(1-u).
-- When only the target spikes, the weight decays by factor (1-eta): u' = (1-eta)u. This is the Oja-style normalization/competition term; it is intentional and must be explicit in tests and reports.
+- \(x_i\) and \(y_j\) are binary spike indicators for the same completed simulation step.
+- \(0<\eta\leq1\); \(w_{\max}\) is finite and strictly positive.
+- Existing and resulting weights must be finite and in \([0,w_{\max}]\).
+- When both source and target spike, the weight increases toward \(w_{\max}\): \(u'=u+\eta(1-u)\).
+- When only the target spikes, the weight decays by factor \((1-\eta)\): \(u'=(1-\eta)u\). This is the Oja-style normalization/competition term; it is intentional and must be explicit in tests and reports.
 - When the target does not spike, there is no update, even if the source spikes.
 - Inhibitory synapses are ineligible and unchanged by this initial excitatory association rule.
 - A target spike causes the engine to inspect its incoming excitatory synapses; no global all-graph scan is required. Work is proportional to the incoming degree of active targets.
@@ -57,6 +57,8 @@ Candidate constraints:
 - No population-level L1 budget is imposed in this task. Such a budget would interact with STDP weight changes and is not part of this local rule.
 
 This is a candidate, not a frozen formula. Planning Verifier must confirm that the binary Oja-normalized update is the best balance of interpretable association, boundedness, deterministic execution and independence from M06-001.
+
+
 ### 3. Host integration order
 
 1. graph.current_step() equals t;
