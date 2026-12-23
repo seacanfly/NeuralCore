@@ -118,7 +118,11 @@ fn main() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-fn build_fixture(neuron_count: usize, fan_in: usize) -> Result<Fixture, Box<dyn Error>> {
+fn build_fixture(
+    neuron_count: usize,
+    fan_in: usize,
+    density_percent: usize,
+) -> Result<Fixture, Box<dyn Error>> {
     if fan_in >= neuron_count {
         return Err(std::io::Error::other("fan-in must be smaller than neuron count").into());
     }
