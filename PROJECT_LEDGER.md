@@ -27,10 +27,10 @@
 - **M05-004** — COMPLETE / ACCEPTED / MERGED（PR #61 squash merge b02eee08a83837b05a284e48dd337e01cd3fe708; Implementation Gate and M05 Aggregate Gate ACCEPTED; exact-head Rust/Docs #51131486813/#51131486788 PASS; post-merge Rust/Docs/Backup #51132366042/#51132366337/#51132366210 PASS; backup artifact 17577114148 verified, clean-restored and docs validation PASS; 26 RSM tests and cross-platform benchmark PASS）
 - **M06-001** — COMPLETE / ACCEPTED / MERGED（Planning PR #62 merged at 104500b; Implementation Gate ACCEPTED; PR #63 squash-merged at 327d6e275e76b714b71babdeb57d242da101ca01; final-head Rust #51167370179 and Docs #51167370359 PASS; post-merge Rust #51326148705, Docs #51326148578 and Backup #51326148507 PASS; backup artifact 17659971286 verified/restored; 28 STDP integration tests, graph atomic-batch test and 9-fixture benchmark PASS on Ubuntu/Windows; closeout checkpoint workstreams/M06-001.md）
 - **M06-002** — IN_PROGRESS（Planning Gate ACCEPTED; PR #64 merged at 86eb3ee; post-merge Rust/Docs/Backup PASS; implementation branch feat/M06-002-hebbian-association / PR #65 Draft; engine, HB-001..015 tests and nine-fixture benchmark implemented; Rust #51339882736 / Docs #51339882976 PASS on both platforms; Implementation Gate ACCEPTED with disclosed same-model verifier limitation; final docs-sync CI and merge/post-merge checks pending; checkpoint workstreams/M06-002.md）
-- Active checkpoint：workstreams/M06-002.md
+- Active checkpoint：workstreams/M06-003.md
 - Completed M05-001 checkpoint：workstreams/M05-001.md
 - Recovery policy：docs/AI_INTERRUPTION_RECOVERY.md
-- Active Task Brief：tasks/M06-002-hebbian-association.md
+- Active Task Brief：tasks/M06-003-homeostasis-composition-audit.md
 - Completed M05-002 Task Brief：tasks/M05-002-atomic-two-slot-store.md
 - M05-002 operation guide：docs/verification/M05-002-atomic-two-slot-store.md
 - M05-002 implementation report：docs/verification/M05-002-implementation-report-2026-12-21.md
