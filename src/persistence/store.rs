@@ -1214,7 +1214,6 @@ mod tests {
         assert!(store.migrate_to_current().unwrap().is_none());
     }
 
-
     #[test]
     fn store_saves_and_loads_plasticity_state_in_schema_v3_payload() {
         let directory = tempfile::tempdir().unwrap();
