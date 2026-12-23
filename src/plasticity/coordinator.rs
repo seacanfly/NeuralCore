@@ -15,8 +15,8 @@ use crate::graph::SparseGraph;
 use super::{
     HebbianEngine, HebbianError, HebbianStepReport, HebbianUpdateReason, HomeostasisEngine,
     HomeostasisError, HomeostasisStepReport, HomeostasisUpdateReason, LearningEvent,
-    LearningEventDraft, LearningEventLog, LearningEventLogError, LearningEventReason,
-    LearningRule, StdpEngine, StdpError, StdpStepReport,
+    LearningEventDraft, LearningEventLog, LearningEventLogError, LearningEventReason, LearningRule,
+    StdpEngine, StdpError, StdpStepReport,
 };
 
 /// Immutable selection of plasticity rules for a coordinator instance.
@@ -117,15 +117,29 @@ impl PlasticityCoordinator {
         event_log: LearningEventLog,
     ) -> Result<Self, PlasticityCoordinatorError> {
         let valid = match mode {
-            PlasticityMode::StdpOnly => stdp.is_some() && hebbian.is_none() && homeostasis.is_none(),
-            PlasticityMode::HebbianOnly => stdp.is_none() && hebbian.is_some() && homeostasis.is_none(),
-            PlasticityMode::HomeostasisOnly => stdp.is_none() && hebbian.is_none() && homeostasis.is_some(),
-            PlasticityMode::Combined => stdp.is_some() && hebbian.is_some() && homeostasis.is_some(),
+            PlasticityMode::StdpOnly => {
+                stdp.is_some() && hebbian.is_none() && homeostasis.is_none()
+            }
+            PlasticityMode::HebbianOnly => {
+                stdp.is_none() && hebbian.is_some() && homeostasis.is_none()
+            }
+            PlasticityMode::HomeostasisOnly => {
+                stdp.is_none() && hebbian.is_none() && homeostasis.is_some()
+            }
+            PlasticityMode::Combined => {
+                stdp.is_some() && hebbian.is_some() && homeostasis.is_some()
+            }
         };
         if !valid {
             return Err(PlasticityCoordinatorError::InvalidModeConfiguration);
         }
-        Ok(Self { mode, stdp, hebbian, homeostasis, event_log })
+        Ok(Self {
+            mode,
+            stdp,
+            hebbian,
+            homeostasis,
+            event_log,
+        })
     }
 
     pub fn mode(&self) -> PlasticityMode {
@@ -208,8 +222,12 @@ impl PlasticityCoordinator {
                     old_weight_na: update.old_weight_na,
                     new_weight_na: update.new_weight_na,
                     reason: match update.reason {
-                        HebbianUpdateReason::CoActivityPotentiation => LearningEventReason::HebbianCoActivityPotentiation,
-                        HebbianUpdateReason::PostOnlyDepression => LearningEventReason::HebbianPostOnlyDepression,
+                        HebbianUpdateReason::CoActivityPotentiation => {
+                            LearningEventReason::HebbianCoActivityPotentiation
+                        }
+                        HebbianUpdateReason::PostOnlyDepression => {
+                            LearningEventReason::HebbianPostOnlyDepression
+                        }
                     },
                 });
             }
@@ -222,8 +240,12 @@ impl PlasticityCoordinator {
                     old_weight_na: update.old_weight_na,
                     new_weight_na: update.new_weight_na,
                     reason: match update.reason {
-                        HomeostasisUpdateReason::BelowTargetPotentiation => LearningEventReason::HomeostasisBelowTargetPotentiation,
-                        HomeostasisUpdateReason::AboveTargetDepression => LearningEventReason::HomeostasisAboveTargetDepression,
+                        HomeostasisUpdateReason::BelowTargetPotentiation => {
+                            LearningEventReason::HomeostasisBelowTargetPotentiation
+                        }
+                        HomeostasisUpdateReason::AboveTargetDepression => {
+                            LearningEventReason::HomeostasisAboveTargetDepression
+                        }
                     },
                 });
             }
