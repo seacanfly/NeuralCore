@@ -282,7 +282,7 @@ mod tests {
     }
 
     #[test]
-    fn event_log_sorts_batches_and_assigns_monotonic_sequences() {
+    fn hc_014_orders_multiple_rule_events_by_synapse_id() {
         let mut log = LearningEventLog::new(8).unwrap();
         let appended = log
             .append_batch(
@@ -320,17 +320,19 @@ mod tests {
     }
 
     #[test]
-    fn event_log_evicts_oldest_records_and_tracks_drops() {
-        let mut log = LearningEventLog::new(2).unwrap();
-        log.append_batch(SimStep::ZERO, &[draft(LearningRule::Stdp, 1)])
-            .unwrap();
-        log.append_batch(SimStep::new(1), &[draft(LearningRule::Hebbian, 2)])
-            .unwrap();
+    fn hc_017_evicts_oldest_events_and_tracks_drop_count() {
+        let mut log = LearningEventLog::new(3).unwrap();
         log.append_batch(
-            SimStep::new(2),
+            SimStep::ZERO,
+            &[draft(LearningRule::Stdp, 1), draft(LearningRule::Hebbian, 2)],
+        )
+        .unwrap();
+        log.append_batch(
+            SimStep::new(1),
             &[
                 draft(LearningRule::Homeostasis, 3),
                 draft(LearningRule::Stdp, 4),
+                draft(LearningRule::Hebbian, 5),
             ],
         )
         .unwrap();
@@ -340,10 +342,10 @@ mod tests {
                 .iter()
                 .map(|event| event.sequence)
                 .collect::<Vec<_>>(),
-            vec![3, 4]
+            vec![3, 4, 5]
         );
         assert_eq!(log.dropped_count(), 2);
-        assert_eq!(log.next_sequence(), 5);
+        assert_eq!(log.next_sequence(), 6);
     }
 
     #[test]
@@ -394,8 +396,37 @@ mod tests {
         );
     }
 
+
     #[test]
-    fn event_log_sequence_and_drop_overflow_leave_state_unchanged() {
+    fn hc_020_retains_newest_capacity_events_when_append_batch_overflows() {
+        let mut log = LearningEventLog::new(3).unwrap();
+        let appended = log
+            .append_batch(
+                SimStep::new(4),
+                &[
+                    draft(LearningRule::Stdp, 1),
+                    draft(LearningRule::Hebbian, 2),
+                    draft(LearningRule::Homeostasis, 3),
+                    draft(LearningRule::Stdp, 4),
+                    draft(LearningRule::Hebbian, 5),
+                ],
+            )
+            .unwrap();
+
+        assert_eq!(
+            appended.iter().map(|event| event.sequence).collect::<Vec<_>>(),
+            vec![1, 2, 3, 4, 5]
+        );
+        assert_eq!(
+            log.events().map(|event| event.sequence).collect::<Vec<_>>(),
+            vec![3, 4, 5]
+        );
+        assert_eq!(log.dropped_count(), 2);
+        assert_eq!(log.next_sequence(), 6);
+    }
+
+    #[test]
+    fn hc_018_preflights_sequence_and_drop_counter_overflow() {
         let mut sequence_log = LearningEventLog::new(1).unwrap();
         sequence_log
             .append_batch(SimStep::ZERO, &[draft(LearningRule::Stdp, 1)])
