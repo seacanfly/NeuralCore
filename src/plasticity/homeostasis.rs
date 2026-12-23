@@ -297,19 +297,33 @@ impl HomeostasisEngine {
         HomeostasisEngineSnapshot {
             config: self.config,
             population: self.population.clone(),
-            spike_counts: self.population.iter().map(|neuron_id| HomeostasisSpikeCountSnapshot {
-                neuron_id: *neuron_id,
-                spike_count: self.spike_counts.get(neuron_id).copied().unwrap_or_default(),
-            }).collect(),
+            spike_counts: self
+                .population
+                .iter()
+                .map(|neuron_id| HomeostasisSpikeCountSnapshot {
+                    neuron_id: *neuron_id,
+                    spike_count: self
+                        .spike_counts
+                        .get(neuron_id)
+                        .copied()
+                        .unwrap_or_default(),
+                })
+                .collect(),
             processed_calls_in_window: self.processed_calls_in_window,
             last_processed_step: self.last_processed_step,
         }
     }
 
-    pub fn restore(snapshot: HomeostasisEngineSnapshot, graph: &SparseGraph) -> Result<Self, HomeostasisError> {
+    pub fn restore(
+        snapshot: HomeostasisEngineSnapshot,
+        graph: &SparseGraph,
+    ) -> Result<Self, HomeostasisError> {
         snapshot.config.validate()?;
         if snapshot.population.is_empty()
-            || snapshot.population.windows(2).any(|pair| pair[0] >= pair[1])
+            || snapshot
+                .population
+                .windows(2)
+                .any(|pair| pair[0] >= pair[1])
             || snapshot.processed_calls_in_window >= HOMEOSTASIS_WINDOW_STEPS
             || snapshot.spike_counts.len() != snapshot.population.len()
             || (snapshot.processed_calls_in_window > 0 && snapshot.last_processed_step.is_none())
@@ -317,7 +331,8 @@ impl HomeostasisEngine {
             return Err(HomeostasisError::InvalidPopulation);
         }
         if snapshot.last_processed_step.is_some_and(|last| {
-            last > graph.current_step() || graph.current_step().value().saturating_sub(last.value()) > 1
+            last > graph.current_step()
+                || graph.current_step().value().saturating_sub(last.value()) > 1
         }) {
             return Err(HomeostasisError::StepMismatch {
                 expected: graph.current_step(),
@@ -326,7 +341,9 @@ impl HomeostasisEngine {
         }
         let mut spike_counts = BTreeMap::new();
         for (population_id, count) in snapshot.population.iter().zip(&snapshot.spike_counts) {
-            if count.neuron_id != *population_id || count.spike_count > snapshot.processed_calls_in_window {
+            if count.neuron_id != *population_id
+                || count.spike_count > snapshot.processed_calls_in_window
+            {
                 return Err(HomeostasisError::InvalidPopulation);
             }
             graph.query_neuron(*population_id)?;
