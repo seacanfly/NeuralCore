@@ -244,8 +244,16 @@ fn hebbian_007_zero_and_maximum_weights_remain_within_configured_bounds() {
     assert_eq!(report.visited_incoming_excitatory_count, 2);
     assert_eq!(report.potentiated_count, 1);
     assert_eq!(report.depressed_count, 0);
-    assert_eq!(report.weight_updates.len(), report.potentiated_count + report.depressed_count);
-    assert!(!report.weight_updates.iter().any(|update| update.synapse_id == max_edge));
+    assert_eq!(
+        report.weight_updates.len(),
+        report.potentiated_count + report.depressed_count
+    );
+    assert!(
+        !report
+            .weight_updates
+            .iter()
+            .any(|update| update.synapse_id == max_edge)
+    );
     assert!(graph.synapse(zero_edge).unwrap().weight_na >= 0.0);
     assert!(graph.synapse(max_edge).unwrap().weight_na <= 1.0);
 }
@@ -423,19 +431,16 @@ fn hebbian_015_ten_thousand_steps_remain_finite_and_bounded() {
     }
 }
 
-
 #[test]
 fn hebbian_013_engine_is_bound_to_one_graph_and_has_no_trace_snapshot_api() {
-    let (mut first_graph, source, target, _) =
-        one_edge(SynapsePolarity::Excitatory, 0.5);
+    let (mut first_graph, source, target, _) = one_edge(SynapsePolarity::Excitatory, 0.5);
     let mut engine = HebbianEngine::new(config()).unwrap();
     let first_step = first_graph.current_step();
     engine
         .process_step(&mut first_graph, first_step, &[source, target])
         .unwrap();
 
-    let (mut second_graph, second_source, second_target, _) =
-        one_edge(SynapsePolarity::Excitatory, 0.5);
+    let (mut second_graph, second_source, second_target, _) = one_edge(SynapsePolarity::Excitatory, 0.5);
     let second_step = second_graph.current_step();
     assert!(matches!(
         engine.process_step(
@@ -445,10 +450,14 @@ fn hebbian_013_engine_is_bound_to_one_graph_and_has_no_trace_snapshot_api() {
         ),
         Err(HebbianError::GraphIdentityMismatch)
     ));
+    assert!(
+        std::mem::size_of::<HebbianEngine>() <= 64,
+        "HebbianEngine must remain a fixed-size, memoryless controller"
+    );
 }
 
 #[test]
-fn hebbian_014_temporal_control_is_distinct_from_stdp_and_no_learning() {
+fn hebbian_014_hebbian_only_stdp_only_and_no_learning_controls_are_isolated() {
     use neuralcore::{StdpConfig, StdpEngine};
 
     fn stdp_config() -> StdpConfig {
@@ -462,44 +471,77 @@ fn hebbian_014_temporal_control_is_distinct_from_stdp_and_no_learning() {
         }
     }
 
+    fn dual_tick(
+        graph: &mut SparseGraph,
+        hebbian: &mut HebbianEngine,
+        stdp: &mut StdpEngine,
+        spikes: &[neuralcore::NeuronId],
+    ) -> (neuralcore::HebbianStepReport, neuralcore::StdpStepReport) {
+        let step = graph.current_step();
+        for spike in spikes {
+            graph.schedule_spike(*spike, step).unwrap();
+        }
+        let hebbian_report = hebbian.process_step(graph, step, spikes).unwrap();
+        let stdp_report = stdp.process_step(graph, step, spikes).unwrap();
+        graph.drain_due(step.checked_add(1).unwrap()).unwrap();
+        (hebbian_report, stdp_report)
+    }
+
+    // Hebbian-only: same-step coactivity changes the weight while STDP is disabled.
     let (mut hebb_graph, hebb_source, hebb_target, hebb_edge) =
         one_edge(SynapsePolarity::Excitatory, 1.0);
-    let mut hebb = HebbianEngine::new(HebbianConfig {
+    let mut hebbian = HebbianEngine::new(HebbianConfig {
         eta: 0.25,
         w_max_na: 2.0,
     })
     .unwrap();
-    tick(&mut hebb, &mut hebb_graph, &[hebb_source]);
-    for _ in 0..5 {
-        tick(&mut hebb, &mut hebb_graph, &[]);
-    }
-    let hebb_report = tick(&mut hebb, &mut hebb_graph, &[hebb_target]);
-    assert_eq!(hebb_report.potentiated_count, 0);
-    assert_eq!(hebb_report.depressed_count, 1);
-    close(hebb_graph.synapse(hebb_edge).unwrap().weight_na, 0.75);
+    let mut stdp = StdpEngine::new(stdp_config()).unwrap();
+    stdp.set_enabled(false);
+    let (hebbian_report, stdp_report) =
+        dual_tick(&mut hebb_graph, &mut hebbian, &mut stdp, &[hebb_source, hebb_target]);
+    assert_eq!(hebbian_report.potentiated_count, 1);
+    assert!(stdp_report.weight_updates.is_empty());
+    close(hebb_graph.synapse(hebb_edge).unwrap().weight_na, 1.125);
 
+    // STDP-only: causal timing changes the weight while Hebbian is disabled.
     let (mut stdp_graph, stdp_source, stdp_target, stdp_edge) =
         one_edge(SynapsePolarity::Excitatory, 1.0);
+    let mut hebbian = HebbianEngine::new(HebbianConfig {
+        eta: 0.25,
+        w_max_na: 2.0,
+    })
+    .unwrap();
+    hebbian.set_enabled(false);
     let mut stdp = StdpEngine::new(stdp_config()).unwrap();
-    for spikes in [
-        vec![stdp_source],
-        vec![],
-        vec![],
-        vec![],
-        vec![],
-        vec![],
-        vec![stdp_target],
-    ] {
-        let step = stdp_graph.current_step();
-        for spike in &spikes {
-            stdp_graph.schedule_spike(*spike, step).unwrap();
-        }
-        stdp.process_step(&mut stdp_graph, step, &spikes).unwrap();
-        stdp_graph.drain_due(step.checked_add(1).unwrap()).unwrap();
-    }
+    let (pre_report, _) = dual_tick(&mut stdp_graph, &mut hebbian, &mut stdp, &[stdp_source]);
+    let (post_report, stdp_post_report) =
+        dual_tick(&mut stdp_graph, &mut hebbian, &mut stdp, &[stdp_target]);
+    assert!(pre_report.weight_updates.is_empty());
+    assert!(post_report.weight_updates.is_empty());
+    assert_eq!(stdp_post_report.weight_updates.len(), 1);
     assert!(stdp_graph.synapse(stdp_edge).unwrap().weight_na > 1.0);
 
-    let (no_learning_graph, _, _, no_learning_edge) =
+    // No-learning: both rule engines are disabled, so same-step coactivity is inert.
+    let (mut no_learning_graph, no_learning_source, no_learning_target, no_learning_edge) =
         one_edge(SynapsePolarity::Excitatory, 1.0);
-    close(no_learning_graph.synapse(no_learning_edge).unwrap().weight_na, 1.0);
+    let mut hebbian = HebbianEngine::new(HebbianConfig {
+        eta: 0.25,
+        w_max_na: 2.0,
+    })
+    .unwrap();
+    hebbian.set_enabled(false);
+    let mut stdp = StdpEngine::new(stdp_config()).unwrap();
+    stdp.set_enabled(false);
+    let (no_learning_hebbian, no_learning_stdp) = dual_tick(
+        &mut no_learning_graph,
+        &mut hebbian,
+        &mut stdp,
+        &[no_learning_source, no_learning_target],
+    );
+    assert!(no_learning_hebbian.weight_updates.is_empty());
+    assert!(no_learning_stdp.weight_updates.is_empty());
+    close(
+        no_learning_graph.synapse(no_learning_edge).unwrap().weight_na,
+        1.0,
+    );
 }
