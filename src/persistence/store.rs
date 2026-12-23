@@ -309,7 +309,7 @@ impl SnapshotStore {
         bytes[14..22].copy_from_slice(&generation.to_le_bytes());
         #[cfg(test)]
         if test_failpoint_enabled("invalid_migration_output") {
-            // Keep the v2 payload but relabel the envelope as v1 so strict
+            // Keep the v3 payload but relabel the envelope as v1 so strict
             // target validation rejects it before any temporary file is created.
             bytes[12..14].copy_from_slice(&1_u16.to_le_bytes());
         }
@@ -1139,7 +1139,7 @@ mod tests {
         assert_eq!(loaded.slot, SnapshotSlot::A);
     }
     #[test]
-    fn new_store_saves_schema_v2_snapshots() {
+    fn new_store_saves_schema_v3_snapshots() {
         let directory = tempfile::tempdir().unwrap();
         let store = open_store(directory.path());
         let (config, graph, models) = fixture();
@@ -1149,12 +1149,12 @@ mod tests {
         let bytes = std::fs::read(path).unwrap();
 
         assert_eq!(commit.generation, 1);
-        assert_eq!(u16::from_le_bytes([bytes[12], bytes[13]]), 2);
+        assert_eq!(u16::from_le_bytes([bytes[12], bytes[13]]), 3);
         assert_eq!(store.load().unwrap().unwrap().network.generation, 1);
     }
 
     #[test]
-    fn store_migrates_v1_to_v2_and_preserves_the_source_slot() {
+    fn store_migrates_v1_to_v3_and_preserves_the_source_slot() {
         let directory = tempfile::tempdir().unwrap();
         let (config, graph, models) = fixture();
         let source = SnapshotCodec::encode_with_limits(
@@ -1174,13 +1174,13 @@ mod tests {
         assert_eq!(report.source_slot, SnapshotSlot::A);
         assert_eq!(report.committed_slot, SnapshotSlot::B);
         assert_eq!(report.migration.source_schema, 1);
-        assert_eq!(report.migration.target_schema, 2);
+        assert_eq!(report.migration.target_schema, 3);
         assert_eq!(
             std::fs::read(directory.path().join("snapshot.a.ncs")).unwrap(),
             source
         );
         let migrated = std::fs::read(directory.path().join("snapshot.b.ncs")).unwrap();
-        assert_eq!(u16::from_le_bytes([migrated[12], migrated[13]]), 2);
+        assert_eq!(u16::from_le_bytes([migrated[12], migrated[13]]), 3);
         assert_eq!(u64::from_le_bytes(migrated[14..22].try_into().unwrap()), 8);
         let loaded = store.load().unwrap().unwrap();
         assert_eq!(loaded.network.generation, 8);
@@ -1245,13 +1245,13 @@ mod tests {
         let directory = tempfile::tempdir().unwrap();
         let (config, graph, models) = fixture();
         let mut source = SnapshotCodec::encode(&config, &graph, &models, 4).unwrap();
-        source[12..14].copy_from_slice(&3u16.to_le_bytes());
+        source[12..14].copy_from_slice(&4u16.to_le_bytes());
         std::fs::write(directory.path().join("snapshot.a.ncs"), &source).unwrap();
         let store = open_store(directory.path());
 
         assert!(matches!(
             store.migrate_to_current(),
-            Err(SnapshotStoreError::UnsupportedSchemaVersion(3))
+            Err(SnapshotStoreError::UnsupportedSchemaVersion(4))
         ));
         assert_eq!(
             std::fs::read(directory.path().join("snapshot.a.ncs")).unwrap(),
@@ -1328,13 +1328,13 @@ mod tests {
     }
 
     #[test]
-    fn migration_uses_newest_generation_when_other_slot_is_already_v2() {
+    fn migration_uses_newest_generation_when_other_slot_is_already_v3() {
         let directory = tempfile::tempdir().unwrap();
         let (config, graph, models) = fixture();
         let newest_v1 = SnapshotCodec::encode(&config, &graph, &models, 7).unwrap();
-        let older_v2 = SnapshotCodec::encode_current(&config, &graph, &models, 6).unwrap();
+        let older_v3 = SnapshotCodec::encode_current(&config, &graph, &models, 6).unwrap();
         std::fs::write(directory.path().join("snapshot.a.ncs"), &newest_v1).unwrap();
-        std::fs::write(directory.path().join("snapshot.b.ncs"), &older_v2).unwrap();
+        std::fs::write(directory.path().join("snapshot.b.ncs"), &older_v3).unwrap();
         let store = open_store(directory.path());
 
         let report = store.migrate_to_current().unwrap().unwrap();
@@ -1353,13 +1353,13 @@ mod tests {
     }
 
     #[test]
-    fn migration_noops_when_newest_generation_is_already_v2() {
+    fn migration_noops_when_newest_generation_is_already_v3() {
         let directory = tempfile::tempdir().unwrap();
         let (config, graph, models) = fixture();
         let older_v1 = SnapshotCodec::encode(&config, &graph, &models, 6).unwrap();
-        let newest_v2 = SnapshotCodec::encode_current(&config, &graph, &models, 7).unwrap();
+        let newest_v3 = SnapshotCodec::encode_current(&config, &graph, &models, 7).unwrap();
         std::fs::write(directory.path().join("snapshot.a.ncs"), &older_v1).unwrap();
-        std::fs::write(directory.path().join("snapshot.b.ncs"), &newest_v2).unwrap();
+        std::fs::write(directory.path().join("snapshot.b.ncs"), &newest_v3).unwrap();
         let store = open_store(directory.path());
 
         assert!(store.migrate_to_current().unwrap().is_none());
@@ -1369,7 +1369,7 @@ mod tests {
         );
         assert_eq!(
             std::fs::read(directory.path().join("snapshot.b.ncs")).unwrap(),
-            newest_v2
+            newest_v3
         );
         let loaded = store.load().unwrap().unwrap();
         assert_eq!(loaded.network.generation, 7);
