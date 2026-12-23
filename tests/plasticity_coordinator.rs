@@ -1,5 +1,6 @@
 use neuralcore::{
     HebbianConfig, HebbianEngine, HomeostasisConfig, HomeostasisEngine, LearningEventLog,
+    LearningEvent, LearningEventLogError, LearningEventLogSnapshot, LearningEventReason,
     LearningRule, PlasticityCoordinator, PlasticityCoordinatorError, PlasticityMode, SparseGraph,
     StdpConfig, StdpEngine, SynapsePolarity,
 };
@@ -224,4 +225,55 @@ fn hc_021_restores_mid_window_and_matches_uninterrupted_execution() {
             .collect::<Vec<_>>()
     );
     assert_eq!(uninterrupted.snapshot(), resumed.snapshot());
+}
+
+
+#[test]
+fn hc_020_event_log_sequence_overflow_rolls_back_graph_and_engine_state() {
+    let (mut graph, source, target, population_member, edge) = graph_with_edge(0.5);
+    let log = LearningEventLog::from_snapshot(LearningEventLogSnapshot {
+        capacity: 1,
+        next_sequence: u64::MAX,
+        dropped_count: u64::MAX - 2,
+        events: vec![LearningEvent {
+            sequence: u64::MAX - 1,
+            step: SimStep::ZERO,
+            rule: LearningRule::Stdp,
+            synapse_id: edge,
+            old_weight_na: 0.5,
+            new_weight_na: 0.6,
+            reason: LearningEventReason::StdpPotentiation,
+        }],
+    })
+    .unwrap();
+    let homeostasis = HomeostasisEngine::new(
+        HomeostasisConfig::default(),
+        vec![population_member],
+        &graph,
+    )
+    .unwrap();
+    let mut coordinator = PlasticityCoordinator::new(
+        PlasticityMode::Combined,
+        &graph,
+        Some(stdp()),
+        Some(hebbian(2.0)),
+        Some(homeostasis),
+        log,
+    )
+    .unwrap();
+
+    let _ = tick(&mut coordinator, &mut graph, &[source]).unwrap();
+    let before_weight = graph.synapse(edge).unwrap().weight_na;
+    let before_state = coordinator.snapshot();
+    let result = tick(&mut coordinator, &mut graph, &[target]);
+
+    assert!(matches!(
+        result,
+        Err(PlasticityCoordinatorError::EventLog(
+            LearningEventLogError::SequenceOverflow
+        ))
+    ));
+    assert_eq!(graph.synapse(edge).unwrap().weight_na, before_weight);
+    assert_eq!(coordinator.snapshot(), before_state);
+    assert_eq!(graph.current_step(), neuralcore::SimStep::new(1));
 }
