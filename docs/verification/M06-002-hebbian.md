@@ -24,7 +24,7 @@ No production source changes are permitted until the Planning Gate is ACCEPTED.
 
 The implementation test suite is planned to verify:
 1. Same-step source/target co-activity strengthens only the eligible directed excitatory synapse.
-2. Source-only, target-only, unrelated and empty activity do not change weights.
+2. Source-only, unrelated and empty activity do not change weights; target-only activity weakens incoming excitatory weights by the frozen Oja normalization term.
 3. Repeated co-activity follows the frozen numeric reference and saturates within configured bounds.
 4. Incoming Oja-style postsynaptic normalization follows the accepted per-edge recurrence and has deterministic, explicit competitive effects.
 5. Invalid configuration, stale IDs, duplicate spikes, wrong steps and numeric overflow fail without partial graph mutation.
