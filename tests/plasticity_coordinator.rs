@@ -1,9 +1,8 @@
 use neuralcore::{
-    HebbianConfig, HebbianEngine, HomeostasisConfig, HomeostasisEngine, LearningEventLog,
-    LearningEvent, LearningEventLogError, LearningEventLogSnapshot, LearningEventReason,
+    HebbianConfig, HebbianEngine, HomeostasisConfig, HomeostasisEngine, LearningEvent,
+    LearningEventLog, LearningEventLogError, LearningEventLogSnapshot, LearningEventReason,
     LearningRule, PlasticityCoordinator, PlasticityCoordinatorError, PlasticityMode, SimStep,
-    SparseGraph,
-    StdpConfig, StdpEngine, SynapsePolarity,
+    SparseGraph, StdpConfig, StdpEngine, SynapsePolarity,
 };
 
 fn stdp() -> StdpEngine {
@@ -227,7 +226,6 @@ fn hc_021_restores_mid_window_and_matches_uninterrupted_execution() {
     );
     assert_eq!(uninterrupted.snapshot(), resumed.snapshot());
 }
-
 
 #[test]
 fn event_log_sequence_overflow_rolls_back_graph_and_engine_state() {
