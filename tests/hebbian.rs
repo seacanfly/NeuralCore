@@ -241,8 +241,11 @@ fn hebbian_007_zero_and_maximum_weights_remain_within_configured_bounds() {
 
     close(graph.synapse(zero_edge).unwrap().weight_na, 0.25);
     close(graph.synapse(max_edge).unwrap().weight_na, 1.0);
+    assert_eq!(report.visited_incoming_excitatory_count, 2);
     assert_eq!(report.potentiated_count, 1);
     assert_eq!(report.depressed_count, 0);
+    assert_eq!(report.weight_updates.len(), report.potentiated_count + report.depressed_count);
+    assert!(!report.weight_updates.iter().any(|update| update.synapse_id == max_edge));
     assert!(graph.synapse(zero_edge).unwrap().weight_na >= 0.0);
     assert!(graph.synapse(max_edge).unwrap().weight_na <= 1.0);
 }
@@ -274,6 +277,17 @@ fn hebbian_008_out_of_range_existing_weight_fails_without_partial_graph_mutation
     ));
     close(graph.synapse(first).unwrap().weight_na, 0.4);
     close(graph.synapse(second).unwrap().weight_na, 0.9);
+
+    // Failed processing must not bind the graph or consume the step guard.
+    graph
+        .update_synapse(second, SynapsePolarity::Excitatory, 0.7, 1)
+        .unwrap();
+    let recovered = engine
+        .process_step(&mut graph, step, &[active_source, target])
+        .unwrap();
+    assert_eq!(recovered.weight_updates.len(), 2);
+    close(graph.synapse(first).unwrap().weight_na, 0.5);
+    close(graph.synapse(second).unwrap().weight_na, 0.525);
 }
 
 #[test]
@@ -394,8 +408,7 @@ fn hebbian_012_identical_input_replay_produces_identical_reports_and_weights() {
 
 #[test]
 fn hebbian_015_ten_thousand_steps_remain_finite_and_bounded() {
-    let (mut graph, source, target, edge) =
-        one_edge(SynapsePolarity::Excitatory, 0.5);
+    let (mut graph, source, target, edge) = one_edge(SynapsePolarity::Excitatory, 0.5);
     let mut engine = HebbianEngine::new(config()).unwrap();
 
     for index in 0..10_000 {
@@ -408,4 +421,83 @@ fn hebbian_015_ten_thousand_steps_remain_finite_and_bounded() {
         assert!(weight.is_finite());
         assert!((0.0..=1.0).contains(&weight));
     }
+}
+
+
+#[test]
+fn hebbian_013_engine_is_bound_to_one_graph_and_has_no_trace_snapshot_api() {
+    let (mut first_graph, source, target, _) =
+        one_edge(SynapsePolarity::Excitatory, 0.5);
+    let mut engine = HebbianEngine::new(config()).unwrap();
+    engine
+        .process_step(&mut first_graph, first_graph.current_step(), &[source, target])
+        .unwrap();
+
+    let (mut second_graph, second_source, second_target, _) =
+        one_edge(SynapsePolarity::Excitatory, 0.5);
+    assert!(matches!(
+        engine.process_step(
+            &mut second_graph,
+            second_graph.current_step(),
+            &[second_source, second_target]
+        ),
+        Err(HebbianError::GraphIdentityMismatch)
+    ));
+}
+
+#[test]
+fn hebbian_014_temporal_control_is_distinct_from_stdp_and_no_learning() {
+    use neuralcore::{StdpConfig, StdpEngine};
+
+    fn stdp_config() -> StdpConfig {
+        StdpConfig {
+            a_plus_na: 0.1,
+            a_minus_na: 0.12,
+            tau_pre_steps: 20.0,
+            tau_post_steps: 25.0,
+            w_min_na: 0.0,
+            w_max_na: 2.0,
+        }
+    }
+
+    let (mut hebb_graph, hebb_source, hebb_target, hebb_edge) =
+        one_edge(SynapsePolarity::Excitatory, 1.0);
+    let mut hebb = HebbianEngine::new(HebbianConfig {
+        eta: 0.25,
+        w_max_na: 2.0,
+    })
+    .unwrap();
+    tick(&mut hebb, &mut hebb_graph, &[hebb_source]);
+    for _ in 0..5 {
+        tick(&mut hebb, &mut hebb_graph, &[]);
+    }
+    let hebb_report = tick(&mut hebb, &mut hebb_graph, &[hebb_target]);
+    assert_eq!(hebb_report.potentiated_count, 0);
+    assert_eq!(hebb_report.depressed_count, 1);
+    close(hebb_graph.synapse(hebb_edge).unwrap().weight_na, 0.75);
+
+    let (mut stdp_graph, stdp_source, stdp_target, stdp_edge) =
+        one_edge(SynapsePolarity::Excitatory, 1.0);
+    let mut stdp = StdpEngine::new(stdp_config()).unwrap();
+    for spikes in [
+        vec![stdp_source],
+        vec![],
+        vec![],
+        vec![],
+        vec![],
+        vec![],
+        vec![stdp_target],
+    ] {
+        let step = stdp_graph.current_step();
+        for spike in &spikes {
+            stdp_graph.schedule_spike(*spike, step).unwrap();
+        }
+        stdp.process_step(&mut stdp_graph, step, &spikes).unwrap();
+        stdp_graph.drain_due(step.checked_add(1).unwrap()).unwrap();
+    }
+    assert!(stdp_graph.synapse(stdp_edge).unwrap().weight_na > 1.0);
+
+    let (no_learning_graph, _, _, no_learning_edge) =
+        one_edge(SynapsePolarity::Excitatory, 1.0);
+    close(no_learning_graph.synapse(no_learning_edge).unwrap().weight_na, 1.0);
 }
