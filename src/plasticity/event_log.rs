@@ -282,7 +282,7 @@ mod tests {
     }
 
     #[test]
-    fn hc_014_orders_multiple_rule_events_by_synapse_id() {
+    fn event_log_sorts_batches_and_assigns_monotonic_sequences() {
         let mut log = LearningEventLog::new(8).unwrap();
         let appended = log
             .append_batch(
