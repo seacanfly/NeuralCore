@@ -174,30 +174,38 @@ fn coordinator_rejects_preexisting_weight_outside_combined_interval() {
 
 #[test]
 fn hc_021_restores_mid_window_and_matches_uninterrupted_execution() {
-    let (mut graph, source, target, population_member, _) = graph_with_edge(1.0);
-    let population = vec![source, target, population_member];
-    let homeostasis = HomeostasisEngine::new(HomeostasisConfig::default(), population, &graph).unwrap();
-    let mut coordinator = PlasticityCoordinator::new(
+    let (mut graph_a, source_a, target_a, population_a, _) = graph_with_edge(1.0);
+    let (mut graph_b, source_b, target_b, population_b, _) = graph_with_edge(1.0);
+    assert_eq!((source_a, target_a, population_a), (source_b, target_b, population_b));
+
+    let homeostasis_a = HomeostasisEngine::new(
+        HomeostasisConfig::default(),
+        vec![source_a, target_a, population_a],
+        &graph_a,
+    )
+    .unwrap();
+    let mut uninterrupted = PlasticityCoordinator::new(
         PlasticityMode::Combined,
-        &graph,
+        &graph_a,
         Some(stdp()),
         Some(hebbian(2.0)),
-        Some(homeostasis),
+        Some(homeostasis_a),
         LearningEventLog::new(16).unwrap(),
     )
     .unwrap();
 
-    let _ = tick(&mut coordinator, &mut graph, &[]).unwrap();
-    let snapshot = coordinator.snapshot();
-    let mut restored = PlasticityCoordinator::restore(snapshot.clone(), &graph).unwrap();
-    assert_eq!(restored.snapshot(), snapshot);
+    let _ = tick(&mut uninterrupted, &mut graph_a, &[]).unwrap();
+    graph_b.drain_due(neuralcore::SimStep::new(1)).unwrap();
+    let snapshot = uninterrupted.snapshot();
+    let mut resumed = PlasticityCoordinator::restore(snapshot, &graph_b).unwrap();
 
-    let uninterrupted = tick(&mut coordinator, &mut graph, &[source]).unwrap();
-    let resumed = tick(&mut restored, &mut graph, &[source]).unwrap();
-    assert_eq!(uninterrupted.appended_events, resumed.appended_events);
-    assert_eq!(coordinator.event_log().snapshot(), restored.event_log().snapshot());
+    let uninterrupted_report = tick(&mut uninterrupted, &mut graph_a, &[source_a]).unwrap();
+    let resumed_report = tick(&mut resumed, &mut graph_b, &[source_b]).unwrap();
+    assert_eq!(uninterrupted_report.appended_events, resumed_report.appended_events);
+    assert_eq!(uninterrupted.event_log().snapshot(), resumed.event_log().snapshot());
     assert_eq!(
-        graph.all_synapses().iter().map(|edge| edge.weight_na).collect::<Vec<_>>(),
-        graph.all_synapses().iter().map(|edge| edge.weight_na).collect::<Vec<_>>()
+        graph_a.all_synapses().iter().map(|edge| edge.weight_na).collect::<Vec<_>>(),
+        graph_b.all_synapses().iter().map(|edge| edge.weight_na).collect::<Vec<_>>()
     );
+    assert_eq!(uninterrupted.snapshot(), resumed.snapshot());
 }
