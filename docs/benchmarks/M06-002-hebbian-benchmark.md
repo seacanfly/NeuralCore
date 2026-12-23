@@ -9,7 +9,7 @@
 
 Measure deterministic Hebbian update cost as graph size, active-target density, co-activity density and incoming fan-in vary. The candidate Oja-style rule visits incoming excitatory edges only for active targets; the benchmark measures fan-in scaling. The benchmark is informational; it is not a hardware-independent latency SLA.
 
-## 2. Frozen deterministic fixtures
+## 2. Candidate deterministic fixtures
 
 All nine fixtures use:
 - seed: `0x48454242` (decimal 1,212,498,498);
@@ -22,7 +22,7 @@ Graph construction:
 - H1: 100 neurons, 1,000 directed excitatory synapses, in-degree 10.
 - H2: 1,000 neurons, 10,000 directed excitatory synapses, in-degree 10.
 - H3: 1,000 neurons, 100,000 directed excitatory synapses, in-degree 100.
-- For each target slot (t=0..N-1), add incoming edges for offsets (o=1..K), with source slot ((t+o)\bmod N). Synapse slot is (tK+(o-1)); all generations are zero. No self-loop occurs because (0<K<N).
+- For each target slot (t=0..N-1), add incoming edges for offsets (o=1..K), with source slot ((t + o) % N). Synapse slot is (tK+(o-1)); all generations are zero. No self-loop occurs because (0<K<N).
 - Canonical graph line: `S,{synapse_slot},0,{source_slot},0,{target_slot},0,EXCITATORY,0.5000000000000000,1\n`.
 
 Deterministic activity generator (all arithmetic is unsigned 64-bit wrapping):
