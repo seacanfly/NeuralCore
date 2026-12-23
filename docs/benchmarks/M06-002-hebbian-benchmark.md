@@ -17,12 +17,12 @@ Measure deterministic Hebbian update cost as graph size, active-target density, 
 | H2 | 1,000 | 10,000 | 10 | 5 | 100 |
 | H3 | 1,000 | 100,000 | 100 | 5 | 100 |
 
-Candidate topology: deterministic directed regular graph; each target receives 10 unique source edges selected by fixed modular offsets. No self-loop unless a separate self-loop fixture is added. Each fixture must have a canonical input serialization and SHA-256 hash.
+Candidate topology: deterministic directed regular graph; each target receives the fixture's declared number of unique source edges selected by fixed modular offsets (10 for H1/H2, 100 for H3). No self-loop unless a separate self-loop fixture is added. Each fixture must have a canonical input serialization and SHA-256 hash.
 
 Candidate activity dimensions:
 - active target fraction: 1%, 10%, 50%;
 - co-active incoming-source fraction among active targets: 0%, 25%, 50%, 100%;
-- post-only target fraction: independently labelled to measure normalization/competition;
+- post-only target fraction: independently labelled to measure Oja-style depression;
 - deterministic seed: 0x48454242;
 - two identical executions per fixture for replay digest verification.
 
