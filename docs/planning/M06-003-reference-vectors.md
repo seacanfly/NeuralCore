@@ -18,7 +18,7 @@ Constants: W=10, target=0.2, eta=0.5, factor clamp [0.5,1.5], weight clamp [0,2.
 | HC-010 | Consecutive windows with n=0 then n=2. | Factors 1.10 then 1.00; counters reset exactly at boundary. |
 | HC-011 | Empty, duplicate or stale-generation population ID. | Construction rejects; graph unchanged. |
 | HC-012 | Duplicate/stale spike, graph mismatch, wrong/non-increasing step. | Reject before mutation; counters and last step unchanged. |
-| HC-013 | Same edge changed by STDP, Hebbian and Homeostasis. | Three ordered events; each before equals prior after; final graph weight equals last after. |
+| HC-013 | One edge starts at 1.0 nA. STDP snapshot has pre_trace=1.0, post_trace=0.0, last_trace_step=9; tau_pre=tau_post=1; a_plus=a_minus=0.1; both endpoints spike at step 10. Hebbian eta=0.1, w_max=2.0. Homeostasis window closes at step 10 with target neuron count n=3/10. | STDP: 1.0→1.0367879441171441; Hebbian: 1.0367879441171441→1.1331091497054298; Homeostasis: 1.1331091497054298→1.0764536922201582 (factor 0.95). Three events in rule order; each before equals prior after.
 | HC-014 | Multiple changed edges in one rule. | Events sorted by SynapseId; stable across replay. |
 | HC-015 | Inject Hebbian proposal failure after STDP proposal. | Graph, all engine state and log remain byte-identical. |
 | HC-016 | Inject final atomic graph-batch validation failure. | Same no-mutation invariant; no rollback write. |
@@ -35,4 +35,4 @@ Constants: W=10, target=0.2, eta=0.5, factor clamp [0.5,1.5], weight clamp [0,2.
 | HC-027 | Restore immediately after a completed window boundary. | Next window starts at zero counters; no duplicate/skipped update. |
 | HC-028 | Population member has no incoming excitatory edges. | Activity counted/snapshotted; no event or topology change. |
 
-Every HC ID must map to a named Rust test and the verification guide. HC-015/016 fault injection is test-only; no production failpoint/environment backdoor.
+Every HC ID must map to a named Rust test and the verification guide. HC-015 uses a naturally invalid later-rule precondition (e.g. Hebbian w_max below the overlaid STDP weight) to prove proposals do not partially commit. HC-016 may use an internal test-only graph commit seam; no production failpoint/environment backdoor.

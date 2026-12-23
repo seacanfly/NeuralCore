@@ -7,7 +7,7 @@
 - Milestone: M06 — Fixed-Topology Synaptic Plasticity
 - Risk level: R2
 - Status: IN_PROGRESS (planning investigation only; Planning Gate not accepted; no implementation authorized)
-- Baseline branch and commit: main @ 11fced10239a3400cbcb4f81d6c49cd5e9b258fd
+- Baseline branch and commit: main @ 66c8d39cf09cfffc39f2c5edfe972bcd81cc0db0
 - Working branch/worktree: docs/M06-003-post-merge-checkpoint (remote branch; no local worktree)
 - PR #66: merged at fdfe3121d3de030ca379edf562bb4ad24ecc3079 (initial M06-003 planning baseline).
 - Unique durable workstream checkpoint path: workstreams/M06-003.md
@@ -131,4 +131,4 @@ After Planning Gate acceptance and implementation, the Owner should be able to r
 - Implementation Gate: not applicable.
 - Production code: none.
 - Tests: none; not run.
-- Next single allowed action: complete read-only Planning Verifier review of ADR-023, HC-001..028 and MB-001..009; resolve findings and freeze Planning Gate. No production code before ACCEPTED.
+- Next single allowed action: complete read-only Planning Verifier review of ADR-023, HC-001..028, MB-001..009 and the planning verification guide; resolve findings and freeze Planning Gate. No production code before ACCEPTED.

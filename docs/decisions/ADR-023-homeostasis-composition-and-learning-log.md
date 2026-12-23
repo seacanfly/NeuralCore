@@ -98,6 +98,6 @@ This is an M06-driven, explicitly versioned M05 codec extension. It requires an 
 
 ## 7. Vectors, benchmark and Planning Gate
 
-HC-001..028 are proposed in docs/planning/M06-003-reference-vectors.md. MB-001..009 and deterministic generators are proposed in docs/planning/M06-003-benchmark-spec.md. Complexity target: O(E+P+L) per processed step (E traversed synapses, P population, L emitted events); no full graph clone and no unbounded event history. Benchmarks report throughput and memory, but no hardware-independent absolute ops/s target is imposed.
+HC-001..028 are proposed in docs/planning/M06-003-reference-vectors.md. HC-013 freezes one overlapping-rule arithmetic chain using an existing STDP trace snapshot, Hebbian co-activity and a homeostasis window boundary. MB-001..009 and deterministic generators are proposed in docs/planning/M06-003-benchmark-spec.md. Complexity target: O(E+P+L) per processed step (E traversed synapses, P population, L emitted events); no full graph clone and no unbounded event history. Benchmarks report throughput and memory, but no hardware-independent absolute ops/s target is imposed.
 
 Planning Gate requires acceptance of the formula/population, proposal/commit transaction, event schema/overflow, v3 migration, HC vectors/tolerances, MB fixtures/complexity, verification guide, read-only Planning Verifier PASS and Gate ACCEPTED. Until then ADR-023 remains PROPOSED and production code changes are prohibited.
