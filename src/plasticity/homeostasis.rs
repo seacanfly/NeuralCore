@@ -1,7 +1,12 @@
 //! Fixed-window activity homeostasis and bounded learning-event configuration.
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::error::Error;
 use std::fmt::{Display, Formatter};
+use std::sync::Arc;
+
+use crate::domain::{GraphError, NeuronId, SimStep, SynapseId, SynapsePolarity};
+use crate::graph::SparseGraph;
 
 /// Number of successful process calls in one homeostasis window.
 pub const HOMEOSTASIS_WINDOW_STEPS: u32 = 10;
@@ -99,16 +104,36 @@ impl Display for HomeostasisError {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::InvalidConfig => write!(formatter, "invalid homeostasis configuration"),
-            Self::InvalidEventLogCapacity => write!(formatter, "invalid learning-event log capacity"),
-            Self::InvalidPopulation => write!(formatter, "homeostasis population must be non-empty and duplicate-free"),
-            Self::GraphIdentityMismatch => write!(formatter, "homeostasis engine is bound to a different graph instance"),
-            Self::StepMismatch { expected, actual } => write!(formatter, "homeostasis step mismatch: expected {expected:?}, got {actual:?}"),
-            Self::StepNotContiguous { expected, actual } => write!(formatter, "homeostasis requires consecutive steps: expected {expected:?}, got {actual:?}"),
+            Self::InvalidEventLogCapacity => {
+                write!(formatter, "invalid learning-event log capacity")
+            }
+            Self::InvalidPopulation => write!(
+                formatter,
+                "homeostasis population must be non-empty and duplicate-free"
+            ),
+            Self::GraphIdentityMismatch => write!(
+                formatter,
+                "homeostasis engine is bound to a different graph instance"
+            ),
+            Self::StepMismatch { expected, actual } => write!(
+                formatter,
+                "homeostasis step mismatch: expected {expected:?}, got {actual:?}"
+            ),
+            Self::StepNotContiguous { expected, actual } => write!(
+                formatter,
+                "homeostasis requires consecutive steps: expected {expected:?}, got {actual:?}"
+            ),
             Self::StepOverflow => write!(formatter, "homeostasis step counter overflow"),
             Self::CounterOverflow => write!(formatter, "homeostasis window counter overflow"),
             Self::DuplicateSpike(id) => write!(formatter, "duplicate spike ID: {id:?}"),
-            Self::WeightOutsideBounds(id) => write!(formatter, "synapse weight is outside homeostasis bounds: {id:?}"),
-            Self::NumericalFailure => write!(formatter, "homeostasis arithmetic produced a non-finite value"),
+            Self::WeightOutsideBounds(id) => write!(
+                formatter,
+                "synapse weight is outside homeostasis bounds: {id:?}"
+            ),
+            Self::NumericalFailure => write!(
+                formatter,
+                "homeostasis arithmetic produced a non-finite value"
+            ),
             Self::Graph(error) => Display::fmt(error, formatter),
         }
     }
@@ -151,12 +176,6 @@ impl LearningEventLogConfig {
     }
 }
 
-
-use std::collections::{BTreeMap, BTreeSet};
-use std::sync::Arc;
-
-use crate::domain::{GraphError, NeuronId, SimStep, SynapseId, SynapsePolarity};
-use crate::graph::SparseGraph;
 
 /// Reason for an actual homeostatic synaptic weight change.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -270,7 +289,10 @@ impl HomeostasisEngine {
             });
         }
         if let Some(last) = self.last_processed_step {
-            let expected_value = last.value().checked_add(1).ok_or(HomeostasisError::StepOverflow)?;
+            let expected_value = last
+                .value()
+                .checked_add(1)
+                .ok_or(HomeostasisError::StepOverflow)?;
             let expected = SimStep::new(expected_value);
             if step != expected {
                 return Err(HomeostasisError::StepNotContiguous {
@@ -296,7 +318,9 @@ impl HomeostasisEngine {
         let mut next_spike_counts = self.spike_counts.clone();
         for neuron_id in &spike_set {
             if let Some(count) = next_spike_counts.get_mut(neuron_id) {
-                *count = count.checked_add(1).ok_or(HomeostasisError::CounterOverflow)?;
+                *count = count
+                    .checked_add(1)
+                    .ok_or(HomeostasisError::CounterOverflow)?;
             }
         }
         let next_calls = self
@@ -332,10 +356,8 @@ impl HomeostasisEngine {
                     if !raw_weight.is_finite() {
                         return Err(HomeostasisError::NumericalFailure);
                     }
-                    let new_weight_na = raw_weight.clamp(
-                        self.config.weight_min_na,
-                        self.config.weight_max_na,
-                    );
+                    let new_weight_na =
+                        raw_weight.clamp(self.config.weight_min_na, self.config.weight_max_na);
                     if new_weight_na != old_weight_na {
                         weight_updates.push(HomeostasisWeightUpdate {
                             synapse_id: synapse.id,
@@ -361,7 +383,9 @@ impl HomeostasisEngine {
         graph.update_synapse_weights_atomic(&graph_updates)?;
 
         if window_completed {
-            next_spike_counts.values_mut().for_each(|count| *count = 0);
+            for count in next_spike_counts.values_mut() {
+                *count = 0;
+            }
             self.processed_calls_in_window = 0;
         } else {
             self.processed_calls_in_window = next_calls;
