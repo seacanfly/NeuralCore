@@ -103,20 +103,21 @@ The exact formulas, parameter values, reference numbers, tolerances and final te
 
 ## 7. Required implementation
 
-1. A dedicated Hebbian configuration, engine/rule and typed errors/reports, separate from StdpEngine.
-2. A frozen binary activity/co-activity definition on SimStep; no wall-clock or hidden scheduler timing.
-3. Deterministic directed-synapse selection and stable update ordering.
-4. Explicit bounded learning and normalization/saturation semantics, with finite numeric validation and no silent invalid-value clamping.
-5. All-or-nothing graph weight updates and no partial rule-state commit on failure.
-6. Explicit enable/disable behavior.
-7. Deterministic replay and control/ablation evidence.
-8. Versioned snapshot DTO only if the rule has non-derivable internal state; do not alter M05 wire bytes.
+1. A dedicated `HebbianConfig`, `HebbianEngine`, typed errors and reports, separate from `StdpEngine`.
+2. Frozen binary activity/co-activity semantics on discrete `SimStep`; no wall-clock or hidden scheduler timing.
+3. Bounded binary Oja update with finite numeric validation and no silent invalid-value clamping.
+4. Deterministic incoming-edge selection and stable SynapseId update ordering.
+5. `HebbianStepReport` with exact visited-edge, potentiation, depression and changed-update counts; each changed record carries `CoActivityPotentiation` or `PostOnlyDepression`.
+6. All-or-nothing graph weight updates and no partial rule-state commit on failure.
+7. Explicit enable/disable behavior; no latent activity or per-synapse trace state.
+8. Deterministic replay and Hebbian-only / STDP-only / no-learning control evidence.
 9. A deterministic benchmark with frozen fixtures, hashes, event counts, warm-up/measured steps, p50/p95, throughput, topology/state digests and environment metadata.
 10. Public API docs and a self-contained Owner verification guide.
 
+
 ## 8. Acceptance criteria (freeze before implementation)
 
-- [ ] ADR-022 freezes the mathematical update, co-activity timing, normalization/saturation, weight bounds, disable semantics and graph transaction contract.
+- [ ] ADR-022 freezes the mathematical update, co-activity timing, Oja update, weight bounds and report semantics, disable semantics and graph transaction contract.
 - [ ] HB reference vectors provide analytic expected values and map every mandatory vector to executable tests.
 - [ ] Positive co-activity, source-only/target-only controls, existing directed-edge eligibility and repeated learning produce the expected results.
 - [ ] Per-synapse bounds hold after every update; only incoming excitatory edges of active targets are visited; no global all-graph scan is introduced.
