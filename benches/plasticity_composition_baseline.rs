@@ -182,8 +182,48 @@ struct Sample {
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let smoke = std::env::args().any(|arg| arg == "--smoke");
-    println!("benchmark=plasticity_composition_baseline");
+    let args = std::env::args().collect::<Vec<_>>();
+    if let Some(index) = args.iter().position(|arg| arg == "--fixture") {
+        let fixture_id = args
+            .get(index + 1)
+            .ok_or_else(|| std::io::Error::other("--fixture requires an MB identifier"))?;
+        let spec = SPECS
+            .iter()
+            .find(|spec| spec.id == fixture_id)
+            .copied()
+            .ok_or_else(|| std::io::Error::other("unknown MB fixture identifier"))?;
+        return run_spec(spec, args.iter().any(|arg| arg == "--smoke-child"));
+    }
+
+    let smoke = args.iter().any(|arg| arg == "--smoke");
+    println!("benchmark=plasticity_composition_baseline process_isolation=per_fixture");
+    let executable = std::env::current_exe()?;
+    for spec in SPECS {
+        if smoke && spec.id != "MB-006" {
+            continue;
+        }
+        let mut child = Command::new(&executable);
+        child.arg("--fixture").arg(spec.id);
+        if smoke {
+            child.arg("--smoke-child");
+        }
+        let output = child.output()?;
+        print!("{}", String::from_utf8_lossy(&output.stdout));
+        if !output.status.success() {
+            eprint!("{}", String::from_utf8_lossy(&output.stderr));
+            return Err(std::io::Error::other(format!(
+                "{} benchmark subprocess failed",
+                spec.id
+            ))
+            .into());
+        }
+    }
+    println!("note=informational_only_no_absolute_throughput_threshold");
+    Ok(())
+}
+
+fn run_spec(spec: Spec, smoke: bool) -> Result<(), Box<dyn Error>> {
+    println!("benchmark=plasticity_composition_baseline fixture_process={}", spec.id);
     println!(
         "os={} arch={} cpu_model={} total_ram_bytes={} rustc={} cargo={} commit={}",
         std::env::consts::OS,
@@ -195,22 +235,16 @@ fn main() -> Result<(), Box<dyn Error>> {
         command_output("git", &["rev-parse", "HEAD"]).unwrap_or_else(|| "unavailable".to_owned())
     );
 
-    for spec in SPECS {
-        if smoke && spec.id != "MB-006" {
-            continue;
+    let warmups = if smoke { 1 } else { spec.warmups };
+    let measured = if smoke { 1 } else { spec.measured };
+    let mut samples = Vec::with_capacity(measured);
+    for iteration in 0..(warmups + measured) {
+        let sample = run_iteration(spec)?;
+        if iteration >= warmups {
+            samples.push(sample);
         }
-        let warmups = if smoke { 1 } else { spec.warmups };
-        let measured = if smoke { 1 } else { spec.measured };
-        let mut samples = Vec::with_capacity(measured);
-        for iteration in 0..(warmups + measured) {
-            let sample = run_iteration(spec)?;
-            if iteration >= warmups {
-                samples.push(sample);
-            }
-        }
-        emit_summary(spec, &samples)?;
     }
-    println!("note=informational_only_no_absolute_throughput_threshold");
+    emit_summary(spec, &samples)?;
     Ok(())
 }
 
