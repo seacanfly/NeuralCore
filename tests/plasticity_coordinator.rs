@@ -718,7 +718,6 @@ fn hc_026_replays_identical_fixture_to_identical_digests() {
 #[test]
 fn hc_027_restores_after_window_boundary_without_duplicate_update() {
     let (mut graph_a, _, target_a, population_a, edge_a) = graph_with_edge(1.0);
-    let (mut graph_b, _, target_b, _population_b, edge_b) = graph_with_edge(1.0);
     let mut uninterrupted = PlasticityCoordinator::new(
         PlasticityMode::HomeostasisOnly,
         &graph_a,
@@ -743,10 +742,10 @@ fn hc_027_restores_after_window_boundary_without_duplicate_update() {
         };
         tick(&mut uninterrupted, &mut graph_a, &spikes).unwrap();
     }
-    for next_step in 1..=10 {
-        graph_b.drain_due(SimStep::new(next_step)).unwrap();
-    }
     let snapshot = uninterrupted.snapshot();
+    let mut graph_b = SparseGraph::from_snapshot(graph_a.snapshot().unwrap()).unwrap();
+    let target_b = target_a;
+    let edge_b = edge_a;
     let mut resumed = PlasticityCoordinator::restore(snapshot, &graph_b).unwrap();
 
     for step in 10..20 {
