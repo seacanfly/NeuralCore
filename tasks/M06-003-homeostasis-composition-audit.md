@@ -92,7 +92,7 @@ HC-001..039 are frozen in docs/planning/M06-003-reference-vectors.md. They cover
 
 ## 9. Implementation acceptance criteria (frozen)
 
-- [ ] HC-001..039 all pass under their frozen canonical Rust test names.
+- [x] HC-001..039 all pass under their frozen canonical Rust test names on Ubuntu 24.04 and Windows Server 2025 at exact PR #71 head `edc60cebab7384970e5471d257e8a75533195f56` (Rust CI #51446283752).
 - [ ] Every weight remains finite and within the frozen [w_min, w_max] bounds.
 - [ ] STDP → Hebbian → Homeostasis order is deterministic and observable in event records.
 - [ ] Every event record identifies rule, reason, step, synapse and before/after values.
@@ -102,7 +102,8 @@ HC-001..039 are frozen in docs/planning/M06-003-reference-vectors.md. They cover
 - [ ] At least 10,000 deterministic updates remain finite and bounded.
 - [ ] No topology mutation and no full graph clone; composition uses a sparse changed-weight overlay and one final atomic graph batch.
 - [ ] MB-001..009 complete on Ubuntu 24.04 and Windows Server 2025 with identical deterministic topology, final-weight and event-log digests; report p50/p95, throughput, per-rule counts and peak RSS without an arbitrary absolute throughput gate.
-- [ ] Exact-head Rust/Documentation CI pass on Ubuntu and Windows; post-merge Rust, Documentation and Repository Backup pass.
+- [x] Exact-head Rust CI #51446283752 and Documentation CI #51446283553 pass on Ubuntu and Windows at `edc60cebab7384970e5471d257e8a75533195f56`.
+- [ ] Post-merge Rust, Documentation and Repository Backup pass.
 
 ## 10. Tests and evidence
 
@@ -116,11 +117,11 @@ Implemented source slices:
 - Coordinator rollback/mid-window replay tests and SnapshotCodec v3 round-trip/migration/preflight tests.
 - MB-001..009 deterministic benchmark harness; CI smoke is configured for MB-006.
 
-Latest exact PR head at task update: `6ed1a23d83c5772718d5c5f0a7bca23875f78005`. Rust CI #51432516407 is pending and Documentation CI #51432516335 is queued for that exact head. No exact-head pass is claimed. Full benchmark matrix and implementation verifier remain NOT RUN.
+Latest exact PR head verified: `edc60cebab7384970e5471d257e8a75533195f56`. Exact-head Rust CI #51446283752 and Documentation CI #51446283553 both PASS on Ubuntu 24.04 and Windows Server 2025. Workspace tests: Ubuntu 299 passed / 0 failed; Windows 297 passed / 0 failed. HC-001..039 are all present under their frozen canonical names and pass in both runs. MB-006 smoke passes on both platforms with identical topology, fixture, final-weight, event-log and final-state SHA-256 digests. Full MB-001..009 matrix and implementation verifier remain NOT RUN.
 
 ## 11. Manual reproduction (Owner-facing)
 
-The Owner can run the exact commands in docs/verification/M06-003-homeostasis-composition-audit.md from a clean clone of PR #71. The guide now names executable targets; exact-head CI and full benchmark outputs must be appended after they complete.
+The Owner can run the exact commands in docs/verification/M06-003-homeostasis-composition-audit.md from a clean clone of PR #71. Exact-head CI and MB-006 smoke results are recorded in that guide and `docs/benchmarks/M06-003-smoke-results-2026-12-24.md`; the full MB-001..009 matrix remains outstanding.
 
 ## 12. Risk and compatibility
 
@@ -140,11 +141,16 @@ The Owner can run the exact commands in docs/verification/M06-003-homeostasis-co
 
 ## 14. Completion report
 
-- Planning Gate: ACCEPTED and PR #70 merged.
-- Implementation Gate: NOT STARTED; implementation remains in progress on PR #71.
-- Production code: homeostasis, bounded event log, coordinator/overlay, snapshot v3 and benchmark harness are present; exact-head verification is pending.
-- Executable tests: HC-001..012 plus coordinator and snapshot slices are implemented; remaining frozen HC vectors and full MB matrix are outstanding.
-- Next single allowed action: complete exact-head CI, then continue frozen HC/MB coverage and implementation gate evidence.
+- Planning Gate: ACCEPTED; PR #70 merged.
+- Implementation Gate: NOT STARTED; no merge authorization yet.
+- Production code: homeostasis, bounded FIFO event log, sparse transactional coordinator overlay, four modes, engine/coordinator snapshots, SnapshotCodec v3 and explicit v1→v2→v3 migration are implemented on PR #71.
+- HC-001..039: all 39 canonical test names are present across the homeostasis, event-log, coordinator and snapshot modules; exact-head workspace tests pass on Ubuntu (299/0) and Windows (297/0).
+- Exact-head CI: Rust #51446283752 PASS on Ubuntu/Windows; Documentation #51446283553 PASS on Ubuntu/Windows; exact commit `edc60cebab7384970e5471d257e8a75533195f56`.
+- MB-006 CI smoke: PASS on Ubuntu and Windows; all deterministic SHA-256 digests match. Informational timing and peak-RSS outputs are recorded in `docs/benchmarks/M06-003-smoke-results-2026-12-24.md`.
+- Snapshot migration benchmark: v1→v3, 100 measured cycles at 1k and 10k neurons, passes on both platforms; outputs recorded in the benchmark result report.
+- MB-001..009 full matrix: NOT RUN; MB-006 smoke is not a substitute for full matrix results.
+- Independent implementation verifier: NOT STARTED. Any eventual verifier review must disclose same-model/no-second-agent limitations if applicable.
+- Next action: run the complete MB-001..009 matrix on Ubuntu and Windows, record deterministic digests and metrics, then complete disclosed implementation verifier and Implementation Gate. Keep PR #71 Draft until all acceptance gates pass.
 
 
 ## 15. Additional planning constraints from repository contract review
