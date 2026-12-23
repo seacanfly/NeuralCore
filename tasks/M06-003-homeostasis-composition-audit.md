@@ -8,12 +8,13 @@
 - Risk level: R2
 - Status: IN_PROGRESS (planning investigation only; Planning Gate not accepted; no implementation authorized)
 - Baseline branch and commit: main @ 66c8d39cf09cfffc39f2c5edfe972bcd81cc0db0
-- Working branch/worktree: docs/M06-003-post-merge-checkpoint (remote branch; no local worktree)
+- Working branch/worktree: plan/M06-003-design-decisions (remote branch; no local worktree)
 - PR #66: merged at fdfe3121d3de030ca379edf562bb4ad24ecc3079 (initial M06-003 planning baseline).
 - Unique durable workstream checkpoint path: workstreams/M06-003.md
 - PR #66 planning baseline merge: fdfe3121d3de030ca379edf562bb4ad24ecc3079.
 - PR #67: merged at 11fced10239a3400cbcb4f81d6c49cd5e9b258fd (ADR-023 proposal and persistence investigation).
-- Last pushed planning checkpoint: 907e81374bfd552f857f548fa1b325754b92df15; merged into main by PR #67.
+- PR #68 checkpoint reconciliation merged at 66c8d39cf09cfffc39f2c5edfe972bcd81cc0db0.
+- Last pushed planning checkpoint: b01a838eea00b8d160e12a9b41244f4b7d51a259 (refresh branch HEAD on resume).
 
 ## 1. Problem
 
