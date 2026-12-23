@@ -41,7 +41,10 @@ fn main() -> Result<(), Box<dyn Error>> {
         let source_bytes = SnapshotCodec::encode(&config, &graph, &models, FIXTURE_GENERATION)?;
         let expected_target =
             SnapshotCodec::encode_current(&config, &graph, &models, FIXTURE_GENERATION)?;
-        let expected_migrations = vec!["m05-003-v1-to-v2".to_owned()];
+        let expected_migrations = vec![
+            "m05-003-v1-to-v2".to_owned(),
+            "m06-003-v2-to-v3".to_owned(),
+        ];
         let mut migration_times = Vec::with_capacity(MEASURED_CYCLES);
 
         for cycle in 0..(WARM_UPS + MEASURED_CYCLES) {
@@ -54,7 +57,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                 "migration output differs from the canonical current-schema encoding"
             );
             assert_eq!(migrated.report.source_schema, 1);
-            assert_eq!(migrated.report.target_schema, 2);
+            assert_eq!(migrated.report.target_schema, 3);
             assert_eq!(migrated.report.applied_migrations, expected_migrations);
 
             if cycle >= WARM_UPS {
@@ -64,7 +67,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
         migration_times.sort_unstable();
         println!(
-            "summary benchmark=codec_v1_to_v2 neurons={} synapses={} pending_events={} lif_models={} generation={} warmups={} measured_cycles={} source_bytes={} target_bytes={} migration_median_us={} migration_p95_us={} peak_working_set_bytes={}",
+            "summary benchmark=codec_v1_to_v3 neurons={} synapses={} pending_events={} lif_models={} generation={} warmups={} measured_cycles={} source_bytes={} target_bytes={} migration_median_us={} migration_p95_us={} peak_working_set_bytes={}",
             neuron_count,
             graph.stats().synapse_count,
             graph.stats().pending_event_count,
