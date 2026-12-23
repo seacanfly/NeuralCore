@@ -107,7 +107,7 @@ impl From<GraphError> for PlasticityCoordinatorError {
 }
 
 /// Runs the selected rules in a deterministic, all-or-nothing transaction.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct PlasticityCoordinator {
     mode: PlasticityMode,
     stdp: Option<StdpEngine>,
@@ -200,10 +200,10 @@ impl PlasticityCoordinator {
             .into_iter()
             .map(|synapse| (synapse.id, synapse.weight_na))
             .collect();
-        let mut staged_graph = graph.clone();
-        let mut staged_stdp = self.stdp.clone();
-        let mut staged_hebbian = self.hebbian.clone();
-        let mut staged_homeostasis = self.homeostasis.clone();
+        let mut staged_graph = graph.staged_clone();
+        let mut staged_stdp = self.stdp.as_ref().map(StdpEngine::staged_clone);
+        let mut staged_hebbian = self.hebbian.as_ref().map(HebbianEngine::staged_clone);
+        let mut staged_homeostasis = self.homeostasis.as_ref().map(HomeostasisEngine::staged_clone);
 
         let stdp_report = if let Some(engine) = staged_stdp.as_mut() {
             Some(engine.process_step(&mut staged_graph, step, spikes)?)
