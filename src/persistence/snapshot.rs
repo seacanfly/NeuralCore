@@ -2472,8 +2472,117 @@ mod tests {
         ));
     }
 
+
+
     #[test]
-    fn schema_v2_migrates_to_v3_without_changing_graph_or_generation() {
+    fn hc_035_preserves_v1_writer_and_v1_v2_v3_snapshot_migration() {
+        let config = CoreConfig::new("hc-035-compatibility").unwrap();
+        let mut graph = SparseGraph::new();
+        let neuron = graph.add_neuron().unwrap();
+        let edge_target = graph.add_neuron().unwrap();
+        graph
+            .add_synapse(neuron, edge_target, SynapsePolarity::Excitatory, 0.75, 2)
+            .unwrap();
+        let models = BTreeMap::new();
+
+        let legacy_v1 = SnapshotCodec::encode(&config, &graph, &models, 42).unwrap();
+        assert_eq!(read_u16(&legacy_v1, 12), SCHEMA_VERSION_V1);
+        let current_v3 =
+            SnapshotCodec::encode_current(&config, &graph, &models, 42).unwrap();
+        assert_eq!(read_u16(&current_v3, 12), SCHEMA_VERSION_CURRENT);
+        assert!(SnapshotCodec::decode(&current_v3)
+            .unwrap()
+            .plasticity
+            .is_none());
+
+        let migrated_v1 =
+            SnapshotCodec::migrate_to_current(&legacy_v1, SnapshotLimits::default()).unwrap();
+        assert_eq!(
+            migrated_v1.report.applied_migrations,
+            vec![
+                "m05-003-v1-to-v2".to_owned(),
+                "m06-003-v2-to-v3".to_owned()
+            ]
+        );
+        let legacy_network = SnapshotCodec::decode(&legacy_v1).unwrap();
+        let migrated_network = SnapshotCodec::decode(&migrated_v1.bytes).unwrap();
+        assert_eq!(migrated_network.generation, legacy_network.generation);
+        assert_eq!(
+            migrated_network.graph.snapshot().unwrap(),
+            legacy_network.graph.snapshot().unwrap()
+        );
+        assert!(migrated_network.plasticity.is_none());
+
+        let historical_v2 = SnapshotCodec::encode_v2_with_limits(
+            &config,
+            &graph,
+            &models,
+            42,
+            SnapshotLimits::default(),
+        )
+        .unwrap();
+        assert_eq!(read_u16(&historical_v2, 12), SCHEMA_VERSION_V2);
+        let migrated_v2 =
+            SnapshotCodec::migrate_to_current(&historical_v2, SnapshotLimits::default()).unwrap();
+        assert_eq!(
+            migrated_v2.report.applied_migrations,
+            vec!["m06-003-v2-to-v3".to_owned()]
+        );
+    }
+
+    #[test]
+    fn hc_039_bounds_snapshot_encoding_at_payload_and_log_capacity_limits() {
+        let config = CoreConfig::new("hc-039-payload-bound").unwrap();
+        let mut graph = SparseGraph::new();
+        let neuron = graph.add_neuron().unwrap();
+        let homeostasis = HomeostasisEngine::new(
+            HomeostasisConfig::default(),
+            vec![neuron],
+            &graph,
+        )
+        .unwrap();
+        let coordinator = PlasticityCoordinator::new(
+            PlasticityMode::Combined,
+            &graph,
+            Some(StdpEngine::new(StdpConfig {
+                a_plus_na: 0.1,
+                a_minus_na: 0.1,
+                tau_pre_steps: 10.0,
+                tau_post_steps: 10.0,
+                w_min_na: 0.0,
+                w_max_na: 2.0,
+            }).unwrap()),
+            Some(HebbianEngine::new(HebbianConfig {
+                eta: 0.1,
+                w_max_na: 2.0,
+            }).unwrap()),
+            Some(homeostasis),
+            LearningEventLog::new(MAX_LEARNING_EVENT_LOG_CAPACITY).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(
+            coordinator.event_log().capacity(),
+            MAX_LEARNING_EVENT_LOG_CAPACITY
+        );
+
+        let limits = SnapshotLimits {
+            max_payload_bytes: 64,
+            ..SnapshotLimits::default()
+        };
+        assert!(matches!(
+            SnapshotCodec::encode_current_with_plasticity_and_limits(
+                &config,
+                &graph,
+                &BTreeMap::new(),
+                1,
+                Some(&coordinator),
+                limits,
+            ),
+            Err(SnapshotError::ResourceLimitExceeded("payload bytes"))
+        ));
+    }
+    #[test]
+    fn hc_022_migrates_schema_v2_to_v3_without_plasticity_state() {
         let config = CoreConfig::new("v2-to-v3-migration").unwrap();
         let mut graph = SparseGraph::new();
         graph.add_neuron().unwrap();
@@ -2504,7 +2613,7 @@ mod tests {
     }
 
     #[test]
-    fn plasticity_preflight_rejects_oversized_variable_length_arrays() {
+    fn hc_036_preflights_all_variable_length_plasticity_arrays() {
         let limits = SnapshotLimits {
             max_neurons: 1,
             max_synapses: 1,
@@ -2556,6 +2665,15 @@ mod tests {
             Err(SnapshotError::ResourceLimitExceeded(
                 "plasticity spike-count entry count"
             ))
+        ));
+
+        let event_values = vec!["null"; MAX_LEARNING_EVENT_LOG_CAPACITY + 1].join(",");
+        let event_payload = format!(
+            "{{\"graph\":{{}},\"neuron_models\":[],\"plasticity\":{{\"event_log\":{{\"events\":[{event_values}]}}}}}}"
+        );
+        assert!(matches!(
+            preflight_payload(event_payload.as_bytes(), SnapshotLimits::default()),
+            Err(SnapshotError::ResourceLimitExceeded("learning event count"))
         ));
     }
 }
