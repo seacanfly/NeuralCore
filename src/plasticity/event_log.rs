@@ -317,6 +317,20 @@ mod tests {
         assert!(appended.iter().all(|event| event.step == SimStep::new(7)));
         assert_eq!(log.next_sequence(), 5);
         assert_eq!(log.dropped_count(), 0);
+
+        let mut replay = LearningEventLog::new(8).unwrap();
+        replay
+            .append_batch(
+                SimStep::new(7),
+                &[
+                    draft(LearningRule::Homeostasis, 2),
+                    draft(LearningRule::Stdp, 3),
+                    draft(LearningRule::Hebbian, 4),
+                    draft(LearningRule::Stdp, 1),
+                ],
+            )
+            .unwrap();
+        assert_eq!(replay.snapshot(), log.snapshot());
     }
 
     #[test]
