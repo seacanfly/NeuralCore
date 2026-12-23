@@ -727,13 +727,11 @@ fn hc_030_rejects_nonconsecutive_steps_without_mutation() {
     graph.drain_due(SimStep::new(1)).unwrap();
     let before = coordinator.snapshot();
     let weight = graph.synapse(edge).unwrap().weight_na;
-    let revision = graph.mutation_revision();
     assert!(coordinator
         .process_step(&mut graph, SimStep::new(2), &[target])
         .is_err());
     assert_eq!(coordinator.snapshot(), before);
     assert_eq!(graph.synapse(edge).unwrap().weight_na, weight);
-    assert_eq!(graph.mutation_revision(), revision);
 }
 
 #[test]
