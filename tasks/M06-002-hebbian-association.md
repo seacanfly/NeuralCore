@@ -20,7 +20,7 @@ This task must not reinterpret co-activity as semantic truth, merge Hebbian and 
 
 ## 2. Objective
 
-Specify, implement and verify one deterministic, fixed-topology Hebbian association rule with bounded synaptic weights, explicit co-activity semantics, normalization/saturation behavior, transactional graph updates, reproducible reports and a versioned in-memory state DTO if persistent state is required by the frozen design.
+Specify, implement and verify one deterministic, fixed-topology Hebbian association rule with bounded synaptic weights, explicit co-activity semantics, Oja-style Oja-style postsynaptic normalization behavior, transactional graph updates, reproducible reports and a versioned in-memory state DTO if persistent state is required by the frozen design.
 
 The task is successful only if frozen control experiments distinguish Hebbian association from STDP and from a no-learning control, and repeated fixed inputs produce deterministic state.
 
@@ -84,10 +84,10 @@ The exact formulas, parameter values, reference numbers, tolerances and final te
 |---|---|---|---|---|---|
 | HB-001 | Config validation / tests/hebbian.rs | finite and boundary parameters; NaN/Infinity/negative invalid values | Prevent invalid learning configuration | Valid config accepted; invalid config rejected without state | cargo test --test hebbian |
 | HB-002 | Directed co-activity | source and target spike in same SimStep | Establish the association trigger | Frozen positive update for eligible directed synapse | cargo test --test hebbian |
-| HB-003 | Source-only / target-only / unrelated spikes | controlled spike sets | Prevent accidental updates from one-sided or unrelated activity | No Hebbian update | cargo test --test hebbian |
+| HB-003 | Source-only / target-only / unrelated spikes | controlled spike sets | Verify postsynaptic gating and Oja normalization | Source-only/unrelated: no update; target-only: incoming excitatory weights decay by (1-eta) | cargo test --test hebbian |
 | HB-004 | Directionality | source->target versus target->source edge | Prevent symmetric/undirected assumptions | Only the direction whose source and target satisfy the rule is updated | cargo test --test hebbian |
-| HB-005 | Repeated association | repeated fixed co-activity sequence | Verify monotonic strengthening and saturation behavior | Matches frozen analytic recurrence; remains bounded | cargo test --test hebbian |
-| HB-006 | Normalization | multiple incoming associations to one target | Prevent unbounded total incoming strength and order dependence | Matches frozen normalization reference and deterministic order | cargo test --test hebbian |
+| HB-005 | Repeated association | repeated fixed co-activity sequence | Verify monotonic strengthening and soft saturation | Matches frozen Oja recurrence; remains bounded | cargo test --test hebbian |
+| HB-006 | Postsynaptic normalization | multiple incoming excitatory edges to one target | Verify coactive inputs strengthen and inactive inputs decay | Matches frozen binary Oja reference and deterministic order | cargo test --test hebbian |
 | HB-007 | Weight bounds / initial state | exact min/max, below/above bounds | Prevent invalid or escaping weights | Exact frozen boundary behavior; invalid initial weights rejected transactionally | cargo test --test hebbian |
 | HB-008 | Numeric failure atomicity | overflow/non-finite candidate and invalid IDs | Prevent partial graph or engine mutation | Typed error; graph and rule state unchanged | cargo test --test hebbian |
 | HB-009 | Graph invariants | excitatory/inhibitory, delay, endpoints, IDs, topology | Prevent rule from mutating structural semantics | Only weight magnitude changes; topology/polarity/delay/IDs unchanged | cargo test --test hebbian |
@@ -119,7 +119,7 @@ The exact formulas, parameter values, reference numbers, tolerances and final te
 - [ ] ADR-022 freezes the mathematical update, co-activity timing, normalization/saturation, weight bounds, disable semantics and graph transaction contract.
 - [ ] HB reference vectors provide analytic expected values and map every mandatory vector to executable tests.
 - [ ] Positive co-activity, negative controls, directionality and repeated learning produce the expected results.
-- [ ] Normalization and per-synapse bounds hold after every update; no hidden global scan is introduced without measured justification.
+- [ ] Per-synapse bounds hold after every update; only incoming excitatory edges of active targets are visited; no global all-graph scan is introduced.
 - [ ] All invalid inputs and numeric overflow fail before any graph/rule state mutation.
 - [ ] Topology, IDs, endpoints, polarity and delay remain unchanged.
 - [ ] Fixed-input replay is deterministic on each platform; cross-platform numeric tolerance is frozen in advance.
