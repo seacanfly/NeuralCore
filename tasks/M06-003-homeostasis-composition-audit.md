@@ -73,7 +73,7 @@ The following are proposals for Verifier review; none is accepted until Planning
 
 ## 7. Proposed reference-vector coverage (IDs not frozen)
 
-HC-001..030 are drafted in docs/planning/M06-003-reference-vectors.md. They cover analytic homeostasis values, window timing, population validation, transactional composition, event-log overflow, snapshot/migration, ablations and long-run determinism. MB-001..009 are drafted in docs/planning/M06-003-benchmark-spec.md. Both remain PROPOSED/UNFROZEN.
+HC-001..039 are drafted in docs/planning/M06-003-reference-vectors.md. They cover analytic homeostasis values, window timing, population validation, transactional composition, event-log overflow, snapshot/migration, ablations and long-run determinism. MB-001..009 are drafted in docs/planning/M06-003-benchmark-spec.md. Both remain PROPOSED/UNFROZEN.
 
 ## 8. Planning Gate acceptance
 
@@ -133,4 +133,16 @@ After Planning Gate acceptance and implementation, the Owner should be able to r
 - Implementation Gate: not applicable.
 - Production code: none.
 - Tests: none; not run.
-- Next single allowed action: complete read-only Planning Verifier review of ADR-023, HC-001..028, MB-001..009 and the planning verification guide; resolve findings and freeze Planning Gate. No production code before ACCEPTED.
+- Next single allowed action: complete read-only Planning Verifier review of ADR-023, HC-001..039, MB-001..009 and the planning verification guide; resolve findings and freeze Planning Gate. No production code before ACCEPTED.
+
+
+## 15. Additional planning constraints from repository contract review
+
+- Homeostasis factor bounds must contain 1, so the exact target rate is a mathematical no-op.
+- Combined weight bounds are exactly [0,w_max]; the frozen Hebbian API cannot enforce a positive minimum.
+- Window boundaries are based on ten consecutive successful calls, starting at the first processed graph.current_step, not on step-number modulo.
+- Revalidate immutable population IDs on every call to detect same-graph removal and generation reuse.
+- Document and test that multiplicative scaling cannot revive zero-weight edges.
+- HC-015 uses only a private unit-test seam for a later proposal error; no public failpoint or environment-controlled production path.
+- SnapshotCodec v3 must preserve encode() as the legacy v1 writer, provide v3 current encoders, preserve the v1→v2 migration implementation, and add v2→v3 as a second explicit migration edge. Streaming preflight must cover all new variable-length plasticity DTO arrays.
+- Planning inventory is HC-001..039 and MB-001..009; every identifier must appear consistently in this brief, ADR, vectors, benchmark specification, verification guide and checkpoint.
