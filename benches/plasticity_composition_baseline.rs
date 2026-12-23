@@ -264,7 +264,9 @@ fn run_iteration(spec: Spec) -> Result<Sample, Box<dyn Error>> {
         let started = Instant::now();
         let report = coordinator.process_step(&mut fixture.graph, step, spikes)?;
         let elapsed = started.elapsed();
-        let next_step = step.checked_add(1).ok_or("simulation step overflow")?;
+        let next_step = step
+            .checked_add(1)
+            .ok_or_else(|| std::io::Error::other("simulation step overflow"))?;
         fixture.graph.drain_due(next_step)?;
         all_step_durations.push(elapsed);
         sample.processed_steps += 1;
@@ -284,6 +286,10 @@ fn run_iteration(spec: Spec) -> Result<Sample, Box<dyn Error>> {
         }
     }
     sample.step_durations = all_step_durations;
+    let final_topology_sha256 = topology_digest(&fixture.graph, &fixture.edge_ids)?;
+    if final_topology_sha256 != fixture.topology_sha256 {
+        return Err(std::io::Error::other("plasticity changed graph topology").into());
+    }
     sample.final_weights_sha256 = weights_digest(&fixture.graph, &fixture.edge_ids)?;
     let event_snapshot = coordinator.event_log().snapshot();
     let event_bytes = serde_json::to_vec(&event_snapshot)?;
@@ -300,7 +306,7 @@ fn run_iteration(spec: Spec) -> Result<Sample, Box<dyn Error>> {
                     && event.synapse_id == edge
                     && event.step == SimStep::new(9)
             })
-            .ok_or("MB-006 missing the expected step-9 homeostasis event")?;
+            .ok_or_else(|| std::io::Error::other("MB-006 missing the expected step-9 homeostasis event"))?;
         if (event.new_weight_na - event.old_weight_na * 0.95).abs() > 1.0e-12 {
             return Err(
                 std::io::Error::other("MB-006 homeostasis factor differs from 0.95").into(),
@@ -376,22 +382,7 @@ fn build_fixture(spec: Spec) -> Result<Fixture, Box<dyn Error>> {
             .collect()
     };
 
-    let mut topology = Sha256::new();
-    for id in &edge_ids {
-        let synapse = graph.synapse(*id)?;
-        topology.update(id.slot().to_le_bytes());
-        topology.update(id.generation().to_le_bytes());
-        topology.update(synapse.source.slot().to_le_bytes());
-        topology.update(synapse.source.generation().to_le_bytes());
-        topology.update(synapse.target.slot().to_le_bytes());
-        topology.update(synapse.target.generation().to_le_bytes());
-        topology.update([match synapse.polarity {
-            SynapsePolarity::Excitatory => 0,
-            SynapsePolarity::Inhibitory => 1,
-        }]);
-        topology.update(synapse.delay_steps.to_le_bytes());
-    }
-    let topology_sha256 = format!("{:x}", topology.finalize());
+    let topology_sha256 = topology_digest(&graph, &edge_ids)?;
     let mut fixture_hash = Sha256::new();
     fixture_hash.update(spec.id.as_bytes());
     fixture_hash.update((spec.neurons as u64).to_le_bytes());
@@ -488,6 +479,25 @@ fn emit_summary(spec: Spec, samples: &[Sample]) -> Result<(), Box<dyn Error>> {
         peak_rss_bytes().map_or_else(|| "unavailable".to_owned(), |v| v.to_string())
     );
     Ok(())
+}
+
+fn topology_digest(graph: &SparseGraph, edge_ids: &[SynapseId]) -> Result<String, Box<dyn Error>> {
+    let mut topology = Sha256::new();
+    for id in edge_ids {
+        let synapse = graph.synapse(*id)?;
+        topology.update(id.slot().to_le_bytes());
+        topology.update(id.generation().to_le_bytes());
+        topology.update(synapse.source.slot().to_le_bytes());
+        topology.update(synapse.source.generation().to_le_bytes());
+        topology.update(synapse.target.slot().to_le_bytes());
+        topology.update(synapse.target.generation().to_le_bytes());
+        topology.update([match synapse.polarity {
+            SynapsePolarity::Excitatory => 0,
+            SynapsePolarity::Inhibitory => 1,
+        }]);
+        topology.update(synapse.delay_steps.to_le_bytes());
+    }
+    Ok(format!("{:x}", topology.finalize()))
 }
 
 fn weights_digest(graph: &SparseGraph, edge_ids: &[SynapseId]) -> Result<String, Box<dyn Error>> {
