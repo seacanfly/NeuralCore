@@ -50,6 +50,15 @@
 - M05-001 historical source/test baseline `bc97f0c145cd13aa3ae06b196ebfaeed628359ba` passed Documentation/Rust CI on Windows 2025 and Ubuntu 24.04. Final PR #50 head `80f9825` was merged at 19221969a951dd88eefa6fd8519a6b1228259350; post-merge Docs #50754702903, Rust #50754703040 and Backup #50754702923 passed. PR #51 remains optional and is not required for manual recovery.
 - 下一個動作：run post-Gate exact-head Rust/Documentation CI for the Gate-decision/checkpoint commits; if both pass, mark PR #61 ready, merge, then verify post-merge Rust/Docs/Backup.
 
+### M06-003 latest recovery snapshot — 2026-12-24
+
+- Active task: M06-003 planning only; unique checkpoint workstreams/M06-003.md; Task Brief tasks/M06-003-homeostasis-composition-audit.md.
+- Live main baseline after PR #68: 66c8d39cf09cfffc39f2c5edfe972bcd81cc0db0.
+- Current planning PR: #70, branch plan/M06-003-design-decisions-mainbase, Draft/open. Original reviewed head a51ea8aa565803a28dea056d18f16d4a3378c959; exact-head Rust CI #51361012523 and Documentation CI #51361012547 PASS on Ubuntu/Windows.
+- Main post-PR-68 Rust #51358826199, Documentation #51358826049 and Repository Backup #51358826128 all PASS.
+- Planning artifacts: ADR-023 PROPOSED; HC-001..039 and MB-001..009 PROPOSED/UNFROZEN; guide commands NOT RUN. No production implementation is authorized.
+- Latest PR #70 exact head/CI must be fetched live after this documentation synchronization. Do not infer the Owner's local working tree state.
+
 ## 2. 最終目標與已接受架構基線
 
 
