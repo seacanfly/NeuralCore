@@ -1629,7 +1629,7 @@ impl NeuronStateSnapshot {
 mod tests {
     use crate::plasticity::{
         HebbianConfig, HebbianEngine, HomeostasisConfig, HomeostasisEngine, LearningEventLog,
-        PlasticityMode, StdpConfig, StdpEngine,
+        PlasticityMode, StdpConfig, StdpEngine, MAX_LEARNING_EVENT_LOG_CAPACITY,
     };
     use crate::{SimStep, SynapsePolarity};
 
