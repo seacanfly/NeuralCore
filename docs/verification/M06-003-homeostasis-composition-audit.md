@@ -72,10 +72,11 @@ PowerShell 7 must check `$LASTEXITCODE` immediately after every native command; 
 - HC-013..016: exact overlapping-rule arithmetic, deterministic event order and full-step transaction failure semantics.
 - HC-017..020: FIFO retention, dropped count, checked sequence overflow and no-op event suppression.
 - HC-021..023: mid-window restore, v2→v3 migration and invalid snapshot rejection.
-- HC-024..030: four ablations, 10,000-step bounded stability, deterministic replay, boundary restore and no-incoming-edge limitation.
+- HC-024..030: four ablations, 10,000-step bounded stability, deterministic replay, boundary restore, no-incoming-edge limitation, incompatible bounds and non-consecutive-step rejection.
+- HC-031..039: same-graph stale-generation reuse, zero-weight scaling limitation, neutral-factor bounds, call-count window alignment, v1/v2/v3 codec compatibility, streaming preflight limits, exact Combined bounds, zero-delta event filtering and maximum-capacity snapshot resource limits.
 - MB-001..009: deterministic sparse/dense activity, overlapping rules, window boundaries, log overflow and scale observation.
 
-Every HC-001..039 and MB-001..009 ID must map to a named Rust test or benchmark fixture in the implementation. The benchmark generator and MB-006 exact sequence are frozen in the proposal. See `docs/planning/M06-003-reference-vectors.md` and `docs/planning/M06-003-benchmark-spec.md`.
+Every HC-001..039 ID has a canonical Rust test name frozen in the vector catalogue; every MB-001..009 ID is a named fixture in the benchmark matrix. The implementation must use these mappings. The benchmark generator and MB-006 exact sequence are frozen in the proposal. See `docs/planning/M06-003-reference-vectors.md` and `docs/planning/M06-003-benchmark-spec.md`.
 
 ## 5. 預期結果與錯誤回報
 
