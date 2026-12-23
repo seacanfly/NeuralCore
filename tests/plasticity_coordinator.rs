@@ -881,12 +881,8 @@ fn hc_034_starts_windows_from_first_successful_call_not_step_modulo() {
     for next_step in 1..=7 {
         graph.drain_due(SimStep::new(next_step)).unwrap();
     }
-    let mut engine = HomeostasisEngine::new(
-        HomeostasisConfig::default(),
-        vec![target],
-        &graph,
-    )
-    .unwrap();
+    let mut engine =
+        HomeostasisEngine::new(HomeostasisConfig::default(), vec![target], &graph).unwrap();
     for offset in 0..10 {
         let step = SimStep::new(7 + offset);
         let report = engine.process_step(&mut graph, step, &[]).unwrap();
