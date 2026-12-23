@@ -10,7 +10,7 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 
 use crate::domain::{GraphError, NeuronId, SimStep, SynapseId};
-use crate::graph::SparseGraph;
+use crate::graph::{SparseGraph, SynapseWeightOverlay};
 
 pub const STDP_SNAPSHOT_SCHEMA_VERSION: u32 = 2;
 
@@ -224,6 +224,21 @@ impl StdpEngine {
         step: SimStep,
         spikes: &[NeuronId],
     ) -> Result<StdpStepReport, StdpError> {
+        let mut staged = self.staged_clone();
+        let mut overlay = SynapseWeightOverlay::default();
+        let report = staged.process_step_with_overlay(graph, &mut overlay, step, spikes)?;
+        graph.update_synapse_weights_atomic(&overlay.updates())?;
+        *self = staged;
+        Ok(report)
+    }
+
+    pub(crate) fn process_step_with_overlay(
+        &mut self,
+        graph: &SparseGraph,
+        overlay: &mut SynapseWeightOverlay,
+        step: SimStep,
+        spikes: &[NeuronId],
+    ) -> Result<StdpStepReport, StdpError> {
         let graph_identity = graph.identity_token();
         if self
             .graph_identity
@@ -269,7 +284,7 @@ impl StdpEngine {
             });
         }
 
-        let synapses = graph.all_synapses();
+        let synapses = overlay.all_synapses(graph);
         let live_ids: BTreeSet<_> = synapses.iter().map(|synapse| synapse.id).collect();
         if let Some(stale) = self.traces.keys().find(|id| !live_ids.contains(id)) {
             return Err(StdpError::StaleTrace(*stale));
@@ -347,11 +362,9 @@ impl StdpEngine {
             }
         }
 
-        let batch: Vec<_> = updates
-            .iter()
-            .map(|update| (update.synapse_id, update.new_weight_na))
-            .collect();
-        graph.update_synapse_weights_atomic(&batch)?;
+        for update in &updates {
+            overlay.set_weight(graph, update.synapse_id, update.new_weight_na)?;
+        }
         self.traces = next_traces;
         self.traces_initialized = true;
         self.last_processed_step = Some(step);
