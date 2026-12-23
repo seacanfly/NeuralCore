@@ -1,0 +1,129 @@
+# M06-003 — Homeostasis, Composition and Audit Verification Guide
+
+- Status: PLANNING GUIDE. Commands are reserved for the implementation deliverable and are NOT RUN until M06-003 implementation exists.
+- Repository: https://github.com/seacanfly/NeuralCore
+- Exact commit: record the implementation commit with `git rev-parse HEAD`; no implementation commit exists yet.
+- Working directory: Repository 根目錄 `NeuralCore/`, containing Cargo.toml, Cargo.lock and rust-toolchain.toml.
+
+## 1. 測試這項功能
+
+M06-003 will provide fixed-window activity homeostasis, deterministic STDP → Hebbian → Homeostasis composition, a bounded learning-event log, four immutable ablation modes and snapshot/restore of coordinator state.
+
+Current status: no production source implementation and no executable M06-003 tests exist. This guide is a planning artifact; do not treat reserved commands as runnable today.
+
+## 2. 前置條件和完整起點
+
+### 作業系統
+
+Frozen CI platforms:
+- Ubuntu 24.04.
+- Windows Server 2025 / PowerShell 7.
+
+### 必要工具
+
+- Git.
+- Rustup and the repository-pinned Rust/Cargo toolchain in rust-toolchain.toml (currently Rust/Cargo 1.100.1, minimal profile, rustfmt and clippy).
+- Network access to GitHub for clone/fetch.
+
+### Repository 根目錄與完整起點
+
+Fresh clone:
+
+```sh
+git clone https://github.com/seacanfly/NeuralCore.git
+cd NeuralCore
+git fetch origin
+git switch main
+git pull --ff-only origin main
+git status --short
+rustc --version
+cargo --version
+git rev-parse HEAD
+```
+
+The working tree must be clean before testing. Record the exact commit. Never reset or clean away user changes.
+
+Existing local clone: first run `git status --short`, `git rev-parse HEAD` and `git remote -v`. If any changes exist, stop and preserve them. Do not run reset --hard or clean -fd. Only update a clean tree with `git fetch origin` and `git pull --ff-only origin main`.
+
+## 3. 執行
+
+### Planned automated commands — NOT RUN
+
+The implementation is required to add these named integration-test targets:
+
+```sh
+cargo test --test homeostasis --locked
+cargo test --test plasticity_coordinator --locked
+cargo test --test plasticity_snapshot --locked
+cargo test --workspace --locked
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+cargo bench --bench plasticity_composition_baseline --locked
+```
+
+These target names are reserved by the planning proposal; they do not exist until implementation. Expected exit code after implementation: 0 for every command.
+
+PowerShell 7 must check `$LASTEXITCODE` immediately after every native command; `$ErrorActionPreference = "Stop"` alone does not detect every Cargo failure. The implementation verification guide must include the PowerShell equivalents.
+
+### PowerShell 7 — exact commands with immediate exit-code checks (reserved; NOT RUN)
+
+Run from the repository root after switching to the implementation branch and recording the exact commit:
+
+```powershell
+cargo test --test homeostasis --locked
+if ($LASTEXITCODE -ne 0) { throw "homeostasis failed: $LASTEXITCODE" }
+
+cargo test --test plasticity_coordinator --locked
+if ($LASTEXITCODE -ne 0) { throw "plasticity_coordinator failed: $LASTEXITCODE" }
+
+cargo test --test plasticity_snapshot --locked
+if ($LASTEXITCODE -ne 0) { throw "plasticity_snapshot failed: $LASTEXITCODE" }
+
+cargo test --workspace --locked
+if ($LASTEXITCODE -ne 0) { throw "workspace tests failed: $LASTEXITCODE" }
+
+cargo fmt --all -- --check
+if ($LASTEXITCODE -ne 0) { throw "cargo fmt failed: $LASTEXITCODE" }
+
+cargo clippy --workspace --all-targets --locked -- -D warnings
+if ($LASTEXITCODE -ne 0) { throw "clippy failed: $LASTEXITCODE" }
+
+cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+if ($LASTEXITCODE -ne 0) { throw "all-features clippy failed: $LASTEXITCODE" }
+
+cargo bench --bench plasticity_composition_baseline --locked
+if ($LASTEXITCODE -ne 0) { throw "plasticity benchmark failed: $LASTEXITCODE" }
+```
+
+The commands are intentionally reserved until the implementation creates the named targets and benchmark. Do not run them against the planning-only branch.
+
+## 4. 每項測試在驗證什麼
+
+- HC-001..012: config validation, analytic formula, bounds, inhibitory exclusion, window boundary/reset, population and step validation.
+- HC-013..016: exact overlapping-rule arithmetic, deterministic event order and full-step transaction failure semantics.
+- HC-017..020: FIFO retention, dropped count, checked sequence overflow and no-op event suppression.
+- HC-021..023: mid-window restore, v2→v3 migration and invalid snapshot rejection.
+- HC-024..030: four ablations, 10,000-step bounded stability, deterministic replay, boundary restore, no-incoming-edge limitation, incompatible bounds and non-consecutive-step rejection.
+- HC-031..039: same-graph stale-generation reuse, zero-weight scaling limitation, neutral-factor bounds, call-count window alignment, v1/v2/v3 codec compatibility, streaming preflight limits, exact Combined bounds, zero-delta event filtering and maximum-capacity snapshot resource limits.
+- MB-001..009: deterministic sparse/dense activity, overlapping rules, window boundaries, log overflow and scale observation.
+
+Every HC-001..039 ID has a canonical Rust test name frozen in the vector catalogue; every MB-001..009 ID is a named fixture in the benchmark matrix. The implementation must use these mappings. The benchmark generator and MB-006 exact sequence are frozen in the proposal. See `docs/planning/M06-003-reference-vectors.md` and `docs/planning/M06-003-benchmark-spec.md`.
+
+## 5. 預期結果與錯誤回報
+
+After implementation, expected results are HC-001..039 PASS; MB-001..009 complete on Ubuntu 24.04 and Windows Server 2025; identical deterministic output digests; valid v1/v2 snapshot migration; exact-head Rust and Documentation CI PASS; and post-merge Rust, Documentation and Repository Backup PASS.
+
+If a command fails, preserve complete output, exact commit SHA, OS, Rust/Cargo versions and exit code. Do not edit frozen tests, fixtures or thresholds to hide a failure. Repair the implementation and rerun the complete suite.
+
+No GUI, network service or external account is required. No owner manual test is requested now. This guide must be updated with actual test names, commands, outputs and commit IDs after implementation.
+
+
+## 6. Planning invariants clarified by read-only contract review
+
+- Homeostasis windows count ten consecutive successful process calls beginning at the first graph.current_step; they are not aligned to SimStep modulo 10.
+- Combined mode requires the exact common weight interval [0,w_max] because the frozen Hebbian API has no positive lower bound.
+- Population IDs are revalidated each step; a same-graph neuron removal/slot reuse must fail closed.
+- Multiplicative scaling cannot revive zero-weight edges; this limitation has an explicit vector.
+- SnapshotCodec v3 must preserve the legacy v1 encoder and both v1→v2→v3 migration steps, and preflight all new variable-length DTO arrays before typed allocation.
+- All commands in this document remain NOT RUN until the implementation branch exists; reserved targets are not current executable commands.

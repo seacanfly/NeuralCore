@@ -54,6 +54,13 @@ Homeostasis needs activity-window counters to resume deterministically mid-windo
 8. Ablation API and test controls?
 9. Nine or more deterministic benchmark fixtures, including sparse/dense activity and overlapping rule updates?
 
-## 8. Verified design findings and immediate next action
+## 8. Design recommendation and immediate next action
 
-The exact M05 snapshot schema and M06-001 STDP snapshot implementation have been inspected. Mid-window homeostasis state, population membership, last processed step, audit-log records, next sequence and dropped count all require a defined recovery contract. ADR-023 is now PROPOSED. Next compare Option A and B, settle M05 snapshot atomicity, then freeze exact HC vectors and benchmark fixtures. No production code changes until the Planning Gate is ACCEPTED.
+The evidence favors multiplicative synaptic scaling over intrinsic adaptation for M06-003: SparseGraph owns synapses but not neuron models, LifNeuron parameters are immutable through the public API, and no graph/model registry exists. Use an explicit immutable population. The preferred cross-rule design is a pure proposal/commit pipeline with one final atomic graph batch; sequential calls to today's independent APIs can partially commit. For crash consistency, prefer an optional plasticity DTO inside SnapshotCodec schema v3 rather than a non-atomic sidecar.
+
+ADR-023 records these as proposed decisions. HC-001..039 analytic/integration vectors and MB-001..009 deterministic workload specifications are drafted. They remain UNFROZEN until read-only Planning Verifier review. No production code changes until Planning Gate ACCEPTED.
+
+
+## 9. 2026-12-24 verifier reconciliation
+
+The detailed proposal now defines exact benchmark activity counts/step sequences and records the following required invariants: ten-call windows beginning at the first processed graph step; factor bounds containing 1; a common Combined interval of [0,w_max] because Hebbian has no positive lower bound; per-step population liveness validation; the zero-weight multiplicative-scaling limitation; v1/v2/v3 SnapshotCodec compatibility and migration; and streaming preflight for plasticity DTO arrays. HC inventory is HC-001..039 and MB inventory is MB-001..009. These remain proposed until exact-head CI, read-only verifier and Planning Gate are complete.
