@@ -41,10 +41,8 @@ fn main() -> Result<(), Box<dyn Error>> {
         let source_bytes = SnapshotCodec::encode(&config, &graph, &models, FIXTURE_GENERATION)?;
         let expected_target =
             SnapshotCodec::encode_current(&config, &graph, &models, FIXTURE_GENERATION)?;
-        let expected_migrations = vec![
-            "m05-003-v1-to-v2".to_owned(),
-            "m06-003-v2-to-v3".to_owned(),
-        ];
+        let expected_migrations =
+            vec!["m05-003-v1-to-v2".to_owned(), "m06-003-v2-to-v3".to_owned()];
         let mut migration_times = Vec::with_capacity(MEASURED_CYCLES);
 
         for cycle in 0..(WARM_UPS + MEASURED_CYCLES) {
