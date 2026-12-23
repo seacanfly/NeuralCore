@@ -78,25 +78,6 @@ impl SparseGraph {
         Arc::clone(&self.identity)
     }
 
-    /// Clone graph state for an isolated plasticity transaction while keeping
-    /// the same opaque graph identity and continuation lease counter.
-    pub(crate) fn staged_clone(&self) -> Self {
-        Self {
-            neuron_ids: self.neuron_ids.clone(),
-            synapse_ids: self.synapse_ids.clone(),
-            neurons: self.neurons.clone(),
-            synapses: self.synapses.clone(),
-            outgoing: self.outgoing.clone(),
-            incoming: self.incoming.clone(),
-            edge_index: self.edge_index.clone(),
-            pending: self.pending.clone(),
-            current_step: self.current_step,
-            next_event_id: self.next_event_id,
-            identity: Arc::clone(&self.identity),
-            mutation_revision: self.mutation_revision,
-            active_continuations: Arc::clone(&self.active_continuations),
-        }
-    }
 
     /// O(1) monotonic revision of all externally observable graph mutations.
     /// Used to reject activation continuations after out-of-band graph changes.
