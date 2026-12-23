@@ -11,13 +11,13 @@
 
 | Parameter | Candidate value |
 |---|---:|
-| Learning increment eta | 0.1 nA |
-| Per-synapse minimum | 0.0 nA |
+| Dimensionless learning rate eta | 0.25 |
+| Per-synapse minimum | 0.0 nA (implicit) |
 | Per-synapse maximum | 1.0 nA |
-| Per-target incoming excitatory budget | 1.5 nA |
+| Per-synapse maximum | 1.0 nA |
 | Activity encoding | binary spike / no spike |
 | Eligible polarity | excitatory only |
-| Normalization | incoming excitatory L1 budget per active target |
+| Normalization | binary Oja-style postsynaptic normalization per incoming edge |
 
 These values are proposed fixtures, not accepted production defaults. The candidate rule uses a dimensionless learning rate eta and binary Oja-style activity.
 
@@ -60,13 +60,13 @@ A co-active input strengthens while an inactive input to the active target weake
 
 | Vector | Input / condition | Expected result |
 |---|---|---|
-| HB-001 | finite valid config and numeric boundaries | valid config accepted; NaN/Infinity/negative eta, invalid bounds/budget rejected |
+| HB-001 | finite valid config and numeric boundaries | valid config accepted; NaN/Infinity, eta outside (0,1], and invalid maximum rejected |
 | HB-002 | source and target of an excitatory directed edge spike in same step | positive bounded Hebbian association |
-| HB-003 | source-only, target-only, unrelated or empty spike set | source-only/unrelated/empty: no update; target-only: all incoming excitatory weights decay by (1-eta) |
+| HB-003 | source-only, target-only, unrelated or empty spike set | source-only/unrelated/empty: no update; target-only: incoming excitatory weights decay by (1-eta) |
 | HB-004 | reverse direction tested independently | only the edge whose own source and target co-spike is eligible |
 | HB-005 | repeated co-activity from 0.5 nA with eta 0.25 and max 1.0 | 0.625, 0.71875, 0.7890625, 0.841796875, 0.88134765625 |
 | HB-006 | two incoming edges 0.8 and 0.6; first source and target spike, second source does not; eta 0.25; max 1.0 | final weights 0.85 and 0.45 by the Oja-style update |
-| HB-007 | weight at 0/max, invalid out-of-bound existing state | exact bounds preserved; invalid initial state rejected without mutation |
+| HB-007 | weight at 0/max, invalid out-of-bound existing state | zero/max boundaries preserved; invalid initial state rejected without mutation |
 | HB-008 | overflow/non-finite update or invalid/stale synapse | typed failure; all graph and rule state unchanged |
 | HB-009 | excitatory and inhibitory synapses; topology snapshot before/after | excitatory eligible; inhibitory unchanged; IDs/endpoints/polarity/delay/topology unchanged |
 | HB-010 | duplicate neuron IDs, wrong graph step, repeated/decreasing step | reject before mutation |
@@ -74,7 +74,7 @@ A co-active input strengthens while an inactive input to the active target weake
 | HB-012 | same graph and fixed spike sequence replayed twice | identical same-platform weight bits and report digest |
 | HB-013 | rule state restore, if any state is introduced by final design | strict restore and continuation equivalence; otherwise explicitly N/A with memoryless proof |
 | HB-014 | Hebbian-only, STDP-only, no-learning controls | Hebbian changes only its eligible co-active excitatory edges; STDP follows its own timing vectors; no-learning control unchanged |
-| HB-015 | at least 10,000 fixed-seed updates across repeated and sparse co-activity | finite bounded weights, target budgets maintained, topology fixed and deterministic |
+| HB-015 | at least 10,000 fixed-seed updates across repeated and sparse co-activity | finite bounded weights, per-synapse bounds maintained, topology fixed and deterministic |
 
 ## 4. Transaction and invariants
 
@@ -94,10 +94,10 @@ A co-active input strengthens while an inactive input to the active target weake
 |---|---|
 | HB-001 | hebbian_001_validates_config_and_numeric_boundaries |
 | HB-002 | hebbian_002_same_step_directed_coactivity_increases_weight |
-| HB-003 | hebbian_003_one_sided_unrelated_and_empty_activity_do_not_update |
+| HB-003 | hebbian_003_source_only_and_unrelated_activity_do_not_update_target_only_depresses |
 | HB-004 | hebbian_004_directionality_is_preserved |
 | HB-005 | hebbian_005_repeated_association_saturates_at_weight_max |
-| HB-006 | hebbian_006_incoming_l1_normalization_matches_reference |
+| HB-006 | hebbian_006_oja_post_only_normalization_matches_reference |
 | HB-007 | hebbian_007_weight_bounds_and_invalid_initial_state_are_enforced |
 | HB-008 | hebbian_008_numeric_and_graph_errors_are_transactional |
 | HB-009 | hebbian_009_topology_polarity_delay_and_ids_are_unchanged |
@@ -111,7 +111,7 @@ A co-active input strengthens while an inactive input to the active target weake
 ## 6. Freeze requirements
 
 Before implementation, Planning Gate must resolve:
-1. Whether incoming L1 normalization is retained or replaced by a simpler per-edge soft bound / Oja-style rule.
+1. Whether binary Oja-style per-edge normalization is retained or replaced by a simpler soft-bound rule.
 2. Whether excitatory-only eligibility is the correct initial scope.
 3. Exact behavior for invalid pre-existing incoming sums.
 4. Whether the rule needs any snapshot state beyond last processed step and graph identity.
