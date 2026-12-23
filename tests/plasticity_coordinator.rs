@@ -24,7 +24,15 @@ fn hebbian(w_max_na: f64) -> HebbianEngine {
     .unwrap()
 }
 
-fn graph_with_edge(weight: f64) -> (SparseGraph, neuralcore::NeuronId, neuralcore::NeuronId, neuralcore::NeuronId, neuralcore::SynapseId) {
+fn graph_with_edge(
+    weight: f64,
+) -> (
+    SparseGraph,
+    neuralcore::NeuronId,
+    neuralcore::NeuronId,
+    neuralcore::NeuronId,
+    neuralcore::SynapseId,
+) {
     let mut graph = SparseGraph::new();
     let source = graph.add_neuron().unwrap();
     let target = graph.add_neuron().unwrap();
@@ -82,10 +90,7 @@ fn coordinator_runs_rules_in_order_and_commits_chained_event_weights() {
         second.appended_events[0].new_weight_na,
         second.appended_events[1].old_weight_na
     );
-    assert_eq!(
-        coordinator.event_log().events().count(),
-        2
-    );
+    assert_eq!(coordinator.event_log().events().count(), 2);
     let final_weight = graph.synapse(edge).unwrap().weight_na;
     assert_eq!(final_weight, second.appended_events[1].new_weight_na);
 }
