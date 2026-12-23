@@ -2,7 +2,7 @@
 
 - Task: M06-002 — Deterministic Hebbian Association Rule.
 - Reviewed branch: plan/M06-002-hebbian-association.
-- Reviewed planning head: 351043dd9a9b119769f05fe65e547457e09afe6d (before this verifier record).
+- Reviewed planning head: 9694f35acc52c91e5f844135ec24f716e87ef9f0 (before this verifier refresh).
 - Baseline main: 327d6e275e76b714b71babdeb57d242da101ca01.
 - Read-only review: PASS WITH PROCESS LIMITATION.
 - Production implementation authorization: NOT GRANTED by this review; only the Planning Gate may unlock implementation.
@@ -32,7 +32,7 @@ Case analysis:
 - `y = 0`: `u' = u`; source-only activity has no effect.
 - `y = 1, x = 1`: `u' = (1-eta)u + eta`; co-activity strengthens toward the upper bound.
 - `y = 1, x = 0`: `u' = (1-eta)u`; postsynaptic-only activity depresses that incoming excitatory weight.
-- Every case remains in [0,1] for the frozen eta range. With finite positive `w_max`, the reconstructed weight remains finite and in [0,w_max].
+- Every case remains in [0,1] for the candidate eta range. With finite positive `w_max`, the reconstructed weight remains finite and in [0,w_max].
 - Reciprocal directed edges both qualify when both endpoints spike; the rule updates only edges that already exist. This is explicitly documented and avoids falsely claiming that same-step binary co-activity distinguishes reciprocal orientation.
 - Inhibitory synapses are explicitly excluded; no inhibitory weight is changed.
 - There is no population L1 normalization or hidden full-graph pass. Only incoming excitatory synapses of active targets are visited.
@@ -50,7 +50,7 @@ Read-only source inspection confirms:
 
 ## 4. Test and benchmark review
 
-- HB-001..015 cover config boundaries, co-activity, source-only and target-only controls, existing directed-edge eligibility, repeated saturation, Oja post-only depression, bounds, transactional failures, graph invariants, step/duplicate rejection, enable/disable, deterministic replay, memoryless state, rule ablation and 10,000-step stability.
+- HB-001..015 cover config boundaries, co-activity, source-only and target-only controls, existing directed-edge eligibility, repeated saturation, Oja post-only depression, bounds, transactional failures, graph invariants including self-loop, step/duplicate rejection, enable/disable, deterministic replay, memoryless state, report reason/counts, rule ablation and 10,000-step stability.
 - The test plan explicitly treats target-only activity as depression, not as a no-op.
 - The reciprocal-edge case is accurately specified: both existing directions update when both endpoints spike; no edge is created.
 - The 9 benchmark fixtures cover 1k/10k/100k edges, fan-in 10/10/100, three deterministic activity densities, 5 warm-up + 100 measured steps and replay.
@@ -66,7 +66,7 @@ Read-only source inspection confirms:
 - M07 structural plasticity remains out of scope.
 - No semantic truth, causality or knowledge-quality claim is made.
 - No source path was changed by the M06-002 planning work.
-- No Critical or High design defect was identified in the reviewed candidate.
+- No Critical or High design defect was identified in the reviewed candidate or report contract.
 
 ## 6. Required final Planning Gate checks
 
