@@ -57,7 +57,7 @@
 - Current planning PR: #70, branch plan/M06-003-design-decisions-mainbase, Draft/open. Original reviewed head a51ea8aa565803a28dea056d18f16d4a3378c959; exact-head Rust CI #51361012523 and Documentation CI #51361012547 PASS on Ubuntu/Windows.
 - Main post-PR-68 Rust #51358826199, Documentation #51358826049 and Repository Backup #51358826128 all PASS.
 - Planning artifacts: ADR-023 PROPOSED; HC-001..039 and MB-001..009 PROPOSED/UNFROZEN; guide commands NOT RUN. No production implementation is authorized.
-- Latest PR #70 exact head/CI must be fetched live after this documentation synchronization. Do not infer the Owner's local working tree state.
+- PR #70 latest review record: docs/gates/M06-003_PLANNING_VERIFIER_REVIEW_2026-12-24.md (CONDITIONAL PASS; same-model/no-second-agent limitation disclosed). HC-001..039 and MB-001..009 are proposed/unfrozen. The preceding reviewed head 37a9cc9 passed Documentation CI #51385235242; Rust CI #51385235283 was in progress at last query. Verifier/checkpoint commits followed; exact-head CI for the current PR HEAD must be fetched before Planning Gate. Do not infer Owner local working-tree state.
 
 ## 2. 最終目標與已接受架構基線
 
