@@ -4,9 +4,7 @@ use std::collections::VecDeque;
 
 use crate::domain::{SimStep, SynapseId};
 
-use super::homeostasis::{
-    DEFAULT_LEARNING_EVENT_LOG_CAPACITY, MAX_LEARNING_EVENT_LOG_CAPACITY,
-};
+use super::homeostasis::{DEFAULT_LEARNING_EVENT_LOG_CAPACITY, MAX_LEARNING_EVENT_LOG_CAPACITY};
 
 /// Stable ordering key for plasticity rules in one simulation step.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -31,16 +29,16 @@ impl LearningEventReason {
     fn matches_rule(self, rule: LearningRule) -> bool {
         matches!(
             (rule, self),
-            (LearningRule::Stdp, Self::StdpPotentiation | Self::StdpDepression)
-                | (
-                    LearningRule::Hebbian,
-                    Self::HebbianCoActivityPotentiation | Self::HebbianPostOnlyDepression
-                )
-                | (
-                    LearningRule::Homeostasis,
-                    Self::HomeostasisBelowTargetPotentiation
-                        | Self::HomeostasisAboveTargetDepression
-                )
+            (
+                LearningRule::Stdp,
+                Self::StdpPotentiation | Self::StdpDepression
+            ) | (
+                LearningRule::Hebbian,
+                Self::HebbianCoActivityPotentiation | Self::HebbianPostOnlyDepression
+            ) | (
+                LearningRule::Homeostasis,
+                Self::HomeostasisBelowTargetPotentiation | Self::HomeostasisAboveTargetDepression
+            )
         )
     }
 }
@@ -148,8 +146,8 @@ impl LearningEventLog {
             }
         }
 
-        let count = u64::try_from(ordered.len())
-            .map_err(|_| LearningEventLogError::SequenceOverflow)?;
+        let count =
+            u64::try_from(ordered.len()).map_err(|_| LearningEventLogError::SequenceOverflow)?;
         let next_sequence = self
             .next_sequence
             .checked_add(count)
