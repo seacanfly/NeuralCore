@@ -1,15 +1,15 @@
 # M06-003 — Homeostasis, Composition and Audit Verification Guide
 
-- Status: PLANNING GUIDE. Commands are reserved for the implementation deliverable and are NOT RUN until M06-003 implementation exists.
+- Status: IMPLEMENTATION VERIFICATION GUIDE. Source implementation is active on PR #71; exact-head CI and full benchmark results are pending.
 - Repository: https://github.com/seacanfly/NeuralCore
-- Exact commit: record the implementation commit with `git rev-parse HEAD`; no implementation commit exists yet.
+- Exact commit: record the checked-out implementation commit with `git rev-parse HEAD`; current PR #71 head at last update: `6ed1a23d83c5772718d5c5f0a7bca23875f78005`.
 - Working directory: Repository 根目錄 `NeuralCore/`, containing Cargo.toml, Cargo.lock and rust-toolchain.toml.
 
 ## 1. 測試這項功能
 
 M06-003 will provide fixed-window activity homeostasis, deterministic STDP → Hebbian → Homeostasis composition, a bounded learning-event log, four immutable ablation modes and snapshot/restore of coordinator state.
 
-Current status: no production source implementation and no executable M06-003 tests exist. This guide is a planning artifact; do not treat reserved commands as runnable today.
+Current status: homeostasis, bounded event log, coordinator/overlay, SnapshotCodec v3 and the MB-001..009 harness are implemented in PR #71. HC-001..039 and MB-001..009 are not yet fully verified; do not treat the milestone as complete.
 
 ## 2. 前置條件和完整起點
 
@@ -47,14 +47,14 @@ Existing local clone: first run `git status --short`, `git rev-parse HEAD` and `
 
 ## 3. 執行
 
-### Planned automated commands — NOT RUN
+### Automated commands
 
 The implementation is required to add these named integration-test targets:
 
 ```sh
 cargo test --test homeostasis --locked
 cargo test --test plasticity_coordinator --locked
-cargo test --test plasticity_snapshot --locked
+cargo test --test snapshot_plasticity --locked
 cargo test --workspace --locked
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
@@ -62,11 +62,11 @@ cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 cargo bench --bench plasticity_composition_baseline --locked
 ```
 
-These target names are reserved by the planning proposal; they do not exist until implementation. Expected exit code after implementation: 0 for every command.
+These targets now exist in the implementation branch. Expected exit code: 0 for every command. Run the full benchmark matrix only after workspace tests and Clippy pass.
 
 PowerShell 7 must check `$LASTEXITCODE` immediately after every native command; `$ErrorActionPreference = "Stop"` alone does not detect every Cargo failure. The implementation verification guide must include the PowerShell equivalents.
 
-### PowerShell 7 — exact commands with immediate exit-code checks (reserved; NOT RUN)
+### PowerShell 7 — exact commands with immediate exit-code checks
 
 Run from the repository root after switching to the implementation branch and recording the exact commit:
 
@@ -77,7 +77,7 @@ if ($LASTEXITCODE -ne 0) { throw "homeostasis failed: $LASTEXITCODE" }
 cargo test --test plasticity_coordinator --locked
 if ($LASTEXITCODE -ne 0) { throw "plasticity_coordinator failed: $LASTEXITCODE" }
 
-cargo test --test plasticity_snapshot --locked
+cargo test --test snapshot_plasticity --locked
 if ($LASTEXITCODE -ne 0) { throw "plasticity_snapshot failed: $LASTEXITCODE" }
 
 cargo test --workspace --locked
@@ -96,7 +96,7 @@ cargo bench --bench plasticity_composition_baseline --locked
 if ($LASTEXITCODE -ne 0) { throw "plasticity benchmark failed: $LASTEXITCODE" }
 ```
 
-The commands are intentionally reserved until the implementation creates the named targets and benchmark. Do not run them against the planning-only branch.
+Run these commands from PR #71 or a branch containing the implementation. Do not run them against main until PR #71 is merged.
 
 ## 4. 每項測試在驗證什麼
 
@@ -112,11 +112,11 @@ Every HC-001..039 ID has a canonical Rust test name frozen in the vector catalog
 
 ## 5. 預期結果與錯誤回報
 
-After implementation, expected results are HC-001..039 PASS; MB-001..009 complete on Ubuntu 24.04 and Windows Server 2025; identical deterministic output digests; valid v1/v2 snapshot migration; exact-head Rust and Documentation CI PASS; and post-merge Rust, Documentation and Repository Backup PASS.
+Acceptance results are HC-001..039 PASS; MB-001..009 complete on Ubuntu 24.04 and Windows Server 2025; identical deterministic output digests; valid v1/v2/v3 snapshot compatibility; exact-head Rust and Documentation CI PASS; and post-merge Rust, Documentation and Repository Backup PASS. Current state: partial HC vectors implemented; full MB matrix and exact-head CI pending.
 
 If a command fails, preserve complete output, exact commit SHA, OS, Rust/Cargo versions and exit code. Do not edit frozen tests, fixtures or thresholds to hide a failure. Repair the implementation and rerun the complete suite.
 
-No GUI, network service or external account is required. No owner manual test is requested now. This guide must be updated with actual test names, commands, outputs and commit IDs after implementation.
+No GUI, network service or external account is required. No owner manual test is requested now. Append actual test names, command outputs, benchmark digests and exact commit IDs as each verification stage completes.
 
 
 ## 6. Planning invariants clarified by read-only contract review
