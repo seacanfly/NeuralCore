@@ -8,7 +8,7 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 
 use crate::domain::{GraphError, NeuronId, SimStep, SynapseId, SynapsePolarity};
-use crate::graph::SparseGraph;
+use crate::graph::{SparseGraph, SynapseWeightOverlay};
 
 /// Number of successful process calls in one homeostasis window.
 pub const HOMEOSTASIS_WINDOW_STEPS: u32 = 10;
@@ -367,6 +367,21 @@ impl HomeostasisEngine {
         step: SimStep,
         spikes: &[NeuronId],
     ) -> Result<HomeostasisStepReport, HomeostasisError> {
+        let mut staged = self.staged_clone();
+        let mut overlay = SynapseWeightOverlay::default();
+        let report = staged.process_step_with_overlay(graph, &mut overlay, step, spikes)?;
+        graph.update_synapse_weights_atomic(&overlay.updates())?;
+        *self = staged;
+        Ok(report)
+    }
+
+    pub(crate) fn process_step_with_overlay(
+        &mut self,
+        graph: &SparseGraph,
+        overlay: &mut SynapseWeightOverlay,
+        step: SimStep,
+        spikes: &[NeuronId],
+    ) -> Result<HomeostasisStepReport, HomeostasisError> {
         let graph_identity = graph.identity_token();
         if self
             .graph_identity
@@ -436,7 +451,7 @@ impl HomeostasisEngine {
                     return Err(HomeostasisError::NumericalFailure);
                 }
                 let factor = raw_factor.clamp(self.config.factor_min, self.config.factor_max);
-                for synapse in graph.incoming_synapses(*target)? {
+                for synapse in overlay.incoming_synapses(graph, *target)? {
                     if synapse.polarity != SynapsePolarity::Excitatory {
                         continue;
                     }
@@ -471,11 +486,9 @@ impl HomeostasisEngine {
             weight_updates.sort_by_key(|update| update.synapse_id);
         }
 
-        let graph_updates = weight_updates
-            .iter()
-            .map(|update| (update.synapse_id, update.new_weight_na))
-            .collect::<Vec<_>>();
-        graph.update_synapse_weights_atomic(&graph_updates)?;
+        for update in &weight_updates {
+            overlay.set_weight(graph, update.synapse_id, update.new_weight_na)?;
+        }
 
         if window_completed {
             for count in next_spike_counts.values_mut() {
