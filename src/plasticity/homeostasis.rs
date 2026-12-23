@@ -204,7 +204,7 @@ pub struct HomeostasisStepReport {
 }
 
 /// Stateful fixed-population, fixed-window homeostatic controller.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct HomeostasisEngine {
     config: HomeostasisConfig,
     population: Vec<NeuronId>,
@@ -215,6 +215,17 @@ pub struct HomeostasisEngine {
 }
 
 impl HomeostasisEngine {
+    pub(crate) fn staged_clone(&self) -> Self {
+        Self {
+            config: self.config,
+            population: self.population.clone(),
+            spike_counts: self.spike_counts.clone(),
+            processed_calls_in_window: self.processed_calls_in_window,
+            last_processed_step: self.last_processed_step,
+            graph_identity: self.graph_identity.clone(),
+        }
+    }
+
     /// Bind an immutable, non-empty population to a live graph.
     pub fn new(
         config: HomeostasisConfig,
