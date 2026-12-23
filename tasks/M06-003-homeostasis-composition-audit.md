@@ -7,11 +7,13 @@
 - Milestone: M06 — Fixed-Topology Synaptic Plasticity
 - Risk level: R2
 - Status: IN_PROGRESS (planning investigation only; Planning Gate not accepted; no implementation authorized)
-- Baseline branch and commit: main @ 7bc80723fa73a759939a13b06a79af277b91cb94
-- Working branch/worktree: plan/M06-003-homeostasis-composition-audit (remote branch; no local worktree)
+- Baseline branch and commit: main @ fdfe3121d3de030ca379edf562bb4ad24ecc3079
+- Working branch/worktree: plan/M06-003-homeostasis-design (remote branch; no local worktree)
 - Pull request: #66 Draft, base main
 - Unique durable workstream checkpoint path: workstreams/M06-003.md
-- Last pushed checkpoint commit: e28493239c1e8788d7c2486984d710b6745a13c7 (M06-002 closeout and M06-003 planning baseline).
+- PR #66 planning baseline merge: fdfe3121d3de030ca379edf562bb4ad24ecc3079.
+- Pull request: #67 Draft, base main.
+- Last pushed checkpoint commit: a51e36df6dce5aacacadfb84f1242a10f9647d05 (ADR-023 proposal and persistence investigation).
 
 ## 1. Problem
 
@@ -48,7 +50,7 @@ Plan, specify, implement and verify activity homeostasis, deterministic composit
 - M05 persistence base ACCEPTED.
 - M06-001 STDP COMPLETE / ACCEPTED / MERGED (PR #63).
 - M06-002 Hebbian COMPLETE / ACCEPTED / MERGED (PR #65 at 7bc80723).
-- Main post-merge Rust #51342672717, Documentation #51342672589 and Repository Backup #51342672549 all PASS.
+- Main post-merge Rust #51342672717, Documentation #51342672589 and Repository Backup #51342672549 all PASS. PR #66 planning/closeout docs merged at fdfe3121d3de030ca379edf562bb4ad24ecc3079; its post-merge main checks are running.
 
 ## 5. Owner-facing feature explanation (plain language)
 

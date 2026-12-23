@@ -13,7 +13,8 @@ M06-003 must add activity homeostasis/rate control, keep STDP and Hebbian as sep
 - Hebbian traverses incoming excitatory edges of active targets and stores no per-synapse trace.
 - STDP maintains pre/post trace state and exposes its own snapshot/restore contract.
 - The graph API exposes generation-safe neuron/synapse IDs, incoming-synapse traversal and atomic weight batches.
-- The graph API does not currently expose a canonical all-neuron enumeration; a homeostasis population must therefore be explicit or a narrowly scoped enumeration API must be justified.
+- `SparseGraph` exposes `current_step`, `query_neuron`, `incoming_synapses`, `outgoing_synapses` and `stats`, but no canonical `neuron_ids()` enumeration. A homeostasis population must therefore be caller-supplied and immutable, or a narrowly scoped enumeration API must be justified.
+- M05 `SnapshotCodec` currently uses schema v2 and persists the graph snapshot plus LIF model state. It does not embed STDP or Hebbian engine state. `StdpEngineSnapshot` is a separate public DTO/API; `HebbianEngine` has no snapshot API because it stores only config, enabled state, graph-instance binding and last processed step.
 - No generic PlasticityCoordinator or LearningEventLog exists.
 - The M06-002 benchmark provides deterministic activity-generation patterns that may be reused as an input source, but M06-003 needs its own frozen benchmark specification.
 
@@ -39,7 +40,7 @@ A typed event should minimally include monotonic sequence, SimStep, SynapseId, r
 
 ## 6. Recovery and M05 compatibility
 
-Homeostasis needs activity-window counters to resume deterministically mid-window. The log needs retained records, next sequence and dropped count to resume audit continuity. M06-003 must inspect the existing M05 graph snapshot and STDP snapshot contracts, then decide whether to provide a companion PlasticityCoordinatorSnapshot or extend a versioned persistence bundle. No M05 wire bytes may change without an explicit ADR and migration fixtures.
+Homeostasis needs activity-window counters to resume deterministically mid-window. The log needs retained records, next sequence and dropped count to resume audit continuity. M06-003 has now inspected the M05 GraphSnapshot/SnapshotCodec and STDP snapshot contracts. The graph snapshot codec is currently schema v2 and does not include plasticity state; STDP state is a separate schema-v2 DTO and Hebbian engine state is not snapshotted. A separate sidecar would not be atomically committed by the existing two-slot SnapshotStore. Options: (A) add a companion coordinator snapshot that callers must commit atomically with the graph snapshot (requires a new atomic bundle contract), or (B) extend SnapshotCodec to schema v3 with an optional plasticity section and v2→v3 migration fixtures. The Planning Gate must select one. No M05 wire bytes may change without an explicit ADR and migration fixtures.
 
 ## 7. Planning Gate questions
 
@@ -53,6 +54,6 @@ Homeostasis needs activity-window counters to resume deterministically mid-windo
 8. Ablation API and test controls?
 9. Nine or more deterministic benchmark fixtures, including sparse/dense activity and overlapping rule updates?
 
-## 8. Immediate next action
+## 8. Verified design findings and immediate next action
 
-Inspect the exact M05 snapshot schema and M06-001 STDP snapshot implementation; map the minimum state required for mid-window restore. Then write ADR-023 alternatives and propose frozen HC vectors. No production code changes until the Planning Gate is ACCEPTED.
+The exact M05 snapshot schema and M06-001 STDP snapshot implementation have been inspected. Mid-window homeostasis state, population membership, last processed step, audit-log records, next sequence and dropped count all require a defined recovery contract. ADR-023 is now PROPOSED. Next compare Option A and B, settle M05 snapshot atomicity, then freeze exact HC vectors and benchmark fixtures. No production code changes until the Planning Gate is ACCEPTED.
