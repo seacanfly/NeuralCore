@@ -78,7 +78,6 @@ impl SparseGraph {
         Arc::clone(&self.identity)
     }
 
-
     /// O(1) monotonic revision of all externally observable graph mutations.
     /// Used to reject activation continuations after out-of-band graph changes.
     pub(crate) fn mutation_revision(&self) -> u128 {
