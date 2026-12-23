@@ -12,7 +12,7 @@ use std::fmt::{Display, Formatter};
 use serde::{Deserialize, Serialize};
 
 use crate::domain::{GraphError, NeuronId, SimStep, SynapseId};
-use crate::graph::SparseGraph;
+use crate::graph::{SparseGraph, SynapseWeightOverlay};
 
 use super::{
     HebbianEngine, HebbianEngineSnapshot, HebbianError, HebbianStepReport, HebbianUpdateReason,
@@ -237,14 +237,9 @@ impl PlasticityCoordinator {
             self.homeostasis.as_ref(),
         )?;
 
-        // The staged graph shares the graph identity token, but all graph
-        // weight mutations remain isolated until the final atomic batch.
-        let original_weights: BTreeMap<SynapseId, f64> = graph
-            .all_synapses()
-            .into_iter()
-            .map(|synapse| (synapse.id, synapse.weight_na))
-            .collect();
-        let mut staged_graph = graph.staged_clone();
+        // Rules read the immutable graph plus a sparse overlay. Only touched
+        // synapse weights are staged; the original graph is written once below.
+        let mut overlay = SynapseWeightOverlay::default();
         let mut staged_stdp = self.stdp.as_ref().map(StdpEngine::staged_clone);
         let mut staged_hebbian = self.hebbian.as_ref().map(HebbianEngine::staged_clone);
         let mut staged_homeostasis = self
@@ -253,31 +248,22 @@ impl PlasticityCoordinator {
             .map(HomeostasisEngine::staged_clone);
 
         let stdp_report = if let Some(engine) = staged_stdp.as_mut() {
-            Some(engine.process_step(&mut staged_graph, step, spikes)?)
+            Some(engine.process_step_with_overlay(graph, &mut overlay, step, spikes)?)
         } else {
             None
         };
         let hebbian_report = if let Some(engine) = staged_hebbian.as_mut() {
-            Some(engine.process_step(&mut staged_graph, step, spikes)?)
+            Some(engine.process_step_with_overlay(graph, &mut overlay, step, spikes)?)
         } else {
             None
         };
         let homeostasis_report = if let Some(engine) = staged_homeostasis.as_mut() {
-            Some(engine.process_step(&mut staged_graph, step, spikes)?)
+            Some(engine.process_step_with_overlay(graph, &mut overlay, step, spikes)?)
         } else {
             None
         };
 
-        let mut final_weights = Vec::new();
-        for synapse in staged_graph.all_synapses() {
-            let old_weight = original_weights
-                .get(&synapse.id)
-                .copied()
-                .ok_or(GraphError::StaleSynapseId(synapse.id))?;
-            if old_weight != synapse.weight_na {
-                final_weights.push((synapse.id, synapse.weight_na));
-            }
-        }
+        let final_weights = overlay.updates();
 
         let mut drafts = Vec::new();
         if let Some(report) = &stdp_report {
