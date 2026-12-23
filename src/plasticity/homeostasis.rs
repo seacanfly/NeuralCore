@@ -204,7 +204,7 @@ pub struct HomeostasisStepReport {
 }
 
 /// Stateful fixed-population, fixed-window homeostatic controller.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct HomeostasisEngine {
     config: HomeostasisConfig,
     population: Vec<NeuronId>,
