@@ -6,7 +6,7 @@
 - Created / updated: 2026-12-23
 - Milestone: M06 — Fixed-Topology Synaptic Plasticity
 - Risk level: R2
-- Status: READY (Planning Gate ACCEPTED; implementation not started)
+- Status: IN_PROGRESS (TDD red stage confirmed; implementation underway)
 - Baseline branch and commit: main @ 327d6e275e76b714b71babdeb57d242da101ca01
 - Working branch/worktree: plan/M06-002-hebbian-association (remote branch; no local worktree)
 - Unique durable workstream checkpoint path: workstreams/M06-002.md
@@ -149,7 +149,7 @@ The exact formulas, parameter values, reference numbers, tolerances and final te
 
 | Test ID / command | Test purpose | Expected result | Actual result / PASS-FAIL-NOT RUN | Environment / exact commit / evidence |
 |---|---|---|---|---|
-| Planning analysis only | Verify accepted Hebbian semantics and interactions with M06-001 | Frozen ADR/vector decision | PASS (Planning Gate ACCEPTED) | plan/M06-002-hebbian-association |
+| Planning Gate accepted | ADR-022 / vectors / benchmark frozen | Exact-head CI and post-merge main CI/Backup PASS | ACCEPTED | PR #64 merged |
 | cargo test --test hebbian | Hebbian unit/integration suite | All frozen vectors pass | NOT RUN | Source implementation not authorized |
 | cargo bench --bench hebbian_baseline --locked | Deterministic benchmark | All frozen fixtures/digests pass | NOT RUN | Source implementation not authorized |
 
@@ -169,7 +169,7 @@ The exact formulas, parameter values, reference numbers, tolerances and final te
 
 ## 13. Decision and authorization
 
-- AI Technical Lead decision: ACCEPTED; Planning Gate recorded in docs/gates/M06-002_PLANNING_GATE_REVIEW_2026-12-23.md.
+- AI Technical Lead decision: ACCEPTED; Planning Gate recorded in docs/gates/M06-002_PLANNING_GATE_REVIEW_2026-12-23.md; TDD implementation started.
 - AI Verifier: PASS WITH PROCESS LIMITATION; docs/gates/M06-002_PLANNING_VERIFIER_REVIEW_2026-12-23.md (same-model read-only review; no independent second agent available).
 - Owner authorization required? NO. Routine delegated implementation is authorized; start only after PR #64 merge and post-merge Rust/Documentation/Backup PASS.
 

@@ -12,7 +12,7 @@ M06-002 is planned as a deterministic binary Oja-style Hebbian rule for fixed-to
 
 This is a local numeric association rule. It does not establish semantic similarity, truth or causality.
 
-**Current state: PLANNING ONLY.** No production Hebbian engine, test target or benchmark exists yet. Do not treat this guide as evidence of implementation or acceptance.
+**Current state: IMPLEMENTATION IN PROGRESS — TDD RED STAGE.** The tests/hebbian.rs target now exists with HB-001/002/003; Rust CI confirms the expected compile failure because the Hebbian public API has not yet been implemented. No production Hebbian engine exists yet. Do not treat the red stage as feature acceptance.
 
 ## 2. 前置條件和完整起點
 
@@ -50,12 +50,13 @@ git rev-parse HEAD
 ```sh
 git clone https://github.com/seacanfly/NeuralCore.git
 cd NeuralCore
-git switch --detach 327d6e275e76b714b71babdeb57d242da101ca01
+git fetch origin feat/M06-002-hebbian-association:feat/M06-002-hebbian-association
+git switch feat/M06-002-hebbian-association
 git rev-parse HEAD
 git status --short
 ```
 
-Expected commit output is the planning baseline SHA above; `git status --short` should print nothing for a clean fresh checkout.
+Expected commit output at the initial red-test stage is `cc66fe794d92c6dc48bc4959671d12aa0b8adb46`; after later commits, record the exact current HEAD using `git status --short` should print nothing for a clean fresh checkout.
 
 ### Existing local clone — safe handling
 
@@ -79,7 +80,7 @@ git rev-parse HEAD
 
 ## 3. 執行
 
-Run from the repository root after the M06-002 implementation PR is merged and this guide has been updated with the exact implementation merge SHA. The commands below are the planned commands; they are NOT RUN in the current planning-only state.
+Run from the repository root after the M06-002 implementation PR is merged and this guide has been updated with the exact implementation merge SHA. The commands below are the implementation verification commands. At the initial TDD red stage, `cargo test --test hebbian --locked` is expected to fail with unresolved imports/types; after the API is implemented, all commands must exit 0.
 
 ### Ubuntu 24.04
 
@@ -119,7 +120,7 @@ if ($LASTEXITCODE -ne 0) { throw "Hebbian benchmark failed: exit code $LASTEXITC
 
 Every command is expected to return exit code 0 after implementation. In PowerShell, check `$LASTEXITCODE` immediately after every external command; do not rely on `$ErrorActionPreference` alone to detect native executable failures.
 
-At the current planning-only baseline, `cargo test --test hebbian` and `cargo bench --bench hebbian_baseline` are expected to report that the targets do not exist. Do not count that as a feature test; implementation must add the targets first.
+At the initial red stage, the test target exists but fails to compile because HebbianConfig, HebbianEngine, HebbianError, HebbianUpdateReason and HebbianStepReport are not yet exported. This is the expected TDD red result, not a feature test pass. The benchmark target will be added during implementation.
 
 ## 4. 每項測試在驗證什麼
 
@@ -154,5 +155,5 @@ After implementation and acceptance:
 - Graph topology, synapse IDs, endpoints, polarity and delay remain unchanged.
 - Exact-head Rust and Documentation CI pass on Ubuntu and Windows.
 
-Every successful command must exit with code 0. On failure, preserve the exact command, exit code, full output, OS, `rustc --version`, `cargo --version`, and `git rev-parse HEAD`. Do not edit reference vectors or reduce tolerances merely to make tests pass.
+During the initial red stage, the expected test compile failure exits non-zero (Rust CI observed exit 101 on Ubuntu and exit 1 on Windows); after implementation, every successful command must exit with code 0. On failure, preserve the exact command, exit code, full output, OS, `rustc --version`, `cargo --version`, and `git rev-parse HEAD`. Do not edit reference vectors or reduce tolerances merely to make tests pass.
 
