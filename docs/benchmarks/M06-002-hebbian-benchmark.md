@@ -19,14 +19,14 @@ Measure deterministic Hebbian update cost as graph size, active-target density, 
 
 Candidate topology: deterministic directed regular graph; each target receives the fixture's declared number of unique source edges selected by fixed modular offsets (10 for H1/H2, 100 for H3). No self-loop unless a separate self-loop fixture is added. Each fixture must have a canonical input serialization and SHA-256 hash.
 
-Candidate activity dimensions:
-- active target fraction: 1%, 10%, 50%;
-- co-active incoming-source fraction among active targets: 0%, 25%, 50%, 100%;
-- post-only target fraction: independently labelled to measure Oja-style depression;
+Candidate activity generation:
+- derive each step's unique spike set deterministically from (seed, step, NeuronId) using a frozen integer hash; no runtime RNG or platform-dependent iteration order;
+- target/overall neuron activity density: 1%, 10%, 50%;
+- record actual co-active incoming-edge fraction and postsynaptic-only depression count for every fixture; these are measured outputs, not assumed input percentages;
 - deterministic seed: 0x48454242;
 - two identical executions per fixture for replay digest verification.
 
-The final fixture generator, hashes and event counts must be frozen before implementation.
+The final fixture generator, integer hash, canonical serialization, hashes and event counts must be frozen before implementation.
 
 ## 3. Required measurements
 
