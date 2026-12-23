@@ -166,12 +166,20 @@ impl HebbianEngine {
     }
 
     pub fn snapshot(&self) -> HebbianEngineSnapshot {
-        HebbianEngineSnapshot { config: self.config, enabled: self.enabled, last_processed_step: self.last_processed_step }
+        HebbianEngineSnapshot {
+            config: self.config,
+            enabled: self.enabled,
+            last_processed_step: self.last_processed_step,
+        }
     }
 
-    pub fn restore(snapshot: HebbianEngineSnapshot, graph: &SparseGraph) -> Result<Self, HebbianError> {
+    pub fn restore(
+        snapshot: HebbianEngineSnapshot,
+        graph: &SparseGraph,
+    ) -> Result<Self, HebbianError> {
         if snapshot.last_processed_step.is_some_and(|last| {
-            last > graph.current_step() || graph.current_step().value().saturating_sub(last.value()) > 1
+            last > graph.current_step()
+                || graph.current_step().value().saturating_sub(last.value()) > 1
         }) {
             return Err(HebbianError::StepMismatch {
                 expected: graph.current_step(),
