@@ -155,8 +155,8 @@ The exact formulas, parameter values, reference numbers, tolerances and final te
 
 ## 12. Decision and authorization
 
-- AI Technical Lead decision: PROPOSED; candidate design under review.
-- AI Verifier: NOT RUN (planning artifacts incomplete).
+- AI Technical Lead decision: PROPOSED; binary Oja candidate reviewed, final Planning Gate pending exact-head Documentation CI and Gate record.
+- AI Verifier: PASS WITH PROCESS LIMITATION; docs/gates/M06-002_PLANNING_VERIFIER_REVIEW_2026-12-23.md (same-model read-only review; no independent second agent available).
 - Owner authorization required? NO. Routine delegated planning and implementation are authorized; production implementation is still gated by Planning Gate.
 
 ## 13. Completion report
@@ -167,7 +167,7 @@ The exact formulas, parameter values, reference numbers, tolerances and final te
 - Commit hash: pending.
 - Tests run and results: pending.
 - Known limitations: no semantic inference; no homeostasis or rule composition; no production implementation before Planning Gate.
-- Ledger/status files updated: YES (engineering evidence and feature catalog updated on planning branch).
+- Ledger/status files updated: YES (PROJECT_LEDGER.md and docs/FEATURE_VERIFICATION_CATALOG.md updated on planning branch).
 - Gate review required: YES.
 - Workstream checkpoint updated and pushed: YES (latest checkpoint commit to be refreshed after final planning slice).
-- Exact last durable checkpoint commit: see live workstreams/M06-002.md; refresh after final planning slice.
+- Exact last durable checkpoint commit: ca5fbe8e32c7c2984642058cfe88fb228518cbfe.
