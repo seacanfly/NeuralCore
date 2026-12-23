@@ -1189,6 +1189,40 @@ mod tests {
     }
 
     #[test]
+    fn store_migrates_v2_to_v3_and_preserves_the_source_slot() {
+        let directory = tempfile::tempdir().unwrap();
+        let (config, graph, models) = fixture();
+        let source = SnapshotCodec::encode_v2_with_limits(
+            &config,
+            &graph,
+            &models,
+            7,
+            SnapshotLimits::default(),
+        )
+        .unwrap();
+        std::fs::write(directory.path().join("snapshot.a.ncs"), &source).unwrap();
+        let store = open_store(directory.path());
+
+        let report = store.migrate_to_current().unwrap().unwrap();
+        assert_eq!(report.source_generation, 7);
+        assert_eq!(report.committed_generation, 8);
+        assert_eq!(report.source_schema, 2);
+        assert_eq!(report.target_schema, 3);
+        assert_eq!(report.source_slot, SnapshotSlot::A);
+        assert_eq!(report.committed_slot, SnapshotSlot::B);
+        assert_eq!(
+            std::fs::read(directory.path().join("snapshot.a.ncs")).unwrap(),
+            source
+        );
+        let migrated = std::fs::read(directory.path().join("snapshot.b.ncs")).unwrap();
+        assert_eq!(u16::from_le_bytes([migrated[12], migrated[13]]), 3);
+        assert_eq!(u64::from_le_bytes(migrated[14..22].try_into().unwrap()), 8);
+        let loaded = store.load().unwrap().unwrap();
+        assert_eq!(loaded.network.generation, 8);
+        assert_eq!(loaded.slot, SnapshotSlot::B);
+    }
+
+    #[test]
     fn migration_selects_newest_v1_generation_and_preserves_it_in_the_other_slot() {
         let directory = tempfile::tempdir().unwrap();
         let (config, graph, models) = fixture();
