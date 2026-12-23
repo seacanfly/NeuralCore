@@ -88,7 +88,7 @@ The exact formulas, parameter values, reference numbers, tolerances and final te
 | HB-004 | Directed-edge eligibility | one directed edge, then a reciprocal edge | Ensure only existing edges are updated and no edge is synthesized | Existing directed edges whose endpoints co-spike are updated; reciprocal edges each qualify independently | cargo test --test hebbian |
 | HB-005 | Repeated association | repeated fixed co-activity sequence | Verify monotonic strengthening and soft saturation | Matches frozen Oja recurrence; remains bounded | cargo test --test hebbian |
 | HB-006 | Postsynaptic normalization | multiple incoming excitatory edges to one target | Verify coactive inputs strengthen and inactive inputs decay | Matches frozen binary Oja reference and deterministic order | cargo test --test hebbian |
-| HB-007 | Weight bounds / initial state | exact min/max, below/above bounds | Prevent invalid or escaping weights | Exact frozen boundary behavior; invalid initial weights rejected transactionally | cargo test --test hebbian |
+| HB-007 | Weight bounds / initial state | exact zero/max, below/above bounds | Prevent invalid or escaping weights | Exact frozen boundary behavior; invalid initial weights rejected transactionally | cargo test --test hebbian |
 | HB-008 | Numeric failure atomicity | non-finite/out-of-range existing weight and invalid/stale IDs | Prevent partial graph or engine mutation | Typed error; graph and rule state unchanged | cargo test --test hebbian |
 | HB-009 | Graph invariants | excitatory/inhibitory, delay, endpoints, IDs, topology | Prevent rule from mutating structural semantics | Only weight magnitude changes; topology/polarity/delay/IDs unchanged | cargo test --test hebbian |
 | HB-010 | Step and duplicate-input semantics | duplicate neuron IDs, wrong/repeated/out-of-order step | Preserve deterministic host integration contract | Reject invalid step/input before mutation | cargo test --test hebbian |
@@ -118,7 +118,7 @@ The exact formulas, parameter values, reference numbers, tolerances and final te
 
 - [ ] ADR-022 freezes the mathematical update, co-activity timing, normalization/saturation, weight bounds, disable semantics and graph transaction contract.
 - [ ] HB reference vectors provide analytic expected values and map every mandatory vector to executable tests.
-- [ ] Positive co-activity, negative controls, directionality and repeated learning produce the expected results.
+- [ ] Positive co-activity, source-only/target-only controls, existing directed-edge eligibility and repeated learning produce the expected results.
 - [ ] Per-synapse bounds hold after every update; only incoming excitatory edges of active targets are visited; no global all-graph scan is introduced.
 - [ ] All invalid inputs and numeric overflow fail before any graph/rule state mutation.
 - [ ] Topology, IDs, endpoints, polarity and delay remain unchanged.
