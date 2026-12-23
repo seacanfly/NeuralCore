@@ -10,8 +10,8 @@ use std::time::{Duration, Instant};
 
 use neuralcore::{
     HebbianConfig, HebbianEngine, HomeostasisConfig, HomeostasisEngine, LearningEventLog,
-    PlasticityCoordinator, PlasticityMode, SimStep, SparseGraph, StdpConfig, StdpEngine,
-    SynapseId, SynapsePolarity,
+    LearningRule, PlasticityCoordinator, PlasticityMode, SimStep, SparseGraph, StdpConfig,
+    StdpEngine, SynapseId, SynapsePolarity,
 };
 use sha2::{Digest, Sha256};
 
@@ -62,6 +62,8 @@ struct Sample {
     hebbian_edge_visits: usize,
     homeostasis_windows: usize,
     topology_sha256: String,
+    fixture_sha256: String,
+    homeostasis_incoming_edges: usize,
     final_weights_sha256: String,
     event_log_sha256: String,
     final_state_sha256: String,
@@ -139,6 +141,8 @@ fn run_iteration(spec: Spec) -> Result<Sample, Box<dyn Error>> {
 
     let mut sample = Sample {
         topology_sha256: fixture.topology_sha256.clone(),
+        fixture_sha256: fixture.fixture_sha256.clone(),
+        homeostasis_incoming_edges: fixture.population_incoming_edges,
         ..Sample::default()
     };
     let mut all_step_durations = Vec::with_capacity(spec.steps);
@@ -147,7 +151,8 @@ fn run_iteration(spec: Spec) -> Result<Sample, Box<dyn Error>> {
         let started = Instant::now();
         let report = coordinator.process_step(&mut fixture.graph, step, spikes)?;
         let elapsed = started.elapsed();
-        fixture.graph.drain_due(step.checked_add(1)?)?;
+        let next_step = step.checked_add(1).ok_or("simulation step overflow")?;
+        fixture.graph.drain_due(next_step)?;
         all_step_durations.push(elapsed);
         sample.processed_steps += 1;
         sample.spike_count += spikes.len();
@@ -167,6 +172,22 @@ fn run_iteration(spec: Spec) -> Result<Sample, Box<dyn Error>> {
     sample.event_log_sha256 = hex_digest(&event_bytes);
     sample.retained_events = event_snapshot.events.len();
     sample.dropped_events = event_snapshot.dropped_count;
+    if spec.overlapping_sequence {
+        let edge = fixture.edge_ids[0];
+        let event = event_snapshot
+            .events
+            .iter()
+            .find(|event| event.rule == LearningRule::Homeostasis
+                && event.synapse_id == edge
+                && event.step == SimStep::new(9))
+            .ok_or("MB-006 missing the expected step-9 homeostasis event")?;
+        if (event.new_weight_na - event.old_weight_na * 0.95).abs() > 1.0e-12 {
+            return Err(std::io::Error::other("MB-006 homeostasis factor differs from 0.95").into());
+        }
+    }
+    if spec.id == "MB-008" && (sample.retained_events > 32 || sample.dropped_events == 0) {
+        return Err(std::io::Error::other("MB-008 did not demonstrate bounded FIFO overflow").into());
+    }
     let mut final_state = Sha256::new();
     final_state.update(sample.final_weights_sha256.as_bytes());
     final_state.update(sample.event_log_sha256.as_bytes());
@@ -285,6 +306,7 @@ fn emit_summary(spec: Spec, samples: &[Sample]) -> Result<(), Box<dyn Error>> {
     let first = samples.first().ok_or_else(|| std::io::Error::other("no measured samples"))?;
     for sample in samples.iter().skip(1) {
         if sample.topology_sha256 != first.topology_sha256
+            || sample.fixture_sha256 != first.fixture_sha256
             || sample.final_weights_sha256 != first.final_weights_sha256
             || sample.event_log_sha256 != first.event_log_sha256
             || sample.final_state_sha256 != first.final_state_sha256
@@ -305,7 +327,7 @@ fn emit_summary(spec: Spec, samples: &[Sample]) -> Result<(), Box<dyn Error>> {
     let hebbian_visits = samples.iter().map(|s| s.hebbian_edge_visits).sum::<usize>();
     let windows = samples.iter().map(|s| s.homeostasis_windows).sum::<usize>();
     let traversed_synapses = spec.synapses * steps + hebbian_visits
-        + first_population_visits(spec) * windows;
+        + first.homeostasis_incoming_edges * windows;
     println!(
         "fixture={} neurons={} synapses={} steps={} iterations={} spikes={} changed_weights={} event_records={} retained_events_per_iteration={} dropped_events_per_iteration={} homeostasis_windows={} p50_step_us={:.3} p95_step_us={:.3} processed_steps_per_second={:.0} traversed_synapses_per_second={:.0} changed_weights_per_second={:.0} event_records_per_second={:.0} topology_sha256={} fixture_sha256={} final_weights_sha256={} event_log_sha256={} final_state_sha256={} peak_rss_bytes={}",
         spec.id,
@@ -333,15 +355,6 @@ fn emit_summary(spec: Spec, samples: &[Sample]) -> Result<(), Box<dyn Error>> {
         peak_rss_bytes().map_or_else(|| "unavailable".to_owned(), |v| v.to_string())
     );
     Ok(())
-}
-
-fn first_population_visits(spec: Spec) -> usize {
-    if spec.population_prefix {
-        // MB-006 uses exactly the first two neurons as the population.
-        2 * (spec.neurons - 1).min(spec.synapses)
-    } else {
-        spec.synapses
-    }
 }
 
 fn weights_digest(graph: &SparseGraph, edge_ids: &[SynapseId]) -> Result<String, Box<dyn Error>> {
