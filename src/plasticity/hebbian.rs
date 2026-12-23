@@ -115,7 +115,7 @@ impl From<GraphError> for HebbianError {
 ///
 /// The rule is memoryless per synapse. The engine stores only its graph-instance
 /// binding and last processed step so duplicate or out-of-order calls are rejected.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct HebbianEngine {
     config: HebbianConfig,
     enabled: bool,
@@ -124,6 +124,15 @@ pub struct HebbianEngine {
 }
 
 impl HebbianEngine {
+    pub(crate) fn staged_clone(&self) -> Self {
+        Self {
+            config: self.config,
+            enabled: self.enabled,
+            graph_identity: self.graph_identity.clone(),
+            last_processed_step: self.last_processed_step,
+        }
+    }
+
     pub fn new(config: HebbianConfig) -> Result<Self, HebbianError> {
         if !config.eta.is_finite()
             || config.eta <= 0.0
