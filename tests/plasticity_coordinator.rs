@@ -65,6 +65,7 @@ fn combined(
 ) -> PlasticityCoordinator {
     PlasticityCoordinator::new(
         PlasticityMode::Combined,
+        graph,
         Some(stdp()),
         Some(hebbian(hebbian_max)),
         Some(HomeostasisEngine::new(HomeostasisConfig::default(), vec![target], graph).unwrap()),
@@ -130,6 +131,7 @@ fn coordinator_rejects_incompatible_combined_rule_intervals() {
     .unwrap();
     let mut coordinator = PlasticityCoordinator::new(
         PlasticityMode::Combined,
+        &graph,
         Some(stdp()),
         Some(hebbian(2.0)),
         Some(homeostasis),
@@ -158,16 +160,14 @@ fn coordinator_rejects_preexisting_weight_outside_combined_interval() {
         &graph,
     )
     .unwrap();
-    let mut coordinator = PlasticityCoordinator::new(
+    let result = PlasticityCoordinator::new(
         PlasticityMode::Combined,
+        &graph,
         Some(stdp_with_max(1.0)),
         Some(hebbian(1.0)),
         Some(homeostasis),
         LearningEventLog::default(),
-    )
-    .unwrap();
-
-    let result = coordinator.process_step(&mut graph, SimStep::ZERO, &[]);
+    );
     assert!(matches!(
         result,
         Err(PlasticityCoordinatorError::ExistingWeightOutsideCombinedBounds(id)) if id == edge
