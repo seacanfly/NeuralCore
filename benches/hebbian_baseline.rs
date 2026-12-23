@@ -483,7 +483,7 @@ fn expected_fixture(neurons: usize, fan_in: usize, density: usize) -> ExpectedFi
                 52_384,
                 261_152,
                 262_688,
-                "02df9c0f3eecb0797e209224676ad058304d48dd398046c3eeb317e1669ae6e",
+                "02df9c0f3e0ecb0797e209224676ad058304d48dd398046c3eeb317e1669ae6e",
             ),
             (1_000, 100, 1) => (
                 5_376_191,
