@@ -62,11 +62,11 @@ A co-active input strengthens while an inactive input to the active target weake
 | Vector | Input / condition | Expected result |
 |---|---|---|
 | HB-001 | finite valid config and numeric boundaries | valid config accepted; NaN/Infinity, eta outside (0,1], and invalid maximum rejected |
-| HB-002 | source and target of an excitatory directed edge spike in same step | positive bounded Hebbian association |
-| HB-003 | source-only, target-only, unrelated or empty spike set | source-only/unrelated/empty: no update; target-only: incoming excitatory weights decay by (1-eta) |
+| HB-002 | source and target of an excitatory directed edge spike in same step | positive bounded update; report reason CoActivityPotentiation and one potentiated count |
+| HB-003 | source-only, target-only, unrelated or empty spike set | source-only/unrelated/empty: no update; target-only: incoming excitatory weights decay by (1-eta), reason PostOnlyDepression |
 | HB-004 | one directed edge exists; then add a reciprocal edge and repeat same-step co-activity | only existing directed edges are updated; when reciprocal edges both exist and both endpoints spike, each direction independently qualifies; no edge is created |
 | HB-005 | repeated co-activity from 0.5 nA with eta 0.25 and max 1.0 | 0.625, 0.71875, 0.7890625, 0.841796875, 0.88134765625 |
-| HB-006 | two incoming edges 0.8 and 0.6; first source and target spike, second source does not; eta 0.25; max 1.0 | final weights 0.85 and 0.45 by the Oja-style update |
+| HB-006 | two incoming edges 0.8 and 0.6; first source and target spike, second source does not; eta 0.25; max 1.0 | final weights 0.85 and 0.45; one CoActivityPotentiation and one PostOnlyDepression record; report counts are 1/1 |
 | HB-007 | weight at 0/max, invalid out-of-bound existing state | zero/max boundaries preserved; invalid initial state rejected without mutation |
 | HB-008 | non-finite/out-of-range existing weight or invalid/stale synapse | typed failure; all graph and rule state unchanged |
 | HB-009 | excitatory and inhibitory synapses; topology snapshot before/after | excitatory eligible; inhibitory unchanged; IDs/endpoints/polarity/delay/topology unchanged |
@@ -86,7 +86,7 @@ A co-active input strengthens while an inactive input to the active target weake
 - Inhibitory synapses are not modified by this initial excitatory association rule.
 - A successful no-op does not advance graph mutation revision.
 - Already scheduled events retain signed current captured at schedule time.
-- Reports and updates use stable ID ordering.
+- Reports and updates use stable ID ordering; only changed weights are included, and each update carries CoActivityPotentiation or PostOnlyDepression reason.
 - Existing non-finite or out-of-range incoming excitatory weights are rejected before any mutation.
 
 ## 5. Executable test mapping (planned)
