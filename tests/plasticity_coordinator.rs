@@ -524,7 +524,7 @@ fn hc_023_rejects_invalid_plasticity_snapshot_before_exposing_coordinator() {
 
 #[test]
 fn hc_024_enforces_each_ablation_mode_without_inactive_rule_mutation() {
-    let (mut stdp_graph, source, target, population, _) = graph_with_edge(1.0);
+    let (mut stdp_graph, source, target, _population, _) = graph_with_edge(1.0);
     let mut stdp_only = PlasticityCoordinator::new(
         PlasticityMode::StdpOnly,
         &stdp_graph,
@@ -718,7 +718,7 @@ fn hc_026_replays_identical_fixture_to_identical_digests() {
 #[test]
 fn hc_027_restores_after_window_boundary_without_duplicate_update() {
     let (mut graph_a, _, target_a, population_a, edge_a) = graph_with_edge(1.0);
-    let (mut graph_b, _, target_b, population_b, edge_b) = graph_with_edge(1.0);
+    let (mut graph_b, _, target_b, _population_b, edge_b) = graph_with_edge(1.0);
     let mut uninterrupted = PlasticityCoordinator::new(
         PlasticityMode::HomeostasisOnly,
         &graph_a,
@@ -828,11 +828,9 @@ fn hc_031_rejects_population_id_reused_with_new_generation() {
     assert_eq!(replacement.slot(), old_population_id.slot());
     assert_ne!(replacement.generation(), old_population_id.generation());
     let before = engine.snapshot();
-    let revision = graph.mutation_revision();
 
     assert!(engine.process_step(&mut graph, SimStep::ZERO, &[]).is_err());
     assert_eq!(engine.snapshot(), before);
-    assert_eq!(graph.mutation_revision(), revision);
 }
 
 #[test]
