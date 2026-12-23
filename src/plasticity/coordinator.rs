@@ -9,18 +9,21 @@ use std::collections::BTreeMap;
 use std::error::Error;
 use std::fmt::{Display, Formatter};
 
+use serde::{Deserialize, Serialize};
+
 use crate::domain::{GraphError, NeuronId, SimStep, SynapseId};
 use crate::graph::SparseGraph;
 
 use super::{
-    HebbianEngine, HebbianError, HebbianStepReport, HebbianUpdateReason, HomeostasisEngine,
+    HebbianEngine, HebbianEngineSnapshot, HebbianError, HebbianStepReport, HebbianUpdateReason, HomeostasisEngine, HomeostasisEngineSnapshot,
     HomeostasisError, HomeostasisStepReport, HomeostasisUpdateReason, LearningEvent,
     LearningEventDraft, LearningEventLog, LearningEventLogError, LearningEventReason, LearningRule,
-    StdpEngine, StdpError, StdpStepReport,
+    StdpEngine, StdpEngineSnapshot, StdpError, StdpStepReport,
 };
 
 /// Immutable selection of plasticity rules for a coordinator instance.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum PlasticityMode {
     StdpOnly,
     HebbianOnly,
@@ -112,6 +115,19 @@ impl From<GraphError> for PlasticityCoordinatorError {
     }
 }
 
+/// Portable, versioned state of all selected rules and their bounded event log.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct PlasticityCoordinatorSnapshot {
+    pub schema_version: u32,
+    pub mode: PlasticityMode,
+    pub stdp: Option<StdpEngineSnapshot>,
+    pub hebbian: Option<HebbianEngineSnapshot>,
+    pub homeostasis: Option<HomeostasisEngineSnapshot>,
+    pub event_log: super::LearningEventLogSnapshot,
+}
+
+pub const PLASTICITY_COORDINATOR_SNAPSHOT_SCHEMA_VERSION: u32 = 1;
+
 /// Runs the selected rules in a deterministic, all-or-nothing transaction.
 #[derive(Debug)]
 pub struct PlasticityCoordinator {
@@ -170,6 +186,28 @@ impl PlasticityCoordinator {
 
     pub fn event_log(&self) -> &LearningEventLog {
         &self.event_log
+    }
+
+    pub fn snapshot(&self) -> PlasticityCoordinatorSnapshot {
+        PlasticityCoordinatorSnapshot {
+            schema_version: PLASTICITY_COORDINATOR_SNAPSHOT_SCHEMA_VERSION,
+            mode: self.mode,
+            stdp: self.stdp.as_ref().map(StdpEngine::snapshot),
+            hebbian: self.hebbian.as_ref().map(HebbianEngine::snapshot),
+            homeostasis: self.homeostasis.as_ref().map(HomeostasisEngine::snapshot),
+            event_log: self.event_log.snapshot(),
+        }
+    }
+
+    pub fn restore(snapshot: PlasticityCoordinatorSnapshot, graph: &SparseGraph) -> Result<Self, PlasticityCoordinatorError> {
+        if snapshot.schema_version != PLASTICITY_COORDINATOR_SNAPSHOT_SCHEMA_VERSION {
+            return Err(PlasticityCoordinatorError::InvalidModeConfiguration);
+        }
+        let stdp = snapshot.stdp.map(|state| StdpEngine::restore(state, graph)).transpose()?;
+        let hebbian = snapshot.hebbian.map(|state| HebbianEngine::restore(state, graph)).transpose()?;
+        let homeostasis = snapshot.homeostasis.map(|state| HomeostasisEngine::restore(state, graph)).transpose()?;
+        let event_log = LearningEventLog::from_snapshot(snapshot.event_log)?;
+        Self::new(snapshot.mode, graph, stdp, hebbian, homeostasis, event_log)
     }
 
     pub fn process_step(
