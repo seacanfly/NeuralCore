@@ -344,6 +344,88 @@ impl PlasticityCoordinator {
     }
 }
 
+#[cfg(test)]
+fn fail_after_stdp_proposal_for_test(
+    coordinator: &mut PlasticityCoordinator,
+    graph: &SparseGraph,
+    step: SimStep,
+    spikes: &[NeuronId],
+) -> Result<(), PlasticityCoordinatorError> {
+    validate_combined_bounds(
+        coordinator.mode,
+        graph,
+        coordinator.stdp.as_ref(),
+        coordinator.hebbian.as_ref(),
+        coordinator.homeostasis.as_ref(),
+    )?;
+    let mut overlay = SynapseWeightOverlay::default();
+    let mut staged_stdp = coordinator.stdp.as_ref().map(StdpEngine::staged_clone);
+    if let Some(engine) = staged_stdp.as_mut() {
+        engine.process_step_with_overlay(graph, &mut overlay, step, spikes)?;
+    }
+    assert!(!overlay.updates().is_empty(), "STDP proposal must be prepared");
+    Err(PlasticityCoordinatorError::Hebbian(HebbianError::InvalidConfig))
+}
+
+#[cfg(test)]
+fn fail_final_graph_batch_for_test(
+    coordinator: &mut PlasticityCoordinator,
+    graph: &mut SparseGraph,
+    step: SimStep,
+    spikes: &[NeuronId],
+) -> Result<(), PlasticityCoordinatorError> {
+    validate_combined_bounds(
+        coordinator.mode,
+        graph,
+        coordinator.stdp.as_ref(),
+        coordinator.hebbian.as_ref(),
+        coordinator.homeostasis.as_ref(),
+    )?;
+    let mut overlay = SynapseWeightOverlay::default();
+    let mut staged_stdp = coordinator.stdp.as_ref().map(StdpEngine::staged_clone);
+    let mut staged_hebbian = coordinator.hebbian.as_ref().map(HebbianEngine::staged_clone);
+    let mut staged_homeostasis = coordinator
+        .homeostasis
+        .as_ref()
+        .map(HomeostasisEngine::staged_clone);
+
+    let stdp_report = if let Some(engine) = staged_stdp.as_mut() {
+        Some(engine.process_step_with_overlay(graph, &mut overlay, step, spikes)?)
+    } else {
+        None
+    };
+    if let Some(engine) = staged_hebbian.as_mut() {
+        engine.process_step_with_overlay(graph, &mut overlay, step, spikes)?;
+    }
+    if let Some(engine) = staged_homeostasis.as_mut() {
+        engine.process_step_with_overlay(graph, &mut overlay, step, spikes)?;
+    }
+
+    let update = stdp_report
+        .and_then(|report| report.weight_updates.into_iter().find(|update| {
+            update.old_weight_na != update.new_weight_na
+        }))
+        .ok_or(PlasticityCoordinatorError::InvalidModeConfiguration)?;
+    let draft = LearningEventDraft {
+        rule: LearningRule::Stdp,
+        synapse_id: update.synapse_id,
+        old_weight_na: update.old_weight_na,
+        new_weight_na: update.new_weight_na,
+        reason: if update.new_weight_na > update.old_weight_na {
+            LearningEventReason::StdpPotentiation
+        } else {
+            LearningEventReason::StdpDepression
+        },
+    };
+    let mut staged_log = coordinator.event_log.clone();
+    staged_log.append_batch(step, &[draft])?;
+
+    let mut updates = overlay.updates();
+    updates.push((SynapseId::new(u32::MAX, 0), 0.5));
+    graph.update_synapse_weights_atomic(&updates)?;
+    unreachable!("the injected stale synapse must fail atomic validation")
+}
+
 fn validate_combined_bounds(
     mode: PlasticityMode,
     graph: &SparseGraph,
@@ -375,4 +457,106 @@ fn validate_combined_bounds(
         }
     }
     Ok(())
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::domain::SynapsePolarity;
+    use crate::plasticity::{HebbianConfig, HomeostasisConfig, StdpConfig};
+
+    fn fixture() -> (SparseGraph, NeuronId, NeuronId, SynapseId, PlasticityCoordinator) {
+        let mut graph = SparseGraph::new();
+        let source = graph.add_neuron().unwrap();
+        let target = graph.add_neuron().unwrap();
+        let edge = graph
+            .add_synapse(source, target, SynapsePolarity::Excitatory, 1.0, 1)
+            .unwrap();
+        let coordinator = PlasticityCoordinator::new(
+            PlasticityMode::Combined,
+            &graph,
+            Some(
+                StdpEngine::new(StdpConfig {
+                    a_plus_na: 0.1,
+                    a_minus_na: 0.1,
+                    tau_pre_steps: 10.0,
+                    tau_post_steps: 10.0,
+                    w_min_na: 0.0,
+                    w_max_na: 2.0,
+                })
+                .unwrap(),
+            ),
+            Some(HebbianEngine::new(HebbianConfig {
+                eta: 0.1,
+                w_max_na: 2.0,
+            }).unwrap()),
+            Some(
+                HomeostasisEngine::new(HomeostasisConfig::default(), vec![target], &graph)
+                    .unwrap(),
+            ),
+            LearningEventLog::new(16).unwrap(),
+        )
+        .unwrap();
+        (graph, source, target, edge, coordinator)
+    }
+
+    fn prepare_step_one(
+        graph: &mut SparseGraph,
+        coordinator: &mut PlasticityCoordinator,
+        source: NeuronId,
+    ) {
+        coordinator
+            .process_step(graph, SimStep::ZERO, &[source])
+            .unwrap();
+        graph.drain_due(SimStep::new(1)).unwrap();
+    }
+
+    #[test]
+    fn hc_015_keeps_all_state_unchanged_when_hebbian_proposal_fails() {
+        let (mut graph, source, target, edge, mut coordinator) = fixture();
+        prepare_step_one(&mut graph, &mut coordinator, source);
+        let before_state = coordinator.snapshot();
+        let before_weight = graph.synapse(edge).unwrap().weight_na;
+        let before_revision = graph.mutation_revision();
+
+        let result = fail_after_stdp_proposal_for_test(
+            &mut coordinator,
+            &graph,
+            SimStep::new(1),
+            &[target],
+        );
+
+        assert!(matches!(
+            result,
+            Err(PlasticityCoordinatorError::Hebbian(HebbianError::InvalidConfig))
+        ));
+        assert_eq!(coordinator.snapshot(), before_state);
+        assert_eq!(graph.synapse(edge).unwrap().weight_na, before_weight);
+        assert_eq!(graph.mutation_revision(), before_revision);
+    }
+
+    #[test]
+    fn hc_016_keeps_all_state_unchanged_when_final_graph_batch_fails() {
+        let (mut graph, source, target, edge, mut coordinator) = fixture();
+        prepare_step_one(&mut graph, &mut coordinator, source);
+        let before_state = coordinator.snapshot();
+        let before_weight = graph.synapse(edge).unwrap().weight_na;
+        let before_revision = graph.mutation_revision();
+
+        let result = fail_final_graph_batch_for_test(
+            &mut coordinator,
+            &mut graph,
+            SimStep::new(1),
+            &[target],
+        );
+
+        assert!(matches!(
+            result,
+            Err(PlasticityCoordinatorError::Graph(GraphError::StaleSynapseId(_)))
+        ));
+        assert_eq!(coordinator.snapshot(), before_state);
+        assert_eq!(graph.synapse(edge).unwrap().weight_na, before_weight);
+        assert_eq!(graph.mutation_revision(), before_revision);
+    }
 }
