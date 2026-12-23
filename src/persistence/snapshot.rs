@@ -1162,7 +1162,7 @@ impl<'de> DeserializeSeed<'de> for PlasticityPreflightSeed {
     where
         D: serde::Deserializer<'de>,
     {
-        deserializer.deserialize_map(PlasticityPreflightVisitor { limits: self.limits })
+        deserializer.deserialize_any(PlasticityPreflightVisitor { limits: self.limits })
     }
 }
 
@@ -1172,6 +1172,8 @@ struct PlasticityPreflightVisitor {
 
 impl<'de> Visitor<'de> for PlasticityPreflightVisitor {
     type Value = ();
+
+    fn visit_unit<E>(self) -> Result<Self::Value, E> where E: de::Error { Ok(()) }
 
     fn expecting(&self, formatter: &mut Formatter<'_>) -> std::fmt::Result {
         formatter.write_str("a plasticity coordinator snapshot object")
@@ -1216,7 +1218,7 @@ impl<'de> DeserializeSeed<'de> for HomeostasisPreflightSeed {
     where
         D: serde::Deserializer<'de>,
     {
-        deserializer.deserialize_map(HomeostasisPreflightVisitor { limits: self.limits })
+        deserializer.deserialize_any(HomeostasisPreflightVisitor { limits: self.limits })
     }
 }
 
@@ -1226,6 +1228,8 @@ struct HomeostasisPreflightVisitor {
 
 impl<'de> Visitor<'de> for HomeostasisPreflightVisitor {
     type Value = ();
+
+    fn visit_unit<E>(self) -> Result<Self::Value, E> where E: de::Error { Ok(()) }
 
     fn expecting(&self, formatter: &mut Formatter<'_>) -> std::fmt::Result {
         formatter.write_str("a homeostasis engine snapshot object")
@@ -1267,7 +1271,7 @@ impl<'de> DeserializeSeed<'de> for PlasticityArrayPreflightSeed {
     where
         D: serde::Deserializer<'de>,
     {
-        deserializer.deserialize_map(PlasticityArrayPreflightVisitor {
+        deserializer.deserialize_any(PlasticityArrayPreflightVisitor {
             array_name: self.array_name,
             limit: self.limit,
             resource: self.resource,
@@ -1283,6 +1287,8 @@ struct PlasticityArrayPreflightVisitor {
 
 impl<'de> Visitor<'de> for PlasticityArrayPreflightVisitor {
     type Value = ();
+
+    fn visit_unit<E>(self) -> Result<Self::Value, E> where E: de::Error { Ok(()) }
 
     fn expecting(&self, formatter: &mut Formatter<'_>) -> std::fmt::Result {
         formatter.write_str("a plasticity engine snapshot object")
