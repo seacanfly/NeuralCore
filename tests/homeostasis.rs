@@ -1,5 +1,6 @@
 use neuralcore::{
-    HomeostasisConfig, HomeostasisError, LearningEventLogConfig,
+    HomeostasisConfig, HomeostasisEngine, HomeostasisError, HomeostasisUpdateReason,
+    LearningEventLogConfig, SimStep, SparseGraph, SynapsePolarity,
 };
 
 fn valid() -> HomeostasisConfig {
@@ -14,29 +15,100 @@ fn hc_001_rejects_invalid_homeostasis_and_log_configuration() {
     assert!(LearningEventLogConfig::new(1_000_000).is_ok());
 
     let invalid_homeostasis = [
-        HomeostasisConfig { target_rate_per_step: f64::NAN, ..valid() },
-        HomeostasisConfig { target_rate_per_step: f64::INFINITY, ..valid() },
-        HomeostasisConfig { target_rate_per_step: -f64::EPSILON, ..valid() },
-        HomeostasisConfig { target_rate_per_step: 1.0 + f64::EPSILON, ..valid() },
-        HomeostasisConfig { gain: f64::NAN, ..valid() },
-        HomeostasisConfig { gain: f64::INFINITY, ..valid() },
-        HomeostasisConfig { gain: 0.0, ..valid() },
-        HomeostasisConfig { gain: 1.0 + f64::EPSILON, ..valid() },
-        HomeostasisConfig { factor_min: f64::NAN, ..valid() },
-        HomeostasisConfig { factor_min: f64::INFINITY, ..valid() },
-        HomeostasisConfig { factor_min: 0.0, ..valid() },
-        HomeostasisConfig { factor_min: 1.0 + f64::EPSILON, ..valid() },
-        HomeostasisConfig { factor_max: f64::NAN, ..valid() },
-        HomeostasisConfig { factor_max: f64::INFINITY, ..valid() },
-        HomeostasisConfig { factor_max: 1.0 - f64::EPSILON, ..valid() },
-        HomeostasisConfig { factor_min: 1.1, factor_max: 1.0, ..valid() },
-        HomeostasisConfig { weight_min_na: f64::NAN, ..valid() },
-        HomeostasisConfig { weight_min_na: f64::INFINITY, ..valid() },
-        HomeostasisConfig { weight_min_na: -f64::EPSILON, ..valid() },
-        HomeostasisConfig { weight_max_na: f64::NAN, ..valid() },
-        HomeostasisConfig { weight_max_na: f64::INFINITY, ..valid() },
-        HomeostasisConfig { weight_max_na: 0.0, ..valid() },
-        HomeostasisConfig { weight_min_na: 2.0, weight_max_na: 1.0, ..valid() },
+        HomeostasisConfig {
+            target_rate_per_step: f64::NAN,
+            ..valid()
+        },
+        HomeostasisConfig {
+            target_rate_per_step: f64::INFINITY,
+            ..valid()
+        },
+        HomeostasisConfig {
+            target_rate_per_step: -f64::EPSILON,
+            ..valid()
+        },
+        HomeostasisConfig {
+            target_rate_per_step: 1.0 + f64::EPSILON,
+            ..valid()
+        },
+        HomeostasisConfig {
+            gain: f64::NAN,
+            ..valid()
+        },
+        HomeostasisConfig {
+            gain: f64::INFINITY,
+            ..valid()
+        },
+        HomeostasisConfig {
+            gain: 0.0,
+            ..valid()
+        },
+        HomeostasisConfig {
+            gain: 1.0 + f64::EPSILON,
+            ..valid()
+        },
+        HomeostasisConfig {
+            factor_min: f64::NAN,
+            ..valid()
+        },
+        HomeostasisConfig {
+            factor_min: f64::INFINITY,
+            ..valid()
+        },
+        HomeostasisConfig {
+            factor_min: 0.0,
+            ..valid()
+        },
+        HomeostasisConfig {
+            factor_min: 1.0 + f64::EPSILON,
+            ..valid()
+        },
+        HomeostasisConfig {
+            factor_max: f64::NAN,
+            ..valid()
+        },
+        HomeostasisConfig {
+            factor_max: f64::INFINITY,
+            ..valid()
+        },
+        HomeostasisConfig {
+            factor_max: 1.0 - f64::EPSILON,
+            ..valid()
+        },
+        HomeostasisConfig {
+            factor_min: 1.1,
+            factor_max: 1.0,
+            ..valid()
+        },
+        HomeostasisConfig {
+            weight_min_na: f64::NAN,
+            ..valid()
+        },
+        HomeostasisConfig {
+            weight_min_na: f64::INFINITY,
+            ..valid()
+        },
+        HomeostasisConfig {
+            weight_min_na: -f64::EPSILON,
+            ..valid()
+        },
+        HomeostasisConfig {
+            weight_max_na: f64::NAN,
+            ..valid()
+        },
+        HomeostasisConfig {
+            weight_max_na: f64::INFINITY,
+            ..valid()
+        },
+        HomeostasisConfig {
+            weight_max_na: 0.0,
+            ..valid()
+        },
+        HomeostasisConfig {
+            weight_min_na: 2.0,
+            weight_max_na: 1.0,
+            ..valid()
+        },
     ];
 
     for config in invalid_homeostasis {
@@ -51,17 +123,21 @@ fn hc_001_rejects_invalid_homeostasis_and_log_configuration() {
     }
 }
 
-
-use neuralcore::{HomeostasisEngine, HomeostasisUpdateReason, SimStep, SparseGraph, SynapsePolarity};
-
 fn graph_with_edge(
     polarity: SynapsePolarity,
     weight: f64,
-) -> (SparseGraph, neuralcore::NeuronId, neuralcore::NeuronId, neuralcore::SynapseId) {
+) -> (
+    SparseGraph,
+    neuralcore::NeuronId,
+    neuralcore::NeuronId,
+    neuralcore::SynapseId,
+) {
     let mut graph = SparseGraph::new();
     let source = graph.add_neuron().unwrap();
     let target = graph.add_neuron().unwrap();
-    let edge = graph.add_synapse(source, target, polarity, weight, 1).unwrap();
+    let edge = graph
+        .add_synapse(source, target, polarity, weight, 1)
+        .unwrap();
     (graph, source, target, edge)
 }
 
@@ -108,7 +184,11 @@ fn hc_003_scales_one_spike_population_to_1_05() {
     let (mut graph, _, target, edge) = graph_with_edge(SynapsePolarity::Excitatory, 1.0);
     let mut engine = HomeostasisEngine::new(valid(), vec![target], &graph).unwrap();
     for index in 0..10 {
-        process(&mut engine, &mut graph, if index == 4 { &[target] } else { &[] });
+        process(
+            &mut engine,
+            &mut graph,
+            if index == 4 { &[target] } else { &[] },
+        );
     }
     close(graph.synapse(edge).unwrap().weight_na, 1.05);
     assert_eq!(engine.spike_count(target), Some(0));
@@ -119,7 +199,11 @@ fn hc_004_preserves_target_rate_as_exact_noop() {
     let (mut graph, _, target, edge) = graph_with_edge(SynapsePolarity::Excitatory, 1.0);
     let mut engine = HomeostasisEngine::new(valid(), vec![target], &graph).unwrap();
     for index in 0..10 {
-        process(&mut engine, &mut graph, if index < 2 { &[target] } else { &[] });
+        process(
+            &mut engine,
+            &mut graph,
+            if index < 2 { &[target] } else { &[] },
+        );
     }
     close(graph.synapse(edge).unwrap().weight_na, 1.0);
     assert_eq!(engine.spike_count(target), Some(0));
@@ -130,7 +214,11 @@ fn hc_005_scales_three_spike_population_to_0_95() {
     let (mut graph, _, target, edge) = graph_with_edge(SynapsePolarity::Excitatory, 1.0);
     let mut engine = HomeostasisEngine::new(valid(), vec![target], &graph).unwrap();
     for index in 0..10 {
-        process(&mut engine, &mut graph, if index < 3 { &[target] } else { &[] });
+        process(
+            &mut engine,
+            &mut graph,
+            if index < 3 { &[target] } else { &[] },
+        );
     }
     close(graph.synapse(edge).unwrap().weight_na, 0.95);
     assert_eq!(engine.spike_count(target), Some(0));
@@ -162,12 +250,24 @@ fn hc_008_scales_excitatory_but_not_inhibitory_incoming_edges() {
     let excitatory_source = graph.add_neuron().unwrap();
     let inhibitory_source = graph.add_neuron().unwrap();
     let target = graph.add_neuron().unwrap();
-    let excitatory = graph.add_synapse(
-        excitatory_source, target, SynapsePolarity::Excitatory, 1.0, 1,
-    ).unwrap();
-    let inhibitory = graph.add_synapse(
-        inhibitory_source, target, SynapsePolarity::Inhibitory, 1.0, 1,
-    ).unwrap();
+    let excitatory = graph
+        .add_synapse(
+            excitatory_source,
+            target,
+            SynapsePolarity::Excitatory,
+            1.0,
+            1,
+        )
+        .unwrap();
+    let inhibitory = graph
+        .add_synapse(
+            inhibitory_source,
+            target,
+            SynapsePolarity::Inhibitory,
+            1.0,
+            1,
+        )
+        .unwrap();
     let mut engine = HomeostasisEngine::new(valid(), vec![target], &graph).unwrap();
     for _ in 0..10 {
         process(&mut engine, &mut graph, &[]);
