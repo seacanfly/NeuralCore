@@ -79,10 +79,20 @@ impl HomeostasisConfig {
 }
 
 /// Configuration and validation errors for the M06-003 plasticity primitives.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum HomeostasisError {
     InvalidConfig,
     InvalidEventLogCapacity,
+    InvalidPopulation,
+    GraphIdentityMismatch,
+    StepMismatch { expected: SimStep, actual: SimStep },
+    StepNotContiguous { expected: SimStep, actual: SimStep },
+    StepOverflow,
+    CounterOverflow,
+    DuplicateSpike(NeuronId),
+    WeightOutsideBounds(SynapseId),
+    NumericalFailure,
+    Graph(GraphError),
 }
 
 impl Display for HomeostasisError {
@@ -90,11 +100,27 @@ impl Display for HomeostasisError {
         match self {
             Self::InvalidConfig => write!(formatter, "invalid homeostasis configuration"),
             Self::InvalidEventLogCapacity => write!(formatter, "invalid learning-event log capacity"),
+            Self::InvalidPopulation => write!(formatter, "homeostasis population must be non-empty and duplicate-free"),
+            Self::GraphIdentityMismatch => write!(formatter, "homeostasis engine is bound to a different graph instance"),
+            Self::StepMismatch { expected, actual } => write!(formatter, "homeostasis step mismatch: expected {expected:?}, got {actual:?}"),
+            Self::StepNotContiguous { expected, actual } => write!(formatter, "homeostasis requires consecutive steps: expected {expected:?}, got {actual:?}"),
+            Self::StepOverflow => write!(formatter, "homeostasis step counter overflow"),
+            Self::CounterOverflow => write!(formatter, "homeostasis window counter overflow"),
+            Self::DuplicateSpike(id) => write!(formatter, "duplicate spike ID: {id:?}"),
+            Self::WeightOutsideBounds(id) => write!(formatter, "synapse weight is outside homeostasis bounds: {id:?}"),
+            Self::NumericalFailure => write!(formatter, "homeostasis arithmetic produced a non-finite value"),
+            Self::Graph(error) => Display::fmt(error, formatter),
         }
     }
 }
 
 impl Error for HomeostasisError {}
+
+impl From<GraphError> for HomeostasisError {
+    fn from(value: GraphError) -> Self {
+        Self::Graph(value)
+    }
+}
 
 /// Capacity policy for the bounded FIFO learning-event log.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
