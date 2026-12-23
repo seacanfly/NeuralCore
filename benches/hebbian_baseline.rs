@@ -342,13 +342,13 @@ fn hex_digest(bytes: &[u8]) -> String {
 fn cpu_model() -> String {
     #[cfg(target_os = "linux")]
     {
-        if let Ok(contents) = std::fs::read_to_string("/proc/cpuinfo") {
-            if let Some(model) = contents.lines().find_map(|line| {
+        if let Ok(contents) = std::fs::read_to_string("/proc/cpuinfo")
+            && let Some(model) = contents.lines().find_map(|line| {
                 line.strip_prefix("model name")
                     .and_then(|value| value.split_once(':').map(|(_, value)| value.trim()))
-            }) {
-                return model.to_owned();
-            }
+            })
+        {
+            return model.to_owned();
         }
     }
     #[cfg(target_os = "windows")]
