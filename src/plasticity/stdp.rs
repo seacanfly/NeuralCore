@@ -162,7 +162,7 @@ impl std::fmt::Display for StdpError {
 
 impl std::error::Error for StdpError {}
 
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct StdpEngine {
     config: StdpConfig,
     enabled: bool,
@@ -173,6 +173,17 @@ pub struct StdpEngine {
 }
 
 impl StdpEngine {
+    pub(crate) fn staged_clone(&self) -> Self {
+        Self {
+            config: self.config,
+            enabled: self.enabled,
+            last_processed_step: self.last_processed_step,
+            traces: self.traces.clone(),
+            traces_initialized: self.traces_initialized,
+            graph_identity: self.graph_identity.clone(),
+        }
+    }
+
     pub fn new(config: StdpConfig) -> Result<Self, StdpError> {
         config.validate()?;
         Ok(Self {
