@@ -392,10 +392,10 @@ fn snapshot_rejects_unsupported_versions_and_resource_limits() {
     ));
 
     let mut bad_schema = encoded.clone();
-    bad_schema[12..14].copy_from_slice(&3u16.to_le_bytes());
+    bad_schema[12..14].copy_from_slice(&4u16.to_le_bytes());
     assert!(matches!(
         SnapshotCodec::decode(&bad_schema),
-        Err(SnapshotError::UnsupportedSchemaVersion(3))
+        Err(SnapshotError::UnsupportedSchemaVersion(4))
     ));
 
     let limits = neuralcore::SnapshotLimits {
