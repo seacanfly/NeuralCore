@@ -20,7 +20,7 @@ This task must not reinterpret co-activity as semantic truth, merge Hebbian and 
 
 ## 2. Objective
 
-Specify, implement and verify one deterministic, fixed-topology Hebbian association rule with bounded synaptic weights, explicit co-activity semantics, Oja-style Oja-style postsynaptic normalization behavior, transactional graph updates, reproducible reports and a versioned in-memory state DTO if persistent state is required by the frozen design.
+Specify, implement and verify one deterministic, fixed-topology Hebbian association rule with bounded synaptic weights, explicit co-activity semantics, binary Oja-style postsynaptic normalization behavior, transactional graph updates, reproducible reports and no per-synapse trace state; add a versioned DTO only if the accepted design introduces non-derivable state.
 
 The task is successful only if frozen control experiments distinguish Hebbian association from STDP and from a no-learning control, and repeated fixed inputs produce deterministic state.
 
@@ -73,7 +73,7 @@ Implementation phase, only after Planning Gate ACCEPTED:
 - The only progress row lives in docs/FEATURE_VERIFICATION_CATALOG.md.
 - Complete self-contained operation guide path: docs/verification/M06-002-hebbian.md.
 - This feature will let a directed synapse gain strength when its presynaptic and postsynaptic neurons satisfy a frozen co-activity rule in the same simulation step.
-- The tests will demonstrate exactly which co-activity patterns change a weight, which do not, how normalization/bounds behave, and that a no-learning control remains unchanged.
+- The tests will demonstrate exactly which co-activity patterns change a weight, which do not, how Oja-style postsynaptic normalization and bounds behave, and that a no-learning control remains unchanged.
 - It does not understand concepts or determine whether two signals are semantically related; it only implements a measurable local association rule.
 
 ## 6. Test-first plan (freeze before implementation)
