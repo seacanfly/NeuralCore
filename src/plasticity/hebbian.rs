@@ -8,7 +8,7 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 
 use crate::domain::{GraphError, NeuronId, SimStep, SynapseId, SynapsePolarity};
-use crate::graph::SparseGraph;
+use crate::graph::{SparseGraph, SynapseWeightOverlay};
 
 /// Parameters for the bounded binary Oja-style Hebbian update.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -207,6 +207,21 @@ impl HebbianEngine {
         step: SimStep,
         spikes: &[NeuronId],
     ) -> Result<HebbianStepReport, HebbianError> {
+        let mut staged = self.staged_clone();
+        let mut overlay = SynapseWeightOverlay::default();
+        let report = staged.process_step_with_overlay(graph, &mut overlay, step, spikes)?;
+        graph.update_synapse_weights_atomic(&overlay.updates())?;
+        *self = staged;
+        Ok(report)
+    }
+
+    pub(crate) fn process_step_with_overlay(
+        &mut self,
+        graph: &SparseGraph,
+        overlay: &mut SynapseWeightOverlay,
+        step: SimStep,
+        spikes: &[NeuronId],
+    ) -> Result<HebbianStepReport, HebbianError> {
         let graph_step = graph.current_step();
         if graph_step != step {
             return Err(HebbianError::StepMismatch {
@@ -259,7 +274,7 @@ impl HebbianEngine {
         let mut weight_updates = Vec::new();
 
         for target in &spike_set {
-            for synapse in graph.incoming_synapses(*target)? {
+            for synapse in overlay.incoming_synapses(graph, *target)? {
                 if synapse.polarity != SynapsePolarity::Excitatory {
                     continue;
                 }
@@ -305,12 +320,9 @@ impl HebbianEngine {
         }
 
         weight_updates.sort_by_key(|update| update.synapse_id);
-        let graph_updates = weight_updates
-            .iter()
-            .map(|update| (update.synapse_id, update.new_weight_na))
-            .collect::<Vec<_>>();
-
-        graph.update_synapse_weights_atomic(&graph_updates)?;
+        for update in &weight_updates {
+            overlay.set_weight(graph, update.synapse_id, update.new_weight_na)?;
+        }
 
         let potentiated_count = weight_updates
             .iter()
