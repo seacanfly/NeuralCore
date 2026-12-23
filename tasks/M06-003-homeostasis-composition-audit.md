@@ -82,7 +82,7 @@ HC-001..039 are drafted in docs/planning/M06-003-reference-vectors.md. They cove
 - [ ] Cross-rule failure/atomicity semantics frozen; no silent partial commit.
 - [ ] Bounded event-log schema, capacity, eviction, dropped count, sequence overflow and snapshot/restore behavior frozen.
 - [ ] M05 persistence compatibility decision documented; no wire-format change without migration tests.
-- [ ] HC-001..030 reference vectors and numeric tolerances frozen.
+- [ ] HC-001..039 reference vectors and numeric tolerances frozen.
 - [ ] MB-001..009 benchmark fixtures and complexity/memory bounds frozen.
 - [ ] Deterministic benchmark fixture sizes, activity generation, event counts, hashes and throughput measurements frozen.
 - [ ] Four ablation modes have independent reference scenarios and expected outputs.
