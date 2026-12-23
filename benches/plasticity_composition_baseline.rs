@@ -458,8 +458,16 @@ fn emit_summary(spec: Spec, samples: &[Sample]) -> Result<(), Box<dyn Error>> {
             || sample.final_weights_sha256 != first.final_weights_sha256
             || sample.event_log_sha256 != first.event_log_sha256
             || sample.final_state_sha256 != first.final_state_sha256
+            || sample.processed_steps != first.processed_steps
+            || sample.spike_count != first.spike_count
             || sample.generated_events != first.generated_events
             || sample.changed_weights != first.changed_weights
+            || sample.stdp_invocations != first.stdp_invocations
+            || sample.hebbian_invocations != first.hebbian_invocations
+            || sample.hebbian_edge_visits != first.hebbian_edge_visits
+            || sample.homeostasis_invocations != first.homeostasis_invocations
+            || sample.homeostasis_windows != first.homeostasis_windows
+            || sample.retained_events != first.retained_events
             || sample.dropped_events != first.dropped_events
         {
             return Err(
