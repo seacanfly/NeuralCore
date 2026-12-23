@@ -20,7 +20,7 @@ Constants: W=10, target=0.2, eta=0.5, factor clamp [0.5,1.5], weight clamp [0,2.
 | HC-012 | Duplicate/stale spike, graph mismatch, wrong/non-increasing step. | Reject before mutation; counters and last step unchanged. |
 | HC-013 | One edge starts at 1.0 nA. STDP snapshot has pre_trace=1.0, post_trace=0.0, last_trace_step=9; tau_pre=tau_post=1; a_plus=a_minus=0.1; both endpoints spike at step 10. Hebbian eta=0.1, w_max=2.0. Homeostasis window closes at step 10 with target neuron count n=3/10. | STDP: 1.0→1.0367879441171441; Hebbian: 1.0367879441171441→1.1331091497054298; Homeostasis: 1.1331091497054298→1.0764536922201582 (factor 0.95). Three events in rule order; each before equals prior after.
 | HC-014 | Multiple changed edges in one rule. | Events sorted by SynapseId; stable across replay. |
-| HC-015 | Inject Hebbian proposal failure after STDP proposal. | Graph, all engine state and log remain byte-identical. |
+| HC-015 | Use a natural invalid later-rule precondition (Hebbian w_max below the overlaid STDP weight) after STDP proposal. | Graph, all engine state and log remain byte-identical. |
 | HC-016 | Inject final atomic graph-batch validation failure. | Same no-mutation invariant; no rollback write. |
 | HC-017 | Capacity 3; append five events to empty log. | Retain sequence [3,4,5], dropped=2, next=6. |
 | HC-018 | Sequence or dropped counter append would overflow u64. | Preflight rejects before graph/engine commit. |
