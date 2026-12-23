@@ -2,7 +2,7 @@
 
 - Task: M06-002 — Deterministic Hebbian Association Rule.
 - Reviewed branch: plan/M06-002-hebbian-association.
-- Reviewed planning head: 9694f35acc52c91e5f844135ec24f716e87ef9f0 (before this verifier refresh).
+- Reviewed planning head: 7380ba0de2da5de8e80c1d4b88fd5272914b8285 (before this verifier refresh).
 - Baseline main: 327d6e275e76b714b71babdeb57d242da101ca01.
 - Read-only review: PASS WITH PROCESS LIMITATION.
 - Production implementation authorization: NOT GRANTED by this review; only the Planning Gate may unlock implementation.
