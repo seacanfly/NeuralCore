@@ -26,7 +26,7 @@ struct NeuronRecord {
 /// The graph deliberately does not own concrete neuron-model instances. The
 /// host steps its models and submits emitted spikes using the completed step
 /// index; this type schedules and returns deliveries for the host to route.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct SparseGraph {
     neuron_ids: SlotAllocator,
     synapse_ids: SlotAllocator,
