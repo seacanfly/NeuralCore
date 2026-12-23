@@ -98,14 +98,15 @@ fn coordinator_runs_rules_in_order_and_commits_chained_event_weights() {
 #[test]
 fn coordinator_rolls_back_earlier_rule_proposals_when_later_rule_rejects() {
     let (mut graph, source, target, population_member, edge) = graph_with_edge(0.6);
-    let mut coordinator = combined(&graph, population_member, 0.5);
+    let mut coordinator = combined(&graph, population_member, 2.0);
+    graph.remove_neuron(population_member).unwrap();
     let before = graph.synapse(edge).unwrap().weight_na;
 
     let result = tick(&mut coordinator, &mut graph, &[source, target]);
 
     assert!(matches!(
         result,
-        Err(PlasticityCoordinatorError::Hebbian(_))
+        Err(PlasticityCoordinatorError::Homeostasis(_))
     ));
     assert_eq!(graph.synapse(edge).unwrap().weight_na, before);
     assert_eq!(coordinator.event_log().events().count(), 0);
