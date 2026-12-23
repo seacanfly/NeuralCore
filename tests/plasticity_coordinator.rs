@@ -171,12 +171,14 @@ fn coordinator_rejects_preexisting_weight_outside_combined_interval() {
     assert_eq!(graph.synapse(edge).unwrap().weight_na, 1.5);
 }
 
-
 #[test]
 fn hc_021_restores_mid_window_and_matches_uninterrupted_execution() {
     let (mut graph_a, source_a, target_a, population_a, _) = graph_with_edge(1.0);
     let (mut graph_b, source_b, target_b, population_b, _) = graph_with_edge(1.0);
-    assert_eq!((source_a, target_a, population_a), (source_b, target_b, population_b));
+    assert_eq!(
+        (source_a, target_a, population_a),
+        (source_b, target_b, population_b)
+    );
 
     let homeostasis_a = HomeostasisEngine::new(
         HomeostasisConfig::default(),
@@ -201,11 +203,25 @@ fn hc_021_restores_mid_window_and_matches_uninterrupted_execution() {
 
     let uninterrupted_report = tick(&mut uninterrupted, &mut graph_a, &[source_a]).unwrap();
     let resumed_report = tick(&mut resumed, &mut graph_b, &[source_b]).unwrap();
-    assert_eq!(uninterrupted_report.appended_events, resumed_report.appended_events);
-    assert_eq!(uninterrupted.event_log().snapshot(), resumed.event_log().snapshot());
     assert_eq!(
-        graph_a.all_synapses().iter().map(|edge| edge.weight_na).collect::<Vec<_>>(),
-        graph_b.all_synapses().iter().map(|edge| edge.weight_na).collect::<Vec<_>>()
+        uninterrupted_report.appended_events,
+        resumed_report.appended_events
+    );
+    assert_eq!(
+        uninterrupted.event_log().snapshot(),
+        resumed.event_log().snapshot()
+    );
+    assert_eq!(
+        graph_a
+            .all_synapses()
+            .iter()
+            .map(|edge| edge.weight_na)
+            .collect::<Vec<_>>(),
+        graph_b
+            .all_synapses()
+            .iter()
+            .map(|edge| edge.weight_na)
+            .collect::<Vec<_>>()
     );
     assert_eq!(uninterrupted.snapshot(), resumed.snapshot());
 }
