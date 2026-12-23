@@ -736,6 +736,31 @@ impl SnapshotCodec {
         encode_envelope(&payload, generation, SCHEMA_VERSION_V2, limits)
     }
 
+    /// Preserve the historical v1 -> v2 migration edge for compatibility checks.
+    /// Current callers should normally use `migrate_to_current`.
+    pub(crate) fn migrate_v1_to_v2(
+        bytes: &[u8],
+        limits: SnapshotLimits,
+    ) -> Result<Vec<u8>, SnapshotError> {
+        limits.validate()?;
+        if bytes.len() < HEADER_LEN {
+            return Err(SnapshotError::TruncatedHeader);
+        }
+        if read_u16(bytes, 12) != SCHEMA_VERSION_V1 {
+            return Err(SnapshotError::UnsupportedSchemaVersion(read_u16(bytes, 12)));
+        }
+        let network = Self::decode_with_limits(bytes, limits)?;
+        let migrated = Self::encode_v2_with_limits(
+            &network.config,
+            &network.graph,
+            &network.lif_neurons,
+            network.generation,
+            limits,
+        )?;
+        validate_migration_output(&migrated, SCHEMA_VERSION_V2, limits)?;
+        Ok(migrated)
+    }
+
     /// Migrate a supported historical envelope to the current schema in memory.
     /// This function performs no filesystem writes.
     pub fn migrate_to_current(
@@ -768,13 +793,7 @@ impl SnapshotCodec {
             let network = Self::decode_with_limits(&migrated_bytes, limits)?;
             match step.id {
                 "m05-003-v1-to-v2" => {
-                    migrated_bytes = Self::encode_v2_with_limits(
-                        &network.config,
-                        &network.graph,
-                        &network.lif_neurons,
-                        network.generation,
-                        limits,
-                    )?;
+                    migrated_bytes = Self::migrate_v1_to_v2(&migrated_bytes, limits)?;
                 }
                 "m06-003-v2-to-v3" => {
                     migrated_bytes = Self::encode_current_with_limits(
