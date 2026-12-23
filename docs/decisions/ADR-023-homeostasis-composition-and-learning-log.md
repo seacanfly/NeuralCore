@@ -4,69 +4,100 @@
 - Date: 2026-12-23.
 - Milestone: M06 — Fixed-Topology Synaptic Plasticity.
 - Task: M06-003.
-- Supersedes: none.
 
-## 1. Context
+## 1. Verified constraints
 
-M06-001 supplies deterministic pair-based STDP. M06-002 supplies deterministic binary Oja-style Hebbian association. The remaining M06 requirement is a homeostatic activity controller, explicit rule composition, a bounded learning-event audit log and ablation modes. The existing graph supports atomic per-rule weight batches and incoming-synapse traversal. The graph API does not enumerate all neuron IDs. M05 SnapshotCodec is schema v2 and does not persist plasticity-engine state; STDP has a separate schema-v2 snapshot DTO, while Hebbian state is currently memoryless except for enabled/step/graph binding.
+- SparseGraph exposes incoming_synapses, all_synapses, synapse and update_synapse_weights_atomic, but no public canonical neuron enumeration.
+- Hebbian commits one atomic batch and stores graph identity/last step. STDP commits one atomic batch and stores per-synapse pre/post traces (snapshot schema v2).
+- Both engines currently commit independently; sequential calls do not form a cross-rule transaction.
+- LifNeuron parameters are immutable through the public API; SparseGraph does not own/step neuron models.
+- SnapshotCodec is schema v2; SnapshotStore atomically commits one complete codec payload into a two-slot store. M05-004 ModuleStatePackage is in-memory only, not a durable snapshot format.
 
-This ADR is a decision proposal only. It does not authorize production implementation.
+This ADR remains a proposal; no production implementation is authorized.
 
-## 2. Homeostasis options
+## 2. Homeostasis proposal
 
-### Option A — Multiplicative synaptic scaling (recommended for evaluation)
+### Preferred: bounded multiplicative synaptic scaling
 
-Measure each member neuron's activity rate over a deterministic window and scale its existing incoming excitatory weights by a bounded factor. This reuses the existing graph atomic-weight-update API and leaves LIF neuron parameters and topology untouched. It requires an explicit fixed population because SparseGraph has no canonical neuron enumeration. It cannot correct a neuron with no incoming excitatory synapses.
+Measure a fixed, explicit population and scale each member's existing incoming excitatory weights. Do not change LIF thresholds or neuron parameters in M06-003.
 
-Candidate formula, not frozen:
+This fits the existing graph/plasticity boundary, preserves fixed topology, and composes with STDP/Hebbian. A population member with no incoming excitatory edge can be measured but cannot be corrected; record this limitation rather than silently adding intrinsic adaptation.
 
-[
-r_i = rac{n_i}{W}, quad
-f_i = operatorname{clamp}(1+eta_h(r^*-r_i), f_{min}, f_{max}), quad
-w'_{ij}=operatorname{clamp}(f_iw_{ij},w_{min},w_{max})
-]
+Proposed constants (subject to Planning Verifier):
+- Window: exactly 10 consecutive processed simulation steps.
+- Activity: unique spikes per population neuron per window; max one per step.
+- Rate: r=n/10 spikes per processed step (not Hz; no dt dependency).
+- Target r*=0.2 spikes/step (2 spikes/window).
+- Gain eta=0.5.
+- Factor f=clamp(1+0.5(0.2-r), 0.5, 1.5).
+- Weight w'=clamp(f*w, 0, 2.0 nA).
+- Apply only to existing incoming excitatory synapses; inhibitory edges remain unchanged.
+- Apply after STDP and Hebbian on the tenth step, then reset window counters.
+- Population is non-empty, sorted, duplicate-free and immutable; construction validates each generation-safe NeuronId against the bound graph. No implicit graph enumeration.
 
-Candidate values for analytic vectors: window W=10 steps, target rate r*=0.2 spikes/step, eta_h=0.5, factor bounds [0.5,1.5], weight bounds [0,2] nA. These values are provisional.
+Analytic values for initial weight 1.0 nA:
 
-### Option B — Intrinsic excitability adaptation
+| Spikes / 10 steps | Rate | Factor | New weight |
+|---:|---:|---:|---:|
+| 0 | 0.0 | 1.10 | 1.10 nA |
+| 1 | 0.1 | 1.05 | 1.05 nA |
+| 2 | 0.2 | 1.00 | 1.00 nA |
+| 3 | 0.3 | 0.95 | 0.95 nA |
+| 10 | 1.0 | 0.60 | 0.60 nA |
 
-Adjust an LIF threshold or bias parameter based on recent firing rate. This acts directly on the neuron's own activity, including neurons without incoming excitatory edges, but requires a new mutable neuron-parameter contract and explicit M05 snapshot changes. This option may be more semantically appropriate but has a wider compatibility surface.
+For w=1.95 nA and zero spikes, raw 2.145 is upper-clamped to 2.0 nA.
 
-### Decision required
+### Rejected for this task: intrinsic excitability adaptation
 
-Planning Verifier must compare A and B against determinism, fixed-topology constraints, snapshot recovery, testability and performance. Do not implement both in M06-003.
+It could affect neurons with no incoming excitatory edges, but requires mutable neuron-model parameters and a graph/model ownership contract that do not exist. It expands scope and snapshot semantics; revisit only under a separate ADR if experiments show synaptic scaling is insufficient.
 
-## 3. Rule composition order
+## 3. Composition and failure semantics proposal
 
-Proposed order: **STDP → Hebbian → Homeostasis**. STDP and Hebbian process the current step's complete spike set; Homeostasis runs after them only when an activity window closes. When multiple rules update the same synapse, each change must be represented as a distinct ordered event with a chained before/after weight.
+Combined mode order: **STDP → Hebbian → Homeostasis**. All active rules consume the same complete duplicate-free spike set and SimStep. Homeostasis runs only at a completed 10-step boundary. Within each rule, updates sort by SynapseId; across rules, events follow rule order. Multiple updates to one edge form a continuous before/after chain.
 
-Open decision: whole-step composition transaction versus sequential per-rule atomic commits. A sequential model must return explicit partial-commit information and retain audit records for already committed rules; a whole-step transaction likely requires proposal/commit APIs to avoid cloning the entire graph. No silent partial commit is acceptable.
+Preferred transaction: pure proposal/commit pipeline, not sequential calls to today's committing APIs:
+1. Validate graph identity, step, population, spikes, config and log counter capacity.
+2. Obtain STDP proposal against current graph weights.
+3. Apply proposed weights to a deterministic in-memory overlay.
+4. Obtain Hebbian proposal against that overlay; update overlay.
+5. At a window boundary, obtain Homeostasis proposal against the updated overlay.
+6. Build ordered per-rule events and one final unique-synapse batch; preflight log sequence/drop arithmetic and prepare the next bounded log state.
+7. Call update_synapse_weights_atomic exactly once with final weights.
+8. Only after graph success, commit proposed engine/window states and replace the prebuilt log; these moves must be infallible.
 
-## 4. Bounded learning event log
+STDP/Hebbian mathematical rules remain unchanged. Their existing direct process_step APIs should use the same proposal machinery but commit their own single-rule batch. Any proposal/preflight/final batch error leaves graph weights, traces, counters and log unchanged. Do not rollback with a second graph write because mutation_revision would still change and invalidate continuations.
 
-Candidate record fields: monotonic sequence, SimStep, SynapseId, source/target NeuronId, rule, typed reason, weight_before_na and weight_after_na. Candidate policy: fixed-capacity ring buffer; when full, evict oldest record and increment dropped_event_count. Capacity, sequence-overflow behavior, ordering and persistence must be frozen in the reference vectors.
+## 4. Bounded event log proposal
 
-## 5. Recovery and M05 persistence options
+Each event: sequence u64 (starts at 1), SimStep, rule, typed reason, SynapseId, source/target NeuronId, weight_before_na, weight_after_na. Reasons: STDP timing potentiation/depression; Hebbian co-activity potentiation/post-only depression; Homeostasis above-target depression/below-target potentiation.
 
-- Option A: companion PlasticityCoordinatorSnapshot stored atomically alongside graph snapshot. The current SnapshotStore is two-slot and stores one SnapshotCodec payload; a separate sidecar file is not automatically crash-consistent.
-- Option B: bump SnapshotCodec current schema from v2 to v3 and include an optional plasticity state section, with v2→v3 migration setting the section to absent/default. This requires migration fixtures and explicit M05 compatibility review.
-- State to preserve includes homeostasis population/window counters/window start/last step, coordinator rule enablement and ordering, log capacity/records/next sequence/dropped count, and STDP traces. Hebbian has no per-synapse traces but its enabled/last-step state must be represented.
-- Restore must bind to the restored graph and validate every referenced neuron/synapse ID and graph step.
+Only actual weight changes are logged; zero-delta and clamp no-ops are omitted. Ordering is rule order then SynapseId.
 
-## 6. Ablation modes
+- Default capacity 4,096; configurable 1..=1,000,000.
+- Fixed-capacity FIFO/ring; evict oldest on overflow.
+- dropped_event_count includes every evicted record, including records immediately evicted when an append batch exceeds capacity.
+- Sequence and dropped count use checked u64 arithmetic; preflight overflow before graph commit.
+- Persist retained records, next sequence and dropped count.
 
-The required modes are STDP-only, Hebbian-only, Homeostasis-only and Combined. Disabled rules must not mutate graph weights, advance hidden state or append events. The combined mode uses the frozen order and same input stream.
+## 5. Ablation modes
 
-## 7. Planning Gate requirements
+Coordinator has one immutable mode: StdpOnly, HebbianOnly, HomeostasisOnly or Combined. It constructs/runs only selected engines. Inactive rules are not called and cannot advance hidden state or append events. Compare fresh graph/coordinator fixtures with identical topology and spike streams. Runtime mode switching is out of scope.
 
-Before implementation, freeze:
-1. Homeostasis mechanism, rate definition, window/EMA semantics, formula, constants, clamps, target-rate meaning and population contract.
-2. Rule order and same-step/window-boundary semantics.
-3. Cross-rule transaction/failure semantics.
-4. Event-log schema, capacity, eviction, sequence overflow and snapshot behavior.
-5. M05 persistence option and migration fixtures (or explicit no-wire-change alternative).
-6. HC reference vectors with exact values and tolerances.
-7. Deterministic benchmark fixtures and ablation expected outputs.
-8. Self-contained verification guide, read-only Planning Verifier and Planning Gate ACCEPTED.
+## 6. Snapshot and M05 compatibility proposal
 
-Until then, this ADR remains PROPOSED and production code changes are prohibited.
+Select for Planning Gate: SnapshotCodec schema v3 with an optional versioned PlasticityCoordinatorSnapshot in the same payload. Reject a sidecar because SnapshotStore's two-slot transaction commits one payload; separate graph and sidecar files are not crash-atomic.
+
+- Existing encode entry points encode None; add an explicit stateful encode entry point.
+- RestoredNetwork returns the optional DTO; caller restores/rebinds engines to the decoded graph.
+- v1→v2 remains the existing M05-003 migration; v2→v3 adds plasticity:null; v1→v3 follows v1→v2→v3.
+- Preserve existing v1/v2 golden fixtures and bytes; add v3 empty/populated fixtures.
+- Persist coordinator mode/config, STDP traces, Hebbian config/last step, homeostasis population/window counters/last step, log capacity/records/next sequence/dropped count.
+- Never serialize graph identity tokens. Restore validates all generation-safe IDs, ordering, DTO versions and graph-step consistency before exposing a coordinator.
+
+This is an M06-driven, explicitly versioned M05 codec extension. It requires an accepted compatibility decision and migration fixtures before implementation.
+
+## 7. Vectors, benchmark and Planning Gate
+
+HC-001..028 are proposed in docs/planning/M06-003-reference-vectors.md. HC-013 freezes one overlapping-rule arithmetic chain using an existing STDP trace snapshot, Hebbian co-activity and a homeostasis window boundary. MB-001..009 and deterministic generators are proposed in docs/planning/M06-003-benchmark-spec.md. Complexity target: O(E+P+L) per processed step (E traversed synapses, P population, L emitted events); no full graph clone and no unbounded event history. Benchmarks report throughput and memory, but no hardware-independent absolute ops/s target is imposed.
+
+Planning Gate requires acceptance of the formula/population, proposal/commit transaction, event schema/overflow, v3 migration, HC vectors/tolerances, MB fixtures/complexity, verification guide, read-only Planning Verifier PASS and Gate ACCEPTED. Until then ADR-023 remains PROPOSED and production code changes are prohibited.

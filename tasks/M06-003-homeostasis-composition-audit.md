@@ -7,13 +7,16 @@
 - Milestone: M06 — Fixed-Topology Synaptic Plasticity
 - Risk level: R2
 - Status: IN_PROGRESS (planning investigation only; Planning Gate not accepted; no implementation authorized)
-- Baseline branch and commit: main @ 11fced10239a3400cbcb4f81d6c49cd5e9b258fd
-- Working branch/worktree: docs/M06-003-post-merge-checkpoint (remote branch; no local worktree)
+- Baseline branch and commit: main @ 66c8d39cf09cfffc39f2c5edfe972bcd81cc0db0
+- Working branch/worktree: plan/M06-003-design-decisions (remote branch; no local worktree)
 - PR #66: merged at fdfe3121d3de030ca379edf562bb4ad24ecc3079 (initial M06-003 planning baseline).
 - Unique durable workstream checkpoint path: workstreams/M06-003.md
 - PR #66 planning baseline merge: fdfe3121d3de030ca379edf562bb4ad24ecc3079.
 - PR #67: merged at 11fced10239a3400cbcb4f81d6c49cd5e9b258fd (ADR-023 proposal and persistence investigation).
-- Last pushed planning checkpoint: 907e81374bfd552f857f548fa1b325754b92df15; merged into main by PR #67.
+- PR #68 checkpoint reconciliation merged at 66c8d39cf09cfffc39f2c5edfe972bcd81cc0db0.
+- PR #68 checkpoint reconciliation merged at 66c8d39cf09cfffc39f2c5edfe972bcd81cc0db0.
+- PR #69 was closed as superseded before review because its branch was based on the pre-squash PR #68 head.
+- Current planning branch was recreated from live main to preserve clean ancestry.
 
 ## 1. Problem
 
@@ -58,22 +61,20 @@ STDP learns from the relative timing of spikes; Hebbian learning strengthens an 
 
 ## 6. Planning investigation (not yet frozen)
 
-The following are proposals to evaluate, not accepted decisions:
+The following are proposals for Verifier review; none is accepted until Planning Gate:
 
-1. **Homeostasis policy:** measure firing rate over a deterministic fixed-length window and apply bounded multiplicative scaling to incoming excitatory weights of each member of a fixed neuron population. Compare this with intrinsic-threshold adaptation before choosing.
+1. **Homeostasis policy:** preferred proposal is bounded multiplicative scaling over a fixed 10-step window, with explicit immutable sorted population; intrinsic-threshold adaptation is rejected for this milestone because graph and neuron-model ownership are separate and LIF parameters are immutable through the public API.
 2. **Candidate update formula:** (r_i = n_i/W), (f_i = operatorname{clamp}(1 + \eta_h(r^* - r_i), f_{min}, f_{max})), and (w' = operatorname{clamp}(f_i w, w_{min}, w_{max})). Freeze all constants, clamping and zero-rate semantics in ADR-023 only after reference calculations.
 3. **Composition order proposal:** STDP → Hebbian → Homeostasis at each simulation step, with homeostasis applying only at a completed activity-window boundary. The order must be confirmed against current engine state/step guards.
-4. **Failure semantics:** decide whether composition is one cross-rule transaction or an explicitly ordered series of individually atomic commits. If partial commits are possible, the returned error and audit log must enumerate committed rules and changed weights.
-5. **Bounded event log:** propose a fixed-capacity ring buffer; on overflow evict the oldest record, increment a monotonic dropped count and preserve monotonic sequence numbers. Decide whether the log is persisted or only snapshotted as a companion state object.
-6. **State recovery:** inspect M05 GraphSnapshot and M06-001 StdpSnapshot contracts. Homeostasis window counters and log sequence/retained records must not silently reset on restore. Do not modify M05 wire bytes without a separate accepted compatibility decision.
+4. **Failure semantics:** preferred proposal is pure per-rule proposal calculation against a deterministic weight overlay, followed by one final atomic graph batch; engine state and log commit only after graph success.
+5. **Bounded event log:** preferred default capacity 4,096 (configurable 1..=1,000,000), FIFO eviction, checked u64 sequence/dropped counters, only actual weight changes logged; state belongs in coordinator snapshot.
+6. **State recovery:** preferred proposal is SnapshotCodec schema v3 with optional plasticity DTO in the same two-slot payload; v2→v3 adds None and v1→v2→v3 preserves historical fixtures. A sidecar is not crash-atomic. Requires explicit migration fixtures and accepted M05 compatibility change.
 7. **Population contract:** current graph API does not expose a canonical complete neuron enumeration. Decide whether the engine accepts a caller-supplied immutable neuron ID set or whether a narrowly scoped graph enumeration API is justified.
 8. **Ablation:** freeze explicit STDP-only, Hebbian-only, Homeostasis-only and Combined modes with all inactive rules guaranteed not to mutate weights or hidden state.
 
 ## 7. Proposed reference-vector coverage (IDs not frozen)
 
-Candidate HC-001..HC-018 vectors should cover config validation; exact-target-rate no-op; above-target depression; below-target potentiation; inhibitory exclusion; fixed-window boundary timing; counter reset; empty/invalid population; graph binding/stale IDs; deterministic STDP→Hebbian→Homeostasis order; multiple rules changing the same edge; typed event reasons; ring-buffer eviction/drop count; snapshot/restore mid-window equivalence; four ablation modes; 10,000-step bounded stability; explicit partial-failure semantics (if selected); and deterministic replay.
-
-Exact formulas, values, tolerances, event counts and final test IDs remain UNFROZEN until ADR-023 and the reference vectors are accepted.
+HC-001..028 are drafted in docs/planning/M06-003-reference-vectors.md. They cover analytic homeostasis values, window timing, population validation, transactional composition, event-log overflow, snapshot/migration, ablations and long-run determinism. MB-001..009 are drafted in docs/planning/M06-003-benchmark-spec.md. Both remain PROPOSED/UNFROZEN.
 
 ## 8. Planning Gate acceptance
 
@@ -82,7 +83,8 @@ Exact formulas, values, tolerances, event counts and final test IDs remain UNFRO
 - [ ] Cross-rule failure/atomicity semantics frozen; no silent partial commit.
 - [ ] Bounded event-log schema, capacity, eviction, dropped count, sequence overflow and snapshot/restore behavior frozen.
 - [ ] M05 persistence compatibility decision documented; no wire-format change without migration tests.
-- [ ] HC reference vectors and numeric tolerances frozen.
+- [ ] HC-001..028 reference vectors and numeric tolerances frozen.
+- [ ] MB-001..009 benchmark fixtures and complexity/memory bounds frozen.
 - [ ] Deterministic benchmark fixture sizes, activity generation, event counts, hashes and throughput measurements frozen.
 - [ ] Four ablation modes have independent reference scenarios and expected outputs.
 - [ ] Self-contained verification guide and unique checkpoint complete.
@@ -104,7 +106,7 @@ Exact formulas, values, tolerances, event counts and final test IDs remain UNFRO
 
 ## 10. Tests and evidence
 
-No M06-003 production code or executable vectors exist yet. Planning evidence is being assembled from the accepted roadmap, current graph API, M06-001 STDP and M06-002 Hebbian implementations, and M05 persistence contracts. Do not report this task as implemented or tested.
+No M06-003 production code or executable vectors exist yet. Proposed HC/MB specifications are documentation-only, not executable tests. Do not report this task as implemented or tested.
 
 ## 11. Manual reproduction (Owner-facing)
 
@@ -132,4 +134,4 @@ After Planning Gate acceptance and implementation, the Owner should be able to r
 - Implementation Gate: not applicable.
 - Production code: none.
 - Tests: none; not run.
-- Next single allowed action: inspect M05 snapshot and M06-001/M06-002 engine state/step contracts, then draft ADR-023 decision options with explicit trade-offs.
+- Next single allowed action: complete read-only Planning Verifier review of ADR-023, HC-001..028, MB-001..009 and the planning verification guide; resolve findings and freeze Planning Gate. No production code before ACCEPTED.
