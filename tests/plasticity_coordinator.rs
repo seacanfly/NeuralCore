@@ -1,8 +1,11 @@
 use neuralcore::{
     HebbianConfig, HebbianEngine, HomeostasisConfig, HomeostasisEngine, LearningEvent,
     LearningEventLog, LearningEventLogError, LearningEventLogSnapshot, LearningEventReason,
-    LearningRule, PlasticityCoordinator, PlasticityCoordinatorError, PlasticityMode, SimStep,
-    SparseGraph, StdpConfig, StdpEngine, SynapsePolarity,
+    HebbianEngineSnapshot, HomeostasisEngineSnapshot, HomeostasisSpikeCountSnapshot,
+    LearningRule, PlasticityCoordinator, PlasticityCoordinatorError, PlasticityMode,
+    PlasticityCoordinatorSnapshot, SimStep, SparseGraph, StdpConfig, StdpEngine,
+    StdpEngineSnapshot, StdpTraceSnapshot, SynapsePolarity, STDP_SNAPSHOT_SCHEMA_VERSION,
+    PLASTICITY_COORDINATOR_SNAPSHOT_SCHEMA_VERSION,
 };
 
 fn stdp() -> StdpEngine {
@@ -119,7 +122,7 @@ fn coordinator_rolls_back_earlier_rule_proposals_when_later_rule_rejects() {
 }
 
 #[test]
-fn coordinator_rejects_incompatible_combined_rule_intervals() {
+fn hc_037_requires_exact_zero_to_wmax_combined_weight_interval() {
     let (graph, _source, _target, population_member, edge) = graph_with_edge(0.5);
     let homeostasis = HomeostasisEngine::new(
         HomeostasisConfig {
@@ -146,7 +149,7 @@ fn coordinator_rejects_incompatible_combined_rule_intervals() {
 }
 
 #[test]
-fn coordinator_rejects_preexisting_weight_outside_combined_interval() {
+fn hc_029_rejects_incompatible_combined_weight_bounds_before_binding() {
     let (graph, _source, _target, population_member, edge) = graph_with_edge(1.5);
     let homeostasis = HomeostasisEngine::new(
         HomeostasisConfig {
@@ -174,8 +177,8 @@ fn coordinator_rejects_preexisting_weight_outside_combined_interval() {
 
 #[test]
 fn hc_021_restores_mid_window_and_matches_uninterrupted_execution() {
-    let (mut graph_a, source_a, target_a, population_a, _) = graph_with_edge(1.0);
-    let (mut graph_b, source_b, target_b, population_b, _) = graph_with_edge(1.0);
+    let (mut graph_a, source_a, target_a, population_a, edge_a) = graph_with_edge(1.0);
+    let (mut graph_b, source_b, target_b, population_b, edge_b) = graph_with_edge(1.0);
     assert_eq!(
         (source_a, target_a, population_a),
         (source_b, target_b, population_b)
@@ -213,16 +216,8 @@ fn hc_021_restores_mid_window_and_matches_uninterrupted_execution() {
         resumed.event_log().snapshot()
     );
     assert_eq!(
-        graph_a
-            .all_synapses()
-            .iter()
-            .map(|edge| edge.weight_na)
-            .collect::<Vec<_>>(),
-        graph_b
-            .all_synapses()
-            .iter()
-            .map(|edge| edge.weight_na)
-            .collect::<Vec<_>>()
+        graph_a.synapse(edge_a).unwrap().weight_na,
+        graph_b.synapse(edge_b).unwrap().weight_na
     );
     assert_eq!(uninterrupted.snapshot(), resumed.snapshot());
 }
@@ -275,4 +270,165 @@ fn event_log_sequence_overflow_rolls_back_graph_and_engine_state() {
     assert_eq!(graph.synapse(edge).unwrap().weight_na, before_weight);
     assert_eq!(coordinator.snapshot(), before_state);
     assert_eq!(graph.current_step(), neuralcore::SimStep::new(1));
+}
+
+
+#[test]
+fn hc_013_composes_stdp_hebbian_and_homeostasis_with_frozen_arithmetic() {
+    let (mut graph, source, target, _population_member, edge) = graph_with_edge(1.0);
+    for next_step in 1..=10 {
+        graph.drain_due(SimStep::new(next_step)).unwrap();
+    }
+
+    let stdp_config = StdpConfig {
+        a_plus_na: 0.1,
+        a_minus_na: 0.1,
+        tau_pre_steps: 1.0,
+        tau_post_steps: 1.0,
+        w_min_na: 0.0,
+        w_max_na: 2.0,
+    };
+    let snapshot = PlasticityCoordinatorSnapshot {
+        schema_version: PLASTICITY_COORDINATOR_SNAPSHOT_SCHEMA_VERSION,
+        mode: PlasticityMode::Combined,
+        stdp: Some(StdpEngineSnapshot {
+            schema_version: STDP_SNAPSHOT_SCHEMA_VERSION,
+            config: stdp_config,
+            enabled: true,
+            traces_initialized: true,
+            last_processed_step: Some(SimStep::new(9)),
+            traces: vec![StdpTraceSnapshot {
+                synapse_id: edge,
+                pre_trace: 1.0,
+                post_trace: 0.0,
+                last_trace_step: SimStep::new(9),
+            }],
+        }),
+        hebbian: Some(HebbianEngineSnapshot {
+            config: HebbianConfig {
+                eta: 0.1,
+                w_max_na: 2.0,
+            },
+            enabled: true,
+            last_processed_step: Some(SimStep::new(9)),
+        }),
+        homeostasis: Some(HomeostasisEngineSnapshot {
+            config: HomeostasisConfig::default(),
+            population: vec![source, target],
+            spike_counts: vec![
+                HomeostasisSpikeCountSnapshot {
+                    neuron_id: source,
+                    spike_count: 0,
+                },
+                HomeostasisSpikeCountSnapshot {
+                    neuron_id: target,
+                    spike_count: 2,
+                },
+            ],
+            processed_calls_in_window: 9,
+            last_processed_step: Some(SimStep::new(9)),
+        }),
+        event_log: LearningEventLog::new(16).unwrap().snapshot(),
+    };
+    let mut coordinator = PlasticityCoordinator::restore(snapshot, &graph).unwrap();
+    let report = coordinator
+        .process_step(&mut graph, SimStep::new(10), &[source, target])
+        .unwrap();
+
+    let expected = [
+        (1.0, 1.0367879441171441),
+        (1.0367879441171441, 1.1331091497054298),
+        (1.1331091497054298, 1.0764536922201582),
+    ];
+    assert_eq!(report.appended_events.len(), 3);
+    assert_eq!(
+        report
+            .appended_events
+            .iter()
+            .map(|event| event.rule)
+            .collect::<Vec<_>>(),
+        vec![LearningRule::Stdp, LearningRule::Hebbian, LearningRule::Homeostasis]
+    );
+    for (event, (old, new)) in report.appended_events.iter().zip(expected) {
+        assert!((event.old_weight_na - old).abs() <= 1.0e-12);
+        assert!((event.new_weight_na - new).abs() <= 1.0e-12);
+    }
+    assert_eq!(graph.synapse(edge).unwrap().weight_na, expected[2].1);
+}
+
+#[test]
+fn hc_014_orders_multiple_rule_events_by_synapse_id() {
+    fn replay() -> Vec<LearningEvent> {
+        let mut graph = SparseGraph::new();
+        let source_a = graph.add_neuron().unwrap();
+        let source_b = graph.add_neuron().unwrap();
+        let target = graph.add_neuron().unwrap();
+        let edge_a = graph
+            .add_synapse(source_a, target, SynapsePolarity::Excitatory, 1.0, 1)
+            .unwrap();
+        let edge_b = graph
+            .add_synapse(source_b, target, SynapsePolarity::Excitatory, 1.0, 1)
+            .unwrap();
+        let mut coordinator = PlasticityCoordinator::new(
+            PlasticityMode::HebbianOnly,
+            &graph,
+            None,
+            Some(HebbianEngine::new(HebbianConfig {
+                eta: 0.1,
+                w_max_na: 2.0,
+            }).unwrap()),
+            None,
+            LearningEventLog::new(16).unwrap(),
+        )
+        .unwrap();
+        let report = coordinator
+            .process_step(&mut graph, SimStep::ZERO, &[target])
+            .unwrap();
+        assert_eq!(
+            report.appended_events.iter().map(|event| event.synapse_id).collect::<Vec<_>>(),
+            vec![edge_a, edge_b]
+        );
+        report.appended_events
+    }
+
+    assert_eq!(replay(), replay());
+}
+
+#[test]
+fn hc_019_omits_zero_delta_and_clamp_noop_events() {
+    let (mut zero_graph, source, target, _, _) = graph_with_edge(1.0);
+    let mut zero_coordinator = PlasticityCoordinator::new(
+        PlasticityMode::StdpOnly,
+        &zero_graph,
+        Some(stdp()),
+        None,
+        None,
+        LearningEventLog::new(8).unwrap(),
+    )
+    .unwrap();
+    let zero = zero_coordinator
+        .process_step(&mut zero_graph, SimStep::ZERO, &[source, target])
+        .unwrap();
+    assert!(zero.appended_events.is_empty());
+    assert!(zero_coordinator.event_log().events().next().is_none());
+
+    let (mut clamp_graph, source, target, _, _) = graph_with_edge(2.0);
+    let mut clamp_coordinator = PlasticityCoordinator::new(
+        PlasticityMode::StdpOnly,
+        &clamp_graph,
+        Some(stdp()),
+        None,
+        None,
+        LearningEventLog::new(8).unwrap(),
+    )
+    .unwrap();
+    clamp_coordinator
+        .process_step(&mut clamp_graph, SimStep::ZERO, &[source])
+        .unwrap();
+    clamp_graph.drain_due(SimStep::new(1)).unwrap();
+    let clamped = clamp_coordinator
+        .process_step(&mut clamp_graph, SimStep::new(1), &[target])
+        .unwrap();
+    assert!(clamped.appended_events.is_empty());
+    assert!(clamp_coordinator.event_log().events().next().is_none());
 }
