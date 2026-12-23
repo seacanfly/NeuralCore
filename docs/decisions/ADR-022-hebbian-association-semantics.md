@@ -1,6 +1,6 @@
 # ADR-022 — Deterministic Hebbian Association Semantics
 
-- Status: PROPOSED; not frozen; no production implementation authorized.
+- Status: ACCEPTED for M06-002 planning and implementation; implementation remains gated on PR #64 merge and post-merge CI.
 - Date: 2026-12-23.
 - Task: M06-002.
 - Dependencies: M03 fixed-topology graph/scheduler ACCEPTED; M05 Aggregate Gate ACCEPTED; M06-001 STDP merged to main at 327d6e275e76b714b71babdeb57d242da101ca01.
