@@ -1285,14 +1285,18 @@ impl<'de> Visitor<'de> for HomeostasisPreflightVisitor {
     {
         while let Some(key) = map.next_key::<String>()? {
             match key.as_str() {
-                "population" => map.next_value_seed(CountSeed {
-                    limit: self.limits.max_neurons,
-                    resource: "plasticity population count",
-                })?,
-                "spike_counts" => map.next_value_seed(CountSeed {
-                    limit: self.limits.max_neurons,
-                    resource: "plasticity spike-count entry count",
-                })?,
+                "population" => {
+                    let _ = map.next_value_seed(CountSeed {
+                        limit: self.limits.max_neurons,
+                        resource: "plasticity population count",
+                    })?;
+                }
+                "spike_counts" => {
+                    let _ = map.next_value_seed(CountSeed {
+                        limit: self.limits.max_neurons,
+                        resource: "plasticity spike-count entry count",
+                    })?;
+                }
                 _ => {
                     let _: IgnoredAny = map.next_value()?;
                 }
