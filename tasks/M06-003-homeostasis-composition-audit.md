@@ -109,7 +109,7 @@ No M06-003 production code or executable vectors exist yet. Proposed HC/MB speci
 
 ## 11. Manual reproduction (Owner-facing)
 
-After Planning Gate acceptance and implementation, the Owner should be able to run the exact commands in docs/verification/M06-003-homeostasis-composition-audit.md. That guide does not exist yet and is a Planning Gate deliverable.
+After Planning Gate acceptance and implementation, the Owner should be able to run the exact commands in docs/verification/M06-003-homeostasis-composition-audit.md. A planning guide now exists at that path; its reserved commands are NOT RUN and it must be updated with exact implementation commit, test output and exit codes after implementation.
 
 ## 12. Risk and compatibility
 
