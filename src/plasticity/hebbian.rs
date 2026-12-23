@@ -142,6 +142,10 @@ impl HebbianEngine {
         })
     }
 
+    pub fn config(&self) -> HebbianConfig {
+        self.config
+    }
+
     pub fn set_enabled(&mut self, enabled: bool) {
         self.enabled = enabled;
     }
