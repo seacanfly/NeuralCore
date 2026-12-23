@@ -9,8 +9,9 @@
 - Status: IN_PROGRESS (planning investigation only; Planning Gate not accepted; no implementation authorized)
 - Baseline branch and commit: main @ 7bc80723fa73a759939a13b06a79af277b91cb94
 - Working branch/worktree: plan/M06-003-homeostasis-composition-audit (remote branch; no local worktree)
+- Pull request: #66 Draft, base main
 - Unique durable workstream checkpoint path: workstreams/M06-003.md
-- Last pushed checkpoint commit: initial branch at main; planning document commit pending.
+- Last pushed checkpoint commit: e28493239c1e8788d7c2486984d710b6745a13c7 (M06-002 closeout and M06-003 planning baseline).
 
 ## 1. Problem
 
