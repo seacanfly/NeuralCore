@@ -230,7 +230,7 @@ fn hc_021_restores_mid_window_and_matches_uninterrupted_execution() {
 
 
 #[test]
-fn hc_020_event_log_sequence_overflow_rolls_back_graph_and_engine_state() {
+fn event_log_sequence_overflow_rolls_back_graph_and_engine_state() {
     let (mut graph, source, target, population_member, edge) = graph_with_edge(0.5);
     let log = LearningEventLog::from_snapshot(LearningEventLogSnapshot {
         capacity: 1,
