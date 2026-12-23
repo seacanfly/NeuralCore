@@ -57,3 +57,7 @@ harness = false
 [[bench]]
 name = "stdp_baseline"
 harness = false
+
+[[bench]]
+name = "hebbian_baseline"
+harness = false
