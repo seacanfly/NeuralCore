@@ -19,6 +19,14 @@ pub struct HebbianConfig {
     pub w_max_na: f64,
 }
 
+/// Portable state of the memoryless Hebbian engine.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct HebbianEngineSnapshot {
+    pub config: HebbianConfig,
+    pub enabled: bool,
+    pub last_processed_step: Option<SimStep>,
+}
+
 /// Why a synapse's weight changed during a Hebbian step.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HebbianUpdateReason {
@@ -155,6 +163,26 @@ impl HebbianEngine {
 
     pub fn config(&self) -> HebbianConfig {
         self.config
+    }
+
+    pub fn snapshot(&self) -> HebbianEngineSnapshot {
+        HebbianEngineSnapshot { config: self.config, enabled: self.enabled, last_processed_step: self.last_processed_step }
+    }
+
+    pub fn restore(snapshot: HebbianEngineSnapshot, graph: &SparseGraph) -> Result<Self, HebbianError> {
+        if snapshot.last_processed_step.is_some_and(|last| {
+            last > graph.current_step() || graph.current_step().value().saturating_sub(last.value()) > 1
+        }) {
+            return Err(HebbianError::StepMismatch {
+                expected: graph.current_step(),
+                actual: snapshot.last_processed_step.unwrap_or(graph.current_step()),
+            });
+        }
+        let mut engine = Self::new(snapshot.config)?;
+        engine.enabled = snapshot.enabled;
+        engine.last_processed_step = snapshot.last_processed_step;
+        engine.graph_identity = Some(graph.identity_token());
+        Ok(engine)
     }
 
     pub fn set_enabled(&mut self, enabled: bool) {
