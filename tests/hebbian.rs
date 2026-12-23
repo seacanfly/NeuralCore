@@ -354,8 +354,7 @@ fn hebbian_010_rejects_duplicate_spikes_step_mismatch_and_repeated_steps() {
 
 #[test]
 fn hebbian_011_disable_and_reenable_has_no_latent_activity() {
-    let (mut graph, source, target, edge) =
-        one_edge(SynapsePolarity::Excitatory, 0.5);
+    let (mut graph, source, target, edge) = one_edge(SynapsePolarity::Excitatory, 0.5);
     let mut engine = HebbianEngine::new(config()).unwrap();
     engine.set_enabled(false);
 
@@ -375,8 +374,7 @@ fn hebbian_011_disable_and_reenable_has_no_latent_activity() {
 #[test]
 fn hebbian_012_identical_input_replay_produces_identical_reports_and_weights() {
     fn replay() -> (Vec<neuralcore::HebbianStepReport>, f64) {
-        let (mut graph, source, target, edge) =
-            one_edge(SynapsePolarity::Excitatory, 0.33);
+        let (mut graph, source, target, edge) = one_edge(SynapsePolarity::Excitatory, 0.33);
         let mut engine = HebbianEngine::new(config()).unwrap();
         let mut reports = Vec::new();
         for spikes in [
