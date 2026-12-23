@@ -75,12 +75,22 @@ PowerShell 7 must check `$LASTEXITCODE` immediately after every native command; 
 - HC-024..030: four ablations, 10,000-step bounded stability, deterministic replay, boundary restore and no-incoming-edge limitation.
 - MB-001..009: deterministic sparse/dense activity, overlapping rules, window boundaries, log overflow and scale observation.
 
-Every ID must map to a named Rust test in the implementation. See `docs/planning/M06-003-reference-vectors.md` and `docs/planning/M06-003-benchmark-spec.md`.
+Every HC-001..039 and MB-001..009 ID must map to a named Rust test or benchmark fixture in the implementation. The benchmark generator and MB-006 exact sequence are frozen in the proposal. See `docs/planning/M06-003-reference-vectors.md` and `docs/planning/M06-003-benchmark-spec.md`.
 
 ## 5. 預期結果與錯誤回報
 
-After implementation, expected results are HC-001..028 PASS; MB-001..009 complete on Ubuntu 24.04 and Windows Server 2025; identical deterministic output digests; valid v1/v2 snapshot migration; exact-head Rust and Documentation CI PASS; and post-merge Rust, Documentation and Repository Backup PASS.
+After implementation, expected results are HC-001..039 PASS; MB-001..009 complete on Ubuntu 24.04 and Windows Server 2025; identical deterministic output digests; valid v1/v2 snapshot migration; exact-head Rust and Documentation CI PASS; and post-merge Rust, Documentation and Repository Backup PASS.
 
 If a command fails, preserve complete output, exact commit SHA, OS, Rust/Cargo versions and exit code. Do not edit frozen tests, fixtures or thresholds to hide a failure. Repair the implementation and rerun the complete suite.
 
 No GUI, network service or external account is required. No owner manual test is requested now. This guide must be updated with actual test names, commands, outputs and commit IDs after implementation.
+
+
+## 6. Planning invariants clarified by read-only contract review
+
+- Homeostasis windows count ten consecutive successful process calls beginning at the first graph.current_step; they are not aligned to SimStep modulo 10.
+- Combined mode requires the exact common weight interval [0,w_max] because the frozen Hebbian API has no positive lower bound.
+- Population IDs are revalidated each step; a same-graph neuron removal/slot reuse must fail closed.
+- Multiplicative scaling cannot revive zero-weight edges; this limitation has an explicit vector.
+- SnapshotCodec v3 must preserve the legacy v1 encoder and both v1→v2→v3 migration steps, and preflight all new variable-length DTO arrays before typed allocation.
+- All commands in this document remain NOT RUN until the implementation branch exists; reserved targets are not current executable commands.
