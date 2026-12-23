@@ -173,7 +173,11 @@ impl PlasticityCoordinator {
         if self.mode == PlasticityMode::Combined {
             let stdp_config = self.stdp.as_ref().expect("mode validated").config();
             let hebbian_config = self.hebbian.as_ref().expect("mode validated").config();
-            let homeostasis_config = self.homeostasis.as_ref().expect("mode validated").config();
+            let homeostasis_config = self
+                .homeostasis
+                .as_ref()
+                .expect("mode validated")
+                .config();
             if stdp_config.w_min_na != 0.0
                 || stdp_config.w_max_na != hebbian_config.w_max_na
                 || homeostasis_config.weight_min_na != 0.0
@@ -187,7 +191,9 @@ impl PlasticityCoordinator {
                     || synapse.weight_na > hebbian_config.w_max_na
                 {
                     return Err(
-                        PlasticityCoordinatorError::ExistingWeightOutsideCombinedBounds(synapse.id),
+                        PlasticityCoordinatorError::ExistingWeightOutsideCombinedBounds(
+                            synapse.id,
+                        ),
                     );
                 }
             }
@@ -203,7 +209,10 @@ impl PlasticityCoordinator {
         let mut staged_graph = graph.staged_clone();
         let mut staged_stdp = self.stdp.as_ref().map(StdpEngine::staged_clone);
         let mut staged_hebbian = self.hebbian.as_ref().map(HebbianEngine::staged_clone);
-        let mut staged_homeostasis = self.homeostasis.as_ref().map(HomeostasisEngine::staged_clone);
+        let mut staged_homeostasis = self
+            .homeostasis
+            .as_ref()
+            .map(HomeostasisEngine::staged_clone);
 
         let stdp_report = if let Some(engine) = staged_stdp.as_mut() {
             Some(engine.process_step(&mut staged_graph, step, spikes)?)
