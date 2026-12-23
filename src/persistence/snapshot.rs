@@ -1759,19 +1759,19 @@ mod tests {
     }
 
     #[test]
-    fn schema_v1_migrates_to_v2_without_changing_restored_state() {
+    fn schema_v1_migrates_through_v2_to_v3_without_changing_restored_state() {
         let source = encoded_fixture();
         let source_network = SnapshotCodec::decode(&source).unwrap();
 
         let migrated =
             SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
 
-        assert_eq!(read_u16(&migrated.bytes, 12), 2);
+        assert_eq!(read_u16(&migrated.bytes, 12), 3);
         assert_eq!(migrated.report.source_schema, 1);
-        assert_eq!(migrated.report.target_schema, 2);
+        assert_eq!(migrated.report.target_schema, 3);
         assert_eq!(
             migrated.report.applied_migrations,
-            vec!["m05-003-v1-to-v2".to_owned()]
+            vec!["m05-003-v1-to-v2".to_owned(), "m06-003-v2-to-v3".to_owned()]
         );
 
         let target_network = SnapshotCodec::decode(&migrated.bytes).unwrap();
@@ -1796,15 +1796,15 @@ mod tests {
     }
 
     #[test]
-    fn schema_v2_migration_is_idempotent_and_does_not_rewrite_bytes() {
+    fn schema_v3_migration_is_idempotent_and_does_not_rewrite_bytes() {
         let source = encoded_fixture();
         let first = SnapshotCodec::migrate_to_current(&source, SnapshotLimits::default()).unwrap();
         let second =
             SnapshotCodec::migrate_to_current(&first.bytes, SnapshotLimits::default()).unwrap();
 
         assert_eq!(second.bytes, first.bytes);
-        assert_eq!(second.report.source_schema, 2);
-        assert_eq!(second.report.target_schema, 2);
+        assert_eq!(second.report.source_schema, 3);
+        assert_eq!(second.report.target_schema, 3);
         assert!(second.report.applied_migrations.is_empty());
     }
 
@@ -1825,7 +1825,7 @@ mod tests {
         ));
     }
     #[test]
-    fn schema_v1_empty_network_migrates_to_v2() {
+    fn schema_v1_empty_network_migrates_to_v3() {
         let config = CoreConfig::new("empty-migration").unwrap();
         let graph = SparseGraph::new();
         let models = BTreeMap::new();
