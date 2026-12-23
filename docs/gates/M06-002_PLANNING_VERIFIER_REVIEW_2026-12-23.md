@@ -20,21 +20,19 @@
 - PROJECT_LEDGER.md
 - Current implementation contracts: src/plasticity/stdp.rs, src/graph/sparse.rs, src/domain/graph.rs and src/lib.rs on main.
 
-## 2. Frozen candidate semantics reviewed
+## 2. Candidate semantics reviewed
 
-The candidate update is the binary Oja-style rule on normalized excitatory weight (u=w/w_{max}):
+The candidate update is the binary Oja-style rule on normalized excitatory weight `u = w / w_max`:
 
-[
-u' = u + eta y(x-yu)
-]
+`u' = u + eta * y * (x - y * u)`
 
-where (x,y\in\{0,1\}), (0<\eta\leq1), and (u\in[0,1]).
+where `x,y ∈ {0,1}`, `0 < eta <= 1`, and `u ∈ [0,1]`.
 
 Case analysis:
-- (y=0): (u'=u); source-only activity has no effect.
-- (y=1,x=1): (u'=(1-\eta)u+\eta); co-activity strengthens toward the upper bound.
-- (y=1,x=0): (u'=(1-\eta)u); postsynaptic-only activity depresses that incoming excitatory weight.
-- Every case remains in [0,1] for the frozen eta range. With finite positive (w_{max}), the reconstructed weight remains finite and in [0,w_max].
+- `y = 0`: `u' = u`; source-only activity has no effect.
+- `y = 1, x = 1`: `u' = (1-eta)u + eta`; co-activity strengthens toward the upper bound.
+- `y = 1, x = 0`: `u' = (1-eta)u`; postsynaptic-only activity depresses that incoming excitatory weight.
+- Every case remains in [0,1] for the frozen eta range. With finite positive `w_max`, the reconstructed weight remains finite and in [0,w_max].
 - Reciprocal directed edges both qualify when both endpoints spike; the rule updates only edges that already exist. This is explicitly documented and avoids falsely claiming that same-step binary co-activity distinguishes reciprocal orientation.
 - Inhibitory synapses are explicitly excluded; no inhibitory weight is changed.
 - There is no population L1 normalization or hidden full-graph pass. Only incoming excitatory synapses of active targets are visited.
