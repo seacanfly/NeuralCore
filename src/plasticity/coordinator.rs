@@ -333,9 +333,9 @@ fn validate_combined_bounds(
             || synapse.weight_na < 0.0
             || synapse.weight_na > hebbian_config.w_max_na
         {
-            return Err(PlasticityCoordinatorError::ExistingWeightOutsideCombinedBounds(
-                synapse.id,
-            ));
+            return Err(
+                PlasticityCoordinatorError::ExistingWeightOutsideCombinedBounds(synapse.id),
+            );
         }
     }
     Ok(())
