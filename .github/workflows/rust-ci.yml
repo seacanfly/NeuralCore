@@ -110,5 +110,9 @@ jobs:
       - name: Run M06-003 composition benchmark smoke
         run: cargo bench --bench plasticity_composition_baseline --locked -- --smoke
 
+      - name: Run full M06-003 MB-001..009 benchmark matrix
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/M06-003-homeostasis-composition'
+        run: cargo bench --bench plasticity_composition_baseline --locked
+
       - name: Run informational durable snapshot-store benchmark
         run: cargo bench --bench persistence_store_baseline --locked
