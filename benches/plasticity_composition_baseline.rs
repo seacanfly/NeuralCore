@@ -31,15 +31,51 @@ struct Spec {
 }
 
 const SPECS: [Spec; 9] = [
-    Spec { id: "MB-001", neurons: 128, synapses: 512, activity_numerator: 1, activity_denominator: 100, steps: 100, overlapping_sequence: false, population_prefix: false, log_capacity: 4096, warmups: 5, measured: 30 },
-    Spec { id: "MB-002", neurons: 1_024, synapses: 8_192, activity_numerator: 5, activity_denominator: 100, steps: 100, overlapping_sequence: false, population_prefix: false, log_capacity: 4096, warmups: 5, measured: 30 },
-    Spec { id: "MB-003", neurons: 4_096, synapses: 65_536, activity_numerator: 20, activity_denominator: 100, steps: 100, overlapping_sequence: false, population_prefix: false, log_capacity: 4096, warmups: 5, measured: 30 },
-    Spec { id: "MB-004", neurons: 4_096, synapses: 65_536, activity_numerator: 50, activity_denominator: 100, steps: 100, overlapping_sequence: false, population_prefix: false, log_capacity: 4096, warmups: 5, measured: 30 },
-    Spec { id: "MB-005", neurons: 4_096, synapses: 65_536, activity_numerator: 80, activity_denominator: 100, steps: 100, overlapping_sequence: false, population_prefix: false, log_capacity: 4096, warmups: 5, measured: 30 },
-    Spec { id: "MB-006", neurons: 512, synapses: 4_096, activity_numerator: 0, activity_denominator: 1, steps: 10, overlapping_sequence: true, population_prefix: true, log_capacity: 4096, warmups: 5, measured: 30 },
-    Spec { id: "MB-007", neurons: 1_024, synapses: 8_192, activity_numerator: 5, activity_denominator: 100, steps: 20, overlapping_sequence: false, population_prefix: false, log_capacity: 4096, warmups: 5, measured: 30 },
-    Spec { id: "MB-008", neurons: 512, synapses: 4_096, activity_numerator: 100, activity_denominator: 100, steps: 20, overlapping_sequence: false, population_prefix: false, log_capacity: 32, warmups: 5, measured: 30 },
-    Spec { id: "MB-009", neurons: 10_000, synapses: 100_000, activity_numerator: 5, activity_denominator: 100, steps: 100, overlapping_sequence: false, population_prefix: false, log_capacity: 4096, warmups: 3, measured: 10 },
+    Spec {
+        id: "MB-001", neurons: 128, synapses: 512, activity_numerator: 1,
+        activity_denominator: 100, steps: 100, overlapping_sequence: false,
+        population_prefix: false, log_capacity: 4096, warmups: 5, measured: 30,
+    },
+    Spec {
+        id: "MB-002", neurons: 1_024, synapses: 8_192, activity_numerator: 5,
+        activity_denominator: 100, steps: 100, overlapping_sequence: false,
+        population_prefix: false, log_capacity: 4096, warmups: 5, measured: 30,
+    },
+    Spec {
+        id: "MB-003", neurons: 4_096, synapses: 65_536, activity_numerator: 20,
+        activity_denominator: 100, steps: 100, overlapping_sequence: false,
+        population_prefix: false, log_capacity: 4096, warmups: 5, measured: 30,
+    },
+    Spec {
+        id: "MB-004", neurons: 4_096, synapses: 65_536, activity_numerator: 50,
+        activity_denominator: 100, steps: 100, overlapping_sequence: false,
+        population_prefix: false, log_capacity: 4096, warmups: 5, measured: 30,
+    },
+    Spec {
+        id: "MB-005", neurons: 4_096, synapses: 65_536, activity_numerator: 80,
+        activity_denominator: 100, steps: 100, overlapping_sequence: false,
+        population_prefix: false, log_capacity: 4096, warmups: 5, measured: 30,
+    },
+    Spec {
+        id: "MB-006", neurons: 512, synapses: 4_096, activity_numerator: 0,
+        activity_denominator: 1, steps: 10, overlapping_sequence: true,
+        population_prefix: true, log_capacity: 4096, warmups: 5, measured: 30,
+    },
+    Spec {
+        id: "MB-007", neurons: 1_024, synapses: 8_192, activity_numerator: 5,
+        activity_denominator: 100, steps: 20, overlapping_sequence: false,
+        population_prefix: false, log_capacity: 4096, warmups: 5, measured: 30,
+    },
+    Spec {
+        id: "MB-008", neurons: 512, synapses: 4_096, activity_numerator: 100,
+        activity_denominator: 100, steps: 20, overlapping_sequence: false,
+        population_prefix: false, log_capacity: 32, warmups: 5, measured: 30,
+    },
+    Spec {
+        id: "MB-009", neurons: 10_000, synapses: 100_000, activity_numerator: 5,
+        activity_denominator: 100, steps: 100, overlapping_sequence: false,
+        population_prefix: false, log_capacity: 4096, warmups: 3, measured: 10,
+    },
 ];
 
 struct Fixture {
