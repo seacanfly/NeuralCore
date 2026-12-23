@@ -2,12 +2,14 @@
 
 use std::collections::VecDeque;
 
+use serde::{Deserialize, Serialize};
+
 use crate::domain::{SimStep, SynapseId};
 
 use super::homeostasis::{DEFAULT_LEARNING_EVENT_LOG_CAPACITY, MAX_LEARNING_EVENT_LOG_CAPACITY};
 
 /// Stable ordering key for plasticity rules in one simulation step.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum LearningRule {
     Stdp,
     Hebbian,
@@ -15,7 +17,7 @@ pub enum LearningRule {
 }
 
 /// Typed cause of one committed weight change.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum LearningEventReason {
     StdpPotentiation,
     StdpDepression,
@@ -44,7 +46,7 @@ impl LearningEventReason {
 }
 
 /// An unsequenced candidate change; only committed changes are appended.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct LearningEventDraft {
     pub rule: LearningRule,
     pub synapse_id: SynapseId,
@@ -54,7 +56,7 @@ pub struct LearningEventDraft {
 }
 
 /// Immutable, globally sequenced record of one actual weight change.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct LearningEvent {
     pub sequence: u64,
     pub step: SimStep,
@@ -66,7 +68,7 @@ pub struct LearningEvent {
 }
 
 /// Portable state of a bounded learning-event log.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct LearningEventLogSnapshot {
     pub capacity: usize,
     pub next_sequence: u64,
