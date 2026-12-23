@@ -437,10 +437,7 @@ fn peak_working_set_bytes() -> Option<u64> {
     }
     #[cfg(target_os = "windows")]
     {
-        let command = format!(
-            "(Get-Process -Id {}).PeakWorkingSet64",
-            std::process::id()
-        );
+        let command = format!("(Get-Process -Id {}).PeakWorkingSet64", std::process::id());
         let output = std::process::Command::new("powershell")
             .args(["-NoProfile", "-Command", &command])
             .output()
