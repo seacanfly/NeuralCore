@@ -2472,7 +2472,6 @@ mod tests {
         ));
     }
 
-
     #[test]
     fn hc_035_preserves_v1_writer_and_v1_v2_v3_snapshot_migration() {
         let config = CoreConfig::new("hc-035-compatibility").unwrap();
