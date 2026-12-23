@@ -298,7 +298,10 @@ mod tests {
             )
             .unwrap();
         assert_eq!(
-            appended.iter().map(|event| (event.rule, event.synapse_id.slot())).collect::<Vec<_>>(),
+            appended
+                .iter()
+                .map(|event| (event.rule, event.synapse_id.slot()))
+                .collect::<Vec<_>>(),
             vec![
                 (LearningRule::Stdp, 1),
                 (LearningRule::Stdp, 3),
@@ -307,7 +310,10 @@ mod tests {
             ]
         );
         assert_eq!(
-            appended.iter().map(|event| event.sequence).collect::<Vec<_>>(),
+            appended
+                .iter()
+                .map(|event| event.sequence)
+                .collect::<Vec<_>>(),
             vec![1, 2, 3, 4]
         );
         assert!(appended.iter().all(|event| event.step == SimStep::new(7)));
@@ -318,14 +324,26 @@ mod tests {
     #[test]
     fn event_log_evicts_oldest_records_and_tracks_drops() {
         let mut log = LearningEventLog::new(2).unwrap();
-        log.append_batch(SimStep::ZERO, &[draft(LearningRule::Stdp, 1)]).unwrap();
-        log.append_batch(SimStep::new(1), &[draft(LearningRule::Hebbian, 2)]).unwrap();
+        log.append_batch(SimStep::ZERO, &[draft(LearningRule::Stdp, 1)])
+            .unwrap();
+        log.append_batch(SimStep::new(1), &[draft(LearningRule::Hebbian, 2)])
+            .unwrap();
         log.append_batch(
             SimStep::new(2),
-            &[draft(LearningRule::Homeostasis, 3), draft(LearningRule::Stdp, 4)],
-        ).unwrap();
+            &[
+                draft(LearningRule::Homeostasis, 3),
+                draft(LearningRule::Stdp, 4),
+            ],
+        )
+        .unwrap();
         let events = log.events().copied().collect::<Vec<_>>();
-        assert_eq!(events.iter().map(|event| event.sequence).collect::<Vec<_>>(), vec![3, 4]);
+        assert_eq!(
+            events
+                .iter()
+                .map(|event| event.sequence)
+                .collect::<Vec<_>>(),
+            vec![3, 4]
+        );
         assert_eq!(log.dropped_count(), 2);
         assert_eq!(log.next_sequence(), 5);
     }
@@ -343,9 +361,14 @@ mod tests {
 
     #[test]
     fn event_log_rejects_invalid_capacity_event_and_snapshot_atomically() {
-        assert!(matches!(LearningEventLog::new(0), Err(LearningEventLogError::InvalidCapacity)));
+        assert!(matches!(
+            LearningEventLog::new(0),
+            Err(LearningEventLogError::InvalidCapacity)
+        ));
         assert_eq!(
-            LearningEventLog::new(MAX_LEARNING_EVENT_LOG_CAPACITY).unwrap().capacity(),
+            LearningEventLog::new(MAX_LEARNING_EVENT_LOG_CAPACITY)
+                .unwrap()
+                .capacity(),
             MAX_LEARNING_EVENT_LOG_CAPACITY
         );
         assert!(matches!(
@@ -374,7 +397,9 @@ mod tests {
     #[test]
     fn event_log_sequence_and_drop_overflow_leave_state_unchanged() {
         let mut sequence_log = LearningEventLog::new(1).unwrap();
-        sequence_log.append_batch(SimStep::ZERO, &[draft(LearningRule::Stdp, 1)]).unwrap();
+        sequence_log
+            .append_batch(SimStep::ZERO, &[draft(LearningRule::Stdp, 1)])
+            .unwrap();
         sequence_log.next_sequence = u64::MAX;
         sequence_log.dropped_count = u64::MAX - 2;
         assert_eq!(
@@ -385,7 +410,9 @@ mod tests {
         assert_eq!(sequence_log.dropped_count(), 0);
 
         let mut drop_log = LearningEventLog::new(1).unwrap();
-        drop_log.append_batch(SimStep::ZERO, &[draft(LearningRule::Stdp, 1)]).unwrap();
+        drop_log
+            .append_batch(SimStep::ZERO, &[draft(LearningRule::Stdp, 1)])
+            .unwrap();
         drop_log.dropped_count = u64::MAX;
         assert_eq!(
             drop_log.append_batch(SimStep::new(1), &[draft(LearningRule::Hebbian, 2)]),
