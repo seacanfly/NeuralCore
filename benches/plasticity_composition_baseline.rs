@@ -1,0 +1,436 @@
+//! Deterministic MB-001..009 composition benchmark matrix.
+//!
+//! Full runs use the frozen 5+30 (MB-001..008) and 3+10 (MB-009)
+//! iteration protocol. Pass --smoke to exercise MB-006 with one warm-up
+//! and one measured iteration in CI.
+
+use std::error::Error;
+use std::process::Command;
+use std::time::{Duration, Instant};
+
+use neuralcore::{
+    HebbianConfig, HebbianEngine, HomeostasisConfig, HomeostasisEngine, LearningEventLog,
+    PlasticityCoordinator, PlasticityMode, SimStep, SparseGraph, StdpConfig, StdpEngine,
+    SynapseId, SynapsePolarity,
+};
+use sha2::{Digest, Sha256};
+
+#[derive(Clone, Copy)]
+struct Spec {
+    id: &'static str,
+    neurons: usize,
+    synapses: usize,
+    activity_numerator: usize,
+    activity_denominator: usize,
+    steps: usize,
+    overlapping_sequence: bool,
+    population_prefix: bool,
+    log_capacity: usize,
+    warmups: usize,
+    measured: usize,
+}
+
+const SPECS: [Spec; 9] = [
+    Spec { id: "MB-001", neurons: 128, synapses: 512, activity_numerator: 1, activity_denominator: 100, steps: 100, overlapping_sequence: false, population_prefix: false, log_capacity: 4096, warmups: 5, measured: 30 },
+    Spec { id: "MB-002", neurons: 1_024, synapses: 8_192, activity_numerator: 5, activity_denominator: 100, steps: 100, overlapping_sequence: false, population_prefix: false, log_capacity: 4096, warmups: 5, measured: 30 },
+    Spec { id: "MB-003", neurons: 4_096, synapses: 65_536, activity_numerator: 20, activity_denominator: 100, steps: 100, overlapping_sequence: false, population_prefix: false, log_capacity: 4096, warmups: 5, measured: 30 },
+    Spec { id: "MB-004", neurons: 4_096, synapses: 65_536, activity_numerator: 50, activity_denominator: 100, steps: 100, overlapping_sequence: false, population_prefix: false, log_capacity: 4096, warmups: 5, measured: 30 },
+    Spec { id: "MB-005", neurons: 4_096, synapses: 65_536, activity_numerator: 80, activity_denominator: 100, steps: 100, overlapping_sequence: false, population_prefix: false, log_capacity: 4096, warmups: 5, measured: 30 },
+    Spec { id: "MB-006", neurons: 512, synapses: 4_096, activity_numerator: 0, activity_denominator: 1, steps: 10, overlapping_sequence: true, population_prefix: true, log_capacity: 4096, warmups: 5, measured: 30 },
+    Spec { id: "MB-007", neurons: 1_024, synapses: 8_192, activity_numerator: 5, activity_denominator: 100, steps: 20, overlapping_sequence: false, population_prefix: false, log_capacity: 4096, warmups: 5, measured: 30 },
+    Spec { id: "MB-008", neurons: 512, synapses: 4_096, activity_numerator: 100, activity_denominator: 100, steps: 20, overlapping_sequence: false, population_prefix: false, log_capacity: 32, warmups: 5, measured: 30 },
+    Spec { id: "MB-009", neurons: 10_000, synapses: 100_000, activity_numerator: 5, activity_denominator: 100, steps: 100, overlapping_sequence: false, population_prefix: false, log_capacity: 4096, warmups: 3, measured: 10 },
+];
+
+struct Fixture {
+    graph: SparseGraph,
+    neurons: Vec<neuralcore::NeuronId>,
+    edge_ids: Vec<SynapseId>,
+    spikes_by_step: Vec<Vec<neuralcore::NeuronId>>,
+    topology_sha256: String,
+    fixture_sha256: String,
+    population_incoming_edges: usize,
+}
+
+#[derive(Default)]
+struct Sample {
+    step_durations: Vec<Duration>,
+    processed_steps: usize,
+    spike_count: usize,
+    changed_weights: usize,
+    generated_events: usize,
+    hebbian_edge_visits: usize,
+    homeostasis_windows: usize,
+    topology_sha256: String,
+    final_weights_sha256: String,
+    event_log_sha256: String,
+    final_state_sha256: String,
+    retained_events: usize,
+    dropped_events: u64,
+}
+
+fn main() -> Result<(), Box<dyn Error>> {
+    let smoke = std::env::args().any(|arg| arg == "--smoke");
+    println!("benchmark=plasticity_composition_baseline");
+    println!(
+        "os={} arch={} cpu_model={} total_ram_bytes={} rustc={} cargo={} commit={}",
+        std::env::consts::OS,
+        std::env::consts::ARCH,
+        cpu_model(),
+        total_ram_bytes().map_or_else(|| "unavailable".to_owned(), |v| v.to_string()),
+        command_version("rustc"),
+        command_version("cargo"),
+        command_output("git", &["rev-parse", "HEAD"]).unwrap_or_else(|| "unavailable".to_owned())
+    );
+
+    for spec in SPECS {
+        if smoke && spec.id != "MB-006" {
+            continue;
+        }
+        let warmups = if smoke { 1 } else { spec.warmups };
+        let measured = if smoke { 1 } else { spec.measured };
+        let mut samples = Vec::with_capacity(measured);
+        for iteration in 0..(warmups + measured) {
+            let sample = run_iteration(spec)?;
+            if iteration >= warmups {
+                samples.push(sample);
+            }
+        }
+        emit_summary(spec, &samples)?;
+    }
+    println!("note=informational_only_no_absolute_throughput_threshold");
+    Ok(())
+}
+
+fn run_iteration(spec: Spec) -> Result<Sample, Box<dyn Error>> {
+    let mut fixture = build_fixture(spec)?;
+    let population = if spec.population_prefix {
+        vec![fixture.neurons[0], fixture.neurons[1]]
+    } else {
+        fixture.neurons.clone()
+    };
+    let homeostasis = HomeostasisEngine::new(
+        HomeostasisConfig {
+            target_rate_per_step: 0.2,
+            gain: 0.5,
+            factor_min: 0.5,
+            factor_max: 1.5,
+            weight_min_na: 0.0,
+            weight_max_na: 2.0,
+        },
+        population,
+        &fixture.graph,
+    )?;
+    let mut coordinator = PlasticityCoordinator::new(
+        PlasticityMode::Combined,
+        &fixture.graph,
+        Some(StdpEngine::new(StdpConfig {
+            a_plus_na: 0.1,
+            a_minus_na: 0.1,
+            tau_pre_steps: if spec.overlapping_sequence { 1.0 } else { 20.0 },
+            tau_post_steps: if spec.overlapping_sequence { 1.0 } else { 25.0 },
+            w_min_na: 0.0,
+            w_max_na: 2.0,
+        })?),
+        Some(HebbianEngine::new(HebbianConfig { eta: 0.1, w_max_na: 2.0 })?),
+        Some(homeostasis),
+        LearningEventLog::new(spec.log_capacity)?,
+    )?;
+
+    let mut sample = Sample {
+        topology_sha256: fixture.topology_sha256.clone(),
+        ..Sample::default()
+    };
+    let mut all_step_durations = Vec::with_capacity(spec.steps);
+    for (index, spikes) in fixture.spikes_by_step.iter().enumerate() {
+        let step = SimStep::new(index as u64);
+        let started = Instant::now();
+        let report = coordinator.process_step(&mut fixture.graph, step, spikes)?;
+        let elapsed = started.elapsed();
+        fixture.graph.drain_due(step.checked_add(1)?)?;
+        all_step_durations.push(elapsed);
+        sample.processed_steps += 1;
+        sample.spike_count += spikes.len();
+        sample.changed_weights += report.committed_weight_updates;
+        sample.generated_events += report.appended_events.len();
+        if let Some(hebbian) = report.hebbian {
+            sample.hebbian_edge_visits += hebbian.visited_incoming_excitatory_count;
+        }
+        if report.homeostasis.is_some_and(|homeostasis| homeostasis.window_completed) {
+            sample.homeostasis_windows += 1;
+        }
+    }
+    sample.step_durations = all_step_durations;
+    sample.final_weights_sha256 = weights_digest(&fixture.graph, &fixture.edge_ids)?;
+    let event_snapshot = coordinator.event_log().snapshot();
+    let event_bytes = serde_json::to_vec(&event_snapshot)?;
+    sample.event_log_sha256 = hex_digest(&event_bytes);
+    sample.retained_events = event_snapshot.events.len();
+    sample.dropped_events = event_snapshot.dropped_count;
+    let mut final_state = Sha256::new();
+    final_state.update(sample.final_weights_sha256.as_bytes());
+    final_state.update(sample.event_log_sha256.as_bytes());
+    final_state.update(serde_json::to_vec(&coordinator.snapshot())?);
+    sample.final_state_sha256 = format!("{:x}", final_state.finalize());
+    Ok(sample)
+}
+
+fn build_fixture(spec: Spec) -> Result<Fixture, Box<dyn Error>> {
+    let mut graph = SparseGraph::new();
+    let mut neurons = Vec::with_capacity(spec.neurons);
+    for _ in 0..spec.neurons {
+        neurons.push(graph.add_neuron()?);
+    }
+    let mut edge_ids = Vec::with_capacity(spec.synapses);
+    'edges: for source in 0..spec.neurons {
+        for target in 0..spec.neurons {
+            if source == target {
+                continue;
+            }
+            let polarity = if (source * 31 + target) % 7 == 0 {
+                SynapsePolarity::Inhibitory
+            } else {
+                SynapsePolarity::Excitatory
+            };
+            edge_ids.push(graph.add_synapse(
+                neurons[source],
+                neurons[target],
+                polarity,
+                1.0,
+                1,
+            )?);
+            if edge_ids.len() == spec.synapses {
+                break 'edges;
+            }
+        }
+    }
+    if edge_ids.len() != spec.synapses {
+        return Err(std::io::Error::other("requested graph exceeds directed edge capacity").into());
+    }
+
+    let spikes_by_step = if spec.overlapping_sequence {
+        let sequence = [
+            vec![neurons[0]],
+            vec![neurons[1]],
+            vec![neurons[0], neurons[1]],
+            vec![],
+            vec![neurons[1]],
+            vec![],
+            vec![],
+            vec![],
+            vec![],
+            vec![],
+        ];
+        sequence.to_vec()
+    } else {
+        (0..spec.steps)
+            .map(|step| {
+                let count = (spec.neurons * spec.activity_numerator)
+                    .div_ceil(spec.activity_denominator);
+                let mut indices = (0..count)
+                    .map(|j| (step * 131 + j * 997) % spec.neurons)
+                    .collect::<Vec<_>>();
+                indices.sort_unstable();
+                indices.dedup();
+                indices.into_iter().map(|index| neurons[index]).collect()
+            })
+            .collect()
+    };
+
+    let mut topology = Sha256::new();
+    for id in &edge_ids {
+        let synapse = graph.synapse(*id)?;
+        topology.update(id.slot().to_le_bytes());
+        topology.update(id.generation().to_le_bytes());
+        topology.update(synapse.source.slot().to_le_bytes());
+        topology.update(synapse.source.generation().to_le_bytes());
+        topology.update(synapse.target.slot().to_le_bytes());
+        topology.update(synapse.target.generation().to_le_bytes());
+        topology.update([match synapse.polarity {
+            SynapsePolarity::Excitatory => 0,
+            SynapsePolarity::Inhibitory => 1,
+        }]);
+        topology.update(synapse.delay_steps.to_le_bytes());
+    }
+    let topology_sha256 = format!("{:x}", topology.finalize());
+    let mut fixture_hash = Sha256::new();
+    fixture_hash.update(spec.id.as_bytes());
+    fixture_hash.update((spec.neurons as u64).to_le_bytes());
+    fixture_hash.update((spec.synapses as u64).to_le_bytes());
+    fixture_hash.update(topology_sha256.as_bytes());
+    for spikes in &spikes_by_step {
+        fixture_hash.update((spikes.len() as u64).to_le_bytes());
+        for id in spikes {
+            fixture_hash.update(id.slot().to_le_bytes());
+            fixture_hash.update(id.generation().to_le_bytes());
+        }
+    }
+    let population_incoming_edges = if spec.population_prefix {
+        graph.incoming_synapses(neurons[0])?.len() + graph.incoming_synapses(neurons[1])?.len()
+    } else {
+        edge_ids.len()
+    };
+    Ok(Fixture {
+        graph,
+        neurons,
+        edge_ids,
+        spikes_by_step,
+        topology_sha256,
+        fixture_sha256: format!("{:x}", fixture_hash.finalize()),
+        population_incoming_edges,
+    })
+}
+
+fn emit_summary(spec: Spec, samples: &[Sample]) -> Result<(), Box<dyn Error>> {
+    let first = samples.first().ok_or_else(|| std::io::Error::other("no measured samples"))?;
+    for sample in samples.iter().skip(1) {
+        if sample.topology_sha256 != first.topology_sha256
+            || sample.final_weights_sha256 != first.final_weights_sha256
+            || sample.event_log_sha256 != first.event_log_sha256
+            || sample.final_state_sha256 != first.final_state_sha256
+            || sample.generated_events != first.generated_events
+            || sample.changed_weights != first.changed_weights
+            || sample.dropped_events != first.dropped_events
+        {
+            return Err(std::io::Error::other(format!("{} replay digest/count mismatch", spec.id)).into());
+        }
+    }
+    let mut times = samples.iter().flat_map(|s| s.step_durations.iter().copied()).collect::<Vec<_>>();
+    times.sort_unstable();
+    let total_seconds = samples.iter().flat_map(|s| s.step_durations.iter()).map(Duration::as_secs_f64).sum::<f64>();
+    let steps = samples.iter().map(|s| s.processed_steps).sum::<usize>();
+    let spikes = samples.iter().map(|s| s.spike_count).sum::<usize>();
+    let changed = samples.iter().map(|s| s.changed_weights).sum::<usize>();
+    let events = samples.iter().map(|s| s.generated_events).sum::<usize>();
+    let hebbian_visits = samples.iter().map(|s| s.hebbian_edge_visits).sum::<usize>();
+    let windows = samples.iter().map(|s| s.homeostasis_windows).sum::<usize>();
+    let traversed_synapses = spec.synapses * steps + hebbian_visits
+        + first_population_visits(spec) * windows;
+    println!(
+        "fixture={} neurons={} synapses={} steps={} iterations={} spikes={} changed_weights={} event_records={} retained_events_per_iteration={} dropped_events_per_iteration={} homeostasis_windows={} p50_step_us={:.3} p95_step_us={:.3} processed_steps_per_second={:.0} traversed_synapses_per_second={:.0} changed_weights_per_second={:.0} event_records_per_second={:.0} topology_sha256={} fixture_sha256={} final_weights_sha256={} event_log_sha256={} final_state_sha256={} peak_rss_bytes={}",
+        spec.id,
+        spec.neurons,
+        spec.synapses,
+        steps,
+        samples.len(),
+        spikes,
+        changed,
+        events,
+        first.retained_events,
+        first.dropped_events,
+        windows,
+        percentile_us(&times, 0.50),
+        percentile_us(&times, 0.95),
+        rate(steps as f64, total_seconds),
+        rate(traversed_synapses as f64, total_seconds),
+        rate(changed as f64, total_seconds),
+        rate(events as f64, total_seconds),
+        first.topology_sha256,
+        first.fixture_sha256,
+        first.final_weights_sha256,
+        first.event_log_sha256,
+        first.final_state_sha256,
+        peak_rss_bytes().map_or_else(|| "unavailable".to_owned(), |v| v.to_string())
+    );
+    Ok(())
+}
+
+fn first_population_visits(spec: Spec) -> usize {
+    if spec.population_prefix {
+        // MB-006 uses exactly the first two neurons as the population.
+        2 * (spec.neurons - 1).min(spec.synapses)
+    } else {
+        spec.synapses
+    }
+}
+
+fn weights_digest(graph: &SparseGraph, edge_ids: &[SynapseId]) -> Result<String, Box<dyn Error>> {
+    let mut digest = Sha256::new();
+    for id in edge_ids {
+        let synapse = graph.synapse(*id)?;
+        digest.update(id.slot().to_le_bytes());
+        digest.update(id.generation().to_le_bytes());
+        digest.update(synapse.weight_na.to_bits().to_le_bytes());
+    }
+    Ok(format!("{:x}", digest.finalize()))
+}
+
+fn hex_digest(bytes: &[u8]) -> String {
+    format!("{:x}", Sha256::digest(bytes))
+}
+
+fn percentile_us(values: &[Duration], percentile: f64) -> f64 {
+    if values.is_empty() {
+        return 0.0;
+    }
+    let index = ((values.len() as f64 * percentile).ceil() as usize)
+        .saturating_sub(1)
+        .min(values.len() - 1);
+    values[index].as_secs_f64() * 1_000_000.0
+}
+
+fn rate(value: f64, seconds: f64) -> f64 {
+    if seconds > 0.0 { value / seconds } else { 0.0 }
+}
+
+fn command_output(program: &str, args: &[&str]) -> Option<String> {
+    let output = Command::new(program).args(args).output().ok()?;
+    output.status.success().then(|| String::from_utf8_lossy(&output.stdout).trim().to_owned())
+}
+
+fn command_version(program: &str) -> String {
+    command_output(program, &["--version"]).unwrap_or_else(|| "unavailable".to_owned())
+}
+
+fn cpu_model() -> String {
+    #[cfg(target_os = "linux")]
+    {
+        if let Ok(contents) = std::fs::read_to_string("/proc/cpuinfo") {
+            if let Some(value) = contents.lines().find_map(|line| line.strip_prefix("model name\t: ")) {
+                return value.to_owned();
+            }
+        }
+    }
+    #[cfg(windows)]
+    {
+        if let Some(value) = command_output("powershell", &["-NoProfile", "-Command", "(Get-CimInstance Win32_Processor | Select-Object -First 1 -ExpandProperty Name)"]) {
+            return value;
+        }
+    }
+    "unavailable".to_owned()
+}
+
+fn total_ram_bytes() -> Option<u64> {
+    #[cfg(target_os = "linux")]
+    {
+        let contents = std::fs::read_to_string("/proc/meminfo").ok()?;
+        let kib = contents.lines().find_map(|line| {
+            line.strip_prefix("MemTotal:")?.split_whitespace().next()?.parse::<u64>().ok()
+        })?;
+        return Some(kib * 1024);
+    }
+    #[cfg(windows)]
+    {
+        return command_output("powershell", &["-NoProfile", "-Command", "(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory"])?.parse().ok();
+    }
+    #[allow(unreachable_code)]
+    None
+}
+
+fn peak_rss_bytes() -> Option<u64> {
+    #[cfg(target_os = "linux")]
+    {
+        let contents = std::fs::read_to_string("/proc/self/status").ok()?;
+        let kib = contents.lines().find_map(|line| {
+            line.strip_prefix("VmHWM:")?.split_whitespace().next()?.parse::<u64>().ok()
+        })?;
+        return Some(kib * 1024);
+    }
+    #[cfg(windows)]
+    {
+        let pid = std::process::id().to_string();
+        return command_output("powershell", &["-NoProfile", "-Command", &format!("(Get-Process -Id {pid}).PeakWorkingSet64")])?.parse().ok();
+    }
+    #[allow(unreachable_code)]
+    None
+}
