@@ -66,6 +66,38 @@ These target names are reserved by the planning proposal; they do not exist unti
 
 PowerShell 7 must check `$LASTEXITCODE` immediately after every native command; `$ErrorActionPreference = "Stop"` alone does not detect every Cargo failure. The implementation verification guide must include the PowerShell equivalents.
 
+### PowerShell 7 — exact commands with immediate exit-code checks (reserved; NOT RUN)
+
+Run from the repository root after switching to the implementation branch and recording the exact commit:
+
+```powershell
+cargo test --test homeostasis --locked
+if ($LASTEXITCODE -ne 0) { throw "homeostasis failed: $LASTEXITCODE" }
+
+cargo test --test plasticity_coordinator --locked
+if ($LASTEXITCODE -ne 0) { throw "plasticity_coordinator failed: $LASTEXITCODE" }
+
+cargo test --test plasticity_snapshot --locked
+if ($LASTEXITCODE -ne 0) { throw "plasticity_snapshot failed: $LASTEXITCODE" }
+
+cargo test --workspace --locked
+if ($LASTEXITCODE -ne 0) { throw "workspace tests failed: $LASTEXITCODE" }
+
+cargo fmt --all -- --check
+if ($LASTEXITCODE -ne 0) { throw "cargo fmt failed: $LASTEXITCODE" }
+
+cargo clippy --workspace --all-targets --locked -- -D warnings
+if ($LASTEXITCODE -ne 0) { throw "clippy failed: $LASTEXITCODE" }
+
+cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+if ($LASTEXITCODE -ne 0) { throw "all-features clippy failed: $LASTEXITCODE" }
+
+cargo bench --bench plasticity_composition_baseline --locked
+if ($LASTEXITCODE -ne 0) { throw "plasticity benchmark failed: $LASTEXITCODE" }
+```
+
+The commands are intentionally reserved until the implementation creates the named targets and benchmark. Do not run them against the planning-only branch.
+
 ## 4. 每項測試在驗證什麼
 
 - HC-001..012: config validation, analytic formula, bounds, inhibitory exclusion, window boundary/reset, population and step validation.
