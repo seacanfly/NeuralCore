@@ -870,7 +870,7 @@ mod tests {
         HebbianConfig, HebbianEngine, HomeostasisConfig, HomeostasisEngine, LearningEventLog,
         PlasticityCoordinator, PlasticityMode, StdpConfig, StdpEngine,
     };
-    use crate::{LifParameters, SynapsePolarity};
+    use crate::{LifParameters, SimStep, SynapsePolarity};
 
     use super::*;
 
@@ -1217,9 +1217,12 @@ mod tests {
     #[test]
     fn store_saves_and_loads_plasticity_state_in_schema_v3_payload() {
         let directory = tempfile::tempdir().unwrap();
-        let (config, graph, models) = fixture();
-        let population = graph.neuron_ids().next().unwrap();
-        let coordinator = PlasticityCoordinator::new(
+        let (config, mut graph, models) = fixture();
+        let mut neurons = graph.neuron_ids();
+        let source = neurons.next().unwrap();
+        let target = neurons.next().unwrap();
+        let edge = graph.synapse_ids().next().unwrap();
+        let mut coordinator = PlasticityCoordinator::new(
             PlasticityMode::Combined,
             &graph,
             Some(
@@ -1241,12 +1244,16 @@ mod tests {
                 .unwrap(),
             ),
             Some(
-                HomeostasisEngine::new(HomeostasisConfig::default(), vec![population], &graph)
+                HomeostasisEngine::new(HomeostasisConfig::default(), vec![target], &graph)
                     .unwrap(),
             ),
             LearningEventLog::new(16).unwrap(),
         )
         .unwrap();
+        let report = coordinator
+            .process_step(&mut graph, SimStep::ZERO, &[source, target])
+            .unwrap();
+        assert_eq!(report.appended_events.len(), 1);
         let store = open_store(directory.path());
 
         let commit = store
@@ -1258,6 +1265,10 @@ mod tests {
         assert_eq!(
             loaded.network.plasticity.unwrap().snapshot(),
             coordinator.snapshot()
+        );
+        assert_eq!(
+            loaded.network.graph.synapse(edge).unwrap().weight_na,
+            graph.synapse(edge).unwrap().weight_na
         );
         let bytes = std::fs::read(directory.path().join("snapshot.a.ncs")).unwrap();
         assert_eq!(u16::from_le_bytes([bytes[12], bytes[13]]), 3);
