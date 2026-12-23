@@ -56,7 +56,7 @@ git rev-parse HEAD
 git status --short
 ```
 
-Expected commit output at the initial red-test stage is `cc66fe794d92c6dc48bc4959671d12aa0b8adb46`; after later commits, record the exact current HEAD using `git status --short` should print nothing for a clean fresh checkout.
+Expected commit output at the initial red-test stage was `cc66fe794d92c6dc48bc4959671d12aa0b8adb46`; later commits change HEAD, so always record the exact current SHA with `git rev-parse HEAD`. `git status --short` should print nothing for a clean fresh checkout.
 
 ### Existing local clone — safe handling
 
@@ -74,13 +74,14 @@ If the working tree is clean, update without rewriting local history:
 
 ```sh
 git fetch origin
-git switch --detach 327d6e275e76b714b71babdeb57d242da101ca01
+git fetch origin feat/M06-002-hebbian-association:feat/M06-002-hebbian-association
+git switch feat/M06-002-hebbian-association
 git rev-parse HEAD
 ```
 
 ## 3. 執行
 
-Run from the repository root after the M06-002 implementation PR is merged and this guide has been updated with the exact implementation merge SHA. The commands below are the implementation verification commands. At the initial TDD red stage, `cargo test --test hebbian --locked` is expected to fail with unresolved imports/types; after the API is implemented, all commands must exit 0.
+Run from the repository root. At the current TDD red stage, `cargo fmt --all -- --check` passes and `cargo test --test hebbian --locked` is expected to fail because the public Hebbian API has not yet been implemented. After the API and benchmark are implemented, the full command sequence below must exit 0.
 
 ### Ubuntu 24.04
 
@@ -155,5 +156,5 @@ After implementation and acceptance:
 - Graph topology, synapse IDs, endpoints, polarity and delay remain unchanged.
 - Exact-head Rust and Documentation CI pass on Ubuntu and Windows.
 
-During the initial red stage, the expected test compile failure exits non-zero (Rust CI observed exit 101 on Ubuntu and exit 1 on Windows); after implementation, every successful command must exit with code 0. On failure, preserve the exact command, exit code, full output, OS, `rustc --version`, `cargo --version`, and `git rev-parse HEAD`. Do not edit reference vectors or reduce tolerances merely to make tests pass.
+During the initial red stage, the expected test compile failure exits non-zero (Rust CI #51333757947 observed exit 101 on Ubuntu and exit 1 on Windows); after implementation, every successful command must exit with code 0. On failure, preserve the exact command, exit code, full output, OS, `rustc --version`, `cargo --version`, and `git rev-parse HEAD`. Do not edit reference vectors or reduce tolerances merely to make tests pass.
 

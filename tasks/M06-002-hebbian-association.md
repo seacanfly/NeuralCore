@@ -150,13 +150,13 @@ The exact formulas, parameter values, reference numbers, tolerances and final te
 | Test ID / command | Test purpose | Expected result | Actual result / PASS-FAIL-NOT RUN | Environment / exact commit / evidence |
 |---|---|---|---|---|
 | Planning Gate accepted | ADR-022 / vectors / benchmark frozen | Exact-head CI and post-merge main CI/Backup PASS | ACCEPTED | PR #64 merged |
-| cargo test --test hebbian | Hebbian unit/integration suite | All frozen vectors pass | NOT RUN | Source implementation not authorized |
-| cargo bench --bench hebbian_baseline --locked | Deterministic benchmark | All frozen fixtures/digests pass | NOT RUN | Source implementation not authorized |
+| cargo test --test hebbian --locked | HB-001/002/003 initial red stage | Compile fails because HebbianConfig, HebbianEngine, HebbianError, HebbianUpdateReason and HebbianStepReport are not implemented | EXPECTED RED | PR #65 head cc66fe; Rust CI #51333757947 (Ubuntu exit 101 / Windows exit 1) |
+| cargo bench --bench hebbian_baseline --locked | Deterministic benchmark | All frozen fixtures/digests pass | NOT RUN | Production source is authorized after Planning Gate and PR #64 merge; implementation is now in progress. |
 
 ## 11. Manual reproduction (Owner-facing)
 
-- Full prerequisites, versions, Repository, branch, working directory, exact commands, expected outputs and safe existing-clone handling are recorded in docs/verification/M06-002-hebbian.md; the guide becomes executable after implementation is merged.
-- Current planning-only state: no feature command exists yet; do not attempt to run a non-existent Hebbian engine.
+- Full prerequisites, versions, Repository, branch, working directory, exact commands, expected outputs and safe existing-clone handling are recorded in docs/verification/M06-002-hebbian.md; the guide documents the initial red stage and will be fully executable after implementation is complete.
+- Current TDD state: tests/hebbian.rs exists; cargo fmt passes; cargo test --test hebbian fails at compile time on missing API as expected. No production engine exists yet.
 
 ## 12. Risk and compatibility
 
