@@ -77,15 +77,15 @@ HC-001..039 are drafted in docs/planning/M06-003-reference-vectors.md. They cove
 
 ## 8. Planning Gate acceptance
 
-- [ ] Homeostasis control variable, window/EMA semantics, formula, parameters, clamping, target-rate interpretation and population contract frozen in ADR-023.
-- [ ] Rule order and same-step/window-boundary semantics frozen with exact before/after examples.
-- [ ] Cross-rule failure/atomicity semantics frozen; no silent partial commit.
-- [ ] Bounded event-log schema, capacity, eviction, dropped count, sequence overflow and snapshot/restore behavior frozen.
-- [ ] M05 persistence compatibility decision documented; no wire-format change without migration tests.
-- [ ] HC-001..039 reference vectors and numeric tolerances frozen.
-- [ ] MB-001..009 benchmark fixtures and complexity/memory bounds frozen.
-- [ ] Deterministic benchmark fixture sizes, graph/activity generation, warm-up/sample counts, digest algorithm and reported metrics frozen; exact output hashes/counts and observed throughput are generated and recorded by the implementation benchmark (not invented during planning).
-- [ ] Four ablation modes have independent reference scenarios and expected outputs.
+- [x] Homeostasis control variable, window/EMA semantics, formula, parameters, clamping, target-rate interpretation and population contract frozen in ADR-023.
+- [x] Rule order and same-step/window-boundary semantics frozen with exact before/after examples.
+- [x] Cross-rule failure/atomicity semantics frozen; no silent partial commit.
+- [x] Bounded event-log schema, capacity, eviction, dropped count, sequence overflow and snapshot/restore behavior frozen.
+- [x] M05 persistence compatibility decision documented; no wire-format change without migration tests.
+- [x] HC-001..039 reference vectors and numeric tolerances frozen.
+- [x] MB-001..009 benchmark fixtures and complexity/memory bounds frozen.
+- [x] Deterministic benchmark fixture sizes, graph/activity generation, warm-up/sample counts, digest algorithm and reported metrics frozen; exact output hashes/counts and observed throughput are generated and recorded by the implementation benchmark (not invented during planning).
+- [x] Four ablation modes have independent reference scenarios and expected outputs.
 - [x] Self-contained planning verification guide and unique checkpoint complete; implementation-specific outputs remain reserved until implementation.
 - [x] Read-only Planning Verifier PASS WITH DISCLOSED SAME-MODEL / NO-SECOND-AGENT LIMITATION; Planning Gate decision recorded separately.
 - [ ] Final exact-head Documentation CI and Rust CI pass on Ubuntu and Windows before PR #70 merge; post-merge Rust/Documentation/Repository Backup pass before implementation branch creation.
