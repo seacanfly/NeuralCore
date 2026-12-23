@@ -111,3 +111,72 @@ fn coordinator_rolls_back_earlier_rule_proposals_when_later_rule_rejects() {
     assert_eq!(graph.synapse(edge).unwrap().weight_na, before);
     assert_eq!(coordinator.event_log().events().count(), 0);
 }
+
+#[test]
+fn coordinator_rejects_incompatible_combined_rule_intervals() {
+    let (mut graph, _source, _target, population_member, edge) = graph_with_edge(0.5);
+    let homeostasis = HomeostasisEngine::new(
+        HomeostasisConfig {
+            weight_max_na: 3.0,
+            ..HomeostasisConfig::default()
+        },
+        vec![population_member],
+        &graph,
+    )
+    .unwrap();
+    let mut coordinator = PlasticityCoordinator::new(
+        PlasticityMode::Combined,
+        Some(stdp()),
+        Some(hebbian(2.0)),
+        Some(homeostasis),
+        LearningEventLog::default(),
+    )
+    .unwrap();
+
+    let result = coordinator.process_step(&mut graph, SimStep::ZERO, &[]);
+    assert!(matches!(
+        result,
+        Err(PlasticityCoordinatorError::IncompatibleCombinedBounds)
+    ));
+    assert_eq!(graph.synapse(edge).unwrap().weight_na, 0.5);
+    assert_eq!(coordinator.event_log().events().count(), 0);
+}
+
+#[test]
+fn coordinator_rejects_preexisting_weight_outside_combined_interval() {
+    let (mut graph, _source, _target, population_member, edge) = graph_with_edge(1.5);
+    let homeostasis = HomeostasisEngine::new(
+        HomeostasisConfig {
+            weight_max_na: 1.0,
+            ..HomeostasisConfig::default()
+        },
+        vec![population_member],
+        &graph,
+    )
+    .unwrap();
+    let mut coordinator = PlasticityCoordinator::new(
+        PlasticityMode::Combined,
+        Some(StdpEngine::new(StdpConfig {
+            w_max_na: 1.0,
+            ..StdpConfig {
+                a_plus_na: 0.1,
+                a_minus_na: 0.12,
+                tau_pre_steps: 20.0,
+                tau_post_steps: 25.0,
+                w_min_na: 0.0,
+                w_max_na: 2.0,
+            }
+        }).unwrap()),
+        Some(hebbian(1.0)),
+        Some(homeostasis),
+        LearningEventLog::default(),
+    )
+    .unwrap();
+
+    let result = coordinator.process_step(&mut graph, SimStep::ZERO, &[]);
+    assert!(matches!(
+        result,
+        Err(PlasticityCoordinatorError::ExistingWeightOutsideCombinedBounds(id)) if id == edge
+    ));
+    assert_eq!(graph.synapse(edge).unwrap().weight_na, 1.5);
+}
