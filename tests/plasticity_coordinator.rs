@@ -68,9 +68,7 @@ fn combined(
         graph,
         Some(stdp()),
         Some(hebbian(hebbian_max)),
-        Some(
-            HomeostasisEngine::new(HomeostasisConfig::default(), vec![target], graph).unwrap(),
-        ),
+        Some(HomeostasisEngine::new(HomeostasisConfig::default(), vec![target], graph).unwrap()),
         LearningEventLog::default(),
     )
     .unwrap()
