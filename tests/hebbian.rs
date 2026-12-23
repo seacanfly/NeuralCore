@@ -148,3 +148,303 @@ fn hebbian_003_source_only_is_noop_but_target_only_depresses_incoming_weight() {
     assert_eq!(empty.spike_count, 0);
     assert!(empty.weight_updates.is_empty());
 }
+
+
+#[test]
+fn hebbian_004_updates_only_existing_directed_edges_and_preserves_reciprocal_edges() {
+    let mut graph = SparseGraph::new();
+    let a = graph.add_neuron().unwrap();
+    let b = graph.add_neuron().unwrap();
+    let c = graph.add_neuron().unwrap();
+    let d = graph.add_neuron().unwrap();
+    let ab = graph
+        .add_synapse(a, b, SynapsePolarity::Excitatory, 0.5, 1)
+        .unwrap();
+    let ba = graph
+        .add_synapse(b, a, SynapsePolarity::Excitatory, 0.25, 1)
+        .unwrap();
+    let cd = graph
+        .add_synapse(c, d, SynapsePolarity::Excitatory, 0.75, 1)
+        .unwrap();
+    let mut engine = HebbianEngine::new(config()).unwrap();
+
+    let report = tick(&mut engine, &mut graph, &[a, b]);
+
+    close(graph.synapse(ab).unwrap().weight_na, 0.625);
+    close(graph.synapse(ba).unwrap().weight_na, 0.4375);
+    close(graph.synapse(cd).unwrap().weight_na, 0.75);
+    assert_eq!(graph.stats().synapse_count, 3);
+    assert_eq!(report.weight_updates.len(), 2);
+    assert!(report.weight_updates[0].synapse_id < report.weight_updates[1].synapse_id);
+}
+
+#[test]
+fn hebbian_005_repeated_coactivity_follows_soft_saturation_recurrence() {
+    let (mut graph, source, target, edge) =
+        one_edge(SynapsePolarity::Excitatory, 0.5);
+    let mut engine = HebbianEngine::new(config()).unwrap();
+    let iterations = 100_u32;
+
+    for _ in 0..iterations {
+        tick(&mut engine, &mut graph, &[source, target]);
+    }
+
+    let expected = 1.0 - 0.5 * 0.75_f64.powi(iterations as i32);
+    close(graph.synapse(edge).unwrap().weight_na, expected);
+    assert!(graph.synapse(edge).unwrap().weight_na <= 1.0);
+}
+
+#[test]
+fn hebbian_006_coactive_and_inactive_inputs_follow_binary_oja_update() {
+    let mut graph = SparseGraph::new();
+    let active_source = graph.add_neuron().unwrap();
+    let inactive_source = graph.add_neuron().unwrap();
+    let target = graph.add_neuron().unwrap();
+    let active_edge = graph
+        .add_synapse(
+            active_source,
+            target,
+            SynapsePolarity::Excitatory,
+            0.8,
+            1,
+        )
+        .unwrap();
+    let inactive_edge = graph
+        .add_synapse(
+            inactive_source,
+            target,
+            SynapsePolarity::Excitatory,
+            0.6,
+            1,
+        )
+        .unwrap();
+    let mut engine = HebbianEngine::new(config()).unwrap();
+
+    let report = tick(&mut engine, &mut graph, &[active_source, target]);
+
+    close(graph.synapse(active_edge).unwrap().weight_na, 0.85);
+    close(graph.synapse(inactive_edge).unwrap().weight_na, 0.45);
+    assert_eq!(report.potentiated_count, 1);
+    assert_eq!(report.depressed_count, 1);
+    assert_eq!(report.weight_updates.len(), 2);
+    assert_eq!(
+        report.weight_updates[0].reason,
+        HebbianUpdateReason::CoActivityPotentiation
+    );
+    assert_eq!(
+        report.weight_updates[1].reason,
+        HebbianUpdateReason::PostOnlyDepression
+    );
+}
+
+#[test]
+fn hebbian_007_zero_and_maximum_weights_remain_within_configured_bounds() {
+    let mut graph = SparseGraph::new();
+    let source_zero = graph.add_neuron().unwrap();
+    let source_max = graph.add_neuron().unwrap();
+    let target = graph.add_neuron().unwrap();
+    let zero_edge = graph
+        .add_synapse(
+            source_zero,
+            target,
+            SynapsePolarity::Excitatory,
+            0.0,
+            1,
+        )
+        .unwrap();
+    let max_edge = graph
+        .add_synapse(
+            source_max,
+            target,
+            SynapsePolarity::Excitatory,
+            1.0,
+            1,
+        )
+        .unwrap();
+    let mut engine = HebbianEngine::new(config()).unwrap();
+
+    let report = tick(&mut engine, &mut graph, &[source_zero, source_max, target]);
+
+    close(graph.synapse(zero_edge).unwrap().weight_na, 0.25);
+    close(graph.synapse(max_edge).unwrap().weight_na, 1.0);
+    assert_eq!(report.potentiated_count, 1);
+    assert_eq!(report.depressed_count, 0);
+    assert!(graph.synapse(zero_edge).unwrap().weight_na >= 0.0);
+    assert!(graph.synapse(max_edge).unwrap().weight_na <= 1.0);
+}
+
+#[test]
+fn hebbian_008_out_of_range_existing_weight_fails_without_partial_graph_mutation() {
+    let mut graph = SparseGraph::new();
+    let active_source = graph.add_neuron().unwrap();
+    let inactive_source = graph.add_neuron().unwrap();
+    let target = graph.add_neuron().unwrap();
+    let first = graph
+        .add_synapse(
+            active_source,
+            target,
+            SynapsePolarity::Excitatory,
+            0.4,
+            1,
+        )
+        .unwrap();
+    let second = graph
+        .add_synapse(
+            inactive_source,
+            target,
+            SynapsePolarity::Excitatory,
+            0.9,
+            1,
+        )
+        .unwrap();
+    let mut engine = HebbianEngine::new(HebbianConfig {
+        eta: 0.25,
+        w_max_na: 0.8,
+    })
+    .unwrap();
+    let step = graph.current_step();
+    graph.schedule_spike(active_source, step).unwrap();
+    graph.schedule_spike(target, step).unwrap();
+
+    assert!(matches!(
+        engine.process_step(&mut graph, step, &[active_source, target]),
+        Err(HebbianError::WeightOutsideBounds(id)) if id == second
+    ));
+    close(graph.synapse(first).unwrap().weight_na, 0.4);
+    close(graph.synapse(second).unwrap().weight_na, 0.9);
+}
+
+#[test]
+fn hebbian_009_inhibitory_exclusion_self_loop_and_topology_are_preserved() {
+    let mut graph = SparseGraph::new();
+    let source = graph.add_neuron().unwrap();
+    let target = graph.add_neuron().unwrap();
+    let inhibitory_source = graph.add_neuron().unwrap();
+    let excitatory = graph
+        .add_synapse(source, target, SynapsePolarity::Excitatory, 0.5, 2)
+        .unwrap();
+    let inhibitory = graph
+        .add_synapse(
+            inhibitory_source,
+            target,
+            SynapsePolarity::Inhibitory,
+            0.5,
+            3,
+        )
+        .unwrap();
+    let self_loop = graph
+        .add_synapse(target, target, SynapsePolarity::Excitatory, 0.4, 1)
+        .unwrap();
+    let before_excitatory = graph.synapse(excitatory).unwrap();
+    let before_inhibitory = graph.synapse(inhibitory).unwrap();
+    let before_self_loop = graph.synapse(self_loop).unwrap();
+    let before_stats = graph.stats();
+    let mut engine = HebbianEngine::new(config()).unwrap();
+
+    let report = tick(&mut engine, &mut graph, &[source, target]);
+
+    let after_excitatory = graph.synapse(excitatory).unwrap();
+    let after_inhibitory = graph.synapse(inhibitory).unwrap();
+    let after_self_loop = graph.synapse(self_loop).unwrap();
+    close(after_excitatory.weight_na, 0.625);
+    close(after_inhibitory.weight_na, 0.5);
+    close(after_self_loop.weight_na, 0.55);
+    assert_eq!(graph.stats().synapse_count, before_stats.synapse_count);
+    assert_eq!(after_excitatory.source, before_excitatory.source);
+    assert_eq!(after_excitatory.target, before_excitatory.target);
+    assert_eq!(after_excitatory.polarity, before_excitatory.polarity);
+    assert_eq!(after_excitatory.delay_steps, before_excitatory.delay_steps);
+    assert_eq!(after_inhibitory.source, before_inhibitory.source);
+    assert_eq!(after_inhibitory.target, before_inhibitory.target);
+    assert_eq!(after_inhibitory.polarity, before_inhibitory.polarity);
+    assert_eq!(after_inhibitory.delay_steps, before_inhibitory.delay_steps);
+    assert_eq!(after_self_loop.source, before_self_loop.source);
+    assert_eq!(after_self_loop.target, before_self_loop.target);
+    assert_eq!(after_self_loop.polarity, before_self_loop.polarity);
+    assert_eq!(after_self_loop.delay_steps, before_self_loop.delay_steps);
+    assert_eq!(report.visited_incoming_excitatory_count, 2);
+    assert_eq!(report.weight_updates.len(), 2);
+}
+
+#[test]
+fn hebbian_010_rejects_duplicate_spikes_step_mismatch_and_repeated_steps() {
+    let (mut graph, source, target, _) =
+        one_edge(SynapsePolarity::Excitatory, 0.5);
+    let mut engine = HebbianEngine::new(config()).unwrap();
+    let step = graph.current_step();
+
+    assert!(matches!(
+        engine.process_step(&mut graph, step, &[source, source]),
+        Err(HebbianError::DuplicateSpike(id)) if id == source
+    ));
+    assert!(matches!(
+        engine.process_step(&mut graph, step.checked_add(1).unwrap(), &[]),
+        Err(HebbianError::StepMismatch { .. })
+    ));
+
+    engine.process_step(&mut graph, step, &[source, target]).unwrap();
+    assert!(matches!(
+        engine.process_step(&mut graph, step, &[]),
+        Err(HebbianError::StepNotIncreasing { .. })
+    ));
+}
+
+#[test]
+fn hebbian_011_disable_and_reenable_has_no_latent_activity() {
+    let (mut graph, source, target, edge) =
+        one_edge(SynapsePolarity::Excitatory, 0.5);
+    let mut engine = HebbianEngine::new(config()).unwrap();
+    engine.set_enabled(false);
+
+    let disabled = tick(&mut engine, &mut graph, &[source, target]);
+    close(graph.synapse(edge).unwrap().weight_na, 0.5);
+    assert!(!disabled.enabled);
+    assert_eq!(disabled.visited_incoming_excitatory_count, 0);
+    assert!(disabled.weight_updates.is_empty());
+
+    engine.set_enabled(true);
+    let enabled = tick(&mut engine, &mut graph, &[source, target]);
+    close(graph.synapse(edge).unwrap().weight_na, 0.625);
+    assert!(enabled.enabled);
+    assert_eq!(enabled.potentiated_count, 1);
+}
+
+#[test]
+fn hebbian_012_identical_input_replay_produces_identical_reports_and_weights() {
+    fn replay() -> (Vec<neuralcore::HebbianStepReport>, f64) {
+        let (mut graph, source, target, edge) =
+            one_edge(SynapsePolarity::Excitatory, 0.33);
+        let mut engine = HebbianEngine::new(config()).unwrap();
+        let mut reports = Vec::new();
+        for spikes in [
+            vec![source, target],
+            vec![target],
+            vec![source],
+            vec![source, target],
+            vec![],
+        ] {
+            reports.push(tick(&mut engine, &mut graph, &spikes));
+        }
+        (reports, graph.synapse(edge).unwrap().weight_na)
+    }
+
+    assert_eq!(replay(), replay());
+}
+
+#[test]
+fn hebbian_015_ten_thousand_steps_remain_finite_and_bounded() {
+    let (mut graph, source, target, edge) =
+        one_edge(SynapsePolarity::Excitatory, 0.5);
+    let mut engine = HebbianEngine::new(config()).unwrap();
+
+    for index in 0..10_000 {
+        if index % 2 == 0 {
+            tick(&mut engine, &mut graph, &[source, target]);
+        } else {
+            tick(&mut engine, &mut graph, &[target]);
+        }
+        let weight = graph.synapse(edge).unwrap().weight_na;
+        assert!(weight.is_finite());
+        assert!((0.0..=1.0).contains(&weight));
+    }
+}
