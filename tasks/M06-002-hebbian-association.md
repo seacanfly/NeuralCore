@@ -10,7 +10,7 @@
 - Baseline branch and commit: main @ 327d6e275e76b714b71babdeb57d242da101ca01
 - Working branch/worktree: plan/M06-002-hebbian-association (remote branch; no local worktree)
 - Unique durable workstream checkpoint path: workstreams/M06-002.md
-- Last pushed checkpoint commit: ff2acee507b8e2dcc4ffad796e12f793f79a91f7
+- Last pushed checkpoint commit: b7d161cbca700079ab8a46846a01d5c1235514f0 (initial checkpoint update; refresh after next checkpoint commit)
 
 ## 1. Problem
 
@@ -63,7 +63,7 @@ Implementation phase, only after Planning Gate ACCEPTED:
 
 - M03 graph/synapse/event scheduler: ACCEPTED / MERGED.
 - M05 aggregate persistence/recovery/migration foundation: ACCEPTED / MERGED.
-- M06-001 STDP implementation: merged to main at 327d6e275e76b714b71babdeb57d242da101ca01; exact-head PR Rust and Documentation CI passed. Post-merge Documentation CI and Repository Backup passed; post-merge Rust CI #51326148705 was still running when this brief was created and must be confirmed before M06-002 Planning Gate.
+- M06-001 STDP implementation: merged to main at 327d6e275e76b714b71babdeb57d242da101ca01; exact-head PR Rust and Documentation CI passed. Post-merge Rust CI #51326148705, Documentation CI #51326148578 and Repository Backup #51326148507 all PASS on the merge commit.
 - Initial unique checkpoint created and pushed: workstreams/M06-002.md.
 - Required planning deliverables: ADR-022, reference vectors, benchmark specification, self-contained verification guide, Planning Verifier and Planning Gate.
 - Production source changes remain locked until Planning Gate ACCEPTED.
@@ -72,7 +72,7 @@ Implementation phase, only after Planning Gate ACCEPTED:
 
 - The only progress row lives in docs/FEATURE_VERIFICATION_CATALOG.md.
 - Complete self-contained operation guide path: docs/verification/M06-002-hebbian.md.
-- This feature will let a directed synapse gain strength when its presynaptic and postsynaptic neurons satisfy a frozen co-activity rule in the same simulation step.
+- This feature will apply a binary Oja-style rule to incoming excitatory synapses when the postsynaptic neuron spikes: co-active inputs strengthen toward the maximum, inactive inputs to that active target weaken, and source-only activity does not update weights.
 - The tests will demonstrate exactly which co-activity patterns change a weight, which do not, how Oja-style postsynaptic normalization and bounds behave, and that a no-learning control remains unchanged.
 - It does not understand concepts or determine whether two signals are semantically related; it only implements a measurable local association rule.
 
@@ -85,20 +85,20 @@ The exact formulas, parameter values, reference numbers, tolerances and final te
 | HB-001 | Config validation / tests/hebbian.rs | finite and boundary parameters; NaN/Infinity/negative invalid values | Prevent invalid learning configuration | Valid config accepted; invalid config rejected without state | cargo test --test hebbian |
 | HB-002 | Directed co-activity | source and target spike in same SimStep | Establish the association trigger | Frozen positive update for eligible directed synapse | cargo test --test hebbian |
 | HB-003 | Source-only / target-only / unrelated spikes | controlled spike sets | Verify postsynaptic gating and Oja normalization | Source-only/unrelated: no update; target-only: incoming excitatory weights decay by (1-eta) | cargo test --test hebbian |
-| HB-004 | Directionality | source->target versus target->source edge | Prevent symmetric/undirected assumptions | Only the direction whose source and target satisfy the rule is updated | cargo test --test hebbian |
+| HB-004 | Directed-edge eligibility | one directed edge, then a reciprocal edge | Ensure only existing edges are updated and no edge is synthesized | Existing directed edges whose endpoints co-spike are updated; reciprocal edges each qualify independently | cargo test --test hebbian |
 | HB-005 | Repeated association | repeated fixed co-activity sequence | Verify monotonic strengthening and soft saturation | Matches frozen Oja recurrence; remains bounded | cargo test --test hebbian |
 | HB-006 | Postsynaptic normalization | multiple incoming excitatory edges to one target | Verify coactive inputs strengthen and inactive inputs decay | Matches frozen binary Oja reference and deterministic order | cargo test --test hebbian |
 | HB-007 | Weight bounds / initial state | exact min/max, below/above bounds | Prevent invalid or escaping weights | Exact frozen boundary behavior; invalid initial weights rejected transactionally | cargo test --test hebbian |
-| HB-008 | Numeric failure atomicity | overflow/non-finite candidate and invalid IDs | Prevent partial graph or engine mutation | Typed error; graph and rule state unchanged | cargo test --test hebbian |
+| HB-008 | Numeric failure atomicity | non-finite/out-of-range existing weight and invalid/stale IDs | Prevent partial graph or engine mutation | Typed error; graph and rule state unchanged | cargo test --test hebbian |
 | HB-009 | Graph invariants | excitatory/inhibitory, delay, endpoints, IDs, topology | Prevent rule from mutating structural semantics | Only weight magnitude changes; topology/polarity/delay/IDs unchanged | cargo test --test hebbian |
 | HB-010 | Step and duplicate-input semantics | duplicate neuron IDs, wrong/repeated/out-of-order step | Preserve deterministic host integration contract | Reject invalid step/input before mutation | cargo test --test hebbian |
 | HB-011 | Enable/disable | accumulated association, disable, disabled steps, re-enable | Prevent latent learning while disabled | Disabled steps do not learn; re-enable behavior matches frozen contract | cargo test --test hebbian |
 | HB-012 | Replay determinism | fixed graph and spike stream replayed twice | Detect nondeterministic ordering or math | Same-platform state/report digest identical | cargo test --test hebbian |
-| HB-013 | Snapshot/restore if required | capture and restore rule state, continue same stream | Prevent lost or cross-graph state | Continuation equivalent; invalid/stale/duplicate state rejected | cargo test --test hebbian |
+| HB-013 | Memoryless state contract | graph identity and step bookkeeping | Prevent accidental cross-graph reuse or repeated-step processing | No per-synapse trace DTO; graph binding and strictly increasing step enforced | cargo test --test hebbian |
 | HB-014 | Control / ablation | Hebbian-only, STDP-only and no-learning controls | Distinguish independent rule contribution | Only expected control changes; no cross-rule side effect | cargo test --test hebbian |
-| HB-015 | Long-run stability | frozen deterministic repeated and mixed fixtures | Detect saturation, overflow or drift | All weights and normalization invariants hold for at least 10,000 updates | cargo test --test hebbian |
+| HB-015 | Long-run stability | frozen deterministic repeated and mixed fixtures | Detect saturation, overflow or drift | All weights remain finite and bounded for at least 10,000 updates | cargo test --test hebbian |
 
-- TDD sequence: first add failing tests for config and the smallest co-activity fixture (RED); implement the minimal rule (GREEN); add normalization, transaction, directionality and replay regression tests; refactor without changing frozen vectors.
+- TDD sequence: first add failing tests for config and the smallest co-activity fixture (RED); implement the minimal rule (GREEN); add postsynaptic-only depression, transaction, directed-edge eligibility and replay regression tests; refactor without changing frozen vectors.
 - Research spike exception? NO for production source. Planning may compare candidate equations in isolated written analysis only; no production prototype or untracked code.
 
 ## 7. Required implementation
