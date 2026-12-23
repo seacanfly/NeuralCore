@@ -1244,8 +1244,7 @@ mod tests {
                 .unwrap(),
             ),
             Some(
-                HomeostasisEngine::new(HomeostasisConfig::default(), vec![target], &graph)
-                    .unwrap(),
+                HomeostasisEngine::new(HomeostasisConfig::default(), vec![target], &graph).unwrap(),
             ),
             LearningEventLog::new(16).unwrap(),
         )
