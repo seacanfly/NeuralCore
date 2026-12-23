@@ -69,7 +69,7 @@ A co-active input strengthens while an inactive input to the active target weake
 | HB-006 | two incoming edges 0.8 and 0.6; first source and target spike, second source does not; eta 0.25; max 1.0 | final weights 0.85 and 0.45; one CoActivityPotentiation and one PostOnlyDepression record; report counts are 1/1 |
 | HB-007 | weight at 0/max, invalid out-of-bound existing state | zero/max boundaries preserved; invalid initial state rejected without mutation |
 | HB-008 | non-finite/out-of-range existing weight or invalid/stale synapse | typed failure; all graph and rule state unchanged |
-| HB-009 | excitatory and inhibitory synapses; topology snapshot before/after | excitatory eligible; inhibitory unchanged; IDs/endpoints/polarity/delay/topology unchanged |
+| HB-009 | excitatory, inhibitory and self-loop synapses; topology snapshot before/after | excitatory eligible; inhibitory unchanged; a spiking self-loop strengthens; IDs/endpoints/polarity/delay/topology unchanged |
 | HB-010 | duplicate neuron IDs, wrong graph step, repeated/decreasing step | reject before mutation |
 | HB-011 | enabled -> disabled -> disabled steps -> re-enabled | no updates while disabled and no deferred activity |
 | HB-012 | same graph and fixed spike sequence replayed twice | identical same-platform weight bits and report digest |
