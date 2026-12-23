@@ -195,6 +195,23 @@ pub struct HomeostasisWeightUpdate {
     pub reason: HomeostasisUpdateReason,
 }
 
+/// One population member's accumulated unique spike count in the active window.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HomeostasisSpikeCountSnapshot {
+    pub neuron_id: NeuronId,
+    pub spike_count: u32,
+}
+
+/// Portable state of a homeostasis engine, including its partially completed window.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct HomeostasisEngineSnapshot {
+    pub config: HomeostasisConfig,
+    pub population: Vec<NeuronId>,
+    pub spike_counts: Vec<HomeostasisSpikeCountSnapshot>,
+    pub processed_calls_in_window: u32,
+    pub last_processed_step: Option<SimStep>,
+}
+
 /// Result of one successfully processed homeostasis call.
 #[derive(Debug, Clone, PartialEq)]
 pub struct HomeostasisStepReport {
@@ -274,6 +291,55 @@ impl HomeostasisEngine {
 
     pub fn last_processed_step(&self) -> Option<SimStep> {
         self.last_processed_step
+    }
+
+    pub fn snapshot(&self) -> HomeostasisEngineSnapshot {
+        HomeostasisEngineSnapshot {
+            config: self.config,
+            population: self.population.clone(),
+            spike_counts: self.population.iter().map(|neuron_id| HomeostasisSpikeCountSnapshot {
+                neuron_id: *neuron_id,
+                spike_count: self.spike_counts.get(neuron_id).copied().unwrap_or_default(),
+            }).collect(),
+            processed_calls_in_window: self.processed_calls_in_window,
+            last_processed_step: self.last_processed_step,
+        }
+    }
+
+    pub fn restore(snapshot: HomeostasisEngineSnapshot, graph: &SparseGraph) -> Result<Self, HomeostasisError> {
+        snapshot.config.validate()?;
+        if snapshot.population.is_empty()
+            || snapshot.population.windows(2).any(|pair| pair[0] >= pair[1])
+            || snapshot.processed_calls_in_window >= HOMEOSTASIS_WINDOW_STEPS
+            || snapshot.spike_counts.len() != snapshot.population.len()
+            || (snapshot.processed_calls_in_window > 0 && snapshot.last_processed_step.is_none())
+        {
+            return Err(HomeostasisError::InvalidPopulation);
+        }
+        if snapshot.last_processed_step.is_some_and(|last| {
+            last > graph.current_step() || graph.current_step().value().saturating_sub(last.value()) > 1
+        }) {
+            return Err(HomeostasisError::StepMismatch {
+                expected: graph.current_step(),
+                actual: snapshot.last_processed_step.unwrap_or(graph.current_step()),
+            });
+        }
+        let mut spike_counts = BTreeMap::new();
+        for (population_id, count) in snapshot.population.iter().zip(&snapshot.spike_counts) {
+            if count.neuron_id != *population_id || count.spike_count > snapshot.processed_calls_in_window {
+                return Err(HomeostasisError::InvalidPopulation);
+            }
+            graph.query_neuron(*population_id)?;
+            spike_counts.insert(*population_id, count.spike_count);
+        }
+        Ok(Self {
+            config: snapshot.config,
+            population: snapshot.population,
+            spike_counts,
+            processed_calls_in_window: snapshot.processed_calls_in_window,
+            last_processed_step: snapshot.last_processed_step,
+            graph_identity: Some(graph.identity_token()),
+        })
     }
 
     /// Process one complete spike set. State and graph weights commit only after
