@@ -68,7 +68,9 @@ fn combined(
         graph,
         Some(stdp()),
         Some(hebbian(hebbian_max)),
-        Some(HomeostasisEngine::new(HomeostasisConfig::default(), vec![target], graph).unwrap()),
+        Some(
+            HomeostasisEngine::new(HomeostasisConfig::default(), vec![target], graph).unwrap(),
+        ),
         LearningEventLog::default(),
     )
     .unwrap()
@@ -129,23 +131,19 @@ fn coordinator_rejects_incompatible_combined_rule_intervals() {
         &graph,
     )
     .unwrap();
-    let mut coordinator = PlasticityCoordinator::new(
+    let result = PlasticityCoordinator::new(
         PlasticityMode::Combined,
         &graph,
         Some(stdp()),
         Some(hebbian(2.0)),
         Some(homeostasis),
         LearningEventLog::default(),
-    )
-    .unwrap();
-
-    let result = coordinator.process_step(&mut graph, SimStep::ZERO, &[]);
+    );
     assert!(matches!(
         result,
         Err(PlasticityCoordinatorError::IncompatibleCombinedBounds)
     ));
     assert_eq!(graph.synapse(edge).unwrap().weight_na, 0.5);
-    assert_eq!(coordinator.event_log().events().count(), 0);
 }
 
 #[test]
