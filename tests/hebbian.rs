@@ -436,10 +436,11 @@ fn hebbian_013_engine_is_bound_to_one_graph_and_has_no_trace_snapshot_api() {
 
     let (mut second_graph, second_source, second_target, _) =
         one_edge(SynapsePolarity::Excitatory, 0.5);
+    let second_step = second_graph.current_step();
     assert!(matches!(
         engine.process_step(
             &mut second_graph,
-            second_graph.current_step(),
+            second_step,
             &[second_source, second_target]
         ),
         Err(HebbianError::GraphIdentityMismatch)
