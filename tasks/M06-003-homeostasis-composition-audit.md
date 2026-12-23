@@ -3,12 +3,12 @@
 - Task ID: M06-003
 - Owner: NeuralCore Owner (daily execution delegated to AI)
 - Assigned AI/tool: AI Technical Lead / Implementer / Verifier / Gate Manager
-- Created / updated: 2026-12-23
+- Created: 2026-12-23 / Updated: 2026-12-24
 - Milestone: M06 — Fixed-Topology Synaptic Plasticity
 - Risk level: R2
-- Status: PLANNING GATE ACCEPTED — WAITING FOR PR #70 MERGE AND POST-MERGE CHECKS
-- Baseline branch and commit: main @ 66c8d39cf09cfffc39f2c5edfe972bcd81cc0db0
-- Planning branch: plan/M06-003-design-decisions-mainbase (PR #70); implementation branch will be created from live main after planning PR merge.
+- Status: IMPLEMENTATION IN PROGRESS — PR #70 MERGED; PR #71 OPEN / DRAFT
+- Baseline branch and commit: main @ e5d303795d52d5623cbcbd644ce5d853696114db (PR #71 base)
+- Planning branch: plan/M06-003-design-decisions-mainbase (PR #70 merged); implementation branch: feature/M06-003-homeostasis-composition (PR #71).
 - PR #66: merged at fdfe3121d3de030ca379edf562bb4ad24ecc3079 (initial M06-003 planning baseline).
 - Unique durable workstream checkpoint path: workstreams/M06-003.md
 - PR #66 planning baseline merge: fdfe3121d3de030ca379edf562bb4ad24ecc3079.
@@ -58,22 +58,22 @@ Plan, specify, implement and verify activity homeostasis, deterministic composit
 
 STDP learns from the relative timing of spikes; Hebbian learning strengthens an existing connection when its endpoints co-activate. M06-003 adds a slower stabilizing controller that reacts to each neuron's recent activity rate, defines exactly how the learning rules are combined, and keeps a bounded history of which rule changed which weight and why. Four ablation modes make it possible to compare the rules independently and together.
 
-## 6. Planning investigation (not yet frozen)
+## 6. Accepted design decisions
 
-The following are proposals for Verifier review; none is accepted until Planning Gate:
+ADR-023 and the Planning Gate are ACCEPTED. The frozen design is:
 
-1. **Homeostasis policy:** preferred proposal is bounded multiplicative scaling over a fixed 10-step window, with explicit immutable sorted population; intrinsic-threshold adaptation is rejected for this milestone because graph and neuron-model ownership are separate and LIF parameters are immutable through the public API.
-2. **Candidate update formula:** (r_i = n_i/W), (f_i = operatorname{clamp}(1 + \eta_h(r^* - r_i), f_{min}, f_{max})), and (w' = operatorname{clamp}(f_i w, w_{min}, w_{max})). Freeze all constants, clamping and zero-rate semantics in ADR-023 only after reference calculations.
-3. **Composition order proposal:** STDP → Hebbian → Homeostasis at each simulation step, with homeostasis applying only at a completed activity-window boundary. The order must be confirmed against current engine state/step guards.
-4. **Failure semantics:** preferred proposal is pure per-rule proposal calculation against a deterministic weight overlay, followed by one final atomic graph batch; engine state and log commit only after graph success.
-5. **Bounded event log:** preferred default capacity 4,096 (configurable 1..=1,000,000), FIFO eviction, checked u64 sequence/dropped counters, only actual weight changes logged; state belongs in coordinator snapshot.
-6. **State recovery:** preferred proposal is SnapshotCodec schema v3 with optional plasticity DTO in the same two-slot payload; v2→v3 adds None and v1→v2→v3 preserves historical fixtures. A sidecar is not crash-atomic. Requires explicit migration fixtures and accepted M05 compatibility change.
-7. **Population contract:** current graph API does not expose a canonical complete neuron enumeration. Decide whether the engine accepts a caller-supplied immutable neuron ID set or whether a narrowly scoped graph enumeration API is justified.
-8. **Ablation:** freeze explicit STDP-only, Hebbian-only, Homeostasis-only and Combined modes with all inactive rules guaranteed not to mutate weights or hidden state.
+1. Activity homeostasis uses a fixed, explicit sorted population and ten consecutive successful processing calls per window. Target rate is 0.2 unique spikes per processed step; gain is 0.5; multiplicative factor is clamped to [0.5, 1.5]; excitatory weight bounds are [0, 2.0] nA.
+2. Composition order is STDP → Hebbian → Homeostasis. Every rule receives the same complete spike set and SimStep; later rules observe the earlier rule's staged weights.
+3. Combined mode requires the exact common interval [0,w_max]. A step is all-or-nothing: rules stage engine state and weight changes, the event log batch is validated, then one atomic graph weight batch commits.
+4. The composition uses a sparse weight overlay containing only touched synapses; a full SparseGraph clone is prohibited by the frozen O(E+P+L) complexity requirement.
+5. The typed event log has default capacity 4,096, allowed capacity 1..=1,000,000, FIFO eviction, checked u64 sequence/drop counters, deterministic rule/SynapseId ordering and actual-change-only records.
+6. SnapshotCodec v3 contains optional plasticity DTO state in the same payload; preserve the legacy v1 writer and explicit v1→v2→v3 migrations. Preflight all new variable-length arrays before typed allocation.
+7. Four immutable ablation modes are required: STDP-only, Hebbian-only, Homeostasis-only and Combined.
+8. Population IDs are caller-supplied, immutable and revalidated on every processing call; no topology mutation or intrinsic LIF parameter adaptation is introduced.
 
-## 7. Proposed reference-vector coverage (IDs not frozen)
+## 7. Frozen reference-vector coverage
 
-HC-001..039 are drafted in docs/planning/M06-003-reference-vectors.md. They cover analytic homeostasis values, window timing, population validation, transactional composition, event-log overflow, snapshot/migration, ablations and long-run determinism. MB-001..009 are drafted in docs/planning/M06-003-benchmark-spec.md. Both remain PROPOSED/UNFROZEN.
+HC-001..039 are frozen in docs/planning/M06-003-reference-vectors.md. They cover analytic homeostasis values, window timing, population validation, transactional composition, event-log overflow, snapshot/migration, ablations and long-run determinism. MB-001..009 are frozen in docs/planning/M06-003-benchmark-spec.md. The implementation must preserve these IDs, fixture definitions, tolerances and canonical test-name mappings.
 
 ## 8. Planning Gate acceptance
 
@@ -88,28 +88,39 @@ HC-001..039 are drafted in docs/planning/M06-003-reference-vectors.md. They cove
 - [x] Four ablation modes have independent reference scenarios and expected outputs.
 - [x] Self-contained planning verification guide and unique checkpoint complete; implementation-specific outputs remain reserved until implementation.
 - [x] Read-only Planning Verifier PASS WITH DISCLOSED SAME-MODEL / NO-SECOND-AGENT LIMITATION; Planning Gate decision recorded separately.
-- [ ] Final exact-head Documentation CI and Rust CI pass on Ubuntu and Windows before PR #70 merge; post-merge Rust/Documentation/Repository Backup pass before implementation branch creation.
+- [x] PR #70 planning merge and post-merge checks completed; PR #71 implementation branch is active.
 
-## 9. Implementation acceptance criteria (frozen; implementation starts after PR merge)
+## 9. Implementation acceptance criteria (frozen)
 
-- [ ] Homeostasis rate measurements and weight changes match all frozen HC vectors.
+- [ ] HC-001..039 all pass under their frozen canonical Rust test names.
 - [ ] Every weight remains finite and within the frozen [w_min, w_max] bounds.
 - [ ] STDP → Hebbian → Homeostasis order is deterministic and observable in event records.
-- [ ] Each event record identifies the exact rule, reason, step, synapse and before/after values.
-- [ ] Event-log capacity is never exceeded; oldest-event eviction and dropped count are exact.
-- [ ] Snapshot/restore resumes mid-window with identical subsequent events and weights.
+- [ ] Every event record identifies rule, reason, step, synapse and before/after values.
+- [ ] Event-log capacity is never exceeded; FIFO eviction, sequence and dropped counts are exact, including overflow rollback.
+- [ ] Snapshot/restore resumes mid-window with identical subsequent events and weights; legacy v1 bytes and v1/v2 decode/migration remain compatible.
 - [ ] STDP-only, Hebbian-only, Homeostasis-only and Combined ablation outputs match frozen references.
 - [ ] At least 10,000 deterministic updates remain finite and bounded.
-- [ ] No topology mutation; M03 scheduler and M06-001/M06-002 contracts remain intact.
-- [ ] Rust/Documentation CI pass on Ubuntu and Windows; Repository Backup passes after merge.
+- [ ] No topology mutation and no full graph clone; composition uses a sparse changed-weight overlay and one final atomic graph batch.
+- [ ] MB-001..009 complete on Ubuntu 24.04 and Windows Server 2025 with identical deterministic topology, final-weight and event-log digests; report p50/p95, throughput, per-rule counts and peak RSS without an arbitrary absolute throughput gate.
+- [ ] Exact-head Rust/Documentation CI pass on Ubuntu and Windows; post-merge Rust, Documentation and Repository Backup pass.
 
 ## 10. Tests and evidence
 
-No M06-003 production code or executable vectors exist yet. Proposed HC/MB specifications are documentation-only, not executable tests. Do not report this task as implemented or tested.
+Implementation branch: `feature/M06-003-homeostasis-composition`; PR #71 OPEN / DRAFT.
+
+Implemented source slices:
+- Homeostasis engine and HC-001..012.
+- Bounded FIFO typed event log and canonical snapshot validation.
+- PlasticityCoordinator with four modes, STDP → Hebbian → Homeostasis order, sparse weight overlay and atomic commit.
+- Engine/coordinator snapshot DTOs and SnapshotCodec v3 with v1 → v2 → v3 migration and variable-length preflight.
+- Coordinator rollback/mid-window replay tests and SnapshotCodec v3 round-trip/migration/preflight tests.
+- MB-001..009 deterministic benchmark harness; CI smoke is configured for MB-006.
+
+Latest exact PR head at task update: `6ed1a23d83c5772718d5c5f0a7bca23875f78005`. Rust CI #51432516407 is pending and Documentation CI #51432516335 is queued for that exact head. No exact-head pass is claimed. Full benchmark matrix and implementation verifier remain NOT RUN.
 
 ## 11. Manual reproduction (Owner-facing)
 
-After Planning Gate acceptance and implementation, the Owner should be able to run the exact commands in docs/verification/M06-003-homeostasis-composition-audit.md. A planning guide now exists at that path; its reserved commands are NOT RUN and it must be updated with exact implementation commit, test output and exit codes after implementation.
+The Owner can run the exact commands in docs/verification/M06-003-homeostasis-composition-audit.md from a clean clone of PR #71. The guide now names executable targets; exact-head CI and full benchmark outputs must be appended after they complete.
 
 ## 12. Risk and compatibility
 
@@ -122,18 +133,18 @@ After Planning Gate acceptance and implementation, the Owner should be able to r
 
 ## 13. Decision and authorization
 
-- Planning Gate: ACCEPTED after final exact-head Documentation CI and Rust CI PASS; see docs/gates/M06-003_PLANNING_GATE_REVIEW_2026-12-24.md.
-- Production implementation authorization: conditional on PR #70 merge and post-merge Rust/Documentation/Repository Backup PASS.
-- Current authorization: documentation-only planning PR may be finalized; create the implementation branch only after the merge and post-merge checks. Then implement frozen scope using TDD; no changes to frozen STDP/Hebbian formulas, no topology mutation, and no scope expansion.
+- Planning Gate: ACCEPTED; see docs/gates/M06-003_PLANNING_GATE_REVIEW_2026-12-24.md.
+- PR #70 planning merge and required post-merge checks are complete; production implementation is authorized on PR #71.
+- Current authorization: implement only the frozen scope. No changes to frozen STDP/Hebbian formulas, no topology mutation, no full graph clone and no scope expansion.
 - Owner approval required? NO for routine planning within the M06 roadmap; no external service, billing, credential or irreversible action is involved.
 
 ## 14. Completion report
 
-- Planning Gate: ACCEPTED; final PR-head CI is the mandatory merge precondition recorded in the Gate document.
-- Implementation Gate: NOT STARTED.
-- Production code: none in the planning PR.
-- Planning tests: static specification review only; no M06-003 executable tests or benchmarks run.
-- Next single allowed action: finalize PR #70 exact-head CI, merge it, verify post-merge Rust/Documentation/Backup, then create a fresh implementation branch from live main and begin TDD with HC-001.
+- Planning Gate: ACCEPTED and PR #70 merged.
+- Implementation Gate: NOT STARTED; implementation remains in progress on PR #71.
+- Production code: homeostasis, bounded event log, coordinator/overlay, snapshot v3 and benchmark harness are present; exact-head verification is pending.
+- Executable tests: HC-001..012 plus coordinator and snapshot slices are implemented; remaining frozen HC vectors and full MB matrix are outstanding.
+- Next single allowed action: complete exact-head CI, then continue frozen HC/MB coverage and implementation gate evidence.
 
 
 ## 15. Additional planning constraints from repository contract review
