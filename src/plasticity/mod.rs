@@ -1,8 +1,14 @@
 //! Fixed-topology synaptic plasticity primitives.
 
+mod event_log;
 mod hebbian;
 mod homeostasis;
 mod stdp;
+
+pub use event_log::{
+    LearningEvent, LearningEventDraft, LearningEventLog, LearningEventLogError,
+    LearningEventLogSnapshot, LearningEventReason, LearningRule,
+};
 
 pub use homeostasis::{
     DEFAULT_HOMEOSTASIS_FACTOR_MAX, DEFAULT_HOMEOSTASIS_FACTOR_MIN, DEFAULT_HOMEOSTASIS_GAIN,
