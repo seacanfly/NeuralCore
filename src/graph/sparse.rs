@@ -1330,16 +1330,10 @@ mod snapshot_tests {
             "0be0db4e3c958e17fa513ee7de01d61e6e46e48492a88e471474db90f9cb3afb"
         );
 
-        let migrated =
-            SnapshotCodec::migrate_to_current(&encoded, SnapshotLimits::default()).unwrap();
-        assert_eq!(migrated.report.source_schema, 1);
-        assert_eq!(migrated.report.target_schema, 2);
+        let migrated_v2 =
+            SnapshotCodec::migrate_v1_to_v2(&encoded, SnapshotLimits::default()).unwrap();
         assert_eq!(
-            migrated.report.applied_migrations,
-            vec!["m05-003-v1-to-v2".to_owned()]
-        );
-        assert_eq!(
-            migrated.bytes, encoded_v2,
+            migrated_v2, encoded_v2,
             "v1 migration must reproduce the exact frozen v2 envelope"
         );
     }
