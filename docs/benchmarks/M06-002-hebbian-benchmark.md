@@ -1,0 +1,54 @@
+# M06-002 Hebbian Benchmark Specification
+
+- Version: 0.1.0 (PROPOSED; NOT FROZEN).
+- Task: M06-002.
+- Rule candidate: ADR-022.
+- Vectors candidate: docs/benchmarks/M06-002-hebbian-reference-vectors.md.
+
+## 1. Purpose
+
+Measure deterministic Hebbian update cost as graph size, active-target density, co-activity density and incoming fan-in vary. The benchmark is informational; it is not a hardware-independent latency SLA.
+
+## 2. Candidate frozen fixtures
+
+| Fixture | Neurons | Directed excitatory synapses | In-degree | Warm-up steps | Measured steps |
+|---|---:|---:|---:|---:|---:|
+| H1 | 100 | 1,000 | 10 | 5 | 100 |
+| H2 | 1,000 | 10,000 | 10 | 5 | 100 |
+| H3 | 10,000 | 100,000 | 10 | 5 | 100 |
+
+Candidate topology: deterministic directed regular graph; each target receives 10 unique source edges selected by fixed modular offsets. No self-loop unless a separate self-loop fixture is added. Each fixture must have a canonical input serialization and SHA-256 hash.
+
+Candidate activity dimensions:
+- active target fraction: 1%, 10%, 50%;
+- co-active incoming-source fraction: 0%, 25%, 50%, 100%;
+- deterministic seed: 0x48454242;
+- two identical executions per fixture for replay digest verification.
+
+The final fixture generator, hashes and event counts must be frozen before implementation.
+
+## 3. Required measurements
+
+- OS, architecture, CPU model, total RAM, Rust toolchain and Cargo versions.
+- Fixture ID, neuron/synapse counts, in-degree, activity fractions, seed, canonical fixture SHA-256 and topology SHA-256.
+- Warm-up and measured step counts.
+- p50 and p95 step duration.
+- Measured wall-clock duration and co-activity events per second.
+- Number of candidate weight changes, normalization passes and normalized incoming edges.
+- Final topology digest and final weight-state SHA-256.
+- Same-platform replay digest equality.
+- Peak working-set memory where supported; otherwise explicitly unavailable.
+
+## 4. Acceptance
+
+- All fixture input hashes and event counts match frozen constants.
+- Repeated runs produce identical final-state and topology digests on the same platform.
+- Ubuntu 24.04 and Windows 2025 final-state digests match for the frozen numeric fixtures (using pre-frozen tolerance or canonical quantization rules).
+- No benchmark may silently skip a fixture or report zero throughput as a pass when the measured workload is empty; empty-activity fixtures are controls and must be labelled separately.
+- Timing values are informational and must not be used to claim a performance improvement without a same-machine baseline.
+
+## 5. Candidate exact command
+
+`cargo bench --bench hebbian_baseline --locked`
+
+The benchmark target and command do not exist until implementation is authorized.
