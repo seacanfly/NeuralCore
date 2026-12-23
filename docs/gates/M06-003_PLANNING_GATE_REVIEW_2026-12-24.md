@@ -37,7 +37,7 @@ Read-only design review: **PASS WITH DISCLOSED SAME-MODEL / NO-SECOND-AGENT LIMI
 - [x] HC-001..039 values, expected behavior and canonical test names frozen.
 - [x] MB-001..009 deterministic workloads and measurement/complexity/memory protocol frozen.
 - [x] Four ablation modes and independent behavior requirements frozen.
-- [x] Self-contained planning verification guide and unique checkpoint complete.
+- [x] Self-contained planning verification guide and unique checkpoint complete; reserved Linux and PowerShell command sequences include immediate exit-code checks.
 - [x] Read-only Planning Verifier PASS with execution-independence limitation disclosed.
 - [ ] Final exact-head Documentation CI and Rust CI PASS on Ubuntu and Windows (mandatory merge precondition; see PR #70 checks).
 
