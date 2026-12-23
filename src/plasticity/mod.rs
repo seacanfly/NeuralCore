@@ -7,7 +7,9 @@ mod homeostasis;
 mod stdp;
 
 pub use coordinator::{
-    PlasticityCoordinator, PlasticityCoordinatorError, PlasticityCoordinatorSnapshot, PlasticityMode, PlasticityStepReport, PLASTICITY_COORDINATOR_SNAPSHOT_SCHEMA_VERSION,
+    PLASTICITY_COORDINATOR_SNAPSHOT_SCHEMA_VERSION, PlasticityCoordinator,
+    PlasticityCoordinatorError, PlasticityCoordinatorSnapshot, PlasticityMode,
+    PlasticityStepReport,
 };
 
 pub use event_log::{
@@ -19,13 +21,14 @@ pub use homeostasis::{
     DEFAULT_HOMEOSTASIS_FACTOR_MAX, DEFAULT_HOMEOSTASIS_FACTOR_MIN, DEFAULT_HOMEOSTASIS_GAIN,
     DEFAULT_HOMEOSTASIS_WEIGHT_MAX_NA, DEFAULT_LEARNING_EVENT_LOG_CAPACITY,
     DEFAULT_TARGET_RATE_PER_STEP, HOMEOSTASIS_WINDOW_STEPS, HomeostasisConfig, HomeostasisEngine,
-    HomeostasisEngineSnapshot, HomeostasisSpikeCountSnapshot, HomeostasisError, HomeostasisStepReport, HomeostasisUpdateReason, HomeostasisWeightUpdate,
+    HomeostasisEngineSnapshot, HomeostasisError, HomeostasisSpikeCountSnapshot,
+    HomeostasisStepReport, HomeostasisUpdateReason, HomeostasisWeightUpdate,
     LearningEventLogConfig, MAX_LEARNING_EVENT_LOG_CAPACITY,
 };
 
 pub use hebbian::{
-    HebbianConfig, HebbianEngine, HebbianEngineSnapshot, HebbianError, HebbianStepReport, HebbianUpdateReason,
-    HebbianWeightUpdate,
+    HebbianConfig, HebbianEngine, HebbianEngineSnapshot, HebbianError, HebbianStepReport,
+    HebbianUpdateReason, HebbianWeightUpdate,
 };
 
 pub use stdp::{
