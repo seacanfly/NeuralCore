@@ -363,8 +363,13 @@ fn fail_after_stdp_proposal_for_test(
     if let Some(engine) = staged_stdp.as_mut() {
         engine.process_step_with_overlay(graph, &mut overlay, step, spikes)?;
     }
-    assert!(!overlay.updates().is_empty(), "STDP proposal must be prepared");
-    Err(PlasticityCoordinatorError::Hebbian(HebbianError::InvalidConfig))
+    assert!(
+        !overlay.updates().is_empty(),
+        "STDP proposal must be prepared"
+    );
+    Err(PlasticityCoordinatorError::Hebbian(
+        HebbianError::InvalidConfig,
+    ))
 }
 
 #[cfg(test)]
@@ -383,7 +388,10 @@ fn fail_final_graph_batch_for_test(
     )?;
     let mut overlay = SynapseWeightOverlay::default();
     let mut staged_stdp = coordinator.stdp.as_ref().map(StdpEngine::staged_clone);
-    let mut staged_hebbian = coordinator.hebbian.as_ref().map(HebbianEngine::staged_clone);
+    let mut staged_hebbian = coordinator
+        .hebbian
+        .as_ref()
+        .map(HebbianEngine::staged_clone);
     let mut staged_homeostasis = coordinator
         .homeostasis
         .as_ref()
@@ -402,9 +410,12 @@ fn fail_final_graph_batch_for_test(
     }
 
     let update = stdp_report
-        .and_then(|report| report.weight_updates.into_iter().find(|update| {
-            update.old_weight_na != update.new_weight_na
-        }))
+        .and_then(|report| {
+            report
+                .weight_updates
+                .into_iter()
+                .find(|update| update.old_weight_na != update.new_weight_na)
+        })
         .ok_or(PlasticityCoordinatorError::InvalidModeConfiguration)?;
     let draft = LearningEventDraft {
         rule: LearningRule::Stdp,
@@ -459,14 +470,19 @@ fn validate_combined_bounds(
     Ok(())
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::domain::SynapsePolarity;
     use crate::plasticity::{HebbianConfig, HomeostasisConfig, StdpConfig};
 
-    fn fixture() -> (SparseGraph, NeuronId, NeuronId, SynapseId, PlasticityCoordinator) {
+    fn fixture() -> (
+        SparseGraph,
+        NeuronId,
+        NeuronId,
+        SynapseId,
+        PlasticityCoordinator,
+    ) {
         let mut graph = SparseGraph::new();
         let source = graph.add_neuron().unwrap();
         let target = graph.add_neuron().unwrap();
@@ -487,13 +503,15 @@ mod tests {
                 })
                 .unwrap(),
             ),
-            Some(HebbianEngine::new(HebbianConfig {
-                eta: 0.1,
-                w_max_na: 2.0,
-            }).unwrap()),
             Some(
-                HomeostasisEngine::new(HomeostasisConfig::default(), vec![target], &graph)
-                    .unwrap(),
+                HebbianEngine::new(HebbianConfig {
+                    eta: 0.1,
+                    w_max_na: 2.0,
+                })
+                .unwrap(),
+            ),
+            Some(
+                HomeostasisEngine::new(HomeostasisConfig::default(), vec![target], &graph).unwrap(),
             ),
             LearningEventLog::new(16).unwrap(),
         )
@@ -520,16 +538,14 @@ mod tests {
         let before_weight = graph.synapse(edge).unwrap().weight_na;
         let before_revision = graph.mutation_revision();
 
-        let result = fail_after_stdp_proposal_for_test(
-            &mut coordinator,
-            &graph,
-            SimStep::new(1),
-            &[target],
-        );
+        let result =
+            fail_after_stdp_proposal_for_test(&mut coordinator, &graph, SimStep::new(1), &[target]);
 
         assert!(matches!(
             result,
-            Err(PlasticityCoordinatorError::Hebbian(HebbianError::InvalidConfig))
+            Err(PlasticityCoordinatorError::Hebbian(
+                HebbianError::InvalidConfig
+            ))
         ));
         assert_eq!(coordinator.snapshot(), before_state);
         assert_eq!(graph.synapse(edge).unwrap().weight_na, before_weight);
@@ -553,7 +569,9 @@ mod tests {
 
         assert!(matches!(
             result,
-            Err(PlasticityCoordinatorError::Graph(GraphError::StaleSynapseId(_)))
+            Err(PlasticityCoordinatorError::Graph(
+                GraphError::StaleSynapseId(_)
+            ))
         ));
         assert_eq!(coordinator.snapshot(), before_state);
         assert_eq!(graph.synapse(edge).unwrap().weight_na, before_weight);
