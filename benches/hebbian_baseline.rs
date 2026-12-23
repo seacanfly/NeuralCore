@@ -17,7 +17,6 @@ struct Fixture {
     graph: SparseGraph,
     neurons: Vec<neuralcore::NeuronId>,
     spikes_by_step: Vec<Vec<neuralcore::NeuronId>>,
-    density_percent: usize,
     synapse_count: usize,
     input_bytes: usize,
     spike_events: usize,
@@ -45,6 +44,11 @@ fn main() -> Result<(), Box<dyn Error>> {
         "os={} arch={} cpu_model=unavailable total_ram_bytes=unavailable",
         std::env::consts::OS,
         std::env::consts::ARCH
+    );
+    println!(
+        "cpu_model={} total_ram_bytes={}",
+        cpu_model(),
+        total_ram_bytes().map_or_else(|| "unavailable".to_owned(), |bytes| bytes.to_string())
     );
     println!("rustc={} cargo={}", command_version("rustc"), command_version("cargo"));
     println!("seed={SEED} warmup_steps={WARMUP_STEPS} measured_steps={MEASURED_STEPS}");
@@ -117,7 +121,6 @@ fn main() -> Result<(), Box<dyn Error>> {
 fn build_fixture(
     neuron_count: usize,
     fan_in: usize,
-    density_percent: usize,
 ) -> Result<Fixture, Box<dyn Error>> {
     if fan_in >= neuron_count {
         return Err(std::io::Error::other("fan-in must be smaller than neuron count").into());
@@ -205,7 +208,6 @@ fn build_fixture(
         graph,
         neurons,
         spikes_by_step,
-        density_percent,
         synapse_count,
         input_bytes,
         spike_events,
@@ -337,6 +339,81 @@ fn hex_digest(bytes: &[u8]) -> String {
         let _ = write!(output, "{byte:02x}");
     }
     output
+}
+
+fn cpu_model() -> String {
+    #[cfg(target_os = "linux")]
+    {
+        if let Ok(contents) = std::fs::read_to_string("/proc/cpuinfo") {
+            if let Some(model) = contents.lines().find_map(|line| {
+                line.strip_prefix("model name")
+                    .and_then(|value| value.split_once(':').map(|(_, value)| value.trim()))
+            }) {
+                return model.to_owned();
+            }
+        }
+    }
+    #[cfg(target_os = "windows")]
+    {
+        if let Ok(output) = std::process::Command::new("powershell")
+            .args(["-NoProfile", "-Command", "(Get-CimInstance Win32_Processor | Select-Object -First 1 -ExpandProperty Name)"])
+            .output()
+            && output.status.success()
+        {
+            let value = String::from_utf8_lossy(&output.stdout).trim().to_owned();
+            if !value.is_empty() {
+                return value;
+            }
+        }
+    }
+    #[cfg(target_os = "macos")]
+    {
+        if let Ok(output) = std::process::Command::new("sysctl")
+            .args(["-n", "machdep.cpu.brand_string"])
+            .output()
+            && output.status.success()
+        {
+            return String::from_utf8_lossy(&output.stdout).trim().to_owned();
+        }
+    }
+    "unavailable".to_owned()
+}
+
+fn total_ram_bytes() -> Option<u64> {
+    #[cfg(target_os = "linux")]
+    {
+        let contents = std::fs::read_to_string("/proc/meminfo").ok()?;
+        let kib = contents.lines().find_map(|line| {
+            line.strip_prefix("MemTotal:")
+                .and_then(|value| value.split_whitespace().next())
+                .and_then(|value| value.parse::<u64>().ok())
+        })?;
+        return kib.checked_mul(1024);
+    }
+    #[cfg(target_os = "windows")]
+    {
+        let output = std::process::Command::new("powershell")
+            .args(["-NoProfile", "-Command", "(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory"])
+            .output()
+            .ok()?;
+        if !output.status.success() {
+            return None;
+        }
+        return String::from_utf8_lossy(&output.stdout).trim().parse().ok();
+    }
+    #[cfg(target_os = "macos")]
+    {
+        let output = std::process::Command::new("sysctl")
+            .args(["-n", "hw.memsize"])
+            .output()
+            .ok()?;
+        if !output.status.success() {
+            return None;
+        }
+        return String::from_utf8_lossy(&output.stdout).trim().parse().ok();
+    }
+    #[allow(unreachable_code)]
+    None
 }
 
 fn command_version(command: &str) -> String {
