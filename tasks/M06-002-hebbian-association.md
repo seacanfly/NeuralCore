@@ -6,7 +6,7 @@
 - Created / updated: 2026-12-23
 - Milestone: M06 — Fixed-Topology Synaptic Plasticity
 - Risk level: R2
-- Status: PROPOSED (planning only)
+- Status: READY (Planning Gate ACCEPTED; implementation not started)
 - Baseline branch and commit: main @ 327d6e275e76b714b71babdeb57d242da101ca01
 - Working branch/worktree: plan/M06-002-hebbian-association (remote branch; no local worktree)
 - Unique durable workstream checkpoint path: workstreams/M06-002.md
@@ -66,13 +66,13 @@ Implementation phase, only after Planning Gate ACCEPTED:
 - M06-001 STDP implementation: merged to main at 327d6e275e76b714b71babdeb57d242da101ca01; exact-head PR Rust and Documentation CI passed. Post-merge Rust CI #51326148705, Documentation CI #51326148578 and Repository Backup #51326148507 all PASS on the merge commit.
 - Initial unique checkpoint created and pushed: workstreams/M06-002.md.
 - Required planning deliverables: ADR-022, reference vectors, benchmark specification, self-contained verification guide, Planning Verifier and Planning Gate.
-- Production source changes remain locked until Planning Gate ACCEPTED.
+- Planning Gate is ACCEPTED; production source changes remain locked until PR #64 is merged and post-merge Rust CI, Documentation CI and Repository Backup all PASS.
 
 ## 5. Owner-facing feature explanation (plain language)
 
 - The only progress row lives in docs/FEATURE_VERIFICATION_CATALOG.md.
 - Complete self-contained operation guide path: docs/verification/M06-002-hebbian.md.
-- This feature will apply a binary Oja-style rule to incoming excitatory synapses when the postsynaptic neuron spikes: co-active inputs strengthen toward the maximum, inactive inputs to that active target weaken, and source-only activity does not update weights.
+- This feature applies a binary Oja-style rule to incoming excitatory synapses when the postsynaptic neuron spikes: co-active inputs strengthen toward the maximum, inactive inputs to that active target weaken, and source-only activity does not update weights.
 - The tests will demonstrate exactly which co-activity patterns change a weight, which do not, how Oja-style postsynaptic normalization and bounds behave, and that a no-learning control remains unchanged.
 - It does not understand concepts or determine whether two signals are semantically related; it only implements a measurable local association rule.
 
@@ -115,7 +115,19 @@ The exact formulas, parameter values, reference numbers, tolerances and final te
 10. Public API docs and a self-contained Owner verification guide.
 
 
-## 8. Acceptance criteria (freeze before implementation)
+## 8. Planning Gate acceptance
+
+- [x] M03, M05 and M06-001 dependencies are accepted/merged.
+- [x] ADR-022 accepted with binary Oja-style update, excitatory-only eligibility, post-only depression, bounds, graph transaction and report semantics.
+- [x] HB-001..015 vectors frozen as Version 1.0.0 with analytic expected values and executable test mapping.
+- [x] Nine deterministic benchmark fixtures frozen as Version 1.0.0 with canonical serialization, input hashes and event counts.
+- [x] Owner verification guide contains the required self-contained sections, safe clone handling, toolchain, working directory, commands and exit-code instructions.
+- [x] Read-only Planning Verifier PASS WITH PROCESS LIMITATION; no independent second agent was available and this is disclosed.
+- [x] No production source changes are included in PR #64.
+- [ ] PR #64 latest exact-head Rust CI and Documentation CI pass on Ubuntu and Windows; verify before marking Ready/merging.
+- [ ] PR #64 squash merge and post-merge main Rust CI, Documentation CI and Repository Backup all PASS before implementation starts.
+
+## 9. Implementation acceptance criteria
 
 - [ ] ADR-022 freezes the mathematical update, co-activity timing, Oja update, weight bounds and report semantics, disable semantics and graph transaction contract.
 - [ ] HB reference vectors provide analytic expected values and map every mandatory vector to executable tests.
@@ -133,43 +145,43 @@ The exact formulas, parameter values, reference numbers, tolerances and final te
 - [ ] Read-only Implementation Verifier PASS and Implementation Gate ACCEPTED before merge.
 - [ ] PR merge is followed by main Rust CI, Documentation CI and Repository Backup PASS.
 
-## 9. Tests and evidence
+## 10. Tests and evidence
 
 | Test ID / command | Test purpose | Expected result | Actual result / PASS-FAIL-NOT RUN | Environment / exact commit / evidence |
 |---|---|---|---|---|
-| Planning analysis only | Compare Hebbian candidate semantics and interactions with M06-001 | Frozen ADR/vector decision | IN PROGRESS | plan/M06-002-hebbian-association |
+| Planning analysis only | Compare Hebbian candidate semantics and interactions with M06-001 | Frozen ADR/vector decision | PASS (Planning Gate ACCEPTED) | plan/M06-002-hebbian-association |
 | cargo test --test hebbian | Hebbian unit/integration suite | All frozen vectors pass | NOT RUN | Source implementation not authorized |
 | cargo bench --bench hebbian_baseline --locked | Deterministic benchmark | All frozen fixtures/digests pass | NOT RUN | Source implementation not authorized |
 
-## 10. Manual reproduction (Owner-facing)
+## 11. Manual reproduction (Owner-facing)
 
-- Full prerequisites, versions, Repository, branch, working directory, exact commands, expected outputs and safe existing-clone handling are recorded in docs/verification/M06-002-hebbian.md; the guide remains planning-only until implementation is merged.
+- Full prerequisites, versions, Repository, branch, working directory, exact commands, expected outputs and safe existing-clone handling are recorded in docs/verification/M06-002-hebbian.md; the guide becomes executable after implementation is merged.
 - Current planning-only state: no feature command exists yet; do not attempt to run a non-existent Hebbian engine.
 
-## 11. Risk and compatibility
+## 12. Risk and compatibility
 
-- Public API/schema impact: proposed new independent public Hebbian API; exact names and DTO fields pending ADR.
+- Public API/schema impact: accepted new independent Hebbian API (HebbianConfig, HebbianEngine, HebbianStepReport, HebbianWeightUpdate, HebbianUpdateReason); no snapshot DTO.
 - Dependency impact: no new crate expected; any dependency requires a separate justification and review.
-- Persistence/migration impact: no M05 wire-byte change; snapshot DTO only if needed and separately versioned.
-- Performance/resource impact: must avoid accidental O(all-synapses) work unless normalization semantics require it and benchmark evidence justifies it.
+- Persistence/migration impact: no M05 wire-byte change; no per-synapse trace or snapshot DTO in this memoryless rule.
+- Performance/resource impact: work is proportional to incoming excitatory edges of active targets; no global all-synapses scan.
 - Security/privacy impact: no external input or network behavior; reject non-finite values and stale IDs.
 - Rollback plan: remove the independent Hebbian module and exports through a normal revert PR; do not alter STDP behavior or persisted bytes.
 
-## 12. Decision and authorization
+## 13. Decision and authorization
 
-- AI Technical Lead decision: PROPOSED; binary Oja candidate reviewed, final Planning Gate pending exact-head Documentation CI and Gate record.
+- AI Technical Lead decision: ACCEPTED; Planning Gate recorded in docs/gates/M06-002_PLANNING_GATE_REVIEW_2026-12-23.md.
 - AI Verifier: PASS WITH PROCESS LIMITATION; docs/gates/M06-002_PLANNING_VERIFIER_REVIEW_2026-12-23.md (same-model read-only review; no independent second agent available).
-- Owner authorization required? NO. Routine delegated planning and implementation are authorized; production implementation is still gated by Planning Gate.
+- Owner authorization required? NO. Routine delegated implementation is authorized; start only after PR #64 merge and post-merge Rust/Documentation/Backup PASS.
 
-## 13. Completion report
+## 14. Completion report
 
 - Update only the M06 Hebbian feature row in docs/FEATURE_VERIFICATION_CATALOG.md.
 - Update docs/verification/M06-002-hebbian.md.
 - Changed paths: planning files only until Planning Gate.
 - Commit hash: pending.
 - Tests run and results: pending.
-- Known limitations: no semantic inference; no homeostasis or rule composition; no production implementation before Planning Gate.
+- Known limitations: no semantic inference; no homeostasis or rule composition; no production implementation before PR #64 merge and post-merge CI PASS.
 - Ledger/status files updated: YES (PROJECT_LEDGER.md and docs/FEATURE_VERIFICATION_CATALOG.md updated on planning branch).
-- Gate review required: YES.
-- Workstream checkpoint updated and pushed: YES (latest checkpoint commit to be refreshed after final planning slice).
-- Exact last durable checkpoint commit: 2cddeef9c4ba3da9923e3b6d76cd4f4d7a9bd2f2.
+- Gate review required: Planning Gate ACCEPTED; Implementation Gate required before implementation merge.
+- Workstream checkpoint updated and pushed: YES (refresh after final CI/PR metadata update).
+- Exact last durable checkpoint commit: refresh from workstreams/M06-002.md after final CI/PR metadata update.
