@@ -2473,7 +2473,6 @@ mod tests {
     }
 
 
-
     #[test]
     fn hc_035_preserves_v1_writer_and_v1_v2_v3_snapshot_migration() {
         let config = CoreConfig::new("hc-035-compatibility").unwrap();
@@ -2487,22 +2486,20 @@ mod tests {
 
         let legacy_v1 = SnapshotCodec::encode(&config, &graph, &models, 42).unwrap();
         assert_eq!(read_u16(&legacy_v1, 12), SCHEMA_VERSION_V1);
-        let current_v3 =
-            SnapshotCodec::encode_current(&config, &graph, &models, 42).unwrap();
+        let current_v3 = SnapshotCodec::encode_current(&config, &graph, &models, 42).unwrap();
         assert_eq!(read_u16(&current_v3, 12), SCHEMA_VERSION_CURRENT);
-        assert!(SnapshotCodec::decode(&current_v3)
-            .unwrap()
-            .plasticity
-            .is_none());
+        assert!(
+            SnapshotCodec::decode(&current_v3)
+                .unwrap()
+                .plasticity
+                .is_none()
+        );
 
         let migrated_v1 =
             SnapshotCodec::migrate_to_current(&legacy_v1, SnapshotLimits::default()).unwrap();
         assert_eq!(
             migrated_v1.report.applied_migrations,
-            vec![
-                "m05-003-v1-to-v2".to_owned(),
-                "m06-003-v2-to-v3".to_owned()
-            ]
+            vec!["m05-003-v1-to-v2".to_owned(), "m06-003-v2-to-v3".to_owned()]
         );
         let legacy_network = SnapshotCodec::decode(&legacy_v1).unwrap();
         let migrated_network = SnapshotCodec::decode(&migrated_v1.bytes).unwrap();
@@ -2535,27 +2532,29 @@ mod tests {
         let config = CoreConfig::new("hc-039-payload-bound").unwrap();
         let mut graph = SparseGraph::new();
         let neuron = graph.add_neuron().unwrap();
-        let homeostasis = HomeostasisEngine::new(
-            HomeostasisConfig::default(),
-            vec![neuron],
-            &graph,
-        )
-        .unwrap();
+        let homeostasis =
+            HomeostasisEngine::new(HomeostasisConfig::default(), vec![neuron], &graph).unwrap();
         let coordinator = PlasticityCoordinator::new(
             PlasticityMode::Combined,
             &graph,
-            Some(StdpEngine::new(StdpConfig {
-                a_plus_na: 0.1,
-                a_minus_na: 0.1,
-                tau_pre_steps: 10.0,
-                tau_post_steps: 10.0,
-                w_min_na: 0.0,
-                w_max_na: 2.0,
-            }).unwrap()),
-            Some(HebbianEngine::new(HebbianConfig {
-                eta: 0.1,
-                w_max_na: 2.0,
-            }).unwrap()),
+            Some(
+                StdpEngine::new(StdpConfig {
+                    a_plus_na: 0.1,
+                    a_minus_na: 0.1,
+                    tau_pre_steps: 10.0,
+                    tau_post_steps: 10.0,
+                    w_min_na: 0.0,
+                    w_max_na: 2.0,
+                })
+                .unwrap(),
+            ),
+            Some(
+                HebbianEngine::new(HebbianConfig {
+                    eta: 0.1,
+                    w_max_na: 2.0,
+                })
+                .unwrap(),
+            ),
             Some(homeostasis),
             LearningEventLog::new(MAX_LEARNING_EVENT_LOG_CAPACITY).unwrap(),
         )
