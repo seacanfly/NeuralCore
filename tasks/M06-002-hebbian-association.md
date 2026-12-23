@@ -184,4 +184,4 @@ The exact formulas, parameter values, reference numbers, tolerances and final te
 - Ledger/status files updated: YES (PROJECT_LEDGER.md and docs/FEATURE_VERIFICATION_CATALOG.md updated on planning branch).
 - Gate review required: Planning Gate ACCEPTED; Implementation Gate required before implementation merge.
 - Workstream checkpoint updated and pushed: YES (refresh after final CI/PR metadata update).
-- Exact last durable checkpoint commit: refresh from workstreams/M06-002.md after final CI/PR metadata update.
+- Exact last durable checkpoint commit: 3118271fe20628df3cbdc4cdc4133515d9dcf8cf.
