@@ -176,7 +176,6 @@ impl LearningEventLogConfig {
     }
 }
 
-
 /// Reason for an actual homeostatic synaptic weight change.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HomeostasisUpdateReason {
