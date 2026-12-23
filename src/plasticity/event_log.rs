@@ -349,8 +349,10 @@ mod tests {
     #[test]
     fn event_log_capacity_one_and_snapshot_round_trip() {
         let mut log = LearningEventLog::new(1).unwrap();
-        log.append_batch(SimStep::ZERO, &[draft(LearningRule::Stdp, 1)]).unwrap();
-        log.append_batch(SimStep::new(1), &[draft(LearningRule::Hebbian, 2)]).unwrap();
+        log.append_batch(SimStep::ZERO, &[draft(LearningRule::Stdp, 1)])
+            .unwrap();
+        log.append_batch(SimStep::new(1), &[draft(LearningRule::Hebbian, 2)])
+            .unwrap();
         let restored = LearningEventLog::from_snapshot(log.snapshot()).unwrap();
         assert_eq!(restored, log);
         assert_eq!(restored.events().next().unwrap().sequence, 2);
