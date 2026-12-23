@@ -126,4 +126,4 @@ No GUI, network service or external account is required. No owner manual test is
 - Population IDs are revalidated each step; a same-graph neuron removal/slot reuse must fail closed.
 - Multiplicative scaling cannot revive zero-weight edges; this limitation has an explicit vector.
 - SnapshotCodec v3 must preserve the legacy v1 encoder and both v1→v2→v3 migration steps, and preflight all new variable-length DTO arrays before typed allocation.
-- All commands in this document remain NOT RUN until the implementation branch exists; reserved targets are not current executable commands.
+- The commands in this document are executable on PR #71. Full MB-001..009 matrix and final exact-head test outputs remain pending; record their actual exit codes and logs in the task brief.
