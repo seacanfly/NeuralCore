@@ -1206,8 +1206,8 @@ mod tests {
         let report = store.migrate_to_current().unwrap().unwrap();
         assert_eq!(report.source_generation, 7);
         assert_eq!(report.committed_generation, 8);
-        assert_eq!(report.source_schema, 2);
-        assert_eq!(report.target_schema, 3);
+        assert_eq!(report.migration.source_schema, 2);
+        assert_eq!(report.migration.target_schema, 3);
         assert_eq!(report.source_slot, SnapshotSlot::A);
         assert_eq!(report.committed_slot, SnapshotSlot::B);
         assert_eq!(
