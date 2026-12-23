@@ -1,6 +1,5 @@
 use neuralcore::{
-    HebbianConfig, HebbianEngine, HebbianError, HebbianUpdateReason, SparseGraph,
-    SynapsePolarity,
+    HebbianConfig, HebbianEngine, HebbianError, HebbianUpdateReason, SparseGraph, SynapsePolarity,
 };
 
 fn config() -> HebbianConfig {
@@ -96,8 +95,7 @@ fn hebbian_001_validates_finite_config_and_parameter_boundaries() {
 
 #[test]
 fn hebbian_002_same_step_coactivity_potentiates_existing_excitatory_edge() {
-    let (mut graph, source, target, edge) =
-        one_edge(SynapsePolarity::Excitatory, 0.5);
+    let (mut graph, source, target, edge) = one_edge(SynapsePolarity::Excitatory, 0.5);
     let mut engine = HebbianEngine::new(config()).unwrap();
 
     let report = tick(&mut engine, &mut graph, &[target, source]);
