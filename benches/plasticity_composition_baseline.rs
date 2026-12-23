@@ -596,13 +596,12 @@ fn command_version(program: &str) -> String {
 fn cpu_model() -> String {
     #[cfg(target_os = "linux")]
     {
-        if let Ok(contents) = std::fs::read_to_string("/proc/cpuinfo") {
-            if let Some(value) = contents
+        if let Ok(contents) = std::fs::read_to_string("/proc/cpuinfo")
+            && let Some(value) = contents
                 .lines()
                 .find_map(|line| line.strip_prefix("model name\t: "))
-            {
-                return value.to_owned();
-            }
+        {
+            return value.to_owned();
         }
     }
     #[cfg(windows)]
