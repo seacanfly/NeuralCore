@@ -18,11 +18,13 @@ use crate::domain::{CoreConfig, LifParameters, NeuronId, NeuronState};
 use crate::graph::IdSnapshot;
 use crate::graph::{GraphSnapshotError, SparseGraph, SparseGraphSnapshot};
 use crate::neuron::LifNeuron;
+use crate::plasticity::{PlasticityCoordinator, PlasticityCoordinatorSnapshot};
 
 const MAGIC: [u8; 10] = *b"NCORE\0SNAP";
 const FORMAT_VERSION: u16 = 1;
 const SCHEMA_VERSION_V1: u16 = 1;
-const SCHEMA_VERSION_CURRENT: u16 = 2;
+const SCHEMA_VERSION_V2: u16 = 2;
+const SCHEMA_VERSION_CURRENT: u16 = 3;
 const HEADER_LEN: usize = 10 + 2 + 2 + 8 + 8 + 32;
 
 #[derive(Debug)]
@@ -171,6 +173,7 @@ pub struct RestoredNetwork {
     pub config: CoreConfig,
     pub graph: SparseGraph,
     pub lif_neurons: BTreeMap<NeuronId, LifNeuron>,
+    pub plasticity: Option<PlasticityCoordinator>,
 }
 
 #[derive(Debug, Default, Clone, Copy)]
@@ -250,6 +253,15 @@ struct LifModelStateV2 {
     state: NeuronStateSnapshot,
 }
 
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SnapshotPayloadV3 {
+    core_instance_name: String,
+    graph: SparseGraphSnapshot,
+    neuron_models: Vec<NeuronModelSnapshotV2>,
+    plasticity: Option<PlasticityCoordinatorSnapshot>,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct MigrationStep {
     source_schema: u16,
@@ -258,11 +270,10 @@ struct MigrationStep {
 }
 
 const MAX_MIGRATION_STEPS: usize = 8;
-const MIGRATION_STEPS: [MigrationStep; 1] = [MigrationStep {
-    source_schema: SCHEMA_VERSION_V1,
-    target_schema: SCHEMA_VERSION_CURRENT,
-    id: "m05-003-v1-to-v2",
-}];
+const MIGRATION_STEPS: [MigrationStep; 2] = [
+    MigrationStep { source_schema: SCHEMA_VERSION_V1, target_schema: SCHEMA_VERSION_V2, id: "m05-003-v1-to-v2" },
+    MigrationStep { source_schema: SCHEMA_VERSION_V2, target_schema: SCHEMA_VERSION_CURRENT, id: "m06-003-v2-to-v3" },
+];
 
 fn validate_migration_registry(steps: &[MigrationStep]) -> Result<(), SnapshotError> {
     let mut sources = Vec::new();
@@ -534,6 +545,106 @@ impl SnapshotCodec {
         generation: u64,
         limits: SnapshotLimits,
     ) -> Result<Vec<u8>, SnapshotError> {
+        Self::encode_current_with_plasticity_and_limits(config, graph, lif_neurons, generation, None, limits)
+    }
+
+    pub fn encode_current_with_plasticity(
+        config: &CoreConfig,
+        graph: &SparseGraph,
+        lif_neurons: &BTreeMap<NeuronId, LifNeuron>,
+        generation: u64,
+        plasticity: Option<&PlasticityCoordinator>,
+    ) -> Result<Vec<u8>, SnapshotError> {
+        Self::encode_current_with_plasticity_and_limits(
+            config, graph, lif_neurons, generation, plasticity, SnapshotLimits::default(),
+        )
+    }
+
+    pub fn encode_current_with_plasticity_and_limits(
+        config: &CoreConfig,
+        graph: &SparseGraph,
+        lif_neurons: &BTreeMap<NeuronId, LifNeuron>,
+        generation: u64,
+        plasticity: Option<&PlasticityCoordinator>,
+        limits: SnapshotLimits,
+    ) -> Result<Vec<u8>, SnapshotError> {
+        limits.validate()?;
+        if generation == 0 {
+            return Err(SnapshotError::InvalidGeneration);
+        }
+        let (
+            neuron_count,
+            synapse_count,
+            pending_event_count,
+            neuron_allocator_slots,
+            synapse_allocator_slots,
+        ) = graph.snapshot_counts();
+        if neuron_count > limits.max_neurons {
+            return Err(SnapshotError::ResourceLimitExceeded("neuron count"));
+        }
+        if synapse_count > limits.max_synapses {
+            return Err(SnapshotError::ResourceLimitExceeded("synapse count"));
+        }
+        if pending_event_count > limits.max_pending_events {
+            return Err(SnapshotError::ResourceLimitExceeded("pending event count"));
+        }
+        if neuron_allocator_slots > limits.max_neurons {
+            return Err(SnapshotError::ResourceLimitExceeded(
+                "neuron allocator slot count",
+            ));
+        }
+        if synapse_allocator_slots > limits.max_synapses {
+            return Err(SnapshotError::ResourceLimitExceeded(
+                "synapse allocator slot count",
+            ));
+        }
+        let graph_snapshot = graph.snapshot()?;
+        if lif_neurons.len() > limits.max_lif_models {
+            return Err(SnapshotError::ResourceLimitExceeded("neuron model count"));
+        }
+        let mut model_records = Vec::with_capacity(lif_neurons.len());
+        for (neuron_id, model) in lif_neurons {
+            if graph.query_neuron(*neuron_id).is_err() {
+                return Err(SnapshotError::InvalidModelReference);
+            }
+            let descriptor = model.descriptor();
+            if descriptor.model_id != "neuralcore.lif" || descriptor.version != "0.1.0" {
+                return Err(SnapshotError::InvalidNeuronModel(
+                    "only neuralcore.lif version 0.1.0 is supported by schema v2".to_owned(),
+                ));
+            }
+            let model_state = model.state();
+            LifNeuron::from_snapshot_state(model.parameters(), model_state)
+                .map_err(|error| SnapshotError::Neuron(error.to_string()))?;
+            model_records.push(NeuronModelSnapshotV2 {
+                neuron_id: IdSnapshot {
+                    slot: neuron_id.slot(),
+                    generation: neuron_id.generation(),
+                },
+                model_id: descriptor.model_id.to_owned(),
+                model_version: descriptor.version.to_owned(),
+                model_state: ModelStateV2::Lif(LifModelStateV2 {
+                    parameters: LifParametersSnapshot::from(model.parameters()),
+                    state: NeuronStateSnapshot::from(model_state),
+                }),
+            });
+        }
+        let payload = SnapshotPayloadV3 {
+            core_instance_name: config.instance_name().to_owned(),
+            graph: graph_snapshot,
+            neuron_models: model_records,
+            plasticity: plasticity.map(PlasticityCoordinator::snapshot),
+        };
+        encode_envelope(&payload, generation, SCHEMA_VERSION_CURRENT, limits)
+    }
+
+        fn encode_v2_with_limits(
+        config: &CoreConfig,
+        graph: &SparseGraph,
+        lif_neurons: &BTreeMap<NeuronId, LifNeuron>,
+        generation: u64,
+        limits: SnapshotLimits,
+    ) -> Result<Vec<u8>, SnapshotError> {
         limits.validate()?;
         if generation == 0 {
             return Err(SnapshotError::InvalidGeneration);
@@ -600,7 +711,7 @@ impl SnapshotCodec {
             graph: graph_snapshot,
             neuron_models: model_records,
         };
-        encode_envelope(&payload, generation, SCHEMA_VERSION_CURRENT, limits)
+        encode_envelope(&payload, generation, SCHEMA_VERSION_V2, limits)
     }
 
     /// Migrate a supported historical envelope to the current schema in memory.
@@ -635,6 +746,15 @@ impl SnapshotCodec {
             let network = Self::decode_with_limits(&migrated_bytes, limits)?;
             match step.id {
                 "m05-003-v1-to-v2" => {
+                    migrated_bytes = Self::encode_v2_with_limits(
+                        &network.config,
+                        &network.graph,
+                        &network.lif_neurons,
+                        network.generation,
+                        limits,
+                    )?;
+                }
+                "m06-003-v2-to-v3" => {
                     migrated_bytes = Self::encode_current_with_limits(
                         &network.config,
                         &network.graph,
@@ -693,7 +813,7 @@ impl SnapshotCodec {
             return Err(SnapshotError::UnsupportedFormatVersion(format_version));
         }
         let schema_version = read_u16(bytes, 12);
-        if schema_version != SCHEMA_VERSION_V1 && schema_version != SCHEMA_VERSION_CURRENT {
+        if schema_version != SCHEMA_VERSION_V1 && schema_version != SCHEMA_VERSION_V2 && schema_version != SCHEMA_VERSION_CURRENT {
             return Err(SnapshotError::UnsupportedSchemaVersion(schema_version));
         }
         let generation = read_u64(bytes, 14);
@@ -725,6 +845,51 @@ impl SnapshotCodec {
 
         preflight_payload(payload_bytes, limits)?;
         if schema_version == SCHEMA_VERSION_CURRENT {
+            let payload: SnapshotPayloadV3 = serde_json::from_slice(payload_bytes)
+                .map_err(|error| SnapshotError::InvalidPayload(error.to_string()))?;
+            validate_graph_counts(&payload.graph, limits)?;
+            if payload.neuron_models.len() > limits.max_lif_models {
+                return Err(SnapshotError::ResourceLimitExceeded("neuron model count"));
+            }
+            let config = CoreConfig::new(payload.core_instance_name)
+                .map_err(|_| SnapshotError::InvalidCoreConfig)?;
+            let graph = SparseGraph::from_snapshot(payload.graph)?;
+            let plasticity_snapshot = payload.plasticity;
+            let mut lif_neurons = BTreeMap::new();
+            for record in payload.neuron_models {
+                if record.model_id != "neuralcore.lif" || record.model_version != "0.1.0" {
+                    return Err(SnapshotError::InvalidNeuronModel(
+                        "unsupported model descriptor or version".to_owned(),
+                    ));
+                }
+                let neuron_id = NeuronId::new(record.neuron_id.slot, record.neuron_id.generation);
+                if graph.query_neuron(neuron_id).is_err() {
+                    return Err(SnapshotError::InvalidModelReference);
+                }
+                let (parameters, state) = match record.model_state {
+                    ModelStateV2::Lif(data) => {
+                        (data.parameters.into_parameters(), data.state.into_state())
+                    }
+                };
+                let model = LifNeuron::from_snapshot_state(parameters, state)
+                    .map_err(|error| SnapshotError::Neuron(error.to_string()))?;
+                if lif_neurons.insert(neuron_id, model).is_some() {
+                    return Err(SnapshotError::DuplicateNeuronModel);
+                }
+            }
+            let plasticity = plasticity_snapshot
+                .map(|snapshot| PlasticityCoordinator::restore(snapshot, &graph)
+                    .map_err(|error| SnapshotError::InvalidPayload(format!("invalid plasticity snapshot: {error}"))))
+                .transpose()?;
+            return Ok(RestoredNetwork {
+                generation,
+                config,
+                graph,
+                lif_neurons,
+                plasticity,
+            });
+        }
+                if schema_version == SCHEMA_VERSION_V2 {
             let payload: SnapshotPayloadV2 = serde_json::from_slice(payload_bytes)
                 .map_err(|error| SnapshotError::InvalidPayload(error.to_string()))?;
             validate_graph_counts(&payload.graph, limits)?;
@@ -761,6 +926,7 @@ impl SnapshotCodec {
                 config,
                 graph,
                 lif_neurons,
+                plasticity: None,
             });
         }
         let payload: SnapshotPayloadV1 = serde_json::from_slice(payload_bytes)
@@ -798,6 +964,7 @@ impl SnapshotCodec {
             config,
             graph,
             lif_neurons,
+            plasticity: None,
         })
     }
 }
