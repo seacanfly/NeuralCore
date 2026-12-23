@@ -5,11 +5,13 @@ use std::error::Error;
 use std::fmt::{Display, Formatter};
 use std::sync::Arc;
 
+use serde::{Deserialize, Serialize};
+
 use crate::domain::{GraphError, NeuronId, SimStep, SynapseId, SynapsePolarity};
 use crate::graph::SparseGraph;
 
 /// Parameters for the bounded binary Oja-style Hebbian update.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct HebbianConfig {
     /// Dimensionless learning rate. Must be finite and in (0, 1].
     pub eta: f64,
