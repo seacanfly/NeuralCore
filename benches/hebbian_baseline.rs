@@ -118,10 +118,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-fn build_fixture(
-    neuron_count: usize,
-    fan_in: usize,
-) -> Result<Fixture, Box<dyn Error>> {
+fn build_fixture(neuron_count: usize, fan_in: usize) -> Result<Fixture, Box<dyn Error>> {
     if fan_in >= neuron_count {
         return Err(std::io::Error::other("fan-in must be smaller than neuron count").into());
     }
@@ -353,7 +350,11 @@ fn cpu_model() -> String {
     #[cfg(target_os = "windows")]
     {
         if let Ok(output) = std::process::Command::new("powershell")
-            .args(["-NoProfile", "-Command", "(Get-CimInstance Win32_Processor | Select-Object -First 1 -ExpandProperty Name)"])
+            .args([
+                "-NoProfile",
+                "-Command",
+                "(Get-CimInstance Win32_Processor | Select-Object -First 1 -ExpandProperty Name)",
+            ])
             .output()
             && output.status.success()
         {
@@ -390,7 +391,11 @@ fn total_ram_bytes() -> Option<u64> {
     #[cfg(target_os = "windows")]
     {
         let output = std::process::Command::new("powershell")
-            .args(["-NoProfile", "-Command", "(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory"])
+            .args([
+                "-NoProfile",
+                "-Command",
+                "(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory",
+            ])
             .output()
             .ok()?;
         if !output.status.success() {
