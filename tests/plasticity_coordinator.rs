@@ -1,10 +1,12 @@
+use std::collections::BTreeMap;
+
 use neuralcore::{
-    HebbianConfig, HebbianEngine, HebbianEngineSnapshot, HomeostasisConfig, HomeostasisEngine,
+    CoreConfig, HebbianConfig, HebbianEngine, HebbianEngineSnapshot, HomeostasisConfig, HomeostasisEngine,
     HomeostasisEngineSnapshot, HomeostasisSpikeCountSnapshot, LearningEvent, LearningEventLog,
     LearningEventLogError, LearningEventLogSnapshot, LearningEventReason, LearningRule,
     PLASTICITY_COORDINATOR_SNAPSHOT_SCHEMA_VERSION, PlasticityCoordinator,
     PlasticityCoordinatorError, PlasticityCoordinatorSnapshot, PlasticityMode,
-    STDP_SNAPSHOT_SCHEMA_VERSION, SimStep, SparseGraph, StdpConfig, StdpEngine, StdpEngineSnapshot,
+    STDP_SNAPSHOT_SCHEMA_VERSION, SimStep, SnapshotCodec, SparseGraph, StdpConfig, StdpEngine, StdpEngineSnapshot,
     StdpTraceSnapshot, SynapsePolarity,
 };
 
@@ -742,11 +744,20 @@ fn hc_027_restores_after_window_boundary_without_duplicate_update() {
         };
         tick(&mut uninterrupted, &mut graph_a, &spikes).unwrap();
     }
-    let snapshot = uninterrupted.snapshot();
-    let mut graph_b = SparseGraph::from_snapshot(graph_a.snapshot().unwrap()).unwrap();
+    let config = CoreConfig::new("hc-027-window-boundary-restore").unwrap();
+    let bytes = SnapshotCodec::encode_current_with_plasticity(
+        &config,
+        &graph_a,
+        &BTreeMap::new(),
+        1,
+        Some(&uninterrupted),
+    )
+    .unwrap();
+    let mut restored = SnapshotCodec::decode(&bytes).unwrap();
+    let mut resumed = restored.plasticity.take().unwrap();
+    let mut graph_b = restored.graph;
     let target_b = target_a;
     let edge_b = edge_a;
-    let mut resumed = PlasticityCoordinator::restore(snapshot, &graph_b).unwrap();
 
     for step in 10..20 {
         let spikes = if step % 2 == 0 {
