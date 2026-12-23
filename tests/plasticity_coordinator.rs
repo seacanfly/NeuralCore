@@ -483,3 +483,358 @@ fn hc_019_omits_zero_delta_and_clamp_noop_events() {
     assert!(clamped.appended_events.is_empty());
     assert!(clamp_coordinator.event_log().events().next().is_none());
 }
+
+
+#[test]
+fn hc_023_rejects_invalid_plasticity_snapshot_before_exposing_coordinator() {
+    let (graph, source, _target, population_member, edge) = graph_with_edge(0.75);
+    let coordinator = combined(&graph, population_member, 2.0);
+    let mut snapshot = coordinator.snapshot();
+    let homeostasis = snapshot.homeostasis.as_mut().unwrap();
+    homeostasis.population = vec![source, source];
+    let before_weight = graph.synapse(edge).unwrap().weight_na;
+
+    assert!(PlasticityCoordinator::restore(snapshot, &graph).is_err());
+    assert_eq!(graph.synapse(edge).unwrap().weight_na, before_weight);
+}
+
+#[test]
+fn hc_024_enforces_each_ablation_mode_without_inactive_rule_mutation() {
+    let (mut stdp_graph, source, target, population, _) = graph_with_edge(1.0);
+    let mut stdp_only = PlasticityCoordinator::new(
+        PlasticityMode::StdpOnly,
+        &stdp_graph,
+        Some(stdp()),
+        None,
+        None,
+        LearningEventLog::new(16).unwrap(),
+    )
+    .unwrap();
+    let stdp_report = stdp_only
+        .process_step(&mut stdp_graph, SimStep::ZERO, &[source, target])
+        .unwrap();
+    assert!(stdp_report.stdp.is_some());
+    assert!(stdp_report.hebbian.is_none());
+    assert!(stdp_report.homeostasis.is_none());
+    assert!(stdp_report.appended_events.iter().all(|event| event.rule == LearningRule::Stdp));
+
+    let (mut hebbian_graph, source, target, _, _) = graph_with_edge(1.0);
+    let mut hebbian_only = PlasticityCoordinator::new(
+        PlasticityMode::HebbianOnly,
+        &hebbian_graph,
+        None,
+        Some(hebbian(2.0)),
+        None,
+        LearningEventLog::new(16).unwrap(),
+    )
+    .unwrap();
+    let hebbian_report = hebbian_only
+        .process_step(&mut hebbian_graph, SimStep::ZERO, &[source, target])
+        .unwrap();
+    assert!(hebbian_report.stdp.is_none());
+    assert!(hebbian_report.hebbian.is_some());
+    assert!(hebbian_report.homeostasis.is_none());
+    assert!(hebbian_report.appended_events.iter().all(|event| event.rule == LearningRule::Hebbian));
+
+    let (mut homeostasis_graph, _, target, population, _) = graph_with_edge(1.0);
+    let mut homeostasis_only = PlasticityCoordinator::new(
+        PlasticityMode::HomeostasisOnly,
+        &homeostasis_graph,
+        None,
+        None,
+        Some(HomeostasisEngine::new(
+            HomeostasisConfig::default(),
+            vec![target, population],
+            &homeostasis_graph,
+        ).unwrap()),
+        LearningEventLog::new(16).unwrap(),
+    )
+    .unwrap();
+    let mut last_homeostasis_report = None;
+    for _ in 0..10 {
+        last_homeostasis_report = Some(tick(&mut homeostasis_only, &mut homeostasis_graph, &[target]).unwrap());
+    }
+    let homeostasis_report = last_homeostasis_report.unwrap();
+    assert!(homeostasis_report.stdp.is_none());
+    assert!(homeostasis_report.hebbian.is_none());
+    assert!(homeostasis_report.homeostasis.unwrap().window_completed);
+    assert!(homeostasis_report.appended_events.iter().all(|event| event.rule == LearningRule::Homeostasis));
+
+    let (mut combined_graph, source, target, population, _) = graph_with_edge(1.0);
+    let mut combined = PlasticityCoordinator::new(
+        PlasticityMode::Combined,
+        &combined_graph,
+        Some(stdp()),
+        Some(hebbian(2.0)),
+        Some(HomeostasisEngine::new(
+            HomeostasisConfig::default(),
+            vec![target, population],
+            &combined_graph,
+        ).unwrap()),
+        LearningEventLog::new(16).unwrap(),
+    )
+    .unwrap();
+    let combined_report = combined
+        .process_step(&mut combined_graph, SimStep::ZERO, &[source, target])
+        .unwrap();
+    assert!(combined_report.stdp.is_some());
+    assert!(combined_report.hebbian.is_some());
+    assert!(combined_report.homeostasis.is_some());
+}
+
+#[test]
+fn hc_025_keeps_weights_finite_bounded_over_ten_thousand_steps() {
+    let (mut graph, source, target, population, edge) = graph_with_edge(1.0);
+    let mut coordinator = PlasticityCoordinator::new(
+        PlasticityMode::Combined,
+        &graph,
+        Some(stdp()),
+        Some(hebbian(2.0)),
+        Some(HomeostasisEngine::new(
+            HomeostasisConfig::default(),
+            vec![target, population],
+            &graph,
+        ).unwrap()),
+        LearningEventLog::new(64).unwrap(),
+    )
+    .unwrap();
+
+    for step in 0..10_000 {
+        let spikes = if step % 2 == 0 { vec![source] } else { vec![target] };
+        tick(&mut coordinator, &mut graph, &spikes).unwrap();
+        let weight = graph.synapse(edge).unwrap().weight_na;
+        assert!(weight.is_finite());
+        assert!((0.0..=2.0).contains(&weight));
+    }
+    let log = coordinator.event_log().snapshot();
+    assert!(log.events.len() <= 64);
+    assert_eq!(
+        log.dropped_count,
+        log.next_sequence - 1 - log.events.len() as u64
+    );
+    assert!(coordinator.snapshot().homeostasis.unwrap().processed_calls_in_window < 10);
+}
+
+#[test]
+fn hc_026_replays_identical_fixture_to_identical_digests() {
+    fn replay() -> (f64, neuralcore::PlasticityCoordinatorSnapshot) {
+        let (mut graph, source, target, population, edge) = graph_with_edge(1.0);
+        let mut coordinator = PlasticityCoordinator::new(
+            PlasticityMode::Combined,
+            &graph,
+            Some(stdp()),
+            Some(hebbian(2.0)),
+            Some(HomeostasisEngine::new(
+                HomeostasisConfig::default(),
+                vec![target, population],
+                &graph,
+            ).unwrap()),
+            LearningEventLog::new(32).unwrap(),
+        )
+        .unwrap();
+        for step in 0..10 {
+            let spikes = match step % 3 {
+                0 => vec![source],
+                1 => vec![target],
+                _ => Vec::new(),
+            };
+            tick(&mut coordinator, &mut graph, &spikes).unwrap();
+        }
+        (graph.synapse(edge).unwrap().weight_na, coordinator.snapshot())
+    }
+
+    let expected = replay();
+    for _ in 0..100 {
+        assert_eq!(replay(), expected);
+    }
+}
+
+#[test]
+fn hc_027_restores_after_window_boundary_without_duplicate_update() {
+    let (mut graph_a, _, target_a, population_a, edge_a) = graph_with_edge(1.0);
+    let (mut graph_b, _, target_b, population_b, edge_b) = graph_with_edge(1.0);
+    let mut uninterrupted = PlasticityCoordinator::new(
+        PlasticityMode::HomeostasisOnly,
+        &graph_a,
+        None,
+        None,
+        Some(HomeostasisEngine::new(
+            HomeostasisConfig::default(),
+            vec![target_a, population_a],
+            &graph_a,
+        ).unwrap()),
+        LearningEventLog::new(32).unwrap(),
+    )
+    .unwrap();
+    for step in 0..10 {
+        let spikes = if [1, 2, 4].contains(&step) { vec![target_a] } else { Vec::new() };
+        tick(&mut uninterrupted, &mut graph_a, &spikes).unwrap();
+    }
+    for next_step in 1..=10 {
+        graph_b.drain_due(SimStep::new(next_step)).unwrap();
+    }
+    let snapshot = uninterrupted.snapshot();
+    let mut resumed = PlasticityCoordinator::restore(snapshot, &graph_b).unwrap();
+
+    for step in 10..20 {
+        let spikes = if step % 2 == 0 { vec![target_a] } else { Vec::new() };
+        tick(&mut uninterrupted, &mut graph_a, &spikes).unwrap();
+        let spikes_b = if step % 2 == 0 { vec![target_b] } else { Vec::new() };
+        tick(&mut resumed, &mut graph_b, &spikes_b).unwrap();
+    }
+    assert_eq!(
+        graph_a.synapse(edge_a).unwrap().weight_na,
+        graph_b.synapse(edge_b).unwrap().weight_na
+    );
+    assert_eq!(uninterrupted.snapshot(), resumed.snapshot());
+}
+
+#[test]
+fn hc_028_counts_population_without_incoming_excitatory_edges() {
+    let mut graph = SparseGraph::new();
+    let neuron = graph.add_neuron().unwrap();
+    let mut coordinator = PlasticityCoordinator::new(
+        PlasticityMode::HomeostasisOnly,
+        &graph,
+        None,
+        None,
+        Some(HomeostasisEngine::new(
+            HomeostasisConfig::default(),
+            vec![neuron],
+            &graph,
+        ).unwrap()),
+        LearningEventLog::new(8).unwrap(),
+    )
+    .unwrap();
+    let mut last = None;
+    for _ in 0..10 {
+        last = Some(tick(&mut coordinator, &mut graph, &[neuron]).unwrap());
+    }
+    let report = last.unwrap();
+    assert!(report.homeostasis.unwrap().window_completed);
+    assert!(report.appended_events.is_empty());
+    assert_eq!(graph.stats().synapse_count, 0);
+    assert!(coordinator.event_log().events().next().is_none());
+}
+
+#[test]
+fn hc_030_rejects_nonconsecutive_steps_without_mutation() {
+    let (mut graph, source, target, population, edge) = graph_with_edge(1.0);
+    let mut coordinator = combined(&graph, population, 2.0);
+    coordinator
+        .process_step(&mut graph, SimStep::ZERO, &[source])
+        .unwrap();
+    graph.drain_due(SimStep::new(1)).unwrap();
+    let before = coordinator.snapshot();
+    let weight = graph.synapse(edge).unwrap().weight_na;
+    let revision = graph.mutation_revision();
+    assert!(coordinator
+        .process_step(&mut graph, SimStep::new(2), &[target])
+        .is_err());
+    assert_eq!(coordinator.snapshot(), before);
+    assert_eq!(graph.synapse(edge).unwrap().weight_na, weight);
+    assert_eq!(graph.mutation_revision(), revision);
+}
+
+#[test]
+fn hc_031_rejects_population_id_reused_with_new_generation() {
+    let mut graph = SparseGraph::new();
+    let old_population_id = graph.add_neuron().unwrap();
+    let mut engine = HomeostasisEngine::new(
+        HomeostasisConfig::default(),
+        vec![old_population_id],
+        &graph,
+    )
+    .unwrap();
+    graph.remove_neuron(old_population_id).unwrap();
+    let replacement = graph.add_neuron().unwrap();
+    assert_eq!(replacement.slot(), old_population_id.slot());
+    assert_ne!(replacement.generation(), old_population_id.generation());
+    let before = engine.snapshot();
+    let revision = graph.mutation_revision();
+
+    assert!(engine.process_step(&mut graph, SimStep::ZERO, &[]).is_err());
+    assert_eq!(engine.snapshot(), before);
+    assert_eq!(graph.mutation_revision(), revision);
+}
+
+#[test]
+fn hc_032_documents_zero_weight_edge_cannot_be_revived_by_scaling() {
+    let (mut graph, _, target, _, edge) = graph_with_edge(0.0);
+    let mut engine = HomeostasisEngine::new(
+        HomeostasisConfig::default(),
+        vec![target],
+        &graph,
+    )
+    .unwrap();
+    let mut final_report = None;
+    for step in 0..10 {
+        final_report = Some(
+            engine
+                .process_step(&mut graph, SimStep::new(step), &[])
+                .unwrap(),
+        );
+        graph.drain_due(SimStep::new(step + 1)).unwrap();
+    }
+    let report = final_report.unwrap();
+    assert!(report.window_completed);
+    assert!(report.weight_updates.is_empty());
+    assert_eq!(graph.synapse(edge).unwrap().weight_na, 0.0);
+}
+
+#[test]
+fn hc_033_rejects_factor_bounds_that_exclude_neutral_factor_one() {
+    let mut graph = SparseGraph::new();
+    let neuron = graph.add_neuron().unwrap();
+    for config in [
+        HomeostasisConfig {
+            factor_min: 1.1,
+            factor_max: 1.5,
+            ..HomeostasisConfig::default()
+        },
+        HomeostasisConfig {
+            factor_min: 0.5,
+            factor_max: 0.9,
+            ..HomeostasisConfig::default()
+        },
+    ] {
+        assert!(HomeostasisEngine::new(config, vec![neuron], &graph).is_err());
+    }
+}
+
+#[test]
+fn hc_034_starts_windows_from_first_successful_call_not_step_modulo() {
+    let (mut graph, _, target, _, edge) = graph_with_edge(1.0);
+    for next_step in 1..=7 {
+        graph.drain_due(SimStep::new(next_step)).unwrap();
+    }
+    let mut engine = HomeostasisEngine::new(
+        HomeostasisConfig::default(),
+        vec![target],
+        &graph,
+    )
+    .unwrap();
+    for offset in 0..10 {
+        let step = SimStep::new(7 + offset);
+        let report = engine.process_step(&mut graph, step, &[]).unwrap();
+        assert_eq!(report.window_completed, offset == 9);
+        graph.drain_due(SimStep::new(8 + offset)).unwrap();
+    }
+    assert!((graph.synapse(edge).unwrap().weight_na - 1.1).abs() <= 1.0e-12);
+}
+
+#[test]
+fn hc_038_omits_zero_delta_stdp_candidate_from_event_audit() {
+    let (mut graph, source, target, population, _) = graph_with_edge(1.0);
+    let mut coordinator = combined(&graph, population, 2.0);
+    let report = coordinator
+        .process_step(&mut graph, SimStep::ZERO, &[source, target])
+        .unwrap();
+    assert!(report.stdp.as_ref().unwrap().weight_updates.iter().any(|update| {
+        update.old_weight_na == update.new_weight_na
+    }));
+    assert_eq!(
+        report.appended_events.iter().map(|event| event.rule).collect::<Vec<_>>(),
+        vec![LearningRule::Hebbian]
+    );
+}
