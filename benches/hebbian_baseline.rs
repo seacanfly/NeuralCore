@@ -50,7 +50,11 @@ fn main() -> Result<(), Box<dyn Error>> {
         cpu_model(),
         total_ram_bytes().map_or_else(|| "unavailable".to_owned(), |bytes| bytes.to_string())
     );
-    println!("rustc={} cargo={}", command_version("rustc"), command_version("cargo"));
+    println!(
+        "rustc={} cargo={}",
+        command_version("rustc"),
+        command_version("cargo")
+    );
     println!("seed={SEED} warmup_steps={WARMUP_STEPS} measured_steps={MEASURED_STEPS}");
 
     for (neurons, fan_in) in [(100_usize, 10_usize), (1_000, 10), (1_000, 100)] {
@@ -60,10 +64,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             if first.final_state_sha256 != second.final_state_sha256
                 || first.final_topology_sha256 != second.final_topology_sha256
             {
-                return Err(std::io::Error::other(
-                    "same-platform replay digest mismatch",
-                )
-                .into());
+                return Err(std::io::Error::other("same-platform replay digest mismatch").into());
             }
 
             let fixture = build_fixture(neurons, fan_in, density)?;
@@ -86,8 +87,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             }
 
             let updates_per_second = if first.measured_duration_seconds > 0.0 {
-                (first.potentiated + first.depressed) as f64
-                    / first.measured_duration_seconds
+                (first.potentiated + first.depressed) as f64 / first.measured_duration_seconds
             } else {
                 0.0
             };
@@ -145,13 +145,7 @@ fn build_fixture(
             let source_slot = (target_slot + offset) % neuron_count;
             let target = neurons[target_slot];
             let source = neurons[source_slot];
-            let id = graph.add_synapse(
-                source,
-                target,
-                SynapsePolarity::Excitatory,
-                0.5,
-                1,
-            )?;
+            let id = graph.add_synapse(source, target, SynapsePolarity::Excitatory, 0.5, 1)?;
             let synapse_slot = target_slot * fan_in + (offset - 1);
             canonical.push_str(&format!(
                 "S,{synapse_slot},0,{source_slot},0,{target_slot},0,EXCITATORY,0.5000000000000000,1\n"
@@ -244,7 +238,9 @@ fn run_fixture(
             fixture.graph.schedule_spike(*source, step)?;
         }
         let report = engine.process_step(&mut fixture.graph, step, spikes)?;
-        fixture.graph.drain_due(step.checked_add(1).ok_or("simulation step overflow")?)?;
+        fixture
+            .graph
+            .drain_due(step.checked_add(1).ok_or("simulation step overflow")?)?;
         let elapsed = started.elapsed().as_secs_f64();
 
         if index as u64 >= WARMUP_STEPS {
@@ -438,15 +434,69 @@ struct ExpectedFixture {
 fn expected_fixture(neurons: usize, fan_in: usize, density: usize) -> ExpectedFixture {
     let (input_bytes, spike_events, coactive_edge_events, post_only_edge_events, sha256) =
         match (neurons, fan_in, density) {
-            (100, 10, 1) => (50_633, 106, 8, 1_052, "738a00b2d8741c372b890755b16ed2bfe437fb515e0bedcca2bbc240a926002e"),
-            (100, 10, 10) => (58_373, 1_088, 1_134, 9_746, "75e68bc1eb1dfec8749eefa44f058de4136cb0ccf9d1c8996399a2e65c1db23e"),
-            (100, 10, 50) => (91_336, 5_288, 26_713, 26_167, "cb7eda7ffbddafbab9803e8f44efe96dfddc7a96a40512d86786e063750bc467"),
-            (1_000, 10, 1) => (535_989, 1_040, 105, 10_295, "27f3b3b1f45d9590df65b36c746e454da0fe39711fb7b3ab40fbf84d4b09c784"),
-            (1_000, 10, 10) => (619_359, 10_477, 10_494, 94_276, "dceb49140591c3a119db24eb25818988bd48ef3f87c1ff71f0a2ac4353703de8"),
-            (1_000, 10, 50) => (989_889, 52_384, 261_152, 262_688, "02df9c0f3eecb0797e209224676ad058304d48dd398046c3eeb317e1669ae6e"),
-            (1_000, 100, 1) => (5_376_191, 1_040, 1_018, 102_982, "cdc09a80a7a260e2840d05c754f9a0b884dd77b52b6f6b9407c83ef88c4d4be3"),
-            (1_000, 100, 10) => (5_459_561, 10_477, 104_677, 943_023, "fb3f53ddd5d0c3aaec4d367099283b63615607af1312f9cd6a3dfcdac08dc4c2"),
-            (1_000, 100, 50) => (5_830_091, 52_384, 2_613_054, 2_625_346, "7fe30ec6962cfc5a9b29e94d50a0086eb12f4af71232578fef542147201919fe"),
+            (100, 10, 1) => (
+                50_633,
+                106,
+                8,
+                1_052,
+                "738a00b2d8741c372b890755b16ed2bfe437fb515e0bedcca2bbc240a926002e",
+            ),
+            (100, 10, 10) => (
+                58_373,
+                1_088,
+                1_134,
+                9_746,
+                "75e68bc1eb1dfec8749eefa44f058de4136cb0ccf9d1c8996399a2e65c1db23e",
+            ),
+            (100, 10, 50) => (
+                91_336,
+                5_288,
+                26_713,
+                26_167,
+                "cb7eda7ffbddafbab9803e8f44efe96dfddc7a96a40512d86786e063750bc467",
+            ),
+            (1_000, 10, 1) => (
+                535_989,
+                1_040,
+                105,
+                10_295,
+                "27f3b3b1f45d9590df65b36c746e454da0fe39711fb7b3ab40fbf84d4b09c784",
+            ),
+            (1_000, 10, 10) => (
+                619_359,
+                10_477,
+                10_494,
+                94_276,
+                "dceb49140591c3a119db24eb25818988bd48ef3f87c1ff71f0a2ac4353703de8",
+            ),
+            (1_000, 10, 50) => (
+                989_889,
+                52_384,
+                261_152,
+                262_688,
+                "02df9c0f3eecb0797e209224676ad058304d48dd398046c3eeb317e1669ae6e",
+            ),
+            (1_000, 100, 1) => (
+                5_376_191,
+                1_040,
+                1_018,
+                102_982,
+                "cdc09a80a7a260e2840d05c754f9a0b884dd77b52b6f6b9407c83ef88c4d4be3",
+            ),
+            (1_000, 100, 10) => (
+                5_459_561,
+                10_477,
+                104_677,
+                943_023,
+                "fb3f53ddd5d0c3aaec4d367099283b63615607af1312f9cd6a3dfcdac08dc4c2",
+            ),
+            (1_000, 100, 50) => (
+                5_830_091,
+                52_384,
+                2_613_054,
+                2_625_346,
+                "7fe30ec6962cfc5a9b29e94d50a0086eb12f4af71232578fef542147201919fe",
+            ),
             _ => panic!("unknown frozen Hebbian benchmark fixture"),
         };
     ExpectedFixture {
