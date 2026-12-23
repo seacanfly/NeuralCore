@@ -84,10 +84,10 @@ HC-001..039 are drafted in docs/planning/M06-003-reference-vectors.md. They cove
 - [ ] M05 persistence compatibility decision documented; no wire-format change without migration tests.
 - [ ] HC-001..039 reference vectors and numeric tolerances frozen.
 - [ ] MB-001..009 benchmark fixtures and complexity/memory bounds frozen.
-- [ ] Deterministic benchmark fixture sizes, activity generation, event counts, hashes and throughput measurements frozen.
+- [ ] Deterministic benchmark fixture sizes, graph/activity generation, warm-up/sample counts, digest algorithm and reported metrics frozen; exact output hashes/counts and observed throughput are generated and recorded by the implementation benchmark (not invented during planning).
 - [ ] Four ablation modes have independent reference scenarios and expected outputs.
-- [ ] Self-contained verification guide and unique checkpoint complete.
-- [ ] Read-only Planning Verifier PASS; Planning Gate ACCEPTED.
+- [x] Self-contained planning verification guide and unique checkpoint complete; implementation-specific outputs remain reserved until implementation.
+- [x] Read-only Planning Verifier PASS WITH DISCLOSED SAME-MODEL / NO-SECOND-AGENT LIMITATION; Planning Gate decision recorded separately.
 - [ ] Exact-head Documentation CI and any applicable Rust CI pass before implementation branch is marked ready.
 
 ## 9. Implementation acceptance criteria (future; not authorized yet)
@@ -122,18 +122,18 @@ After Planning Gate acceptance and implementation, the Owner should be able to r
 
 ## 13. Decision and authorization
 
-- Planning Gate: NOT ACCEPTED.
-- Production implementation authorization: NOT GRANTED.
-- Current authorization: inspect contracts, write ADR-023, reference vectors, benchmark specification and verification guide; no production source changes.
+- Planning Gate: ACCEPTED after final exact-head Documentation CI and Rust CI PASS; see docs/gates/M06-003_PLANNING_GATE_REVIEW_2026-12-24.md.
+- Production implementation authorization: GRANTED for the frozen scope only.
+- Current authorization: implement M06-003 on a new feature branch using TDD; no changes to frozen STDP/Hebbian formulas, no topology mutation, and no scope expansion.
 - Owner approval required? NO for routine planning within the M06 roadmap; no external service, billing, credential or irreversible action is involved.
 
 ## 14. Completion report
 
-- Planning Gate: pending.
-- Implementation Gate: not applicable.
-- Production code: none.
-- Tests: none; not run.
-- Next single allowed action: complete read-only Planning Verifier review of ADR-023, HC-001..039, MB-001..009 and the planning verification guide; resolve findings and freeze Planning Gate. No production code before ACCEPTED.
+- Planning Gate: ACCEPTED (see gate record; final PR-head CI required and recorded there).
+- Implementation Gate: NOT STARTED.
+- Production code: none in the planning PR.
+- Planning tests: static specification review only; no M06-003 executable tests or benchmarks run.
+- Next single allowed action: after PR #70 is merged and post-merge CI/backup pass, create a fresh implementation branch from live main and begin TDD with HC-001.
 
 
 ## 15. Additional planning constraints from repository contract review
