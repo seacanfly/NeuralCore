@@ -7,7 +7,7 @@ use neuralcore::{
 };
 
 #[test]
-fn hc_021_snapshot_v3_round_trips_mid_window_plasticity_state() {
+fn snapshot_v3_round_trips_mid_window_plasticity_state() {
     let config = CoreConfig::new("plasticity-snapshot").unwrap();
     let mut graph = SparseGraph::new();
     let source = graph.add_neuron().unwrap();
@@ -66,7 +66,7 @@ fn hc_021_snapshot_v3_round_trips_mid_window_plasticity_state() {
 }
 
 #[test]
-fn hc_035_current_encoder_writes_v3_without_optional_plasticity() {
+fn current_encoder_writes_v3_without_optional_plasticity() {
     let config = CoreConfig::new("plasticity-absent").unwrap();
     let graph = SparseGraph::new();
     let encoded = SnapshotCodec::encode_current(&config, &graph, &BTreeMap::new(), 1).unwrap();
