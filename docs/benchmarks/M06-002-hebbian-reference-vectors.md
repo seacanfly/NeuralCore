@@ -19,57 +19,54 @@
 | Eligible polarity | excitatory only |
 | Normalization | incoming excitatory L1 budget per active target |
 
-These values are proposed fixtures, not accepted production defaults.
+These values are proposed fixtures, not accepted production defaults. The candidate rule uses a dimensionless learning rate eta and binary Oja-style activity.
 
 ## 2. Candidate analytic examples
 
-### 2.1 Single association and soft upper bound
+### 2.1 Repeated co-activity and soft saturation
 
-For one directed excitatory edge with initial weight 0.5 nA, eta 0.1 nA, w_max 1.0 nA, and no normalization pressure:
+For one directed excitatory edge with initial normalized weight u_0 = 0.5, eta = 0.25 and w_max = 1.0 nA, each same-step source/target co-activity applies:
 
-| Co-active target steps | Expected weight |
+\n\\[
+u_{n+1}=u_n+0.25(1-u_n),\\qquad
+u_n=1-(1-u_0)(0.75)^n
+\\]
+
+| Co-active target steps | Expected weight (nA) |
 |---:|---:|
 | 0 | 0.5 |
-| 1 | 0.6 |
-| 2 | 0.7 |
-| 3 | 0.8 |
-| 4 | 0.9 |
-| 5 | 1.0 |
-| 6 | 1.0 |
+| 1 | 0.625 |
+| 2 | 0.71875 |
+| 3 | 0.7890625 |
+| 4 | 0.841796875 |
+| 5 | 0.88134765625 |
 
-This demonstrates positive association and saturation; source-only, target-only and unrelated activity leave the weight unchanged.
+The weight approaches w_max without exceeding it. Source-only activity does not update the edge.
 
-### 2.2 Incoming normalization
+### 2.2 Postsynaptic-only normalization
 
-For one target with two incoming excitatory edges:
-- edge A: 0.8 nA and co-active;
-- edge B: 0.6 nA and not co-active;
-- eta = 0.2 nA for this vector;
+For two incoming excitatory edges to one target:
+- edge A: 0.8 nA; its source spikes with the target;
+- edge B: 0.6 nA; its source does not spike;
 - w_max = 1.0 nA;
-- target budget B = 1.5 nA.
+- eta = 0.25.
 
-Candidate update:
-- raw A = min(0.8 + 0.2, 1.0) = 1.0 nA;
-- raw B = 0.6 nA;
-- raw sum = 1.6 nA;
-- scale = 1.5 / 1.6 = 0.9375;
-- final A = 0.9375 nA;
-- final B = 0.5625 nA;
-- final sum = 1.5 nA.
+Candidate Oja-style updates:
+- A: 0.8 + 0.25 × (1.0 - 0.8) = 0.85 nA;
+- B: 0.6 - 0.25 × 0.6 = 0.45 nA.
 
-The non-coactive edge decreases only because the target-local incoming budget is exceeded. This is an explicit competitive-normalization side effect and a key verifier decision.
-
+A co-active input strengthens while an inactive input to the active target weakens. The rule does not impose a total incoming L1 budget; it normalizes each eligible weight independently.
 ## 3. Required vectors
 
 | Vector | Input / condition | Expected result |
 |---|---|---|
 | HB-001 | finite valid config and numeric boundaries | valid config accepted; NaN/Infinity/negative eta, invalid bounds/budget rejected |
 | HB-002 | source and target of an excitatory directed edge spike in same step | positive bounded Hebbian association |
-| HB-003 | source-only, target-only, unrelated or empty spike set | no update |
+| HB-003 | source-only, target-only, unrelated or empty spike set | source-only/unrelated/empty: no update; target-only: all incoming excitatory weights decay by (1-eta) |
 | HB-004 | reverse direction tested independently | only the edge whose own source and target co-spike is eligible |
-| HB-005 | repeated co-activity from 0.5 nA with eta 0.1 and max 1.0 | 0.6, 0.7, 0.8, 0.9, 1.0, 1.0 |
-| HB-006 | two incoming edges 0.8 and 0.6; only first co-active; eta 0.2; B 1.5 | final weights 0.9375 and 0.5625; sum 1.5 |
-| HB-007 | weight at min/max, invalid out-of-bound existing state | exact bounds preserved; invalid initial state rejected without mutation |
+| HB-005 | repeated co-activity from 0.5 nA with eta 0.25 and max 1.0 | 0.625, 0.71875, 0.7890625, 0.841796875, 0.88134765625 |
+| HB-006 | two incoming edges 0.8 and 0.6; first source and target spike, second source does not; eta 0.25; max 1.0 | final weights 0.85 and 0.45 by the Oja-style update |
+| HB-007 | weight at 0/max, invalid out-of-bound existing state | exact bounds preserved; invalid initial state rejected without mutation |
 | HB-008 | overflow/non-finite update or invalid/stale synapse | typed failure; all graph and rule state unchanged |
 | HB-009 | excitatory and inhibitory synapses; topology snapshot before/after | excitatory eligible; inhibitory unchanged; IDs/endpoints/polarity/delay/topology unchanged |
 | HB-010 | duplicate neuron IDs, wrong graph step, repeated/decreasing step | reject before mutation |
