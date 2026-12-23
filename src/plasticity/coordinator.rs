@@ -148,7 +148,13 @@ impl PlasticityCoordinator {
         if !valid {
             return Err(PlasticityCoordinatorError::InvalidModeConfiguration);
         }
-        validate_combined_bounds(mode, graph, stdp.as_ref(), hebbian.as_ref(), homeostasis.as_ref())?;
+        validate_combined_bounds(
+            mode,
+            graph,
+            stdp.as_ref(),
+            hebbian.as_ref(),
+            homeostasis.as_ref(),
+        )?;
         Ok(Self {
             mode,
             stdp,
