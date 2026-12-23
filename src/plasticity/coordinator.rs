@@ -15,10 +15,11 @@ use crate::domain::{GraphError, NeuronId, SimStep, SynapseId};
 use crate::graph::SparseGraph;
 
 use super::{
-    HebbianEngine, HebbianEngineSnapshot, HebbianError, HebbianStepReport, HebbianUpdateReason, HomeostasisEngine, HomeostasisEngineSnapshot,
-    HomeostasisError, HomeostasisStepReport, HomeostasisUpdateReason, LearningEvent,
-    LearningEventDraft, LearningEventLog, LearningEventLogError, LearningEventReason, LearningRule,
-    StdpEngine, StdpEngineSnapshot, StdpError, StdpStepReport,
+    HebbianEngine, HebbianEngineSnapshot, HebbianError, HebbianStepReport, HebbianUpdateReason,
+    HomeostasisEngine, HomeostasisEngineSnapshot, HomeostasisError, HomeostasisStepReport,
+    HomeostasisUpdateReason, LearningEvent, LearningEventDraft, LearningEventLog,
+    LearningEventLogError, LearningEventReason, LearningRule, StdpEngine, StdpEngineSnapshot,
+    StdpError, StdpStepReport,
 };
 
 /// Immutable selection of plasticity rules for a coordinator instance.
@@ -199,13 +200,25 @@ impl PlasticityCoordinator {
         }
     }
 
-    pub fn restore(snapshot: PlasticityCoordinatorSnapshot, graph: &SparseGraph) -> Result<Self, PlasticityCoordinatorError> {
+    pub fn restore(
+        snapshot: PlasticityCoordinatorSnapshot,
+        graph: &SparseGraph,
+    ) -> Result<Self, PlasticityCoordinatorError> {
         if snapshot.schema_version != PLASTICITY_COORDINATOR_SNAPSHOT_SCHEMA_VERSION {
             return Err(PlasticityCoordinatorError::InvalidModeConfiguration);
         }
-        let stdp = snapshot.stdp.map(|state| StdpEngine::restore(state, graph)).transpose()?;
-        let hebbian = snapshot.hebbian.map(|state| HebbianEngine::restore(state, graph)).transpose()?;
-        let homeostasis = snapshot.homeostasis.map(|state| HomeostasisEngine::restore(state, graph)).transpose()?;
+        let stdp = snapshot
+            .stdp
+            .map(|state| StdpEngine::restore(state, graph))
+            .transpose()?;
+        let hebbian = snapshot
+            .hebbian
+            .map(|state| HebbianEngine::restore(state, graph))
+            .transpose()?;
+        let homeostasis = snapshot
+            .homeostasis
+            .map(|state| HomeostasisEngine::restore(state, graph))
+            .transpose()?;
         let event_log = LearningEventLog::from_snapshot(snapshot.event_log)?;
         Self::new(snapshot.mode, graph, stdp, hebbian, homeostasis, event_log)
     }
