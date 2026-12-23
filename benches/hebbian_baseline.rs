@@ -92,7 +92,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                 0.0
             };
             println!(
-                "fixture=N{neurons}-K{fan_in}-D{density} neurons={neurons} synapses={} fan_in={fan_in} density_percent={density} input_bytes={} spike_events={} coactive_edge_events={} post_only_edge_updates={} fixture_sha256={} topology_sha256={} final_topology_sha256={} final_state_sha256={} p50_step_ms={:.6} p95_step_ms={:.6} measured_duration_seconds={:.6} measured_spike_events={} measured_visited_edges={} updates_per_second={:.0} potentiated={} depressed={} peak_working_set_bytes=unavailable",
+                "fixture=N{neurons}-K{fan_in}-D{density} neurons={neurons} synapses={} fan_in={fan_in} density_percent={density} input_bytes={} spike_events={} coactive_edge_events={} post_only_edge_updates={} fixture_sha256={} topology_sha256={} final_topology_sha256={} final_state_sha256={} p50_step_ms={:.6} p95_step_ms={:.6} measured_duration_seconds={:.6} measured_spike_events={} measured_visited_edges={} updates_per_second={:.0} potentiated={} depressed={} peak_working_set_bytes={}",
                 fixture.synapse_count,
                 fixture.input_bytes,
                 fixture.spike_events,
@@ -109,7 +109,9 @@ fn main() -> Result<(), Box<dyn Error>> {
                 first.measured_visited_edges,
                 updates_per_second,
                 first.potentiated,
-                first.depressed
+                first.depressed,
+                peak_working_set_bytes()
+                    .map_or_else(|| "unavailable".to_owned(), |bytes| bytes.to_string())
             );
         }
     }
@@ -411,6 +413,36 @@ fn total_ram_bytes() -> Option<u64> {
     {
         let output = std::process::Command::new("sysctl")
             .args(["-n", "hw.memsize"])
+            .output()
+            .ok()?;
+        if !output.status.success() {
+            return None;
+        }
+        return String::from_utf8_lossy(&output.stdout).trim().parse().ok();
+    }
+    #[allow(unreachable_code)]
+    None
+}
+
+fn peak_working_set_bytes() -> Option<u64> {
+    #[cfg(target_os = "linux")]
+    {
+        let contents = std::fs::read_to_string("/proc/self/status").ok()?;
+        let kib = contents.lines().find_map(|line| {
+            line.strip_prefix("VmHWM:")
+                .and_then(|value| value.split_whitespace().next())
+                .and_then(|value| value.parse::<u64>().ok())
+        })?;
+        return kib.checked_mul(1024);
+    }
+    #[cfg(target_os = "windows")]
+    {
+        let command = format!(
+            "(Get-Process -Id {}).PeakWorkingSet64",
+            std::process::id()
+        );
+        let output = std::process::Command::new("powershell")
+            .args(["-NoProfile", "-Command", &command])
             .output()
             .ok()?;
         if !output.status.success() {
