@@ -242,7 +242,10 @@ fn run_iteration(spec: Spec) -> Result<Sample, Box<dyn Error>> {
             w_min_na: 0.0,
             w_max_na: 2.0,
         })?),
-        Some(HebbianEngine::new(HebbianConfig { eta: 0.1, w_max_na: 2.0 })?),
+        Some(HebbianEngine::new(HebbianConfig {
+            eta: 0.1,
+            w_max_na: 2.0,
+        })?),
         Some(homeostasis),
         LearningEventLog::new(spec.log_capacity)?,
     )?;
@@ -269,7 +272,10 @@ fn run_iteration(spec: Spec) -> Result<Sample, Box<dyn Error>> {
         if let Some(hebbian) = report.hebbian {
             sample.hebbian_edge_visits += hebbian.visited_incoming_excitatory_count;
         }
-        if report.homeostasis.is_some_and(|homeostasis| homeostasis.window_completed) {
+        if report
+            .homeostasis
+            .is_some_and(|homeostasis| homeostasis.window_completed)
+        {
             sample.homeostasis_windows += 1;
         }
     }
@@ -285,16 +291,22 @@ fn run_iteration(spec: Spec) -> Result<Sample, Box<dyn Error>> {
         let event = event_snapshot
             .events
             .iter()
-            .find(|event| event.rule == LearningRule::Homeostasis
-                && event.synapse_id == edge
-                && event.step == SimStep::new(9))
+            .find(|event| {
+                event.rule == LearningRule::Homeostasis
+                    && event.synapse_id == edge
+                    && event.step == SimStep::new(9)
+            })
             .ok_or("MB-006 missing the expected step-9 homeostasis event")?;
         if (event.new_weight_na - event.old_weight_na * 0.95).abs() > 1.0e-12 {
-            return Err(std::io::Error::other("MB-006 homeostasis factor differs from 0.95").into());
+            return Err(
+                std::io::Error::other("MB-006 homeostasis factor differs from 0.95").into(),
+            );
         }
     }
     if spec.id == "MB-008" && (sample.retained_events > 32 || sample.dropped_events == 0) {
-        return Err(std::io::Error::other("MB-008 did not demonstrate bounded FIFO overflow").into());
+        return Err(
+            std::io::Error::other("MB-008 did not demonstrate bounded FIFO overflow").into(),
+        );
     }
     let mut final_state = Sha256::new();
     final_state.update(sample.final_weights_sha256.as_bytes());
@@ -321,13 +333,7 @@ fn build_fixture(spec: Spec) -> Result<Fixture, Box<dyn Error>> {
             } else {
                 SynapsePolarity::Excitatory
             };
-            edge_ids.push(graph.add_synapse(
-                neurons[source],
-                neurons[target],
-                polarity,
-                1.0,
-                1,
-            )?);
+            edge_ids.push(graph.add_synapse(neurons[source], neurons[target], polarity, 1.0, 1)?);
             if edge_ids.len() == spec.synapses {
                 break 'edges;
             }
@@ -354,8 +360,8 @@ fn build_fixture(spec: Spec) -> Result<Fixture, Box<dyn Error>> {
     } else {
         (0..spec.steps)
             .map(|step| {
-                let count = (spec.neurons * spec.activity_numerator)
-                    .div_ceil(spec.activity_denominator);
+                let count =
+                    (spec.neurons * spec.activity_numerator).div_ceil(spec.activity_denominator);
                 let mut indices = (0..count)
                     .map(|j| (step * 131 + j * 997) % spec.neurons)
                     .collect::<Vec<_>>();
@@ -411,7 +417,9 @@ fn build_fixture(spec: Spec) -> Result<Fixture, Box<dyn Error>> {
 }
 
 fn emit_summary(spec: Spec, samples: &[Sample]) -> Result<(), Box<dyn Error>> {
-    let first = samples.first().ok_or_else(|| std::io::Error::other("no measured samples"))?;
+    let first = samples
+        .first()
+        .ok_or_else(|| std::io::Error::other("no measured samples"))?;
     for sample in samples.iter().skip(1) {
         if sample.topology_sha256 != first.topology_sha256
             || sample.fixture_sha256 != first.fixture_sha256
@@ -422,20 +430,29 @@ fn emit_summary(spec: Spec, samples: &[Sample]) -> Result<(), Box<dyn Error>> {
             || sample.changed_weights != first.changed_weights
             || sample.dropped_events != first.dropped_events
         {
-            return Err(std::io::Error::other(format!("{} replay digest/count mismatch", spec.id)).into());
+            return Err(
+                std::io::Error::other(format!("{} replay digest/count mismatch", spec.id)).into(),
+            );
         }
     }
-    let mut times = samples.iter().flat_map(|s| s.step_durations.iter().copied()).collect::<Vec<_>>();
+    let mut times = samples
+        .iter()
+        .flat_map(|s| s.step_durations.iter().copied())
+        .collect::<Vec<_>>();
     times.sort_unstable();
-    let total_seconds = samples.iter().flat_map(|s| s.step_durations.iter()).map(Duration::as_secs_f64).sum::<f64>();
+    let total_seconds = samples
+        .iter()
+        .flat_map(|s| s.step_durations.iter())
+        .map(Duration::as_secs_f64)
+        .sum::<f64>();
     let steps = samples.iter().map(|s| s.processed_steps).sum::<usize>();
     let spikes = samples.iter().map(|s| s.spike_count).sum::<usize>();
     let changed = samples.iter().map(|s| s.changed_weights).sum::<usize>();
     let events = samples.iter().map(|s| s.generated_events).sum::<usize>();
     let hebbian_visits = samples.iter().map(|s| s.hebbian_edge_visits).sum::<usize>();
     let windows = samples.iter().map(|s| s.homeostasis_windows).sum::<usize>();
-    let traversed_synapses = spec.synapses * steps + hebbian_visits
-        + first.homeostasis_incoming_edges * windows;
+    let traversed_synapses =
+        spec.synapses * steps + hebbian_visits + first.homeostasis_incoming_edges * windows;
     println!(
         "fixture={} neurons={} synapses={} steps={} iterations={} spikes={} changed_weights={} event_records={} retained_events_per_iteration={} dropped_events_per_iteration={} homeostasis_windows={} p50_step_us={:.3} p95_step_us={:.3} processed_steps_per_second={:.0} traversed_synapses_per_second={:.0} changed_weights_per_second={:.0} event_records_per_second={:.0} topology_sha256={} fixture_sha256={} final_weights_sha256={} event_log_sha256={} final_state_sha256={} peak_rss_bytes={}",
         spec.id,
@@ -496,7 +513,10 @@ fn rate(value: f64, seconds: f64) -> f64 {
 
 fn command_output(program: &str, args: &[&str]) -> Option<String> {
     let output = Command::new(program).args(args).output().ok()?;
-    output.status.success().then(|| String::from_utf8_lossy(&output.stdout).trim().to_owned())
+    output
+        .status
+        .success()
+        .then(|| String::from_utf8_lossy(&output.stdout).trim().to_owned())
 }
 
 fn command_version(program: &str) -> String {
