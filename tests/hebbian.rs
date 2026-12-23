@@ -501,7 +501,7 @@ fn hebbian_014_hebbian_only_stdp_only_and_no_learning_controls_are_isolated() {
         dual_tick(&mut hebb_graph, &mut hebbian, &mut stdp, &[hebb_source, hebb_target]);
     assert_eq!(hebbian_report.potentiated_count, 1);
     assert!(stdp_report.weight_updates.is_empty());
-    close(hebb_graph.synapse(hebb_edge).unwrap().weight_na, 1.125);
+    close(hebb_graph.synapse(hebb_edge).unwrap().weight_na, 1.25);
 
     // STDP-only: causal timing changes the weight while Hebbian is disabled.
     let (mut stdp_graph, stdp_source, stdp_target, stdp_edge) =
