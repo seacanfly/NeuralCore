@@ -80,14 +80,14 @@ A co-active input strengthens while an inactive input to the active target weake
 ## 4. Transaction and invariants
 
 - All target and synapse IDs are validated before mutation.
-- All candidate values and normalization sums must remain finite.
+- All candidate values must remain finite.
 - A failed update leaves every graph weight and rule bookkeeping unchanged.
 - Only weight magnitude may change; graph topology, IDs, endpoints, polarity and delay remain unchanged.
 - Inhibitory synapses are not modified by this initial excitatory association rule.
 - A successful no-op does not advance graph mutation revision.
 - Already scheduled events retain signed current captured at schedule time.
 - Reports and updates use stable ID ordering.
-- The exact behavior for a target whose existing incoming sum already exceeds B must be frozen; current candidate is to reject rather than silently repair.
+- Existing non-finite or out-of-range incoming excitatory weights are rejected before any mutation.
 
 ## 5. Executable test mapping (planned)
 
