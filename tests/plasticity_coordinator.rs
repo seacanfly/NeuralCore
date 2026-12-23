@@ -1,13 +1,13 @@
 use std::collections::BTreeMap;
 
 use neuralcore::{
-    CoreConfig, HebbianConfig, HebbianEngine, HebbianEngineSnapshot, HomeostasisConfig, HomeostasisEngine,
-    HomeostasisEngineSnapshot, HomeostasisSpikeCountSnapshot, LearningEvent, LearningEventLog,
-    LearningEventLogError, LearningEventLogSnapshot, LearningEventReason, LearningRule,
-    PLASTICITY_COORDINATOR_SNAPSHOT_SCHEMA_VERSION, PlasticityCoordinator,
+    CoreConfig, HebbianConfig, HebbianEngine, HebbianEngineSnapshot, HomeostasisConfig,
+    HomeostasisEngine, HomeostasisEngineSnapshot, HomeostasisSpikeCountSnapshot, LearningEvent,
+    LearningEventLog, LearningEventLogError, LearningEventLogSnapshot, LearningEventReason,
+    LearningRule, PLASTICITY_COORDINATOR_SNAPSHOT_SCHEMA_VERSION, PlasticityCoordinator,
     PlasticityCoordinatorError, PlasticityCoordinatorSnapshot, PlasticityMode,
-    STDP_SNAPSHOT_SCHEMA_VERSION, SimStep, SnapshotCodec, SparseGraph, StdpConfig, StdpEngine, StdpEngineSnapshot,
-    StdpTraceSnapshot, SynapsePolarity,
+    STDP_SNAPSHOT_SCHEMA_VERSION, SimStep, SnapshotCodec, SparseGraph, StdpConfig, StdpEngine,
+    StdpEngineSnapshot, StdpTraceSnapshot, SynapsePolarity,
 };
 
 fn stdp() -> StdpEngine {
