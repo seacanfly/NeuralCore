@@ -149,7 +149,7 @@ The exact formulas, parameter values, reference numbers, tolerances and final te
 
 | Test ID / command | Test purpose | Expected result | Actual result / PASS-FAIL-NOT RUN | Environment / exact commit / evidence |
 |---|---|---|---|---|
-| Planning analysis only | Compare Hebbian candidate semantics and interactions with M06-001 | Frozen ADR/vector decision | PASS (Planning Gate ACCEPTED) | plan/M06-002-hebbian-association |
+| Planning analysis only | Verify accepted Hebbian semantics and interactions with M06-001 | Frozen ADR/vector decision | PASS (Planning Gate ACCEPTED) | plan/M06-002-hebbian-association |
 | cargo test --test hebbian | Hebbian unit/integration suite | All frozen vectors pass | NOT RUN | Source implementation not authorized |
 | cargo bench --bench hebbian_baseline --locked | Deterministic benchmark | All frozen fixtures/digests pass | NOT RUN | Source implementation not authorized |
 
