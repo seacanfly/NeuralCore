@@ -170,6 +170,7 @@ struct Sample {
     stdp_invocations: usize,
     hebbian_invocations: usize,
     hebbian_edge_visits: usize,
+    homeostasis_invocations: usize,
     homeostasis_windows: usize,
     topology_sha256: String,
     fixture_sha256: String,
@@ -312,11 +313,11 @@ fn run_iteration(spec: Spec) -> Result<Sample, Box<dyn Error>> {
         if let Some(hebbian) = report.hebbian {
             sample.hebbian_edge_visits += hebbian.visited_incoming_excitatory_count;
         }
-        if report
-            .homeostasis
-            .is_some_and(|homeostasis| homeostasis.window_completed)
-        {
-            sample.homeostasis_windows += 1;
+        if let Some(homeostasis) = report.homeostasis {
+            sample.homeostasis_invocations += 1;
+            if homeostasis.window_completed {
+                sample.homeostasis_windows += 1;
+            }
         }
     }
     sample.step_durations = all_step_durations;
@@ -483,11 +484,12 @@ fn emit_summary(spec: Spec, samples: &[Sample]) -> Result<(), Box<dyn Error>> {
     let stdp_invocations = samples.iter().map(|s| s.stdp_invocations).sum::<usize>();
     let hebbian_invocations = samples.iter().map(|s| s.hebbian_invocations).sum::<usize>();
     let hebbian_visits = samples.iter().map(|s| s.hebbian_edge_visits).sum::<usize>();
+    let homeostasis_invocations = samples.iter().map(|s| s.homeostasis_invocations).sum::<usize>();
     let windows = samples.iter().map(|s| s.homeostasis_windows).sum::<usize>();
     let traversed_synapses =
         spec.synapses * steps + hebbian_visits + first.homeostasis_incoming_edges * windows;
     println!(
-        "fixture={} neurons={} synapses={} steps={} iterations={} spikes={} changed_weights={} event_records={} stdp_invocations={} hebbian_invocations={} retained_events_per_iteration={} dropped_events_per_iteration={} homeostasis_windows={} p50_step_us={:.3} p95_step_us={:.3} processed_steps_per_second={:.0} traversed_synapses_per_second={:.0} changed_weights_per_second={:.0} event_records_per_second={:.0} topology_sha256={} fixture_sha256={} final_weights_sha256={} event_log_sha256={} final_state_sha256={} peak_rss_bytes={}",
+        "fixture={} neurons={} synapses={} steps={} iterations={} spikes={} changed_weights={} event_records={} stdp_invocations={} hebbian_invocations={} homeostasis_invocations={} log_capacity={} retained_events_per_iteration={} dropped_events_per_iteration={} homeostasis_windows={} p50_step_us={:.3} p95_step_us={:.3} processed_steps_per_second={:.0} traversed_synapses_per_second={:.0} changed_weights_per_second={:.0} event_records_per_second={:.0} topology_sha256={} fixture_sha256={} final_weights_sha256={} event_log_sha256={} final_state_sha256={} peak_rss_bytes={}",
         spec.id,
         spec.neurons,
         spec.synapses,
@@ -498,6 +500,8 @@ fn emit_summary(spec: Spec, samples: &[Sample]) -> Result<(), Box<dyn Error>> {
         events,
         stdp_invocations,
         hebbian_invocations,
+        homeostasis_invocations,
+        spec.log_capacity,
         first.retained_events,
         first.dropped_events,
         windows,
