@@ -866,6 +866,10 @@ mod tests {
     use crate::domain::CoreConfig;
     use crate::graph::SparseGraph;
     use crate::neuron::LifNeuron;
+    use crate::plasticity::{
+        HebbianConfig, HebbianEngine, HomeostasisConfig, HomeostasisEngine, LearningEventLog,
+        PlasticityMode, StdpConfig, StdpEngine,
+    };
     use crate::{LifParameters, SynapsePolarity};
 
     use super::*;
@@ -1208,6 +1212,56 @@ mod tests {
         assert_eq!(loaded.network.generation, 8);
         assert_eq!(loaded.slot, SnapshotSlot::B);
         assert!(store.migrate_to_current().unwrap().is_none());
+    }
+
+
+    #[test]
+    fn store_saves_and_loads_plasticity_state_in_schema_v3_payload() {
+        let directory = tempfile::tempdir().unwrap();
+        let (config, graph, models) = fixture();
+        let population = graph.neuron_ids().next().unwrap();
+        let coordinator = PlasticityCoordinator::new(
+            PlasticityMode::Combined,
+            &graph,
+            Some(
+                StdpEngine::new(StdpConfig {
+                    a_plus_na: 0.1,
+                    a_minus_na: 0.1,
+                    tau_pre_steps: 10.0,
+                    tau_post_steps: 10.0,
+                    w_min_na: 0.0,
+                    w_max_na: 2.0,
+                })
+                .unwrap(),
+            ),
+            Some(
+                HebbianEngine::new(HebbianConfig {
+                    eta: 0.1,
+                    w_max_na: 2.0,
+                })
+                .unwrap(),
+            ),
+            Some(
+                HomeostasisEngine::new(HomeostasisConfig::default(), vec![population], &graph)
+                    .unwrap(),
+            ),
+            LearningEventLog::new(16).unwrap(),
+        )
+        .unwrap();
+        let store = open_store(directory.path());
+
+        let commit = store
+            .save_with_plasticity(&config, &graph, &models, &coordinator)
+            .unwrap();
+        assert_eq!(commit.generation, 1);
+        let loaded = store.load().unwrap().unwrap();
+        assert_eq!(loaded.network.generation, 1);
+        assert_eq!(
+            loaded.network.plasticity.unwrap().snapshot(),
+            coordinator.snapshot()
+        );
+        let bytes = std::fs::read(directory.path().join("snapshot.a.ncs")).unwrap();
+        assert_eq!(u16::from_le_bytes([bytes[12], bytes[13]]), 3);
     }
 
     #[test]
