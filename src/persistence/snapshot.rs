@@ -19,7 +19,7 @@ use crate::graph::IdSnapshot;
 use crate::graph::{GraphSnapshotError, SparseGraph, SparseGraphSnapshot};
 use crate::neuron::LifNeuron;
 use crate::plasticity::{
-    PlasticityCoordinator, PlasticityCoordinatorSnapshot, MAX_LEARNING_EVENT_LOG_CAPACITY,
+    MAX_LEARNING_EVENT_LOG_CAPACITY, PlasticityCoordinator, PlasticityCoordinatorSnapshot,
 };
 
 const MAGIC: [u8; 10] = *b"NCORE\0SNAP";
@@ -273,8 +273,16 @@ struct MigrationStep {
 
 const MAX_MIGRATION_STEPS: usize = 8;
 const MIGRATION_STEPS: [MigrationStep; 2] = [
-    MigrationStep { source_schema: SCHEMA_VERSION_V1, target_schema: SCHEMA_VERSION_V2, id: "m05-003-v1-to-v2" },
-    MigrationStep { source_schema: SCHEMA_VERSION_V2, target_schema: SCHEMA_VERSION_CURRENT, id: "m06-003-v2-to-v3" },
+    MigrationStep {
+        source_schema: SCHEMA_VERSION_V1,
+        target_schema: SCHEMA_VERSION_V2,
+        id: "m05-003-v1-to-v2",
+    },
+    MigrationStep {
+        source_schema: SCHEMA_VERSION_V2,
+        target_schema: SCHEMA_VERSION_CURRENT,
+        id: "m06-003-v2-to-v3",
+    },
 ];
 
 fn validate_migration_registry(steps: &[MigrationStep]) -> Result<(), SnapshotError> {
@@ -547,7 +555,14 @@ impl SnapshotCodec {
         generation: u64,
         limits: SnapshotLimits,
     ) -> Result<Vec<u8>, SnapshotError> {
-        Self::encode_current_with_plasticity_and_limits(config, graph, lif_neurons, generation, None, limits)
+        Self::encode_current_with_plasticity_and_limits(
+            config,
+            graph,
+            lif_neurons,
+            generation,
+            None,
+            limits,
+        )
     }
 
     pub fn encode_current_with_plasticity(
@@ -558,7 +573,12 @@ impl SnapshotCodec {
         plasticity: Option<&PlasticityCoordinator>,
     ) -> Result<Vec<u8>, SnapshotError> {
         Self::encode_current_with_plasticity_and_limits(
-            config, graph, lif_neurons, generation, plasticity, SnapshotLimits::default(),
+            config,
+            graph,
+            lif_neurons,
+            generation,
+            plasticity,
+            SnapshotLimits::default(),
         )
     }
 
@@ -640,7 +660,7 @@ impl SnapshotCodec {
         encode_envelope(&payload, generation, SCHEMA_VERSION_CURRENT, limits)
     }
 
-        fn encode_v2_with_limits(
+    fn encode_v2_with_limits(
         config: &CoreConfig,
         graph: &SparseGraph,
         lif_neurons: &BTreeMap<NeuronId, LifNeuron>,
@@ -815,7 +835,10 @@ impl SnapshotCodec {
             return Err(SnapshotError::UnsupportedFormatVersion(format_version));
         }
         let schema_version = read_u16(bytes, 12);
-        if schema_version != SCHEMA_VERSION_V1 && schema_version != SCHEMA_VERSION_V2 && schema_version != SCHEMA_VERSION_CURRENT {
+        if schema_version != SCHEMA_VERSION_V1
+            && schema_version != SCHEMA_VERSION_V2
+            && schema_version != SCHEMA_VERSION_CURRENT
+        {
             return Err(SnapshotError::UnsupportedSchemaVersion(schema_version));
         }
         let generation = read_u64(bytes, 14);
@@ -880,8 +903,13 @@ impl SnapshotCodec {
                 }
             }
             let plasticity = plasticity_snapshot
-                .map(|snapshot| PlasticityCoordinator::restore(snapshot, &graph)
-                    .map_err(|error| SnapshotError::InvalidPayload(format!("invalid plasticity snapshot: {error}"))))
+                .map(|snapshot| {
+                    PlasticityCoordinator::restore(snapshot, &graph).map_err(|error| {
+                        SnapshotError::InvalidPayload(format!(
+                            "invalid plasticity snapshot: {error}"
+                        ))
+                    })
+                })
                 .transpose()?;
             return Ok(RestoredNetwork {
                 generation,
@@ -891,7 +919,7 @@ impl SnapshotCodec {
                 plasticity,
             });
         }
-                if schema_version == SCHEMA_VERSION_V2 {
+        if schema_version == SCHEMA_VERSION_V2 {
             let payload: SnapshotPayloadV2 = serde_json::from_slice(payload_bytes)
                 .map_err(|error| SnapshotError::InvalidPayload(error.to_string()))?;
             validate_graph_counts(&payload.graph, limits)?;
@@ -1140,7 +1168,9 @@ impl<'de> Visitor<'de> for PayloadPreflightVisitor {
                     })?;
                 }
                 "plasticity" => {
-                    map.next_value_seed(PlasticityPreflightSeed { limits: self.limits })?;
+                    map.next_value_seed(PlasticityPreflightSeed {
+                        limits: self.limits,
+                    })?;
                 }
                 _ => {
                     let _: IgnoredAny = map.next_value()?;
@@ -1162,7 +1192,9 @@ impl<'de> DeserializeSeed<'de> for PlasticityPreflightSeed {
     where
         D: serde::Deserializer<'de>,
     {
-        deserializer.deserialize_any(PlasticityPreflightVisitor { limits: self.limits })
+        deserializer.deserialize_any(PlasticityPreflightVisitor {
+            limits: self.limits,
+        })
     }
 }
 
@@ -1173,7 +1205,12 @@ struct PlasticityPreflightVisitor {
 impl<'de> Visitor<'de> for PlasticityPreflightVisitor {
     type Value = ();
 
-    fn visit_unit<E>(self) -> Result<Self::Value, E> where E: de::Error { Ok(()) }
+    fn visit_unit<E>(self) -> Result<Self::Value, E>
+    where
+        E: de::Error,
+    {
+        Ok(())
+    }
 
     fn expecting(&self, formatter: &mut Formatter<'_>) -> std::fmt::Result {
         formatter.write_str("a plasticity coordinator snapshot object")
@@ -1218,7 +1255,9 @@ impl<'de> DeserializeSeed<'de> for HomeostasisPreflightSeed {
     where
         D: serde::Deserializer<'de>,
     {
-        deserializer.deserialize_any(HomeostasisPreflightVisitor { limits: self.limits })
+        deserializer.deserialize_any(HomeostasisPreflightVisitor {
+            limits: self.limits,
+        })
     }
 }
 
