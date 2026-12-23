@@ -16,12 +16,8 @@ fn hc_021_snapshot_v3_round_trips_mid_window_plasticity_state() {
         .add_synapse(source, target, SynapsePolarity::Excitatory, 1.0, 1)
         .unwrap();
 
-    let homeostasis = HomeostasisEngine::new(
-        HomeostasisConfig::default(),
-        vec![source, target],
-        &graph,
-    )
-    .unwrap();
+    let homeostasis =
+        HomeostasisEngine::new(HomeostasisConfig::default(), vec![source, target], &graph).unwrap();
     let mut coordinator = PlasticityCoordinator::new(
         PlasticityMode::Combined,
         &graph,
@@ -36,13 +32,21 @@ fn hc_021_snapshot_v3_round_trips_mid_window_plasticity_state() {
             })
             .unwrap(),
         ),
-        Some(HebbianEngine::new(HebbianConfig { eta: 0.1, w_max_na: 2.0 }).unwrap()),
+        Some(
+            HebbianEngine::new(HebbianConfig {
+                eta: 0.1,
+                w_max_na: 2.0,
+            })
+            .unwrap(),
+        ),
         Some(homeostasis),
         LearningEventLog::new(32).unwrap(),
     )
     .unwrap();
 
-    coordinator.process_step(&mut graph, SimStep::ZERO, &[source]).unwrap();
+    coordinator
+        .process_step(&mut graph, SimStep::ZERO, &[source])
+        .unwrap();
     graph.drain_due(SimStep::new(1)).unwrap();
     let expected = coordinator.snapshot();
 
@@ -58,10 +62,7 @@ fn hc_021_snapshot_v3_round_trips_mid_window_plasticity_state() {
 
     let restored = SnapshotCodec::decode(&encoded).unwrap();
     assert_eq!(restored.generation, 7);
-    assert_eq!(
-        restored.plasticity.as_ref().unwrap().snapshot(),
-        expected
-    );
+    assert_eq!(restored.plasticity.as_ref().unwrap().snapshot(), expected);
 }
 
 #[test]
