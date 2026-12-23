@@ -83,11 +83,11 @@ The exact formulas, parameter values, reference numbers, tolerances and final te
 | Test ID | Test name / path | Input / fixture | Why this test exists (failure it catches) | Expected result | Exact command |
 |---|---|---|---|---|---|
 | HB-001 | Config validation / tests/hebbian.rs | finite and boundary parameters; NaN/Infinity/negative invalid values | Prevent invalid learning configuration | Valid config accepted; invalid config rejected without state | cargo test --test hebbian |
-| HB-002 | Directed co-activity | source and target spike in same SimStep | Establish the association trigger | Frozen positive update for eligible directed synapse | cargo test --test hebbian |
+| HB-002 | Directed co-activity | source and target spike in same SimStep | Establish the association trigger | Frozen positive update and CoActivityPotentiation report record | cargo test --test hebbian |
 | HB-003 | Source-only / target-only / unrelated spikes | controlled spike sets | Verify postsynaptic gating and Oja normalization | Source-only/unrelated: no update; target-only: incoming excitatory weights decay by (1-eta) | cargo test --test hebbian |
 | HB-004 | Directed-edge eligibility | one directed edge, then a reciprocal edge | Ensure only existing edges are updated and no edge is synthesized | Existing directed edges whose endpoints co-spike are updated; reciprocal edges each qualify independently | cargo test --test hebbian |
 | HB-005 | Repeated association | repeated fixed co-activity sequence | Verify monotonic strengthening and soft saturation | Matches frozen Oja recurrence; remains bounded | cargo test --test hebbian |
-| HB-006 | Postsynaptic normalization | multiple incoming excitatory edges to one target | Verify coactive inputs strengthen and inactive inputs decay | Matches frozen binary Oja reference and deterministic order | cargo test --test hebbian |
+| HB-006 | Postsynaptic normalization | multiple incoming excitatory edges to one target | Verify coactive inputs strengthen and inactive inputs decay | Matches frozen binary Oja reference, reason enum and exact report counts | cargo test --test hebbian |
 | HB-007 | Weight bounds / initial state | exact zero/max, below/above bounds | Prevent invalid or escaping weights | Exact frozen boundary behavior; invalid initial weights rejected transactionally | cargo test --test hebbian |
 | HB-008 | Numeric failure atomicity | non-finite/out-of-range existing weight and invalid/stale IDs | Prevent partial graph or engine mutation | Typed error; graph and rule state unchanged | cargo test --test hebbian |
 | HB-009 | Graph invariants | excitatory/inhibitory, delay, endpoints, IDs, topology | Prevent rule from mutating structural semantics | Only weight magnitude changes; topology/polarity/delay/IDs unchanged | cargo test --test hebbian |
@@ -120,7 +120,8 @@ The exact formulas, parameter values, reference numbers, tolerances and final te
 - [ ] HB reference vectors provide analytic expected values and map every mandatory vector to executable tests.
 - [ ] Positive co-activity, source-only/target-only controls, existing directed-edge eligibility and repeated learning produce the expected results.
 - [ ] Per-synapse bounds hold after every update; only incoming excitatory edges of active targets are visited; no global all-graph scan is introduced.
-- [ ] All invalid inputs and numeric overflow fail before any graph/rule state mutation.
+- [ ] All invalid inputs and non-finite/out-of-range candidates fail before any graph/rule state mutation.
+- [ ] HebbianStepReport counts exactly match changed update records; changed records are SynapseId-ordered and distinguish CoActivityPotentiation from PostOnlyDepression.
 - [ ] Topology, IDs, endpoints, polarity and delay remain unchanged.
 - [ ] Fixed-input replay is deterministic on each platform; cross-platform numeric tolerance is frozen in advance.
 - [ ] Hebbian-only, STDP-only and no-learning controls isolate the Hebbian contribution; no semantic-learning claim is made.
