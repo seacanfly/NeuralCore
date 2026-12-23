@@ -115,7 +115,7 @@ impl From<GraphError> for HebbianError {
 ///
 /// The rule is memoryless per synapse. The engine stores only its graph-instance
 /// binding and last processed step so duplicate or out-of-order calls are rejected.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct HebbianEngine {
     config: HebbianConfig,
     enabled: bool,
