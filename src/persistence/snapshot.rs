@@ -660,7 +660,7 @@ impl SnapshotCodec {
         encode_envelope(&payload, generation, SCHEMA_VERSION_CURRENT, limits)
     }
 
-    fn encode_v2_with_limits(
+    pub(crate) fn encode_v2_with_limits(
         config: &CoreConfig,
         graph: &SparseGraph,
         lif_neurons: &BTreeMap<NeuronId, LifNeuron>,
