@@ -1308,7 +1308,14 @@ mod snapshot_tests {
             "5c659fe431a1b8bcf4fdc4751fabc032a1b5ae504a2acdb0aafc681856355db4"
         );
 
-        let encoded_v2 = SnapshotCodec::encode_current(&config, &graph, &lif_neurons, 42).unwrap();
+        let encoded_v2 = SnapshotCodec::encode_v2_with_limits(
+            &config,
+            &graph,
+            &lif_neurons,
+            42,
+            SnapshotLimits::default(),
+        )
+        .unwrap();
         let v2_payload_length = u64::from_le_bytes(encoded_v2[22..30].try_into().unwrap());
         let v2_payload_digest = format!("{:x}", Sha256::digest(&encoded_v2[62..]));
         assert_eq!(u16::from_le_bytes([encoded_v2[12], encoded_v2[13]]), 2);
