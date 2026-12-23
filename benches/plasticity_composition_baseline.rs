@@ -271,8 +271,8 @@ fn run_iteration(spec: Spec) -> Result<Sample, Box<dyn Error>> {
         sample.spike_count += spikes.len();
         sample.changed_weights += report.committed_weight_updates;
         sample.generated_events += report.appended_events.len();
-        sample.stdp_invocations += usize::from(report.stdp.is_some());
-        sample.hebbian_invocations += usize::from(report.hebbian.is_some());
+        sample.stdp_invocations += if report.stdp.is_some() { 1 } else { 0 };
+        sample.hebbian_invocations += if report.hebbian.is_some() { 1 } else { 0 };
         if let Some(hebbian) = report.hebbian {
             sample.hebbian_edge_visits += hebbian.visited_incoming_excitatory_count;
         }
