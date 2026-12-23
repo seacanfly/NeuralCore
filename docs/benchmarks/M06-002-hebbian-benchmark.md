@@ -80,4 +80,4 @@ The fixture hashes, byte lengths and event counts are frozen constants. The impl
 
 `cargo bench --bench hebbian_baseline --locked`
 
-The benchmark target and command do not exist until implementation is authorized.
+The benchmark target is implemented at `benches/hebbian_baseline.rs`, registered in `Cargo.toml` and invoked by `.github/workflows/rust-ci.yml` on Ubuntu and Windows. Exact results are recorded in `docs/benchmarks/M06-002-hebbian-results-2026-12-23.md`.
