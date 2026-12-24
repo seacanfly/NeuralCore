@@ -15,9 +15,9 @@ These IDs are candidate names only. Freeze names, fixtures, values and expected 
 | Candidate bounds | SP-015..018, SP-138 | Candidate cap, deterministic eviction/rejection, cooldown and duplicate candidate collapse. |
 | Growth budgets | SP-019..026 | Global and per-region fixed-population neuron ceilings, per-neuron in/out degree caps, global/regional synapse quotas (cross-region edge counts in both endpoint regions), projected topology accounting and deterministic competition. |
 | Pruning | SP-027..034, SP-129..130, SP-139 | Grace period, hysteresis, protection, rare-use retention, low-value pruning and stable tie-break. |
-| Atomic mutation | SP-035..044, SP-140..144 | Stale endpoints, duplicate pair, conflicting commands, allocator exhaustion, injected preflight failure and exact rollback. |
-| Pending events | SP-045..048 | Remove-edge cancellation, unrelated-event preservation and immutable captured payload. |
-| ID lifecycle | SP-049..052 | Slot reuse, stale handle rejection, generation overflow retirement and no alias. |
+| Atomic mutation | SP-037..044, SP-140..144 | Stale IDs/endpoints, duplicate/conflicting commands, projected budget rejection, mixed-batch commit and exact rollback. |
+| Pending events | SP-045..048, SP-089..090 | Multi-edge cancellation in one scan, unrelated-event preservation, stable cancellation ordering and prepared-plan rollback. |
+| ID lifecycle | SP-049..052 | Generation-incremented reuse, stale-handle rejection, generation-overflow retirement and deterministic LIFO multi-slot allocation. |
 | Persistence | SP-053..060, SP-133 | Snapshot mid-candidate window, restore replay, optional state, v1/v2/v3 decode, v3→v4 migration and preflight limits. |
 | Structural audit | SP-061..066, SP-132, SP-137 | Typed reason codes, FIFO cap, sequence/drop counters, overflow rollback and deterministic event order. |
 | Determinism | SP-067..070 | 20 fixed-seed replays, canonical topology hash, statistics equality and cross-platform digest equality. |
@@ -149,7 +149,7 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-045 | Batch removes three edges with queued events | All matching events are cancelled and exact cancellation count is reported |
 | SP-046 | Pending events for unrelated edges | Preserved byte-for-byte / semantically unchanged |
 | SP-047 | Several events cancelled across steps | Cancellation records sorted by stable event ID |
-| SP-048 | Graph batch failure after M06/M07 staging | Staged coordinator, candidate state and audit log discarded; live state unchanged |
+| SP-048 | M07 staging failure after graph prepare | Drop the prepared graph plan; graph, pending events, allocator, candidate/retention state and audit remain unchanged |
 | SP-049 | Freed SynapseId slot reused | Generation increments; new ID differs from old ID |
 | SP-050 | Use old SynapseId after reuse | Stale ID rejected |
 | SP-051 | Slot generation at u32::MAX released | Slot retired permanently |
@@ -258,3 +258,8 @@ Canonical inputs and state oracles are in `M07-001-canonical-fixtures.md` §14: 
 ## Exact retention/pruning oracle status — SP-027..SP-036
 
 Canonical exact steps, signals and state oracles are specified in `M07-001-canonical-fixtures.md` §15. They cover keep-threshold reset, first/second low windows, minimum age, explicit and positive-feedback protection, pair cooldown/expiry, deterministic SynapseId tie-break, per-step prune cap and inactivity without evidence. All remain PROPOSED and do not close PV-45.
+
+
+## Exact atomic-batch, pending-event and allocator oracle status — SP-037..SP-052
+
+Canonical inputs and state oracles are in `M07-001-canonical-fixtures.md` §16. SP-037..SP-044 cover stale removal generations, duplicate removals/additions, remove-add conflict, stale endpoints, projected global/region/degree budgets, successful mixed mutation and stale topology revision. SP-045..SP-047 pin multi-edge event cancellation, unrelated-event preservation and event-ID ordering independent of delivery order. SP-048 pins rollback when M07 staging fails after graph prepare. SP-049..SP-052 cover generation-incremented slot reuse, stale old handles, max-generation retirement and LIFO allocation order for multiple freed slots. These remain proposed documentary oracles, not executable tests, and do not close PV-45.
