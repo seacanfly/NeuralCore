@@ -223,5 +223,6 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-119 | M06 report/coordinator pairing | Coordinator present without same-step PlasticityStepReport, or report present without coordinator, rejects before any candidate/retention/audit/graph state change |
 | SP-120 | Region-map replacement lifecycle | New map requires strictly increasing policy_version, all live IDs exactly once and safe boundary; successful replacement clears candidates, retention and cooldown state; invalid map leaves old policy unchanged |
 | SP-121 | Positive-feedback protection expiry boundary | Feedback at step 100 with protection=500 protects through step 600 inclusive; step 601 is no longer protected |
+| SP-122 | Per-episode evidence provenance audit | Each accepted evidence record emits one EvidenceAccepted event with provider/episode/source/target; CandidateAccepted and SynapseCreated carry SHA-256 digest of the sorted complete evidence set; rollback emits none |
 
 
