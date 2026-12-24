@@ -29,6 +29,39 @@ Initial graph facts:
 - Global live-neuron ceiling=6; per-region neuron ceiling=3; global synapse ceiling=8; per-neuron in/out degree caps=2; each region incident-synapse quota=4.
 - All four edges cross A/B, so each region has incident count exactly 4. The graph identity is the existing `SparseGraph::identity_token() -> Arc<u8>`; comparisons use `Arc::ptr_eq`.
 
+## 1A. Canonical small-fixture configuration (G6-DEFAULT)
+
+Unless a vector explicitly overrides one field, the G6 family uses:
+- StructuralBudgetConfig: max_live_neurons=6; max_neurons_per_region={A:3,B:3}; max_in_degree=2; max_out_degree=2; max_synapses=8; max_incident_synapses_per_region={A:4,B:4}; max_batch_operations=4; max_cycle_visits=0 when cycle policy=Allow (6 when RejectNewCycles); max_delay_steps=1,000.
+- WeightBounds: min_na=0.0, max_na=1.0 (f64 nanoamps).
+- StructuralEvidenceConfig: min_distinct_episodes=3; min_positive_value_episodes=1; min_confidence_bp=5,000; formation_threshold_q16=65,536; evidence_window_steps=100; decay_window_steps=100; candidate_ttl_steps=500; decay_factor_q16=32,768; max_candidates=4; max_evidence_per_candidate=8; max_total_evidence=32; max_evidence_records_per_step=32.
+- StructuralPruningConfig: weight/activity/predictive/negative weights=(16,384,16,384,32,768,32,768); prune_threshold=16,384; keep_threshold=32,768; evaluation_window_steps=50; grace_windows=2; min_age_steps=100; feedback_protection_steps=500; cooldown_steps=100; max_prunes_per_step=2; max_retention_records_per_step=6.
+- StructuralAuditConfig.capacity=64. SnapshotLimits use the ADR-024 proposed ceilings and the existing 512 MiB payload cap.
+- Cycle policy=Allow and self-loop policy preserves the M03-compatible default. Any test that changes one of these values states the exact override.
+
+## 1B. Vector-family to canonical-fixture mapping
+
+Every vector starts from the listed fixture and changes only the parameter/action named by its SP row; all other values remain the G6-DEFAULT values above unless the row explicitly selects the stress fixture.
+
+| Vector IDs | Canonical fixture | Input basis |
+|---|---|---|
+| SP-001..006, SP-096..100 | G6-DEFAULT / config-only | Exact config values in §1A; each vector applies one invalid/boundary config mutation and asserts typed rejection before state change. |
+| SP-007..018, SP-103..106, SP-122 | G6-CANDIDATE | N0->N5; provider 1; episodes 1,2,3; raw scores 32,768/32,768/65,536; confidence 5,000bp; kinds RepeatedAssociation/RepeatedAssociation/PredictiveImprovement; proposal Excitatory, 0.5f64, delay 10. |
+| SP-019..026 | G6-DEFAULT / budget boundaries | Six neurons, four baseline cross-region edges; exact global/region/degree ceilings in §1A; each row changes only the tested cap or candidate pair. |
+| SP-027..036, SP-107..109, SP-118, SP-121 | G6-RETENTION | G6 seeded retention state; score vectors and exact evaluation/protection/cooldown steps in §5. |
+| SP-037..052, SP-089..090 | G6-PENDING | Exact eight-event schedule and removal set in §2. |
+| SP-053..060, SP-087..088, SP-113..114, SP-124 | G6-SNAPSHOT | One candidate with three records, one retention entry with provenance, one cooldown, two audit events; exact fields in §7. |
+| SP-061..070, SP-095, SP-122, SP-127 | G6-AUDIT | Evidence and retention event provenance/digests from §§3 and 5; FIFO capacity=64 unless overridden. |
+| SP-071..078, SP-115..116 | G1000-STRESS | Exact initial graph, pair generator, step schedule, budgets, 20 replays and expected counters/digests in benchmark spec. |
+| SP-079..082, SP-098..100, SP-110..112, SP-120, SP-123..126 | G6-IDENTITY | G6 complete RegionMap; external topology mutation, map replacement, dual revisions, restore and existing Arc token behavior as defined in §§1, 2 and 7. |
+| SP-083..086, SP-091..094, SP-117, SP-119 | G6-M06 | G6 with initialized STDP-only coordinator at step 10; exact trace removal/new generation-2 zero trace in §6. |
+| SP-101 | G1000-SPARSE | 1,000 neurons; provider supplies only the exact submitted directed candidate pairs; no all-pairs scan. |
+| SP-102 | G6-CANDIDATE | WeightBounds and delay boundary values; f64 nanoamp representation. |
+| SP-118..121 | G6-RETENTION | Exact cooldown, missing evidence, evaluation cadence and feedback-protection boundary steps in §5. |
+| SP-122 | G6-CANDIDATE | Three accepted formation evidence records; per-record digest plus sorted aggregate digest. |
+| SP-123..126 | G6-IDENTITY | Both revision counters, snapshot restore rebinding, ordinary topology overflow and existing identity token. |
+| SP-127 | G6-RETENTION | One RetentionEvidence per SynapseId/evaluation boundary, provider 2, unique episode ID, engine-computed digest; RetentionEvidenceAccepted and SynapsePruned events. |
+
 ## 2. Pending-event cancellation fixture (G6-PENDING)
 
 Starting from G6, execute exactly:
