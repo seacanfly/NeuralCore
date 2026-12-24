@@ -162,7 +162,7 @@ The unique planning checkpoint is workstreams/M07-001.md. On interruption, re-fe
 
 ### SP-048 fixture precision correction
 
-- SP-048 now uses a realistic prior budget-denied candidate rather than an empty audit baseline: at step3 the N0→N5 candidate qualifies but remains pending because max_synapses=4; S0 receives its first low-retention record. The step3 audit is exactly EvidenceAccepted×3, CandidateAccepted and BudgetDenied (sequences1..5). At step4 the second low record makes S0 prune-eligible (min_age_steps=0), so the retained candidate and prune form one projected mixed batch. The injected M07-stage failure drops the prepared plan and preserves the pre-boundary graph, eight pending events, allocator, candidate, retention and audit snapshots. This remains a test-only failure seam; no production fault API is proposed.
+- SP-048 now uses a realistic prior budget-denied candidate rather than an empty audit baseline: at step3 the N0→N5 candidate qualifies but remains pending because max_synapses=4; S0 receives its first low-retention record. The step3 audit is exactly EvidenceAccepted×3, RetentionEvidenceAccepted(S0), CandidateAccepted and BudgetDenied (sequences1..6; next_event_sequence=7), following the cross-kind event order. At step4 the second low record makes S0 prune-eligible (min_age_steps=0), so the retained candidate and prune form one projected mixed batch. The injected M07-stage failure drops the prepared plan and preserves the pre-boundary graph, eight pending events, allocator, candidate, retention and audit snapshots. This remains a test-only failure seam; no production fault API is proposed.
 
 
 ## 2026-12-25 progress — SP-053..SP-060 snapshot/persistence contract
@@ -174,3 +174,12 @@ The unique planning checkpoint is workstreams/M07-001.md. On interruption, re-fe
 - SP-048 audit order was made explicit: formation evidence events, retention events by SynapseId, candidate decisions, prune events, then create events. The step3 baseline therefore contains EvidenceAccepted×3, RetentionEvidenceAccepted(S0), CandidateAccepted and BudgetDenied (sequences1..6; next sequence7).
 - Snapshot allocation fixtures SNP-ALLOC-001..010 remain the exact aggregate charge source; current canonical values are 67,584 B / 71,697 B / 71,953 B for fixtures 001/002/003. PV-47/PV-50 remain open pending independent verification and implementation-focused allocation tests.
 - All SP-053..SP-060/SP-133 content remains proposed documentary specification. No source, tests, Cargo or runtime behavior changes; no implementation branch or merge.
+
+
+## 2026-12-25 progress — SP-061..SP-066 audit and M06 report oracles
+
+- Added canonical-fixtures §18 and exact reference-vector rows for SP-061..SP-066: cross-kind event order; stable numeric reason/event codes; FIFO eviction after whole-batch capacity preflight; sequence overflow; proof that dropped-counter overflow is unreachable for valid state; and M06 current-step appended-event aggregation.
+- Audit ordering now has an exact shared order: formation EvidenceAccepted/EvidenceRejected in canonical evidence order; RetentionEvidenceAccepted by ascending SynapseId; candidate decisions by ordered pair; prunes by SynapseId; creations by ordered pair. SP-026/SP-060 and SP-048 baselines now agree with this order.
+- Found and documented an invariant implication: because valid snapshots require dropped_event_count = next_event_sequence - 1 - audit_events.len(), a valid state cannot reach DropCounterOverflow before SequenceOverflow. Code43 remains defensive-only for corrupted in-memory state; SP-065 pins the arithmetic and malformed-snapshot rejection.
+- Source-grounded M06 report fixture uses PlasticityStepReport.appended_events only; historical M06 event-log entries are not re-counted or duplicated in M07 structural audit.
+- No source, tests, Cargo or runtime behavior changes. All vectors remain proposed and unexecuted; PV-45 remains open.

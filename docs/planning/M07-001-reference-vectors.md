@@ -162,12 +162,12 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-058 | Structural audit event count exceeds limit | M07 audit-count error before typed allocation |
 | SP-059 | Region map and both region-budget maps exceed limit | Independent preflight counters and fixed error precedence |
 | SP-060 | SnapshotStore round-trip after SP-026 structural commit | v4 state restores; failed inactive-slot replace preserves prior generation |
-| SP-061 | Structural event append | Sequence increments monotonically |
-| SP-062 | Six events appended to capacity-four FIFO | Last four retained; dropped_count=2 |
-| SP-063 | Event sequence at u64::MAX | Batch rejected without topology mutation |
-| SP-064 | Drop counter at u64::MAX with eviction required | Batch rejected without topology mutation |
-| SP-065 | Candidate rejection, budget denial, cycle denial and prune | Each emits a typed reason code |
-| SP-066 | Growth and pruning in one step | Separate exact growth/prune counts |
+| SP-061 | Cross-kind audit event order | Formation records, retention records, candidate decisions, prunes, then creates in exact sequence |
+| SP-062 | Stable numeric reason/event codes | All reason codes1..46 and event-kind codes0..11 round-trip; unknown codes reject |
+| SP-063 | Audit FIFO eviction and whole-batch capacity preflight | Evict oldest only after batch-capacity preflight; oversized batch is atomic rejection |
+| SP-064 | Event sequence at u64::MAX | SequenceOverflow before any audit or topology mutation |
+| SP-065 | Drop-counter overflow reachability | Prove unreachable for valid audit state; SequenceOverflow occurs first |
+| SP-066 | M06 current-step event aggregation | Potentiation/depression counts use appended_events only; no duplicate M07 audit entries |
 | SP-067 | M06 PlasticityStepReport contains potentiation/depression | Counts copied to M07 report by reason, no duplicate events |
 | SP-068 | M06 bounded FIFO evicts old events | M07 does not infer cumulative counts from lossy log |
 | SP-069 | Structural event serialization | Policy version, provider/episode, graph revision, sequence, step, IDs, reason and cancellation count present |
@@ -268,3 +268,8 @@ Canonical inputs and state oracles are in `M07-001-canonical-fixtures.md` §16. 
 ## Exact persistence oracle status — SP-053..SP-060 and SP-133
 
 The canonical input/state/action oracles are in M07-001-canonical-fixtures.md §17. SP-053 pins direct legacy decode, all migration paths and preservation of the v1 writer plus v1→v2→v3 intermediate bytes. SP-054 pins explicit absent structural state. SP-055 pins complete v4 mid-window candidate/retention/cooldown/audit round-trip and deterministic continuation from two independent restores. SP-056..SP-059 pin M07 candidate, nested evidence, audit and region-map preflight limits. SP-060 pins SnapshotStore v4 round-trip and two-slot rollback. SP-133 pins exactly one retention record per live SynapseId. All remain proposed, not executable tests; SNP-ALLOC-001..010 cover aggregate working-set admission and the complete collection-limit family.
+
+
+## Exact structural audit oracle status — SP-061..SP-066
+
+Canonical inputs and state oracles are in M07-001-canonical-fixtures.md §18. SP-061 pins cross-kind event sequence; SP-062 pins all explicit numeric reason/event codes; SP-063 pins FIFO eviction only after whole-batch capacity admission and atomic rejection when the batch exceeds capacity; SP-064 pins sequence overflow; SP-065 proves dropped-counter overflow unreachable under the valid snapshot invariant; SP-066 pins M06 report aggregation from current-step appended events only. These remain proposed, not executable tests.
