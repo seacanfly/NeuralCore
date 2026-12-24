@@ -142,7 +142,7 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-042 | Projected global/region/degree budget fails | No topology, allocator, event, revision or M06 state changes |
 | SP-043 | Valid mixed remove/add batch | Graph mutation revision increments exactly once |
 | SP-044 | Any rejected batch | Graph mutation revision unchanged |
-| SP-045 | Batch removes three edges with queued events | Pending-event queue traversed once |
+| SP-045 | Batch removes three edges with queued events | All matching events are cancelled and exact cancellation count is reported |
 | SP-046 | Pending events for unrelated edges | Preserved byte-for-byte / semantically unchanged |
 | SP-047 | Several events cancelled across steps | Cancellation records sorted by stable event ID |
 | SP-048 | Graph batch failure after M06/M07 staging | Staged coordinator, candidate state and audit log discarded; live state unchanged |
