@@ -30,6 +30,12 @@ This guide is for read-only verification of the proposed M07 structural-plastici
 - [ ] Snapshot schema evolution and explicit v1→v2→v3→v4 migration are specified without changing historical v1 bytes.
 - [ ] 100,000-update stress definition, 20 replay topology hashes and cross-platform determinism are operationalized.
 - [ ] Every FR-006/FTS-003 criterion maps to named vectors/tests.
+- [ ] Neuron ceilings are covered at global and regional levels over a fixed population; region mapping completeness and stale mapping behavior are testable.
+- [ ] Self-loop and cycle policies preserve M03 compatibility by explicit defaults; any rejection traversal has a deterministic work budget.
+- [ ] STDP trace cleanup on pruning, zero-trace initialization on growth, historical M06 event-log retention and generation reuse are specified.
+- [ ] Structural commit is blocked/retryable while activation continuation leases are outstanding.
+- [ ] Growth/potentiation/depression/pruning counts have reason codes and do not duplicate M06 weight-event records.
+- [ ] Snapshot v4 resource ceilings include candidate/evidence and structural audit arrays, with preflight before allocation.
 - [ ] Planning Verifier and Planning Gate report all limitations and exact-head CI evidence.
 
 ## 4. Exit
