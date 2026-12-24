@@ -84,14 +84,14 @@ All values below are proposed deterministic fixture values. Production configura
 
 - Fixed-point scale: Q16.16, where 1.0 = 65,536. Confidence uses basis points 0..10,000. Evidence contribution is `score_q16 * confidence_bp / 10,000`, integer division toward zero with checked intermediate arithmetic.
 - Evidence fixture contributions: RepeatedAssociation +16,384; Eligibility +16,384; PredictiveImprovement +32,768; TaskFeedback +32,768; NegativeFeedback -32,768. Minimum distinct episodes = 3; at least one positive PredictiveImprovement or TaskFeedback episode is required; formation score threshold = 65,536.
-- Evidence fixture window = 100 simulation steps; candidate TTL = 500 steps; decay per complete window = 32,768 (0.5 Q16.16); candidate capacity = 4; maximum evidence records per candidate = 8.
+- Minimum confidence = 5,000 basis points. Evidence fixture window = 100 simulation steps; candidate TTL = 500 steps; decay per complete window = 32,768 (0.5 Q16.16); candidate capacity = 4; maximum evidence records per candidate = 8; total candidate evidence cap = 32; maximum batch operations = 4.
 - Candidate score is the checked sum of confidence-adjusted contributions after deterministic per-window decay. Distinct episodes are keyed by (provider_id, episode_id). Identical duplicate records are idempotent; a conflicting duplicate key is rejected. Eligibility and repeated association can contribute score but cannot satisfy the predictive/task-feedback corroboration gate.
-- Pruning fixture: retention weights are weight=16,384 (0.25), activity=16,384 (0.25), predictive utility=32,768 (0.5), negative-feedback penalty=32,768 (0.5). Prune threshold=16,384; require two consecutive windows below threshold; minimum age=100 steps; positive predictive/task feedback protection window=500 steps; post-prune cooldown=100 steps. Equality with the prune threshold is retained.
+- Pruning fixture: normalized weight/activity/predictive/negative inputs are Q16.16 in [0,65,536]. Retention weights are weight=16,384 (0.25), activity=16,384 (0.25), predictive utility=32,768 (0.5), negative-feedback penalty=32,768 (0.5); score is the checked weighted sum minus penalty, with integer division toward zero. Prune threshold=16,384; keep threshold=32,768; require two consecutive windows below prune threshold; minimum age=100 steps; positive predictive/task feedback protection window=500 steps; post-prune cooldown=100 steps. Equality with the prune threshold is retained.
 - Budget fixture: six neurons, three each in regions A and B; global neuron cap=6; per-region neuron cap=3; per-neuron in/out degree cap=2; global synapse cap=8; per-region incident-synapse cap=4. A cross-region edge consumes one regional unit in each endpoint region; same-region edge consumes one; global count consumes one.
 - Pending-event fixture: three pruned edges, eight queued events, four matching cancellations; one queue traversal, four ordered cancellation records, four unrelated events preserved.
-- Event-log fixture: capacity=4; appending six events retains the last four in FIFO order, sequence reaches 6 and dropped_count=2. Sequence or drop-counter overflow rejects the structural batch without committing it.
+- Event-log fixture: capacity=4; appending six events retains the last four in FIFO order, sequence reaches 6 and dropped_count=2. Sequence or drop-counter overflow rejects the structural batch without committing it. Maximum cycle visits=6; region-map entries=6.
 - STDP fixture: initialized/enabled at last_processed_step=10 with two live synapses. Prune one and add one (allowing staged allocator slot reuse with generation increment); remove only the old trace and immediately add the new ID's zero trace at step 10. Snapshot/restore before the next STDP call must succeed.
-- Stress fixture: at least 100,000 successful committed topology operations (50,000 growth + 50,000 prune) under fixed caps; report attempted/accepted/rejected candidate decisions separately. Repeat the full fixture 20 times from identical initial state and require identical topology, allocator, pending-event, audit and counter digests. Negative high-coactivity/no-predictive-value fixture must accept zero edges; positive controls must demonstrate qualified growth.
+- Stress fixture: at least 100,000 successful committed topology operations (50,000 growth + 50,000 prune) under fixed caps; report attempted/accepted/rejected candidate decisions separately. Repeat the full fixture 20 times from identical initial state and require identical topology, allocator, pending-event, audit and counter digests. Negative high-coactivity/no-predictive-value fixture must accept zero edges; positive controls must demonstrate qualified growth. Peak RSS target for the canonical stress fixture is at most 512 MiB.
 
 ## Provisional expected outcomes by canonical vector ID
 
@@ -123,7 +123,7 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-024 | Same-region edge admission | Regional quota charged once |
 | SP-025 | Cross-region edge admission | Both endpoint region quotas charged once |
 | SP-026 | Same batch prunes then grows within projected capacity | Accepted only when final projected budgets pass |
-| SP-027 | Retention score above keep threshold | Edge retained |
+| SP-027 | Retention score at or above keep threshold (32,768) | Edge retained |
 | SP-028 | First consecutive window below prune threshold | Edge retained during grace |
 | SP-029 | Second consecutive low window and minimum age met | Edge pruned |
 | SP-030 | Minimum age not met | Edge retained |
@@ -132,10 +132,10 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-033 | Candidate targets a recently pruned pair inside cooldown | Growth rejected/deferred |
 | SP-034 | Multiple edges equally eligible for pruning | Score, last-use step, SynapseId tie-break is deterministic |
 | SP-035 | Per-step prune budget exhausted | Remaining edges deferred in deterministic order |
-| SP-036 | Inactivity alone without negative/low retention evidence | Edge retained |
+| SP-036 | Inactivity alone, while retention score remains above prune threshold | Edge retained |
 | SP-037 | Remove unknown/stale SynapseId | Entire batch rejected |
 | SP-038 | Duplicate removal command | Entire batch rejected |
-| SP-039 | Duplicate ordered-pair additions | Duplicate collapsed or rejected per frozen policy; never create parallel edge |
+| SP-039 | Duplicate ordered-pair additions in one batch | Entire batch rejected with duplicate-pair error; never create parallel edge |
 | SP-040 | Remove and add the same ordered pair in one batch | Batch rejected |
 | SP-041 | Addition references stale/missing endpoint | Entire batch rejected |
 | SP-042 | Projected global/region/degree budget fails | No topology, allocator, event, revision or M06 state changes |
@@ -173,7 +173,7 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-074 | Qualified positive evidence | At least one expected edge forms |
 | SP-075 | Candidate capacity exceeded | Deterministic eviction; bounded memory |
 | SP-076 | High-degree/cycle-rejection fixture | Cycle traversal obeys visit budget; budget exhaustion fails closed |
-| SP-077 | Maximum candidate/event workload | Memory remains within declared benchmark/resource limits |
+| SP-077 | Maximum candidate/event workload | Peak RSS remains at or below 512 MiB for the canonical stress fixture |
 | SP-078 | Repeated growth/prune cycles | No unbounded topology or candidate growth |
 | SP-079 | Region mapping covers all live neurons exactly once | Accepted when global/per-region caps pass |
 | SP-080 | Stale or incomplete region map / external neuron mutation | Structural update rejected until a new policy map is installed |
