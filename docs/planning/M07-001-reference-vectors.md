@@ -191,7 +191,7 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-087 | v4 payload exceeds any candidate/evidence/per-candidate/retention/cooldown/region/event ceiling | Preflight rejects before typed allocation; 512 MiB payload cap remains authoritative |
 | SP-088 | v3→v4 migration followed by clean restore | Migration chain and graph state preserved |
 | SP-089 | Multi-edge prune with pending events | One pending-queue traversal for the complete removed-ID set |
-| SP-090 | Successful and rejected structural batches | Revision increments once on success, zero on failure |
+| SP-090 | Successful and rejected structural batches | Both mutation_revision and topology_revision increment once on success and zero on failure |
 | SP-091 | Enabled initialized STDP after prune and growth | Trace-ID set equals live synapse-ID set |
 | SP-092 | Disabled then re-enabled STDP around topology changes | Empty/uninitialized semantics and deterministic initialization preserved |
 | SP-093 | Candidate state replayed against another graph with coincident IDs | Graph identity mismatch rejected |
@@ -225,5 +225,6 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-121 | Positive-feedback protection expiry boundary | Feedback at step 100 with protection=500 protects through step 600 inclusive; step 601 is no longer protected |
 | SP-122 | Per-episode evidence provenance audit | Each accepted evidence record emits one EvidenceAccepted event with provider/episode/source/target; CandidateAccepted and SynapseCreated carry SHA-256 digest of the sorted complete evidence set; rollback emits none |
 | SP-123 | Topology and mutation revision separation | Successful topology batch increments both revisions once; non-topology M06 weight/event changes increment mutation_revision only; external topology changes alone trigger M07 topology mismatch |
+| SP-124 | Restored graph revision rebinding | Snapshot restore creates a fresh graph identity and process-local revisions; restored M07 engine binds to the new identity/current topology_revision while historical audit revision fields remain unchanged |
 
 
