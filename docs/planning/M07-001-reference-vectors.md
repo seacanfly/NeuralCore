@@ -203,7 +203,7 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-099 | RejectNewCycles with max_cycle_visits=0, or traversal exhausts configured budget | Config rejected or candidate fails closed; no cycle is admitted |
 | SP-100 | Retention signal outside [0,65,536] or last_used_step > observed_step | Retention evidence rejected
 | SP-101 | Sparse candidate provider on a large fixed population | Work scales with submitted candidates/evidence and configured caps; no all-pairs enumeration or dense matrix allocation |
-| SP-102 | SynapseProposal at weight/delay boundaries and outside bounds | Finite inclusive f64 nanoamp weight bounds and delay 1..=max_delay_steps accepted; negative/non-finite/out-of-range weight, delay 0/over max or M06 bitwise-bound mismatch rejected before mutation |
+| SP-102 | SynapseProposal at weight/delay boundaries and outside bounds | Finite inclusive f64 nanoamp weight bounds and delay 1..=max_delay_steps accepted; negative/negative-zero/non-finite/out-of-range weight, delay 0/over max or M06 f64-bitwise-bound mismatch rejected before mutation |
 | SP-103 | Confidence adjustment uses signed truncation toward zero | score=32,768/confidence=5,000bp yields +16,384; score=-32,769/confidence=5,000bp yields -16,384; checked i128 intermediate |
 | SP-104 | Q16.16 decay uses exponentiation by squaring | decay=32,768, decay_window_steps=1, age=3, input=32,768 yields 4,096 exactly; same result on Windows/Linux |
 | SP-105 | Evidence window and TTL boundaries | window=5 at step=10 includes observed_step=6 and excludes 5; TTL=8 includes last_evidence_step=2 and expires step=1 |
