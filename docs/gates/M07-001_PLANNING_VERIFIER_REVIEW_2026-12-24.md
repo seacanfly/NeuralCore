@@ -75,7 +75,7 @@ The M07 planning documents did not explicitly include NFR-007 in the governing r
 
 ### PV-15 — Initial synapse weight and delay bounds
 
-The proposed SynapseProposal defines Q16.16 initial weight and positive delay, but those values must be constrained by explicit M07 WeightBoundsQ16 and max_delay_steps. When an M06 coordinator is active, M07 bounds must match the selected M06 rule interval (Combined uses [0,w_max]); otherwise the M07 bounds govern. Add inclusive-boundary and mismatch vectors before freezing the API.
+The proposed SynapseProposal uses the existing graph/M06 f32 weight representation and positive delay, constrained by explicit finite nonnegative WeightBounds and max_delay_steps. When M06 is active, bounds match the selected M06 interval by f32 bit pattern (Combined uses [0,w_max]). When an M06 coordinator is active, M07 bounds must match the selected M06 rule interval (Combined uses [0,w_max]); otherwise the M07 bounds govern. Add inclusive-boundary and mismatch vectors before freezing the API.
 
 ### PV-14 — Sparse candidate generation
 
