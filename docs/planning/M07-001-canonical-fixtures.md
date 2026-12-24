@@ -626,3 +626,73 @@ These vectors are already covered by their canonical source fixtures; do not cre
 - SP-118: §5 defines prune at step 100 with cooldown=100; the pair is blocked for steps 100..199 and eligible at step 200. The exact-expiry control must submit fresh qualifying evidence at step 200 and verify expiry removal occurs before candidate processing.
 
 All SP-111..SP-118 cases remain proposed and unexecuted. No source, tests, Cargo or runtime behavior is changed by this fixture document.
+
+
+## 26. Coordinator pairing, policy replacement, feedback and revision lifecycle SP-119..SP-126 (proposed)
+
+The following cases are acceptance oracles only. Unless a case explicitly changes the fixture, use fresh G6, G6-DEFAULT, complete RegionMap, empty pending-event queue and no active continuation. All rejected calls are compared against the state at entry to the tested M07 boundary; a previously committed M06 step is not rolled back.
+
+### SP-119 — M06 coordinator and step report are an inseparable pair
+
+At graph step 10, prepare an otherwise valid formation-evidence batch that would create N0→N5, plus a retention batch empty because step 10 is not an evaluation boundary.
+
+Run four independent cases:
+1. plasticity=None, plasticity_report=None: accepted pairing; M07 processes normally.
+2. plasticity=Some(coordinator), plasticity_report=Some(report) where report.step=10 and report.mode==coordinator.mode(): accepted pairing; M07 may report current-step M06 potentiation/depression counts only from this report's appended events.
+3. plasticity=Some(coordinator), plasticity_report=None: reject with the required-report pairing error.
+4. plasticity=None, plasticity_report=Some(report): reject with UnexpectedPlasticityReport.
+
+Also vary the paired report independently: wrong step returns the documented report-step mismatch; wrong mode returns the documented mode mismatch. Pair-presence errors are checked before candidate/evidence/retention/audit/graph mutation; when both presence and report metadata are invalid, the missing/unexpected-pair error takes precedence. In every rejected case the M07 state, graph, allocator, pending events, audit sequence/events and M06 coordinator state at boundary entry are unchanged. Case 2 must not replay or duplicate historical M06 FIFO events.
+
+### SP-120 — RegionMap replacement is an explicit atomic policy transition
+
+Start G6 at safe step 10 with policy_version=7, a complete map A={N0,N1,N2}, B={N3,N4,N5}, one non-empty candidate for N0→N5, retention state for every live synapse, at least one active cooldown, and non-empty audit history. Prepare a replacement map A={N0,N1}, B={N2,N3,N4,N5} with policy_version=8.
+
+- Success: validate safe boundary (active_continuation_count()==0), exact one-to-one coverage of all six current live neuron IDs, no duplicate/stale/missing IDs, exact configured region quota keys, and strictly increasing policy version before mutation. Then atomically install the map/version, clear all candidates and cooldowns, reseed exactly one retention entry for every currently live synapse at step 10, and preserve historical audit events/counters/sequence without rewriting their recorded policy versions. No graph topology or graph revisions change.
+- Rejection controls, each from an independent copy of the initial state: same policy_version=7; lower policy_version=6; missing N5; duplicate N4 replacing N5; stale generation for N5; quota keys missing B or containing extra C; active continuation present. Each returns its documented typed validation/boundary error and leaves old map/version, candidates, retention, cooldowns, audit, graph and revisions unchanged.
+- An engine already invalidated by external topology mutation (SP-111) cannot use this operation as an in-place recovery path; it must be reconstructed or restored from a matching snapshot.
+
+### SP-121 — positive-feedback protection is inclusive at the exact expiry step
+
+Configure feedback_protection_steps=500. For live synapse S0, submit accepted positive predictive/task-feedback evidence at step 100 and ensure its last_positive_feedback_step=100. Test pruning eligibility at steps 600 and 601 using otherwise identical below-threshold retention histories and all other prune gates satisfied.
+
+Expected: at step 600, age=500 is still protected because the protection interval is inclusive; no prune and no cooldown is created. At step 601, age=501 is outside the protection interval; if the configured consecutive-window/min-age/threshold gates are satisfied, S0 is eligible for pruning. The test must not use a new feedback record at either probe step.
+
+### SP-122 — per-record provenance and complete evidence-set digest
+
+Use one candidate N0→N5 with exactly three accepted formation records in canonical order:
+- (provider=1, episode=7, kind=RepeatedAssociation, raw=32768, confidence=10000bp)
+- (provider=1, episode=8, kind=RepeatedAssociation, raw=32768, confidence=10000bp)
+- (provider=2, episode=7, kind=PredictiveImprovement, raw=65536, confidence=10000bp)
+
+Expected on success: emit exactly three EvidenceAccepted events, one per record, each carrying its own provider, episode, source, target and M07-EVIDENCE-v1 record digest. Then emit CandidateAccepted and SynapseCreated; both carry the identical M07-EVIDENCE-SET-v1 digest computed from all three canonical sorted records, and SynapseCreated also carries the committed SynapseId. The digest is calculated over the complete sorted formation-evidence set, not only the threshold-crossing record, not a concatenation of per-record digest hex strings, and not retention records. Event ordering follows ADR-024's cross-kind order. Reordering caller input to the same canonical records yields byte-identical event payloads/digests. A malformed record or any later fallible stage failure rejects the boundary atomically: no EvidenceAccepted/CandidateAccepted/SynapseCreated events, no sequence advancement, and no graph/candidate/retention change. A valid below-min-confidence record follows the separate EvidenceRejected event contract and is not counted as accepted evidence.
+
+### SP-123 — topology_revision and mutation_revision advance independently
+
+Start from a fresh graph with captured mutation_revision=m and topology_revision=t.
+
+1. One successful non-empty structural batch removing S0 and adding N0→N5 advances mutation_revision to m+1 and topology_revision to t+1 exactly once each, even though it contains two operations.
+2. A successful ordinary weight update, synapse-parameter update, spike scheduling and event delivery each advances mutation_revision according to its existing operation semantics but leaves topology_revision unchanged.
+3. Each successful ordinary neuron add, neuron remove, synapse add or synapse remove advances topology_revision exactly once and also advances mutation_revision under its existing semantics.
+4. An M07 engine bound before case 2 remains valid and processes the next matching step; an engine bound before an external operation in case 3 returns GraphTopologyRevisionMismatch on its next boundary before M07 state/audit mutation.
+5. A no-op M07 boundary with no additions/removals advances neither graph revision.
+
+Assert exact deltas per operation, not just monotonicity. Do not infer one mutation_revision increment for a compound boundary that includes a separately committed M06 step; capture the graph revisions immediately before and after each operation under test.
+
+### SP-124 — snapshot restore creates a new process identity and rebinds restored M07
+
+Create graph G at step 20 with a non-empty M07 engine, at least one candidate, retention entry, cooldown and audit event. Capture snapshot v4 including graph, allocator, M06 coordinator and M07 state. Record old graph identity token T1, process-local revisions m/t, and historical audit revision fields.
+
+Restore into a new graph instance G2 using the defined dependency order: graph+allocator, M06 coordinator, then M07 engine. Expected: Arc::ptr_eq(T1, G2.identity_token()) is false; the restored M07 engine stores the exact token of G2 and G2's current process-local topology_revision (restored revision initializes to its defined reset value). The restored engine successfully processes a matching boundary on G2, while the pre-restore engine rejects G2 by graph identity mismatch. Historical audit graph mutation/topology revision values, event sequence, policy versions and IDs remain byte-for-byte unchanged; they are provenance, not live revision counters. No identity token or process-local revision is serialized.
+
+Negative controls: restore against a graph with a missing/extra/stale live neuron or synapse reference, incomplete RegionMap, or invalid retention coverage rejects before exposing a partially restored M07 engine. No fallback to old T1 and no attempt to compare historical audit revision fields to reset process-local revisions.
+
+### SP-125 — ordinary graph topology revision overflow is preflight-atomic
+
+Use independent fresh graph copies and a test-only seam to set topology_revision=u128::MAX. Exercise each ordinary public topology mutation separately: add neuron, remove neuron, add synapse and remove synapse. Each must return GraphError::TopologyRevisionOverflow before changing live topology, generation-safe allocators/free-list order, pending events, mutation_revision, topology_revision or any associated counters. In particular, removing a synapse with pending deliveries must not cancel them when overflow is detected. No ID/generation is consumed or published. The test seam is unit-test-only; no production setter or snapshot field is added. Mutation-revision overflow remains a separate existing typed error and is not conflated with this topology overflow.
+
+### SP-126 — reuse the graph's existing identity token
+
+At graph construction, capture T=graph.identity_token() and independently capture a clone returned by a second getter call. Expected: Arc::ptr_eq(T, clone) is true. Construct M06 and M07 against the same graph and verify both bind to that same graph-instance identity; do not create a second token in either engine. Construct another graph with identical neuron/synapse slot-generation IDs and verify pointer identity is false and both engines reject cross-graph use. Snapshot restore creates exactly one fresh token through the existing graph restore path; restored M06/M07 bind to that token. Source audit must confirm one non-serialized Arc<u8> field in SparseGraph, the existing getter, and no duplicate identity field/token in M06 or M07. This is a structural/API review assertion in addition to the pointer-identity runtime tests.
+
+All SP-119..SP-126 vectors remain proposed and unexecuted. They introduce no source, test, Cargo or runtime changes.
