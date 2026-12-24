@@ -271,3 +271,12 @@ The unique planning checkpoint is workstreams/M07-001.md. On interruption, re-fe
 - SP-132 defines the complete five-event audit-capacity rejection/control and FIFO suffix behavior. SP-133 requires exact generation-safe retention coverage for all live S0..S3. SP-134 reuses G4000-CLASSIFICATION unchanged and records all four confusion-matrix cells.
 - Benchmark linkage reuses the existing M07-RETENTION-v1 digest encoding and G4000-CLASSIFICATION workload; no duplicate scale workload or performance threshold. No literal digest golden is fabricated before an accepted implementation.
 - All SP-127..SP-134 remain proposed/unexecuted. No src/, tests/, Cargo or runtime changes; PV-45 remains open for SP-135..SP-144 and implementation-generated literal digest goldens; PV-47/PV-50 remain open. Planning Gate remains BLOCKED.
+
+
+## SP-135..SP-142 planning completion note (2026-12-25)
+
+- Added canonical-fixtures §28 and aligned reference-vector rows SP-135..SP-142. SP-135 pins byte-level M07-DIGEST-v1 family/final and record-level digest contracts, explicit wire codes, Option/f64 encoding, sorted collections, M06 snapshot bytes, cross-platform determinism and exclusion of process-local identity/revisions.
+- SP-136 distinguishes terminal MissingValueEvidence rejection from candidates that remain pending below score/episode thresholds. SP-137 makes record, evidence-set and retention digest provenance explicit across every relevant event kind.
+- SP-138 pins deterministic candidate-cap eviction rank and all-or-nothing evidence-cap rejection. SP-139 pins the one-million live cooldown ceiling, preflight atomicity and zero-cooldown no-allocation path.
+- SP-140..SP-142 cross-reference the already-defined G6 graph-step, empty-delta and active-continuation fixtures in §9; no duplicate fixtures or conflicting boundary rules were added. Benchmark linkage reuses the existing digest schema and scale workloads.
+- All SP-135..SP-142 remain proposed/unexecuted. No src/, tests/, Cargo or runtime changes. PV-45 remains open for implementation-generated literal digest goldens; PV-47/PV-50 remain open. Planning Gate remains BLOCKED.
