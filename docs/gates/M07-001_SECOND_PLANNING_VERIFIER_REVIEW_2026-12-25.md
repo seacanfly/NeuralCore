@@ -139,13 +139,21 @@ The candidate cap mentions deterministic eviction, but does not say whether the 
 
 SnapshotLimits caps cooldown entries at 1,000,000, but the runtime prune path must not create an unbounded cooldown map or prune without recording a required cooldown. When cooldown_steps>0 and the hard live-cooldown ceiling is reached, the structural boundary must reject atomically; cooldown_steps=0 must not allocate an entry.
 
+### PV-41 — Structural process step must be paired with the graph's actual step
+
+The stateful process_boundary accepts an explicit SimStep, but no invariant stated that it equals `SparseGraph::current_step()`. A caller could submit stale/future evidence or a report that matches the supplied step but not the graph's actual boundary. Require `step == graph.current_step()` before any state change, with a typed MismatchedGraphStep error and an atomic no-change vector.
+
+### PV-42 — Evidence-only boundaries must not commit an empty graph batch
+
+A boundary can accept/expire/evict candidates, update retention windows, append audit events or aggregate M06 report counts without adding/removing a synapse. The ADR must specify that an empty topology delta skips GraphStructuralBatch and M06 trace staging; graph mutation/topology revisions and trace IDs remain unchanged while validated M07-only state can commit. Otherwise an empty batch may spuriously advance revisions or fail as invalid.
+
 ## 3. Required resolution before a Planning Gate
 
 1. Publish one canonical API/config inventory with every field, type, default/required rule, bound and owner.
 2. Freeze deterministic evidence and retention equations, including all rounding, decay, window, overflow and tie-break behavior.
 3. Define graph identity/revision and region-map lifecycle, plus the exact M06 staged-commit ownership model.
 4. Freeze snapshot resource preflight and prove a bounded SnapshotStore recovery fixture.
-5. Create exact executable fixtures for SP-001..SP-139, including canonical input data and expected state/digest outputs.
+5. Create exact executable fixtures for SP-001..SP-141, including canonical input data and expected state/digest outputs.
 6. Freeze the 100,000-operation schedule, 20-replay digest contract and labelled FP/FN/TP/TN negative/positive controls.
 7. Map FR-006, FTS-003 and applicable NFR requirements to vector IDs and future test names; reconcile all ADR decision statuses.
 8. Resolve PV-25 by verifying the f64 nanoamp contract is consistent across ADR, vectors, benchmark, Task Brief, Catalog and Ledger; no stale f32 weight reference may remain in M07 planning.
@@ -164,6 +172,8 @@ SnapshotLimits caps cooldown entries at 1,000,000, but the runtime prune path mu
 21. Resolve PV-38 by verifying record/aggregate digest domain separation and event-kind binding.
 22. Resolve PV-39 by verifying candidate eviction ranking and atomic evidence-cap rejection.
 23. Resolve PV-40 by verifying the hard cooldown-map ceiling and prune rollback.
-24. Re-run the verifier and update the audit checklist only where evidence exists. Keep same-model/no-second-agent limitation disclosed.
+24. Resolve PV-41 by checking process step against graph.current_step before any state mutation.
+25. Resolve PV-42 by proving empty topology deltas skip graph batch/M06 trace staging and preserve both graph revisions.
+26. Re-run the verifier and update the audit checklist only where evidence exists. Keep same-model/no-second-agent limitation disclosed.
 
 No M07 source implementation, Cargo manifest change, runtime behavior change, PR merge or Planning Gate acceptance is authorized by this review.
