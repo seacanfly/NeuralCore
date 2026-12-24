@@ -1,0 +1,101 @@
+# M07-001 Structural Plasticity — Planning Options and Evidence Inventory
+
+- Status: DRAFT / NOT FROZEN
+- Governing roadmap: 19_MILESTONE_EXECUTION_SPEC.md §M07
+- Requirements: FR-006, FTS-003, NFR-001/002/003/005/006/008
+- Depends on M06 ACCEPTED.
+
+## 1. Existing facts
+
+The accepted graph is a directed sparse graph with generation-safe IDs, ordered adjacency, unique ordered source-target pairs, self-edges, explicit polarity, non-negative finite weight, positive integer delay and deterministic delayed-event delivery. Deletion cancels pending events. M05 persists graph and allocator state. M06 changes weights on fixed topology and persists its plasticity state in SnapshotCodec v3.
+
+The current graph API does not expose an atomic mixed structural batch. The graph also has no native region membership. M06's event log records committed weight changes, not candidate-edge evidence or structural mutation.
+
+## 2. Candidate architecture options to evaluate
+
+### A. Candidate evidence input
+
+- Caller-submitted evidence records: keeps Graph independent from neuron models and semantic encoders; requires provenance and validation at the boundary.
+- Direct graph spike-pair observer: simpler local integration but risks coupling candidate policy to scheduler internals and can overcount correlated background activity.
+- Learning-engine adapter: consumes typed M06 outputs plus separately supplied predictive/feedback evidence; offers reuse but M06 events alone do not identify non-existent candidate edges.
+
+Planning must compare these approaches against determinism, false-positive control, replayability, storage and modularity. The likely design is a typed evidence DTO at a batch boundary, not graph-side inference, but this is only a hypothesis pending review.
+
+### B. Evidence qualification
+
+At minimum distinguish one-shot coincidence from repeated temporally ordered evidence. Define:
+- observation window and decay;
+- independent/repeated sample counting;
+- eligibility and confidence semantics;
+- source/provenance diversity;
+- optional predictive-value and externally supplied feedback;
+- contradictory evidence and candidate expiry;
+- deterministic threshold comparison and floating-point policy.
+
+A high co-activation count without predictive value is a mandatory negative control.
+
+### C. Budget ownership
+
+Compare:
+1. global synapse budget + per-neuron in/out degree caps;
+2. region quotas via caller-owned immutable NeuronId→RegionId mapping;
+3. graph-native region membership.
+
+The current graph has no region field. The proposal must not silently pretend otherwise. Prefer a policy-owned immutable mapping unless the architecture review demonstrates that regions are a core graph invariant.
+
+### D. Pruning and retention
+
+Compare:
+- inactivity-only decay (likely insufficient);
+- multi-signal retention with a grace period and hysteresis;
+- explicit protected/critical edges and caller-supplied importance.
+
+The policy should distinguish low use from low value, preserve rare-but-useful fixture edges through one inactive window, and produce deterministic tie-breaks. Define whether structural engine owns per-edge counters or consumes explicit usage/evaluation evidence.
+
+### E. Transactional graph mutation
+
+A structural plan should be built from a stable graph view, sorted deterministically, fully preflighted, then committed as one graph-level transaction. Preflight must cover live endpoints, duplicate/existing edges, conflicting add/remove commands, budget/degree constraints, allocator capacity, and pending-event cancellation consequences. Failure must leave topology, allocators, pending queue and mutation revision unchanged.
+
+Evaluate staged allocator clones versus a private candidate graph-state delta. Do not clone the entire graph per update. Existing SlotAllocator is cloneable; this may allow reserving IDs before commit, but the final strategy must prove no partial mutation.
+
+### F. Persistence and event audit
+
+Assess SnapshotCodec v4 for structural engine state, candidate evidence windows, policy version and bounded structural event log. Preserve v1 writer bytes and v1→v2→v3 migration chain, then add v3→v4. Preflight every new variable-length array before allocation. Decide whether empty structural state can be omitted for backward compatibility.
+
+### G. Commit boundary
+
+Graph mutation revision invalidates outstanding activation continuations when they resume; active continuation leases are tracked. Decide whether structural batches are only legal between simulation steps with zero active continuations, or whether an explicit queued commit boundary is needed. Preserve deterministic event ordering and ADR-015 pending-event cancellation semantics.
+
+## 3. Planning questions / decisions table
+
+| Decision | Options | Required evidence |
+|---|---|---|
+| Evidence API | caller DTO / graph observer / M06 adapter | module boundaries, replay and negative-control fixture |
+| Candidate threshold | fixed count / decayed score / multi-signal rule | analytic vectors, sensitivity and false-connection matrix |
+| Candidate storage | bounded in-memory / persisted window | capacity stress, mid-window restore equivalence |
+| Initial edge fields | explicit candidate / policy default | API validation, polarity and delay semantics |
+| Regional budgets | policy mapping / graph metadata / deferred | traceability and no hidden graph coupling |
+| Pruning | inactivity / multi-signal / explicit protection | rare-use retention and noisy-edge pruning fixtures |
+| Transaction | staged allocator / state delta | all-or-nothing failure vectors and scale |
+| Commit boundary | step-boundary / queued batch | continuation invalidation and pending-event tests |
+| Persistence | SnapshotCodec v4 / separate versioned state | full v1→v4 migration and restore replay |
+| Structural audit | bounded FIFO / persisted counters | overflow, sequence, reason-code and replay tests |
+
+## 4. Proposed vector families (not frozen)
+
+- Candidate evidence: one-shot rejection, repeated confirmation, decay, expiry, provenance, contradictory feedback, high-coactivity distractor.
+- Budget: global cap, per-neuron in/out caps, region quotas, simultaneous candidate competition, deterministic admission order.
+- Pruning: grace period, hysteresis, protected edges, rare-use retention, low-value removal and deterministic tie-break.
+- Atomicity: stale endpoint, duplicate pair, conflicting add/remove, exhausted ID space, budget overflow, injected failure and exact rollback.
+- Pending events: remove-edge cancellation, unaffected edge retention, captured event payload unchanged by unrelated weight update.
+- Persistence: mid-window snapshot, bounded preflight, v1/v2/v3 compatibility, v3→v4 migration and deterministic continuation.
+- Determinism/stress: 20 fixed-seed replay hashes, 100,000 updates, bounded candidate and audit memory.
+- Measurement: false-connection rate, edge precision/recall on labelled synthetic fixtures, topology churn and degree distribution.
+
+## 5. Important cautions
+
+- The current M07 roadmap's 100,000-update and 20-replay requirements need precise definitions (attempted vs committed updates; what constitutes a replay; hash canonicalization).
+- The false-connection rate requires labelled positive/negative candidate fixtures and a declared denominator.
+- Regional budget semantics cannot be frozen without a region membership contract.
+- Structural state should not silently migrate into the M06 event log.
+- A new edge is a computational hypothesis, not proof of a semantic or causal relationship.
