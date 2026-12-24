@@ -183,3 +183,13 @@ The Owner can run the exact commands in docs/verification/M06-003-homeostasis-co
 - Reviewed exact head before verifier/Gate docs: `a5130969703956945d74c89d96bb6e3c4dffe2a1`; Rust CI #51582355582 and Docs CI #51582355700 PASS on Ubuntu/Windows.
 - Verifier, Gate and runbook synchronization commits advance the branch. Re-fetch live PR #71, run exact-head Rust and Documentation CI on the resulting SHA, and keep PR Draft until both pass.
 - Post-merge Rust, Documentation and Repository Backup remain mandatory. Do not update Catalog to COMPLETE / ACCEPTED / MERGED until those post-merge checks and backup verification pass.
+
+
+## 17. Final implementation closeout — 2026-12-24
+
+- PR #71 MERGED via squash at `a4dbae31ddf7d276bb9df95647b8b63a36be9e03`.
+- Final PR exact-head Rust CI #51588769857 and Documentation CI #51588769893 PASS on Ubuntu / Windows.
+- Post-merge Rust CI #51596954605 and Documentation CI #51596954513 PASS on exact merge commit; Repository Backup #51596954584 PASS.
+- Backup artifact 17773270655 (1,268,789 bytes) independently inspected. Bundle SHA-256 `6053e210484ec3c850388f8456e8009e4aa9879afdd2d3228c0a5a0f79ec6e56`; checksum, `git bundle verify`, clean restore to exact merge commit and restored `scripts/validate_docs.py` all PASS.
+- HC-001..039 and MB-001..009 pass on Ubuntu / Windows with all five deterministic digest families matching. Implementation Verifier / Gate accepted with the explicit same-model / no-second-agent limitation.
+- M06-003 status: COMPLETE / ACCEPTED / MERGED. Historical sections above describe intermediate checkpoints and are superseded by this final closeout.
