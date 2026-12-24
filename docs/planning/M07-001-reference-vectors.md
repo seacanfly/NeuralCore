@@ -13,7 +13,7 @@ These IDs are candidate names only. Freeze names, fixtures, values and expected 
 | Configuration | SP-001..006 | Validate score ranges, windows, capacities, thresholds, cooldown and incompatible budget settings. |
 | Candidate evidence | SP-007..014 | Reject one-shot co-activation; qualify repeated distinct episodes; deterministic decay, expiry, contradiction and provenance handling. |
 | Candidate bounds | SP-015..018 | Candidate cap, deterministic eviction/rejection, cooldown and duplicate candidate collapse. |
-| Growth budgets | SP-019..026 | Global and per-region fixed-population neuron ceilings, per-neuron in/out degree caps, global/regional synapse quotas, projected topology accounting and deterministic competition. |
+| Growth budgets | SP-019..026 | Global and per-region fixed-population neuron ceilings, per-neuron in/out degree caps, global/regional synapse quotas (cross-region edge counts in both endpoint regions), projected topology accounting and deterministic competition. |
 | Pruning | SP-027..034 | Grace period, hysteresis, protection, rare-use retention, low-value pruning and stable tie-break. |
 | Atomic mutation | SP-035..044 | Stale endpoints, duplicate pair, conflicting commands, allocator exhaustion, injected preflight failure and exact rollback. |
 | Pending events | SP-045..048 | Remove-edge cancellation, unrelated-event preservation and immutable captured payload. |
@@ -64,7 +64,7 @@ These IDs are candidate names only. Freeze names, fixtures, values and expected 
 
 ## Open vector questions
 
-- Report candidate decisions and committed topology operations separately. Proposed strict gate: at least 100,000 candidate decisions and at least 100,000 committed topology operations (growth + pruning combined) across bounded repeated cycles.
+- Report candidate decisions and committed topology operations separately. Proposed gate: at least 100,000 committed topology operations (growth + pruning combined) across bounded repeated cycles; candidate decisions and acceptance/rejection counts are reported separately.
 - Does a replay mean a complete identical evidence stream from a fresh initial snapshot? Proposed: yes, 20 independent runs from the same canonical initial state.
 - Report both FDP = FP/(TP+FP) and FPR = FP/(FP+TN); the first denominator is accepted edges, the second is all labelled-negative proposals.
 - Exact fixture sizes, score thresholds, decay constants, and acceptable false-positive rate remain unfrozen.
@@ -74,5 +74,5 @@ These IDs are candidate names only. Freeze names, fixtures, values and expected 
 
 - Duplicate evidence within one episode/provenance pair must not increase independent-episode count twice.
 - A candidate score should use a frozen bounded numeric representation (fixed-point integer is preferred for cross-platform threshold stability; compare against f64 only if a reproducibility proof is supplied).
-- Regional quota accounting proposal: each directed edge consumes one unit from its source region; the target's incoming-degree cap independently constrains fan-in.
+- Regional quota accounting proposal: each directed edge consumes one unit in each distinct endpoint region (same-region edge counts once); global synapse count increments once.
 - These are planning recommendations only and remain NOT FROZEN.
