@@ -1,6 +1,6 @@
 # NeuralCore 功能驗收總表（唯一進度來源）
 
-> 更新日期：2026-12-24  
+> 更新日期：2026-12-25  
 > **本文件是全 Repository 唯一可以維護「每項功能目前狀態」的進度表。**  
 > README、PROJECT_LEDGER、01_PROJECT_STATUS、Roadmap、Task Brief、PR 描述和交付報告只能連結或引用本表，不得複製另一份功能狀態表。
 
