@@ -35,6 +35,7 @@ This guide is for read-only verification of the proposed M07 structural-plastici
 - [ ] STDP trace cleanup on pruning, zero-trace initialization on growth, historical M06 event-log retention and generation reuse are specified.
 - [ ] Structural commit is blocked/retryable while activation continuation leases are outstanding.
 - [ ] Growth/potentiation/depression/pruning counts have reason codes and do not duplicate M06 weight-event records.
+- [ ] NFR-007 trace completeness: structural events include policy/source provenance, graph revision, monotonic sequence, step, affected IDs, reason codes and cancellation counts; bounded export/replay is deterministic.
 - [ ] Snapshot v4 resource ceilings include candidate/evidence and structural audit arrays, with preflight before allocation.
 - [ ] Multi-edge pruning scans pending events once per batch, preserves unrelated events, emits stable cancellation records and keeps cancellation memory bounded.
 - [ ] Graph mutation revision increments exactly once on successful batch commit and remains unchanged on rejection.
