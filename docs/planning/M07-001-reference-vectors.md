@@ -76,3 +76,120 @@ These IDs are candidate names only. Freeze names, fixtures, values and expected 
 - A candidate score should use a frozen bounded numeric representation (fixed-point integer is preferred for cross-platform threshold stability; compare against f64 only if a reproducibility proof is supplied).
 - Regional quota accounting proposal: each directed edge consumes one unit in each distinct endpoint region (same-region edge counts once); global synapse count increments once.
 - These are planning recommendations only and remain NOT FROZEN.
+
+
+## Provisional canonical fixture constants (test-only; not production defaults)
+
+All values below are proposed deterministic fixture values. Production configurations must provide explicit capacities, windows, thresholds and budgets; the engine remains disabled unless a validated enabled configuration is supplied.
+
+- Fixed-point scale: Q16.16, where 1.0 = 65,536. Confidence uses basis points 0..10,000. Evidence contribution is `score_q16 * confidence_bp / 10,000`, integer division toward zero with checked intermediate arithmetic.
+- Evidence fixture contributions: RepeatedAssociation +16,384; Eligibility +16,384; PredictiveImprovement +32,768; TaskFeedback +32,768; NegativeFeedback -32,768. Minimum distinct episodes = 3; at least one positive PredictiveImprovement or TaskFeedback episode is required; formation score threshold = 65,536.
+- Evidence fixture window = 100 simulation steps; candidate TTL = 500 steps; decay per complete window = 32,768 (0.5 Q16.16); candidate capacity = 4; maximum evidence records per candidate = 8.
+- Candidate score is the checked sum of confidence-adjusted contributions after deterministic per-window decay. Distinct episodes are keyed by (provider_id, episode_id). Identical duplicate records are idempotent; a conflicting duplicate key is rejected. Eligibility and repeated association can contribute score but cannot satisfy the predictive/task-feedback corroboration gate.
+- Pruning fixture: retention weights are weight=16,384 (0.25), activity=16,384 (0.25), predictive utility=32,768 (0.5), negative-feedback penalty=32,768 (0.5). Prune threshold=16,384; require two consecutive windows below threshold; minimum age=100 steps; positive predictive/task feedback protection window=500 steps; post-prune cooldown=100 steps. Equality with the prune threshold is retained.
+- Budget fixture: six neurons, three each in regions A and B; global neuron cap=6; per-region neuron cap=3; per-neuron in/out degree cap=2; global synapse cap=8; per-region incident-synapse cap=4. A cross-region edge consumes one regional unit in each endpoint region; same-region edge consumes one; global count consumes one.
+- Pending-event fixture: three pruned edges, eight queued events, four matching cancellations; one queue traversal, four ordered cancellation records, four unrelated events preserved.
+- Event-log fixture: capacity=4; appending six events retains the last four in FIFO order, sequence reaches 6 and dropped_count=2. Sequence or drop-counter overflow rejects the structural batch without committing it.
+- STDP fixture: initialized/enabled at last_processed_step=10 with two live synapses. Prune one and add one (allowing staged allocator slot reuse with generation increment); remove only the old trace and immediately add the new ID's zero trace at step 10. Snapshot/restore before the next STDP call must succeed.
+- Stress fixture: at least 100,000 successful committed topology operations (50,000 growth + 50,000 prune) under fixed caps; report attempted/accepted/rejected candidate decisions separately. Repeat the full fixture 20 times from identical initial state and require identical topology, allocator, pending-event, audit and counter digests. Negative high-coactivity/no-predictive-value fixture must accept zero edges; positive controls must demonstrate qualified growth.
+
+## Provisional expected outcomes by canonical vector ID
+
+| ID | Fixture / action | Expected result |
+|---|---|---|
+| SP-001 | Zero candidate capacity | Configuration rejected |
+| SP-002 | Out-of-range score or confidence | Evidence/config rejected |
+| SP-003 | Zero evidence window | Configuration rejected |
+| SP-004 | Candidate TTL shorter than evidence window | Configuration rejected |
+| SP-005 | Configured neuron/synapse ceiling below current graph population | Configuration rejected |
+| SP-006 | Zero batch-operation budget | Configuration rejected |
+| SP-007 | One distinct episode only | Candidate retained, no growth |
+| SP-008 | Identical evidence key and payload repeated | Idempotent; score/count unchanged |
+| SP-009 | Same evidence key with conflicting payload | Typed duplicate-conflict rejection |
+| SP-010 | Three repeated-association episodes, no predictive/task feedback | No growth |
+| SP-011 | Three repeated episodes plus positive predictive improvement | Candidate qualifies if score threshold met |
+| SP-012 | Three repeated episodes plus positive task feedback | Candidate qualifies if score threshold met |
+| SP-013 | Eligibility-only evidence | No growth without predictive/task-feedback corroboration |
+| SP-014 | Negative feedback offsets positive evidence below threshold | No growth |
+| SP-015 | Evidence older than TTL/window | Expired; cannot qualify |
+| SP-016 | Checked fixed-point accumulation overflow | Typed rejection; no partial candidate update |
+| SP-017 | Confidence below configured minimum | Evidence rejected |
+| SP-018 | Equal-score candidates compete for one slot | Ordered-pair tie-break is deterministic |
+| SP-019 | Live neuron count equals global neuron cap | No neuron creation; existing graph remains valid |
+| SP-020 | Region mapping exceeds per-region neuron cap | Configuration rejected |
+| SP-021 | Candidate exceeds source out-degree cap | Candidate rejected with budget reason |
+| SP-022 | Candidate exceeds target in-degree cap | Candidate rejected with budget reason |
+| SP-023 | Candidate exceeds global synapse cap | Candidate rejected |
+| SP-024 | Same-region edge admission | Regional quota charged once |
+| SP-025 | Cross-region edge admission | Both endpoint region quotas charged once |
+| SP-026 | Same batch prunes then grows within projected capacity | Accepted only when final projected budgets pass |
+| SP-027 | Retention score above keep threshold | Edge retained |
+| SP-028 | First consecutive window below prune threshold | Edge retained during grace |
+| SP-029 | Second consecutive low window and minimum age met | Edge pruned |
+| SP-030 | Minimum age not met | Edge retained |
+| SP-031 | Explicitly protected edge | Edge retained regardless of score |
+| SP-032 | Positive predictive/task feedback inside protection window | Edge retained |
+| SP-033 | Candidate targets a recently pruned pair inside cooldown | Growth rejected/deferred |
+| SP-034 | Multiple edges equally eligible for pruning | Score, last-use step, SynapseId tie-break is deterministic |
+| SP-035 | Per-step prune budget exhausted | Remaining edges deferred in deterministic order |
+| SP-036 | Inactivity alone without negative/low retention evidence | Edge retained |
+| SP-037 | Remove unknown/stale SynapseId | Entire batch rejected |
+| SP-038 | Duplicate removal command | Entire batch rejected |
+| SP-039 | Duplicate ordered-pair additions | Duplicate collapsed or rejected per frozen policy; never create parallel edge |
+| SP-040 | Remove and add the same ordered pair in one batch | Batch rejected |
+| SP-041 | Addition references stale/missing endpoint | Entire batch rejected |
+| SP-042 | Projected global/region/degree budget fails | No topology, allocator, event, revision or M06 state changes |
+| SP-043 | Valid mixed remove/add batch | Graph mutation revision increments exactly once |
+| SP-044 | Any rejected batch | Graph mutation revision unchanged |
+| SP-045 | Batch removes three edges with queued events | Pending-event queue traversed once |
+| SP-046 | Pending events for unrelated edges | Preserved byte-for-byte / semantically unchanged |
+| SP-047 | Several events cancelled across steps | Cancellation records sorted by stable event ID |
+| SP-048 | Graph batch failure after M06/M07 staging | Staged coordinator, candidate state and audit log discarded; live state unchanged |
+| SP-049 | Freed SynapseId slot reused | Generation increments; new ID differs from old ID |
+| SP-050 | Use old SynapseId after reuse | Stale ID rejected |
+| SP-051 | Slot generation at u32::MAX released | Slot retired permanently |
+| SP-052 | Multiple free slots and additions | Allocated IDs follow deterministic allocator order |
+| SP-053 | SnapshotCodec v3 decoded and migrated to v4 | Structural state is None; prior state preserved |
+| SP-054 | v4 snapshot with empty structural state | Round-trip succeeds without ambiguous defaults |
+| SP-055 | v4 snapshot with candidates, retention state and audit | Exact round-trip |
+| SP-056 | Candidate count exceeds SnapshotLimits | Rejected during preflight before allocation |
+| SP-057 | Evidence count/per-candidate count exceeds limits | Rejected during preflight |
+| SP-058 | Structural event count exceeds limit | Rejected during preflight |
+| SP-059 | Region-map entries exceed neuron limit | Rejected during preflight |
+| SP-060 | SnapshotStore round-trip after structural commit | Restored graph, allocator and structural state match |
+| SP-061 | Structural event append | Sequence increments monotonically |
+| SP-062 | Six events appended to capacity-four FIFO | Last four retained; dropped_count=2 |
+| SP-063 | Event sequence at u64::MAX | Batch rejected without topology mutation |
+| SP-064 | Drop counter at u64::MAX with eviction required | Batch rejected without topology mutation |
+| SP-065 | Candidate rejection, budget denial, cycle denial and prune | Each emits a typed reason code |
+| SP-066 | Growth and pruning in one step | Separate exact growth/prune counts |
+| SP-067 | M06 PlasticityStepReport contains potentiation/depression | Counts copied to M07 report by reason, no duplicate events |
+| SP-068 | M06 bounded FIFO evicts old events | M07 does not infer cumulative counts from lossy log |
+| SP-069 | Structural event serialization | Policy version, provider/episode, graph revision, sequence, step, IDs, reason and cancellation count present |
+| SP-070 | Export and replay structural audit | Stable event ordering and digest |
+| SP-071 | 100,000 committed topology operations under fixed budgets | All operations complete; caps never exceeded |
+| SP-072 | Twenty identical stress replays | All canonical digests identical |
+| SP-073 | High co-activity, no predictive/task-feedback evidence | Zero accepted edges; negative-fixture FPR=0 |
+| SP-074 | Qualified positive evidence | At least one expected edge forms |
+| SP-075 | Candidate capacity exceeded | Deterministic eviction; bounded memory |
+| SP-076 | High-degree/cycle-rejection fixture | Cycle traversal obeys visit budget; budget exhaustion fails closed |
+| SP-077 | Maximum candidate/event workload | Memory remains within declared benchmark/resource limits |
+| SP-078 | Repeated growth/prune cycles | No unbounded topology or candidate growth |
+| SP-079 | Region mapping covers all live neurons exactly once | Accepted when global/per-region caps pass |
+| SP-080 | Stale or incomplete region map / external neuron mutation | Structural update rejected until a new policy map is installed |
+| SP-081 | Self-loop under default policy and RejectSelfLoops | Allowed by default; rejected only when configured |
+| SP-082 | Directed cycle under default policy and RejectNewCycles | Allowed by default; optional bounded traversal rejects cycle |
+| SP-083 | Prune one of several traced synapses | Only removed SynapseId trace is removed |
+| SP-084 | Add edge with slot reuse | New generation receives independent zero trace; old trace never aliases |
+| SP-085 | Active activation continuation during structural boundary | Typed retryable rejection; no mutation |
+| SP-086 | M06 weight events and M07 structural events in same step | Separate counts/reasons; no duplicate weight records |
+| SP-087 | v4 payload contains oversized structural arrays | Preflight rejects before typed allocation |
+| SP-088 | v3→v4 migration followed by clean restore | Migration chain and graph state preserved |
+| SP-089 | Multi-edge prune with pending events | One pending-queue traversal for the complete removed-ID set |
+| SP-090 | Successful and rejected structural batches | Revision increments once on success, zero on failure |
+| SP-091 | Enabled initialized STDP after prune and growth | Trace-ID set equals live synapse-ID set |
+| SP-092 | Disabled then re-enabled STDP around topology changes | Empty/uninitialized semantics and deterministic initialization preserved |
+| SP-093 | Candidate state replayed against another graph with coincident IDs | Graph identity mismatch rejected |
+| SP-094 | Snapshot immediately after growth, before next STDP call | New zero trace at last_processed_step; restore succeeds |
+| SP-095 | Full NFR-007 structural audit trace | All provenance/revision/sequence/step/ID/reason/cancellation fields complete and deterministic |
+
