@@ -158,7 +158,7 @@ Create a non-empty structural payload containing:
 - four RetentionSnapshot entries, exactly one for each live synapse S0..S3; S0..S2 retain the engine-seeded state (score=32,768, below-count=0, first/last-observed/last-used=0, protected=false, last-positive=None, no provenance); S3 has score=32,768, below-count=0, first_observed_step=0, last_observed_step=last_used_step=10, protected=false, last_positive_feedback_step=9, provider=2, episode=99 and the engine-computed digest of its step-10 RetentionEvidence (weight=0, activity=0, predictive_utility=65,536, negative_feedback=0);
 - one cooldown pair with a future expiry;
 - two retained structural audit events at sequences 8 and 9, both at step=10 with graph_mutation_revision=20 and graph_topology_revision=10: sequence 8 is EvidenceAccepted for provider 1/episode 2/N0->N5 with its record digest; sequence 9 is RetentionEvidenceAccepted for provider 2/episode 99/S3 with its record digest. `next_event_sequence=10`, `dropped_event_count=7`, capacity=2 (7 prior events evicted, two retained); this fixture overrides the G6 default capacity=64.
-- cumulative counters growth=1, prune=1, candidate_rejection=1, budget_denial=0, potentiation=1, depression=0, cancelled_event=1.
+- cumulative counters growth=0, prune=0, candidate_rejection=1, budget_denial=0, potentiation=0, depression=0, cancelled_event=0.
 
 Expected:
 - v4 encode/decode preserves all structural state and digests; restore requires exactly S0..S3 retention coverage, recomputes the candidate aggregate/episode count and validates `dropped_event_count = next_event_sequence - 1 - audit_events.len()`;
