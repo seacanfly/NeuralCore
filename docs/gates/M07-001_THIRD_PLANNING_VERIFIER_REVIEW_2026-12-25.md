@@ -83,3 +83,9 @@ The source inspection supports the identified restore allocation families and ex
 **PV-47 and PV-50 remain OPEN.** The 128 B STDP scratch charge is a conservative policy allowance, not a measured allocator guarantee. More importantly, M07's concrete v4 DTOs, nested string-bearing fields, restore maps/queues/indexes and validation temporaries do not exist in current source and therefore cannot yet be independently enumerated against implementation. The full charge table must be reconciled again when the v4 DTO schema and restore implementation exist; this does not authorize starting that implementation before Planning Gate acceptance. A second independent verifier is unavailable, so this remains same-model source inspection.
 
 No source files, tests, Cargo files or runtime behavior were changed.
+
+## 7. Follow-up canonical config vectors — SP-001..SP-006 expanded
+
+ADR-024 §20 now supplies a normative enabled-config validation matrix, and canonical-fixtures §11 enumerates exact single-field overrides for SP-001..SP-006. It covers corroboration counts, confidence/formation threshold, evidence windows/decay, candidate/evidence capacities, pruning equations/hysteresis, and topology/budget/audit limits. Each invalid subcase starts from G6-DEFAULT, expects StructuralPlasticityError::InvalidConfig before graph binding, and asserts no graph/M06/M07/audit mutation. A valid Allow-policy cycle-visit control is included.
+
+This closes the missing *documentary detail for the first six config vectors only*. It does not close PV-45: the exact input/action/state/digest oracle matrix remains incomplete across SP-007..SP-144, and all proposed config rules remain unfrozen until Gate acceptance.
