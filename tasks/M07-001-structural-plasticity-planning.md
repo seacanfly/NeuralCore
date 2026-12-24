@@ -73,7 +73,7 @@ Candidate vector families to define:
 - SP-DET: 20 replay hashes and cross-platform equality.
 - SP-STRESS: at least 100,000 successful committed topology operations; separately report attempted candidates, acceptance/rejection, hard-budget invariants, bounded candidate queues and false-connection fixtures.
 
-Names, expected values, fixtures and thresholds remain NOT FROZEN until the Planning Gate; see SP-001..SP-122 and the exact proposed stress schedule.
+Names, expected values, fixtures and thresholds remain NOT FROZEN until the Planning Gate; see SP-001..SP-125 and the exact proposed stress schedule.
 
 ## 7. Non-goals and safety boundaries
 
@@ -115,5 +115,5 @@ The unique planning checkpoint is workstreams/M07-001.md. On interruption, re-fe
 - Options inventory: docs/planning/M07-001-structural-plasticity-proposal.md.
 - Planning audit: docs/verification/M07-001-planning-audit.md; docs/planning/M07-001-requirement-traceability.md.
 - Planning Verifier review: docs/gates/M07-001_PLANNING_VERIFIER_REVIEW_2026-12-24.md (BLOCKED / NOT READY; same-model/no-second-agent limitation disclosed).
-- Recommended resolution set: ADR-024 §17-18; SP-001..SP-122 expected outcomes and provisional constants are in docs/planning/M07-001-reference-vectors.md. Both remain PROPOSED / NOT FROZEN until the Planning Gate.
+- Recommended resolution set: ADR-024 §17-18; SP-001..SP-125 expected outcomes and provisional constants are in docs/planning/M07-001-reference-vectors.md. Both remain PROPOSED / NOT FROZEN until the Planning Gate.
 - The proposal is a review starting point, not an authorization to implement. Exact evidence/retention arithmetic and API lifecycle are proposed in ADR-024 §18; SP-103..SP-117 cover boundary cases but are not yet accepted. Requirement mapping is in docs/planning/M07-001-requirement-traceability.md. The second verifier review dated 2026-12-25 remains BLOCKED on PV-16..PV-24.
