@@ -106,7 +106,7 @@ All records have observed_step=10. For this growth fixture, set per-region incid
 
 Expected confidence-adjusted contributions are +16,384, +16,384 and +32,768; aggregate score=65,536 exactly. With minimum distinct episodes=3, minimum positive value episodes=1 and formation threshold=65,536, the candidate qualifies at the inclusive threshold. Expected:
 - three EvidenceAccepted events, one CandidateAccepted and one SynapseCreated;
-- CandidateAccepted and SynapseCreated share the SHA-256 digest of the three records sorted by (observed_step,provider_id,episode_id,kind);
+- CandidateAccepted and SynapseCreated share the SHA-256 digest of the three records sorted by (observed_step,provider_id,episode_id,kind,source,target);
 - each EvidenceAccepted has its own engine-computed record digest and provider/episode/source/target;
 - new SynapseId is slot 4, generation 1 in the untouched G6 allocator;
 - candidate is removed from the candidate map after committed growth;
@@ -259,7 +259,7 @@ For SP-006, the final valid control uses otherwise unchanged G6-DEFAULT and prov
 
 ## 12. Exact candidate evidence vectors SP-007..SP-014 (proposed)
 
-Each case starts from a fresh G6 graph advanced by drain_due(1)..drain_due(10), with current_step=10, mutation_revision=20, topology_revision=10; use G6-DEFAULT except the G6-CANDIDATE growth quota override (A=5,B=5) for SP-011 and SP-012. Candidate pair is N0->N5, provider_id=1, observed_step=10. Unless stated, confidence_bp=5,000, proposal=None, and every raw score is Q16.16 i64. Process the complete input slice once at boundary step 10. The score oracle uses trunc_toward_zero(raw×5,000/10,000), then sorted checked i64 sum. A candidate's stored evidence is sorted by (observed_step,provider_id,episode_id,kind).
+Each case starts from a fresh G6 graph advanced by drain_due(1)..drain_due(10), with current_step=10, mutation_revision=20, topology_revision=10; use G6-DEFAULT except the G6-CANDIDATE growth quota override (A=5,B=5) for SP-011 and SP-012. Candidate pair is N0->N5, provider_id=1, observed_step=10. Unless stated, confidence_bp=5,000, proposal=None, and every raw score is Q16.16 i64. Process the complete input slice once at boundary step 10. The score oracle uses trunc_toward_zero(raw×5,000/10,000), then sorted checked i64 sum. A candidate's stored evidence is sorted by (observed_step,provider_id,episode_id,kind,source,target).
 
 | Vector | Exact ordered input records | Exact result and state oracle |
 |---|---|---|
