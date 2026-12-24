@@ -4,7 +4,7 @@
 - Review mode: read-only source/contract review by the same model/runtime; no independent second-agent execution environment was available. This is explicitly not represented as independent verification.
 - Reviewed branch: `plan/M07-structural-plasticity-v2`, PR #73 (DRAFT).
 - Reviewed source/contract areas: M07 in `19_MILESTONE_EXECUTION_SPEC.md`; FR-006 / FTS-003 / NFRs in `23_REQUIREMENTS_TRACEABILITY_MATRIX.md`; ADR-015/017/019/023; `src/graph/sparse.rs`, `src/graph/ids.rs`, `src/graph/snapshot.rs`, `src/plasticity/stdp.rs`, `src/plasticity/coordinator.rs`, `src/persistence/snapshot.rs`; M07 Task Brief, ADR-024, proposal, vectors, benchmark and planning audit.
-- Verdict: **BLOCKED / NOT READY FOR PLANNING GATE**. ADR-024 §17 now contains a comprehensive recommended resolution set, and SP-001..SP-095 now has provisional fixture constants and expected outcomes. These proposals materially close the ambiguity but are still NOT FROZEN; exact API/config contracts, boundary-vector confirmation, SnapshotLimits and final traceability must pass before the Planning Gate.
+- Verdict: **BLOCKED / NOT READY FOR PLANNING GATE**. ADR-024 §17 now contains a comprehensive recommended resolution set, and SP-001..SP-100 now has provisional fixture constants and expected outcomes. These proposals materially close the ambiguity but are still NOT FROZEN; exact API/config contracts, boundary-vector confirmation, SnapshotLimits and final traceability must pass before the Planning Gate.
 
 ## 1. Confirmed upstream facts
 
@@ -84,7 +84,7 @@ When STDP is enabled and initialized, lazy zero-trace creation on the next step 
 - [ ] Freeze M06 trace reconciliation and coordinator/snapshot behavior.
 - [ ] Freeze structural audit/counter ownership and overflow semantics.
 - [ ] Validate the proposed SnapshotCodec v4 payload inventory, v3→v4 migration and all proposed preflight ceilings against exact boundary vectors and SnapshotStore recovery.
-- [ ] Freeze SP-001..SP-095 exact names/values/fixtures and map every FR-006/FTS-003 acceptance clause.
+- [ ] Freeze SP-001..SP-100 exact names/values/fixtures and map every FR-006/FTS-003 acceptance clause.
 - [ ] Freeze the 100k-update and 20-replay protocols with deterministic hashes and false-connection thresholds.
 - [ ] Re-run the read-only verifier after corrections; disclose same-model/no-second-agent limitation.
 - [ ] Exact-head Documentation CI and Rust CI pass on Ubuntu and Windows before Planning Gate acceptance.
