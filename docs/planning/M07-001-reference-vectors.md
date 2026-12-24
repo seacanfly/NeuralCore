@@ -212,8 +212,8 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-108 | Missing and duplicate retention evidence | Missing live-synapse record does not advance/reset grace counter; duplicate record for one SynapseId rejects the entire retention batch with no state change |
 | SP-109 | Retention evaluation cadence and hysteresis | evaluation_window_steps=4: step 7 does not update; step 8 updates once; below-prune increments, middle band preserves, at/above-keep resets |
 | SP-110 | Sparse complete region-map validation | Every supplied key is live and map length equals graph.stats().neuron_count => complete; one stale key or count mismatch rejects before mutation |
-| SP-111 | External graph mutation after engine binding | Any unexpected mutation_revision change rejects process_boundary until explicit validated region/policy rebind; graph and M07 state remain unchanged |
-| SP-112 | Structural batch mutation-revision overflow | expected_revision=u128::MAX rejects with RevisionOverflow; topology, allocator, pending events, M06 and M07 state unchanged |
+| SP-111 | External topology mutation after engine binding | External add/remove neuron or synapse changes topology_revision and rejects process_boundary until explicit validated region/policy rebind; M06 weight update, synapse weight/parameter update, spike scheduling and event delivery may change mutation_revision but do not invalidate topology binding |
+| SP-112 | Structural batch revision overflow | mutation_revision or topology_revision=u128::MAX rejects with the matching typed overflow error; topology, allocator, pending events, M06 and M07 state unchanged |
 | SP-113 | Snapshot byte and array preflight ordering | Header rejects payload >512 MiB before JSON parsing; streaming IgnoredAny preflight rejects each M07 array over its own cap before typed Vec allocation; a payload below byte cap with all arrays within limits proceeds to semantic validation |
 | SP-114 | SnapshotStore recovery with structural payload | A bounded non-empty v4 structural snapshot survives two-slot store write, restart, corrupt-primary fallback/recovery and restore with identical graph/allocator/candidate/retention/cooldown/audit/counter digests |
 | SP-115 | Canonical 100,000 committed-operation workload | 1,000 fixed neurons, 100 baseline edges, 50,000 unique directed candidate pairs; each pair commits one growth and one later prune (50,000 each), peak live edges <=101; exactly 100,000 successful topology operations |
@@ -224,5 +224,6 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-120 | Region-map replacement lifecycle | New map requires strictly increasing policy_version, all live IDs exactly once and safe boundary; successful replacement clears candidates, retention and cooldown state; invalid map leaves old policy unchanged |
 | SP-121 | Positive-feedback protection expiry boundary | Feedback at step 100 with protection=500 protects through step 600 inclusive; step 601 is no longer protected |
 | SP-122 | Per-episode evidence provenance audit | Each accepted evidence record emits one EvidenceAccepted event with provider/episode/source/target; CandidateAccepted and SynapseCreated carry SHA-256 digest of the sorted complete evidence set; rollback emits none |
+| SP-123 | Topology and mutation revision separation | Successful topology batch increments both revisions once; non-topology M06 weight/event changes increment mutation_revision only; external topology changes alone trigger M07 topology mismatch |
 
 
