@@ -96,7 +96,7 @@ Names, expected values, fixtures and thresholds remain NOT FROZEN until the Plan
 - Snapshot v4 preflight limits cover candidate/evidence and structural-audit arrays before allocation. Proposed ceilings: 10m region entries, 100m retention entries, 1m candidates, 1m total evidence, 64 evidence/candidate, 1m structural events, 1m cooldown entries and 4,096 batch ops, under the existing 512 MiB payload cap.
 - NFR-007 trace completeness is satisfied: structural records include policy/source provenance, graph revision, event sequence, step, affected IDs, reason codes and cancellation counts, with bounded retention and export/replay tests.
 - Candidate processing remains sparse: only submitted directed pairs are evaluated; no all-neuron-pairs scan or dense candidate matrix, and work is bounded by evidence/candidate/cycle-visit caps.
-- SynapseProposal initial f32 weight is finite and within explicit WeightBounds (matching active M06 rule bounds) and delay is in 1..=max_delay_steps; boundary and mismatch cases reject before mutation.
+- SynapseProposal initial f64 nanoamp weight is finite and within explicit WeightBounds in nanoamps (matching active M06 rule bounds) and delay is in 1..=max_delay_steps; boundary and mismatch cases reject before mutation.
 - Every upstream M07 acceptance criterion maps to one or more named executable tests/fixtures.
 - Planning verifier and Gate review pass with any same-model/no-second-agent limitation explicitly disclosed; the second review PV-16..PV-24 must be closed.
 - Exact-head Rust CI and Documentation CI pass on Ubuntu and Windows.
