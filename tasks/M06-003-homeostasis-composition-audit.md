@@ -169,7 +169,7 @@ The Owner can run the exact commands in docs/verification/M06-003-homeostasis-co
 
 ## 15. Latest recovery note — 2026-12-24
 
-- Current live PR #71 head at checkpoint update: `cae122063b9b53ee14e9e7dac495d5942615eb2f`; base `main` `e5d303795d52d5623cbcbd644ce5d853696114db`; OPEN / DRAFT.
+- Current live PR #71 head at checkpoint update: `987d2230fd0e2932a46e338b53dc4883b35574f0`; base `main` `e5d303795d52d5623cbcbd644ce5d853696114db`; OPEN / DRAFT.
 - Benchmark evidence remains tied to code head `5bb4db56893bf9e4fd9e888f57c949491f844502` and CI #51448472726 / #51448472742.
 - Full benchmark report, implementation self-audit and BLOCKED Gate review are linked from the repository.
 - Re-run Rust and Documentation CI on the final live PR head after the latest documentation/checkpoint commits. Independent verifier evidence is still required; do not merge while the Gate is BLOCKED.
