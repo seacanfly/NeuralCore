@@ -320,3 +320,11 @@ The unique planning checkpoint is workstreams/M07-001.md. On interruption, re-fe
 - A follow-up lifetime check identified that a borrowed `&[u8]` source remains caller-owned and live across all migration edges. Therefore a multi-edge migration can retain three payload buffers on later edges: original borrowed input, current intermediate, and next output. The earlier two-buffer migration expression would undercount this case.
 - ADR-024 §19 and SNP-ALLOC-011 now use a per-edge formula charging the original input, actual current-intermediate length (zero on the first edge), one maximum next-output payload, decoded state and fixed reserve. The test requires a v1→v2→v3→v4 lifetime trace and exact-equality/+1 controls. No source change.
 - PV-47/PV-50 remain open until the migration implementation enforces this charge and the complete v4 schema/restore allocations are independently verified.
+
+
+## 2026-12-25 SnapshotStore two-slot recovery working-set finding
+
+- Source inspection of `SnapshotStore::inspect_slots()` shows it reads and retains both slot byte buffers and both decoded `RestoredNetwork` values simultaneously. A per-slot decode budget therefore does not bound the actual two-slot recovery peak. `SnapshotStore::migrate_to_current()` also clones the selected source bytes while the slot state still retains its own copy.
+- ADR-024 §19 now requires sequential slot validation: decode one slot, discard its restored network, keep only bounded generation/validity metadata, then validate the other; after selection, reread and decode only the winner. The store recovery charge is max(per-slot decode charge) plus bounded metadata. SNP-ALLOC-012 pins this and fallback behavior.
+- The Store migration path must avoid the redundant source clone and apply the per-edge borrowed-input/intermediate/output formula from SNP-ALLOC-011. Current main does not satisfy these proposed lifetime requirements.
+- PV-47/PV-50 remain OPEN; no source/tests/Cargo/runtime changes. This is documentary planning only and does not authorize implementation before Planning Gate acceptance.
