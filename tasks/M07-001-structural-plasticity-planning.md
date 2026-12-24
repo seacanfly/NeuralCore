@@ -158,3 +158,8 @@ The unique planning checkpoint is workstreams/M07-001.md. On interruption, re-fe
 - Corrected fixture-family mapping so SP-037..044 use G6-BATCH, SP-045..047 use G6-PENDING, SP-048 uses the staged-state fault fixture, and SP-049..052 cover allocator/batch behavior. Reference-vector family and exact-oracle status now agree with those ranges.
 - SP-048 uses a test-only M07 staging failure seam after graph prepare, with `min_age_steps=0` so the seeded low-window count can reach prune eligibility; it does not claim a production failpoint. M06 staged-trace rollback remains covered separately by SP-143.
 - All SP-037..SP-052 content remains proposed documentary specification, not executable tests. PV-45 remains open for SP-053..SP-144 and canonical digest-family applicability. PV-47/PV-50 remain open. No source, tests, Cargo or runtime behavior changes; no implementation branch or merge.
+
+
+### SP-048 fixture precision correction
+
+- SP-048 now uses a realistic prior budget-denied candidate rather than an empty audit baseline: at step3 the N0→N5 candidate qualifies but remains pending because max_synapses=4; S0 receives its first low-retention record. The step3 audit is exactly EvidenceAccepted×3, CandidateAccepted and BudgetDenied (sequences1..5). At step4 the second low record makes S0 prune-eligible (min_age_steps=0), so the retained candidate and prune form one projected mixed batch. The injected M07-stage failure drops the prepared plan and preserves the pre-boundary graph, eight pending events, allocator, candidate, retention and audit snapshots. This remains a test-only failure seam; no production fault API is proposed.
