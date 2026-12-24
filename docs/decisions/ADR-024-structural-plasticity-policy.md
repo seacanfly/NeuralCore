@@ -129,7 +129,7 @@ M11 prediction/reward feedback is not implemented yet, and M06 does not expose i
 
 ### 17. Proposed resolution set (review recommendations; not yet frozen)
 
-The following choices are recommended to address PV-01..PV-15; the second verifier review PV-16..PV-28 has identified additional items awaiting the third read-only pass. They remain PROPOSED until exact SP vectors, compatibility review and the Planning Gate accept them. This section is a policy summary; §18 is the canonical proposed field inventory.
+The following choices are recommended to address PV-01..PV-15; the second verifier review PV-16..PV-29 has identified additional items awaiting the third read-only pass. They remain PROPOSED until exact SP vectors, compatibility review and the Planning Gate accept them. This section is a policy summary; §18 is the canonical proposed field inventory.
 
 1. **Evidence contract.** Accept a versioned caller-supplied `StructuralEvidenceRecord` containing source/target NeuronId, provider ID, episode ID, observed step, evidence kind, signed Q16.16 score and confidence in basis points. Deduplicate by (source, target, provider, episode, kind); identical repeats are idempotent and conflicting repeats reject. Require at least three distinct episodes and at least one positive PredictiveImprovement or TaskFeedback episode before formation. RepeatedAssociation and Eligibility may contribute score but cannot independently qualify an edge. This makes the high-coactivity/no-predictive-value negative control produce zero growth. The first producer is the caller-supplied typed evidence adapter; M11 can later implement a provider without changing the DTO. No internal causal/semantic inference is added.
 2. **Synapse parameters.** Require an explicit validated SynapseProposal (polarity, initial weight and positive delay) from the caller-supplied provider proposal; no implicit or policy-default proposal is allowed. Never infer polarity or delay from correlation. Structural plasticity is disabled unless the caller explicitly supplies a validated enabled configuration.
@@ -258,8 +258,9 @@ The following items remain PROPOSED and require a third read-only verifier pass;
 10. PV-26: verify per-evidence provenance audit records and aggregate evidence digests remain bounded and complete.
 11. PV-27: verify both graph revision counters and graph-instance identity semantics, including non-topology M06/event mutations.
 12. PV-28: verify the existing SparseGraph Arc<u8> identity_token() is reused without adding a duplicate identity field.
-13. Complete SP-001..SP-126 with canonical input fixtures and exact expected state/counter outputs; implementation-generated golden digest values are pinned when the first accepted implementation is merged.
-14. The Planning Audit Guide remains unchecked until each criterion has concrete documentary/test evidence. The same-model/no-second-agent limitation must remain disclosed.
+13. PV-29: verify RetentionEvidence provider/episode/digest provenance is emitted, snapshotted and retained in bounded audit.
+14. Complete SP-001..SP-127 with canonical input fixtures and exact expected state/counter outputs; implementation-generated golden digest values are pinned when the first accepted implementation is merged.
+15. The Planning Audit Guide remains unchecked until each criterion has concrete documentary/test evidence. The same-model/no-second-agent limitation must remain disclosed.
 
 No source implementation or Planning Gate acceptance is authorized while any item above remains unverified.
 
