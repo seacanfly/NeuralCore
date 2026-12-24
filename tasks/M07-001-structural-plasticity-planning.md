@@ -73,7 +73,7 @@ Candidate vector families to define:
 - SP-DET: 20 replay hashes and cross-platform equality.
 - SP-STRESS: at least 100,000 successful committed topology operations; separately report attempted candidates, acceptance/rejection, hard-budget invariants, bounded candidate queues and false-connection fixtures.
 
-Names, expected values, fixtures and thresholds remain NOT FROZEN until the Planning Gate; see SP-001..SP-139 and the exact proposed stress schedule.
+Names, expected values, fixtures and thresholds remain NOT FROZEN until the Planning Gate; see SP-001..SP-143 and the exact proposed stress schedule.
 
 ## 7. Non-goals and safety boundaries
 
@@ -98,7 +98,7 @@ Names, expected values, fixtures and thresholds remain NOT FROZEN until the Plan
 - Candidate processing remains sparse: only submitted directed pairs are evaluated; no all-neuron-pairs scan or dense candidate matrix, and work is bounded by evidence/candidate/cycle-visit caps.
 - SynapseProposal initial f64 nanoamp weight is finite and within explicit WeightBounds in nanoamps (matching active M06 rule bounds) and delay is in 1..=max_delay_steps; boundary and mismatch cases reject before mutation.
 - Every upstream M07 acceptance criterion maps to one or more named executable tests/fixtures.
-- Planning verifier and Gate review pass with any same-model/no-second-agent limitation explicitly disclosed; the second review PV-16..PV-40 must be closed.
+- Planning verifier and Gate review pass with any same-model/no-second-agent limitation explicitly disclosed; the second review PV-16..PV-44 must be closed.
 - Exact-head Rust CI and Documentation CI pass on Ubuntu and Windows.
 - Planning PR merged; only then create the implementation branch from current main.
 
@@ -115,5 +115,5 @@ The unique planning checkpoint is workstreams/M07-001.md. On interruption, re-fe
 - Options inventory: docs/planning/M07-001-structural-plasticity-proposal.md.
 - Planning audit: docs/verification/M07-001-planning-audit.md; docs/planning/M07-001-requirement-traceability.md; docs/planning/M07-001-canonical-fixtures.md.
 - Planning Verifier reviews: docs/gates/M07-001_PLANNING_VERIFIER_REVIEW_2026-12-24.md and docs/gates/M07-001_SECOND_PLANNING_VERIFIER_REVIEW_2026-12-25.md (BLOCKED); third pass is being recorded in docs/gates/M07-001_THIRD_PLANNING_VERIFIER_REVIEW_2026-12-25.md. Same-model/no-second-agent limitation remains disclosed.
-- Recommended resolution set: ADR-024 §17-18; SP-001..SP-139 expected outcomes and provisional constants are in docs/planning/M07-001-reference-vectors.md. Both remain PROPOSED / NOT FROZEN until the Planning Gate.
-- The proposal is a review starting point, not an authorization to implement. Exact evidence/retention arithmetic and API lifecycle are proposed in ADR-024 §18; SP-103..SP-139 cover boundary cases but are not yet accepted. Requirement mapping is in docs/planning/M07-001-requirement-traceability.md. The second verifier review dated 2026-12-25 remains BLOCKED on PV-16..PV-40.
+- Recommended resolution set: ADR-024 §17-18; SP-001..SP-143 expected outcomes and provisional constants are in docs/planning/M07-001-reference-vectors.md. Both remain PROPOSED / NOT FROZEN until the Planning Gate.
+- The proposal is a review starting point, not an authorization to implement. Exact evidence/retention arithmetic and API lifecycle are proposed in ADR-024 §18; SP-103..SP-143 cover boundary cases but are not yet accepted. Requirement mapping is in docs/planning/M07-001-requirement-traceability.md. The second verifier review dated 2026-12-25 remains BLOCKED on PV-16..PV-44.
