@@ -243,3 +243,11 @@ The unique planning checkpoint is workstreams/M07-001.md. On interruption, re-fe
 - SP-109 uses evaluation window4 with exact steps 7/8/12/16/20/24/28 and below/middle/keep hysteresis. SP-110 tests missing live ID, same-size stale ID and exact quota-map region keys.
 - Benchmark spec links these as small deterministic correctness gates; no new timing/RSS thresholds or duplicate large-scale workload.
 - SP-103..SP-110 remain proposed/unexecuted. No source, tests, Cargo or runtime changes; PV-45 remains open for SP-111..SP-144 and literal implementation-generated digest goldens; PV-47/PV-50 remain open; Planning Gate remains BLOCKED.
+
+
+## SP-111..SP-118 planning completion note (2026-12-25)
+
+- SP-111 is now precise about topology invalidation: an external neuron/synapse add/remove advances topology_revision and the bound engine returns GraphTopologyRevisionMismatch. There is no in-place rebind. Recovery means constructing a fresh engine against the current graph with a complete RegionMap (fresh retention, empty candidate/cooldown/audit state), or restoring only a snapshot that matches the target graph. Non-topology mutation_revision changes do not invalidate the binding.
+- SP-112 isolates mutation_revision and topology_revision overflow in separate test-only probes for the same valid remove-S0/add-N0→N5 batch. Typed overflow must be raised during prepare, before any graph/allocator/event/M06-entry-state/M07/audit mutation; no production test seam is permitted.
+- SP-113/114 reuse the already detailed snapshot byte/array preflight and SnapshotStore recovery vectors (SP-087, SP-060); SP-115/116 reuse G1000-STRESS and G4000-CLASSIFICATION; SP-117 reuses the exact staged M06 reconciliation contract in SP-144/§§6,9; SP-118 uses the exact step100/199/200 cooldown boundary in §5. No duplicate workload is introduced.
+- ADR-024, canonical fixtures, reference-vector inventory and benchmark linkage must agree on these boundaries. All vectors remain proposed/unexecuted; no source, tests, Cargo or runtime changes. Planning Gate remains BLOCKED pending the full remaining verification and acceptance work.
