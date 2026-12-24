@@ -199,4 +199,5 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-099 | RejectNewCycles with max_cycle_visits=0, or traversal exhausts configured budget | Config rejected or candidate fails closed; no cycle is admitted |
 | SP-100 | Retention signal outside [0,65,536] or last_used_step > observed_step | Retention evidence rejected
 | SP-101 | Sparse candidate provider on a large fixed population | Work scales with submitted candidates/evidence and configured caps; no all-pairs enumeration or dense matrix allocation |
+| SP-102 | SynapseProposal at weight/delay boundaries and outside bounds | Inclusive weight bounds and delay 1..=max_delay_steps accepted; out-of-range values or M06 bound mismatch rejected before mutation |
 
