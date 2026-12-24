@@ -92,17 +92,17 @@ HC-001..039 are frozen in docs/planning/M06-003-reference-vectors.md. They cover
 
 ## 9. Implementation acceptance criteria (frozen)
 
-- [x] HC-001..039 all pass under their frozen canonical Rust test names on Ubuntu 24.04 and Windows Server 2025 at exact PR #71 head `edc60cebab7384970e5471d257e8a75533195f56` (Rust CI #51446283752).
-- [ ] Every weight remains finite and within the frozen [w_min, w_max] bounds.
-- [ ] STDP → Hebbian → Homeostasis order is deterministic and observable in event records.
-- [ ] Every event record identifies rule, reason, step, synapse and before/after values.
-- [ ] Event-log capacity is never exceeded; FIFO eviction, sequence and dropped counts are exact, including overflow rollback.
-- [ ] Snapshot/restore resumes mid-window with identical subsequent events and weights; legacy v1 bytes and v1/v2 decode/migration remain compatible.
-- [ ] STDP-only, Hebbian-only, Homeostasis-only and Combined ablation outputs match frozen references.
-- [ ] At least 10,000 deterministic updates remain finite and bounded.
-- [ ] No topology mutation and no full graph clone; composition uses a sparse changed-weight overlay and one final atomic graph batch.
+- [x] HC-001..039 all pass under their frozen canonical Rust test names on Ubuntu 24.04 and Windows Server 2025 at benchmark-tested PR #71 head `5bb4db56893bf9e4fd9e888f57c949491f844502` (Rust CI #51448472726).
+- [x] Every weight remains finite and within the frozen [w_min, w_max] bounds (HC-001..008, HC-025; exact-head tests pass).
+- [x] STDP → Hebbian → Homeostasis order is deterministic and observable in event records (HC-013, HC-014, HC-038).
+- [x] Every event record identifies rule, reason, step, synapse and before/after values (typed event schema, HC-013..020).
+- [x] Event-log capacity is never exceeded; FIFO eviction, sequence and dropped counts are exact, including overflow rollback (HC-017..020; MB-008 overflow result).
+- [x] Snapshot/restore resumes mid-window with identical subsequent events and weights; legacy v1 writer and v1/v2 decode/migration remain compatible (HC-021..023, HC-027, HC-035..036).
+- [x] STDP-only, Hebbian-only, Homeostasis-only and Combined ablation outputs match frozen references (HC-024).
+- [x] At least 10,000 deterministic updates remain finite and bounded (HC-025).
+- [x] No topology mutation and no full graph clone; composition uses a sparse changed-weight overlay and one final atomic graph batch (code-path audit, HC-015/016/024 and all MB topology digests).
 - [x] MB-001..009 complete on Ubuntu 24.04 and Windows Server 2025 with identical deterministic topology, fixture, final-weight, event-log and final-state digests; p50/p95, throughput, per-rule counts and peak RSS recorded without an arbitrary absolute throughput gate (Rust CI #51448472726; report `docs/benchmarks/M06-003-full-results-2026-12-24.md`).
-- [x] Exact-head Rust CI #51446283752 and Documentation CI #51446283553 pass on Ubuntu and Windows at `edc60cebab7384970e5471d257e8a75533195f56`.
+- [x] Benchmark-tested head `5bb4db56893bf9e4fd9e888f57c949491f844502`: Rust CI #51448472726 and Documentation CI #51448472742 pass on Ubuntu and Windows. Later documentation/comment commits require another exact-head CI before merge.
 - [ ] Post-merge Rust, Documentation and Repository Backup pass.
 
 ## 10. Tests and evidence
@@ -121,7 +121,7 @@ Latest benchmarked PR #71 head: `5bb4db56893bf9e4fd9e888f57c949491f844502`. Exac
 
 ## 11. Manual reproduction (Owner-facing)
 
-The Owner can run the exact commands in docs/verification/M06-003-homeostasis-composition-audit.md from a clean clone of PR #71. Exact-head CI and MB-006 smoke results are recorded in that guide and `docs/benchmarks/M06-003-smoke-results-2026-12-24.md`; the full MB-001..009 matrix remains outstanding.
+The Owner can run the exact commands in docs/verification/M06-003-homeostasis-composition-audit.md from a clean clone of PR #71. The guide pins the benchmark-tested commit and provides complete Windows/PowerShell and POSIX commands. Full MB-001..009 measurements and digest evidence are in `docs/benchmarks/M06-003-full-results-2026-12-24.md`.
 
 ## 12. Risk and compatibility
 
@@ -142,7 +142,9 @@ The Owner can run the exact commands in docs/verification/M06-003-homeostasis-co
 ## 14. Completion report
 
 - Planning Gate: ACCEPTED; PR #70 merged.
-- Implementation Gate: NOT STARTED; no merge authorization yet.
+- Implementation acceptance vectors and full benchmark matrix: PASS at tested head `5bb4db56893bf9e4fd9e888f57c949491f844502`.
+- Implementation Verifier: NOT independently completed; same-model audit cannot be represented as independent verification.
+- Implementation Gate: NOT ACCEPTED / pending verifier evidence and final exact-head CI; PR #71 remains Draft and must not be merged yet.
 - Production code: homeostasis, bounded FIFO event log, sparse transactional coordinator overlay, four modes, engine/coordinator snapshots, SnapshotCodec v3 and explicit v1→v2→v3 migration are implemented on PR #71.
 - HC-001..039: all 39 canonical test names are present across the homeostasis, event-log, coordinator and snapshot modules; exact-head workspace tests pass on Ubuntu (299/0) and Windows (297/0).
 - Exact-head CI: Rust #51446283752 PASS on Ubuntu/Windows; Documentation #51446283553 PASS on Ubuntu/Windows; exact commit `edc60cebab7384970e5471d257e8a75533195f56`.
