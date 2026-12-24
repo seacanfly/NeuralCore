@@ -34,6 +34,10 @@ Record OS, CPU, architecture, Rust/Cargo versions, fixture sizes, candidate coun
 - Continuation boundary: attempt structural commit with an outstanding activation continuation and verify typed retryable rejection with no mutation.
 - Audit aggregation: report M06 potentiation/depression separately from M07 growth/prune events, proving no duplicate counts or log records.
 
+- Batch cancellation complexity: compare batched removal against a fixture with many pending events and many removed synapses; assert one queue traversal, exact cancellation count/order, unchanged unrelated events and bounded report memory.
+- Graph revision semantics: assert exactly one mutation-revision increment for a successful multi-edge batch and zero for every rejected batch.
+- STDP restore boundary: snapshot after edge prune/growth and restore enabled/disabled STDP coordinator states; compare exact trace IDs and replay digests.
+
 ## 6. Threshold policy
 
 Hard correctness gates: budgets never exceeded, no duplicate/dangling/stale ID, atomic rollback, bounded candidate/log memory and deterministic digest equality. Throughput and RSS remain informational until representative target hardware and scale goals are declared. Exact workload sizes and tolerances are not yet frozen.
