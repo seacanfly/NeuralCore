@@ -39,6 +39,7 @@ Record OS, CPU, architecture, Rust/Cargo versions, fixture sizes, candidate coun
 - STDP restore boundary: snapshot after edge prune/growth and restore enabled/disabled STDP coordinator states; compare exact trace IDs and replay digests.
 
 - Graph-instance binding: replay a candidate state against a different graph with coincident slot/generation IDs and verify rejection; restore the snapshot against its restored graph and verify deterministic continuation.
+- Immediate post-growth persistence: after adding an edge with initialized STDP, encode/decode before another STDP call; compare exact trace IDs, zero trace values, last_processed_step and subsequent replay digest.
 ## 6. Threshold policy
 
 Hard correctness gates: budgets never exceeded, no duplicate/dangling/stale ID, atomic rollback, bounded candidate/log memory and deterministic digest equality. Throughput and RSS remain informational until representative target hardware and scale goals are declared. Exact workload sizes and tolerances are not yet frozen.
