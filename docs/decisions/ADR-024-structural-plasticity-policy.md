@@ -337,3 +337,19 @@ The existing hard ceilings remain: 512 MiB encoded payload; 10m neurons/region e
 ### Status and acceptance boundary
 
 This section is a proposed normative contract, not an accepted implementation. PV-47/PV-50 remain OPEN until a read-only verifier confirms that the complete v4 DTO schema, every nested collection, encode path, decode path, migration path and SnapshotStore recovery path use this exact formula and that the charge table is conservative for the actual restore structures. No source implementation is authorized by this documentation change.
+
+## 20. Proposed configuration validation matrix for SP-001..SP-006
+
+All enabled configurations are validated before graph binding, candidate seeding, snapshot mutation or any audit emission. Every failure in this section returns StructuralPlasticityError::InvalidConfig and leaves graph, M06 and all M07 state unchanged. Numeric Q16.16 values are raw signed i64; thresholds used to authorize formation must be strictly positive. No saturating arithmetic is permitted.
+
+| Field group | Normative validation |
+|---|---|
+| Evidence corroboration | min_distinct_episodes >= 3; min_positive_value_episodes >= 1 and <= min_distinct_episodes; min_distinct_episodes <= max_evidence_per_candidate and <= max_total_evidence. A positive-value episode is a distinct provider-scoped episode with kind PredictiveImprovement or TaskFeedback, score.raw > 0 and confidence_bp >= min_confidence_bp. |
+| Confidence and formation threshold | min_confidence_bp in 0..=10,000; formation_threshold_q16.raw > 0. Evidence score remains signed; a negative score is valid evidence and contributes negatively. |
+| Time and decay | evidence_window_steps, decay_window_steps and candidate_ttl_steps are all > 0; candidate_ttl_steps >= evidence_window_steps. decay_factor_q16.raw in 0..=65,536. Window endpoints and TTL expiry retain the inclusive/exclusive rules in §18. |
+| Candidate/evidence capacities | max_candidates in 1..=1,000,000; max_evidence_per_candidate in 1..=64; max_total_evidence in 1..=1,000,000 and >= max_evidence_per_candidate; max_evidence_records_per_step in 1..=1,000,000 and <= max_total_evidence. |
+| Fixed-population and regional budgets | max_live_neurons >= current graph neuron count; every per-region neuron ceiling >= that region's current population; max_synapses >= current live synapse count; every incident-synapse quota >= that region's current incident count. Region and quota maps must cover exactly the configured live regions; all current degrees must already satisfy configured in/out caps. |
+| Batch, cycle and delay budgets | max_batch_operations in 1..=4,096; max_prunes_per_step in 1..=max_batch_operations; max_cycle_visits=0 is valid only for CyclePolicy::Allow; RejectNewCycles requires 1..=max_live_neurons; max_delay_steps > 0. |
+| Pruning and audit | weight_weight_q16.raw, activity_weight_q16.raw and predictive_weight_q16.raw are each in 0..=65,536 and sum exactly 65,536; negative_penalty_weight_q16.raw in 0..=65,536; 0 <= prune_threshold_q16.raw < keep_threshold_q16.raw <= 65,536; evaluation_window_steps > 0; grace_windows >= 2; max_prunes_per_step and max_retention_records_per_step are positive and bounded by their corresponding batch/live-synapse limits; audit capacity in 1..=1,000,000. |
+
+The G6-DEFAULT values in canonical-fixtures §1A satisfy every row. SP-001..SP-006 each cover the named group; each subcase changes exactly one field from G6-DEFAULT so the returned InvalidConfig has an unambiguous cause. These are proposed rules and remain unfrozen until the Planning Gate.
