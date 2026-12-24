@@ -11,21 +11,21 @@ These IDs are candidate names only. Freeze names, fixtures, values and expected 
 | Family | Candidate IDs | Required behavior |
 |---|---|---|
 | Configuration | SP-001..006 | Validate score ranges, windows, capacities, thresholds, cooldown and incompatible budget settings. |
-| Candidate evidence | SP-007..014 | Reject one-shot co-activation; qualify repeated distinct episodes; deterministic decay, expiry, contradiction and provenance handling. |
-| Candidate bounds | SP-015..018 | Candidate cap, deterministic eviction/rejection, cooldown and duplicate candidate collapse. |
+| Candidate evidence | SP-007..014, SP-131, SP-136 | Reject one-shot co-activation; qualify repeated distinct episodes; deterministic decay, expiry, contradiction and provenance handling. |
+| Candidate bounds | SP-015..018, SP-138 | Candidate cap, deterministic eviction/rejection, cooldown and duplicate candidate collapse. |
 | Growth budgets | SP-019..026 | Global and per-region fixed-population neuron ceilings, per-neuron in/out degree caps, global/regional synapse quotas (cross-region edge counts in both endpoint regions), projected topology accounting and deterministic competition. |
-| Pruning | SP-027..034 | Grace period, hysteresis, protection, rare-use retention, low-value pruning and stable tie-break. |
+| Pruning | SP-027..034, SP-129..130, SP-139 | Grace period, hysteresis, protection, rare-use retention, low-value pruning and stable tie-break. |
 | Atomic mutation | SP-035..044 | Stale endpoints, duplicate pair, conflicting commands, allocator exhaustion, injected preflight failure and exact rollback. |
 | Pending events | SP-045..048 | Remove-edge cancellation, unrelated-event preservation and immutable captured payload. |
 | ID lifecycle | SP-049..052 | Slot reuse, stale handle rejection, generation overflow retirement and no alias. |
-| Persistence | SP-053..060 | Snapshot mid-candidate window, restore replay, optional state, v1/v2/v3 decode, v3→v4 migration and preflight limits. |
-| Structural audit | SP-061..066, SP-132 | Typed reason codes, FIFO cap, sequence/drop counters, overflow rollback and deterministic event order. |
+| Persistence | SP-053..060, SP-133 | Snapshot mid-candidate window, restore replay, optional state, v1/v2/v3 decode, v3→v4 migration and preflight limits. |
+| Structural audit | SP-061..066, SP-132, SP-137 | Typed reason codes, FIFO cap, sequence/drop counters, overflow rollback and deterministic event order. |
 | Determinism | SP-067..070 | 20 fixed-seed replays, canonical topology hash, statistics equality and cross-platform digest equality. |
-| Stress / negative controls | SP-071..078 | 100,000 updates, continuous budget invariants, high-coactivity/no-predictive-value distractors and false-connection measurement. |
+| Stress / negative controls | SP-071..078, SP-134..135 | 100,000 updates, continuous budget invariants, high-coactivity/no-predictive-value distractors and false-connection measurement. |
 
 | Fixed-population budgets | SP-079..080 | Global and per-region neuron ceilings, complete region mapping validation, stale/duplicate mapping rejection and topology changes outside the policy boundary. |
 | Topology policy | SP-081..082 | Self-loop and directed-cycle allow/reject policy, deterministic bounded cycle traversal and budget exhaustion. |
-| M06 reconciliation | SP-083..084 | Pruning removes only deleted SynapseId traces; new IDs start with zero trace; historical M06 events remain; slot reuse never aliases trace state. |
+| M06 reconciliation | SP-083..084, SP-128 | Pruning removes only deleted SynapseId traces; new IDs start with zero trace; historical M06 events remain; slot reuse never aliases trace state. |
 | Commit boundary / audit | SP-085..086 | Active continuation blocks/retries structural commit; M06 potentiation/depression counts are aggregated without duplicate structural audit records. |
 | Snapshot resource limits | SP-087..088 | Candidate/evidence and structural audit preflight ceilings; v3→v4 migration and clean restore at boundary values. |
 | Proposal, arithmetic and retention bounds | SP-096..109, SP-118, SP-121, SP-128..130, SP-131 | Proposal requirement, config equations, fixed-point evidence/retention arithmetic, window/cooldown/protection boundaries. |
