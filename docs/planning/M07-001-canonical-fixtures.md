@@ -508,7 +508,7 @@ Expected: each incomplete, extra, duplicate or stale mapping rejects as InvalidC
 
 ### SP-099 — cycle traversal budget zero and fail-closed exhaustion
 
-Case A constructs CyclePolicy::RejectNewCycles with max_cycle_visits=0. Case B uses an isolated six-neuron directed chain N3→N4→N5→N1 and proposes N1→N3; set max_cycle_visits=2. The deterministic BFS begins at target N3, marks on enqueue, dequeues N3 then N4; attempting the next dequeue would exceed the budget before reaching N1. Case C raises the visit budget to 3 so N5 and then N1 can be reached within budget.
+Case A constructs CyclePolicy::RejectNewCycles with max_cycle_visits=0. Case B uses an isolated six-neuron directed chain N3→N4→N5→N1 and proposes N1→N3; set max_cycle_visits=2. The deterministic BFS begins at target N3, marks on enqueue, dequeues N3 then N4; attempting the next dequeue would exceed the budget before reaching N1. Case C raises the visit budget to 4 so N3, N4, N5 and then N1 can be dequeued within budget.
 
 Expected: A rejects InvalidConfig (zero visits is valid only with CyclePolicy::Allow). B returns CycleDenied(CycleVisitBudgetExceeded), admits no edge and leaves graph/allocator/revisions unchanged. C returns CycleDenied(CycleDetected), also admits no edge. A separate acyclic candidate control completes within budget and may grow normally. Visit accounting follows ADR-024 §17: unique dequeued nodes, including initial target and source if reached; outgoing neighbors are ascending NeuronId.
 
