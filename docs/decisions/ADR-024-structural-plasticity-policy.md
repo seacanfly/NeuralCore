@@ -222,7 +222,7 @@ The first provider contract is caller-supplied typed evidence; M07 does not pret
 ## Remaining decisions before acceptance
 
 1. Confirm the proposed Rust DTO/config field inventory in §18 against existing graph/plasticity APIs; freeze exact public names, numeric types, Q16.16 scaling/rounding and checked-overflow errors.
-2. Freeze the complete SP-001..SP-101 names, canonical values, fixtures and requirement mapping.
+2. Freeze the complete SP-001..SP-102 names, canonical values, fixtures and requirement mapping.
 3. Confirm the proposed cross-region quota rule with boundary vectors (one quota unit in each distinct endpoint region).
 4. Confirm exact snapshot resource-limit values against current global payload limits and SnapshotStore recovery behavior.
 5. Confirm the exact 100,000-operation fixture schedule and false-connection labels/denominators.
