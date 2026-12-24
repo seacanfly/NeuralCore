@@ -101,7 +101,12 @@ Graph mutation revision invalidates outstanding activation continuations when th
 - A new edge is a computational hypothesis, not proof of a semantic or causal relationship.
 
 
-## 6. Adversarial source-review findings (2026-12-24)
+## 6. Adversarial source-review findings
+
+- `remove_synapse_inner` currently scans all pending events and sorts cancellation records for each removed edge. A batch loop over many removals can become (O(R \times P)); plan one queue pass over the complete removed-ID set and one stable sort.
+- Each current single-edge removal advances graph mutation revision. A structural batch must advance the revision exactly once on success and not at all on rejection.
+- Enabled STDP snapshot restore requires its initialized trace-ID set to exactly match the live synapse-ID set; disabled STDP clears traces on processing. Tests must cover both modes and restore.
+ (2026-12-24)
 
 The following are implementation facts, not frozen design decisions:
 
