@@ -96,3 +96,6 @@ The exported audit byte stream is exactly the structural-audit family payload ab
 - SP-076 probes each persisted collection independently using deliberately lowered test SnapshotLimits, exact-L acceptance and L+1 rejection, while keeping the encoded payload below 512 MiB. This validates preflight order and no-typed-allocation behavior without claiming that all theoretical per-array maxima can coexist or fit the aggregate byte/working-set caps.
 - SP-078 runs the entire 100k operation fixture 20 independent times per platform; the existing SP-070 20-run audit replay is not a substitute for this full topology/allocator/retention workload.
 
+## SP-087..SP-094 benchmark/verification linkage
+
+The small deterministic probes for v4 preflight, migration/restore, single-pass cancellation, dual revisions, STDP trace reconciliation, graph identity and immediate post-growth persistence are defined exactly in canonical-fixtures §22. These are correctness/complexity acceptance oracles, not timing benchmarks. The large 100,000-operation stress workload remains G1000-STRESS in §4 and is not replaced by these small fixtures.
