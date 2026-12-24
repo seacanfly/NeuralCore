@@ -165,6 +165,21 @@ The following API shape is recommended so the implementation and SP vectors have
 - `SparseGraph::apply_structural_batch`: crate-internal compact delta commit; no public per-edge loop, no full graph clone, one pending-event traversal and one mutation revision.
 - `StructuralPlasticitySnapshot`: versioned DTO stored in optional SnapshotCodec v4 field `structural_plasticity`; it excludes pointer identity and includes all bounded deterministic policy state.
 
+**Exact proposed config fields:**
+
+- `StructuralEvidenceConfig`: `min_distinct_episodes: u16` (must be >=3), `min_positive_value_episodes: u16` (>=1), `min_confidence_bp: u16` (<=10,000), `formation_threshold_q16: Q16_16`, `evidence_window_steps: u64`, `candidate_ttl_steps: u64`, `decay_factor_q16: Q16_16`, `max_candidates: usize`, `max_evidence_per_candidate: usize`, `max_total_evidence: usize`, `cooldown_steps: u64`.
+- `StructuralBudgetConfig`: `max_live_neurons: usize`, `max_neurons_per_region: BTreeMap<RegionId, usize>`, `max_in_degree: usize`, `max_out_degree: usize`, `max_synapses: usize`, `max_incident_synapses_per_region: BTreeMap<RegionId, usize>`, `max_batch_operations: usize`, `max_cycle_visits: usize`.
+- `StructuralPruningConfig`: `weight_weight_q16`, `activity_weight_q16`, `predictive_weight_q16`, `negative_penalty_weight_q16`, `prune_threshold_q16`, `keep_threshold_q16`, `grace_windows: u16`, `min_age_steps: u64`, `feedback_protection_steps: u64`, `cooldown_steps: u64`, `max_prunes_per_step: usize`.
+- `StructuralAuditConfig`: `capacity: usize`; capacity is >0 and <=1,000,000.
+- `SnapshotLimits` additions: `max_region_entries=10,000,000`, `max_retention_entries=100,000,000`, `max_structural_candidates=1,000,000`, `max_total_structural_evidence=1,000,000`, `max_evidence_per_candidate=64`, `max_structural_events=1,000,000`, `max_candidate_cooldowns=1,000,000`, `max_structural_batch_operations=4,096`; existing `max_payload_bytes=512 MiB` remains unchanged.
+- Canonical fixture values are in the reference-vector document; they are not implicit production defaults. `StructuralPlasticityConfig::default()` is disabled. Enabled config requires all nested policy values explicitly supplied and validated.
+
+**Exact proposed report/event fields:**
+
+- `StructuralEvent`: `sequence: u64`, `step: SimStep`, `graph_revision: u64`, `policy_version: u32`, `kind: StructuralEventKind`, `provider_id: Option<EvidenceProviderId>`, `episode_id: Option<EvidenceEpisodeId>`, `source: Option<NeuronId>`, `target: Option<NeuronId>`, `synapse_id: Option<SynapseId>`, `reason: StructuralReasonCode`, `cancelled_event_count: u32`.
+- `StructuralStepReport`: `growth_count`, `prune_count`, `candidate_rejection_count`, `budget_denial_count`, `potentiation_count`, `depression_count`, `cancelled_event_count`; M06 counts come only from current-step `PlasticityStepReport.appended_events`.
+- Sequence and drop counters use checked arithmetic. If a required audit append cannot be represented, reject the structural batch before graph commit.
+
 The first provider contract is caller-supplied typed evidence; M07 does not pretend to calculate prediction improvement internally. A deterministic synthetic provider supplies test evidence; a later M11 adapter can implement the same interface.
 
 ## Alternatives considered
