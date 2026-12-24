@@ -19,7 +19,7 @@ These IDs are candidate names only. Freeze names, fixtures, values and expected 
 | Pending events | SP-045..048 | Remove-edge cancellation, unrelated-event preservation and immutable captured payload. |
 | ID lifecycle | SP-049..052 | Slot reuse, stale handle rejection, generation overflow retirement and no alias. |
 | Persistence | SP-053..060 | Snapshot mid-candidate window, restore replay, optional state, v1/v2/v3 decode, v3→v4 migration and preflight limits. |
-| Structural audit | SP-061..066 | Typed reason codes, FIFO cap, sequence/drop counters, overflow rollback and deterministic event order. |
+| Structural audit | SP-061..066, SP-132 | Typed reason codes, FIFO cap, sequence/drop counters, overflow rollback and deterministic event order. |
 | Determinism | SP-067..070 | 20 fixed-seed replays, canonical topology hash, statistics equality and cross-platform digest equality. |
 | Stress / negative controls | SP-071..078 | 100,000 updates, continuous budget invariants, high-coactivity/no-predictive-value distractors and false-connection measurement. |
 
@@ -28,12 +28,12 @@ These IDs are candidate names only. Freeze names, fixtures, values and expected 
 | M06 reconciliation | SP-083..084 | Pruning removes only deleted SynapseId traces; new IDs start with zero trace; historical M06 events remain; slot reuse never aliases trace state. |
 | Commit boundary / audit | SP-085..086 | Active continuation blocks/retries structural commit; M06 potentiation/depression counts are aggregated without duplicate structural audit records. |
 | Snapshot resource limits | SP-087..088 | Candidate/evidence and structural audit preflight ceilings; v3→v4 migration and clean restore at boundary values. |
-| Proposal, arithmetic and retention bounds | SP-096..109, SP-118, SP-121 | Proposal requirement, config equations, fixed-point evidence/retention arithmetic, window/cooldown/protection boundaries. |
-| Identity, revision and region-map lifecycle | SP-110..112, SP-120 | Sparse map completeness, external graph mutation, revision overflow and policy replacement. |
-| Snapshot preflight and M06 transaction staging | SP-113..114, SP-117, SP-119 | Byte/array preflight, SnapshotStore recovery, staged M06 reconciliation and report pairing. |
-| Canonical stress and labelled outcomes | SP-115..116 | Exact 100k topology operation schedule, 20 deterministic replays and confusion-matrix denominators. |
+| Proposal, arithmetic and retention bounds | SP-096..109, SP-118, SP-121, SP-128..130, SP-131 | Proposal requirement, config equations, fixed-point evidence/retention arithmetic, window/cooldown/protection boundaries. |
+| Identity, revision and region-map lifecycle | SP-110..112, SP-120, SP-133 | Sparse map completeness, external graph mutation, revision overflow and policy replacement. |
+| Snapshot preflight and M06 transaction staging | SP-113..114, SP-117, SP-119, SP-132 | Byte/array preflight, SnapshotStore recovery, staged M06 reconciliation and report pairing. |
+| Canonical stress and labelled outcomes | SP-115..116, SP-134 | Exact 100k topology operation schedule, 20 deterministic replays and confusion-matrix denominators. |
 
-| Batch cancellation / revision | SP-089..090 | Large multi-edge prune scans pending events once, preserves unrelated events and orders cancellations; mutation revision advances once per successful batch and not on failure. |
+| Batch cancellation / revision | SP-089..090, SP-132 | Large multi-edge prune scans pending events once, preserves unrelated events and orders cancellations; mutation revision advances once per successful batch and not on failure. |
 | STDP restore boundary | SP-091..092 | Enabled initialized trace set reconciles exactly with live synapses after prune/growth; disabled mode clears traces and re-enable/restore remains deterministic. |
 
 | Graph-instance identity | SP-093 | Candidate and region-map state reject a different graph with coincident generation-safe IDs; snapshot restore validates against and rebinds to the restored graph instance. |
@@ -229,5 +229,14 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-125 | Ordinary topology revision overflow | Neuron/synapse add/remove at topology_revision=u128::MAX rejects with GraphError::TopologyRevisionOverflow before graph, allocator or pending-event mutation |
 | SP-126 | Existing graph identity token reuse | M07 binds via existing SparseGraph::identity_token() Arc<u8> and Arc::ptr_eq; snapshot restore gets the existing fresh token; no duplicate identity field/token is introduced |
 | SP-127 | Retention evidence provenance audit | Each accepted RetentionEvidence emits one RetentionEvidenceAccepted event with provider/episode/synapse/digest; SynapsePruned carries the last accepted retention provenance; rollback emits none |
+| SP-128 | Homeostasis-only M06 weight bounds | M07 WeightBounds bitwise-match the active HomeostasisConfig [weight_min_na,weight_max_na]; mismatch rejects before mutation; no M06-to-M07 type dependency |
+| SP-129 | Positive-feedback protection persistence | Positive predictive utility at step 100 stores last_positive_feedback_step=100; neutral/missing later evidence preserves it; protection is inclusive through step 600 and expires at step 601 for a 500-step window, including snapshot/restore |
+| SP-130 | Retention evidence freshness and monotonic use time | Non-empty retention batch is accepted only at evaluation boundary with observed_step=current step; last_used_step never regresses; stale/future/off-boundary records reject atomically |
+| SP-131 | Optional SynapseProposal selection | First non-None proposal in canonical sorted evidence order fixes the pair; None is neutral; identical proposals accepted; differing proposal or qualified candidate without proposal rejects the whole boundary atomically |
+| SP-132 | Audit batch capacity preflight | If newly generated audit events exceed FIFO capacity, entire boundary rejects before graph/M06/M07 mutation; when <=capacity all current-batch events remain, only older events may be evicted |
+| SP-133 | Snapshot retention-state coverage | Snapshot contains exactly one RetentionSnapshot for every live SynapseId; missing, duplicate or stale entries reject restore; G6 snapshot contains S0..S3 |
+| SP-134 | Fully specified labelled confusion-matrix fixture | G4000-CLASSIFICATION uses 4,000 neurons, 20 regions, 2,000 disjoint labelled pairs, exact 6,000 evidence records, 1,000 positive growths, 1,000 terminal negative rejections, 9,000 audit events and exact final state |
+| SP-135 | Canonical digest byte schema | Every digest family has fixed tag, domain separator, field order, enum/Option encoding, collection order and M06 snapshot byte representation; identical bytes across OS |
+| SP-136 | Terminal rejection of value-free candidates | At score and episode thresholds with no positive-value episode, emit one CandidateRejected(MissingValueEvidence) and remove candidate; below score/episode thresholds candidate remains until more evidence or TTL |
 
 
