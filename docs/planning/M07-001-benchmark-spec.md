@@ -1,0 +1,31 @@
+# M07-001 Structural Plasticity — Proposed Benchmark and Stress Protocol
+
+- Status: DRAFT / NOT FROZEN
+- Task: M07-001
+- Related proposal: ADR-024 (Proposed), M07-001 reference-vector inventory.
+
+## 1. Goals
+
+Measure deterministic bounded topology change, candidate-processing cost, pruning behavior, memory growth and false-connection control. This is not a hardware-independent throughput SLA.
+
+## 2. Proposed workloads
+
+- Sparse low-churn: mostly rejected candidates, a small stable set of confirmed edges.
+- Growth burst: many qualified candidates competing for global, per-node and regional budgets.
+- Prune/retain mix: low-value edges, rare-but-useful edges and protected edges evaluated over multiple windows.
+- Pending-event churn: structural removals while the graph contains delayed events, proving cancellation remains bounded and deterministic.
+- Snapshot continuation: capture/restore candidate windows and structural audit state, then compare subsequent topology and events.
+- Negative control: high co-occurrence but no predictive value; measure accepted false connections and candidate memory bounds.
+- Stress: at least 100,000 structural decisions/updates under fixed budgets.
+
+## 3. Determinism
+
+Run the same canonical initial graph and evidence stream 20 times from fresh state. Compare topology hash, candidate outcomes, counters, structural events, pending-event state and final budget usage. Cross-platform runs must produce identical canonical digests. Hash serialization must use a frozen field order and stable integer encodings; no HashMap iteration order.
+
+## 4. Measurements
+
+Record OS, CPU, architecture, Rust/Cargo versions, fixture sizes, candidate count, accepted/rejected operations, growth/prune counts, false-connection rate, p50/p95 latency, throughput and peak RSS. Report maximum observed global, regional and per-neuron degree usage. All counters and digests must be emitted by the benchmark harness, not copied manually.
+
+## 5. Threshold policy
+
+Hard correctness gates: budgets never exceeded, no duplicate/dangling/stale ID, atomic rollback, bounded candidate/log memory and deterministic digest equality. Throughput and RSS remain informational until representative target hardware and scale goals are declared. Exact workload sizes and tolerances are not yet frozen.
