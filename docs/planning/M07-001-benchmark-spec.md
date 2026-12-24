@@ -138,3 +138,9 @@ SP-127/128/129/130/131/132/133 are bounded G6 retention-provenance, M06-boundary
 ## SP-135..SP-142 correctness/benchmark linkage
 
 SP-135 reuses the exact M07-DIGEST-v1 family/final and record-level digest byte contract in §3; it adds byte-level and cross-platform determinism assertions, not a competing hash format. SP-136..SP-139 are bounded G6 candidate lifecycle, digest provenance, capacity and cooldown correctness probes in canonical-fixtures §28. SP-140..SP-142 reuse the G6 step/empty-delta/active-continuation fixtures in canonical-fixtures §9. No new scale workload, timing/RSS threshold or alternate digest serializer is introduced. Literal digest goldens remain deferred until an accepted implementation; all SP-135..SP-142 remain proposed/unexecuted.
+
+
+
+## SP-143..SP-144 transaction-boundary correctness linkage
+
+These are small deterministic transaction/fault-injection correctness cases, not benchmark workloads. SP-143 starts from a same-step M06 report whose weight updates and learning events have already committed: force a subsequent M07 validation or topology-prepare failure and assert that those M06 weight/event records remain committed while only M07-uncommitted state and staged M06 topology reconciliation are discarded. SP-144 verifies that graph-batch prepare exposes the exact allocated generation-safe SynapseIds before M06 trace and M07 retention/audit staging; staging failure drops the prepared plan with no graph/allocator/pending-event mutation, while successful staging is followed by one infallible graph commit. Reuse the existing G6 and SP-117 staged-reconciliation fixtures; do not add a duplicate large-scale workload, timing/RSS threshold or second transaction protocol. These remain proposed, unexecuted acceptance oracles until the Planning Gate is accepted.
