@@ -590,3 +590,39 @@ Use G6 with six live neurons and RegionMap {N0,N1,N2→A; N3,N4,N5→B}. Case A 
 Expected: validate each supplied neuron key with live graph lookup and require region_map.len()==graph.stats().neuron_count; because BTreeMap keys are unique, these checks prove complete coverage without enumerating possible neuron pairs or building a dense table. Both quota maps must have exactly the configured live-region keys. Every rejection occurs before engine state installation, retention seeding, candidate clearing or audit emission. Valid explicit RegionMap replacement additionally requires a safe boundary and strictly increasing policy_version; it clears candidates/cooldowns and re-seeds retention state for all live synapses at the replacement step as specified in ADR-024.
 
 SP-103..SP-110 remain proposed and unexecuted. They pin integer rounding, decay, window/TTL semantics, provider identity, exact retention arithmetic/cadence and sparse map validation; they do not authorize source implementation or freeze ADR-024.
+
+
+## 25. External topology invalidation and revision-overflow vectors SP-111..SP-112 (proposed)
+
+These vectors use G6/G6-DEFAULT unless a subcase states otherwise. They are documentary acceptance oracles, not executable tests. They distinguish graph topology changes from ordinary graph-state changes and isolate each revision-overflow condition.
+
+### SP-111 — external topology mutation invalidates the bound engine
+
+1. Construct G6 at step 0 and create an enabled M07 engine with the exact complete RegionMap from §1. Capture graph revisions, allocator, pending events and the complete M07 snapshot/audit state.
+2. External-neuron case: call the ordinary graph API to add one neuron N6 outside M07. Expected topology_revision advances once and mutation_revision advances according to the ordinary graph API. Call the existing engine's process_boundary with otherwise valid empty inputs at the new graph step.
+3. External-synapse case: independently start from fresh G6, remove S0 through the ordinary graph API outside M07, then call the existing engine's process_boundary with otherwise valid empty inputs.
+4. Non-topology control: independently start from fresh G6 and advance a step with drain_due(1); optionally apply an M06 weight update, synapse parameter update, spike scheduling or event delivery that changes mutation_revision but not topology_revision. The original engine remains valid for that graph instance and may process the matching current-step boundary.
+5. Recovery is explicit reconstruction, not in-place rebinding. After an external topology change, constructing a new engine requires a complete validated RegionMap for the current live neurons, current config and a strictly supplied policy version; it seeds retention for every current live synapse and starts with empty candidate/cooldown/audit state. A prior snapshot can be restored only against a graph whose topology and all referenced IDs/region assignments match that snapshot; restoring an old snapshot against the externally changed topology must reject.
+
+Expected: cases 2 and 3 return GraphTopologyRevisionMismatch before candidate, retention, cooldown, counter or audit mutation. Graph state as it existed immediately before process_boundary is unchanged by the rejected call. The stale engine remains invalid; no implicit map refresh, state carry-over or in-place rebind API is implied. Case 4 does not return GraphTopologyRevisionMismatch because only mutation_revision changed; the engine's graph identity and topology revision still match. Reconstruction after external mutation succeeds only with an exact complete map; it does not inherit old candidates/cooldowns or old retention values. This is deliberately distinct from SP-120's explicit policy/map replacement operation on a still-valid bound engine.
+
+### SP-112 — structural batch revision overflow is preflight-atomic
+
+Use a fresh G6 graph and an enabled M07 engine with G6-DEFAULT. Prepare one otherwise valid mixed structural batch: expected_topology_revision=10, removals=[S0], additions=[N0→N5, Excitatory, weight=0.5f64, delay=10]. The prepared allocator would reuse slot 0 at generation 2. Use a test-only revision seam; do not add a production setter or serialized field.
+
+- Mutation-overflow subcase: set only graph.mutation_revision=u128::MAX; leave topology_revision=10.
+- Topology-overflow subcase: set only graph.topology_revision=u128::MAX; leave mutation_revision at a non-overflowing value and make expected_topology_revision match the test graph's current topology revision.
+- Each subcase is independent and starts from a fresh captured graph/M06/M07 state. If an M06 step/report is supplied, capture its already-committed entry state before process_boundary; overflow rollback is scoped to the proposed topology transaction and must not undo prior M06 work.
+
+Expected: the first subcase returns GraphStructuralBatchError::MutationRevisionOverflow; the second returns GraphStructuralBatchError::TopologyRevisionOverflow. Both reject during prepare, before graph mutation. Live synapses, neuron/synapse allocators and free-list order, pending events, both revisions, M06 trace/event-log state at process_boundary entry, M07 candidates/retention/cooldowns/counters and structural audit sequence/events remain unchanged. No generation-2 ID is consumed or published. The two overflow causes are tested separately so error precedence is unambiguous. The test seam is confined to unit-test code.
+
+### SP-113..SP-118 — exact-oracle cross-reference
+
+These vectors are already covered by their canonical source fixtures; do not create duplicate workloads:
+- SP-113: §17 and SP-087 define payload-byte rejection before JSON parsing, fixed-order streaming array preflight, exact-at-limit controls and the typed-allocation sentinel.
+- SP-114: §17 / SP-060 define the non-empty v4 structural snapshot, two-slot SnapshotStore write/restart, corrupt-primary fallback and exact restored graph/allocator/M07 digests.
+- SP-115 and SP-116: the single G1000-STRESS workload and G4000-CLASSIFICATION / negative-only transform in the benchmark spec define the 100,000 committed topology operations, 20 full replays and labelled confusion-matrix denominators. These are not new or separate stress schedules.
+- SP-117: §§6 and 9 / SP-144 define the staged M06 trace failure and success controls, including the exact generation-2 replacement trace, one graph commit, preserved historical M06 event log and unchanged Hebbian/Homeostasis state.
+- SP-118: §5 defines prune at step 100 with cooldown=100; the pair is blocked for steps 100..199 and eligible at step 200. The exact-expiry control must submit fresh qualifying evidence at step 200 and verify expiry removal occurs before candidate processing.
+
+All SP-111..SP-118 cases remain proposed and unexecuted. No source, tests, Cargo or runtime behavior is changed by this fixture document.
