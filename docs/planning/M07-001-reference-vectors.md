@@ -227,5 +227,6 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-123 | Topology and mutation revision separation | Successful topology batch increments both revisions once; non-topology M06 weight/event changes increment mutation_revision only; external topology changes alone trigger M07 topology mismatch |
 | SP-124 | Restored graph revision rebinding | Snapshot restore creates a fresh graph identity and process-local revisions; restored M07 engine binds to the new identity/current topology_revision while historical audit revision fields remain unchanged |
 | SP-125 | Ordinary topology revision overflow | Neuron/synapse add/remove at topology_revision=u128::MAX rejects with GraphError::TopologyRevisionOverflow before graph, allocator or pending-event mutation |
+| SP-126 | Existing graph identity token reuse | M07 binds via existing SparseGraph::identity_token() Arc<u8> and Arc::ptr_eq; snapshot restore gets the existing fresh token; no duplicate identity field/token is introduced |
 
 
