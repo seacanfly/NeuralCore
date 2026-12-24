@@ -200,4 +200,20 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-100 | Retention signal outside [0,65,536] or last_used_step > observed_step | Retention evidence rejected
 | SP-101 | Sparse candidate provider on a large fixed population | Work scales with submitted candidates/evidence and configured caps; no all-pairs enumeration or dense matrix allocation |
 | SP-102 | SynapseProposal at weight/delay boundaries and outside bounds | Finite inclusive f32 weight bounds and delay 1..=max_delay_steps accepted; negative/non-finite/out-of-range weight, delay 0/over max or M06 bitwise-bound mismatch rejected before mutation |
+| SP-103 | Confidence adjustment uses signed truncation toward zero | score=32,768/confidence=5,000bp yields +16,384; score=-32,769/confidence=5,000bp yields -16,384; checked i128 intermediate |
+| SP-104 | Q16.16 decay uses exponentiation by squaring | decay=32,768, age=3, input=32,768 yields 4,096 exactly; same result on Windows/Linux |
+| SP-105 | Evidence window and TTL boundaries | window=5 at step=10 includes observed_step=6 and excludes 5; TTL=8 includes last_evidence_step=2 and expires step=1 |
+| SP-106 | Episode identity is provider-scoped | (provider A, episode 7) and (provider B, episode 7) count as two distinct episodes; duplicate key within same provider remains idempotent/conflicting as specified |
+| SP-107 | Exact retention weighted score and penalty | weights=(32768,16384,16384), signals=(65536,32768,65536), negative_penalty=32768, negative_feedback=32768 yields score=40960 |
+| SP-108 | Missing and duplicate retention evidence | Missing live-synapse record does not advance/reset grace counter; duplicate record for one SynapseId rejects the entire retention batch with no state change |
+| SP-109 | Retention evaluation cadence and hysteresis | evaluation_window_steps=4: step 7 does not update; step 8 updates once; below-prune increments, middle band preserves, at/above-keep resets |
+| SP-110 | Sparse complete region-map validation | Every supplied key is live and map length equals graph.stats().neuron_count => complete; one stale key or count mismatch rejects before mutation |
+| SP-111 | External graph mutation after engine binding | Any unexpected mutation_revision change rejects process_boundary until explicit validated region/policy rebind; graph and M07 state remain unchanged |
+| SP-112 | Structural batch mutation-revision overflow | expected_revision=u128::MAX rejects with RevisionOverflow; topology, allocator, pending events, M06 and M07 state unchanged |
+| SP-113 | Snapshot byte and array preflight ordering | A declared array over its field cap or aggregate payload over 512 MiB rejects before typed allocation; all field counts are checked before allocation |
+| SP-114 | SnapshotStore recovery with structural payload | A bounded non-empty v4 structural snapshot survives two-slot store write, restart/recovery and restore with identical graph/allocator/candidate/audit digests |
+| SP-115 | Canonical 100,000 committed-operation workload | 1,000 fixed neurons, 100 baseline edges, 50,000 unique directed candidate pairs; each pair commits one growth and one later prune (50,000 each), peak live edges <=101; exactly 100,000 successful topology operations |
+| SP-116 | Labelled false-connection confusion matrix | 1,000 qualified positive candidates and 1,000 repeated-association-only negatives; expected TP=1,000, FN=0, FP=0, TN=1,000; FPR=0/1,000 and FDP=0/1,000 |
+| SP-117 | Staged M06 reconciliation failure boundary | Failure before graph commit discards staged trace map; success installs removed/new zero traces after one graph commit; historical M06 event log and Hebbian/Homeostasis state remain byte/semantically unchanged |
+
 
