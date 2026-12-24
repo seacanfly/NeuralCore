@@ -2,7 +2,7 @@
 
 - Status: PROPOSED / NOT FROZEN; planning-only.
 - Governing API/policy: `docs/decisions/ADR-024-structural-plasticity-policy.md`.
-- Vector index: `docs/planning/M07-001-reference-vectors.md` (SP-001..SP-143).
+- Vector index: `docs/planning/M07-001-reference-vectors.md` (SP-001..SP-144).
 - Stress schedule: `docs/planning/M07-001-benchmark-spec.md`.
 - These fixtures pin source IDs, steps, evidence values and expected outcomes. They do not claim implementation or passing tests.
 
