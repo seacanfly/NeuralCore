@@ -168,7 +168,7 @@ The following API shape is recommended so the implementation and SP vectors have
 
 **Exact proposed config fields:**
 
-- `StructuralEvidenceConfig`: `min_distinct_episodes: u16` (must be >=3), `min_positive_value_episodes: u16` (>=1), `min_confidence_bp: u16` (<=10,000), `formation_threshold_q16: Q16_16`, `evidence_window_steps: u64`, `candidate_ttl_steps: u64`, `decay_factor_q16: Q16_16`, `max_candidates: usize`, `max_evidence_per_candidate: usize`, `max_total_evidence: usize`, `cooldown_steps: u64`.
+- `StructuralEvidenceConfig`: `min_distinct_episodes: u16` (must be >=3), `min_positive_value_episodes: u16` (>=1), `min_confidence_bp: u16` (<=10,000), `formation_threshold_q16: Q16_16`, `evidence_window_steps: u64`, `candidate_ttl_steps: u64`, `decay_factor_q16: Q16_16`, `max_candidates: usize`, `max_evidence_per_candidate: usize`, `max_total_evidence: usize`.
 - `StructuralBudgetConfig`: `max_live_neurons: usize`, `max_neurons_per_region: BTreeMap<RegionId, usize>`, `max_in_degree: usize`, `max_out_degree: usize`, `max_synapses: usize`, `max_incident_synapses_per_region: BTreeMap<RegionId, usize>`, `max_batch_operations: usize`, `max_cycle_visits: usize`, `max_delay_steps: u32`.
 - `StructuralPruningConfig`: `weight_weight_q16`, `activity_weight_q16`, `predictive_weight_q16`, `negative_penalty_weight_q16`, `prune_threshold_q16`, `keep_threshold_q16`, `grace_windows: u16`, `min_age_steps: u64`, `feedback_protection_steps: u64`, `cooldown_steps: u64`, `max_prunes_per_step: usize`.
 - `StructuralAuditConfig`: `capacity: usize`; capacity is >0 and <=1,000,000.
@@ -179,7 +179,7 @@ The following API shape is recommended so the implementation and SP vectors have
 
 - `type RegionMap = BTreeMap<NeuronId, RegionId>`.
 - `StructuralBudgetConfig`: `max_live_neurons: usize`; `max_neurons_per_region: BTreeMap<RegionId, usize>`; `max_in_degree: usize`; `max_out_degree: usize`; `max_synapses: usize`; `max_incident_synapses_per_region: BTreeMap<RegionId, usize>`; `max_batch_operations: usize`; `max_cycle_visits: usize`.
-- `StructuralPruningConfig`: four weights and two thresholds as `Q16_16`; `grace_windows: u16`; `min_age_steps: u64`; `feedback_protection_steps: u64`; `cooldown_steps: u64`; `max_prunes_per_step: usize`.
+- `StructuralPruningConfig`: four weights and two thresholds as `Q16_16`; `grace_windows: u16`; `min_age_steps: u64`; `feedback_protection_steps: u64`; `cooldown_steps: u64` (pair regrowth cooldown after pruning); `max_prunes_per_step: usize`.
 - `StructuralPlasticityConfig`: `enabled: bool`, `weight_bounds: WeightBounds`, `evidence: StructuralEvidenceConfig`, `budgets: StructuralBudgetConfig`, `pruning: StructuralPruningConfig`, `topology: StructuralTopologyPolicy`, `audit: StructuralAuditConfig`.
 - `StructuralStepReport` count fields are `usize`; cumulative persisted counters are `u64` with checked updates.
 - `StructuralPlasticitySnapshot`: `schema_version: u16`, `config: StructuralPlasticityConfig`, `policy_version: u32`, `region_map: RegionMap`, `candidates: Vec<CandidateSnapshot>`, `retention_state: Vec<RetentionSnapshot>`, `cooldowns: Vec<CooldownSnapshot>`, `audit_events: Vec<StructuralEvent>`, `next_event_sequence: u64`, `dropped_event_count: u64`, `cumulative_counts: StructuralCounters`.
@@ -197,7 +197,7 @@ The following API shape is recommended so the implementation and SP vectors have
 - `WeightBounds.min` and `.max` must be finite, nonnegative and ordered; when an M06 weight-changing rule is present, M07 bounds must match the selected M06 rule interval by f32 bit pattern (Combined requires [0,w_max]); otherwise explicit M07 bounds govern. Proposal weight must be finite and within the inclusive interval, and delay must not exceed max_delay_steps.
 - `max_live_neurons` and per-region neuron ceilings must be >= current graph population; `max_synapses` and regional incident quotas must be >= current projected population. Per-neuron in/out caps are checked against current and projected degrees.
 - Regional quota map must cover every region in RegionMap. Each cross-region edge consumes one quota in both endpoint regions; a same-region edge consumes one.
-- `max_batch_operations` is in 1..=4,096. `max_cycle_visits` is >0 when RejectNewCycles is enabled; it may be zero only when cycle policy is Allow.
+- `max_batch_operations` is in 1..=4,096. `max_cycle_visits` is >0 and <= max_live_neurons when RejectNewCycles is enabled; it may be zero only when cycle policy is Allow. `max_delay_steps` must be >0.
 - Pruning weights (weight + activity + predictive utility) sum exactly to 65,536; negative-feedback penalty is separately bounded in [0,65,536]. Require prune_threshold < keep_threshold and grace_windows >=2.
 - `max_prunes_per_step`, audit capacity and every candidate/evidence/event capacity are positive and bounded. All counters use checked arithmetic; overflow is a typed pre-commit error.
 
