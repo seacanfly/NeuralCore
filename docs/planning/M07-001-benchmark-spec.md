@@ -133,3 +133,8 @@ These cases add no benchmark workload or performance threshold. SP-119/120/121/1
 ## SP-127..SP-134 correctness/benchmark linkage
 
 SP-127/128/129/130/131/132/133 are bounded G6 retention-provenance, M06-boundary, timestamp, freshness, canonical-proposal, audit-preflight and snapshot-set validation oracles in canonical-fixtures §27. SP-134 reuses G4000-CLASSIFICATION exactly as defined in §2; do not fork the workload or alter its 4,000-neuron population, 2,000 labelled pairs, 6,000 evidence records, 9,000 audit events or exact confusion-matrix denominators. Record-level retention digests use the existing M07-RETENTION-v1 schema in §3. No new benchmark workload, timing threshold, RSS threshold or competing digest format is introduced. Literal digest goldens remain deferred until the first accepted implementation. All SP-127..SP-134 cases remain proposed and unexecuted pending Planning Gate acceptance and implementation tests.
+
+
+## SP-135..SP-142 correctness/benchmark linkage
+
+SP-135 reuses the exact M07-DIGEST-v1 family/final and record-level digest byte contract in §3; it adds byte-level and cross-platform determinism assertions, not a competing hash format. SP-136..SP-139 are bounded G6 candidate lifecycle, digest provenance, capacity and cooldown correctness probes in canonical-fixtures §28. SP-140..SP-142 reuse the G6 step/empty-delta/active-continuation fixtures in canonical-fixtures §9. No new scale workload, timing/RSS threshold or alternate digest serializer is introduced. Literal digest goldens remain deferred until an accepted implementation; all SP-135..SP-142 remain proposed/unexecuted.
