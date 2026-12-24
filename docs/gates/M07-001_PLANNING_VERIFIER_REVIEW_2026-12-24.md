@@ -80,7 +80,7 @@ When STDP is enabled and initialized, lazy zero-trace creation on the next step 
 - [ ] Freeze M06 trace reconciliation and coordinator/snapshot behavior.
 - [ ] Freeze structural audit/counter ownership and overflow semantics.
 - [ ] Freeze SnapshotCodec v4 payload inventory, migration and preflight ceilings.
-- [ ] Freeze SP-001..SP-093 exact names/values/fixtures and map every FR-006/FTS-003 acceptance clause.
+- [ ] Freeze SP-001..SP-094 exact names/values/fixtures and map every FR-006/FTS-003 acceptance clause.
 - [ ] Freeze the 100k-update and 20-replay protocols with deterministic hashes and false-connection thresholds.
 - [ ] Re-run the read-only verifier after corrections; disclose same-model/no-second-agent limitation.
 - [ ] Exact-head Documentation CI and Rust CI pass on Ubuntu and Windows before Planning Gate acceptance.
