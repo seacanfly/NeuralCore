@@ -61,6 +61,11 @@ Every vector starts from the listed fixture and changes only the parameter/actio
 | SP-122 | G6-CANDIDATE | Three accepted formation evidence records; per-record digest plus sorted aggregate digest. |
 | SP-123..126 | G6-IDENTITY | Both revision counters, snapshot restore rebinding, ordinary topology overflow and existing identity token. |
 | SP-127, SP-129..130 | G6-RETENTION | One RetentionEvidence per SynapseId/evaluation boundary, provider 2, unique episode ID, engine-computed digest; RetentionEvidenceAccepted and SynapsePruned events. |
+| SP-140 | G6-STEP-BOUNDARY | G6 advanced to step 1; call process_boundary with step 0; exact MismatchedGraphStep result and unchanged graph/M06/M07/audit state in §9. |
+| SP-141 | G6-EMPTY-DELTA | G6-M06 at step 10 with a same-step zero-event PlasticityStepReport; two pending evidence records for N0->N5; no topology delta, unchanged graph revisions and STDP trace IDs in §9. |
+| SP-142 | G6-CONTINUATION | G6 with one suspended M04 activation continuation and an active RAII lease; empty process_boundary rejects before any M07 mutation in §9. |
+| SP-143 | G6-M06-POSTCOMMIT | G6 with STDP pre/post pair committed at step 10; a qualified no-proposal candidate causes M07 MissingSynapseProposal while preserving the already-committed M06 weight/event state in §9. |
+| SP-144 | G6-PREPARED-BATCH | G6-M06 initialized at step 10; remove S0/add N0->N5; prepared report predicts generation-2 slot-0 ID; test-only stage failure drops the prepared plan without graph mutation, then success path commits and installs exact M06 trace state in §9. |
 
 ## 2. Pending-event cancellation fixture (G6-PENDING)
 
@@ -172,3 +177,46 @@ Expected:
 
 The exact 50,000-pair / 100,000-operation schedule, 20 replay requirement, SHA-256 M07-DIGEST-v1 byte serialization, expected counters and event totals are defined in `docs/planning/M07-001-benchmark-spec.md`. That benchmark file is normative for the large fixture; this document defines the small shared fixture IDs and boundary oracles.
 
+
+
+## 9. Step, continuation and prepared-transaction boundary fixtures
+
+All cases below are proposed canonical fixtures, not implemented tests. They use the exact G6 IDs and baseline state in §1 unless a step transition is stated.
+
+### SP-140 — G6-STEP-BOUNDARY
+
+1. Construct G6 at `current_step=0`, `mutation_revision=10`, `topology_revision=10`; construct an enabled StructuralPlasticityEngine with the G6-DEFAULT policy.
+2. Call `graph.drain_due(SimStep::new(1))` on the empty queue. Expected graph state immediately before M07: `current_step=1`, `mutation_revision=11`, `topology_revision=10`.
+3. Call `process_boundary(graph, plasticity=None, step=0, report=None, evidence=[], retention=[])`.
+4. Expected: typed `MismatchedGraphStep { graph: 1, requested: 0 }`; graph current step/revisions/topology/allocators/pending queue, engine snapshot/candidates/retention/cooldowns/counters, and audit sequence/events are byte-for-byte or field-for-field unchanged from immediately before step 3. Step mismatch takes precedence over all later validations.
+
+### SP-141 — G6-EMPTY-DELTA
+
+1. Start from G6, call `drain_due(1)..drain_due(9)`, and construct an STDP-only coordinator bound to G6. Process an empty-spike STDP step at step 9 to initialize traces for exactly S0..S3; call `drain_due(10)`.
+2. At step 10, process an empty-spike M06 step and retain its same-step `PlasticityStepReport` (mode STDP-only, zero appended learning events, trace IDs exactly S0..S3). Do not drain step 11 before M07.
+3. Submit two records for N0->N5: provider 1, episodes 1 and 2, observed_step=10, kind=RepeatedAssociation, raw score=32,768, confidence=5,000bp, proposal=None. Use the G6-DEFAULT thresholds. Submit no retention records.
+4. Call `process_boundary` at step 10 with the coordinator and exact report from step 2.
+5. Expected: both records are accepted and audited; the candidate remains pending with aggregate score 32,768 and two distinct episodes, below the three-episode/65,536 formation thresholds; no topology operation is prepared or committed. Graph mutation_revision/topology_revision, allocator state, pending events and live synapses are unchanged. M06 trace IDs remain exactly S0..S3 and all trace values/last steps remain those produced by the step-10 M06 call. M07 candidate/audit state commits according to the two accepted records. This proves an evidence-only boundary does not invoke an empty graph batch or M06 topology staging.
+
+### SP-142 — G6-CONTINUATION
+
+1. Start from G6 at step 0 with no pending events. Build immutable RegionAssignments mapping N0..N2 to Region A and N3..N5 to Region B. Use `TopKPerRegionPolicy::new(1)`, `AllowAllGate`, seed [N0], and ActivationBudget { max_depth: 2, max_events_per_step: 4, max_total_activations: 6, max_activations_per_region: 6, max_step_advances_per_call: 0 }.
+2. Call `ActivationEngine::run`. Expected outcome is Suspended with one pending graph event and one active continuation lease; the continuation remains owned by the fixture.
+3. Construct/retain an enabled M07 engine and capture its complete pre-call state. Call `process_boundary` at graph.current_step() with no M06 coordinator/report, empty evidence and empty retention.
+4. Expected: typed `ActiveContinuation` before any candidate/retention/audit mutation, even though the topology delta would be empty. Graph revision/current step/pending event/allocator and M07 state are unchanged. Drop the continuation; the RAII lease count returns to zero. A companion assertion verifies snapshot capture and structural-engine restore are also rejected while the lease is active.
+
+### SP-143 — G6-M06-POSTCOMMIT
+
+1. Start from G6; advance the empty graph queue to step 9. Construct an STDP-only PlasticityCoordinator using StdpConfig { a_plus_na: 0.1, a_minus_na: 0.12, tau_pre_steps: 20.0, tau_post_steps: 25.0, w_min_na: 0.0, w_max_na: 2.0 } and an empty LearningEventLog.
+2. Process M06 step 9 with spikes [N0], then call `drain_due(10)`. Process M06 step 10 with spikes [N3] and retain the resulting same-step PlasticityStepReport; do not drain step 11. For S0 (N0->N3, initial weight 0.5), expected STDP potentiation is delta = 0.1 * exp(-1/20), new weight = 0.5 + delta (approximately 0.5951229424500714); exactly one S0 STDP learning event is appended by the step-10 report.
+3. Submit the three G6-CANDIDATE formation records for N0->N5 at step 10 (provider 1, episodes 1/2/3, raw scores 32,768/32,768/65,536, confidence 5,000bp, kinds RepeatedAssociation/RepeatedAssociation/PredictiveImprovement), but set proposal=None on all three records.
+4. Call M07 process_boundary at step 10 with the coordinator and step-10 report.
+5. Expected: typed `MissingSynapseProposal`; process_boundary-entry M06 state is preserved exactly: S0 remains at the step-10 potentiated weight, the one appended M06 learning event remains in the M06 event log, and the step-10 STDP trace state remains installed. Graph topology/allocator/pending events/revisions and M07 candidates/retention/counters/audit remain unchanged from immediately before process_boundary. This fixture explicitly scopes M07 atomic rollback to its own staged changes and topology transaction; it cannot roll back the already-committed M06 step.
+
+### SP-144 — G6-PREPARED-BATCH
+
+1. Start from G6 at step 10 with an STDP-only coordinator whose traces are initialized for exactly S0..S3 and whose last processed step is 10. Capture graph, allocator, pending-event, M06 trace/event-log and M07 state snapshots.
+2. Prepare GraphStructuralBatch { expected_topology_revision: 10, removals: [S0], additions: [(N0,N5,Excitatory,0.5f64,delay=10)] }. Because removals release S0's slot before additions are allocated, the immutable prepared report must predict exactly one addition N0->N5 with SynapseId(slot=0,generation=2), one removal S0, one mutation_revision increment and one topology_revision increment. The live graph remains unchanged while the prepared object holds its exclusive borrow.
+3. Pass the prepared report's exact removed/added IDs to M06 `stage_topology_reconciliation`; expected staged traces remove S0 and add the generation-2 ID with zero pre/post trace and last_trace_step=10, preserving S1..S3 and historical M06 events.
+4. Exercise a test-only failpoint after the prepared report exists and during M06 or M07 staging. The error must drop the prepared object; assert graph topology, both revisions, allocators, pending events, live M06 traces/event log and M07 state are exactly unchanged. The failpoint is test-only and must not add a production runtime branch or alter serialized bytes.
+5. Repeat without the failpoint. The prepared commit is infallible; install the staged M06 trace and M07 retention/audit state by infallible moves. Expected live synapse IDs are generation-2 slot 0 plus S1,S2,S3; STDP trace IDs match exactly those four IDs, the new trace is zero at step 10, and both graph revisions advance exactly once. A snapshot immediately after commit and before another STDP step must restore successfully against the restored graph identity.
