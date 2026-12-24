@@ -133,7 +133,7 @@ The ADR named `StructuralPlasticityCoordinator::process_boundary` without a rece
 2. Freeze deterministic evidence and retention equations, including all rounding, decay, window, overflow and tie-break behavior.
 3. Define graph identity/revision and region-map lifecycle, plus the exact M06 staged-commit ownership model.
 4. Freeze snapshot resource preflight and prove a bounded SnapshotStore recovery fixture.
-5. Create exact executable fixtures for SP-001..SP-102, including canonical input data and expected state/digest outputs.
+5. Create exact executable fixtures for SP-001..SP-136, including canonical input data and expected state/digest outputs.
 6. Freeze the 100,000-operation schedule, 20-replay digest contract and labelled FP/FN/TP/TN negative/positive controls.
 7. Map FR-006, FTS-003 and applicable NFR requirements to vector IDs and future test names; reconcile all ADR decision statuses.
 8. Resolve PV-25 by verifying the f64 nanoamp contract is consistent across ADR, vectors, benchmark, Task Brief, Catalog and Ledger; no stale f32 weight reference may remain in M07 planning.
@@ -141,6 +141,14 @@ The ADR named `StructuralPlasticityCoordinator::process_boundary` without a rece
 10. Resolve PV-27 by proving ordinary M06/event mutations do not invalidate topology binding and external topology changes do; verify both revision counters and snapshot rebind behavior.
 11. Resolve PV-28 by confirming the existing identity_token() Arc<u8> mechanism is reused without a duplicate token.
 12. Resolve PV-29 by verifying retention provenance survives event export, snapshot/restore and bounded FIFO eviction accounting.
-13. Re-run the verifier and update the audit checklist only where evidence exists. Keep same-model/no-second-agent limitation disclosed.
+13. Resolve PV-30 by checking Homeostasis-only M06 bounds and the no-reverse-dependency API.
+14. Resolve PV-31 by checking positive-feedback timestamp persistence, explicit protection and monotonic retention time.
+15. Resolve PV-32 by checking the exact graph/pair/budget/proposal and confusion-matrix fixture.
+16. Resolve PV-33 by checking every M07 digest family byte schema and M06 snapshot encoding.
+17. Resolve PV-34 by checking per-boundary audit-capacity preflight and rollback.
+18. Resolve PV-35 by checking exact live-synapse retention coverage and all snapshot invariants.
+19. Resolve PV-36 by checking clause-level traceability and the M06/M07/M11 scope boundary.
+20. Resolve PV-37 by checking engine-owned process_boundary and canonical proposal selection.
+21. Re-run the verifier and update the audit checklist only where evidence exists. Keep same-model/no-second-agent limitation disclosed.
 
 No M07 source implementation, Cargo manifest change, runtime behavior change, PR merge or Planning Gate acceptance is authorized by this review.
