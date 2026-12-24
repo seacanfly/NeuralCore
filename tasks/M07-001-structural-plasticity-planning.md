@@ -93,3 +93,13 @@ Names, expected values, fixtures and thresholds are deliberately NOT frozen in t
 ## 9. Recovery
 
 The unique planning checkpoint is workstreams/M07-001.md. On interruption, re-fetch live main, branch, PR, CI and checkpoint before acting. Do not infer local owner state.
+
+
+## 10. Initial proposal artifacts — 2026-12-24
+
+- Proposed decision record: docs/decisions/ADR-024-structural-plasticity-policy.md (PROPOSED / NOT ACCEPTED).
+- Candidate vectors: docs/planning/M07-001-reference-vectors.md (DRAFT / NOT FROZEN).
+- Candidate benchmark/stress protocol: docs/planning/M07-001-benchmark-spec.md (DRAFT / NOT FROZEN).
+- Options inventory: docs/planning/M07-001-structural-plasticity-proposal.md.
+- Planning audit: docs/verification/M07-001-planning-audit.md.
+- The proposal is a review starting point, not an authorization to implement. Exact evidence score, decay, budgets, pruning formula, region mapping, audit capacity and snapshot schema remain open.
