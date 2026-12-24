@@ -5,7 +5,7 @@
 - Depends on: M06 COMPLETE / ACCEPTED / MERGED
 - Planning branch: `plan/M07-structural-plasticity-v2` (PR #73).
 - Implementation is explicitly NOT authorized by this planning brief until a separate Planning Gate is ACCEPTED.
-- Primary requirements: FR-006, FTS-003; relevant NFR-001/002/003/005/006/008.
+- Primary requirements: FR-006, FTS-003; relevant NFR-001/002/003/005/006/007/008.
 
 ## 1. Objective
 
@@ -94,6 +94,7 @@ Names, expected values, fixtures and thresholds are deliberately NOT frozen in t
 - Structural commit boundary rejects outstanding activation-continuation leases without mutation.
 - Growth/potentiation/depression/pruning counters are separately attributable without duplicate M06/M07 audit records.
 - Snapshot v4 preflight limits cover candidate/evidence and structural-audit arrays before allocation.
+- NFR-007 trace completeness is satisfied: structural records include policy/source provenance, graph revision, event sequence, step, affected IDs, reason codes and cancellation counts, with bounded retention and export/replay tests.
 - Every upstream M07 acceptance criterion maps to one or more named executable tests/fixtures.
 - Planning verifier and Gate review pass with any same-model/no-second-agent limitation explicitly disclosed.
 - Exact-head Rust CI and Documentation CI pass on Ubuntu and Windows.
