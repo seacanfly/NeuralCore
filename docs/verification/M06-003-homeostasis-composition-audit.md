@@ -1,6 +1,6 @@
 # M06-003 — Homeostasis, Composition and Audit Verification Guide
 
-- Status: IMPLEMENTATION VERIFICATION GUIDE. Source implementation is active on PR #71. Exact-head Rust/Documentation CI and HC-001..039 pass on Ubuntu/Windows; full MB-001..009 matrix and Implementation Gate remain outstanding.
+- Status: IMPLEMENTATION VERIFICATION GUIDE. Source implementation is active on PR #71. Exact-head Rust/Documentation CI, HC-001..039 and full MB-001..009 matrix pass on Ubuntu/Windows at 5bb4db56893bf9e4fd9e888f57c949491f844502. Implementation Verifier and Implementation Gate remain outstanding.
 - Repository: https://github.com/seacanfly/NeuralCore
 - Exact commit: record the checked-out implementation commit with `git rev-parse HEAD`; verified PR #71 head: `edc60cebab7384970e5471d257e8a75533195f56`.
 - Working directory: Repository 根目錄 `NeuralCore/`, containing Cargo.toml, Cargo.lock and rust-toolchain.toml.
@@ -9,7 +9,7 @@
 
 M06-003 will provide fixed-window activity homeostasis, deterministic STDP → Hebbian → Homeostasis composition, a bounded learning-event log, four immutable ablation modes and snapshot/restore of coordinator state.
 
-Current status: homeostasis, bounded event log, coordinator/overlay, SnapshotCodec v3 and the MB-001..009 harness are implemented in PR #71. HC-001..039 pass exact-head Ubuntu/Windows CI. MB-006 smoke passes on both platforms; the full MB-001..009 matrix and Implementation Gate remain outstanding.
+Current status: homeostasis, bounded event log, coordinator/overlay, SnapshotCodec v3 and the MB-001..009 harness are implemented in PR #71. HC-001..039 and the full MB-001..009 matrix pass on Ubuntu/Windows at exact head 5bb4db56893bf9e4fd9e888f57c949491f844502. Full cross-platform measurements and deterministic digests are recorded in [M06-003 full benchmark results](../benchmarks/M06-003-full-results-2026-12-24.md). Implementation Verifier and Implementation Gate remain outstanding.
 
 ## 2. 前置條件和完整起點
 
@@ -35,6 +35,8 @@ cd NeuralCore
 git fetch origin
 git switch main
 git pull --ff-only origin main
+git fetch origin feature/M06-003-homeostasis-composition
+git switch --detach 5bb4db56893bf9e4fd9e888f57c949491f844502
 git status --short
 rustc --version
 cargo --version
@@ -112,7 +114,7 @@ Every HC-001..039 ID has a canonical Rust test name frozen in the vector catalog
 
 ## 5. 預期結果與錯誤回報
 
-Acceptance results are HC-001..039 PASS; MB-001..009 complete on Ubuntu 24.04 and Windows Server 2025; identical deterministic output digests; valid v1/v2/v3 snapshot compatibility; exact-head Rust and Documentation CI PASS; and post-merge Rust, Documentation and Repository Backup PASS. Current state: HC-001..039 PASS on both platforms; MB-006 smoke PASS on both platforms; full MB-001..009 matrix NOT RUN.
+Acceptance results are HC-001..039 PASS; MB-001..009 complete on Ubuntu 24.04 and Windows Server 2025; identical deterministic output digests; valid v1/v2/v3 snapshot compatibility; exact-head Rust and Documentation CI PASS; and post-merge Rust, Documentation and Repository Backup PASS. Current state: HC-001..039 PASS on both platforms; MB-001..009 full matrix PASS on both platforms; all five deterministic digest families match across platforms.
 
 If a command fails, preserve complete output, exact commit SHA, OS, Rust/Cargo versions and exit code. Do not edit frozen tests, fixtures or thresholds to hide a failure. Repair the implementation and rerun the complete suite.
 
@@ -135,19 +137,19 @@ Exact implementation head: `edc60cebab7384970e5471d257e8a75533195f56` (PR #71, O
 
 | Verification | Ubuntu 24.04 | Windows Server 2025 | Evidence |
 |---|---:|---:|---|
-| Rust CI | PASS | PASS | Run #51446283752 |
-| Documentation CI | PASS | PASS | Run #51446283553 |
+| Rust CI | PASS | PASS | Run #51448472726 |
+| Documentation CI | PASS | PASS | Run #51448472742 |
 | Workspace tests | 299 passed, 0 failed | 297 passed, 0 failed | Rust CI #51446283752 |
 | HC-001..039 canonical tests | PASS | PASS | Included in workspace tests |
 | MB-006 composition smoke | PASS | PASS | Identical deterministic digests; report linked below |
 | Snapshot v1→v3 migration benchmark | PASS | PASS | 1k and 10k neurons; 5 warm-ups + 100 measured cycles |
-| Full MB-001..009 matrix | NOT RUN | NOT RUN | Mandatory remaining work |
+| Full MB-001..009 matrix | PASS | PASS | Full outputs and digests: [benchmark report](../benchmarks/M06-003-full-results-2026-12-24.md) |
 
-MB-006 smoke metrics and deterministic digests, plus migration benchmark measurements, are recorded in `docs/benchmarks/M06-003-smoke-results-2026-12-24.md`. These benchmark timings are informational and do not establish a hardware-independent throughput threshold. The smoke run is not the full benchmark matrix.
+The MB-006 smoke and full MB-001..009 measurements are informational and do not establish a hardware-independent throughput threshold. The full report records p50/p95, throughput, peak RSS, overflow counts and all deterministic SHA-256 digests.
 
 ### Current gate state
 
 - Planning Gate: ACCEPTED; PR #70 merged.
 - Implementation Gate: NOT STARTED.
-- Independent implementation verifier: NOT STARTED. If a second agent is unavailable, the verifier report must explicitly disclose the same-model limitation.
+- Independent implementation verifier: NOT STARTED. A same-model source audit is not independent verification; disclose this limitation and do not claim an independent execution.
 - PR #71 remains Draft. Do not merge until MB-001..009 full matrix, verifier review, Implementation Gate and exact post-merge requirements are complete.
