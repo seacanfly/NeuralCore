@@ -71,6 +71,10 @@ The benchmark document states 100,000 committed operations and 20 replays but do
 
 The Catalog and planning documents refer to SP-001..SP-102 as a range, but do not map each FR-006 and FTS-003 criterion, NFR-007 trace field, NFR-008 determinism requirement and relevant NFR-001/002/003/005/006/008 acceptance to exact vector IDs and future executable test names. Add a traceability table with no unmapped requirement and no orphan vector. The old Planning Audit remains entirely unchecked until evidence exists.
 
+### PV-28 — Reuse the graph's existing identity token rather than adding a duplicate
+
+The source already defines `SparseGraph.identity: Arc<u8>`, creates a fresh token in `Default`/restore, and exposes `identity_token() -> Arc<u8>` for `Arc::ptr_eq`. ADR-024 must reuse this exact existing mechanism; adding a second `Arc<()>` token would duplicate identity state and create unnecessary coupling. The ADR and SP-126 now specify reuse of the existing token.
+
 ### PV-27 — General mutation revision is not a topology revision
 
 The existing `SparseGraph::mark_mutated` advances `mutation_revision` for neuron/synapse changes, M06 weight updates, spike scheduling and event delivery. Therefore comparing that value as a topology fingerprint would falsely reject normal M06/runtime progress. M07 must add a separate process-local `topology_revision`, advanced only by neuron/synapse add/remove and structural batch commits. The batch checks `expected_topology_revision` and checked overflow of both revision counters; successful batch advances both exactly once. M07 stores graph identity plus expected topology_revision. Audit events record both revisions; snapshot restore creates a new graph identity and rebinds to the restored graph's current topology_revision while preserving historical audit revisions. SP-111..SP-125 cover these semantics.
@@ -103,6 +107,7 @@ ADR-024 §17 says its recommendation set closes PV-01..PV-13, although PV-14 and
 8. Resolve PV-25 by verifying the f64 nanoamp contract is consistent across ADR, vectors, benchmark, Task Brief, Catalog and Ledger; no stale f32 weight reference may remain in M07 planning.
 9. Resolve PV-26 by verifying every accepted evidence record is auditable and aggregate events bind the full sorted evidence set; update the stress/negative fixture event counts.
 10. Resolve PV-27 by proving ordinary M06/event mutations do not invalidate topology binding and external topology changes do; verify both revision counters and snapshot rebind behavior.
-11. Re-run the verifier and update the audit checklist only where evidence exists. Keep same-model/no-second-agent limitation disclosed.
+11. Resolve PV-28 by confirming the existing identity_token() Arc<u8> mechanism is reused without a duplicate token.
+12. Re-run the verifier and update the audit checklist only where evidence exists. Keep same-model/no-second-agent limitation disclosed.
 
 No M07 source implementation, Cargo manifest change, runtime behavior change, PR merge or Planning Gate acceptance is authorized by this review.
