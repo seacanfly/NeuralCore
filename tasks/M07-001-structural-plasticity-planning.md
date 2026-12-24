@@ -87,6 +87,12 @@ Names, expected values, fixtures and thresholds are deliberately NOT frozen in t
 
 - Every question in §3 has a documented decision or explicit deferred scope with traceability.
 - ADR, vector inventory, deterministic generator, failure semantics, budgets and compatibility plan agree.
+- Global/per-region neuron ceilings and global/per-region/per-neuron synapse/degree budgets are explicitly covered; fixed population and region-map completeness are validated.
+- Self-loop and directed-cycle policies are explicit, compatible with M03 defaults unless configured otherwise, and any cycle search has a deterministic work bound.
+- STDP trace cleanup on prune, zero-trace initialization on growth, historical M06 event-log retention and generation-safe slot reuse are specified.
+- Structural commit boundary rejects outstanding activation-continuation leases without mutation.
+- Growth/potentiation/depression/pruning counters are separately attributable without duplicate M06/M07 audit records.
+- Snapshot v4 preflight limits cover candidate/evidence and structural-audit arrays before allocation.
 - Every upstream M07 acceptance criterion maps to one or more named executable tests/fixtures.
 - Planning verifier and Gate review pass with any same-model/no-second-agent limitation explicitly disclosed.
 - Exact-head Rust CI and Documentation CI pass on Ubuntu and Windows.
