@@ -64,7 +64,7 @@ Use directed pair N0 -> N5, which is not present in G6. First call `drain_due(1)
 - episode 2: RepeatedAssociation, raw score +32,768, confidence 5,000bp;
 - episode 3: PredictiveImprovement, raw score +65,536, confidence 5,000bp.
 
-All records have observed_step=10 and proposal:
+All records have observed_step=10. For this growth fixture, set per-region incident-synapse quota to 5 for A and B (G6 baseline uses 4); global synapse cap remains 8, in/out degree caps remain 2, max_delay_steps=1,000, WeightBounds=[0.0,1.0] f64, cycle policy=Allow. Proposal:
 - polarity=Excitatory;
 - initial_weight_na=0.5f64;
 - delay_steps=10.
