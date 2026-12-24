@@ -262,3 +262,12 @@ The unique planning checkpoint is workstreams/M07-001.md. On interruption, re-fe
 - SP-123 separates exact topology_revision and mutation_revision deltas for structural batches, ordinary graph mutations, and no-op boundaries.
 - SP-124 fixes restore order and process-local identity/revision rebinding while preserving historical audit provenance. SP-125 separately tests all four ordinary topology mutation overflow paths at u128::MAX. SP-126 requires reuse of the existing SparseGraph Arc<u8> token by M06/M07, including fresh restore identity.
 - Canonical fixtures §26 and reference-vector rows SP-119..SP-126 are aligned. ADR-024 already contains the normative APIs/semantics; no new runtime contract was invented. All vectors remain proposed/unexecuted. No src/, tests/, Cargo or runtime changes. Planning Gate remains BLOCKED.
+
+
+## SP-127..SP-134 planning completion note (2026-12-25)
+
+- Added canonical-fixtures §27 and aligned reference-vector rows SP-127..SP-134. SP-127 pins per-record retention provenance and latest-record SynapsePruned digest; SP-128 pins exact f64 bitwise M06 Homeostasis-only interval matching and the no-M06-type-dependency boundary.
+- SP-129 pins positive-feedback timestamp persistence through snapshot/restore, neutral and missing evidence, including the inclusive step600 / expiry step601 boundary. SP-130 separates evaluation-boundary freshness from monotonic last_used_step clamping. SP-131 fixes proposal selection to the first Some in canonical evidence order, independent of caller order.
+- SP-132 defines the complete five-event audit-capacity rejection/control and FIFO suffix behavior. SP-133 requires exact generation-safe retention coverage for all live S0..S3. SP-134 reuses G4000-CLASSIFICATION unchanged and records all four confusion-matrix cells.
+- Benchmark linkage reuses the existing M07-RETENTION-v1 digest encoding and G4000-CLASSIFICATION workload; no duplicate scale workload or performance threshold. No literal digest golden is fabricated before an accepted implementation.
+- All SP-127..SP-134 remain proposed/unexecuted. No src/, tests/, Cargo or runtime changes; PV-45 remains open for SP-135..SP-144 and implementation-generated literal digest goldens; PV-47/PV-50 remain open. Planning Gate remains BLOCKED.
