@@ -15,7 +15,7 @@ These IDs are candidate names only. Freeze names, fixtures, values and expected 
 | Candidate bounds | SP-015..018, SP-138 | Candidate cap, deterministic eviction/rejection, cooldown and duplicate candidate collapse. |
 | Growth budgets | SP-019..026 | Global and per-region fixed-population neuron ceilings, per-neuron in/out degree caps, global/regional synapse quotas (cross-region edge counts in both endpoint regions), projected topology accounting and deterministic competition. |
 | Pruning | SP-027..034, SP-129..130, SP-139 | Grace period, hysteresis, protection, rare-use retention, low-value pruning and stable tie-break. |
-| Atomic mutation | SP-035..044, SP-140..141 | Stale endpoints, duplicate pair, conflicting commands, allocator exhaustion, injected preflight failure and exact rollback. |
+| Atomic mutation | SP-035..044, SP-140..143 | Stale endpoints, duplicate pair, conflicting commands, allocator exhaustion, injected preflight failure and exact rollback. |
 | Pending events | SP-045..048 | Remove-edge cancellation, unrelated-event preservation and immutable captured payload. |
 | ID lifecycle | SP-049..052 | Slot reuse, stale handle rejection, generation overflow retirement and no alias. |
 | Persistence | SP-053..060, SP-133 | Snapshot mid-candidate window, restore replay, optional state, v1/v2/v3 decode, v3→v4 migration and preflight limits. |
@@ -26,11 +26,11 @@ These IDs are candidate names only. Freeze names, fixtures, values and expected 
 | Fixed-population budgets | SP-079..080 | Global and per-region neuron ceilings, complete region mapping validation, stale/duplicate mapping rejection and topology changes outside the policy boundary. |
 | Topology policy | SP-081..082 | Self-loop and directed-cycle allow/reject policy, deterministic bounded cycle traversal and budget exhaustion. |
 | M06 reconciliation | SP-083..084, SP-128 | Pruning removes only deleted SynapseId traces; new IDs start with zero trace; historical M06 events remain; slot reuse never aliases trace state. |
-| Commit boundary / audit | SP-085..086, SP-140..141 | Active continuation blocks/retries structural commit; M06 potentiation/depression counts are aggregated without duplicate structural audit records. |
+| Commit boundary / audit | SP-085..086, SP-140..143 | Active continuation blocks/retries structural commit; M06 potentiation/depression counts are aggregated without duplicate structural audit records. |
 | Snapshot resource limits | SP-087..088, SP-132..133 | Candidate/evidence and structural audit preflight ceilings; v3→v4 migration and clean restore at boundary values. |
 | Proposal, arithmetic and retention bounds | SP-096..109, SP-118, SP-121, SP-128..130, SP-131 | Proposal requirement, config equations, fixed-point evidence/retention arithmetic, window/cooldown/protection boundaries. |
 | Identity, revision and region-map lifecycle | SP-110..112, SP-120, SP-133 | Sparse map completeness, external graph mutation, revision overflow and policy replacement. |
-| Snapshot preflight and M06 transaction staging | SP-113..114, SP-117, SP-119, SP-132, SP-140..141 | Byte/array preflight, SnapshotStore recovery, staged M06 reconciliation and report pairing. |
+| Snapshot preflight and M06 transaction staging | SP-113..114, SP-117, SP-119, SP-132, SP-140..143 | Byte/array preflight, SnapshotStore recovery, staged M06 reconciliation and report pairing. |
 | Canonical stress and labelled outcomes | SP-115..116, SP-134 | Exact 100k topology operation schedule, 20 deterministic replays and confusion-matrix denominators. |
 
 | Batch cancellation / revision | SP-089..090, SP-132 | Large multi-edge prune scans pending events once, preserves unrelated events and orders cancellations; mutation revision advances once per successful batch and not on failure. |
