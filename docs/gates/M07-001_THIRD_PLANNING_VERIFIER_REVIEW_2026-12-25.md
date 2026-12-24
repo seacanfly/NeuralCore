@@ -62,3 +62,24 @@ These observations do not close PV-16..PV-46. In particular, the exact per-vecto
 - Do not mark ADR-024 or SP vectors frozen.
 - Do not mark M07 READY, ACCEPTED or COMPLETE.
 - Preserve the same-model/no-second-agent limitation in all future verifier and Gate reports.
+
+## 6. Follow-up source review — snapshot working-set proposal refined, still BLOCKED
+
+Read-only inspection of current main source at the follow-up pass covered src/graph/sparse.rs, src/graph/ids.rs, src/graph/snapshot.rs, src/persistence/snapshot.rs, src/persistence/store.rs, and M06 STDP, Homeostasis, coordinator and event-log restore paths.
+
+Concrete allocation families confirmed:
+
+- SparseGraph::from_snapshot rebuilds the neuron BTreeMap and both outgoing/incoming BTreeMap roots for every neuron; it rebuilds the synapse BTreeMap, ordered-pair edge-index BTreeMap, and both endpoint BTreeSet adjacency memberships for every synapse.
+- Pending-event restore constructs a delivery-step BTreeMap of Vec buckets and a temporary event-ID BTreeSet while the typed pending-event DTO vector is still being consumed.
+- SlotAllocator::from_snapshot validates the free list through a temporary BTreeSet before constructing runtime slot/free vectors.
+- StdpEngine::restore rebuilds the trace BTreeMap and, when initialized, constructs snapshot/live ID BTreeSets. The current live-ID check calls SparseGraph::all_synapses(), which first materializes a full cloned Vec<Synapse>. ADR-024 §19 now adds a separate 128 B per-live-synapse restore-validation scratch charge for this temporary vector/set family. The 256 B per-trace charge covers trace DTO/runtime-map and trace-ID-set work.
+- HomeostasisEngine::restore constructs a BTreeMap while the population and spike-count DTO vectors are still present. The proposed separate 128 B charges for each population and spike-count entry cover these two vectors plus the rebuilt map. LearningEventLog::from_snapshot consumes the event Vec into the runtime VecDeque.
+- Current encode_envelope retains the serialized payload Vec while allocating and filling a second final envelope Vec. ADR-024 §19 now charges two maximum payload buffers for encode; decode charges the retained payload once. A future one-allocation encoder may reduce this only with explicit allocation-lifetime tests.
+- Existing SnapshotCodec::decode_with_limits calls streaming preflight before typed deserialization, and SnapshotStore recovery/validation/migration routes call the same codec with the same configured limits. However, current preflight enforces existing per-array graph/M05/M06 ceilings only; it has no aggregate working-set calculation and no M07 v4 DTOs yet exist on main.
+- Existing encode paths check graph count limits before graph.snapshot(), but do not yet preflight one aggregate budget before cloning graph DTOs, model records or M06 state. The new contract must be implemented before those clones.
+
+The source inspection supports the identified restore allocation families and exposed the STDP scratch allocation and double-buffered encode peak that were not explicit in the first charge proposal. ADR-024 §19 and SNP-ALLOC-001..010 were updated accordingly. Pure-helper fixture expectations are now: SNP-ALLOC-001 = 67,584 B; SNP-ALLOC-002 = 71,697 B; SNP-ALLOC-003 = 71,953 B. These values remain documentary calculations, not measured or executable test results.
+
+**PV-47 and PV-50 remain OPEN.** The 128 B STDP scratch charge is a conservative policy allowance, not a measured allocator guarantee. More importantly, M07's concrete v4 DTOs, nested string-bearing fields, restore maps/queues/indexes and validation temporaries do not exist in current source and therefore cannot yet be independently enumerated against implementation. The full charge table must be reconciled again when the v4 DTO schema and restore implementation exist; this does not authorize starting that implementation before Planning Gate acceptance. A second independent verifier is unavailable, so this remains same-model source inspection.
+
+No source files, tests, Cargo files or runtime behavior were changed.
