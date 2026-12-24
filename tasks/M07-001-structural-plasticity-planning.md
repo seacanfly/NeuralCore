@@ -200,3 +200,13 @@ The unique planning checkpoint is workstreams/M07-001.md. On interruption, re-fe
 - Corrected SP-069's previously invalid generic reason-code sequence and cancellation-count pattern. ADR-024 §18 now defines the complete event-kind → allowed reason → required/forbidden Option-field matrix for all 12 current kinds; only SynapsePruned may carry a nonzero cancellation count. Every current kind requires an evidence digest, so the fixture no longer demands an impossible None case for that field.
 - Aligned audit restore validation across ADR-024 and benchmark spec: retained FIFO records must be the exact contiguous suffix beginning at dropped_event_count+1 and ending immediately before next_event_sequence. Updated SP-069 to test malformed combinations, sequence gaps and suffix/counter mismatch.
 - Documentation-only; no src/, tests/, Cargo or runtime changes. SP-069 remains a proposed, unexecuted oracle; PV-45 and PV-47/PV-50 remain open; Planning Gate remains BLOCKED.
+
+
+## 2026-12-25 progress — SP-071..SP-078 stress and negative-control oracles
+
+- Exact-head CI for parent `1a1ea773b90b3d246d00f118b13b3ebb10c12a3b`: Documentation CI #51665602558 SUCCESS on Ubuntu/Windows; Rust CI #51665602569 SUCCESS on Ubuntu/Windows.
+- Added canonical-fixtures §20 and reference-vector mapping for SP-071..SP-078. Reused the already-defined G1000-STRESS 50,000 growth + 50,000 prune schedule without changing its inputs; added every-step budget sampling, G4000 labelled positive/negative classification, an all-negative high-coactivity control, deterministic bounded cycle-search semantics, independent lowered-limit snapshot preflight, 50,000 generation-safe slot reuses and 20 full stress replays per platform.
+- ADR-024 now defines cycle rejection traversal precisely: breadth-first from target to source, ascending outgoing NeuronId order, discovered-on-enqueue, and one visit per dequeued unique node. SP-075 distinguishes visit-budget exhaustion from a cycle found within budget.
+- SP-076 deliberately lowers test SnapshotLimits and checks L/L+1 without trying to allocate every theoretical maximum; 512 MiB encoded payload and 1 GiB working-set budget remain aggregate constraints. PV-47/PV-50 remain open; no aggregate charge formula is declared independently verified.
+- These are proposed documentary oracles, not executable tests. No src/, tests/, Cargo or runtime changes; no implementation authorization, ADR/vector freeze or merge. PV-45 remains open for SP-079..SP-144 and literal golden digests. Planning Gate remains BLOCKED.
+

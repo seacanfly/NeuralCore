@@ -276,3 +276,9 @@ Canonical inputs and state oracles are in M07-001-canonical-fixtures.md §18. SP
 
 
 SP-067..SP-070 now have exact proposed fixture/action/result/state coverage in canonical-fixtures.md §19. SP-069's event-kind/reason/Option matrix and contiguous retained-audit suffix are aligned across ADR-024, canonical fixtures and benchmark import validation. M06 FIFO behavior is source-grounded; M07 event wire/serde and audit export/replay remain proposed until implementation.
+
+
+## Exact stress and negative-control oracle status — SP-071..SP-078
+
+Canonical inputs and state oracles are in M07-001-canonical-fixtures.md §20. SP-071 pins the 100,000 committed topology-operation G1000-STRESS run; SP-072 checks every-step budget invariants; SP-073 pins labelled positive/negative confusion-matrix outcomes; SP-074 isolates high-coactivity/no-predictive-value false-connection control; SP-075 pins deterministic bounded BFS cycle rejection; SP-076 checks independent snapshot-array preflight boundaries; SP-077 checks 50,000 generation-safe allocator reuse cycles; SP-078 requires 20 full stress replays with Ubuntu/Windows byte and digest equality. All remain proposed and unexecuted; literal golden digests remain open under PV-45.
+

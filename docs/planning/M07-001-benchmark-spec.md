@@ -86,3 +86,13 @@ Hard correctness gates: budgets never exceeded, no duplicate/dangling/stale ID, 
 ### Audit event export contract
 
 The exported audit byte stream is exactly the structural-audit family payload above: next_event_sequence, dropped_event_count, event count, then all retained events in ascending sequence using the explicit field widths/order. Export is bounded by StructuralAuditConfig.capacity; import validates positive capacity, event count <= capacity, and the exact retained FIFO suffix: event[i].sequence == dropped_event_count + i + 1 for zero-based i, with next_event_sequence == dropped_event_count + event_count + 1 (empty log: dropped_event_count == next_event_sequence - 1). It validates the ADR-024 §18 event-kind/reason/Option matrix, including zero cancellation count except SynapsePruned; all currently defined event kinds require a present evidence digest. The audit family digest is the M07-DIGEST-v1 family digest; no second competing event-hash format is introduced. Golden literal digest values remain deferred until the first accepted implementation.
+
+
+## 8. Canonical stress-vector mapping and deterministic cycle traversal
+
+- SP-071, SP-072, SP-077 and SP-078 all use the single G1000-STRESS fixture in §2. Do not fork or silently alter its candidate sequence, 150,000-step schedule, budget values, retention signals, audit count or final allocator/revision state.
+- SP-073 uses G4000-CLASSIFICATION unchanged. SP-074 is its explicit negative-only transform: all 2,000 pairs use three RepeatedAssociation records and no positive-value evidence; all other record/budget/capacity fields and canonical ordering remain unchanged.
+- SP-075 defines cycle search as breadth-first traversal from candidate target toward candidate source. Enumerate outgoing neighbors in ascending NeuronId order; mark discovered nodes when enqueued; count each uniquely dequeued node, including target and source, as one visit. If the next dequeue would exceed max_cycle_visits before source discovery, emit CycleDenied(CycleVisitBudgetExceeded); if source is dequeued within budget, emit CycleDenied(CycleDetected). This makes work accounting deterministic and independent of map iteration.
+- SP-076 probes each persisted collection independently using deliberately lowered test SnapshotLimits, exact-L acceptance and L+1 rejection, while keeping the encoded payload below 512 MiB. This validates preflight order and no-typed-allocation behavior without claiming that all theoretical per-array maxima can coexist or fit the aggregate byte/working-set caps.
+- SP-078 runs the entire 100k operation fixture 20 independent times per platform; the existing SP-070 20-run audit replay is not a substitute for this full topology/allocator/retention workload.
+
