@@ -39,6 +39,7 @@ This guide is for read-only verification of the proposed M07 structural-plastici
 - [ ] Multi-edge pruning scans pending events once per batch, preserves unrelated events, emits stable cancellation records and keeps cancellation memory bounded.
 - [ ] Graph mutation revision increments exactly once on successful batch commit and remains unchanged on rejection.
 - [ ] Enabled STDP trace-ID set matches live synapses after topology change and snapshot/restore; disabled/re-enabled behavior is explicit.
+- [ ] An immediate snapshot after growth, before the next STDP call, restores with the exact live trace-ID set and zero trace for the new synapse.
 - [ ] Candidate/evidence/region-map state is bound to graph identity; coincident IDs from another graph are rejected and snapshot restore rebinds safely.
 - [ ] Planning Verifier and Planning Gate report all limitations and exact-head CI evidence.
 
