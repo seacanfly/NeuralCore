@@ -163,7 +163,7 @@ The following API shape is recommended so the implementation and SP vectors have
 - `StructuralPlasticityCoordinator::process_boundary`: consumes the current `PlasticityStepReport`, caller-supplied evidence/retention batches and graph at the quiescent step boundary; stages M06 reconciliation and M07 state around one `SparseGraph::apply_structural_batch` call.
 - `PlasticityCoordinator::stage_topology_reconciliation`: crate-internal staging operation that removes pruned traces and inserts zero traces for added IDs when STDP is enabled/initialized, using last_processed_step.
 - `SparseGraph::apply_structural_batch`: crate-internal compact delta commit; no public per-edge loop, no full graph clone, one pending-event traversal and one mutation revision.
-- `StructuralPlasticitySnapshot`: versioned DTO stored in optional SnapshotCodec v4 field `structural_plasticity`; it excludes pointer identity and includes all bounded deterministic policy state.
+- `StructuralPlasticitySnapshot`: versioned DTO with `config`, `policy_version`, `region_map`, bounded `candidates`, `retention_state`, `cooldowns`, `audit_events`, `next_event_sequence`, `dropped_event_count` and cumulative structural counters. It is stored in optional SnapshotCodec v4 field `structural_plasticity`; it excludes pointer identity and includes all bounded deterministic policy state.
 
 **Exact proposed config fields:**
 
@@ -188,6 +188,8 @@ The following API shape is recommended so the implementation and SP vectors have
 
 **Exact proposed report/event fields:**
 
+- `StructuralEventKind` variants: `CandidateAccepted`, `CandidateRejected`, `CandidateExpired`, `CandidateEvicted`, `SynapseCreated`, `SynapsePruned`, `BudgetDenied`, `SelfLoopDenied`, `CycleDenied`, `EvidenceRejected`.
+- `StructuralReasonCode` variants are stable typed values for insufficient episodes/value evidence, score below threshold, duplicate/conflicting evidence or proposal, evidence expiry, candidate capacity, global/region neuron or synapse budget, in/out degree budget, self-loop policy, cycle detected/cycle work exhausted, prune threshold/grace/protection/cooldown, stale ID, active continuation and checked-counter overflow.
 - `StructuralEvent`: `sequence: u64`, `step: SimStep`, `graph_revision: u64`, `policy_version: u32`, `kind: StructuralEventKind`, `provider_id: Option<EvidenceProviderId>`, `episode_id: Option<EvidenceEpisodeId>`, `source: Option<NeuronId>`, `target: Option<NeuronId>`, `synapse_id: Option<SynapseId>`, `reason: StructuralReasonCode`, `cancelled_event_count: u32`.
 - `StructuralStepReport`: `growth_count`, `prune_count`, `candidate_rejection_count`, `budget_denial_count`, `potentiation_count`, `depression_count`, `cancelled_event_count`; M06 counts come only from current-step `PlasticityStepReport.appended_events`.
 - Sequence and drop counters use checked arithmetic. If a required audit append cannot be represented, reject the structural batch before graph commit.
