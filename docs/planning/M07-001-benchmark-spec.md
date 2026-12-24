@@ -26,6 +26,14 @@ Run the same canonical initial graph and evidence stream 20 times from fresh sta
 
 Record OS, CPU, architecture, Rust/Cargo versions, fixture sizes, candidate count, accepted/rejected operations, growth/prune counts, false-connection rate, p50/p95 latency, throughput and peak RSS. Report maximum observed global, regional and per-neuron degree usage. All counters and digests must be emitted by the benchmark harness, not copied manually.
 
-## 5. Threshold policy
+## 5. Additional review workloads
+
+- Fixed-population budget boundary: validate global and per-region neuron ceilings, complete region mapping and stale mapping rejection without a dense graph scan.
+- Topology policy: compare self-loop/cycle allowed and rejected modes; report visited-node/edge counts and enforce a deterministic cycle-search work cap.
+- STDP trace reconciliation: prune and recreate a slot with a new generation, then run M06 and snapshot/restore; no stale trace may remain and unaffected traces must be identical.
+- Continuation boundary: attempt structural commit with an outstanding activation continuation and verify typed retryable rejection with no mutation.
+- Audit aggregation: report M06 potentiation/depression separately from M07 growth/prune events, proving no duplicate counts or log records.
+
+## 6. Threshold policy
 
 Hard correctness gates: budgets never exceeded, no duplicate/dangling/stale ID, atomic rollback, bounded candidate/log memory and deterministic digest equality. Throughput and RSS remain informational until representative target hardware and scale goals are declared. Exact workload sizes and tolerances are not yet frozen.
