@@ -13,7 +13,7 @@
 3. `SparseGraph::add_synapse` and `remove_synapse` are immediate single-edge operations. There is no public atomic mixed structural batch. Each individual removal advances graph mutation revision.
 4. `remove_synapse_inner` traverses the entire pending-event queue and sorts cancellation records for each removed edge. Repeating it for a large pruning batch can approach O(R × P), where R is removed edges and P is pending events.
 5. Graph continuation leases are counted within the crate; snapshot capture is rejected while a continuation is outstanding. Mutation revision is used to invalidate stale continuations.
-6. M06 STDP state is a `BTreeMap<SynapseId, TraceState>`. With STDP enabled, the next step rejects a trace whose synapse is no longer live with `StdpError::StaleTrace`. Initialized STDP snapshot restore requires the trace-ID set to equal the live synapse-ID set. New edges receive a zero-initialized trace on the next processing step. Disabled STDP clears traces when processed.
+6. M06 STDP state is a `BTreeMap<SynapseId, TraceState>`. With STDP enabled, the next step rejects a trace whose synapse is no longer live with `StdpError::StaleTrace`. Initialized STDP snapshot restore requires the trace-ID set to equal the live synapse-ID set. New edges receive a zero-initialized trace on the next processing step when STDP is uninitialized. If STDP is already enabled and initialized, an edge added before the next STDP call is absent from the trace map until that call; a snapshot in this interval fails restore because the initialized trace-ID set must equal the live synapse-ID set. Disabled STDP clears traces when processed.
 7. M06 historical learning-event records describe prior weight changes and may refer to a synapse that is later removed; they are not a live topology index.
 8. SnapshotCodec current schema is v3 after M06. SnapshotLimits currently bound payload, neurons, synapses, pending events and LIF models; M07 candidate/evidence and structural-audit arrays need explicit preflight ceilings if persisted.
 9. SparseGraph has no native region metadata. M07 roadmap requires neuron and synapse budgets at per-neuron, per-region and global levels.
@@ -64,6 +64,10 @@ The roadmap requires separate growth, potentiation, depression and pruning count
 ### PV-11 — Stress and measurement definitions
 
 The roadmap requires at least 100,000 structural updates, 20 deterministic replays and false-connection reporting. The proposal currently recommends 100,000 candidate decisions plus 100,000 committed topology operations. Planning must prove the stronger gate is feasible under hard budgets, define repeated bounded grow/prune cycles, label negative controls, define FDP/FPR denominators, and freeze canonical topology/audit hashes and memory limits. Timing remains informational unless target hardware is declared.
+
+### PV-12 — Snapshot immediately after growth
+
+When STDP is enabled and initialized, lazy zero-trace creation on the next step is too late for snapshots captured immediately after a structural batch. M07 must stage a zero-valued trace for every new SynapseId at commit time, using the current last_processed_step, or explicitly forbid snapshots until the next STDP call. The former preserves snapshot availability and should be the preferred design. Disabled/uninitialized STDP semantics must remain unchanged.
 
 ## 3. Required corrections before Planning Gate
 
