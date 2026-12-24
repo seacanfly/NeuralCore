@@ -101,7 +101,22 @@ Graph mutation revision invalidates outstanding activation continuations when th
 - A new edge is a computational hypothesis, not proof of a semantic or causal relationship.
 
 
-## 6. Metric definitions to carry into vector review
+## 6.1 Adversarial source-review findings (2026-12-24)
+
+The following are implementation facts, not frozen design decisions:
+
+- `StdpEngine` keeps per-synapse traces keyed by generation-safe `SynapseId`. On its next processing call it rejects a trace whose ID is no longer live with `StdpError::StaleTrace`. A structural prune therefore requires explicit staged M06 trace reconciliation; simply relying on generation changes is insufficient.
+- Newly created synapses are assigned a zero-initialized STDP trace on the next step. This behavior must be specified and replay-tested.
+- M06 learning-event records are historical weight-change audit entries. They may continue to refer to a now-removed SynapseId; they must not be deleted or reinterpreted as live topology state.
+- SparseGraph exposes active continuation lease count within the crate and blocks snapshot capture while leases exist. A structural mutation boundary must reject/retry while a continuation is active.
+- The M07 roadmap requires neuron and synapse budgets at per-neuron, per-region and global levels. Current proposal only made synapse budgets explicit; add bounded live-neuron and regional-neuron ceilings over the fixed population. M07 does not create neurons.
+- M03 explicitly allows self-loops and directed cycles. M07 must freeze explicit policy defaults and optional rejection behavior; cycle detection must have a bounded deterministic traversal.
+- M11 predictive/reward feedback is not yet implemented, and STDP eligibility traces are private to M06. Define a generic evidence DTO separately from concrete producers and identify the first producer that can be implemented without M11.
+- The M07 report must expose growth, potentiation, depression and pruning counts. Avoid duplicate weight-change records: M06 remains the source for M06 rule events; M07 reports aggregate counts with source attribution and owns only structural decision/action events.
+
+These findings were added to the Proposed ADR and remain open until the Planning Gate resolves them.
+
+## 7. Metric definitions to carry into vector review
 
 - False-discovery proportion (FDP): false accepted edges divided by all accepted edges (TP + FP).
 - False-positive rate (FPR): false accepted edges divided by all labelled-negative candidate proposals (FP + TN).
