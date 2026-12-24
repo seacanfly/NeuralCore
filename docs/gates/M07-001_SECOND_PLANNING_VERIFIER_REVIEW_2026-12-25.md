@@ -71,33 +71,29 @@ The benchmark document states 100,000 committed operations and 20 replays but do
 
 The Catalog and planning documents refer to SP-001..SP-102 as a range, but do not map each FR-006 and FTS-003 criterion, NFR-007 trace field, NFR-008 determinism requirement and relevant NFR-001/002/003/005/006/008 acceptance to exact vector IDs and future executable test names. Add a traceability table with no unmapped requirement and no orphan vector. The old Planning Audit remains entirely unchecked until evidence exists.
 
-### PV-29 — Pruning decisions must preserve retention-evidence provenance
+### PV-24 — ADR acceptance status is internally contradictory
 
-The original `RetentionEvidence` DTO contained normalized signals and a SynapseId but no provider/episode identity or evidence digest. A `SynapsePruned` event therefore could not trace which source episode supplied the retention decision. The contract now requires `provider_id` and `episode_id` on every RetentionEvidence; the engine computes (not caller-supplies) its SHA-256 digest. Each accepted record emits `RetentionEvidenceAccepted`, RetentionSnapshot retains the last provenance/digest, and SynapsePruned carries it. SP-108/SP-127 and the 100k benchmark event totals cover this path. Confirm the audit FIFO and snapshot ceilings remain sufficient.
-
-### PV-28 — Reuse the graph's existing identity token rather than adding a duplicate
-
-The source already defines `SparseGraph.identity: Arc<u8>`, creates a fresh token in `Default`/restore, and exposes `identity_token() -> Arc<u8>` for `Arc::ptr_eq`. ADR-024 must reuse this exact existing mechanism; adding a second `Arc<()>` token would duplicate identity state and create unnecessary coupling. The ADR and SP-126 now specify reuse of the existing token.
-
-### PV-27 — General mutation revision is not a topology revision
-
-The existing `SparseGraph::mark_mutated` advances `mutation_revision` for neuron/synapse changes, M06 weight updates, spike scheduling and event delivery. Therefore comparing that value as a topology fingerprint would falsely reject normal M06/runtime progress. M07 must add a separate process-local `topology_revision`, advanced only by neuron/synapse add/remove and structural batch commits. The batch checks `expected_topology_revision` and checked overflow of both revision counters; successful batch advances both exactly once. M07 stores graph identity plus expected topology_revision. Audit events record both revisions; snapshot restore creates a new graph identity and rebinds to the restored graph's current topology_revision while preserving historical audit revisions. SP-111..SP-125 cover these semantics.
-
-### PV-27 — General mutation revision is not a topology revision
-
-The existing `SparseGraph::mark_mutated` advances `mutation_revision` for neuron/synapse changes, M06 weight updates, spike scheduling and event delivery. Therefore comparing that value as a topology fingerprint would falsely reject normal M06/runtime progress. M07 must add a separate process-local `topology_revision`, advanced only by neuron/synapse add/remove and structural batch commits. The batch checks `expected_topology_revision` and checked overflow of both revision counters; successful batch advances both exactly once. M07 stores graph identity plus expected topology_revision. Audit events record both revisions; snapshot restore creates a new graph identity and rebinds to the restored graph's current topology_revision while preserving historical audit revisions. SP-111..SP-124 cover these semantics.
-
-### PV-26 — Aggregate structural audit must preserve every contributing evidence provenance
-
-A single `provider_id`/`episode_id` pair on CandidateAccepted or SynapseCreated cannot represent a candidate formed from multiple independent episodes. NFR-007 requires the complete input-to-output provenance path, not only one selected episode. The proposed fix emits one `EvidenceAccepted` event per accepted evidence record, with provider/episode/source/target, and attaches a SHA-256 digest of the full sorted evidence set to CandidateAccepted and SynapseCreated. SP-122 specifies rollback emits no evidence/decision events. Stress and negative-control event totals must include these additional records; all remain under the bounded audit FIFO/snapshot limits.
+ADR-024 §17 says its recommendation set closes PV-01..PV-13, although PV-14 and PV-15 were added later. Its “Remaining decisions” repeats evidence scoring, regional membership, retention formula, audit capacity and stress definitions even though earlier sections state some of them as fixed. Reconcile every decision as FROZEN, PROPOSED, DEFERRED (with owner/dependency), or OUT OF SCOPE; no item may simultaneously be decided and listed as unresolved.
 
 ### PV-25 — Synapse weight representation must match the live source API
 
 A source-level recheck found that the graph stores `Synapse.weight_na: f64` in `src/domain/graph.rs`, `SparseGraph::add_synapse` validates an f64 weight, and M06 `StdpConfig.w_min_na/w_max_na` plus `HebbianConfig.w_max_na` are f64. The earlier proposed f32 WeightBounds/SynapseProposal was therefore incorrect. The canonical contract is now `WeightBounds { min_na: f64, max_na: f64 }`, `SynapseProposal.initial_weight_na: f64`, and `PendingSynapseAddition.initial_weight_na: f64`, with inclusive finite nonnegative bounds compared to active M06 intervals by f64 `to_bits()`. SP-102 and the stress fixture must use f64 nanoamp units. This correction is present in the post-review ADR/vector/benchmark commits; verify no stale f32 M07 reference remains before Gate acceptance.
 
-### PV-24 — ADR acceptance status is internally contradictory
+### PV-26 — Aggregate structural audit must preserve every contributing evidence provenance
 
-ADR-024 §17 says its recommendation set closes PV-01..PV-13, although PV-14 and PV-15 were added later. Its “Remaining decisions” repeats evidence scoring, regional membership, retention formula, audit capacity and stress definitions even though earlier sections state some of them as fixed. Reconcile every decision as FROZEN, PROPOSED, DEFERRED (with owner/dependency), or OUT OF SCOPE; no item may simultaneously be decided and listed as unresolved.
+A single `provider_id`/`episode_id` pair on CandidateAccepted or SynapseCreated cannot represent a candidate formed from multiple independent episodes. NFR-007 requires the complete input-to-output provenance path, not only one selected episode. The proposed fix emits one `EvidenceAccepted` event per accepted evidence record, with provider/episode/source/target, and attaches a SHA-256 digest of the full sorted evidence set to CandidateAccepted and SynapseCreated. SP-122 specifies rollback emits no evidence/decision events. Stress and negative-control event totals must include these additional records; all remain under the bounded audit FIFO/snapshot limits.
+
+### PV-27 — General mutation revision is not a topology revision
+
+The existing `SparseGraph::mark_mutated` advances `mutation_revision` for neuron/synapse changes, M06 weight updates, spike scheduling and event delivery. Therefore comparing that value as a topology fingerprint would falsely reject normal M06/runtime progress. M07 must add a separate process-local `topology_revision`, advanced only by neuron/synapse add/remove and structural batch commits. The batch checks `expected_topology_revision` and checked overflow of both revision counters; successful batch advances both exactly once. M07 stores graph identity plus expected topology_revision. Audit events record both revisions; snapshot restore creates a new graph identity and rebinds to the restored graph's current topology_revision while preserving historical audit revisions. SP-111..SP-125 cover these semantics.
+
+### PV-28 — Reuse the graph's existing identity token rather than adding a duplicate
+
+The source already defines `SparseGraph.identity: Arc<u8>`, creates a fresh token in `Default`/restore, and exposes `identity_token() -> Arc<u8>` for `Arc::ptr_eq`. ADR-024 must reuse this exact existing mechanism; adding a second `Arc<()>` token would duplicate identity state and create unnecessary coupling. The ADR and SP-126 now specify reuse of the existing token.
+
+### PV-29 — Pruning decisions must preserve retention-evidence provenance
+
+The original `RetentionEvidence` DTO contained normalized signals and a SynapseId but no provider/episode identity or evidence digest. A `SynapsePruned` event therefore could not trace which source episode supplied the retention decision. The contract now requires `provider_id` and `episode_id` on every RetentionEvidence; the engine computes (not caller-supplies) its SHA-256 digest. Each accepted record emits `RetentionEvidenceAccepted`, RetentionSnapshot retains the last provenance/digest, and SynapsePruned carries it. SP-108/SP-127 and the 100k benchmark event totals cover this path. Confirm the audit FIFO and snapshot ceilings remain sufficient.
 
 ## 3. Required resolution before a Planning Gate
 
