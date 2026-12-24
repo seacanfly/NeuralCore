@@ -45,22 +45,22 @@ Every vector starts from the listed fixture and changes only the parameter/actio
 
 | Vector IDs | Canonical fixture | Input basis |
 |---|---|---|
-| SP-001..006, SP-096..100 | G6-DEFAULT / config-only | Exact config values in §1A; each vector applies one invalid/boundary config mutation and asserts typed rejection before state change. |
-| SP-007..018, SP-103..106, SP-122 | G6-CANDIDATE | N0->N5; provider 1; episodes 1,2,3; raw scores 32,768/32,768/65,536; confidence 5,000bp; kinds RepeatedAssociation/RepeatedAssociation/PredictiveImprovement; proposal Excitatory, 0.5f64, delay 10. |
+| SP-001..006, SP-096..100, SP-128..133, SP-136 | G6-DEFAULT / config-only | Exact config values in §1A; each vector applies one invalid/boundary config mutation and asserts typed rejection before state change. |
+| SP-007..018, SP-103..106, SP-122, SP-131, SP-136 | G6-CANDIDATE | N0->N5; provider 1; episodes 1,2,3; raw scores 32,768/32,768/65,536; confidence 5,000bp; kinds RepeatedAssociation/RepeatedAssociation/PredictiveImprovement; proposal Excitatory, 0.5f64, delay 10. |
 | SP-019..026 | G6-DEFAULT / budget boundaries | Six neurons, four baseline cross-region edges; exact global/region/degree ceilings in §1A; each row changes only the tested cap or candidate pair. |
 | SP-027..036, SP-107..109, SP-118, SP-121 | G6-RETENTION | G6 seeded retention state; score vectors and exact evaluation/protection/cooldown steps in §5. |
 | SP-037..052, SP-089..090 | G6-PENDING | Exact eight-event schedule and removal set in §2. |
 | SP-053..060, SP-087..088, SP-113..114, SP-124 | G6-SNAPSHOT | One candidate with three records, one retention entry with provenance, one cooldown, two audit events; exact fields in §7. |
 | SP-061..070, SP-095, SP-122, SP-127 | G6-AUDIT | Evidence and retention event provenance/digests from §§3 and 5; FIFO capacity=64 unless overridden. |
-| SP-071..078, SP-115..116 | G1000-STRESS | Exact initial graph, pair generator, step schedule, budgets, 20 replays and expected counters/digests in benchmark spec. |
-| SP-079..082, SP-098..100, SP-110..112, SP-120, SP-123..126 | G6-IDENTITY | G6 complete RegionMap; external topology mutation, map replacement, dual revisions, restore and existing Arc token behavior as defined in §§1, 2 and 7. |
+| SP-071..078, SP-115..116, SP-134..135 | G1000-STRESS | Exact initial graph, pair generator, step schedule, budgets, 20 replays and expected counters/digests in benchmark spec. |
+| SP-079..082, SP-098..100, SP-110..112, SP-120, SP-123..126, SP-133 | G6-IDENTITY | G6 complete RegionMap; external topology mutation, map replacement, dual revisions, restore and existing Arc token behavior as defined in §§1, 2 and 7. |
 | SP-083..086, SP-091..094, SP-117, SP-119 | G6-M06 | G6 with initialized STDP-only coordinator at step 10; exact trace removal/new generation-2 zero trace in §6. |
 | SP-101 | G1000-SPARSE | 1,000 neurons; provider supplies only the exact submitted directed candidate pairs; no all-pairs scan. |
 | SP-102 | G6-CANDIDATE | WeightBounds and delay boundary values; f64 nanoamp representation. |
 | SP-118..121 | G6-RETENTION | Exact cooldown, missing evidence, evaluation cadence and feedback-protection boundary steps in §5. |
 | SP-122 | G6-CANDIDATE | Three accepted formation evidence records; per-record digest plus sorted aggregate digest. |
 | SP-123..126 | G6-IDENTITY | Both revision counters, snapshot restore rebinding, ordinary topology overflow and existing identity token. |
-| SP-127 | G6-RETENTION | One RetentionEvidence per SynapseId/evaluation boundary, provider 2, unique episode ID, engine-computed digest; RetentionEvidenceAccepted and SynapsePruned events. |
+| SP-127, SP-129..130 | G6-RETENTION | One RetentionEvidence per SynapseId/evaluation boundary, provider 2, unique episode ID, engine-computed digest; RetentionEvidenceAccepted and SynapsePruned events. |
 
 ## 2. Pending-event cancellation fixture (G6-PENDING)
 
@@ -135,7 +135,7 @@ For pruning boundaries, advance the graph sequentially with drain_due to each ev
 - engine is created at graph step 0 and seeds existing synapses with first_observed_step=0; score 0 at step 200 increments consecutive-low count to 1; score 0 at step 250 increments it to 2 and permits pruning if the edge is old enough and unprotected.
 - score exactly equal to prune threshold is in the hysteresis band and does not increment; score exactly equal to keep threshold resets the low-window count.
 - Missing RetentionEvidence does not advance/reset the count or change last evidence provenance.
-- Feedback at step 100 with protection=500 protects through step 600 inclusive; step 601 is unprotected.
+- Feedback at step 100 with protection=500 protects through step 600 inclusive; step 601 is unprotected. The step-100 RetentionEvidence has predictive_utility=65,536 and protected=false; last_positive_feedback_step persists through a later neutral/missing record and is included in snapshot state. SP-121 overrides evaluation_window_steps=1 so both steps 600 and 601 are evaluation boundaries.
 - Prune at step 100 with cooldown=100 blocks the pair for steps 100..199 and permits regrowth at step 200.
 - Each accepted RetentionEvidence carries provider_id and episode_id; the engine computes its digest. RetentionEvidenceAccepted and SynapsePruned events preserve the provenance/digest.
 
