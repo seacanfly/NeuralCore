@@ -27,10 +27,11 @@
 - **M05-004** — COMPLETE / ACCEPTED / MERGED（PR #61 squash merge b02eee08a83837b05a284e48dd337e01cd3fe708; Implementation Gate and M05 Aggregate Gate ACCEPTED; exact-head Rust/Docs #51131486813/#51131486788 PASS; post-merge Rust/Docs/Backup #51132366042/#51132366337/#51132366210 PASS; backup artifact 17577114148 verified, clean-restored and docs validation PASS; 26 RSM tests and cross-platform benchmark PASS）
 - **M06-001** — COMPLETE / ACCEPTED / MERGED（Planning PR #62 merged at 104500b; Implementation Gate ACCEPTED; PR #63 squash-merged at 327d6e275e76b714b71babdeb57d242da101ca01; final-head Rust #51167370179 and Docs #51167370359 PASS; post-merge Rust #51326148705, Docs #51326148578 and Backup #51326148507 PASS; backup artifact 17659971286 verified/restored; 28 STDP integration tests, graph atomic-batch test and 9-fixture benchmark PASS on Ubuntu/Windows; closeout checkpoint workstreams/M06-001.md）
 - **M06-002** — COMPLETE / ACCEPTED / MERGED（PR #65；merge `7bc80723`；post-merge Rust/Docs/Backup #51342672717/#51342672589/#51342672549 PASS；checkpoint workstreams/M06-002.md）。
-- Latest completed checkpoint：workstreams/M06-003.md（M06-003 closeout）。Next active task：M07 structural-plasticity planning；建立新的 Task Brief／checkpoint／planning Gate 前，M07 不可視為可實作。
+- Latest completed checkpoint：workstreams/M06-003.md（M06-003 closeout）。Active checkpoint：workstreams/M07-Planning.md；Task Brief：tasks/M07-structural-plasticity-planning.md。M07 目前只做 planning，尚未授權實作。
 - Completed M05-001 checkpoint：workstreams/M05-001.md
 - Recovery policy：docs/AI_INTERRUPTION_RECOVERY.md
-- Completed M06-003 Task Brief：tasks/M06-003-homeostasis-composition-audit.md。M07 planning Task Brief／checkpoint 尚待建立。
+- Completed M06-003 Task Brief：tasks/M06-003-homeostasis-composition-audit.md。
+- **M07-Planning** — IN_PROGRESS（FR-006 structural-plasticity planning only；Task Brief tasks/M07-structural-plasticity-planning.md；唯一 checkpoint workstreams/M07-Planning.md；no production implementation authorized before accepted Planning Gate）。
 - Completed M05-002 Task Brief：tasks/M05-002-atomic-two-slot-store.md
 - M05-002 operation guide：docs/verification/M05-002-atomic-two-slot-store.md
 - M05-002 implementation report：docs/verification/M05-002-implementation-report-2026-12-21.md
@@ -161,7 +162,12 @@ Owner-reserved actions remain as defined in GOV-AUTONOMY-001: final-goal changes
 
 - M06-001 STDP: COMPLETE / ACCEPTED / MERGED (PR #63).
 - M06-002 Hebbian: COMPLETE / ACCEPTED / MERGED (PR #65 at 7bc80723); post-merge Rust #51342672717, Docs #51342672589 and Backup #51342672549 PASS. Detailed closeout: workstreams/M06-002.md.
-- M06-003 Homeostasis / rule composition / bounded event log: COMPLETE / ACCEPTED / MERGED on PR #71 at `a4dbae31`. HC-001..039 and full MB-001..009 matrix pass on Ubuntu/Windows; five deterministic digest families match. Implementation Verifier/Gate accepted with disclosed same-model/no-second-agent limitation. Post-merge Rust/Docs/Backup and independent backup restore pass. Task Brief tasks/M06-003-homeostasis-composition-audit.md; checkpoint workstreams/M06-003.md. Next: M07 structural-plasticity planning.
+- M06-003 Homeostasis / rule composition / bounded event log: COMPLETE / ACCEPTED / MERGED on PR #71 at `a4dbae31`. HC-001..039 and full MB-001..009 matrix pass on Ubuntu/Windows; five deterministic digest families match. Implementation Verifier/Gate accepted with disclosed same-model/no-second-agent limitation. Post-merge Rust/Docs/Backup and independent backup restore pass. Task Brief tasks/M06-003-homeostasis-composition-audit.md; checkpoint workstreams/M06-003.md.
+
+### M07 — Structural Plasticity Planning
+
+- M07-Planning: IN_PROGRESS; Task Brief `tasks/M07-structural-plasticity-planning.md`; unique checkpoint `workstreams/M07-Planning.md`.
+- Planning only. No M07 implementation branch or production source changes are authorized before the Planning Gate is ACCEPTED.
 
 ### M04-001 — Selective sparse activation
 
