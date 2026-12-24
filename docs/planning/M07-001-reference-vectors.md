@@ -156,11 +156,11 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-052 | Multiple free slots and additions | Allocated IDs follow deterministic allocator order |
 | SP-053 | Direct v1/v2/v3 decode and migration to v4 | Exact migration IDs; v1 writer and v1→v2→v3 intermediate bytes preserved; v3→v4 writes structural=None |
 | SP-054 | v4 snapshot with structural state None | Explicit null round-trips; no implicit enabled engine or defaults |
-| SP-055 | v4 mid-window candidate, four retention entries, cooldown and audit | Exact round-trip; two independent restore copies replay identically |
+| SP-055 | v4 mid-window candidate, four retention entries, empty cooldown map and audit | Exact round-trip; two independent restore copies replay identically |
 | SP-056 | Candidate count exceeds SnapshotLimits | M07 candidate-count error before typed allocation |
 | SP-057 | Nested per-candidate and total evidence exceed limits | Correct first resource error before typed allocation |
 | SP-058 | Structural audit event count exceeds limit | M07 audit-count error before typed allocation |
-| SP-059 | Region map and both region-budget maps exceed limit | Independent preflight counters and fixed error precedence |
+| SP-059 | Region map and both region-budget maps exceed limit | Exact three M07 region-map resource labels; independent preflight and fixed error precedence |
 | SP-060 | SnapshotStore round-trip after SP-026 structural commit | v4 state restores; failed inactive-slot replace preserves prior generation |
 | SP-061 | Cross-kind audit event order | Formation records, retention records, candidate decisions, prunes, then creates in exact sequence |
 | SP-062 | Stable numeric reason/event codes | All reason codes1..46 and event-kind codes0..11 round-trip; unknown codes reject |
@@ -273,3 +273,6 @@ The canonical input/state/action oracles are in M07-001-canonical-fixtures.md §
 ## Exact structural audit oracle status — SP-061..SP-066
 
 Canonical inputs and state oracles are in M07-001-canonical-fixtures.md §18. SP-061 pins cross-kind event sequence; SP-062 pins all explicit numeric reason/event codes; SP-063 pins FIFO eviction only after whole-batch capacity admission and atomic rejection when the batch exceeds capacity; SP-064 pins sequence overflow; SP-065 proves dropped-counter overflow unreachable under the valid snapshot invariant; SP-066 pins M06 report aggregation from current-step appended events only. These remain proposed, not executable tests.
+
+
+SP-067..SP-070 now have exact proposed fixture/action/result/state coverage in canonical-fixtures.md §19. M06 FIFO behavior is source-grounded; M07 event wire/serde and audit export/replay remain proposed until implementation.

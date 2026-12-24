@@ -183,3 +183,12 @@ The unique planning checkpoint is workstreams/M07-001.md. On interruption, re-fe
 - Found and documented an invariant implication: because valid snapshots require dropped_event_count = next_event_sequence - 1 - audit_events.len(), a valid state cannot reach DropCounterOverflow before SequenceOverflow. Code43 remains defensive-only for corrupted in-memory state; SP-065 pins the arithmetic and malformed-snapshot rejection.
 - Source-grounded M06 report fixture uses PlasticityStepReport.appended_events only; historical M06 event-log entries are not re-counted or duplicated in M07 structural audit.
 - No source, tests, Cargo or runtime behavior changes. All vectors remain proposed and unexecuted; PV-45 remains open.
+
+
+## 2026-12-25 progress — SP-067..SP-070 M06 aggregation and audit replay
+
+- Source-inspected src/plasticity/event_log.rs and src/plasticity/coordinator.rs on main. Confirmed append_batch sorts by (LearningRule, SynapseId), returns the complete appended batch, then evicts oldest records from the bounded FIFO; PlasticityStepReport.appended_events carries that complete batch.
+- Added canonical-fixtures §19 with SP-067 combined-rule potentiation/depression aggregation, SP-068 M06 FIFO eviction without loss of current-step counts, SP-069 exact StructuralEvent field/wire preservation, and SP-070 20-run audit export/import/replay equality.
+- Tightened SP-055 naming to reflect its actually empty cooldown map; fixed SP-057's per-candidate evidence resource label; SP-059 now names all three exact region-map resource labels.
+- Made audit wire widths explicit in ADR-024 and benchmark digest schema: event kind u8, reason code u16, IDs as slot/generation u32 pairs, revisions u128, digest32, cancellation count u32, and one-byte Option tags. This removes ambiguity in future serialization and cross-platform digest implementations.
+- No source, tests, Cargo or runtime behavior changes. SP-067..SP-070 remain proposed/unexecuted; PV-45 remains open. PV-47/PV-50 remain open pending independent charge validation and allocation-focused implementation tests.
