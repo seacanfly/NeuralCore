@@ -34,6 +34,8 @@ This guide is for read-only verification of the proposed M07 structural-plastici
 - [ ] Self-loop and cycle policies preserve M03 compatibility by explicit defaults; any rejection traversal has a deterministic work budget.
 - [ ] STDP trace cleanup on pruning, zero-trace initialization on growth, historical M06 event-log retention and generation reuse are specified.
 - [ ] Structural commit is blocked/retryable while activation continuation leases are outstanding.
+- [ ] process_boundary requires step==graph.current_step() and rejects mismatch before any M07/audit/graph changes.
+- [ ] Empty topology delta skips GraphStructuralBatch and M06 trace staging; both graph revisions and trace IDs remain unchanged.
 - [ ] Growth/potentiation/depression/pruning counts have reason codes and do not duplicate M06 weight-event records.
 - [ ] NFR-007 trace completeness: structural events include per-record provider/episode provenance, aggregate evidence digests, both graph revisions, monotonic sequence, step, affected IDs, reason codes and cancellation counts; one boundary's full event batch fits the FIFO capacity; bounded export/replay is deterministic.
 - [ ] Snapshot v4 resource ceilings include candidate/evidence and structural audit arrays, with preflight before allocation.
