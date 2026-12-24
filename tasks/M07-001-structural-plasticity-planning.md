@@ -1,0 +1,95 @@
+# M07-001 — Structural Plasticity Planning and Acceptance Contract
+
+- Status: PLANNING / NOT FROZEN
+- Milestone: M07 / V0.7
+- Depends on: M06 COMPLETE / ACCEPTED / MERGED
+- Planning branch: plan/M07-structural-plasticity
+- Implementation is explicitly NOT authorized by this planning brief until a separate Planning Gate is ACCEPTED.
+- Primary requirements: FR-006, FTS-003; relevant NFR-001/002/003/005/006/008.
+
+## 1. Objective
+
+Define and verify a bounded, deterministic structural-plasticity capability that can create and remove directed synapses from explicit evidence while preserving graph identity, pending-event semantics, atomicity, persistence compatibility, and hard capacity limits.
+
+M07 must not equate edge count or weight growth with learning success. Structural changes are candidate operations whose evidence, policy decision, budget impact and final result are auditable.
+
+## 2. Accepted upstream baseline
+
+- M03 SparseGraph owns generation-safe NeuronId/SynapseId, directed sparse adjacency, one edge per ordered pair, self-edge support, deterministic event scheduling and cancellation on deletion.
+- M05 owns versioned graph snapshots, migration and durable persistence.
+- M06-001..003 provide STDP, Hebbian, fixed-population homeostasis, bounded learning event log and deterministic composition on fixed topology.
+- M06-003 deliberately does not create or prune topology. Its event log records weight changes, not sufficient evidence by itself to infer that a new edge should exist.
+- Current graph mutation APIs add/remove entities individually; there is not yet a public all-or-nothing structural batch API.
+- The graph has no built-in region/group membership metadata. Any regional budget must define an explicit source of region membership rather than assume one exists.
+
+## 3. Planning questions that must be resolved before implementation
+
+1. Candidate evidence: compare repeated pairwise activity, eligibility evidence, prediction improvement, externally supplied task feedback, and combinations. A single co-activation must never permanently create an edge. Specify evidence provenance, confidence, decay, time window, and deterministic aggregation.
+2. Candidate lifecycle: define deduplication, cooldown, expiry, re-evaluation and whether candidate state is bounded/persisted.
+3. New-edge initialization: define explicit polarity, initial weight, delay, and whether these are policy outputs or caller-supplied validated fields. Do not infer polarity or semantic relation from raw co-activity.
+4. Budgets: define global synapse cap, per-neuron in/out degree caps, and regional quotas. Since SparseGraph has no region model, decide whether region membership is an immutable caller-supplied mapping, a new graph-domain feature, or deferred with an explicit requirement change proposal.
+5. Pruning: define a multi-signal retention score and grace period. Avoid deleting an edge solely because it had one inactive interval. Define protected edges, minimum age, hysteresis, and tie-breaking.
+6. Batch transaction: define a deterministic structural command plan, complete preflight, allocator reservation/rollback, atomic application and failure semantics. No adjacency mutation while iterating a live adjacency view.
+7. Pending events: preserve ADR-015 semantics. Removing a synapse must cancel its pending events and report them; an update must not rewrite already scheduled payloads.
+8. Concurrent continuations: determine the safe graph boundary for structural commit and how active activation continuations are rejected or drained.
+9. Persistence: decide how candidate/pruning policy state and structural event log are snapshotted. Assess SnapshotCodec v4 and explicit v1→v2→v3→v4 migration while preserving historical v1 bytes.
+10. Audit: define typed bounded structural events and counters for growth, potentiation, depression, pruning, rejection and budget denial, with reason codes.
+11. Scale and false connections: operationalize 100,000 structural updates, 20-run deterministic topology hashes, and false-connection measurement with a frozen labelled fixture.
+
+## 4. Mandatory planning deliverables
+
+- Proposed ADR (candidate evidence, policy, budgets, pruning, transaction and compatibility).
+- Frozen reference-vector inventory and deterministic fixture-generation contract.
+- Planning verifier report and Planning Gate decision.
+- Self-contained planning audit/runbook with exact future implementation acceptance criteria.
+- Updated requirement traceability and Catalog only when the Planning Gate is accepted.
+- Explicit dependency/parallelism decision and rollback strategy.
+
+## 5. Frozen upstream acceptance requirements (must not be weakened)
+
+The current M07 roadmap contract requires:
+- controlled candidates create only after their evidence threshold; below-threshold candidates are rejected;
+- low-value test connections decay and are pruned only after a grace period; useful connections survive a single inactive window;
+- at least 100,000 structural updates with every budget and degree cap respected at all times;
+- no duplicate edge, dangling reference or stale-ID alias;
+- 20 fixed-seed replays produce identical topology hashes and statistics;
+- high-co-occurrence but no-predictive-value distractors do not cause unbounded edge growth; report false-connection rate;
+- growth, potentiation, depression and pruning are separately counted with reason codes.
+
+The planning process may clarify measurable definitions and add stricter safeguards, but may not remove these outcomes.
+
+## 6. Planning test inventory (not yet frozen)
+
+Candidate vector families to define:
+- SP-CFG: invalid policy, budget arithmetic, threshold and cooldown configuration.
+- SP-EVD: repeated evidence accumulation, one-shot evidence rejection, decay, expiry, provenance and conflicting evidence.
+- SP-GRW: deterministic candidate ordering, duplicate candidate collapse, degree/global/regional budget boundaries and ID allocation.
+- SP-PRN: grace period, hysteresis, protected edges, rare-use retention and deterministic ties.
+- SP-TXN: atomic success/failure, stale endpoints, duplicate edge, allocator exhaustion, rollback and pending-event cancellation.
+- SP-SNP: snapshot/restore mid-candidate-window, schema migration, event-log retention and bounded preflight.
+- SP-DET: 20 replay hashes and cross-platform equality.
+- SP-STRESS: 100,000 attempted/committed updates, hard-budget invariants, bounded candidate queues and false-connection fixtures.
+
+Names, expected values, fixtures and thresholds are deliberately NOT frozen in this brief.
+
+## 7. Non-goals and safety boundaries
+
+- No natural-language semantic fact generation from co-activity.
+- No claim that a new edge is a true relation or causal link.
+- No unbounded graph growth, hidden auto-allocation or unbounded candidate queues.
+- No mutation of frozen M03/M05/M06 behavior or historical snapshot bytes.
+- No new neuron/assembly creation unless an explicit dependency and requirement analysis shows it belongs in M07; otherwise leave it for the concept/assembly workstream.
+- No production implementation before Planning Gate ACCEPTED.
+
+## 8. Exit criteria for the Planning Gate
+
+- Every question in §3 has a documented decision or explicit deferred scope with traceability.
+- ADR, vector inventory, deterministic generator, failure semantics, budgets and compatibility plan agree.
+- Every upstream M07 acceptance criterion maps to one or more named executable tests/fixtures.
+- Planning verifier and Gate review pass with any same-model/no-second-agent limitation explicitly disclosed.
+- Exact-head Rust CI and Documentation CI pass on Ubuntu and Windows.
+- Planning PR merged; only then create the implementation branch from current main.
+
+## 9. Recovery
+
+The unique planning checkpoint is workstreams/M07-001.md. On interruption, re-fetch live main, branch, PR, CI and checkpoint before acting. Do not infer local owner state.
