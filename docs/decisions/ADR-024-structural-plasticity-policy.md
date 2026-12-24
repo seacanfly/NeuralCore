@@ -189,6 +189,7 @@ The following API shape is recommended so the implementation and SP vectors have
 - `PendingSynapseAddition`: source/target NeuronId, SynapsePolarity, initial weight converted from Q16.16 and delay_steps. `GraphStructuralBatch`: expected graph revision, sorted removals and sorted additions. `GraphStructuralBatchReport`: added pair→SynapseId mappings, removed IDs, cancelled events and before/after revisions.
 - `StructuralPlasticityCoordinator::process_boundary(&mut self, graph: &mut SparseGraph, plasticity: Option<&mut PlasticityCoordinator>, step: SimStep, plasticity_report: Option<&PlasticityStepReport>, evidence: &[StructuralEvidenceRecord], retention: &[RetentionEvidence]) -> Result<StructuralStepReport, StructuralPlasticityError>`.
 - `SparseGraph::apply_structural_batch(&mut self, batch: GraphStructuralBatch) -> Result<GraphStructuralBatchReport, GraphError>` and `PlasticityCoordinator::stage_topology_reconciliation(&self, removed_ids, added_ids) -> Result<PlasticityCoordinator, PlasticityCoordinatorError>` are crate-internal. All fallible validation and staged state preparation precede graph commit; post-commit coordinator/engine state installation is infallible move/assignment.
+- `PlasticityCoordinator::selected_weight_bounds() -> Option<WeightBounds>` returns the active weight-changing rule interval: STDP-only or Hebbian-only uses that engine's configured interval; Combined returns [0,w_max] after existing compatibility validation; Homeostasis-only returns None.
 
 **Proposed validation invariants:**
 
