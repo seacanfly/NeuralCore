@@ -291,7 +291,9 @@ The independent per-array ceilings in §17 remain hard rejection limits; they do
 
 Add one authoritative SnapshotLimits.max_snapshot_working_set_bytes with a hard maximum/default of 1 GiB. The value is a deterministic admission budget for one encode/decode/recovery operation. Decode counts the retained encoded payload once. Current encode_envelope retains the serialized payload Vec while allocating and filling a second final envelope Vec, so encode must reserve two maximum payload buffers unless implementation is changed to produce the envelope in one allocation. The aggregate charge is:
 
-decode_working_set_charge = payload_bytes + 65,536 + Σ(count_i × charge_i) + Σ(string_utf8_bytes + 64 × string_count)\nencode_working_set_charge = 2 × max_payload_bytes + 65,536 + Σ(count_i × charge_i) + Σ(string_utf8_bytes + 64 × string_count)
+decode_working_set_charge = payload_bytes + 65,536 + Σ(count_i × charge_i) + Σ(string_utf8_bytes + 64 × string_count)
+
+encode_working_set_charge = 2 × max_payload_bytes + 65,536 + Σ(count_i × charge_i) + Σ(string_utf8_bytes + 64 × string_count)
 
 All additions and multiplications use checked u128 arithmetic; conversion to the configured budget type occurs only after the total is complete. Reject when the charge is strictly greater than the configured budget; equality is accepted. The 65,536-byte fixed reserve covers top-level DTOs, collection roots and bounded fixed bookkeeping. This is a platform-independent policy charge, not a claim about exact allocator RSS; each per-entry charge intentionally includes DTO storage, the simultaneously rebuilt runtime representation/indexes and conservative collection-node/allocator overhead. The implementation must preserve the stated charge model and add allocation-focused regression tests before this proposal can be accepted.
 
