@@ -125,3 +125,11 @@ The unique planning checkpoint is workstreams/M07-001.md. On interruption, re-fe
 
 - Canonical-fixtures §12-13 now expands SP-007..SP-018 with exact G6 input records, confidence-adjusted Q16.16 scores, duplicate/conflict behavior, value-evidence rejection, TTL/window boundaries, overflow rollback, confidence rejection and deterministic candidate eviction. ADR §18 extends evidence sort order with source/target tie-breaks and specifies exact-duplicate audit idempotence.
 - Literal SHA-256 golden outputs remain deferred until the first accepted implementation as specified by the benchmark contract; PV-45 remains open for SP-019..SP-144 exact oracles and digest-family coverage.
+
+
+## 2026-12-25 progress — growth-budget vectors SP-019..SP-026
+
+- Exact-head Rust CI #51652025714 and Documentation CI #51652025776 both completed SUCCESS on f105fccd5fea8b501fa99a284b671a879f56beb4 (Ubuntu and Windows jobs).
+- Added canonical-fixtures §14 with exact SP-019..SP-026 inputs and state oracles: fixed population at cap; invalid overfull region map; source out-degree, target in-degree and global-synapse denials; same-region versus cross-region quota charging; and atomic prune-plus-grow evaluated against final projected capacity.
+- ADR-024 §17.1 proposes that a qualified candidate denied by a temporary topology budget remains bounded with its evidence/proposal, increments budget_denial_count (not candidate_rejection_count), emits BudgetDenied and retries at the next boundary until admission or TTL expiry. SP-021..SP-023 exercise this lifecycle.
+- Additions remain documentary proposals. No source/tests/Cargo/runtime changes; PV-45 and Planning Gate remain open. No merge or implementation authorization.
