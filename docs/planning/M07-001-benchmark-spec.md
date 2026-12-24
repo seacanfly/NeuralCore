@@ -123,3 +123,8 @@ The eight vectors are deterministic correctness gates, not throughput claims. SP
 ## SP-111..SP-118 correctness linkage
 
 These vectors do not add another large-scale workload. SP-111/112 are small G6 topology-binding and revision-overflow correctness probes in canonical-fixtures §25. SP-113 reuses the exact v4 byte/array preflight probe (SP-087); SP-114 uses the two-slot corrupt-primary fallback case in canonical-fixtures §25, while SP-060 remains the separate before-replace save-failure control; SP-115/116 reuse the exact G1000-STRESS 100,000-operation schedule and G4000-CLASSIFICATION confusion-matrix denominators; SP-117 reuses the SP-144 staged M06 topology-reconciliation failure/success fixture; SP-118 reuses the step100/199/200 cooldown boundary. Wall-clock and RSS remain informational; no new performance threshold is introduced. All remain proposed documentary oracles until the Planning Gate is accepted and implementation tests exist.
+
+
+## SP-119..SP-126 correctness linkage
+
+These cases add no benchmark workload or performance threshold. SP-119/120/121/122/123/125 are deterministic G6 lifecycle, boundary and audit correctness probes; SP-124/126 reuse the existing SnapshotCodec v4 restore and graph-identity audit paths. Their full inputs, expected state transitions and rejection snapshots are in canonical-fixtures §26. Runtime, RSS and allocation measurements remain informational only; all vectors are proposed until the Planning Gate is accepted and implementation tests exist.
