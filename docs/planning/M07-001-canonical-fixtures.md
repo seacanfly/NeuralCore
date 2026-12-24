@@ -531,3 +531,63 @@ Use WeightBounds { min_na: 0.0, max_na: 1.0 }, max_delay_steps=1,000, and the G6
 Expected: accepted endpoints pass; every invalid proposal/config rejects before graph/allocator/revision/M06/M07 mutation. Negative zero is rejected distinctly from positive zero. When an M06 weight-changing rule is active, M07 and M06 weight intervals must match by to_bits() for both bounds; the one-bit mismatch rejects, exact bitwise match passes. Proposal equality for an already-fixed candidate also compares initial_weight_na.to_bits(), not approximate numeric equality.
 
 SP-095..SP-102 remain proposed and unexecuted. They extend the canonical audit schema, proposal/config validation, region-map integrity, bounded cycle traversal, retention evidence validation and sparse-provider contract; they do not authorize source implementation or freeze ADR-024.
+
+
+
+## 24. Fixed-point evidence, retention cadence and sparse RegionMap vectors SP-103..SP-110 (proposed)
+
+These are exact documentary acceptance oracles governed by ADR-024's deterministic arithmetic and region-map rules. They are not executable tests or accepted/frozen behavior. Unless overridden, use the canonical IDs, config and evidence fixtures from §§1A, 3 and 5. Arithmetic is raw integer arithmetic; do not use floating-point approximations for Q16.16 results.
+
+### SP-103 — signed confidence adjustment truncates toward zero
+
+Evaluate the ADR-024 confidence adjustment independently for:
+- score.raw=32,768, confidence_bp=5,000: checked i128 product 163,840,000 divided by 10,000 gives +16,384.
+- score.raw=-32,769, confidence_bp=5,000: product -163,845,000 divided by 10,000 truncates toward zero to -16,384 (not floor -16,385).
+- score.raw=65,536, confidence_bp=10,000: +65,536; score.raw=-65,536, confidence_bp=10,000: -65,536.
+- Invalid confidence_bp=10,001 rejects as InvalidEvidence/InvalidConfig according to the input boundary; no state or audit mutation.
+
+Expected: exact signed outputs above; checked i128 intermediate and checked i64 conversion; no rounding-to-nearest, floor division or platform-dependent float path. The positive fixture and negative arithmetic fixture are separate so kind-sign validation does not obscure the arithmetic primitive.
+
+### SP-104 — Q16.16 decay exponentiation by squaring
+
+Use decay_factor_q16.raw=32,768, decay_window_steps=1, and one confidence-adjusted contribution input.raw=32,768. At age 3, exponent=floor(3/1)=3; pow_q16(32,768,3) is exactly 8,192 and mul_q16(32,768,8,192) is exactly 4,096. Additional controls: exponent 0 returns Q16.16 one (65,536); exponent 1 returns 32,768; exponent 2 returns 16,384; exponent 4 returns 4,096 and input 65,536 decayed by exponent 3 returns 8,192.
+
+Expected: every intermediate multiplication uses checked i128 and truncation toward zero; exponentiation-by-squaring yields the listed exact values on Windows and Linux. Age 99 with decay_window_steps=100 has exponent 0; age 100 has exponent 1. No decay is applied per raw simulation step inside a decay window.
+
+### SP-105 — inclusive evidence window and independent candidate TTL
+
+Use an isolated G6-CANDIDATE N0→N5 candidate with evidence_window_steps=5, candidate_ttl_steps=8, decay_window_steps=1, and current step 10. For active-window qualification, evidence at observed_step 6 is included (lower bound 10-(5-1)=6); observed_step 5 is excluded. Give the in-window set the exact minimum distinct provider-scoped episodes and positive corroboration so it qualifies; then replace only the boundary record's observed_step with 5 and verify the distinct-episode threshold is not met. Separately test retention/expiry: a candidate whose last_evidence_step=2 has age 8 and remains stored at step 10; one whose last_evidence_step=1 has age 9 and expires before any new evidence at step 10 is applied.
+
+Expected: evidence-window membership is inclusive at the lower bound; TTL retains age exactly equal to 8 and expires only when age > 8. TTL controls candidate lifetime, not qualification-window membership. Expiration precedes processing newly submitted records and emits CandidateExpired with the pre-expiry complete evidence-set digest; a new record for the same pair starts a fresh candidate.
+
+### SP-106 — provider-scoped episode identity and deduplication
+
+Use N0→N5 at step 10. Submit three otherwise valid evidence records: (provider=1,episode=7,RepeatedAssociation), (provider=2,episode=7,RepeatedAssociation), and (provider=1,episode=8,PredictiveImprovement) with the canonical positive proposal on the final record. All have confidence 5,000bp and positive raw scores chosen so the aggregate reaches 65,536.
+
+Expected: distinct episode count is 3 because identity is (provider_id,episode_id); same numeric episode ID from two providers is not collapsed. Control A uses provider1/episode7 for both RepeatedAssociation and PredictiveImprovement plus provider1/episode8; it counts only two distinct episodes and does not qualify. Control B repeats an identical deduplication key and identical normalized fields; the duplicate is idempotently ignored with no second EvidenceAccepted event. Control C repeats the same key with a changed score, confidence, observed step, proposal or other normalized field; return DuplicateEvidence and reject the entire boundary without candidate/audit/graph changes. Sorting is (observed_step,provider_id,episode_id,kind,source,target) and does not redefine provider-scoped episode identity.
+
+### SP-107 — exact weighted retention score and negative penalty
+
+Use positive weights (32,768,16,384,16,384), normalized signals (weight=65,536,activity=32,768,predictive_utility=65,536), negative penalty weight 32,768, and negative_feedback 32,768. Exact positive subtotal is 32,768 + 8,192 + 16,384 = 57,344; exact penalty is 16,384; final score is 40,960.
+
+Expected: raw i128 products/sums, each division truncating toward zero, then clamp to [0,65,536]. Controls: all-zero signals produce 0; all-positive signals at 65,536 with weights summing 65,536 and zero negative feedback produce 65,536; penalty greater than positive subtotal clamps to 0. No float conversion or per-term premature clamping is permitted.
+
+### SP-108 — missing and duplicate retention evidence semantics
+
+Use G6-RETENTION at a valid evaluation boundary (step=50, evaluation_window_steps=50) with one seeded retention entry per S0..S3. Case A supplies no RetentionEvidence. Case B supplies one valid record for S0 and omits S1..S3. Case C supplies two records for S0 with distinct provider/episode values in the same boundary. Case D supplies exactly one record per live SynapseId.
+
+Expected: A and B do not synthesize zero-valued evidence; missing synapse records do not advance/reset their below-threshold counters, last_observed_step, last_used_step or provenance and cannot trigger pruning. C rejects the complete retention batch as duplicate SynapseId before any retention/audit mutation, even if the two records have different provider/episode identities. D accepts exactly one per live SynapseId, updates the accepted entries and emits RetentionEvidenceAccepted with provider, episode and engine-computed digest. Snapshot/restore preserves accepted provenance and digest; callers cannot supply the digest.
+
+### SP-109 — evaluation cadence and pruning hysteresis
+
+Use G6-RETENTION with evaluation_window_steps=4, prune_threshold=16,384, keep_threshold=32,768, grace_windows=2, min_age_steps=0, and no feedback protection. Advance graph sequentially from step 0. At step 7 submit no retention slice: no evaluation occurs. At step 8 submit one record per live SynapseId with score 0; each below-threshold count becomes 1. At step 12 submit score 16,384 exactly; the count remains 1 because the prune threshold is included in the middle band. At step 16 submit score 32,767; count remains 1. At step 20 submit score 32,768; count resets to 0. At step 24 submit score 16,383; count becomes 1. At step 28 submit score 0; count becomes 2 and is now eligible for pruning subject to other protections/budgets.
+
+Expected: step 7 does not update; steps divisible by 4 evaluate exactly once; between-boundary calls cannot consume a non-empty retention slice; score < prune increments, [prune,keep) preserves, and >= keep resets. No skipped or duplicate evaluation increments occur. The last step's prune eligibility does not waive age, positive-feedback protection, cooldown, degree, region or per-step prune caps.
+
+### SP-110 — sparse complete RegionMap exact coverage
+
+Use G6 with six live neurons and RegionMap {N0,N1,N2→A; N3,N4,N5→B}. Case A supplies exactly this complete map and exact quota-map keys {A,B}; construction/rebind succeeds. Case B removes N5 while retaining only live keys; map length is five and rejects. Case C replaces N5 with stale NeuronId(slot=99,generation=1) while keeping map length six; graph lookup rejects the stale key. Case D supplies a complete live-neuron map but omits B or adds an unconfigured region key to either region quota map; exact quota-key validation rejects.
+
+Expected: validate each supplied neuron key with live graph lookup and require region_map.len()==graph.stats().neuron_count; because BTreeMap keys are unique, these checks prove complete coverage without enumerating possible neuron pairs or building a dense table. Both quota maps must have exactly the configured live-region keys. Every rejection occurs before engine state installation, retention seeding, candidate clearing or audit emission. Valid explicit RegionMap replacement additionally requires a safe boundary and strictly increasing policy_version; it clears candidates/cooldowns and re-seeds retention state for all live synapses at the replacement step as specified in ADR-024.
+
+SP-103..SP-110 remain proposed and unexecuted. They pin integer rounding, decay, window/TTL semantics, provider identity, exact retention arithmetic/cadence and sparse map validation; they do not authorize source implementation or freeze ADR-024.
