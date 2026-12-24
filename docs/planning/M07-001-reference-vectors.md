@@ -91,7 +91,7 @@ All values below are proposed deterministic fixture values. Production configura
 - Pending-event fixture: three pruned edges, eight queued events, four matching cancellations; one queue traversal, four ordered cancellation records, four unrelated events preserved.
 - Event-log fixture: capacity=4; appending six events retains the last four in FIFO order, sequence reaches 6 and dropped_count=2. Sequence or drop-counter overflow rejects the structural batch without committing it. Maximum cycle visits=6; region-map entries=6.
 - STDP fixture: initialized/enabled at last_processed_step=10 with two live synapses. Prune one and add one (allowing staged allocator slot reuse with generation increment); remove only the old trace and immediately add the new ID's zero trace at step 10. Snapshot/restore before the next STDP call must succeed.
-- Stress fixture: at least 100,000 successful committed topology operations (50,000 growth + 50,000 prune) under fixed caps; report attempted/accepted/rejected candidate decisions separately. Repeat the full fixture 20 times from identical initial state and require identical topology, allocator, pending-event, audit and counter digests. Negative high-coactivity/no-predictive-value fixture must accept zero edges; positive controls must demonstrate qualified growth. Peak RSS target for the canonical stress fixture is at most 512 MiB.
+- Stress fixture: at least 100,000 successful committed topology operations (50,000 growth + 50,000 prune) under fixed caps; report attempted/accepted/rejected candidate decisions separately. Repeat the full fixture 20 times from identical initial state and require identical topology, allocator, pending-event, audit and counter digests. Negative high-coactivity/no-predictive-value fixture must accept zero edges; positive controls must demonstrate qualified growth. Peak RSS is recorded and compared across runs; no hardware-independent RSS SLA is imposed. Hard memory bounds come from explicit candidate, evidence, audit and snapshot payload limits.
 
 ## Provisional expected outcomes by canonical vector ID
 
@@ -173,7 +173,7 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-074 | Qualified positive evidence | At least one expected edge forms |
 | SP-075 | Candidate capacity exceeded | Deterministic eviction; bounded memory |
 | SP-076 | High-degree/cycle-rejection fixture | Cycle traversal obeys visit budget; budget exhaustion fails closed |
-| SP-077 | Maximum candidate/event workload | Peak RSS remains at or below 512 MiB for the canonical stress fixture |
+| SP-077 | Maximum candidate/event workload | Candidate/evidence/audit/snapshot resource limits are never exceeded; peak RSS is recorded as informational data |
 | SP-078 | Repeated growth/prune cycles | No unbounded topology or candidate growth |
 | SP-079 | Region mapping covers all live neurons exactly once | Accepted when global/per-region caps pass |
 | SP-080 | Stale or incomplete region map / external neuron mutation | Structural update rejected until a new policy map is installed |
