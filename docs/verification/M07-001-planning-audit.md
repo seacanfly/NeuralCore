@@ -1,0 +1,37 @@
+# M07-001 Planning Gate Audit Guide
+
+- Status: DRAFT / PLANNING ONLY
+- Task: tasks/M07-001-structural-plasticity-planning.md
+- Checkpoint: workstreams/M07-001.md
+
+## 1. Purpose
+
+This guide is for read-only verification of the proposed M07 structural-plasticity contract. It does not authorize source implementation. The Planning Gate may accept only when every M07 roadmap requirement maps to a frozen decision, vector and future implementation test.
+
+## 2. Required review inputs
+
+1. 19_MILESTONE_EXECUTION_SPEC.md §M07.
+2. 23_REQUIREMENTS_TRACEABILITY_MATRIX.md FR-006 and FTS-003, plus relevant NFR rows.
+3. docs/decisions/ADR-015-sparse-graph-and-event-semantics.md.
+4. docs/decisions/ADR-017-versioned-snapshots-and-atomic-commit.md and ADR-019.
+5. M06-001..003 ADRs, tests and public interfaces.
+6. src/graph/sparse.rs, src/graph/ids.rs, src/graph/snapshot.rs, and src/persistence/snapshot.rs.
+
+## 3. Planning acceptance checklist
+
+- [ ] Candidate evidence API, provenance, time window, decay, threshold, expiry and contradictory evidence are specified.
+- [ ] Single co-activation cannot create a permanent edge; negative controls and false-connection denominator are frozen.
+- [ ] Edge polarity, initial weight, delay, duplicate handling and cooldown are specified.
+- [ ] Global, per-neuron and regional budget ownership is explicit; region membership is not assumed.
+- [ ] Pruning score, grace period, hysteresis, protection and deterministic tie-break are specified.
+- [ ] Structural command ordering, complete preflight, allocator handling, atomicity and rollback are specified.
+- [ ] Pending-event cancellation and active-continuation commit boundary preserve ADR-015 semantics.
+- [ ] Bounded candidate state and bounded structural audit schema are specified.
+- [ ] Snapshot schema evolution and explicit v1→v2→v3→v4 migration are specified without changing historical v1 bytes.
+- [ ] 100,000-update stress definition, 20 replay topology hashes and cross-platform determinism are operationalized.
+- [ ] Every FR-006/FTS-003 criterion maps to named vectors/tests.
+- [ ] Planning Verifier and Planning Gate report all limitations and exact-head CI evidence.
+
+## 4. Exit
+
+Planning Gate remains NOT ACCEPTED until all checklist items have frozen evidence and the exact planning PR head passes Documentation and Rust CI on Ubuntu and Windows. No Owner manual test is needed for this planning-only review.
