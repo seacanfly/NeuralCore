@@ -237,3 +237,5 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - M07 planning artifacts (draft): Proposed ADR-024, SP-001..SP-078 vector inventory, benchmark protocol, options inventory and Planning Gate audit guide are committed on plan/M07-structural-plasticity-v2; none is accepted/frozen and no source implementation is authorized.
 
 - PR #72 post-merge backup artifact 17775525636 for main commit 5f44e1b68ef651188bcf3da5c49b98db6e22f622: ZIP digest `sha256:53d6d01e0e03e38174df39449f93f174464404efc19a50773a7eb4ba3ddab5f5`; bundle SHA-256 `75d6dbeb182a93a788fdc2cda240c5789ec00dd4841ca9833da310ecaa898228`; checksum, bundle verify, clean restore and docs validation PASS. Post-merge Rust CI #51602438214 also PASS on Ubuntu / Windows.
+
+- **M07-001** — IN_PROGRESS（Structural Plasticity Planning only; PR #73 DRAFT; Proposed ADR-024 and SP-001..SP-078 are NOT ACCEPTED / NOT FROZEN; no implementation authorized; checkpoint workstreams/M07-001.md）
