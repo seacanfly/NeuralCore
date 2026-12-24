@@ -1,7 +1,7 @@
 # M07-001 Requirement-to-Vector and Future Test Traceability — Proposed
 
 - Status: PROPOSED / NOT FROZEN; planning-only.
-- Canonical vector inventory: `docs/planning/M07-001-reference-vectors.md`, SP-001..SP-127.
+- Canonical vector inventory: `docs/planning/M07-001-reference-vectors.md`, SP-001..SP-127. Canonical small-graph and boundary fixtures: `docs/planning/M07-001-canonical-fixtures.md`.
 - This matrix is the sole proposed mapping from governing requirements to vector families and future executable test names. A Planning Gate must verify every vector is mapped and every requirement is covered.
 
 ## 1. Governing requirement mapping
@@ -16,7 +16,7 @@
 | NFR-005 | Windows/Linux build and platform-neutral persistence | SP-053..060, SP-069..072, SP-087..095, SP-103..104, SP-113..115, SP-119, SP-124..126 | `structural_snapshot_cross_platform`, `structural_replay_cross_platform` |
 | NFR-006 | Versioned contracts/schema, documented API and low coupling | SP-053..060, SP-069..070, SP-087..088, SP-093..095, SP-117, SP-119..120, SP-124..126 | `structural_public_contracts`, `structural_snapshot_v4_migration`, `structural_module_boundary` |
 | NFR-007 | Input-to-output provenance, module/generation/state revision traceability | SP-061..070, SP-083..095, SP-111..112, SP-116..117, SP-120..SP-127 | `structural_audit_trace_completeness`, `structural_generation_trace`, `structural_revision_trace` |
-| NFR-008 | Fixed-seed, ordered, reproducible state/topology hashes | SP-018, SP-034, SP-047, SP-052, SP-069..072, SP-078, SP-082, SP-088..095, SP-103..106, SP-109, SP-115..126 | `structural_deterministic_replay`, `structural_canonical_digest` |
+| NFR-008 | Fixed-seed, ordered, reproducible state/topology hashes | SP-018, SP-034, SP-047, SP-052, SP-069..072, SP-078, SP-082, SP-088..095, SP-103..106, SP-109, SP-115..127 | `structural_deterministic_replay`, `structural_canonical_digest` |
 
 ## 2. Vector family ownership
 
