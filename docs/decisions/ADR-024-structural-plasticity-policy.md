@@ -34,16 +34,18 @@ Maintain candidate accumulators in deterministic pair order with explicit maximu
 
 ### 3. Explicit edge initialization
 
-A qualified candidate must carry or resolve explicit polarity, finite non-negative initial weight and positive integer delay. The policy must not infer semantic truth or causal direction from correlation. Defaults, provenance and validation must be frozen in the planning vectors.
+A qualified candidate must carry or resolve explicit polarity, finite non-negative initial weight and positive integer delay. The policy must not infer semantic truth or causal direction from correlation. Defaults, provenance and validation must be frozen in the planning vectors. M03 permits self-edges and cycles; the M07 policy must explicitly decide whether to preserve these by default and whether opt-in rejection policies are supported. Any cycle-rejection search must itself have a deterministic traversal and bounded work budget.
 
 ### 4. Budget ownership
 
 Enforce:
-- global synapse count cap;
+- global live-neuron count ceiling (M07 does not create/delete neurons; the fixed participating population must remain within the configured ceiling);
+- per-region neuron-count ceilings;
 - per-neuron incoming and outgoing degree caps;
-- regional synapse quotas.
+- global live-synapse count cap;
+- per-region synapse quotas.
 
-Because SparseGraph has no region field, the proposed default is an immutable policy-owned NeuronId→RegionId mapping supplied at engine construction. Validate mapping completeness for all participating neurons and reject stale/unknown IDs. Do not add graph-native region metadata unless the architecture review demonstrates it is a graph invariant. Neuron creation remains out of M07 unless a separate requirement decision authorizes it.
+Because SparseGraph has no region field or public canonical neuron iterator, the proposed default is an immutable policy-owned NeuronId→RegionId mapping supplied at engine construction. Completeness can be validated without a dense graph scan by requiring unique live IDs, checking every ID with graph.query_neuron, and requiring mapping length to equal graph.stats().neuron_count. Revalidate count and liveness at each structural boundary; an external neuron add/remove invalidates the mapping until an explicit boundary-safe remap. Do not add graph-native region metadata unless the architecture review demonstrates it is a graph invariant. Neuron creation/deletion remains out of M07 unless a separate requirement decision authorizes it. Cross-region edge quota accounting (source region only vs both endpoint regions) remains an explicit open decision.
 
 Budget checks apply to the complete projected topology after all planned removals and additions, not only to each operation in isolation.
 
@@ -83,6 +85,33 @@ Add a separate typed bounded structural event log; do not overload M06's weight-
 ### 10. Persistence
 
 Assess SnapshotCodec v4 for structural engine configuration, candidate accumulators, retention state, bounded structural event log and policy version. Preserve historical v1 writer bytes and v1→v2→v3 migration behavior; add an explicit v3→v4 migration. Preflight every new variable-length array before typed allocation. Empty optional structural state should remain omittable if this can preserve old snapshots without ambiguity.
+
+### 11. M06 state and graph-lifecycle reconciliation (mandatory before acceptance)
+
+Read-only source inspection found a concrete compatibility constraint: `StdpEngine` stores traces in `BTreeMap<SynapseId, TraceState>`. During the next STDP step it enumerates live synapses and returns `StdpError::StaleTrace` if any stored trace references a removed synapse. New synapses receive a zero-initialized trace on their next step. Therefore, removing an edge without reconciling M06 state makes the next STDP step fail; generation-safe ID reuse prevents aliasing but does not remove the stale trace.
+
+The planning decision must define a topology-reconciliation operation that:
+- removes traces for every pruned SynapseId before the next M06 step;
+- preserves traces for unaffected IDs and gives newly created IDs the documented zero-trace initialization;
+- stages coordinator state so a rejected structural batch cannot partially change M06 state;
+- keeps historical M06 learning-event records immutable even when their referenced synapse is later removed;
+- validates snapshot/restore after topology changes and after slot reuse.
+
+The graph currently exposes active continuation lease count only within the crate and rejects snapshot capture while any lease is active. A structural commit must use a documented step boundary and reject/retry while continuations remain outstanding; it must not mutate adjacency during traversal.
+
+The graph has no public atomic mixed structural batch. `SlotAllocator` is cloneable, so a staged allocator is a plausible reservation mechanism, but the implementation must prove that all recoverable validation failures occur before the first live mutation and that commit applies one compact delta without cloning the full graph. A batch advances the graph mutation revision once.
+
+### 12. Budget, topology-policy and audit completeness
+
+The M07 execution specification explicitly requires neuron and synapse budgets at per-neuron, per-region and global levels. The proposed contract must not reduce this to synapse-only limits. Since M07 does not create neurons, define neuron ceilings as validated bounds over the fixed live population and region mapping, or submit a separately justified requirement-change proposal.
+
+M03 allows self-loops and directed cycles. Freeze explicit M07 policy fields and defaults for self-loop and cycle acceptance; any cycle test must have a deterministic bounded traversal budget.
+
+The roadmap also requires separate growth, potentiation, depression and pruning counts with reason codes. M06 already records weight potentiation/depression. Decide whether M07 reports aggregate M06 counts alongside its own structural audit, without duplicating or reclassifying historical M06 events. M07's structural event log should remain authoritative only for structural decisions/actions.
+
+### 13. Evidence-provider availability
+
+M11 prediction/reward feedback is not implemented yet, and M06 does not expose its private STDP traces as a public evidence feed. The planning contract must distinguish the generic evidence DTO from currently available evidence producers. It must not make M07 depend on an unavailable M11 implementation; define a first implementable producer and preserve a versioned adapter boundary for later eligibility/prediction/feedback sources.
 
 ## Alternatives considered
 
