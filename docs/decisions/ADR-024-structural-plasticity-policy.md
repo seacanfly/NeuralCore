@@ -275,7 +275,8 @@ The following items remain PROPOSED and require a third read-only verifier pass;
 27. PV-42: verify empty topology deltas skip graph batch/M06 trace staging and preserve graph revisions.
 28. PV-43: verify active continuation blocks every process_boundary call before any M07 state change, including empty topology deltas.
 29. PV-44: verify the transaction preserves already-committed M06 weights/events while rolling back staged M06 trace and M07 state.
-30. The Planning Audit Guide remains unchecked until each criterion has concrete documentary/test evidence. The same-model/no-second-agent limitation must remain disclosed.
+30. PV-45: provide exact canonical input/action/expected-state oracles for every SP-001..SP-143; do not treat scenario names as executable fixtures.
+31. The Planning Audit Guide remains unchecked until each criterion has concrete documentary/test evidence. The same-model/no-second-agent limitation must remain disclosed.
 
 No source implementation or Planning Gate acceptance is authorized while any item above remains unverified.
 
