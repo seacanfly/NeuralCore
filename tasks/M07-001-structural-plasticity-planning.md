@@ -122,3 +122,6 @@ The unique planning checkpoint is workstreams/M07-001.md. On interruption, re-fe
 
 - Exact configuration validation contract and SP-001..SP-006 single-field test overrides/oracles are now documented in ADR-024 §20 and canonical-fixtures §11. They remain proposed and do not close PV-45, which still requires the full SP-007..SP-144 per-vector matrix.
 - Follow-up source review identified the M06 STDP restore temporary all-synapse Vec/ID-set allocation and the current encode path's simultaneous serialized-payload/final-envelope buffers; ADR-024 §19 adds a 128 B per-live-synapse scratch charge and a two-payload encode reserve. PV-47/PV-50 remain open until the full v4 DTO and restore path can be checked.
+
+- Canonical-fixtures §12-13 now expands SP-007..SP-018 with exact G6 input records, confidence-adjusted Q16.16 scores, duplicate/conflict behavior, value-evidence rejection, TTL/window boundaries, overflow rollback, confidence rejection and deterministic candidate eviction. ADR §18 extends evidence sort order with source/target tie-breaks and specifies exact-duplicate audit idempotence.
+- Literal SHA-256 golden outputs remain deferred until the first accepted implementation as specified by the benchmark contract; PV-45 remains open for SP-019..SP-144 exact oracles and digest-family coverage.
