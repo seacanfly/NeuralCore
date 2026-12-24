@@ -1,5 +1,7 @@
 # M06-003 — Activity Homeostasis, Rule Composition and Bounded Learning Event Log
 
+> **Final status: COMPLETE / ACCEPTED / MERGED.** PR #71 merged at `a4dbae31ddf7d276bb9df95647b8b63a36be9e03`; final exact-head and post-merge Rust/Documentation CI passed; Repository Backup artifact 17773270655 was independently verified and clean-restored. HC-001..039 and MB-001..009 passed cross-platform. The verifier/Gate same-model/no-second-agent limitation is disclosed. Historical planning and implementation checkpoints below are retained as an audit trail; this final closeout supersedes their intermediate statuses.
+
 - Task ID: M06-003
 - Owner: NeuralCore Owner (daily execution delegated to AI)
 - Assigned AI/tool: AI Technical Lead / Implementer / Verifier / Gate Manager
