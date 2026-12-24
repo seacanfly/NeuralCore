@@ -1,15 +1,15 @@
 # M06-003 — Homeostasis, Composition and Audit Verification Guide
 
-- Status: IMPLEMENTATION VERIFICATION GUIDE. Source implementation is active on PR #71. Exact-head Rust/Documentation CI, HC-001..039 and full MB-001..009 matrix pass on Ubuntu/Windows at 5bb4db56893bf9e4fd9e888f57c949491f844502. Implementation Verifier and Implementation Gate remain outstanding.
+- Status: IMPLEMENTATION VERIFICATION GUIDE. Source implementation is active on PR #71. Exact-head Rust/Documentation CI, HC-001..039 and full MB-001..009 matrix pass on Ubuntu/Windows at 5bb4db56893bf9e4fd9e888f57c949491f844502. Implementation Verifier PASS WITH DISCLOSED SAME-MODEL / NO-SECOND-AGENT LIMITATION; Implementation Gate ACCEPTED WITH THE SAME DISCLOSED LIMITATION. PR #71 remains Draft pending final exact-head CI.
 - Repository: https://github.com/seacanfly/NeuralCore
-- Exact commit: record the checked-out implementation commit with `git rev-parse HEAD`; verified PR #71 head: `edc60cebab7384970e5471d257e8a75533195f56`.
+- Exact commit: record the checked-out implementation commit with `git rev-parse HEAD`; latest reviewed PR #71 head before verifier/Gate decision docs: `a5130969703956945d74c89d96bb6e3c4dffe2a1`; re-fetch live head and Actions before each run.
 - Working directory: Repository 根目錄 `NeuralCore/`, containing Cargo.toml, Cargo.lock and rust-toolchain.toml.
 
 ## 1. 測試這項功能
 
 M06-003 will provide fixed-window activity homeostasis, deterministic STDP → Hebbian → Homeostasis composition, a bounded learning-event log, four immutable ablation modes and snapshot/restore of coordinator state.
 
-Current status: homeostasis, bounded event log, coordinator/overlay, SnapshotCodec v3 and the MB-001..009 harness are implemented in PR #71. HC-001..039 and the full MB-001..009 matrix pass on Ubuntu/Windows at exact head 5bb4db56893bf9e4fd9e888f57c949491f844502. Full cross-platform measurements and deterministic digests are recorded in [M06-003 full benchmark results](../benchmarks/M06-003-full-results-2026-12-24.md). Implementation Verifier and Implementation Gate remain outstanding.
+Current status: homeostasis, bounded event log, coordinator/overlay, SnapshotCodec v3 and the MB-001..009 harness are implemented in PR #71. HC-001..039 and the full MB-001..009 matrix pass on Ubuntu/Windows at exact head 5bb4db56893bf9e4fd9e888f57c949491f844502. Full cross-platform measurements and deterministic digests are recorded in [M06-003 full benchmark results](../benchmarks/M06-003-full-results-2026-12-24.md). Implementation Verifier and Implementation Gate are ACCEPTED with the disclosed same-model/no-second-agent limitation; final exact-head CI after the decision-document commits is still mandatory before merge.
 
 ## 2. 前置條件和完整起點
 
@@ -133,7 +133,7 @@ No GUI, network service or external account is required. No owner manual test is
 
 ## 7. Exact-head verification evidence — 2026-12-24
 
-Exact implementation head: `edc60cebab7384970e5471d257e8a75533195f56` (PR #71, OPEN / DRAFT).
+Benchmark-tested implementation head: `5bb4db56893bf9e4fd9e888f57c949491f844502`. Latest verifier-reviewed head: `a5130969703956945d74c89d96bb6e3c4dffe2a1` (PR #71, OPEN / DRAFT).
 
 | Verification | Ubuntu 24.04 | Windows Server 2025 | Evidence |
 |---|---:|---:|---|
@@ -153,3 +153,11 @@ The MB-006 smoke and full MB-001..009 measurements are informational and do not 
 - Implementation Gate: NOT STARTED.
 - Independent implementation verifier: NOT STARTED. A same-model source audit is not independent verification; disclose this limitation and do not claim an independent execution.
 - PR #71 remains Draft. Do not merge until MB-001..009 full matrix, verifier review, Implementation Gate and exact post-merge requirements are complete.
+
+
+## 8. Gate and verifier status — 2026-12-24
+
+- Implementation Verifier: PASS WITH DISCLOSED SAME-MODEL / NO-SECOND-AGENT LIMITATION. Read-only source review report: [M06-003 verifier review](../gates/M06-003_IMPLEMENTATION_VERIFIER_REVIEW_2026-12-24.md).
+- Implementation Gate: ACCEPTED WITH THE SAME DISCLOSED LIMITATION. This follows the explicit repository precedent in M06-002 and M05-004; it does not claim a separate second-agent review.
+- Exact reviewed head: `a5130969703956945d74c89d96bb6e3c4dffe2a1`; Rust CI #51582355582 and Documentation CI #51582355700 PASS on both platforms.
+- The verifier and Gate decision documents advance the branch after that reviewed head. Final exact-head Rust and Documentation CI must pass on the latest live PR head before Ready / merge.
