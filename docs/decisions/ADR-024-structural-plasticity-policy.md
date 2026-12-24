@@ -129,7 +129,7 @@ M11 prediction/reward feedback is not implemented yet, and M06 does not expose i
 
 ### 17. Proposed resolution set (review recommendations; not yet frozen)
 
-The following choices are recommended to address PV-01..PV-15; the second verifier review PV-16..PV-24 remains blocking. They remain PROPOSED until exact SP vectors, compatibility review and the Planning Gate accept them. This section is a policy summary; §18 is the canonical proposed field inventory.
+The following choices are recommended to address PV-01..PV-15; the second verifier review PV-16..PV-27 has identified additional items awaiting the third read-only pass. They remain PROPOSED until exact SP vectors, compatibility review and the Planning Gate accept them. This section is a policy summary; §18 is the canonical proposed field inventory.
 
 1. **Evidence contract.** Accept a versioned caller-supplied `StructuralEvidenceRecord` containing source/target NeuronId, provider ID, episode ID, observed step, evidence kind, signed Q16.16 score and confidence in basis points. Deduplicate by (source, target, provider, episode, kind); identical repeats are idempotent and conflicting repeats reject. Require at least three distinct episodes and at least one positive PredictiveImprovement or TaskFeedback episode before formation. RepeatedAssociation and Eligibility may contribute score but cannot independently qualify an edge. This makes the high-coactivity/no-predictive-value negative control produce zero growth. The first producer is the caller-supplied typed evidence adapter; M11 can later implement a provider without changing the DTO. No internal causal/semantic inference is added.
 2. **Synapse parameters.** Require an explicit validated SynapseProposal (polarity, initial weight and positive delay) from the caller-supplied provider proposal; no implicit or policy-default proposal is allowed. Never infer polarity or delay from correlation. Structural plasticity is disabled unless the caller explicitly supplies a validated enabled configuration.
@@ -244,21 +244,23 @@ The first provider contract is caller-supplied typed evidence; M07 does not pret
 
 ## Remaining decisions before acceptance
 
-The following items remain blocking under the second Planning Verifier review dated 2026-12-25:
+The following items remain PROPOSED and require a third read-only verifier pass; this list is synchronized with `docs/gates/M07-001_SECOND_PLANNING_VERIFIER_REVIEW_2026-12-25.md`:
 
-1. PV-16: freeze the exact confidence adjustment, fixed-point decay recurrence, active-window/TTL boundaries, episode identity and overflow behavior.
-2. PV-17: freeze the exact retention score equation, missing-evidence behavior, evaluation cadence, grace/hysteresis and age/protection boundaries.
-3. PV-18: reconcile the complete API field inventory and all capacity/ownership semantics; the §18 list is the single source of truth once corrected.
-4. PV-19: specify graph identity token creation/rebinding, revision mismatch/overflow, region-map replacement and sparse completeness validation.
-5. PV-20: specify a compilable staged M06 topology reconciliation object and exact graph batch error/commit ownership.
-6. PV-21: prove snapshot byte limits, allocation preflight order and SnapshotStore recovery with a bounded fixture.
-7. PV-22: freeze exact 100,000-operation schedule, replay digest fields and labelled TP/FP/TN/FN counts.
-8. PV-23: map every FR-006/FTS-003/applicable NFR criterion to exact vectors and future test names.
-9. PV-24: reconcile every ADR decision status; no decision may be both proposed/frozen and unresolved.
-10. Complete SP-001..SP-102 with canonical input/output fixtures and exact expected state/digest values; add further vectors if needed for PV-16..PV-22.
-11. Re-run exact-head Rust/Documentation CI and disclose the same-model/no-second-agent verification limitation.
+1. PV-16..PV-17: verify evidence/retention equations, rounding, decay windows, missing-evidence and boundary vectors against the canonical fixture constants.
+2. PV-18: verify one complete, internally consistent API/config inventory, including per-call evidence/retention caps and all typed errors/reasons.
+3. PV-19 and PV-27: verify graph identity, separate mutation/topology revisions, external topology mutation handling, overflow and snapshot restore rebinding.
+4. PV-20: verify opaque staged M06 trace reconciliation and the all-fallible-before-commit boundary.
+5. PV-21: verify streaming SnapshotCodec preflight, 512 MiB aggregate byte cap, all M07 array limits and SnapshotStore recovery using the same configured limits.
+6. PV-22: verify the exact 100,000-operation schedule, 20-replay SHA-256 digest contract and labelled confusion matrix.
+7. PV-23: verify every FR-006/FTS-003/applicable NFR clause maps to at least one vector and every SP vector has a requirement/test owner.
+8. PV-24: verify every ADR decision is consistently PROPOSED, FROZEN, DEFERRED or OUT OF SCOPE; no item is simultaneously decided and unresolved.
+9. PV-25: verify all M07 synapse weights use f64 nanoamp units matching `Synapse.weight_na`, STDP and Hebbian configuration; no stale f32 contract remains.
+10. PV-26: verify per-evidence provenance audit records and aggregate evidence digests remain bounded and complete.
+11. PV-27: verify both graph revision counters and graph-instance identity semantics, including non-topology M06/event mutations.
+12. Complete SP-001..SP-125 with canonical input fixtures and exact expected state/counter outputs; implementation-generated golden digest values are pinned when the first accepted implementation is merged.
+13. The Planning Audit Guide remains unchecked until each criterion has concrete documentary/test evidence. The same-model/no-second-agent limitation must remain disclosed.
 
-No source implementation or Planning Gate acceptance is authorized while any item above remains unresolved.
+No source implementation or Planning Gate acceptance is authorized while any item above remains unverified.
 
 ## Consequences if accepted
 
