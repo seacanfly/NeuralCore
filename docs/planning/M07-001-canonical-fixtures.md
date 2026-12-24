@@ -220,3 +220,24 @@ All cases below are proposed canonical fixtures, not implemented tests. They use
 3. Pass the prepared report's exact removed/added IDs to M06 `stage_topology_reconciliation`; expected staged traces remove S0 and add the generation-2 ID with zero pre/post trace and last_trace_step=10, preserving S1..S3 and historical M06 events.
 4. Exercise a test-only failpoint after the prepared report exists and during M06 or M07 staging. The error must drop the prepared object; assert graph topology, both revisions, allocators, pending events, live M06 traces/event log and M07 state are exactly unchanged. The failpoint is test-only and must not add a production runtime branch or alter serialized bytes.
 5. Repeat without the failpoint. The prepared commit is infallible; install the staged M06 trace and M07 retention/audit state by infallible moves. Expected live synapse IDs are generation-2 slot 0 plus S1,S2,S3; STDP trace IDs match exactly those four IDs, the new trace is zero at step 10, and both graph revisions advance exactly once. A snapshot immediately after commit and before another STDP step must restore successfully against the restored graph identity.
+
+## 10. Snapshot aggregate-allocation preflight fixtures (proposed)
+
+These fixtures validate the PV-47/PV-50 resource contract in ADR-024 §19. They are schema-level preflight fixtures, not source tests and not proof that the implementation currently enforces the budget.
+
+Use the exact charge formula and table from ADR-024 §19. Unless a case says otherwise, use the 1 GiB working-set hard limit, the 512 MiB payload hard limit, valid checksums, valid schema-v4 field shapes and all per-array limits at their defaults.
+
+| Fixture | Input shape / operation | Expected result |
+|---|---|---|
+| SNP-ALLOC-001 | Minimal valid v4 graph, no M06/M07 state; charge exactly below the configured limit | Preflight succeeds; typed decode and restore proceed |
+| SNP-ALLOC-002 | Construct counts whose checked aggregate charge is exactly equal to max_snapshot_working_set_bytes | Accepted; equality is not an overflow |
+| SNP-ALLOC-003 | Same payload as 002, increase one counted item by one so total charge is budget + that item's charge | Reject with "snapshot working-set budget" before typed DTO allocation |
+| SNP-ALLOC-004 | Independently set each graph/M05/M06/M07 array or map to its own hard ceiling + 1, including nested evidence and both region-budget maps | Reject with that collection's per-array resource error before aggregate-budget evaluation |
+| SNP-ALLOC-005 | Keep every individual collection within its hard ceiling but combine high graph, allocator, M06 and M07 counts so aggregate charge exceeds 1 GiB | Reject with "snapshot working-set budget"; proves independent ceilings do not compose into a valid snapshot |
+| SNP-ALLOC-006 | Candidate array within cap but one candidate's nested evidence exceeds 64, or total nested evidence exceeds 1m | Reject with the specific per-candidate or total-evidence resource error; no candidate/evidence Vec is materialized |
+| SNP-ALLOC-007 | Region map and each region-budget map independently contain exactly the configured count; then add one entry to each in separate variants | Exact cap accepted subject to aggregate budget; cap + 1 rejected with the corresponding map resource error |
+| SNP-ALLOC-008 | Reorder JSON object keys while preserving the same multiple over-limit collections | Same first reported per-array error according to the fixed schema precedence, independent of JSON key order |
+| SNP-ALLOC-009 | Feed the same over-budget valid envelope through direct decode, v1/v2/v3 migration validation and SnapshotStore recovery with identical limits | All paths reject with the same resource classification before typed restore; no weaker recovery path |
+| SNP-ALLOC-010 | Encode a live graph/M06/M07 state whose preflight charge plus reserved maximum output payload exceeds the configured working-set limit | Reject before graph/allocator/M06/M07 snapshot DTO cloning |
+
+The fixture harness must expose a test-only allocation sentinel around typed DTO construction and assert it remains untouched for SNP-ALLOC-003..010 rejection cases. It must also record the computed count vector and aggregate charge for each fixture so Linux and Windows compare identical integer results. No wall-clock or allocator-specific RSS assertion is used as a substitute for the deterministic charge oracle.
