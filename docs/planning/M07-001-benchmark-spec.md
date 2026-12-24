@@ -15,6 +15,7 @@ Measure deterministic bounded topology change, candidate-processing cost, prunin
 - Prune/retain mix: low-value edges, rare-but-useful edges and protected edges evaluated over multiple windows.
 - Pending-event churn: structural removals while the graph contains delayed events, proving cancellation remains bounded and deterministic.
 - Snapshot continuation: capture/restore candidate windows and structural audit state, then compare subsequent topology and events.
+- Snapshot resource boundary: exercise proposed caps of 1m candidates, 1m total evidence, 64 evidence/candidate, 1m structural events, 1m cooldown entries, 10m region entries, 100m retention entries and 4,096 batch operations under the existing 512 MiB payload limit; all arrays preflight before allocation.
 - Negative control: high co-occurrence but no predictive value; require zero accepted edges on the labelled negative fixture (FPR=0 for that fixture), and report FP/(FP+TN) and FP/(TP+FP) with explicit denominators.
 - Stress: at least 100,000 successful committed topology operations (growth + pruning combined) under fixed budgets; report candidate decisions, accepted/rejected proposals and committed operations separately. The 100,000 requirement applies to committed structural operations, not merely attempted candidates.
 
