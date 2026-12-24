@@ -215,5 +215,8 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-115 | Canonical 100,000 committed-operation workload | 1,000 fixed neurons, 100 baseline edges, 50,000 unique directed candidate pairs; each pair commits one growth and one later prune (50,000 each), peak live edges <=101; exactly 100,000 successful topology operations |
 | SP-116 | Labelled false-connection confusion matrix | 1,000 qualified positive candidates and 1,000 repeated-association-only negatives; expected TP=1,000, FN=0, FP=0, TN=1,000; FPR=0/1,000 and FDP=0/1,000 |
 | SP-117 | Staged M06 reconciliation failure boundary | Failure before graph commit discards staged trace map; success installs removed/new zero traces after one graph commit; historical M06 event log and Hebbian/Homeostasis state remain byte/semantically unchanged |
+| SP-118 | Post-prune cooldown exact expiry boundary | Prune at step 100 with cooldown=100 blocks the pair through step 199 and permits it at step 200 |
+| SP-119 | M06 report/coordinator pairing | Coordinator present without same-step PlasticityStepReport, or report present without coordinator, rejects before any candidate/retention/audit/graph state change |
+| SP-120 | Region-map replacement lifecycle | New map requires strictly increasing policy_version, all live IDs exactly once and safe boundary; successful replacement clears candidates, retention and cooldown state; invalid map leaves old policy unchanged |
 
 
