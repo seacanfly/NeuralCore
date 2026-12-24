@@ -65,6 +65,10 @@ The roadmap requires separate growth, potentiation, depression and pruning count
 
 The roadmap requires at least 100,000 structural updates, 20 deterministic replays and false-connection reporting. The proposal currently recommends 100,000 candidate decisions plus 100,000 committed topology operations. Planning must prove the stronger gate is feasible under hard budgets, define repeated bounded grow/prune cycles, label negative controls, define FDP/FPR denominators, and freeze canonical topology/audit hashes and memory limits. Timing remains informational unless target hardware is declared.
 
+### PV-13 — NFR-007 trace completeness mapping
+
+The M07 planning documents did not explicitly include NFR-007 in the governing requirements list even though structural audit is central to the milestone. The design must map trace completeness to concrete fields and tests: policy version, evidence provider/source/episode provenance, graph mutation revision, monotonic event sequence, step, affected IDs, reason codes and pending-event cancellation counts. Bounded export and deterministic replay must be verified.
+
 ### PV-12 — Snapshot immediately after growth
 
 When STDP is enabled and initialized, lazy zero-trace creation on the next step is too late for snapshots captured immediately after a structural batch. M07 must stage a zero-valued trace for every new SynapseId at commit time, using the current last_processed_step, or explicitly forbid snapshots until the next STDP call. The former preserves snapshot availability and should be the preferred design. Disabled/uninitialized STDP semantics must remain unchanged.
@@ -80,7 +84,7 @@ When STDP is enabled and initialized, lazy zero-trace creation on the next step 
 - [ ] Freeze M06 trace reconciliation and coordinator/snapshot behavior.
 - [ ] Freeze structural audit/counter ownership and overflow semantics.
 - [ ] Freeze SnapshotCodec v4 payload inventory, migration and preflight ceilings.
-- [ ] Freeze SP-001..SP-094 exact names/values/fixtures and map every FR-006/FTS-003 acceptance clause.
+- [ ] Freeze SP-001..SP-095 exact names/values/fixtures and map every FR-006/FTS-003 acceptance clause.
 - [ ] Freeze the 100k-update and 20-replay protocols with deterministic hashes and false-connection thresholds.
 - [ ] Re-run the read-only verifier after corrections; disclose same-model/no-second-agent limitation.
 - [ ] Exact-head Documentation CI and Rust CI pass on Ubuntu and Windows before Planning Gate acceptance.
