@@ -226,5 +226,6 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-122 | Per-episode evidence provenance audit | Each accepted evidence record emits one EvidenceAccepted event with provider/episode/source/target; CandidateAccepted and SynapseCreated carry SHA-256 digest of the sorted complete evidence set; rollback emits none |
 | SP-123 | Topology and mutation revision separation | Successful topology batch increments both revisions once; non-topology M06 weight/event changes increment mutation_revision only; external topology changes alone trigger M07 topology mismatch |
 | SP-124 | Restored graph revision rebinding | Snapshot restore creates a fresh graph identity and process-local revisions; restored M07 engine binds to the new identity/current topology_revision while historical audit revision fields remain unchanged |
+| SP-125 | Ordinary topology revision overflow | Neuron/synapse add/remove at topology_revision=u128::MAX rejects with GraphError::TopologyRevisionOverflow before graph, allocator or pending-event mutation |
 
 
