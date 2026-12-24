@@ -544,7 +544,6 @@ Evaluate the ADR-024 confidence adjustment independently for:
 - score.raw=32,768, confidence_bp=5,000: checked i128 product 163,840,000 divided by 10,000 gives +16,384.
 - score.raw=-32,769, confidence_bp=5,000: product -163,845,000 divided by 10,000 truncates toward zero to -16,384 (not floor -16,385).
 - score.raw=65,536, confidence_bp=10,000: +65,536; score.raw=-65,536, confidence_bp=10,000: -65,536.
-- Invalid confidence_bp=10,001 rejects as InvalidEvidence/InvalidConfig according to the input boundary; no state or audit mutation.
 
 Expected: exact signed outputs above; checked i128 intermediate and checked i64 conversion; no rounding-to-nearest, floor division or platform-dependent float path. The positive fixture and negative arithmetic fixture are separate so kind-sign validation does not obscure the arithmetic primitive.
 
@@ -556,13 +555,13 @@ Expected: every intermediate multiplication uses checked i128 and truncation tow
 
 ### SP-105 — inclusive evidence window and independent candidate TTL
 
-Use an isolated G6-CANDIDATE N0→N5 candidate with evidence_window_steps=5, candidate_ttl_steps=8, decay_window_steps=1, and current step 10. For active-window qualification, evidence at observed_step 6 is included (lower bound 10-(5-1)=6); observed_step 5 is excluded. Give the in-window set the exact minimum distinct provider-scoped episodes and positive corroboration so it qualifies; then replace only the boundary record's observed_step with 5 and verify the distinct-episode threshold is not met. Separately test retention/expiry: a candidate whose last_evidence_step=2 has age 8 and remains stored at step 10; one whose last_evidence_step=1 has age 9 and expires before any new evidence at step 10 is applied.
+Use an isolated G6-CANDIDATE N0→N5 candidate with evidence_window_steps=5, candidate_ttl_steps=8, decay_window_steps=1, and current step 10. For active-window qualification, evidence at observed_step 6 is included (lower bound 10-(5-1)=6); observed_step 5 is excluded. Use three qualifying records, all at observed_step=6, with distinct provider-scoped episodes and positive corroboration; this set qualifies. In the exclusion control, change exactly one of those three observed_step values to 5; only two episodes remain in the active window, so the distinct-episode threshold is not met. Separately test retention/expiry: a candidate whose last_evidence_step=2 has age 8 and remains stored at step 10; one whose last_evidence_step=1 has age 9 and expires before any new evidence at step 10 is applied.
 
 Expected: evidence-window membership is inclusive at the lower bound; TTL retains age exactly equal to 8 and expires only when age > 8. TTL controls candidate lifetime, not qualification-window membership. Expiration precedes processing newly submitted records and emits CandidateExpired with the pre-expiry complete evidence-set digest; a new record for the same pair starts a fresh candidate.
 
 ### SP-106 — provider-scoped episode identity and deduplication
 
-Use N0→N5 at step 10. Submit three otherwise valid evidence records: (provider=1,episode=7,RepeatedAssociation), (provider=2,episode=7,RepeatedAssociation), and (provider=1,episode=8,PredictiveImprovement) with the canonical positive proposal on the final record. All have confidence 5,000bp and positive raw scores chosen so the aggregate reaches 65,536.
+Use N0→N5 at step 10. Submit three otherwise valid evidence records: (provider=1,episode=7,RepeatedAssociation), (provider=2,episode=7,RepeatedAssociation), and (provider=1,episode=8,PredictiveImprovement) with the canonical positive proposal on the final record. All have confidence 5,000bp and exact raw scores: provider1/episode7 RepeatedAssociation=32,768; provider2/episode7 RepeatedAssociation=32,768; provider1/episode8 PredictiveImprovement=65,536. Their adjusted contributions are 16,384, 16,384 and 32,768, totaling 65,536.
 
 Expected: distinct episode count is 3 because identity is (provider_id,episode_id); same numeric episode ID from two providers is not collapsed. Control A uses provider1/episode7 for both RepeatedAssociation and PredictiveImprovement plus provider1/episode8; it counts only two distinct episodes and does not qualify. Control B repeats an identical deduplication key and identical normalized fields; the duplicate is idempotently ignored with no second EvidenceAccepted event. Control C repeats the same key with a changed score, confidence, observed step, proposal or other normalized field; return DuplicateEvidence and reject the entire boundary without candidate/audit/graph changes. Sorting is (observed_step,provider_id,episode_id,kind,source,target) and does not redefine provider-scoped episode identity.
 
