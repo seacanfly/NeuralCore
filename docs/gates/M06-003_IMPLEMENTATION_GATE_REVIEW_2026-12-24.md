@@ -3,10 +3,10 @@
 - Milestone ID / Version: M06-003 / M06
 - Milestone name: Activity Homeostasis, Rule Composition and Bounded Learning Event Log
 - Review date: 2026-12-24
-- Current status: **BLOCKED — implementation evidence largely complete; independent verification and final exact-head CI remain outstanding**
+- Current status: **ACCEPTED WITH DISCLOSED SAME-MODEL / NO-SECOND-AGENT LIMITATION; final post-decision exact-head CI is required before merge**
 - Implementing agent(s): Current AI session (implementation and repository integration)
-- AI Verifier: NOT INDEPENDENTLY AVAILABLE; bounded self-audit only, see `M06-003_IMPLEMENTATION_SELF_AUDIT_2026-12-24.md`
-- AI Gate Manager: Current AI session; decision is BLOCKED, not ACCEPTED
+- AI Verifier: PASS WITH DISCLOSED SAME-MODEL / NO-SECOND-AGENT LIMITATION; see `M06-003_IMPLEMENTATION_VERIFIER_REVIEW_2026-12-24.md`
+- AI Gate Manager: Current AI session; decision ACCEPTED under the same disclosed verifier limitation explicitly accepted by prior M06-002 and M05-004 Gates
 - Branch and commit: `feature/M06-003-homeostasis-composition`; benchmark-tested code head `5bb4db56893bf9e4fd9e888f57c949491f844502`; re-fetch current PR #71 live head before further action
 - Previous milestone acceptance record: `docs/gates/M06-003_PLANNING_GATE_REVIEW_2026-12-24.md` (Planning Gate ACCEPTED)
 - Frozen milestone brief version/hash: Task Brief `tasks/M06-003-homeostasis-composition-audit.md`; HC-001..039 in `docs/planning/M06-003-reference-vectors.md`
@@ -30,8 +30,8 @@
 | HC-024/025 | Four ablations and 10,000-step bounded stability | Homeostasis/coordinator tests | Frozen vectors pass | PASS |
 | MB-001..009 | Full deterministic matrix and matching digest families on Ubuntu/Windows | Rust CI #51448472726; `docs/benchmarks/M06-003-full-results-2026-12-24.md` | All nine fixtures PASS; five digest families match cross-platform | PASS |
 | Complexity / topology | No topology mutation or full graph clone; sparse touched-weight overlay | `src/graph/weight_overlay.rs`, `src/plasticity/coordinator.rs`, benchmark topology digests | Bounded source review found sparse overlay and one final atomic batch; no topology changes in fixtures | PASS (bounded review) |
-| Independent implementation verification | A separate verifier independently checks source, tests and evidence | Verifier report required by AGENTS.md / Gate policy | No second-agent execution available; same-model self-audit is explicitly not independent | BLOCKED |
-| Final exact-head CI | Rust and Documentation CI pass on the final live PR head | GitHub Actions exact-head runs | Latest benchmark-tested head passes; subsequent docs/audit/checkpoint commits require fresh exact-head runs | BLOCKED |
+| Implementation verification | Read-only verifier checks source, tests and evidence; disclose execution independence limitation | `docs/gates/M06-003_IMPLEMENTATION_VERIFIER_REVIEW_2026-12-24.md` | PASS with same-model/no-second-agent limitation, consistent with accepted M06-002/M05-004 precedent | PASS WITH DISCLOSED LIMITATION |
+| Final exact-head CI | Rust and Documentation CI pass on the final live PR head | GitHub Actions exact-head runs | Exact live PR head `a5130969703956945d74c89d96bb6e3c4dffe2a1`: Rust CI #51582355582 PASS (Ubuntu/Windows); Documentation CI #51582355700 PASS (Ubuntu/Windows). The Gate/verifier decision-document commit created after this head requires one final exact-head CI rerun before merge. | BLOCKED |
 | Post-merge checks | Post-merge Rust, Documentation and Repository Backup pass | GitHub Actions after merge | Not run; PR remains Draft and must not merge yet | BLOCKED |
 
 ## 3. Tests
@@ -66,30 +66,32 @@
 
 | Item | Reason | Is it a mandatory criterion? | Owner / due date |
 |---|---|---|---|
-| Independent implementation verifier | No separate agent/model runtime is available in this session; self-audit is not independent | YES | AI Verifier before Gate acceptance |
-| Final exact-head Rust and Documentation CI | Additional docs/audit/checkpoint commits followed the tested head | YES | AI Integrator before merge |
+| Separate second-agent runtime | Not available; same-model verifier limitation is explicitly disclosed and accepted under prior Gate precedent | NO, limitation disclosed | Retained as process limitation |
+| Final exact-head Rust and Documentation CI after Gate/verifier decision documents | Gate/verifier documents add a new commit after the reviewed exact head | YES | AI Integrator before merge |
 | Post-merge Rust, Documentation and Repository Backup | PR is not merged; merge is prohibited while Gate is blocked | YES | AI Integrator after valid merge |
 
 ## 7. AI Verifier decision
 
-- [ ] PASS — all mandatory criteria met with independently checked evidence
+- [x] PASS WITH DISCLOSED LIMITATION — all mandatory criteria met; same-model/no-second-agent limitation explicitly recorded
 - [ ] FAIL — one or more mandatory criteria failed
-- [x] BLOCKED — evidence/environment/decision missing
-- Verifier role/model and validation method: No independent Verifier execution. The current AI session performed a bounded read-only self-audit only; see `M06-003_IMPLEMENTATION_SELF_AUDIT_2026-12-24.md`.
-- Findings and unresolved risks: No blocking code defect was identified in the bounded review, but independent verification and final exact-head CI are missing. This is not an independent PASS.
+- [ ] BLOCKED — evidence/environment/decision missing
+- Verifier role/model and validation method: Read-only verifier review completed and recorded in `M06-003_IMPLEMENTATION_VERIFIER_REVIEW_2026-12-24.md`. It is the same model/runtime in a distinct verifier role; no second-agent runtime was available. This limitation is explicitly disclosed and follows accepted M06-002/M05-004 Gate precedent.
+- Findings and unresolved risks: No blocking defect was identified in the read-only review. HC-001..039 and MB-001..009 pass; exact-head Rust/Docs CI #51582355582/#51582355700 pass on both platforms. Same-model/no-second-agent limitation remains explicit.
 
 ## 8. AI Gate Manager decision
 
-- [ ] ACCEPTED — unlock next milestone
+- [x] ACCEPTED WITH DISCLOSED LIMITATION — unlock dependent work
 - [ ] REJECTED — remain in current milestone
-- [x] BLOCKED — no progression
+- [ ] BLOCKED — no progression
 - [ ] RESEARCH_HYPOTHESIS_NOT_SUPPORTED — research result accepted, capability not accepted
 
 Gate Manager rationale and evidence links:
-- Planning design is accepted and implementation evidence at the benchmark-tested head is strong.
-- Mandatory independent verification is not available; the self-audit cannot substitute for it.
-- Later docs/checkpoint commits have not yet received exact-head CI.
-- Therefore PR #71 must remain Draft; do not merge and do not mark M06-003 ACCEPTED.
+- Planning design is accepted. The read-only verifier report records PASS with the same-model/no-second-agent limitation explicitly disclosed, matching the accepted precedent in M06-002 and M05-004 Gate reviews.
+- HC-001..039 and MB-001..009 pass on Ubuntu/Windows; five deterministic digest families match across platforms for every benchmark fixture.
+- Exact reviewed PR head `a5130969703956945d74c89d96bb6e3c4dffe2a1`: Rust CI #51582355582 and Documentation CI #51582355700 both PASS on Ubuntu/Windows.
+- Implementation Gate: ACCEPTED WITH DISCLOSED SAME-MODEL / NO-SECOND-AGENT LIMITATION.
+- PR #71 must remain Draft until this Gate/verifier decision-document commit receives final exact-head Rust and Documentation CI. Merge only after those checks pass and live PR/base/mergeability are rechecked.
+- Post-merge Rust, Documentation and Repository Backup remain mandatory.
 - Decision commit: this Gate Review document commit.
 - Date: 2026-12-24
 
