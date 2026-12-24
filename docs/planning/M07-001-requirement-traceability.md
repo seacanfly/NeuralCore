@@ -34,7 +34,7 @@
 | SP-083..086, SP-091..094, SP-117, SP-119 | M06 trace reconciliation, continuations and staged commit | `structural_m06_integration_vectors` |
 | SP-096..097, SP-102..109, SP-118, SP-121 | Proposal bounds, fixed-point arithmetic and retention cadence | `structural_arithmetic_vectors` |
 | SP-089..090, SP-119 | One-pass event cancellation and revision semantics | `structural_batch_complexity_vectors` |
-| SP-101, SP-120 | Sparse candidate generation | `structural_sparse_work_vectors` |
+| SP-101 | Sparse candidate generation | `structural_sparse_work_vectors` |
 
 ## 3. Coverage rules
 
