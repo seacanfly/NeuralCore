@@ -153,11 +153,11 @@ Use G6, advance graph by drain_due(1)..drain_due(10), then initialize an STDP-on
 ## 7. Snapshot v4 fixture
 
 Create a non-empty structural payload containing:
-- graph is at current_step=10 after drain_due(1)..drain_due(10), mutation_revision=20 and topology_revision=10; policy_version=1 and StructuralPlasticitySnapshot.schema_version=1;
-- one candidate (N0 -> N5) with the three G6-CANDIDATE evidence records, aggregate_score=65,536, distinct_episode_count=3, first_evidence_step=last_evidence_step=10, and the proposal from episode 3;
+- graph is at current_step=10 after drain_due(1)..drain_due(10), mutation_revision=20 and topology_revision=10; policy_version=1, StructuralPlasticitySnapshot.schema_version=1, and this snapshot fixture overrides evaluation_window_steps=1 so the step-10 retention record is on a valid boundary;
+- one candidate (N0 -> N5) with the first two G6-CANDIDATE RepeatedAssociation records only, proposal=None, aggregate_score=32,768, distinct_episode_count=2, first_evidence_step=last_evidence_step=10;
 - four RetentionSnapshot entries, exactly one for each live synapse S0..S3; S0..S2 retain the engine-seeded state (score=32,768, below-count=0, first/last-observed/last-used=0, protected=false, last-positive=None, no provenance); S3 has score=32,768, below-count=0, first_observed_step=0, last_observed_step=last_used_step=10, protected=false, last_positive_feedback_step=9, provider=2, episode=99 and the engine-computed digest of its step-10 RetentionEvidence (weight=0, activity=0, predictive_utility=65,536, negative_feedback=0);
 - one cooldown pair with a future expiry;
-- two retained structural audit events at sequences 8 and 9, both at step=10 with graph_mutation_revision=20 and graph_topology_revision=10: sequence 8 is EvidenceAccepted for provider 1/episode 3/N0->N5 with its record digest; sequence 9 is RetentionEvidenceAccepted for provider 2/episode 99/S3 with its record digest. `next_event_sequence=10`, `dropped_event_count=7`, capacity=64 (7 prior events evicted, two retained).
+- two retained structural audit events at sequences 8 and 9, both at step=10 with graph_mutation_revision=20 and graph_topology_revision=10: sequence 8 is EvidenceAccepted for provider 1/episode 3/N0->N5 with its record digest; sequence 9 is RetentionEvidenceAccepted for provider 2/episode 99/S3 with its record digest. `next_event_sequence=10`, `dropped_event_count=7`, capacity=2 (7 prior events evicted, two retained).
 - cumulative counters growth=1, prune=1, candidate_rejection=1, budget_denial=0, potentiation=1, depression=0, cancelled_event=1.
 
 Expected:
