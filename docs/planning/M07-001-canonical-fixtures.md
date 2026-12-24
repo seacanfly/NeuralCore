@@ -59,7 +59,7 @@ A rejected/stale/overflow/active-continuation batch leaves graph, allocator, pen
 
 ## 3. Candidate formation fixture (G6-CANDIDATE)
 
-Use directed pair N0 -> N5, which is not present in G6. At simulation step 10 submit three records from provider 1:
+Use directed pair N0 -> N5, which is not present in G6. First call `drain_due(1)` through `drain_due(10)` in order (empty event queue); this sets current_step=10 and mutation_revision=20 while topology_revision remains 10. At simulation step 10 submit three records from provider 1:
 - episode 1: RepeatedAssociation, raw score +32,768, confidence 5,000bp;
 - episode 2: RepeatedAssociation, raw score +32,768, confidence 5,000bp;
 - episode 3: PredictiveImprovement, raw score +65,536, confidence 5,000bp.
@@ -86,7 +86,7 @@ Negative controls:
 
 ## 4. Evidence-window and decay fixture
 
-Use `evidence_window_steps=100`, `decay_window_steps=100`, `candidate_ttl_steps=500`, `decay_factor_q16=32,768`.
+Use `evidence_window_steps=100`, `decay_window_steps=100`, `candidate_ttl_steps=500`, `decay_factor_q16=32,768`, and formation_threshold=98,304 for this decay-specific fixture. At step 10 submit the three G6-CANDIDATE records (score 65,536, below threshold, candidate remains). Advance graph with drain_due(11)..drain_due(110). At step 110 submit three new qualifying episodes (new score 65,536); old evidence age=100 contributes 32,768 after one decay window, new evidence contributes 65,536, total=98,304, so candidate qualifies exactly at threshold.
 - Evidence observed at step 10 is in the active qualification window at step 109 (inclusive lower boundary 10) and outside it at step 110 (lower boundary 11).
 - At age 99, decay exponent is 0; at age 100, exponent is 1 and the retained contribution is multiplied by 0.5 Q16.16 (32,768).
 - At step 110, submit three new qualifying episodes. The three old contributions remain stored until TTL and are each decayed once; the new active episodes determine the current qualification count. The old evidence does not count toward the active-window episode minimum.
@@ -100,9 +100,9 @@ For SP-107 arithmetic:
 - negative penalty weight=32,768, negative feedback=32,768;
 - expected retention score=40,960.
 
-For pruning boundaries:
+For pruning boundaries, advance the graph sequentially with drain_due to each evaluation step:
 - evaluation_window_steps=50; prune threshold=16,384; keep threshold=32,768; grace_windows=2; min_age_steps=100.
-- score 0 at step 200 increments consecutive-low count to 1; score 0 at step 250 increments it to 2 and permits pruning if the edge is old enough and unprotected.
+- engine is created at graph step 0 and seeds existing synapses with first_observed_step=0; score 0 at step 200 increments consecutive-low count to 1; score 0 at step 250 increments it to 2 and permits pruning if the edge is old enough and unprotected.
 - score exactly equal to prune threshold is in the hysteresis band and does not increment; score exactly equal to keep threshold resets the low-window count.
 - Missing RetentionEvidence does not advance/reset the count or change last evidence provenance.
 - Feedback at step 100 with protection=500 protects through step 600 inclusive; step 601 is unprotected.
@@ -111,7 +111,7 @@ For pruning boundaries:
 
 ## 6. M06 STDP topology-reconciliation fixture
 
-Use G6 with an initialized STDP-only PlasticityCoordinator, `last_processed_step=10`, and initialized traces for S0..S3.
+Use G6, advance graph by drain_due(1)..drain_due(10), then initialize an STDP-only PlasticityCoordinator with `last_processed_step=10`, and initialized traces for S0..S3.
 - Stage one batch that removes S0 and adds N0 -> N5.
 - Allocator release of S0 (slot 0, generation 1) makes slot 0 available with generation 2; the addition receives SynapseId(slot=0,generation=2).
 - The opaque PlasticityTopologyStage removes the old S0 trace and inserts an exact zero trace for the new generation-2 ID with last_trace_step=10.
