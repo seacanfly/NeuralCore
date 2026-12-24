@@ -152,7 +152,7 @@ The MB-006 smoke and full MB-001..009 measurements are informational and do not 
 - Planning Gate: ACCEPTED; PR #70 merged.
 - Implementation Gate: NOT STARTED.
 - Independent implementation verifier: NOT STARTED. A same-model source audit is not independent verification; disclose this limitation and do not claim an independent execution.
-- PR #71 remains Draft. Do not merge until MB-001..009 full matrix, verifier review, Implementation Gate and exact post-merge requirements are complete.
+- Historical pre-merge instruction: PR #71 was Draft pending MB-001..009, verifier, Implementation Gate and post-merge checks. All conditions are now complete; see the final status at the top of this guide.
 
 
 ## 8. Gate and verifier status — 2026-12-24
