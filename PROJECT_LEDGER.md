@@ -26,11 +26,11 @@
 - **M05-003** — COMPLETE / ACCEPTED / MERGED（Planning Gate #55 and Implementation Gate ACCEPTED; PR #58 squash-merged at 03423b5b425bb45f88c4110fab89053b10921fb0; final exact-head Rust/Docs CI #51085507567/#51085507551 PASS; post-merge Rust/Docs/Backup #51086421879/#51086421893/#51086421858 PASS; backup artifact 17556709657 verified; MIG-001..MIG-023 mapped to executable tests; 100 fixed-seed continuation fixtures; 1k/10k migration benchmark; verifier same-agent/no-second-agent limitation disclosed in docs/gates）。
 - **M05-004** — COMPLETE / ACCEPTED / MERGED（PR #61 squash merge b02eee08a83837b05a284e48dd337e01cd3fe708; Implementation Gate and M05 Aggregate Gate ACCEPTED; exact-head Rust/Docs #51131486813/#51131486788 PASS; post-merge Rust/Docs/Backup #51132366042/#51132366337/#51132366210 PASS; backup artifact 17577114148 verified, clean-restored and docs validation PASS; 26 RSM tests and cross-platform benchmark PASS）
 - **M06-001** — COMPLETE / ACCEPTED / MERGED（Planning PR #62 merged at 104500b; Implementation Gate ACCEPTED; PR #63 squash-merged at 327d6e275e76b714b71babdeb57d242da101ca01; final-head Rust #51167370179 and Docs #51167370359 PASS; post-merge Rust #51326148705, Docs #51326148578 and Backup #51326148507 PASS; backup artifact 17659971286 verified/restored; 28 STDP integration tests, graph atomic-batch test and 9-fixture benchmark PASS on Ubuntu/Windows; closeout checkpoint workstreams/M06-001.md）
-- **M06-002** — IN_PROGRESS（Planning Gate ACCEPTED; PR #64 merged at 86eb3ee; post-merge Rust/Docs/Backup PASS; implementation branch feat/M06-002-hebbian-association / PR #65 Draft; engine, HB-001..015 tests and nine-fixture benchmark implemented; Rust #51339882736 / Docs #51339882976 PASS on both platforms; Implementation Gate ACCEPTED with disclosed same-model verifier limitation; final docs-sync CI and merge/post-merge checks pending; checkpoint workstreams/M06-002.md）
+- **M06-002** — COMPLETE / ACCEPTED / MERGED（PR #65 at 7bc80723; HB-001..015 and nine-fixture benchmark PASS; post-merge Rust #51342672717, Docs #51342672589 and Backup #51342672549 PASS; verifier limitation disclosed; checkpoint workstreams/M06-002.md）
 - Latest completed checkpoint：workstreams/M06-003.md（M06-003 closeout）。Next planning checkpoint to be created for M07.
 - Completed M05-001 checkpoint：workstreams/M05-001.md
 - Recovery policy：docs/AI_INTERRUPTION_RECOVERY.md
-- Active Task Brief：tasks/M06-003-homeostasis-composition-audit.md
+- Active Task Brief：tasks/M07-001-structural-plasticity-planning.md
 - Completed M05-002 Task Brief：tasks/M05-002-atomic-two-slot-store.md
 - M05-002 operation guide：docs/verification/M05-002-atomic-two-slot-store.md
 - M05-002 implementation report：docs/verification/M05-002-implementation-report-2026-12-21.md
@@ -161,7 +161,7 @@ Owner-reserved actions remain as defined in GOV-AUTONOMY-001: final-goal changes
 
 - M06-001 STDP: COMPLETE / ACCEPTED / MERGED (PR #63).
 - M06-002 Hebbian: COMPLETE / ACCEPTED / MERGED (PR #65 at 7bc80723); post-merge Rust #51342672717, Docs #51342672589 and Backup #51342672549 PASS. Detailed closeout: workstreams/M06-002.md.
-- M06-003 Homeostasis / rule composition / bounded event log: ACTIVE — implementation on PR #71. Planning Gate ACCEPTED; HC-001..039 and full MB-001..009 matrix pass on Ubuntu/Windows at tested head 5bb4db5. Implementation Verifier/Gate and post-merge checks pending. Task Brief tasks/M06-003-homeostasis-composition-audit.md; checkpoint workstreams/M06-003.md.
+- M06-003 Homeostasis / rule composition / bounded event log: COMPLETE / ACCEPTED / MERGED (PR #71 at a4dbae31); final exact-head and post-merge Rust/Docs/Backup PASS; artifact 17773270655 independently restored and docs-validated. Closeout docs PR #72 is the current documentation synchronization task.
 
 ### M04-001 — Selective sparse activation
 
@@ -224,3 +224,12 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - M06-003 COMPLETE / ACCEPTED / MERGED. Full implementation, benchmark, verifier limitation and scope limits are recorded in the Catalog, Task Brief, runbook and workstream closeout.
 - Next planning area: M07 structural plasticity (synapse formation, strengthening/weakening, pruning and capacity limits). No M07 implementation branch is active yet. Start by reconciling M07 requirements, dependencies, ADR candidates, frozen vectors and a self-contained planning gate; do not treat M07 as implementation-ready until its planning gate is accepted.
 - Owner local clone/worktree remains UNKNOWN.
+
+
+### M07-001 active planning task — 2026-12-24
+
+- Active task: M07-001 Structural Plasticity Planning; Task Brief tasks/M07-001-structural-plasticity-planning.md; unique checkpoint workstreams/M07-001.md.
+- Planning branch plan/M07-structural-plasticity; planning PR is not yet open. No implementation branch is authorized.
+- M07 depends on M06 ACCEPTED, now satisfied by M06-003 merge and post-merge checks.
+- Source review confirms immediate single-edge graph mutations, generation-safe slot allocator, pending-event cancellation on removal, no atomic mixed structural batch, no native region membership, and SnapshotCodec v3 after M06.
+- Next: finish evidence/budget/pruning/transaction/persistence options review, define measurable false-connection and 100k-update/20-replay fixtures, propose ADR and freeze reference vectors; then Planning Verifier and Gate.
