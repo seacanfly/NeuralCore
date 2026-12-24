@@ -291,3 +291,12 @@ The unique planning checkpoint is workstreams/M07-001.md. On interruption, re-fe
 - Updated the durable workstream checkpoint and benchmark correctness linkage. SP-001..SP-144 now have provisional vector definitions and requirement/test-module mapping; this does not mean their fixtures are executable or accepted. All vectors remain PROVISIONAL / NOT FROZEN, and ADR-024 remains PROPOSED / NOT ACCEPTED.
 - Exact-head CI on parent `00ce1362265454773334171b8c272ed2d02a215e`: Documentation CI #51679477523 SUCCESS and Rust CI #51679477489 SUCCESS, both with Ubuntu and Windows jobs. These results validate the parent head only; the documentation refresh itself requires fresh exact-head CI.
 - No source, tests, Cargo or runtime changes. PR #73 remains OPEN / DRAFT / unmerged; main unchanged. PV-45 remains open for implementation-generated literal digest goldens and final verifier closure; PV-47/PV-50 remain open for independent snapshot working-set/restore validation. Planning Gate remains BLOCKED; no implementation authorization or merge.
+
+
+
+## 2026-12-25 cross-document audit correction — SP-136
+
+- A full inventory pass confirmed exactly 144 unique SP rows in the reference-vector table (SP-001..SP-144) and explicit fixture mentions for all 144 IDs. The audit found one genuine mapping defect: SP-136 was incorrectly also classified as a config-only vector, and SP-137 was unnecessarily listed under the G1000 stress fixture despite being a G6 audit-provenance vector.
+- Corrected canonical-fixture §1B: SP-136 now maps only to G6-CANDIDATE, with exact reuse of SP-122 provider/episode keys 1/7, 1/8, 2/7 and adjusted contributions +16,384/+16,384/+32,768. The third record's kind changes from PredictiveImprovement to RepeatedAssociation, preserving the 65,536 score and three distinct episodes while eliminating positive-value corroboration. The SP-136 reference-vector row now states these exact inputs. SP-137 remains mapped to G6-AUDIT only.
+- Re-ran the static inventory check after correction: 144 vector rows, no missing IDs, no duplicate vector rows, and fixture references cover all SP-001..SP-144. This checks document indexing/coverage only; it does not claim executable tests or close PV-45.
+- No source, tests, Cargo or runtime changes. PV-45/PV-47/PV-50 remain open; ADR-024 PROPOSED / NOT ACCEPTED; all vectors PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
