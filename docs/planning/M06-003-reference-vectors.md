@@ -1,6 +1,6 @@
-# M06-003 HC Reference Vectors — Proposal
+# M06-003 HC Reference Vectors — Frozen Specification
 
-Status: PROPOSED / UNFROZEN until ADR-023 Planning Gate acceptance. Units: nA and spikes per processed step. Candidate f64 absolute tolerance: 1e-12 for analytic formula vectors.
+Status: ACCEPTED / FROZEN by ADR-023 Planning Gate on 2026-12-24. Units: nA and spikes per processed step. Candidate f64 absolute tolerance: 1e-12 for analytic formula vectors.
 
 Constants: W=10, target=0.2, eta=0.5, factor clamp [0.5,1.5], weight clamp [0,2.0] nA. Formula: r=n/W; f=clamp(1+eta(target-r),0.5,1.5); w'=clamp(f*w,0,2).
 

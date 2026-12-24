@@ -61,3 +61,7 @@ harness = false
 [[bench]]
 name = "hebbian_baseline"
 harness = false
+
+[[bench]]
+name = "plasticity_composition_baseline"
+harness = false

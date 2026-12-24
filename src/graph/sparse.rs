@@ -1308,7 +1308,14 @@ mod snapshot_tests {
             "5c659fe431a1b8bcf4fdc4751fabc032a1b5ae504a2acdb0aafc681856355db4"
         );
 
-        let encoded_v2 = SnapshotCodec::encode_current(&config, &graph, &lif_neurons, 42).unwrap();
+        let encoded_v2 = SnapshotCodec::encode_v2_with_limits(
+            &config,
+            &graph,
+            &lif_neurons,
+            42,
+            SnapshotLimits::default(),
+        )
+        .unwrap();
         let v2_payload_length = u64::from_le_bytes(encoded_v2[22..30].try_into().unwrap());
         let v2_payload_digest = format!("{:x}", Sha256::digest(&encoded_v2[62..]));
         assert_eq!(u16::from_le_bytes([encoded_v2[12], encoded_v2[13]]), 2);
@@ -1323,16 +1330,10 @@ mod snapshot_tests {
             "0be0db4e3c958e17fa513ee7de01d61e6e46e48492a88e471474db90f9cb3afb"
         );
 
-        let migrated =
-            SnapshotCodec::migrate_to_current(&encoded, SnapshotLimits::default()).unwrap();
-        assert_eq!(migrated.report.source_schema, 1);
-        assert_eq!(migrated.report.target_schema, 2);
+        let migrated_v2 =
+            SnapshotCodec::migrate_v1_to_v2(&encoded, SnapshotLimits::default()).unwrap();
         assert_eq!(
-            migrated.report.applied_migrations,
-            vec!["m05-003-v1-to-v2".to_owned()]
-        );
-        assert_eq!(
-            migrated.bytes, encoded_v2,
+            migrated_v2, encoded_v2,
             "v1 migration must reproduce the exact frozen v2 envelope"
         );
     }

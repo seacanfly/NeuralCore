@@ -1,6 +1,6 @@
-# M06-003 Deterministic Benchmark Specification — Proposal
+# M06-003 Deterministic Benchmark Specification — Frozen Specification
 
-Status: PROPOSED / UNFROZEN until ADR-023 Planning Gate acceptance. No random source is used.
+Status: ACCEPTED / FROZEN by ADR-023 Planning Gate on 2026-12-24. No random source is used.
 
 ## Deterministic graph and population generator
 
@@ -45,7 +45,7 @@ The target neuron fires on steps 1, 2 and 4 (3/10); its homeostasis factor at th
 - Report median/p95, processed steps/s, traversed synapses/s, changed weights/s, event records/s, peak RSS when available, OS/CPU/RAM/compiler/commit.
 - Record topology, final-weight and event-log SHA-256, processed steps, spike count, changed weights, dropped events and per-rule invocation counts.
 - Repeated runs on one platform must match exactly; canonical deterministic output digests must match Ubuntu 24.04 and Windows Server 2025.
-- MB-008 must demonstrate log overflow (retained records never exceed 32 and dropped count is non-zero); freeze exact output digests and counts when the implementation harness is added.
+- MB-008 must demonstrate log overflow (retained records never exceed 32 and dropped count is non-zero). Exact output digests and counts are recorded in the implementation benchmark report after full cross-platform runs.
 
 ## Complexity and memory acceptance
 

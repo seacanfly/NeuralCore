@@ -1,15 +1,15 @@
 # M06-003 — Homeostasis, Composition and Audit Verification Guide
 
-- Status: PLANNING GUIDE. Commands are reserved for the implementation deliverable and are NOT RUN until M06-003 implementation exists.
+- Status: IMPLEMENTATION VERIFICATION GUIDE. Source implementation is active on PR #71. Exact-head Rust/Documentation CI, HC-001..039 and full MB-001..009 matrix pass on Ubuntu/Windows at 5bb4db56893bf9e4fd9e888f57c949491f844502. Implementation Verifier PASS WITH DISCLOSED SAME-MODEL / NO-SECOND-AGENT LIMITATION; Implementation Gate ACCEPTED WITH THE SAME DISCLOSED LIMITATION. PR #71 remains Draft pending final exact-head CI.
 - Repository: https://github.com/seacanfly/NeuralCore
-- Exact commit: record the implementation commit with `git rev-parse HEAD`; no implementation commit exists yet.
+- Exact commit: record the checked-out implementation commit with `git rev-parse HEAD`; latest reviewed PR #71 head before verifier/Gate decision docs: `a5130969703956945d74c89d96bb6e3c4dffe2a1`; re-fetch live head and Actions before each run.
 - Working directory: Repository 根目錄 `NeuralCore/`, containing Cargo.toml, Cargo.lock and rust-toolchain.toml.
 
 ## 1. 測試這項功能
 
 M06-003 will provide fixed-window activity homeostasis, deterministic STDP → Hebbian → Homeostasis composition, a bounded learning-event log, four immutable ablation modes and snapshot/restore of coordinator state.
 
-Current status: no production source implementation and no executable M06-003 tests exist. This guide is a planning artifact; do not treat reserved commands as runnable today.
+Current status: homeostasis, bounded event log, coordinator/overlay, SnapshotCodec v3 and the MB-001..009 harness are implemented in PR #71. HC-001..039 and the full MB-001..009 matrix pass on Ubuntu/Windows at exact head 5bb4db56893bf9e4fd9e888f57c949491f844502. Full cross-platform measurements and deterministic digests are recorded in [M06-003 full benchmark results](../benchmarks/M06-003-full-results-2026-12-24.md). Implementation Verifier and Implementation Gate are ACCEPTED with the disclosed same-model/no-second-agent limitation; final exact-head CI after the decision-document commits is still mandatory before merge.
 
 ## 2. 前置條件和完整起點
 
@@ -35,6 +35,8 @@ cd NeuralCore
 git fetch origin
 git switch main
 git pull --ff-only origin main
+git fetch origin feature/M06-003-homeostasis-composition
+git switch --detach 5bb4db56893bf9e4fd9e888f57c949491f844502
 git status --short
 rustc --version
 cargo --version
@@ -47,14 +49,14 @@ Existing local clone: first run `git status --short`, `git rev-parse HEAD` and `
 
 ## 3. 執行
 
-### Planned automated commands — NOT RUN
+### Automated commands
 
 The implementation is required to add these named integration-test targets:
 
 ```sh
 cargo test --test homeostasis --locked
 cargo test --test plasticity_coordinator --locked
-cargo test --test plasticity_snapshot --locked
+cargo test --test snapshot_plasticity --locked
 cargo test --workspace --locked
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
@@ -62,11 +64,11 @@ cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 cargo bench --bench plasticity_composition_baseline --locked
 ```
 
-These target names are reserved by the planning proposal; they do not exist until implementation. Expected exit code after implementation: 0 for every command.
+These targets now exist in the implementation branch. Expected exit code: 0 for every command. Run the full benchmark matrix only after workspace tests and Clippy pass.
 
 PowerShell 7 must check `$LASTEXITCODE` immediately after every native command; `$ErrorActionPreference = "Stop"` alone does not detect every Cargo failure. The implementation verification guide must include the PowerShell equivalents.
 
-### PowerShell 7 — exact commands with immediate exit-code checks (reserved; NOT RUN)
+### PowerShell 7 — exact commands with immediate exit-code checks
 
 Run from the repository root after switching to the implementation branch and recording the exact commit:
 
@@ -77,7 +79,7 @@ if ($LASTEXITCODE -ne 0) { throw "homeostasis failed: $LASTEXITCODE" }
 cargo test --test plasticity_coordinator --locked
 if ($LASTEXITCODE -ne 0) { throw "plasticity_coordinator failed: $LASTEXITCODE" }
 
-cargo test --test plasticity_snapshot --locked
+cargo test --test snapshot_plasticity --locked
 if ($LASTEXITCODE -ne 0) { throw "plasticity_snapshot failed: $LASTEXITCODE" }
 
 cargo test --workspace --locked
@@ -96,7 +98,7 @@ cargo bench --bench plasticity_composition_baseline --locked
 if ($LASTEXITCODE -ne 0) { throw "plasticity benchmark failed: $LASTEXITCODE" }
 ```
 
-The commands are intentionally reserved until the implementation creates the named targets and benchmark. Do not run them against the planning-only branch.
+Run these commands from PR #71 or a branch containing the implementation. Do not run them against main until PR #71 is merged.
 
 ## 4. 每項測試在驗證什麼
 
@@ -112,11 +114,11 @@ Every HC-001..039 ID has a canonical Rust test name frozen in the vector catalog
 
 ## 5. 預期結果與錯誤回報
 
-After implementation, expected results are HC-001..039 PASS; MB-001..009 complete on Ubuntu 24.04 and Windows Server 2025; identical deterministic output digests; valid v1/v2 snapshot migration; exact-head Rust and Documentation CI PASS; and post-merge Rust, Documentation and Repository Backup PASS.
+Acceptance results are HC-001..039 PASS; MB-001..009 complete on Ubuntu 24.04 and Windows Server 2025; identical deterministic output digests; valid v1/v2/v3 snapshot compatibility; exact-head Rust and Documentation CI PASS; and post-merge Rust, Documentation and Repository Backup PASS. Current state: HC-001..039 PASS on both platforms; MB-001..009 full matrix PASS on both platforms; all five deterministic digest families match across platforms.
 
 If a command fails, preserve complete output, exact commit SHA, OS, Rust/Cargo versions and exit code. Do not edit frozen tests, fixtures or thresholds to hide a failure. Repair the implementation and rerun the complete suite.
 
-No GUI, network service or external account is required. No owner manual test is requested now. This guide must be updated with actual test names, commands, outputs and commit IDs after implementation.
+No GUI, network service or external account is required. No owner manual test is requested now. Append actual test names, command outputs, benchmark digests and exact commit IDs as each verification stage completes.
 
 
 ## 6. Planning invariants clarified by read-only contract review
@@ -126,4 +128,36 @@ No GUI, network service or external account is required. No owner manual test is
 - Population IDs are revalidated each step; a same-graph neuron removal/slot reuse must fail closed.
 - Multiplicative scaling cannot revive zero-weight edges; this limitation has an explicit vector.
 - SnapshotCodec v3 must preserve the legacy v1 encoder and both v1→v2→v3 migration steps, and preflight all new variable-length DTO arrays before typed allocation.
-- All commands in this document remain NOT RUN until the implementation branch exists; reserved targets are not current executable commands.
+- The commands in this document are executable on PR #71. Full MB-001..009 matrix and final exact-head test outputs remain pending; record their actual exit codes and logs in the task brief.
+
+
+## 7. Exact-head verification evidence — 2026-12-24
+
+Benchmark-tested implementation head: `5bb4db56893bf9e4fd9e888f57c949491f844502`. Latest verifier-reviewed head: `a5130969703956945d74c89d96bb6e3c4dffe2a1` (PR #71, OPEN / DRAFT).
+
+| Verification | Ubuntu 24.04 | Windows Server 2025 | Evidence |
+|---|---:|---:|---|
+| Rust CI | PASS | PASS | Run #51448472726 |
+| Documentation CI | PASS | PASS | Run #51448472742 |
+| Workspace tests | 299 passed, 0 failed | 297 passed, 0 failed | Rust CI #51446283752 |
+| HC-001..039 canonical tests | PASS | PASS | Included in workspace tests |
+| MB-006 composition smoke | PASS | PASS | Identical deterministic digests; report linked below |
+| Snapshot v1→v3 migration benchmark | PASS | PASS | 1k and 10k neurons; 5 warm-ups + 100 measured cycles |
+| Full MB-001..009 matrix | PASS | PASS | Full outputs and digests: [benchmark report](../benchmarks/M06-003-full-results-2026-12-24.md) |
+
+The MB-006 smoke and full MB-001..009 measurements are informational and do not establish a hardware-independent throughput threshold. The full report records p50/p95, throughput, peak RSS, overflow counts and all deterministic SHA-256 digests.
+
+### Current gate state
+
+- Planning Gate: ACCEPTED; PR #70 merged.
+- Implementation Gate: NOT STARTED.
+- Independent implementation verifier: NOT STARTED. A same-model source audit is not independent verification; disclose this limitation and do not claim an independent execution.
+- PR #71 remains Draft. Do not merge until MB-001..009 full matrix, verifier review, Implementation Gate and exact post-merge requirements are complete.
+
+
+## 8. Gate and verifier status — 2026-12-24
+
+- Implementation Verifier: PASS WITH DISCLOSED SAME-MODEL / NO-SECOND-AGENT LIMITATION. Read-only source review report: [M06-003 verifier review](../gates/M06-003_IMPLEMENTATION_VERIFIER_REVIEW_2026-12-24.md).
+- Implementation Gate: ACCEPTED WITH THE SAME DISCLOSED LIMITATION. This follows the explicit repository precedent in M06-002 and M05-004; it does not claim a separate second-agent review.
+- Exact reviewed head: `a5130969703956945d74c89d96bb6e3c4dffe2a1`; Rust CI #51582355582 and Documentation CI #51582355700 PASS on both platforms.
+- The verifier and Gate decision documents advance the branch after that reviewed head. Final exact-head Rust and Documentation CI must pass on the latest live PR head before Ready / merge.

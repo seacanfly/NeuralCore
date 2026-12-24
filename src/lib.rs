@@ -39,8 +39,18 @@ pub use persistence::{
     SnapshotCodec, SnapshotError, SnapshotLimits, SnapshotSlot, SnapshotStore, SnapshotStoreError,
 };
 pub use plasticity::{
-    HebbianConfig, HebbianEngine, HebbianError, HebbianStepReport, HebbianUpdateReason,
-    HebbianWeightUpdate, STDP_SNAPSHOT_SCHEMA_VERSION, StdpConfig, StdpEngine, StdpEngineSnapshot,
+    DEFAULT_HOMEOSTASIS_FACTOR_MAX, DEFAULT_HOMEOSTASIS_FACTOR_MIN, DEFAULT_HOMEOSTASIS_GAIN,
+    DEFAULT_HOMEOSTASIS_WEIGHT_MAX_NA, DEFAULT_LEARNING_EVENT_LOG_CAPACITY,
+    DEFAULT_TARGET_RATE_PER_STEP, HOMEOSTASIS_WINDOW_STEPS, HebbianConfig, HebbianEngine,
+    HebbianEngineSnapshot, HebbianError, HebbianStepReport, HebbianUpdateReason,
+    HebbianWeightUpdate, HomeostasisConfig, HomeostasisEngine, HomeostasisEngineSnapshot,
+    HomeostasisError, HomeostasisSpikeCountSnapshot, HomeostasisStepReport,
+    HomeostasisUpdateReason, HomeostasisWeightUpdate, LearningEvent, LearningEventDraft,
+    LearningEventLog, LearningEventLogConfig, LearningEventLogError, LearningEventLogSnapshot,
+    LearningEventReason, LearningRule, MAX_LEARNING_EVENT_LOG_CAPACITY,
+    PLASTICITY_COORDINATOR_SNAPSHOT_SCHEMA_VERSION, PlasticityCoordinator,
+    PlasticityCoordinatorError, PlasticityCoordinatorSnapshot, PlasticityMode,
+    PlasticityStepReport, STDP_SNAPSHOT_SCHEMA_VERSION, StdpConfig, StdpEngine, StdpEngineSnapshot,
     StdpError, StdpStepReport, StdpTraceSnapshot, StdpWeightUpdate,
 };
 pub use runtime::{

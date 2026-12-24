@@ -5,16 +5,26 @@ use std::error::Error;
 use std::fmt::{Display, Formatter};
 use std::sync::Arc;
 
+use serde::{Deserialize, Serialize};
+
 use crate::domain::{GraphError, NeuronId, SimStep, SynapseId, SynapsePolarity};
-use crate::graph::SparseGraph;
+use crate::graph::{SparseGraph, SynapseWeightOverlay};
 
 /// Parameters for the bounded binary Oja-style Hebbian update.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct HebbianConfig {
     /// Dimensionless learning rate. Must be finite and in (0, 1].
     pub eta: f64,
     /// Maximum permitted excitatory synapse magnitude in nanoamps.
     pub w_max_na: f64,
+}
+
+/// Portable state of the memoryless Hebbian engine.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct HebbianEngineSnapshot {
+    pub config: HebbianConfig,
+    pub enabled: bool,
+    pub last_processed_step: Option<SimStep>,
 }
 
 /// Why a synapse's weight changed during a Hebbian step.
@@ -124,6 +134,15 @@ pub struct HebbianEngine {
 }
 
 impl HebbianEngine {
+    pub(crate) fn staged_clone(&self) -> Self {
+        Self {
+            config: self.config,
+            enabled: self.enabled,
+            graph_identity: self.graph_identity.clone(),
+            last_processed_step: self.last_processed_step,
+        }
+    }
+
     pub fn new(config: HebbianConfig) -> Result<Self, HebbianError> {
         if !config.eta.is_finite()
             || config.eta <= 0.0
@@ -142,6 +161,38 @@ impl HebbianEngine {
         })
     }
 
+    pub fn config(&self) -> HebbianConfig {
+        self.config
+    }
+
+    pub fn snapshot(&self) -> HebbianEngineSnapshot {
+        HebbianEngineSnapshot {
+            config: self.config,
+            enabled: self.enabled,
+            last_processed_step: self.last_processed_step,
+        }
+    }
+
+    pub fn restore(
+        snapshot: HebbianEngineSnapshot,
+        graph: &SparseGraph,
+    ) -> Result<Self, HebbianError> {
+        if snapshot.last_processed_step.is_some_and(|last| {
+            last > graph.current_step()
+                || graph.current_step().value().saturating_sub(last.value()) > 1
+        }) {
+            return Err(HebbianError::StepMismatch {
+                expected: graph.current_step(),
+                actual: snapshot.last_processed_step.unwrap_or(graph.current_step()),
+            });
+        }
+        let mut engine = Self::new(snapshot.config)?;
+        engine.enabled = snapshot.enabled;
+        engine.last_processed_step = snapshot.last_processed_step;
+        engine.graph_identity = Some(graph.identity_token());
+        Ok(engine)
+    }
+
     pub fn set_enabled(&mut self, enabled: bool) {
         self.enabled = enabled;
     }
@@ -153,6 +204,21 @@ impl HebbianEngine {
     pub fn process_step(
         &mut self,
         graph: &mut SparseGraph,
+        step: SimStep,
+        spikes: &[NeuronId],
+    ) -> Result<HebbianStepReport, HebbianError> {
+        let mut staged = self.staged_clone();
+        let mut overlay = SynapseWeightOverlay::default();
+        let report = staged.process_step_with_overlay(graph, &mut overlay, step, spikes)?;
+        graph.update_synapse_weights_atomic(&overlay.updates())?;
+        *self = staged;
+        Ok(report)
+    }
+
+    pub(crate) fn process_step_with_overlay(
+        &mut self,
+        graph: &SparseGraph,
+        overlay: &mut SynapseWeightOverlay,
         step: SimStep,
         spikes: &[NeuronId],
     ) -> Result<HebbianStepReport, HebbianError> {
@@ -208,7 +274,7 @@ impl HebbianEngine {
         let mut weight_updates = Vec::new();
 
         for target in &spike_set {
-            for synapse in graph.incoming_synapses(*target)? {
+            for synapse in overlay.incoming_synapses(graph, *target)? {
                 if synapse.polarity != SynapsePolarity::Excitatory {
                     continue;
                 }
@@ -254,12 +320,9 @@ impl HebbianEngine {
         }
 
         weight_updates.sort_by_key(|update| update.synapse_id);
-        let graph_updates = weight_updates
-            .iter()
-            .map(|update| (update.synapse_id, update.new_weight_na))
-            .collect::<Vec<_>>();
-
-        graph.update_synapse_weights_atomic(&graph_updates)?;
+        for update in &weight_updates {
+            overlay.set_weight(graph, update.synapse_id, update.new_weight_na)?;
+        }
 
         let potentiated_count = weight_updates
             .iter()

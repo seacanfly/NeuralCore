@@ -3,8 +3,12 @@
 use std::error::Error;
 use std::fmt::{Display, Formatter};
 
+use serde::{Deserialize, Serialize};
+
 /// Zero-based count of completed simulation steps.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default, Serialize, Deserialize,
+)]
 pub struct SimStep(u64);
 
 impl SimStep {
@@ -28,7 +32,7 @@ impl SimStep {
 }
 
 /// Generation-safe identity for a neuron node in one in-memory graph.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub struct NeuronId {
     slot: u32,
     generation: u32,
@@ -49,7 +53,7 @@ impl NeuronId {
 }
 
 /// Generation-safe identity for a directed synapse in one in-memory graph.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub struct SynapseId {
     slot: u32,
     generation: u32,
