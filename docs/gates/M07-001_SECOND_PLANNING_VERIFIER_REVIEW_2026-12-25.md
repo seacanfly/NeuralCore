@@ -1,0 +1,89 @@
+# M07-001 Second Planning Verifier Review — 2026-12-25
+
+- Task: M07-001 — Structural Plasticity Planning.
+- Reviewed PR: #73, branch `plan/M07-structural-plasticity-v2`.
+- Exact reviewed head: `b76da0c35a93bf4e3a4a4fcc6f5a19c0875d0351`.
+- Review mode: read-only second-pass consistency review by the same model/runtime. This is not an independent second agent or external verifier.
+- Exact-head CI: Rust CI #51617049616 PASS; Documentation CI #51617049549 PASS (Ubuntu and Windows).
+- Verdict: **BLOCKED / NOT READY FOR PLANNING GATE**. The previous PV-01..PV-15 topics are represented in the proposal, but the second pass found additional unresolved algorithm, API, lifecycle, stress-fixture and traceability contracts. No implementation is authorized.
+
+## 1. Confirmed status
+
+- PR #73 remains Draft and mergeable; it is 197 commits ahead of main and 0 behind at review time.
+- SP-001..SP-102 are present exactly once, with no missing numeric IDs.
+- The current 102 rows are mostly scenario/outcome summaries. They do not yet constitute frozen executable vectors with canonical input fixtures, exact expected state/digest values and named FR/FTS/NFR mappings.
+- The Planning Audit Guide has 24 unchecked acceptance items. That is consistent with its draft status; it is not evidence that the Gate passed.
+- ADR-024 §17-18 is still explicitly Proposed. Its remaining-decisions section still lists several topics already described as decided elsewhere, so the document has contradictory status.
+
+## 2. New blocking findings
+
+### PV-16 — Evidence aggregation, decay and threshold arithmetic are not executable
+
+ADR-024 names Q16.16 scores, confidence basis points, a decay factor, evidence window and formation threshold, but does not define the exact recurrence or evaluation algorithm. It must freeze:
+- confidence adjustment formula and integer intermediate width;
+- Q16.16 multiply/divide rounding (including negative values);
+- decay over elapsed simulation steps (including deterministic exponentiation / bounded work);
+- active-window inclusion boundary and TTL expiry boundary;
+- whether distinct episodes are keyed globally or by (provider, episode);
+- exact score recomputation order and overflow behavior;
+- the exact point at which a candidate qualifies and whether evidence is retained after a rejected proposal.
+Without this, equal evidence streams can produce implementation-dependent scores and no meaningful exact vector oracle.
+
+### PV-17 — Retention scoring and window transitions are underspecified
+
+The four named weights and normalized inputs do not yet define a complete executable pruning rule. Freeze the exact fixed-point equation, clamp/rounding behavior, treatment of missing/stale RetentionEvidence, per-window state update, consecutive-window reset rule, minimum-age boundary, protection-window boundary and the relationship between `prune_threshold_q16` / `keep_threshold_q16`. The exact deterministic test values and expected retained/pruned scores must be in vectors.
+
+### PV-18 — API field inventory and configuration semantics disagree
+
+ADR-024 §18 contains several conflicting/incomplete inventories:
+- `max_delay_steps` appears in one StructuralBudgetConfig listing but is missing from the later “Complete proposed field/type inventory”.
+- Candidate cooldown is mentioned in the initial StructuralEvidenceConfig description, while the exact field list omits it and StructuralPruningConfig separately owns `cooldown_steps` as post-prune pair cooldown. Choose one unambiguous owner/meaning.
+- Candidate, evidence and retention batch capacities need a complete per-call bound; a bounded persisted vector does not by itself bound caller-supplied slices.
+- The process-boundary report's M06 count source and exact handling of a missing PlasticityStepReport need to be explicit.
+- Error/reason/event variants must be exhaustive and each rejection path mapped to one stable reason.
+- GraphStructuralBatch must define the exact removal/addition command DTOs, conflict normalization and returned IDs; the current compact prose is not a complete compilable signature contract.
+- `selected_weight_bounds()` and staged topology reconciliation are proposed additions to the existing M06 coordinator. Their additive API compatibility and exact ownership must be explicit without changing M06 runtime semantics.
+The exact field inventory must be made a single canonical source and all repeated summaries reconciled to it.
+
+### PV-19 — Graph identity, region-map replacement and external graph mutation lifecycle need a complete contract
+
+The proposal requires an opaque graph-instance token but does not specify how SparseGraph creates, owns and compares it, or how a restored graph gets a new token. It must not serialize pointer identity. It also needs explicit behavior for:
+- direct external graph mutations after engine construction (revision mismatch);
+- graph mutation revision wrap/overflow;
+- installing a new complete RegionMap and policy version;
+- clearing or retaining candidates, retention state and cooldowns on region-map replacement;
+- validation cost without a public canonical neuron iterator.
+A viable sparse validation proof can be: RegionMap is an ordered map with unique keys; every key is checked live through graph lookup; its length equals graph.stats().neuron_count. This should be made an explicit contract and vector.
+
+### PV-20 — M06 staging and graph transaction API require a compilable ownership design
+
+The existing `PlasticityCoordinator` is not Clone and owns private STDP/Hebbian/Homeostasis engines. ADR-024 currently says staging returns a new `PlasticityCoordinator`, but does not explain how it is constructed without cloning or mutating live state. Define a dedicated staged topology-reconciliation object or a narrowly scoped staged STDP state, with all fallible work before graph commit and an infallible installation afterward. Also define the exact new graph error variants, one-pass pending-event scan implementation contract, and checked mutation-revision increment. The existing graph mutation revision currently uses wrapping arithmetic in its bump path; the M07 batch must not silently wrap.
+
+### PV-21 — Snapshot v4 limits and SnapshotStore recovery need byte-level feasibility evidence
+
+The proposed array ceilings include 100m retention entries and 10m region entries under a 512 MiB payload ceiling. These independent maxima cannot all be assumed simultaneously feasible. Freeze per-field encoded byte bounds, aggregate payload accounting, preflight ordering before allocation, and lower-limit behavior. Verify v3→v4 migration, v4 encode/decode and SnapshotStore two-slot recovery using a concrete bounded fixture. Reconcile the claimed event ceiling with the existing M06 event-log cap and ensure no duplicated resource state.
+
+### PV-22 — 100,000-operation stress and false-connection statistics lack a canonical schedule
+
+The benchmark document states 100,000 committed operations and 20 replays but does not define the exact initial topology, region partition, per-step schedule, growth/prune ratio, number of candidates/evidence records, operation count derivation, or final expected digests. It also names both FPR and FDP but does not provide a labelled truth table with exact TP/FP/TN/FN counts and denominators. Freeze a reproducible schedule that stays within configured budgets at every intermediate state and produces exactly 100,000 successful commits, plus explicit positive and negative labels.
+
+### PV-23 — Requirement-to-vector traceability is not complete
+
+The Catalog and planning documents refer to SP-001..SP-102 as a range, but do not map each FR-006 and FTS-003 criterion, NFR-007 trace field, NFR-008 determinism requirement and relevant NFR-001/002/003/005/006/008 acceptance to exact vector IDs and future executable test names. Add a traceability table with no unmapped requirement and no orphan vector. The old Planning Audit remains entirely unchecked until evidence exists.
+
+### PV-24 — ADR acceptance status is internally contradictory
+
+ADR-024 §17 says its recommendation set closes PV-01..PV-13, although PV-14 and PV-15 were added later. Its “Remaining decisions” repeats evidence scoring, regional membership, retention formula, audit capacity and stress definitions even though earlier sections state some of them as fixed. Reconcile every decision as FROZEN, PROPOSED, DEFERRED (with owner/dependency), or OUT OF SCOPE; no item may simultaneously be decided and listed as unresolved.
+
+## 3. Required resolution before a Planning Gate
+
+1. Publish one canonical API/config inventory with every field, type, default/required rule, bound and owner.
+2. Freeze deterministic evidence and retention equations, including all rounding, decay, window, overflow and tie-break behavior.
+3. Define graph identity/revision and region-map lifecycle, plus the exact M06 staged-commit ownership model.
+4. Freeze snapshot resource preflight and prove a bounded SnapshotStore recovery fixture.
+5. Create exact executable fixtures for SP-001..SP-102, including canonical input data and expected state/digest outputs.
+6. Freeze the 100,000-operation schedule, 20-replay digest contract and labelled FP/FN/TP/TN negative/positive controls.
+7. Map FR-006, FTS-003 and applicable NFR requirements to vector IDs and future test names; reconcile all ADR decision statuses.
+8. Re-run the verifier and update the audit checklist only where evidence exists. Keep same-model/no-second-agent limitation disclosed.
+
+No M07 source implementation, Cargo manifest change, runtime behavior change, PR merge or Planning Gate acceptance is authorized by this review.
