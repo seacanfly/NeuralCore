@@ -169,7 +169,7 @@ The proposed sequence stages M06 trace reconciliation before committing the grap
 2. Freeze deterministic evidence and retention equations, including all rounding, decay, window, overflow and tie-break behavior.
 3. Define graph identity/revision and region-map lifecycle, plus the exact M06 staged-commit ownership model.
 4. Freeze snapshot resource preflight and prove a bounded SnapshotStore recovery fixture.
-5. Resolve PV-45 by providing exact canonical input/action/expected-state fixtures for every SP-001..SP-143; golden digest values may be implementation-generated later.
+5. Resolve PV-45 by providing exact canonical input/action/expected-state fixtures for every SP-001..SP-144; golden digest values may be implementation-generated later.
 6. Freeze the 100,000-operation schedule, 20-replay digest contract and labelled FP/FN/TP/TN negative/positive controls.
 7. Map FR-006, FTS-003 and applicable NFR requirements to vector IDs and future test names; reconcile all ADR decision statuses.
 8. Resolve PV-25 by verifying the f64 nanoamp contract is consistent across ADR, vectors, benchmark, Task Brief, Catalog and Ledger; no stale f32 weight reference may remain in M07 planning.
