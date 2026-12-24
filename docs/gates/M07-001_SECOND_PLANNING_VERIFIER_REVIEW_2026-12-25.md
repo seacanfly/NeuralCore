@@ -147,13 +147,21 @@ The stateful process_boundary accepts an explicit SimStep, but no invariant stat
 
 A boundary can accept/expire/evict candidates, update retention windows, append audit events or aggregate M06 report counts without adding/removing a synapse. The ADR must specify that an empty topology delta skips GraphStructuralBatch and M06 trace staging; graph mutation/topology revisions and trace IDs remain unchanged while validated M07-only state can commit. Otherwise an empty batch may spuriously advance revisions or fail as invalid.
 
+### PV-43 — Active continuation must block even evidence-only boundaries
+
+The quiescent-boundary rule must apply before any candidate/retention/audit update, not only when a non-empty GraphStructuralBatch is submitted. Otherwise an empty-topology boundary could mutate M07 state while an activation continuation is outstanding. Require zero active continuation leases before all process_boundary work and add a no-op-topology rejection vector.
+
+### PV-44 — Atomic transaction scope must distinguish the already-committed M06 step
+
+M06 weight updates and its learning-event log are committed before process_boundary produces PlasticityStepReport. A later M07 validation/batch failure cannot roll those prior M06 changes back. State the precise boundary: M07 rejection preserves graph/M06 state as it existed on entry to process_boundary; the atomic transaction covers topology delta, staged M06 trace reconciliation and M07 candidate/retention/audit state only. Add a fault-boundary vector proving the prior M06 report/event log remains while staged trace changes are discarded.
+
 ## 3. Required resolution before a Planning Gate
 
 1. Publish one canonical API/config inventory with every field, type, default/required rule, bound and owner.
 2. Freeze deterministic evidence and retention equations, including all rounding, decay, window, overflow and tie-break behavior.
 3. Define graph identity/revision and region-map lifecycle, plus the exact M06 staged-commit ownership model.
 4. Freeze snapshot resource preflight and prove a bounded SnapshotStore recovery fixture.
-5. Create exact executable fixtures for SP-001..SP-141, including canonical input data and expected state/digest outputs.
+5. Create exact executable fixtures for SP-001..SP-143, including canonical input data and expected state/digest outputs.
 6. Freeze the 100,000-operation schedule, 20-replay digest contract and labelled FP/FN/TP/TN negative/positive controls.
 7. Map FR-006, FTS-003 and applicable NFR requirements to vector IDs and future test names; reconcile all ADR decision statuses.
 8. Resolve PV-25 by verifying the f64 nanoamp contract is consistent across ADR, vectors, benchmark, Task Brief, Catalog and Ledger; no stale f32 weight reference may remain in M07 planning.
@@ -174,6 +182,8 @@ A boundary can accept/expire/evict candidates, update retention windows, append 
 23. Resolve PV-40 by verifying the hard cooldown-map ceiling and prune rollback.
 24. Resolve PV-41 by checking process step against graph.current_step before any state mutation.
 25. Resolve PV-42 by proving empty topology deltas skip graph batch/M06 trace staging and preserve both graph revisions.
-26. Re-run the verifier and update the audit checklist only where evidence exists. Keep same-model/no-second-agent limitation disclosed.
+26. Resolve PV-43 by checking active continuations before all boundary state changes, including empty topology deltas.
+27. Resolve PV-44 by proving the M07 transaction preserves already-committed M06 weights/events while rolling back only staged M06 trace/M07 state.
+28. Re-run the verifier and update the audit checklist only where evidence exists. Keep same-model/no-second-agent limitation disclosed.
 
 No M07 source implementation, Cargo manifest change, runtime behavior change, PR merge or Planning Gate acceptance is authorized by this review.
