@@ -101,7 +101,7 @@ Graph mutation revision invalidates outstanding activation continuations when th
 - A new edge is a computational hypothesis, not proof of a semantic or causal relationship.
 
 
-## 6.1 Adversarial source-review findings (2026-12-24)
+## 6. Adversarial source-review findings (2026-12-24)
 
 The following are implementation facts, not frozen design decisions:
 
