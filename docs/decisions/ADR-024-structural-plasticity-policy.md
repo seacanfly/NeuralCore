@@ -3,7 +3,7 @@
 - Status: PROPOSED / NOT ACCEPTED
 - Date: 2026-12-24
 - Scope: M07 / M07-001 planning
-- Requirements: FR-006, FTS-003, NFR-001/002/003/005/006/008
+- Requirements: FR-006, FTS-003, NFR-001/002/003/005/006/007/008
 - Depends on: ADR-015, ADR-017, ADR-019, ADR-023
 
 ## Context
