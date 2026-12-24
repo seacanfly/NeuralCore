@@ -118,3 +118,8 @@ SP-095..SP-100 and SP-102 are exact small-fixture correctness oracles in canonic
 ## SP-103..SP-110 correctness/benchmark linkage
 
 The eight vectors are deterministic correctness gates, not throughput claims. SP-103/104 exercise signed checked-i128 confidence adjustment and Q16.16 exponentiation-by-squaring exact values; SP-105/106 exercise bounded evidence-window/TTL and provider-scoped episode/dedup semantics; SP-107/108/109 exercise retention score, missing/duplicate input and evaluation hysteresis; SP-110 exercises sparse RegionMap/quota validation. Reuse G6-CANDIDATE and G6-RETENTION from canonical-fixtures §§3–5. Do not create an additional large benchmark or wall-clock threshold for these arithmetic fixtures; G1000-SPARSE and G1000-STRESS remain the separate scale workloads.
+
+
+## SP-111..SP-118 correctness linkage
+
+These vectors do not add another large-scale workload. SP-111/112 are small G6 topology-binding and revision-overflow correctness probes in canonical-fixtures §25. SP-113/114 reuse the existing v4 preflight and SnapshotStore recovery probes (SP-087 and SP-060); SP-115/116 reuse the exact G1000-STRESS 100,000-operation schedule and G4000-CLASSIFICATION confusion-matrix denominators; SP-117 reuses the SP-144 staged M06 topology-reconciliation failure/success fixture; SP-118 reuses the step100/199/200 cooldown boundary. Wall-clock and RSS remain informational; no new performance threshold is introduced. All remain proposed documentary oracles until the Planning Gate is accepted and implementation tests exist.
