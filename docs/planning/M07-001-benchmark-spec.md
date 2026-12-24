@@ -128,3 +128,8 @@ These vectors do not add another large-scale workload. SP-111/112 are small G6 t
 ## SP-119..SP-126 correctness linkage
 
 These cases add no benchmark workload or performance threshold. SP-119/120/121/122/123/125 are deterministic G6 lifecycle, boundary and audit correctness probes; SP-124/126 reuse the existing SnapshotCodec v4 restore and graph-identity audit paths. Their full inputs, expected state transitions and rejection snapshots are in canonical-fixtures §26. Runtime, RSS and allocation measurements remain informational only; all vectors are proposed until the Planning Gate is accepted and implementation tests exist.
+
+
+## SP-127..SP-134 correctness/benchmark linkage
+
+SP-127/128/129/130/131/132/133 are bounded G6 retention-provenance, M06-boundary, timestamp, freshness, canonical-proposal, audit-preflight and snapshot-set validation oracles in canonical-fixtures §27. SP-134 reuses G4000-CLASSIFICATION exactly as defined in §2; do not fork the workload or alter its 4,000-neuron population, 2,000 labelled pairs, 6,000 evidence records, 9,000 audit events or exact confusion-matrix denominators. Record-level retention digests use the existing M07-RETENTION-v1 schema in §3. No new benchmark workload, timing threshold, RSS threshold or competing digest format is introduced. Literal digest goldens remain deferred until the first accepted implementation. All SP-127..SP-134 cases remain proposed and unexecuted pending Planning Gate acceptance and implementation tests.
