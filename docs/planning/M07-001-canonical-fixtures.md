@@ -476,3 +476,58 @@ All cases are documentary acceptance oracles, not executable tests. Use the norm
 | SP-094 — immediate post-growth snapshot with initialized STDP | Use G6-M06 at step10; process STDP step10 with empty spikes to initialize traces for S0..S3. Apply one valid structural growth batch adding N0→N5 without pruning. Capture M06 coordinator and M07/graph snapshot immediately after commit, before any step11 STDP call. Restore graph first, then M06, then M07 in dependency order; inspect traces and process step11 with empty spikes. | The new edge's SynapseId is the next allocator ID (slot4,generation1); initialized trace IDs exactly equal all five live synapse IDs. New edge trace is pre=0, post=0, last_trace_step=10; existing four traces are unchanged at step10. Restore succeeds before any later STDP step; step11 succeeds without StaleTrace. The M07 engine binds the restored graph's fresh identity/current topology revision, while historical audit revision fields remain unchanged. Disabled/uninitialized controls reuse SP-092 and preserve empty trace semantics. |
 
 SP-087..SP-094 remain proposed/unexecuted. SP-087 extends the existing per-array SP-056..059 probes to retention/cooldown and exact-at-limit acceptance; SP-088 reuses SP-053 migration compatibility while pinning the clean restore/re-encode state; SP-089/090 pin the ADR's one-pass cancellation and dual-revision contracts; SP-091/092/094 pin M06's actual STDP snapshot restore invariants; SP-093 pins the existing Arc identity-token contract. No production implementation or executable test is implied.
+
+
+## 23. Audit completeness, proposal/config validation and sparse-boundary vectors SP-095..SP-102 (proposed)
+
+All cases are documentary acceptance oracles, not executable tests. The event field/reason/Option matrix and API names are governed by ADR-024 §§18 and 20. Use G6-DEFAULT unless a case explicitly creates an isolated graph.
+
+### SP-095 — complete structural audit record and deterministic export
+
+Starting from G6 at step 10, policy_version=1, graph mutation_revision=20 and topology_revision=10, drive a canonical audit sequence containing each currently defined event kind: EvidenceAccepted, RetentionEvidenceAccepted, CandidateAccepted, CandidateRejected, CandidateExpired, CandidateEvicted, SynapseCreated, SynapsePruned, BudgetDenied, SelfLoopDenied, CycleDenied and EvidenceRejected. Use only legal reason/Option combinations from ADR-024 §18; all events carry Some([u8;32]) evidence_digest. EvidenceAccepted/EvidenceRejected carry provider, episode, source and target; RetentionEvidenceAccepted carries provider, episode and SynapseId; Candidate* carries source/target; SynapseCreated carries source/target/SynapseId; SynapsePruned carries provider/episode/source/target/SynapseId; budget/self-loop/cycle denials carry source/target. Only SynapsePruned may have nonzero cancelled_event_count, equal to the exact number cancelled for that edge. Assign contiguous sequence values from 1, the same step/revisions/policy version, and exact reason codes from §18. Export twice and replay/import into a fresh compatible engine.
+
+Expected: every field survives byte-for-byte; no required provenance/ID/reason/digest/cancellation field is omitted or fabricated; forbidden Option combinations and invalid kind/reason pairs reject; event ordering and exported bytes are identical across repeated export/import. The retained FIFO sequence is a contiguous suffix consistent with dropped_event_count and next_event_sequence. This vector does not invent a None digest encoding.
+
+### SP-096 — qualified candidate requires one immutable proposal
+
+Use G6-CANDIDATE at step 10. Case A submits the three qualifying records and episodes but all have proposal=None. Case B first fixes the candidate proposal to Excitatory/0.5f64/delay10, then submits a record for the same pair with a conflicting Inhibitory proposal (or a different delay/weight bit pattern). Case C submits a later Some proposal identical in polarity, delay and initial_weight_na.to_bits().
+
+Expected: A returns MissingSynapseProposal and leaves graph, allocator, candidate/evidence state and audit unchanged for the entire boundary; no edge is created. B rejects ConflictingProposal deterministically without changing the previously accepted proposal or graph. C is accepted as idempotent proposal agreement and cannot replace the fixed proposal. Exact duplicate evidence remains idempotent under the existing deduplication key.
+
+### SP-097 — pruning configuration invalid-value matrix
+
+Start from G6-DEFAULT and independently set (A) the three positive retention weights to values summing to 65,535, (B) prune_threshold=keep_threshold, (C) prune_threshold greater than keep_threshold, and (D) grace_windows=1. Validate during engine construction, before graph identity binding or retention seeding.
+
+Expected: every case returns InvalidConfig; graph, allocators, M06, candidate/retention/audit state and graph revisions are unchanged. Control case uses positive weights summing exactly 65,536, 0 <= prune < keep <= 65,536, and grace_windows=2 and passes this validation group. Negative penalty weight remains independently constrained to [0,65,536] and is not part of the positive-weight sum.
+
+### SP-098 — exact region-map and quota-map coverage
+
+Use G6 with six live neurons and regions A/B. Independently omit N5 from RegionMap; omit region B from max-neurons-per-region; omit region A from max-incident-synapses-per-region; and add one unknown/stale neuron ID or an extra region key. Validate each configuration at construction and repeat the stale-ID case after an external graph neuron removal/addition.
+
+Expected: each incomplete, extra, duplicate or stale mapping rejects as InvalidConfig/RegionMapMismatch before engine state is installed; no partial retention seed or audit record is created. The valid control contains exactly six unique live IDs and exactly the configured live-region keys in both quota maps, with counts equal to graph.stats().neuron_count and region populations.
+
+### SP-099 — cycle traversal budget zero and fail-closed exhaustion
+
+Case A constructs CyclePolicy::RejectNewCycles with max_cycle_visits=0. Case B uses an isolated six-neuron directed chain N3→N4→N5→N1 and proposes N1→N3; set max_cycle_visits=2. The deterministic BFS begins at target N3, marks on enqueue, dequeues N3 then N4; attempting the next dequeue would exceed the budget before reaching N1. Case C raises the visit budget to 3 so N5 and then N1 can be reached within budget.
+
+Expected: A rejects InvalidConfig (zero visits is valid only with CyclePolicy::Allow). B returns CycleDenied(CycleVisitBudgetExceeded), admits no edge and leaves graph/allocator/revisions unchanged. C returns CycleDenied(CycleDetected), also admits no edge. A separate acyclic candidate control completes within budget and may grow normally. Visit accounting follows ADR-024 §17: unique dequeued nodes, including initial target and source if reached; outgoing neighbors are ascending NeuronId.
+
+### SP-100 — retention evidence numeric and temporal validation
+
+At a valid evaluation boundary on G6, submit exactly one RetentionEvidence per live SynapseId. Independently test each normalized signal (weight, activity, predictive_utility, negative_feedback) at -1 and 65,537; test last_used_step=observed_step+1; and test valid endpoints 0 and 65,536 with last_used_step=observed_step. Keep all other fields valid and unique.
+
+Expected: each out-of-range signal and future last-use step rejects the entire boundary before graph/M07 mutation or audit append. Endpoint values 0 and 65,536 are accepted. Accepted records retain provider/episode provenance and engine-computed digest; missing records do not count as zero evidence and do not advance pruning hysteresis. No caller-supplied digest is accepted as authoritative.
+
+### SP-101 — sparse provider scale and no all-pairs enumeration
+
+Construct 1,000 live neurons with a complete valid immutable region map and a sparse graph. Submit exactly 1,000 distinct directed candidate pairs from a deterministic provider stream, each with bounded evidence; do not provide or request any other pairs. Keep max_candidates/evidence/batch limits explicit and below SnapshotLimits ceilings. Include a second control with the same population but only 10 submitted pairs.
+
+Expected: the engine processes only submitted candidate/evidence records plus bounded existing candidate state; no N×N pair enumeration, dense adjacency/candidate matrix, or implicit all-pairs allocation occurs. Candidate decisions, retained candidates, evidence records and audit events stay within configured caps; outputs are deterministic for the same ordered input. Complexity instrumentation, if available in the implementation, reports work proportional to submitted records and bounded state, not 1,000,000 possible pairs. Wall-clock/RSS are informational and are not invented as pass thresholds.
+
+### SP-102 — SynapseProposal weight and delay boundaries
+
+Use WeightBounds { min_na: 0.0, max_na: 1.0 }, max_delay_steps=1,000, and the G6 candidate pair. Accepted controls: finite +0.0 and 1.0 (inclusive endpoints), delay 1 and 1,000. Rejected controls: -0.0 (negative-zero bit pattern), -f64::MIN_POSITIVE, 1.0+f64::EPSILON, NaN, +∞, -∞, delay 0 and delay 1,001. Also test non-finite/negative/reversed WeightBounds at configuration validation. With an M06 weight-changing rule active, change exactly one configured M06 bound by one f64 bit while retaining the M07 WeightBounds; then test an exact-bit match control.
+
+Expected: accepted endpoints pass; every invalid proposal/config rejects before graph/allocator/revision/M06/M07 mutation. Negative zero is rejected distinctly from positive zero. When an M06 weight-changing rule is active, M07 and M06 weight intervals must match by to_bits() for both bounds; the one-bit mismatch rejects, exact bitwise match passes. Proposal equality for an already-fixed candidate also compares initial_weight_na.to_bits(), not approximate numeric equality.
+
+SP-095..SP-102 remain proposed and unexecuted. They extend the canonical audit schema, proposal/config validation, region-map integrity, bounded cycle traversal, retention evidence validation and sparse-provider contract; they do not authorize source implementation or freeze ADR-024.
