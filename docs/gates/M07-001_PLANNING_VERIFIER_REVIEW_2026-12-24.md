@@ -1,3 +1,5 @@
+> **Superseded for current status by** [Second Planning Verifier Review — 2026-12-25](M07-001_SECOND_PLANNING_VERIFIER_REVIEW_2026-12-25.md), which adds PV-16..PV-24. This original report remains the historical first-pass record of PV-01..PV-15.
+
 # M07-001 Planning Verifier Review — 2026-12-24
 
 - Task: M07-001 — Structural Plasticity Planning.
