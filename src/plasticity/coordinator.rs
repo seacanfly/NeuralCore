@@ -1,10 +1,10 @@
 //! Transactional composition of the supported plasticity rules.
 //!
-//! Each step is evaluated against an isolated graph clone. Rules run in the
-//! documented order, so later rules observe earlier proposals. The original
-//! graph, engine states and event log are committed only after every rule and
-//! the complete event batch validate successfully.
-
+//! Each step is evaluated against an immutable graph plus a sparse weight
+//! overlay containing only touched synapses. Rules run in the documented
+//! order, so later rules observe earlier proposals. The original graph,
+//! engine states and event log are committed only after every rule and the
+//! complete event batch validate successfully.
 use std::error::Error;
 use std::fmt::{Display, Formatter};
 
