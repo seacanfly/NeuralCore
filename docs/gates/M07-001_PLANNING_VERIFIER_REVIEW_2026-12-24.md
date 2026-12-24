@@ -73,13 +73,13 @@ When STDP is enabled and initialized, lazy zero-trace creation on the next step 
 
 The M07 planning documents did not explicitly include NFR-007 in the governing requirements list even though structural audit is central to the milestone. The design must map trace completeness to concrete fields and tests: policy version, evidence provider/source/episode provenance, graph mutation revision, monotonic event sequence, step, affected IDs, reason codes and pending-event cancellation counts. Bounded export and deterministic replay must be verified.
 
-### PV-15 — Initial synapse weight and delay bounds
-
-The proposed SynapseProposal uses the existing graph/M06 f32 weight representation and positive delay, constrained by explicit finite nonnegative WeightBounds and max_delay_steps. When M06 is active, bounds match the selected M06 interval by f32 bit pattern (Combined uses [0,w_max]); otherwise the M07 bounds govern. Add inclusive-boundary and mismatch vectors before freezing the API.
-
 ### PV-14 — Sparse candidate generation
 
 M07 must not enumerate every neuron pair or allocate a dense candidate matrix. Candidate providers submit only observed/proposed directed pairs; processing work must be bounded by submitted evidence, configured candidate/evidence capacities and optional cycle-visit budget. Add a large fixed-population sparse-input vector and instrument candidate visits to demonstrate no O(V²) pair enumeration.
+
+### PV-15 — Initial synapse weight and delay bounds
+
+The proposed SynapseProposal uses the existing graph/M06 f32 weight representation and positive delay, constrained by explicit finite nonnegative WeightBounds and max_delay_steps. When M06 is active, bounds match the selected M06 interval by f32 bit pattern (Combined uses [0,w_max]); otherwise the M07 bounds govern. Add inclusive-boundary and mismatch vectors before freezing the API.
 
 ## 3. Required corrections before Planning Gate
 
