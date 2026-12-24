@@ -209,7 +209,7 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-105 | Evidence window and TTL boundaries | window=5 at step=10 includes observed_step=6 and excludes 5; TTL=8 includes last_evidence_step=2 and expires step=1 |
 | SP-106 | Episode identity is provider-scoped | (provider A, episode 7) and (provider B, episode 7) count as two distinct episodes; duplicate key within same provider remains idempotent/conflicting as specified |
 | SP-107 | Exact retention weighted score and penalty | weights=(32768,16384,16384), signals=(65536,32768,65536), negative_penalty=32768, negative_feedback=32768 yields score=40960 |
-| SP-108 | Missing and duplicate retention evidence | Missing live-synapse record does not advance/reset grace counter; duplicate record for one SynapseId rejects the entire retention batch with no state change |
+| SP-108 | Missing and duplicate retention evidence | Missing live-synapse record does not advance/reset grace counter; duplicate record for one SynapseId rejects the entire retention batch with no state change; accepted record provenance/digest is persisted and audited |
 | SP-109 | Retention evaluation cadence and hysteresis | evaluation_window_steps=4: step 7 does not update; step 8 updates once; below-prune increments, middle band preserves, at/above-keep resets |
 | SP-110 | Sparse complete region-map validation | Every supplied key is live and map length equals graph.stats().neuron_count => complete; one stale key or count mismatch rejects before mutation |
 | SP-111 | External topology mutation after engine binding | External add/remove neuron or synapse changes topology_revision and rejects process_boundary until explicit validated region/policy rebind; M06 weight update, synapse weight/parameter update, spike scheduling and event delivery may change mutation_revision but do not invalidate topology binding |
@@ -228,5 +228,6 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-124 | Restored graph revision rebinding | Snapshot restore creates a fresh graph identity and process-local revisions; restored M07 engine binds to the new identity/current topology_revision while historical audit revision fields remain unchanged |
 | SP-125 | Ordinary topology revision overflow | Neuron/synapse add/remove at topology_revision=u128::MAX rejects with GraphError::TopologyRevisionOverflow before graph, allocator or pending-event mutation |
 | SP-126 | Existing graph identity token reuse | M07 binds via existing SparseGraph::identity_token() Arc<u8> and Arc::ptr_eq; snapshot restore gets the existing fresh token; no duplicate identity field/token is introduced |
+| SP-127 | Retention evidence provenance audit | Each accepted RetentionEvidence emits one RetentionEvidenceAccepted event with provider/episode/synapse/digest; SynapsePruned carries the last accepted retention provenance; rollback emits none |
 
 
