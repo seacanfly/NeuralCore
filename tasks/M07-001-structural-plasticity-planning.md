@@ -98,7 +98,7 @@ Names, expected values, fixtures and thresholds remain NOT FROZEN until the Plan
 - Candidate processing remains sparse: only submitted directed pairs are evaluated; no all-neuron-pairs scan or dense candidate matrix, and work is bounded by evidence/candidate/cycle-visit caps.
 - SynapseProposal initial f64 nanoamp weight is finite and within explicit WeightBounds in nanoamps (matching active M06 rule bounds) and delay is in 1..=max_delay_steps; boundary and mismatch cases reject before mutation.
 - Every upstream M07 acceptance criterion maps to one or more named executable tests/fixtures.
-- Planning verifier and Gate review pass with any same-model/no-second-agent limitation explicitly disclosed; the second review PV-16..PV-24 must be closed.
+- Planning verifier and Gate review pass with any same-model/no-second-agent limitation explicitly disclosed; the second review PV-16..PV-29 must be closed.
 - Exact-head Rust CI and Documentation CI pass on Ubuntu and Windows.
 - Planning PR merged; only then create the implementation branch from current main.
 
@@ -116,4 +116,4 @@ The unique planning checkpoint is workstreams/M07-001.md. On interruption, re-fe
 - Planning audit: docs/verification/M07-001-planning-audit.md; docs/planning/M07-001-requirement-traceability.md; docs/planning/M07-001-canonical-fixtures.md.
 - Planning Verifier review: docs/gates/M07-001_PLANNING_VERIFIER_REVIEW_2026-12-24.md (BLOCKED / NOT READY; same-model/no-second-agent limitation disclosed).
 - Recommended resolution set: ADR-024 §17-18; SP-001..SP-127 expected outcomes and provisional constants are in docs/planning/M07-001-reference-vectors.md. Both remain PROPOSED / NOT FROZEN until the Planning Gate.
-- The proposal is a review starting point, not an authorization to implement. Exact evidence/retention arithmetic and API lifecycle are proposed in ADR-024 §18; SP-103..SP-117 cover boundary cases but are not yet accepted. Requirement mapping is in docs/planning/M07-001-requirement-traceability.md. The second verifier review dated 2026-12-25 remains BLOCKED on PV-16..PV-24.
+- The proposal is a review starting point, not an authorization to implement. Exact evidence/retention arithmetic and API lifecycle are proposed in ADR-024 §18; SP-103..SP-127 cover boundary cases but are not yet accepted. Requirement mapping is in docs/planning/M07-001-requirement-traceability.md. The second verifier review dated 2026-12-25 remains BLOCKED on PV-16..PV-24.
