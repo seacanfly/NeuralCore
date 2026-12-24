@@ -285,3 +285,16 @@ Canonical inputs and state oracles are in M07-001-canonical-fixtures.md §20. SP
 ## Exact fixed-population, topology-policy, M06-reconciliation and continuation oracle status — SP-079..SP-086
 
 Canonical inputs and state oracles are in M07-001-canonical-fixtures.md §21. SP-079 pins exact-equality and below-boundary fixed-population budgets plus missing/stale/duplicate region-map rejection; SP-080 pins invalidation after external neuron topology changes and explicit remap; SP-081/082 pin self-loop and directed-cycle allow/reject behavior; SP-083/084 pin initialized versus disabled/uninitialized STDP trace lifecycle across prune and generation-safe slot reuse; SP-085 pins retryable active-continuation rejection and no-mutation retry; SP-086 pins separate M06 current-step potentiation/depression aggregation and M07 structural growth/prune audit. All remain proposed and unexecuted; PV-45 remains open.
+
+## Exact snapshot, cancellation, revision, STDP and graph-identity oracle status — SP-087..SP-094
+
+Canonical inputs and state oracles are in M07-001-canonical-fixtures.md §22:
+- SP-087: independent over-limit and exact-at-limit probes for candidate, per-candidate/total evidence, retention, cooldown, region map, both region-budget maps and audit arrays; preflight must precede typed allocation.
+- SP-088: v3→v4 migration, clean graph/allocator/LIF restore, null M07 state and byte-identical canonical v4 re-encode; v1/v2 historical migration controls remain unchanged.
+- SP-089: one pending-event queue traversal for removal set [S0,S1,S2], cancellations [1,2,3,5], unrelated events [4,6,7,8] preserved.
+- SP-090: one increment each for mutation/topology revisions on successful non-empty batch, zero increments on no-op/rejection/overflow.
+- SP-091/092: initialized STDP exact trace-ID reconciliation and disabled/re-enabled uninitialized lifecycle across generation-safe slot reuse.
+- SP-093: same numeric IDs on distinct graph instances still reject; M07 snapshot restore binds to the restored graph's fresh identity token.
+- SP-094: immediate post-growth snapshot before the next STDP call contains the new zero trace at last_processed_step and restores successfully.
+
+All eight are proposed documentary oracles, not executed tests; PV-45 remains open.
