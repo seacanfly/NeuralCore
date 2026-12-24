@@ -27,7 +27,7 @@ These IDs are candidate names only. Freeze names, fixtures, values and expected 
 | Topology policy | SP-081..082 | Self-loop and directed-cycle allow/reject policy, deterministic bounded cycle traversal and budget exhaustion. |
 | M06 reconciliation | SP-083..084, SP-128 | Pruning removes only deleted SynapseId traces; new IDs start with zero trace; historical M06 events remain; slot reuse never aliases trace state. |
 | Commit boundary / audit | SP-085..086 | Active continuation blocks/retries structural commit; M06 potentiation/depression counts are aggregated without duplicate structural audit records. |
-| Snapshot resource limits | SP-087..088 | Candidate/evidence and structural audit preflight ceilings; v3→v4 migration and clean restore at boundary values. |
+| Snapshot resource limits | SP-087..088, SP-132..133 | Candidate/evidence and structural audit preflight ceilings; v3→v4 migration and clean restore at boundary values. |
 | Proposal, arithmetic and retention bounds | SP-096..109, SP-118, SP-121, SP-128..130, SP-131 | Proposal requirement, config equations, fixed-point evidence/retention arithmetic, window/cooldown/protection boundaries. |
 | Identity, revision and region-map lifecycle | SP-110..112, SP-120, SP-133 | Sparse map completeness, external graph mutation, revision overflow and policy replacement. |
 | Snapshot preflight and M06 transaction staging | SP-113..114, SP-117, SP-119, SP-132 | Byte/array preflight, SnapshotStore recovery, staged M06 reconciliation and report pairing. |
