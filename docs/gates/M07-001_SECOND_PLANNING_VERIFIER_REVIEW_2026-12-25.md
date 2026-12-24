@@ -73,7 +73,7 @@ The Catalog and planning documents refer to SP-001..SP-102 as a range, but do no
 
 ### PV-29 — Pruning decisions must preserve retention-evidence provenance
 
-The original `RetentionEvidence` DTO contained normalized signals and a SynapseId but no provider/episode identity or evidence digest. A `SynapsePruned` event therefore could not trace which source episode supplied the retention decision. The contract now requires `provider_id`, `episode_id` and a SHA-256 digest on every RetentionEvidence; each accepted record emits `RetentionEvidenceAccepted`, RetentionSnapshot retains the last provenance/digest, and SynapsePruned carries it. SP-108/SP-127 and the 100k benchmark event totals cover this path. Confirm the audit FIFO and snapshot ceilings remain sufficient.
+The original `RetentionEvidence` DTO contained normalized signals and a SynapseId but no provider/episode identity or evidence digest. A `SynapsePruned` event therefore could not trace which source episode supplied the retention decision. The contract now requires `provider_id` and `episode_id` on every RetentionEvidence; the engine computes (not caller-supplies) its SHA-256 digest. Each accepted record emits `RetentionEvidenceAccepted`, RetentionSnapshot retains the last provenance/digest, and SynapsePruned carries it. SP-108/SP-127 and the 100k benchmark event totals cover this path. Confirm the audit FIFO and snapshot ceilings remain sufficient.
 
 ### PV-28 — Reuse the graph's existing identity token rather than adding a duplicate
 
