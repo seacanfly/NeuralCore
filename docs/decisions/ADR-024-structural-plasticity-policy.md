@@ -109,21 +109,21 @@ M03 allows self-loops and directed cycles. Freeze explicit M07 policy fields and
 
 The roadmap also requires separate growth, potentiation, depression and pruning counts with reason codes. M06 already records weight potentiation/depression. Decide whether M07 reports aggregate M06 counts alongside its own structural audit, without duplicating or reclassifying historical M06 events. M07's structural event log should remain authoritative only for structural decisions/actions.
 
-### 14. Pending-event cancellation and mutation-revision complexity
+### 13. Pending-event cancellation and mutation-revision complexity
 
 Source inspection found that `remove_synapse_inner` scans the entire pending-event queue, collects matching events and sorts the cancellation list for each individual removed edge. Reusing this method in a loop for a large pruning batch can approach (O(R \times P)), where (R) is removed-edge count and (P) is pending-event count. The M07 batch must instead precompute the removed SynapseId set, traverse the pending queue once, preserve unrelated events, and emit cancellation records in stable event-ID order. The cancellation report must remain bounded by the graph's pending-event/resource limits.
 
 The current single-edge removal path also advances graph mutation revision once per edge. A successful structural batch must advance it exactly once so outstanding continuation checks see one atomic topology revision. Failure must leave revision unchanged.
 
-### 16. Graph-instance identity and region-map binding
+### 14. Graph-instance identity and region-map binding
 
 The M06 engines bind to a graph-instance identity token because generation-safe numeric IDs alone do not prove that state belongs to the same in-memory graph. M07 candidate/evidence state and its immutable region map must follow the same rule: bind the live engine to the graph identity at construction, reject use with another graph even if its slot/generation IDs happen to match, and rebind only through validated snapshot restore against the restored graph. Region-map completeness checks must validate unique live IDs and the exact graph neuron count; a restored or externally changed graph must not silently inherit stale candidate state.
 
-### 18. Snapshot immediately after topology growth
+### 15. Snapshot immediately after topology growth
 
 When STDP is enabled and traces are already initialized, `StdpEngine::restore` requires the snapshot trace-ID set to equal the complete live synapse-ID set. If M07 adds an edge and snapshots before the next STDP processing call, relying on lazy zero-trace creation at the next step leaves the snapshot incomplete and restore fails. The M07/M06 reconciliation contract must therefore insert a zero-valued trace for each new SynapseId at the structural commit boundary, with `last_trace_step` equal to the coordinator's current last processed step. When STDP is disabled or not yet initialized, preserve the existing empty/uninitialized trace semantics. Add a dedicated vector for snapshot/restore immediately after growth and before another STDP call.
 
-### 19. Evidence-provider availability
+### 16. Evidence-provider availability
 
 M11 prediction/reward feedback is not implemented yet, and M06 does not expose its private STDP traces as a public evidence feed. The planning contract must distinguish the generic evidence DTO from currently available evidence producers. It must not make M07 depend on an unavailable M11 implementation; define a first implementable producer and preserve a versioned adapter boundary for later eligibility/prediction/feedback sources.
 
