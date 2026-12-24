@@ -129,7 +129,7 @@ M11 prediction/reward feedback is not implemented yet, and M06 does not expose i
 
 ### 17. Proposed resolution set (review recommendations; not yet frozen)
 
-The following choices are recommended to address PV-01..PV-15; the second verifier review PV-16..PV-29 has identified additional items awaiting the third read-only pass. They remain PROPOSED until exact SP vectors, compatibility review and the Planning Gate accept them. This section is a policy summary; §18 is the canonical proposed field inventory.
+The following choices are recommended to address PV-01..PV-15; the second and third read-only verifier passes recorded PV-16..PV-37; the third-pass report will classify each finding as resolved or still blocking. They remain PROPOSED until exact SP vectors, compatibility review and the Planning Gate accept them. This section is a policy summary; §18 is the canonical proposed field inventory.
 
 1. **Evidence contract.** Accept a versioned caller-supplied `StructuralEvidenceRecord` containing source/target NeuronId, provider ID, episode ID, observed step, evidence kind, signed Q16.16 score and confidence in basis points. Deduplicate by (source, target, provider, episode, kind); identical repeats are idempotent and conflicting repeats reject. Require at least three distinct episodes and at least one positive PredictiveImprovement or TaskFeedback episode before formation. RepeatedAssociation and Eligibility may contribute score but cannot independently qualify an edge. This makes the high-coactivity/no-predictive-value negative control produce zero growth. The first producer is the caller-supplied typed evidence adapter; M11 can later implement a provider without changing the DTO. No internal causal/semantic inference is added.
 2. **Synapse parameters.** Require an explicit validated SynapseProposal (polarity, initial weight and positive delay) from the caller-supplied provider proposal; no implicit or policy-default proposal is allowed. Never infer polarity or delay from correlation. Structural plasticity is disabled unless the caller explicitly supplies a validated enabled configuration.
@@ -259,7 +259,15 @@ The following items remain PROPOSED and require a third read-only verifier pass;
 11. PV-27: verify both graph revision counters and graph-instance identity semantics, including non-topology M06/event mutations.
 12. PV-28: verify the existing SparseGraph Arc<u8> identity_token() is reused without adding a duplicate identity field.
 13. PV-29: verify RetentionEvidence provider/episode/digest provenance is emitted, snapshotted and retained in bounded audit.
-14. Complete SP-001..SP-127 with canonical input fixtures and exact expected state/counter outputs; implementation-generated golden digest values are pinned when the first accepted implementation is merged.
+14. Complete SP-001..SP-136 with canonical input fixtures and exact expected state/counter outputs; implementation-generated golden digest values are pinned when the first accepted implementation is merged.
+15. PV-30: verify Homeostasis-only M06 bounds are exposed as a primitive `(min_na,max_na)` tuple without an M06→M07 type dependency.
+16. PV-31: verify positive-feedback protection timestamp persistence, explicit protection clearing, retention freshness and monotonic last_used_step.
+17. PV-32: verify the exact G4000-CLASSIFICATION graph, pair mapping, budgets, proposal placement, final IDs and confusion matrix.
+18. PV-33: verify M07-DIGEST-v1 family tags, domain separators, exact field order and M06 snapshot byte encoding.
+19. PV-34: verify complete audit batch event-count preflight preserves all current-boundary provenance.
+20. PV-35: verify exact live-synapse retention coverage and snapshot state invariants.
+21. PV-36: verify clause-level FR-006/FTS-003/NFR mapping, with strengthen/weaken owned by M06 and live evidence provider deferred to M11.
+22. PV-37: verify stateful process_boundary ownership and optional proposal selection/atomic missing-proposal behavior.
 15. The Planning Audit Guide remains unchecked until each criterion has concrete documentary/test evidence. The same-model/no-second-agent limitation must remain disclosed.
 
 No source implementation or Planning Gate acceptance is authorized while any item above remains unverified.
