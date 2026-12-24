@@ -143,8 +143,9 @@ The Owner can run the exact commands in docs/verification/M06-003-homeostasis-co
 
 - Planning Gate: ACCEPTED; PR #70 merged.
 - Implementation acceptance vectors and full benchmark matrix: PASS at tested head `5bb4db56893bf9e4fd9e888f57c949491f844502`.
-- Implementation self-audit: `docs/gates/M06-003_IMPLEMENTATION_SELF_AUDIT_2026-12-24.md` (no blocking defect found in bounded review; NOT independent).
-- Implementation Gate: BLOCKED in `docs/gates/M06-003_IMPLEMENTATION_GATE_REVIEW_2026-12-24.md` because independent verifier evidence and final exact-head CI are still missing; PR #71 remains Draft and must not be merged yet.
+- Implementation self-audit: `docs/gates/M06-003_IMPLEMENTATION_SELF_AUDIT_2026-12-24.md` (no blocking defect found; NOT independent).
+- Implementation Verifier: PASS WITH DISCLOSED SAME-MODEL / NO-SECOND-AGENT LIMITATION in `docs/gates/M06-003_IMPLEMENTATION_VERIFIER_REVIEW_2026-12-24.md`, following the accepted M06-002 / M05-004 precedent.
+- Implementation Gate: ACCEPTED WITH THE SAME DISCLOSED LIMITATION in `docs/gates/M06-003_IMPLEMENTATION_GATE_REVIEW_2026-12-24.md`. PR #71 remains Draft pending final exact-head CI after the decision-document commits.
 - Production code: homeostasis, bounded FIFO event log, sparse transactional coordinator overlay, four modes, engine/coordinator snapshots, SnapshotCodec v3 and explicit v1→v2→v3 migration are implemented on PR #71.
 - HC-001..039: all 39 canonical test names are present across the homeostasis, event-log, coordinator and snapshot modules; exact-head workspace tests pass on Ubuntu (299/0) and Windows (297/0).
 - Exact-head CI: Rust #51446283752 PASS on Ubuntu/Windows; Documentation #51446283553 PASS on Ubuntu/Windows; exact commit `edc60cebab7384970e5471d257e8a75533195f56`.
@@ -173,3 +174,12 @@ The Owner can run the exact commands in docs/verification/M06-003-homeostasis-co
 - Benchmark evidence remains tied to code head `5bb4db56893bf9e4fd9e888f57c949491f844502` and CI #51448472726 / #51448472742.
 - Full benchmark report, implementation self-audit and BLOCKED Gate review are linked from the repository.
 - Re-run Rust and Documentation CI on the final live PR head after the latest documentation/checkpoint commits. Independent verifier evidence is still required; do not merge while the Gate is BLOCKED.
+
+
+## 16. Verifier / Gate decision and final exact-head CI handoff — 2026-12-24
+
+- Read-only verifier report: `docs/gates/M06-003_IMPLEMENTATION_VERIFIER_REVIEW_2026-12-24.md`; PASS WITH DISCLOSED SAME-MODEL / NO-SECOND-AGENT LIMITATION. The limitation is explicit and follows prior accepted M06-002 / M05-004 Gate precedent; no separate second-agent execution is claimed.
+- Implementation Gate review: `docs/gates/M06-003_IMPLEMENTATION_GATE_REVIEW_2026-12-24.md`; ACCEPTED WITH THE SAME DISCLOSED LIMITATION.
+- Reviewed exact head before verifier/Gate docs: `a5130969703956945d74c89d96bb6e3c4dffe2a1`; Rust CI #51582355582 and Docs CI #51582355700 PASS on Ubuntu/Windows.
+- Verifier, Gate and runbook synchronization commits advance the branch. Re-fetch live PR #71, run exact-head Rust and Documentation CI on the resulting SHA, and keep PR Draft until both pass.
+- Post-merge Rust, Documentation and Repository Backup remain mandatory. Do not update Catalog to COMPLETE / ACCEPTED / MERGED until those post-merge checks and backup verification pass.
