@@ -233,3 +233,13 @@ The unique planning checkpoint is workstreams/M07-001.md. On interruption, re-fe
 - Added canonical-fixtures §23 and reference-vector outcomes for SP-095..SP-102: all 12 structural audit event kinds and required field/reason/digest/cancellation matrix; missing/conflicting/identical SynapseProposal cases; pruning config sum/hysteresis/grace validation; exact RegionMap and quota-map coverage; zero/exhausted/detected BFS cycle cases; Q16.16 retention signal and last-use bounds; sparse 1,000-neuron provider scale; and f64 weight/delay/M06 bitwise-bound validation.
 - Added G1000-SPARSE to the benchmark specification with explicit 1,000 candidates, 3,000 evidence records and bounded audit/config capacities. It is distinct from G1000-STRESS and makes no unsupported wall-clock/RSS threshold claim.
 - SP-095..SP-102 remain proposed/unexecuted. No source, tests, Cargo or runtime changes; no implementation authorization, ADR/vector freeze or merge. PV-45 remains open for SP-103..SP-144 and literal implementation-generated digest goldens; PV-47/PV-50 remain open. Planning Gate remains BLOCKED.
+
+
+## 2026-12-25 progress — SP-103..SP-110 deterministic arithmetic and retention oracles
+
+- Added canonical-fixtures §24 and aligned reference vectors SP-103..SP-110 with ADR-024: signed confidence truncation toward zero; exact Q16.16 decay powers; inclusive evidence window versus independent TTL; provider-scoped episode identity and duplicate-key semantics; weighted retention score/penalty; missing/duplicate retention records; evaluation cadence and hysteresis; sparse complete RegionMap and exact quota-map keys.
+- Exact arithmetic pinned: -32,769 × 5,000 / 10,000 truncates toward zero to -16,384; Q16.16 0.5^3 × 0.5 is 4,096; SP-107 positive subtotal 57,344 less penalty 16,384 yields 40,960.
+- SP-105 uses window=5 at step10 (observed step6 included, step5 excluded), independently from TTL=8 (age8 retained, age9 expires before new evidence).
+- SP-109 uses evaluation window4 with exact steps 7/8/12/16/20/24/28 and below/middle/keep hysteresis. SP-110 tests missing live ID, same-size stale ID and exact quota-map region keys.
+- Benchmark spec links these as small deterministic correctness gates; no new timing/RSS thresholds or duplicate large-scale workload.
+- SP-103..SP-110 remain proposed/unexecuted. No source, tests, Cargo or runtime changes; PV-45 remains open for SP-111..SP-144 and literal implementation-generated digest goldens; PV-47/PV-50 remain open; Planning Gate remains BLOCKED.
