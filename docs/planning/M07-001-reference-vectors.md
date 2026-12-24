@@ -39,7 +39,7 @@ These IDs are candidate names only. Freeze names, fixtures, values and expected 
 ## Metrics to freeze
 
 - Candidate acceptance / rejection counts by reason.
-- False-connection rate with explicit labelled-negative denominator.
+- False-discovery proportion (FP / accepted edges) and false-positive rate (FP / labelled-negative proposals), both with explicit denominators.
 - Precision/recall on labelled synthetic candidate fixtures (informational unless a justified threshold is frozen).
 - Growth, potentiation, depression, pruning and budget-denial counts.
 - Maximum global/per-neuron/per-region budget usage.
@@ -49,7 +49,15 @@ These IDs are candidate names only. Freeze names, fixtures, values and expected 
 
 ## Open vector questions
 
-- Does 100,000 count include rejected proposals, committed topology operations, or both? Report both and require at least 100,000 total decisions.
+- Report candidate decisions and committed topology operations separately. Proposed strict gate: at least 100,000 candidate decisions and at least 100,000 committed topology operations (growth + pruning combined) across bounded repeated cycles.
 - Does a replay mean a complete identical evidence stream from a fresh initial snapshot? Proposed: yes, 20 independent runs from the same canonical initial state.
-- False-connection rate denominator must be all accepted edges whose labelled target is negative, not all observed candidates.
+- Report both FDP = FP/(TP+FP) and FPR = FP/(FP+TN); the first denominator is accepted edges, the second is all labelled-negative proposals.
 - Exact fixture sizes, score thresholds, decay constants, and acceptable false-positive rate remain unfrozen.
+
+
+## 6. Additional proposed deterministic semantics
+
+- Duplicate evidence within one episode/provenance pair must not increase independent-episode count twice.
+- A candidate score should use a frozen bounded numeric representation (fixed-point integer is preferred for cross-platform threshold stability; compare against f64 only if a reproducibility proof is supplied).
+- Regional quota accounting proposal: each directed edge consumes one unit from its source region; the target's incoming-degree cap independently constrains fan-in.
+- These are planning recommendations only and remain NOT FROZEN.
