@@ -94,9 +94,9 @@ Graph mutation revision invalidates outstanding activation continuations when th
 
 ## 5. Important cautions
 
-- The current M07 roadmap's 100,000-update and 20-replay requirements need precise definitions (attempted vs committed updates; what constitutes a replay; hash canonicalization).
+- Proposed interpretation in ADR-024 §17: at least 100,000 successful committed topology operations (growth + pruning combined), with attempted candidate decisions reported separately; 20 full replays from identical initial state; canonical topology/allocator/event/audit digests.
 - The false-connection rate requires labelled positive/negative candidate fixtures and a declared denominator.
-- Regional budget semantics cannot be frozen without a region membership contract.
+- Proposed regional contract: immutable complete graph-bound mapping; cross-region edge consumes one quota in each distinct endpoint region, same-region edge once. Confirm with SP-019..026 boundary vectors.
 - Structural state should not silently migrate into the M06 event log.
 - A new edge is a computational hypothesis, not proof of a semantic or causal relationship.
 
