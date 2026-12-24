@@ -95,6 +95,38 @@ The source already defines `SparseGraph.identity: Arc<u8>`, creates a fresh toke
 
 The original `RetentionEvidence` DTO contained normalized signals and a SynapseId but no provider/episode identity or evidence digest. A `SynapsePruned` event therefore could not trace which source episode supplied the retention decision. The contract now requires `provider_id` and `episode_id` on every RetentionEvidence; the engine computes (not caller-supplies) its SHA-256 digest. Each accepted record emits `RetentionEvidenceAccepted`, RetentionSnapshot retains the last provenance/digest, and SynapsePruned carries it. SP-108/SP-127 and the 100k benchmark event totals cover this path. Confirm the audit FIFO and snapshot ceilings remain sufficient.
 
+### PV-30 — Homeostasis-only mode is a weight-changing rule and must expose its bounds
+
+The proposed `PlasticityCoordinator::selected_weight_bounds()` returned None for HomeostasisOnly, but `HomeostasisConfig` has explicit `weight_min_na` and `weight_max_na` and the engine changes excitatory synapse weights within that interval. M07 would therefore fail to validate new-edge weights against the active M06 rule in HomeostasisOnly mode. The M06 API must return the HomeostasisConfig interval. It must also avoid an M06→M07 dependency on M07's WeightBounds type; a primitive tuple or shared lower-level domain type is appropriate. Add an exact accept/mismatch vector.
+
+### PV-31 — Retention protection needs persisted positive-feedback time and monotonic use state
+
+A boolean `protected` and `last_observed_step` cannot prove expiry of a positive-feedback protection window after later neutral evidence or snapshot/restore. RetentionSnapshot needs `last_positive_feedback_step`; define exactly which accepted signal sets it, how neutral/missing evidence preserves it, inclusive expiry, and how the explicit provider protection flag is cleared. Also define observed-step freshness and prevent `last_used_step` from regressing. Add snapshot/replay boundary vectors.
+
+### PV-32 — The false-connection confusion matrix lacks a concrete graph and operation fixture
+
+The 1,000-positive/1,000-negative description did not specify neuron IDs, region mapping, candidate pair stream, graph/degree/synapse budgets, proposal attachment, or final allocator/state. Provide a deterministic disjoint-pair graph and exact all-at-one-boundary input, with sufficient batch and audit capacity, exact positive/negative terminal outcomes and expected SynapseIds/counters.
+
+### PV-33 — M07-DIGEST-v1 needs complete family tags and field-order serialization
+
+Fixed-width encodings and enum codes alone do not define canonical bytes. Freeze exact family tags/domain separators, final-digest composition, field order for each family/record, allocator free-list ordering, M06 snapshot representation and the effect of schema changes. No HashMap or Debug-string serialization is allowed. Add a canonical serialization vector.
+
+### PV-34 — Bounded audit FIFO must not evict records from the same atomic decision batch
+
+If one process_boundary emits more audit records than StructuralAuditConfig.capacity, FIFO eviction can discard the earliest evidence records from that very batch, breaking NFR-007 provenance. Preflight the complete newly generated event count and reject atomically if it exceeds capacity; otherwise all current-batch records must survive and only older events may be evicted. Add an exact boundary vector.
+
+### PV-35 — Snapshot fixture and restore validation must cover every live synapse's retention state
+
+The engine seeds retention state for every live synapse, but the G6 snapshot fixture included only S3. Make the fixture contain exactly S0..S3 and define restore checks for missing/duplicate/stale retention IDs, candidate aggregate consistency, cooldown expiry, monotonic retention timestamps and audit sequence/drop-counter consistency.
+
+### PV-36 — FTS-003 clause-level ownership and deferred evidence-provider integration are unclear
+
+The traceability table maps only the broad FTS-003 row. It does not distinguish growth, strengthen/weaken, pruning, false-connection controls, bounded growth and audit. Strengthen/weaken are already owned by M06 STDP/Hebbian/Homeostasis, while M07 only consumes the same-step report and reports those counts. The first M07 evidence source is caller-supplied; the first live production provider is deferred to M11. Explicitly map each clause to M06/M07 vectors and tests, and do not claim final FTS-003 end-to-end completion before a real provider is integrated.
+
+### PV-37 — The process-boundary API has no clear state owner and proposal attachment is underspecified
+
+The ADR named `StructuralPlasticityCoordinator::process_boundary` without a receiver or engine parameter, while the state owner was `StructuralPlasticityEngine`. Also, `StructuralEvidenceRecord.proposal` is optional but fixtures described a separate proposal, without identifying which record carries it or how multiple proposals are ordered. Make the stateful method belong to the engine, define first non-None proposal selection in canonical order, conflict handling, and atomic behavior when a qualified candidate has no proposal.
+
 ## 3. Required resolution before a Planning Gate
 
 1. Publish one canonical API/config inventory with every field, type, default/required rule, bound and owner.
