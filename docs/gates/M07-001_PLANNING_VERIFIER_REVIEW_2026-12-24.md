@@ -65,6 +65,10 @@ The roadmap requires separate growth, potentiation, depression and pruning count
 
 The roadmap requires at least 100,000 structural updates, 20 deterministic replays and false-connection reporting. ADR-024 §17 and the benchmark spec now define at least 100,000 successful committed topology operations, with candidate decisions reported separately; the canonical 50,000-growth/50,000-prune fixture and 20 replays still require frozen exact setup and hash fields. Planning must prove the stronger gate is feasible under hard budgets, define repeated bounded grow/prune cycles, label negative controls, define FDP/FPR denominators, and freeze canonical topology/audit hashes and memory limits. Timing remains informational unless target hardware is declared.
 
+### PV-14 — Sparse candidate generation
+
+M07 must not enumerate every neuron pair or allocate a dense candidate matrix. Candidate providers submit only observed/proposed directed pairs; processing work must be bounded by submitted evidence, configured candidate/evidence capacities and optional cycle-visit budget. Add a large fixed-population sparse-input vector and instrument candidate visits to demonstrate no O(V²) pair enumeration.
+
 ### PV-13 — NFR-007 trace completeness mapping
 
 The M07 planning documents did not explicitly include NFR-007 in the governing requirements list even though structural audit is central to the milestone. The design must map trace completeness to concrete fields and tests: policy version, evidence provider/source/episode provenance, graph mutation revision, monotonic event sequence, step, affected IDs, reason codes and pending-event cancellation counts. Bounded export and deterministic replay must be verified.
