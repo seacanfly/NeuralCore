@@ -115,7 +115,11 @@ Source inspection found that `remove_synapse_inner` scans the entire pending-eve
 
 The current single-edge removal path also advances graph mutation revision once per edge. A successful structural batch must advance it exactly once so outstanding continuation checks see one atomic topology revision. Failure must leave revision unchanged.
 
-### 15. Evidence-provider availability
+### 16. Graph-instance identity and region-map binding
+
+The M06 engines bind to a graph-instance identity token because generation-safe numeric IDs alone do not prove that state belongs to the same in-memory graph. M07 candidate/evidence state and its immutable region map must follow the same rule: bind the live engine to the graph identity at construction, reject use with another graph even if its slot/generation IDs happen to match, and rebind only through validated snapshot restore against the restored graph. Region-map completeness checks must validate unique live IDs and the exact graph neuron count; a restored or externally changed graph must not silently inherit stale candidate state.
+
+### 17. Evidence-provider availability
 
 M11 prediction/reward feedback is not implemented yet, and M06 does not expose its private STDP traces as a public evidence feed. The planning contract must distinguish the generic evidence DTO from currently available evidence producers. It must not make M07 depend on an unavailable M11 implementation; define a first implementable producer and preserve a versioned adapter boundary for later eligibility/prediction/feedback sources.
 
