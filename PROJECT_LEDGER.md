@@ -232,7 +232,7 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Planning branch plan/M07-structural-plasticity-v2. No implementation branch is authorized.
 - M07 depends on M06 ACCEPTED, now satisfied by M06-003 merge and post-merge checks.
 - Source review confirms immediate single-edge graph mutations, generation-safe slot allocator, pending-event cancellation on removal, no atomic mixed structural batch, no native region membership, and SnapshotCodec v3 after M06.
-- Next: resolve PV-01..PV-14 from the Planning Verifier review, freeze evidence/budget/pruning/transaction/persistence decisions and exact SP-001..SP-102 fixtures; rerun verifier, then Planning Gate.
+- Next: resolve PV-01..PV-15 from the Planning Verifier review, freeze evidence/budget/pruning/transaction/persistence decisions and exact SP-001..SP-102 fixtures; rerun verifier, then Planning Gate.
 
 - M07 planning artifacts (draft): Proposed ADR-024, SP-001..SP-102 vector inventory, benchmark protocol, options inventory and Planning Gate audit guide are committed on plan/M07-structural-plasticity-v2; none is accepted/frozen and no source implementation is authorized.
 
@@ -240,4 +240,4 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 
 - PR #72 post-merge backup artifact 17775525636 for main commit 5f44e1b68ef651188bcf3da5c49b98db6e22f622: ZIP digest `sha256:53d6d01e0e03e38174df39449f93f174464404efc19a50773a7eb4ba3ddab5f5`; bundle SHA-256 `75d6dbeb182a93a788fdc2cda240c5789ec00dd4841ca9833da310ecaa898228`; checksum, bundle verify, clean restore and docs validation PASS. Post-merge Rust CI #51602438214 also PASS on Ubuntu / Windows.
 
-- **M07-001** — IN_PROGRESS（Structural Plasticity Planning only; PR #73 DRAFT; Proposed ADR-024 §17 resolution set and SP-001..SP-102 expected outcomes are PROVISIONAL / NOT FROZEN; proposed SnapshotLimits ceilings documented; Planning Verifier BLOCKED on PV-01..PV-14 in docs/gates/M07-001_PLANNING_VERIFIER_REVIEW_2026-12-24.md; no implementation authorized; checkpoint workstreams/M07-001.md）
+- **M07-001** — IN_PROGRESS（Structural Plasticity Planning only; PR #73 DRAFT; Proposed ADR-024 §17 resolution set and SP-001..SP-102 expected outcomes are PROVISIONAL / NOT FROZEN; proposed SnapshotLimits ceilings documented; Planning Verifier BLOCKED on PV-01..PV-15 in docs/gates/M07-001_PLANNING_VERIFIER_REVIEW_2026-12-24.md; no implementation authorized; checkpoint workstreams/M07-001.md）
