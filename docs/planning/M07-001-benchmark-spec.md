@@ -11,11 +11,11 @@ Measure deterministic bounded topology change, candidate-processing cost, prunin
 ## 2. Proposed workloads
 
 - Sparse low-churn: mostly rejected candidates, a small stable set of confirmed edges.
-- Growth burst: many qualified candidates competing for global, per-node and regional budgets.
+- Growth burst: many qualified candidates competing for global, per-node and regional budgets; cross-region edges consume one quota unit in each distinct endpoint region (same-region once).
 - Prune/retain mix: low-value edges, rare-but-useful edges and protected edges evaluated over multiple windows.
 - Pending-event churn: structural removals while the graph contains delayed events, proving cancellation remains bounded and deterministic.
 - Snapshot continuation: capture/restore candidate windows and structural audit state, then compare subsequent topology and events.
-- Negative control: high co-occurrence but no predictive value; measure accepted false connections and candidate memory bounds.
+- Negative control: high co-occurrence but no predictive value; require zero accepted edges on the labelled negative fixture (FPR=0 for that fixture), and report FP/(FP+TN) and FP/(TP+FP) with explicit denominators.
 - Stress: at least 100,000 successful committed topology operations (growth + pruning combined) under fixed budgets; report candidate decisions, accepted/rejected proposals and committed operations separately. The 100,000 requirement applies to committed structural operations, not merely attempted candidates.
 
 ## 3. Determinism
@@ -43,4 +43,4 @@ Record OS, CPU, architecture, Rust/Cargo versions, fixture sizes, candidate coun
 - Audit trace completeness: emit and hash policy version, evidence source/episode IDs, graph revision, event sequence, step, affected IDs, reason codes and cancellation counts; verify export is bounded and deterministic.
 ## 6. Threshold policy
 
-Hard correctness gates: budgets never exceeded, no duplicate/dangling/stale ID, atomic rollback, bounded candidate/log memory and deterministic digest equality. Throughput and RSS remain informational until representative target hardware and scale goals are declared. Exact workload sizes and tolerances are not yet frozen.
+Hard correctness gates: budgets never exceeded, no duplicate/dangling/stale ID, atomic rollback, bounded candidate/evidence/audit/snapshot payloads and deterministic digest equality. Throughput and peak RSS remain informational until representative target hardware and scale goals are declared. Exact workload sizes and tolerances are not yet frozen.
