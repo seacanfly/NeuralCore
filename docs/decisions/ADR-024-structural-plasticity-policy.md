@@ -88,11 +88,11 @@ Assess SnapshotCodec v4 for structural engine configuration, candidate accumulat
 
 ### 11. M06 state and graph-lifecycle reconciliation (mandatory before acceptance)
 
-Read-only source inspection found a concrete compatibility constraint: `StdpEngine` stores traces in `BTreeMap<SynapseId, TraceState>`. During the next STDP step it enumerates live synapses and returns `StdpError::StaleTrace` if any stored trace references a removed synapse. New synapses receive a zero-initialized trace on their next step. Therefore, removing an edge without reconciling M06 state makes the next STDP step fail; generation-safe ID reuse prevents aliasing but does not remove the stale trace.
+Read-only source inspection found a concrete compatibility constraint: `StdpEngine` stores traces in `BTreeMap<SynapseId, TraceState>`. During the next STDP step it enumerates live synapses and returns `StdpError::StaleTrace` if any stored trace references a removed synapse. New synapses receive a zero-initialized trace on their next step when the engine has not yet initialized traces. If STDP is enabled and already initialized, the structural commit must insert the new SynapseId's zero trace immediately, with last_trace_step equal to the coordinator's last processed step, so a snapshot taken before the next STDP step remains restorable. Therefore, removing an edge without reconciling M06 state makes the next STDP step fail; generation-safe ID reuse prevents aliasing but does not remove the stale trace.
 
 The planning decision must define a topology-reconciliation operation that:
 - removes traces for every pruned SynapseId before the next enabled M06 STDP step;
-- preserves traces for unaffected IDs and gives newly created IDs the documented zero-trace initialization;
+- preserves traces for unaffected IDs, removes pruned IDs, and immediately inserts zero-valued traces for new IDs whenever STDP is enabled and traces are initialized; the new trace uses the last processed step so snapshot restore is valid before the next STDP call;
 - stages coordinator state so a rejected structural batch cannot partially change M06 state;
 - keeps historical M06 learning-event records immutable even when their referenced synapse is later removed;
 - validates snapshot/restore after topology changes and after slot reuse. When STDP is enabled and traces are initialized, restore requires the snapshot trace-ID set to equal the live synapse-ID set. When disabled, STDP clears traces on processing; the transition/re-enable boundary must be covered explicitly.
@@ -119,7 +119,11 @@ The current single-edge removal path also advances graph mutation revision once 
 
 The M06 engines bind to a graph-instance identity token because generation-safe numeric IDs alone do not prove that state belongs to the same in-memory graph. M07 candidate/evidence state and its immutable region map must follow the same rule: bind the live engine to the graph identity at construction, reject use with another graph even if its slot/generation IDs happen to match, and rebind only through validated snapshot restore against the restored graph. Region-map completeness checks must validate unique live IDs and the exact graph neuron count; a restored or externally changed graph must not silently inherit stale candidate state.
 
-### 17. Evidence-provider availability
+### 18. Snapshot immediately after topology growth
+
+When STDP is enabled and traces are already initialized, `StdpEngine::restore` requires the snapshot trace-ID set to equal the complete live synapse-ID set. If M07 adds an edge and snapshots before the next STDP processing call, relying on lazy zero-trace creation at the next step leaves the snapshot incomplete and restore fails. The M07/M06 reconciliation contract must therefore insert a zero-valued trace for each new SynapseId at the structural commit boundary, with `last_trace_step` equal to the coordinator's current last processed step. When STDP is disabled or not yet initialized, preserve the existing empty/uninitialized trace semantics. Add a dedicated vector for snapshot/restore immediately after growth and before another STDP call.
+
+### 19. Evidence-provider availability
 
 M11 prediction/reward feedback is not implemented yet, and M06 does not expose its private STDP traces as a public evidence feed. The planning contract must distinguish the generic evidence DTO from currently available evidence producers. It must not make M07 depend on an unavailable M11 implementation; define a first implementable producer and preserve a versioned adapter boundary for later eligibility/prediction/feedback sources.
 
