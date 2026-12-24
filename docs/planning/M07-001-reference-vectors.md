@@ -34,6 +34,8 @@ These IDs are candidate names only. Freeze names, fixtures, values and expected 
 
 | Graph-instance identity | SP-093 | Candidate and region-map state reject a different graph with coincident generation-safe IDs; snapshot restore validates against and rebinds to the restored graph instance. |
 
+| Immediate post-growth snapshot | SP-094 | With enabled/initialized STDP, add an edge and snapshot before the next STDP call; zero trace is present at last_processed_step and restore/replay succeeds. Disabled/uninitialized modes preserve empty trace semantics. |
+
 ## Required fixture classes
 
 1. Small hand-calculable graph for exact IDs, edge counts, budgets and event cancellation.
