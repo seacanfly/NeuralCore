@@ -101,7 +101,7 @@ HC-001..039 are frozen in docs/planning/M06-003-reference-vectors.md. They cover
 - [ ] STDP-only, Hebbian-only, Homeostasis-only and Combined ablation outputs match frozen references.
 - [ ] At least 10,000 deterministic updates remain finite and bounded.
 - [ ] No topology mutation and no full graph clone; composition uses a sparse changed-weight overlay and one final atomic graph batch.
-- [ ] MB-001..009 complete on Ubuntu 24.04 and Windows Server 2025 with identical deterministic topology, final-weight and event-log digests; report p50/p95, throughput, per-rule counts and peak RSS without an arbitrary absolute throughput gate.
+- [x] MB-001..009 complete on Ubuntu 24.04 and Windows Server 2025 with identical deterministic topology, fixture, final-weight, event-log and final-state digests; p50/p95, throughput, per-rule counts and peak RSS recorded without an arbitrary absolute throughput gate (Rust CI #51448472726; report `docs/benchmarks/M06-003-full-results-2026-12-24.md`).
 - [x] Exact-head Rust CI #51446283752 and Documentation CI #51446283553 pass on Ubuntu and Windows at `edc60cebab7384970e5471d257e8a75533195f56`.
 - [ ] Post-merge Rust, Documentation and Repository Backup pass.
 
@@ -117,7 +117,7 @@ Implemented source slices:
 - Coordinator rollback/mid-window replay tests and SnapshotCodec v3 round-trip/migration/preflight tests.
 - MB-001..009 deterministic benchmark harness; CI smoke is configured for MB-006.
 
-Latest exact PR head verified: `edc60cebab7384970e5471d257e8a75533195f56`. Exact-head Rust CI #51446283752 and Documentation CI #51446283553 both PASS on Ubuntu 24.04 and Windows Server 2025. Workspace tests: Ubuntu 299 passed / 0 failed; Windows 297 passed / 0 failed. HC-001..039 are all present under their frozen canonical names and pass in both runs. MB-006 smoke passes on both platforms with identical topology, fixture, final-weight, event-log and final-state SHA-256 digests. Full MB-001..009 matrix and implementation verifier remain NOT RUN.
+Latest benchmarked PR #71 head: `5bb4db56893bf9e4fd9e888f57c949491f844502`. Exact-head Rust CI #51448472726 and Documentation CI #51448472742 both PASS on Ubuntu 24.04 and Windows Server 2025. The Rust jobs completed the full MB-001..009 matrix on both platforms. All five digest families (topology, fixture, final weights, event log and final state) match across platforms for every fixture. MB-008 retained 32 events and dropped 155,034 per iteration, confirming bounded FIFO overflow. Full p50/p95, throughput, peak RSS, counts and digests are recorded in `docs/benchmarks/M06-003-full-results-2026-12-24.md`. Implementation Verifier and Implementation Gate remain NOT STARTED.
 
 ## 11. Manual reproduction (Owner-facing)
 
