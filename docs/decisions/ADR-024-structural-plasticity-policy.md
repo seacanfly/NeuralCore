@@ -45,7 +45,7 @@ Enforce:
 - global live-synapse count cap;
 - per-region synapse quotas.
 
-Because SparseGraph has no region field or public canonical neuron iterator, the proposed default is an immutable policy-owned NeuronId→RegionId mapping supplied at engine construction. Completeness can be validated without a dense graph scan by requiring unique live IDs, checking every ID with graph.query_neuron, and requiring mapping length to equal graph.stats().neuron_count. Revalidate count and liveness at each structural boundary; an external neuron add/remove invalidates the mapping until an explicit boundary-safe remap. Do not add graph-native region metadata unless the architecture review demonstrates it is a graph invariant. Neuron creation/deletion remains out of M07 unless a separate requirement decision authorizes it. Cross-region edge quota accounting (source region only vs both endpoint regions) remains an explicit open decision.
+Because SparseGraph has no region field or public canonical neuron iterator, the proposed default is an immutable policy-owned NeuronId→RegionId mapping supplied at engine construction. Completeness can be validated without a dense graph scan by requiring unique live IDs, checking every ID with graph.query_neuron, and requiring mapping length to equal graph.stats().neuron_count. Revalidate count and liveness at each structural boundary; an external neuron add/remove invalidates the mapping until an explicit boundary-safe remap. Do not add graph-native region metadata unless the architecture review demonstrates it is a graph invariant. Neuron creation/deletion remains out of M07 unless a separate requirement decision authorizes it. Proposed cross-region rule is in §17: count once in each distinct endpoint region (same-region edge once); confirm with boundary vectors before freeze.
 
 Budget checks apply to the complete projected topology after all planned removals and additions, not only to each operation in isolation.
 
@@ -103,11 +103,11 @@ The graph has no public atomic mixed structural batch. `SlotAllocator` is clonea
 
 ### 12. Budget, topology-policy and audit completeness
 
-The M07 execution specification explicitly requires neuron and synapse budgets at per-neuron, per-region and global levels. The proposed contract must not reduce this to synapse-only limits. Since M07 does not create neurons, define neuron ceilings as validated bounds over the fixed live population and region mapping, or submit a separately justified requirement-change proposal.
+The M07 execution specification explicitly requires neuron and synapse budgets at per-neuron, per-region and global levels. The proposed contract must not reduce this to synapse-only limits. Since M07 does not create neurons, the proposed contract validates global and per-region ceilings over the fixed live population and complete immutable region mapping; confirm the boundary vectors before freeze.
 
 M03 allows self-loops and directed cycles. Freeze explicit M07 policy fields and defaults for self-loop and cycle acceptance; any cycle test must have a deterministic bounded traversal budget.
 
-The roadmap also requires separate growth, potentiation, depression and pruning counts with reason codes. M06 already records weight potentiation/depression. Decide whether M07 reports aggregate M06 counts alongside its own structural audit, without duplicating or reclassifying historical M06 events. M07's structural event log should remain authoritative only for structural decisions/actions.
+The roadmap also requires separate growth, potentiation, depression and pruning counts with reason codes. M06 already records weight potentiation/depression. The proposed contract reports current-step M06 counts from PlasticityStepReport.appended_events alongside M07 structural counts, without duplicating or reclassifying historical M06 events. M07's structural event log should remain authoritative only for structural decisions/actions.
 
 ### 13. Pending-event cancellation and mutation-revision complexity
 
