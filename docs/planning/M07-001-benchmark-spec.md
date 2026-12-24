@@ -16,7 +16,7 @@ Measure deterministic bounded topology change, candidate-processing cost, prunin
 - Pending-event churn: structural removals while the graph contains delayed events, proving cancellation remains bounded and deterministic.
 - Snapshot continuation: capture/restore candidate windows and structural audit state, then compare subsequent topology and events.
 - Negative control: high co-occurrence but no predictive value; measure accepted false connections and candidate memory bounds.
-- Stress: at least 100,000 candidate decisions and, under a strict proposed gate, at least 100,000 committed topology operations (growth + pruning combined) under fixed budgets; report the two counts separately.
+- Stress: at least 100,000 successful committed topology operations (growth + pruning combined) under fixed budgets; report candidate decisions, accepted/rejected proposals and committed operations separately. The 100,000 requirement applies to committed structural operations, not merely attempted candidates.
 
 ## 3. Determinism
 
