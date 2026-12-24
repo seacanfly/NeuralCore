@@ -284,3 +284,55 @@ No source implementation or Planning Gate acceptance is authorized while any ite
 ## Consequences if accepted
 
 M07 will add structural plasticity as a separate bounded policy/engine and a graph-level transactional mutation primitive. It will not claim semantic understanding, truth, causality or biological equivalence. No implementation is authorized by this Proposed ADR.
+
+## 19. Proposed aggregate snapshot working-set budget (PV-47 / PV-50 resolution candidate)
+
+The independent per-array ceilings in §17 remain hard rejection limits; they do **not** imply that every ceiling can be reached in one snapshot. The 512 MiB payload ceiling limits encoded JSON bytes only. It is not a decoded-allocation limit and must never be described as one.
+
+Add one authoritative SnapshotLimits.max_snapshot_working_set_bytes with a hard maximum/default of 1 GiB. The value is a deterministic admission budget for one encode/decode/recovery operation. The aggregate charge is:
+
+working_set_charge = payload_bytes + 65,536 + Σ(count_i × charge_i) + Σ(string_utf8_bytes + 64 × string_count)
+
+All additions and multiplications use checked u128 arithmetic; conversion to the configured budget type occurs only after the total is complete. Reject when the charge is strictly greater than the configured budget; equality is accepted. The 65,536-byte fixed reserve covers top-level DTOs, collection roots and bounded fixed bookkeeping. This is a platform-independent policy charge, not a claim about exact allocator RSS; each per-entry charge intentionally includes DTO storage, the simultaneously rebuilt runtime representation/indexes and conservative collection-node/allocator overhead. The implementation must preserve the stated charge model and add allocation-focused regression tests before this proposal can be accepted.
+
+| Counted item | Charge per entry | Included allocation families |
+|---|---:|---|
+| Live graph neuron | 512 B | Neuron DTO; restored neuron map; incoming/outgoing index roots and entry overhead |
+| Live graph synapse | 512 B | Synapse DTO; restored synapse map; edge index and both adjacency memberships |
+| Pending event | 256 B | Pending-event DTO; restored event grouping, event-ID set and per-step vector overhead |
+| Allocator slot | 128 B | Slot DTO/vector plus the maximum possible free-list entry/vector charge for that allocator |
+| LIF model record | 512 B | Model DTO, restored model-map entry, model descriptor strings and state |
+| M06 STDP trace | 256 B | Trace DTO plus restored ordered trace-map entry |
+| M06 homeostasis population entry | 128 B | Population DTO/vector entry and restored population state |
+| M06 homeostasis spike-count entry | 128 B | Spike-count DTO/vector entry and restored count-map entry |
+| M06 learning event | 256 B | Event DTO plus bounded FIFO event-log storage |
+| M07 region-map entry | 256 B | Region-map BTreeMap key/value and node overhead |
+| Each M07 region-budget map entry | 256 B | One entry in either max-neurons-per-region or max-incident-synapses-per-region |
+| M07 candidate | 512 B | Candidate DTO, candidate map entry and nested evidence-vector descriptor |
+| M07 evidence record | 256 B | Evidence DTO and nested candidate evidence-vector storage |
+| M07 retention entry | 512 B | Retention DTO plus restored retention-map entry |
+| M07 cooldown entry | 256 B | Cooldown DTO plus restored cooldown-map entry |
+| M07 structural audit event | 512 B | Event DTO plus restored bounded FIFO storage |
+
+The count_i inputs are obtained by one streaming preflight traversal and include every variable-length collection in the complete schema:
+- Graph: neurons, synapses, pending events, neuron/synapse allocator slots and both allocator free lists.
+- M05: LIF/neuron-model records.
+- M06: STDP traces, homeostasis population, homeostasis spike counts and learning events. Hebbian snapshot state is scalar-only in the current M06 schema.
+- M07: region map, both region-budget maps, candidates, the nested evidence array of every candidate (also summed as total evidence), retention entries, cooldowns and structural audit events.
+- Strings: count UTF-8 bytes and string count for every owned string in the decoded schema; do not omit model IDs, versions or core instance name.
+
+The existing hard ceilings remain: 512 MiB encoded payload; 10m neurons/region entries; 100m synapses, pending events and retention entries; 10m allocator slots per allocator; 10m LIF records; 1m candidates, total evidence, structural events and cooldowns; 64 evidence records per candidate. Both region-budget maps are independently capped at 10m entries. Existing caller-configurable limits may be lowered but never raised. Runtime graph-batch limits remain separate and are not charged as persisted arrays.
+
+### Required preflight and error precedence
+
+1. Validate configured limits and the envelope (magic, format/schema version, header length, declared payload length, actual length and checksum) using the existing documented order.
+2. Reject encoded payload bytes above max_payload_bytes before JSON traversal.
+3. Run a streaming serde_json::Deserializer preflight over the payload using IgnoredAny for non-counted values. It must count arrays, nested evidence arrays and map entries without constructing typed DTO vectors/maps. It must not stop at the first JSON object key in a way that makes the selected resource error depend on key order: record per-array violations, then report them in the fixed schema order listed above. Per-array count violations take precedence over aggregate-budget exhaustion.
+4. Sum the complete charge with checked arithmetic. Arithmetic overflow returns the typed resource-limit error "snapshot working-set charge overflow"; a total above the configured limit returns "snapshot working-set budget".
+5. Only after preflight succeeds may typed DTO deserialization begin. Semantic validation and graph/M06/M07 restore follow typed decoding.
+6. Snapshot encode must perform the same count/charge admission before cloning graph, allocator, M06 or M07 state into snapshot DTOs. Reserve the configured maximum encoded payload bytes in the encode working-set calculation before building the DTO/output buffer; this avoids discovering an over-budget state only after the large allocations have occurred.
+7. SnapshotStore recovery must call the same SnapshotCodec decode/preflight entry point with the same SnapshotLimits; it must not implement a second or weaker set of checks. Migration input and every migration output are subject to the same limits and preflight.
+
+### Status and acceptance boundary
+
+This section is a proposed normative contract, not an accepted implementation. PV-47/PV-50 remain OPEN until a read-only verifier confirms that the complete v4 DTO schema, every nested collection, encode path, decode path, migration path and SnapshotStore recovery path use this exact formula and that the charge table is conservative for the actual restore structures. No source implementation is authorized by this documentation change.
