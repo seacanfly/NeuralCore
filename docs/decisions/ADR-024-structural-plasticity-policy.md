@@ -62,7 +62,7 @@ Proposed implementation strategy:
 2. Clone only the synapse SlotAllocator and reserve/release IDs in the staged allocator.
 3. Build a compact mutation delta; do not clone the full SparseGraph.
 4. Validate the complete projected topology and all counters.
-5. Commit removals, pending-event cancellations, additions, adjacency/index updates and staged allocator as one graph-level operation with no remaining recoverable validation errors.
+5. Commit removals, pending-event cancellations, additions, adjacency/index updates and staged allocator as one graph-level operation with no remaining recoverable validation errors. Collect the full removed-ID set and filter the pending-event queue once per batch (not once per removed edge), then sort cancellation reports once; preserve unrelated events. Advance graph mutation revision once per successful batch.
 6. On any preflight error, topology, allocator, pending events, mutation revision and structural event log remain unchanged.
 
 Reject conflicting remove-and-add of the same ordered pair in one batch unless a later reviewed vector explicitly defines replacement identity semantics.
@@ -91,11 +91,11 @@ Assess SnapshotCodec v4 for structural engine configuration, candidate accumulat
 Read-only source inspection found a concrete compatibility constraint: `StdpEngine` stores traces in `BTreeMap<SynapseId, TraceState>`. During the next STDP step it enumerates live synapses and returns `StdpError::StaleTrace` if any stored trace references a removed synapse. New synapses receive a zero-initialized trace on their next step. Therefore, removing an edge without reconciling M06 state makes the next STDP step fail; generation-safe ID reuse prevents aliasing but does not remove the stale trace.
 
 The planning decision must define a topology-reconciliation operation that:
-- removes traces for every pruned SynapseId before the next M06 step;
+- removes traces for every pruned SynapseId before the next enabled M06 STDP step;
 - preserves traces for unaffected IDs and gives newly created IDs the documented zero-trace initialization;
 - stages coordinator state so a rejected structural batch cannot partially change M06 state;
 - keeps historical M06 learning-event records immutable even when their referenced synapse is later removed;
-- validates snapshot/restore after topology changes and after slot reuse.
+- validates snapshot/restore after topology changes and after slot reuse. When STDP is enabled and traces are initialized, restore requires the snapshot trace-ID set to equal the live synapse-ID set. When disabled, STDP clears traces on processing; the transition/re-enable boundary must be covered explicitly.
 
 The graph currently exposes active continuation lease count only within the crate and rejects snapshot capture while any lease is active. A structural commit must use a documented step boundary and reject/retry while continuations remain outstanding; it must not mutate adjacency during traversal.
 
@@ -109,7 +109,13 @@ M03 allows self-loops and directed cycles. Freeze explicit M07 policy fields and
 
 The roadmap also requires separate growth, potentiation, depression and pruning counts with reason codes. M06 already records weight potentiation/depression. Decide whether M07 reports aggregate M06 counts alongside its own structural audit, without duplicating or reclassifying historical M06 events. M07's structural event log should remain authoritative only for structural decisions/actions.
 
-### 13. Evidence-provider availability
+### 14. Pending-event cancellation and mutation-revision complexity
+
+Source inspection found that `remove_synapse_inner` scans the entire pending-event queue, collects matching events and sorts the cancellation list for each individual removed edge. Reusing this method in a loop for a large pruning batch can approach (O(R \times P)), where (R) is removed-edge count and (P) is pending-event count. The M07 batch must instead precompute the removed SynapseId set, traverse the pending queue once, preserve unrelated events, and emit cancellation records in stable event-ID order. The cancellation report must remain bounded by the graph's pending-event/resource limits.
+
+The current single-edge removal path also advances graph mutation revision once per edge. A successful structural batch must advance it exactly once so outstanding continuation checks see one atomic topology revision. Failure must leave revision unchanged.
+
+### 15. Evidence-provider availability
 
 M11 prediction/reward feedback is not implemented yet, and M06 does not expose its private STDP traces as a public evidence feed. The planning contract must distinguish the generic evidence DTO from currently available evidence producers. It must not make M07 depend on an unavailable M11 implementation; define a first implementable producer and preserve a versioned adapter boundary for later eligibility/prediction/feedback sources.
 
