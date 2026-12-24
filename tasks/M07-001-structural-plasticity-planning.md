@@ -251,3 +251,14 @@ The unique planning checkpoint is workstreams/M07-001.md. On interruption, re-fe
 - SP-112 isolates mutation_revision and topology_revision overflow in separate test-only probes for the same valid remove-S0/add-N0→N5 batch. Typed overflow must be raised during prepare, before any graph/allocator/event/M06-entry-state/M07/audit mutation; no production test seam is permitted.
 - SP-113 reuses SP-087's exact byte/array preflight; SP-114 adds a separate two-slot corrupt-primary fallback oracle in canonical-fixtures §25, while SP-060 remains the independent before-replace atomic-save failure control; SP-115/116 reuse G1000-STRESS and G4000-CLASSIFICATION; SP-117 reuses the exact staged M06 reconciliation contract in SP-144/§§6,9; SP-118 uses the exact step100/199/200 cooldown boundary in §5. No duplicate workload is introduced.
 - ADR-024, canonical fixtures, reference-vector inventory and benchmark linkage must agree on these boundaries. All vectors remain proposed/unexecuted; no source, tests, Cargo or runtime changes. Planning Gate remains BLOCKED pending the full remaining verification and acceptance work.
+
+
+## SP-119..SP-126 planning completion note (2026-12-25)
+
+- SP-119 defines the only valid M06 pairing states (None/None and Some/Some with matching step/mode), typed mismatch precedence, and no-partial-mutation guarantees.
+- SP-120 pins RegionMap/policy replacement success and rejection controls, including exact live-ID/quota coverage, candidate/cooldown clearing, retention reseeding, historical audit preservation and unchanged graph revisions. It cannot recover an externally invalidated engine.
+- SP-121 pins the inclusive positive-feedback protection boundary at step 600 and expiry at 601 for feedback recorded at step 100 with a 500-step window.
+- SP-122 distinguishes per-record M07-EVIDENCE-v1 digests from the complete canonical M07-EVIDENCE-SET-v1 digest shared by CandidateAccepted and SynapseCreated; it specifies permutation determinism and rollback with no partial audit.
+- SP-123 separates exact topology_revision and mutation_revision deltas for structural batches, ordinary graph mutations, and no-op boundaries.
+- SP-124 fixes restore order and process-local identity/revision rebinding while preserving historical audit provenance. SP-125 separately tests all four ordinary topology mutation overflow paths at u128::MAX. SP-126 requires reuse of the existing SparseGraph Arc<u8> token by M06/M07, including fresh restore identity.
+- Canonical fixtures §26 and reference-vector rows SP-119..SP-126 are aligned. ADR-024 already contains the normative APIs/semantics; no new runtime contract was invented. All vectors remain proposed/unexecuted. No src/, tests/, Cargo or runtime changes. Planning Gate remains BLOCKED.
