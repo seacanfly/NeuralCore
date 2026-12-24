@@ -144,6 +144,29 @@ The following choices are recommended to close PV-01..PV-13. They remain PROPOSE
 11. **Persistence.** SnapshotCodec v4 adds optional structural state; v3→v4 migration writes None for absent structural state. Persist config/policy version, region map, bounded candidate/evidence state, retention/cooldown state and structural audit/counters. Do not serialize in-memory graph identity tokens; restore validates all IDs against the restored graph and binds a new token. Add SnapshotLimits ceilings: max_region_entries=10,000,000 (existing neuron ceiling); max_retention_entries=100,000,000 (existing synapse ceiling); max_structural_candidates=1,000,000; max_total_structural_evidence=1,000,000; max_evidence_per_candidate=64; max_structural_events=1,000,000 (matching M06's MAX_LEARNING_EVENT_LOG_CAPACITY); max_candidate_cooldowns=1,000,000; max_structural_batch_operations=4,096; preserve the existing 512 MiB payload cap. Callers may configure lower limits but never raise these ceilings. Preflight every new array before typed allocation. Preserve the v1 writer and v1→v2→v3 chain byte-for-byte.
 12. **Stress acceptance.** Define 100,000 successful committed topology operations (growth + prune) under fixed budgets, using bounded repeated grow/prune workloads; separately report candidate decisions and rejected candidates. Run 20 full replays and require identical topology/allocator/pending-event/audit/counter digests. On the labelled high-coactivity/no-predictive-value negative fixture, require zero accepted edges (FPR 0 for that fixture); positive controls must demonstrate at least one qualified growth. Report FDP/FPR denominators explicitly. Timing is informational; enforce deterministic operation/memory budgets, not an ungrounded universal latency SLA.
 
+### 18. Proposed public/internal API and data contract (names for planning freeze)
+
+The following API shape is recommended so the implementation and SP vectors have one explicit contract. Names may be adjusted only before Planning Gate acceptance; semantics and boundedness must remain.
+
+- `RegionId(u32)`, `EvidenceProviderId(u64)`, `EvidenceEpisodeId(u64)`, and `Q16_16(i64)` newtypes.
+- `StructuralEvidenceKind`: `RepeatedAssociation`, `Eligibility`, `PredictiveImprovement`, `TaskFeedback`, `NegativeFeedback`.
+- `SynapseProposal`: `polarity: SynapsePolarity`, `initial_weight_q16: i32`, `delay_steps: u32`. Weight must convert exactly to the graph's supported f32 range; delay must be positive. A candidate's first accepted proposal is immutable; a conflicting later proposal is rejected.
+- `StructuralEvidenceRecord`: `source: NeuronId`, `target: NeuronId`, `provider_id: EvidenceProviderId`, `episode_id: EvidenceEpisodeId`, `observed_step: SimStep`, `kind: StructuralEvidenceKind`, `score: Q16_16`, `confidence_bp: u16`, `proposal: Option<SynapseProposal>`.
+- `RetentionEvidence`: `synapse_id: SynapseId`, `observed_step: SimStep`, normalized `weight/activity/predictive_utility/negative_feedback: Q16_16`, `last_used_step: SimStep`, `protected: bool`. All normalized signals are validated in [0, 65,536].
+- `StructuralEvidenceConfig`: minimum distinct episodes, minimum positive predictive/task-feedback episodes, minimum confidence, formation threshold, evidence window, candidate TTL, decay factor, candidate/evidence capacities and cooldown.
+- `StructuralBudgetConfig`: global/per-region neuron ceilings, per-neuron in/out degree caps, global synapse cap, per-region incident-synapse caps, maximum batch operations and maximum cycle visits.
+- `StructuralPruningConfig`: four Q16.16 weights, prune/keep thresholds, grace windows, minimum age, positive-feedback protection window, cooldown and maximum prunes per step.
+- `StructuralTopologyPolicy`: `allow_self_loops` and `CyclePolicy::{Allow, RejectNewCycles { max_visits }}`.
+- `StructuralAuditConfig`: bounded FIFO capacity. `StructuralEvent` fields: sequence, step, graph revision, policy version, event kind, provider/episode provenance, source/target IDs, SynapseId where applicable, reason code and cancelled-event count.
+- `StructuralPlasticityConfig`: disabled by default; enabling requires explicit validated evidence, budget, pruning, topology and audit configurations. No hidden thresholds or unbounded defaults.
+- `StructuralPlasticityEngine`: owns graph identity token, immutable region map/version, candidate map, retention/cooldown state and bounded audit log. Restore binds a fresh identity token to the restored graph after full validation.
+- `StructuralPlasticityCoordinator::process_boundary`: consumes the current `PlasticityStepReport`, caller-supplied evidence/retention batches and graph at the quiescent step boundary; stages M06 reconciliation and M07 state around one `SparseGraph::apply_structural_batch` call.
+- `PlasticityCoordinator::stage_topology_reconciliation`: crate-internal staging operation that removes pruned traces and inserts zero traces for added IDs when STDP is enabled/initialized, using last_processed_step.
+- `SparseGraph::apply_structural_batch`: crate-internal compact delta commit; no public per-edge loop, no full graph clone, one pending-event traversal and one mutation revision.
+- `StructuralPlasticitySnapshot`: versioned DTO stored in optional SnapshotCodec v4 field `structural_plasticity`; it excludes pointer identity and includes all bounded deterministic policy state.
+
+The first provider contract is caller-supplied typed evidence; M07 does not pretend to calculate prediction improvement internally. A deterministic synthetic provider supplies test evidence; a later M11 adapter can implement the same interface.
+
 ## Alternatives considered
 
 - Graph-side spike-pair observation: rejected as the default because it couples storage to runtime observation and can turn background co-activity into unbounded candidates.
