@@ -99,7 +99,7 @@ All values below are proposed deterministic fixture values. Production configura
 | ID | Fixture / action | Expected result |
 |---|---|---|
 | SP-001 | Zero candidate capacity | Configuration rejected |
-| SP-002 | Out-of-range score or confidence | Evidence/config rejected |
+| SP-002 | Out-of-range score/confidence or score sign inconsistent with evidence kind | Evidence/config rejected |
 | SP-003 | Zero evidence window | Configuration rejected |
 | SP-004 | Candidate TTL shorter than evidence window | Configuration rejected |
 | SP-005 | Configured neuron/synapse ceiling below current graph population | Configuration rejected |
