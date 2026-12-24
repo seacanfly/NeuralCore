@@ -36,6 +36,8 @@ These IDs are candidate names only. Freeze names, fixtures, values and expected 
 
 | Immediate post-growth snapshot | SP-094 | With enabled/initialized STDP, add an edge and snapshot before the next STDP call; zero trace is present at last_processed_step and restore/replay succeeds. Disabled/uninitialized modes preserve empty trace semantics. |
 
+| Audit trace completeness | SP-095 | Every structural decision/action carries monotonic sequence, step, policy version, evidence provenance/source, graph revision, affected IDs, reason code and cancellation counts; export/replay is deterministic. |
+
 ## Required fixture classes
 
 1. Small hand-calculable graph for exact IDs, edge counts, budgets and event cancellation.
