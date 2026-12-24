@@ -156,7 +156,7 @@ The following API shape is recommended so the implementation and SP vectors have
 - `StructuralEvidenceConfig`: minimum distinct episodes, minimum positive predictive/task-feedback episodes, minimum confidence, formation threshold, evidence window, candidate TTL, decay factor, candidate/evidence capacities and cooldown.
 - `StructuralBudgetConfig`: global/per-region neuron ceilings, per-neuron in/out degree caps, global synapse cap, per-region incident-synapse caps, maximum batch operations and maximum cycle visits.
 - `StructuralPruningConfig`: four Q16.16 weights, prune/keep thresholds, grace windows, minimum age, positive-feedback protection window, cooldown and maximum prunes per step.
-- `StructuralTopologyPolicy`: `allow_self_loops` and `CyclePolicy::{Allow, RejectNewCycles { max_visits }}`.
+- `StructuralTopologyPolicy`: `allow_self_loops` and `CyclePolicy::{Allow, RejectNewCycles}`; the hard traversal ceiling is `StructuralBudgetConfig.max_cycle_visits`.
 - `StructuralAuditConfig`: bounded FIFO capacity. `StructuralEvent` fields: sequence, step, graph revision, policy version, event kind, provider/episode provenance, source/target IDs, SynapseId where applicable, reason code and cancelled-event count.
 - `StructuralPlasticityConfig`: disabled by default; enabling requires explicit validated evidence, budget, pruning, topology and audit configurations. No hidden thresholds or unbounded defaults.
 - `StructuralPlasticityEngine`: owns graph identity token, immutable region map/version, candidate map, retention/cooldown state and bounded audit log. Restore binds a fresh identity token to the restored graph after full validation.
