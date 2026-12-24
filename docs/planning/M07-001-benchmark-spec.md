@@ -107,8 +107,8 @@ SP-095..SP-100 and SP-102 are exact small-fixture correctness oracles in canonic
 
 ### G1000-SPARSE (SP-101)
 
-- Construct 1,000 live neurons and a sparse graph with an exact complete RegionMap; provider input contains exactly 1,000 deterministic directed candidate pairs and 3 bounded evidence records per pair.
-- Configure explicit capacities: max_candidates=1,000; max_evidence_per_candidate=3; max_total_evidence=3,000; max_evidence_records_per_step=3,000; max_batch_operations=1,000; global synapse capacity and endpoint degree/region quotas sufficient for the accepted fixture; audit capacity at least 5,000. All remain below ADR-024 hard ceilings.
+- Construct 1,000 live neurons in one region R and an empty sparse graph with an exact complete RegionMap; provider input contains exactly the 1,000 directed ring pairs N0→N1→…→N999→N0 and 3 bounded evidence records per pair.
+- Configure explicit capacities: max_candidates=1,000; max_evidence_per_candidate=3; max_total_evidence=3,000; max_evidence_records_per_step=3,000; max_batch_operations=1,000; max_live_neurons=1,000; max_neurons_per_region={R:1,000}; max_synapses=1,000; max_in_degree=max_out_degree=1; max_incident_synapses_per_region={R:1,000}; max_delay_steps=1,000; audit capacity=5,000. All remain below ADR-024 hard ceilings.
 - Each candidate uses distinct provider-scoped episodes and a valid explicit proposal; candidate pairs are selected deterministically and never enumerated from the 1,000-neuron Cartesian product.
 - Control run uses the same graph/population/configuration but only 10 submitted candidate pairs and 30 evidence records.
 - Report submitted pair/evidence counts, accepted/rejected candidate counts, committed topology operations, peak candidate/evidence/audit lengths and deterministic digest. Any available operation counters must show no hidden all-pairs traversal or dense pair-matrix construction.
