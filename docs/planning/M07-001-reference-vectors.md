@@ -170,7 +170,7 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-066 | M06 current-step event aggregation | Potentiation/depression counts use appended_events only; no duplicate M07 audit entries |
 | SP-067 | M06 PlasticityStepReport contains potentiation/depression | Counts copied to M07 report by reason, no duplicate events |
 | SP-068 | M06 bounded FIFO evicts old events | M07 does not infer cumulative counts from lossy log |
-| SP-069 | Structural event serialization | Policy version, provider/episode, graph revision, sequence, step, IDs, reason and cancellation count present |
+| SP-069 | Structural event serialization | Exact event-kind/reason/Option matrix, field widths/order, prune-only cancellation count, contiguous audit suffix and deterministic serde/wire round-trip |
 | SP-070 | Export and replay structural audit | Stable event ordering and digest |
 | SP-071 | 100,000 committed topology operations under fixed budgets | All operations complete; caps never exceeded |
 | SP-072 | Twenty identical stress replays | All canonical digests identical |
@@ -275,4 +275,4 @@ The canonical input/state/action oracles are in M07-001-canonical-fixtures.md §
 Canonical inputs and state oracles are in M07-001-canonical-fixtures.md §18. SP-061 pins cross-kind event sequence; SP-062 pins all explicit numeric reason/event codes; SP-063 pins FIFO eviction only after whole-batch capacity admission and atomic rejection when the batch exceeds capacity; SP-064 pins sequence overflow; SP-065 proves dropped-counter overflow unreachable under the valid snapshot invariant; SP-066 pins M06 report aggregation from current-step appended events only. These remain proposed, not executable tests.
 
 
-SP-067..SP-070 now have exact proposed fixture/action/result/state coverage in canonical-fixtures.md §19. M06 FIFO behavior is source-grounded; M07 event wire/serde and audit export/replay remain proposed until implementation.
+SP-067..SP-070 now have exact proposed fixture/action/result/state coverage in canonical-fixtures.md §19. SP-069's event-kind/reason/Option matrix and contiguous retained-audit suffix are aligned across ADR-024, canonical fixtures and benchmark import validation. M06 FIFO behavior is source-grounded; M07 event wire/serde and audit export/replay remain proposed until implementation.

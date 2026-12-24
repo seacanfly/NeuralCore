@@ -192,3 +192,11 @@ The unique planning checkpoint is workstreams/M07-001.md. On interruption, re-fe
 - Tightened SP-055 naming to reflect its actually empty cooldown map; fixed SP-057's per-candidate evidence resource label; SP-059 now names all three exact region-map resource labels.
 - Made audit wire widths explicit in ADR-024 and benchmark digest schema: event kind u8, reason code u16, IDs as slot/generation u32 pairs, revisions u128, digest32, cancellation count u32, and one-byte Option tags. This removes ambiguity in future serialization and cross-platform digest implementations.
 - No source, tests, Cargo or runtime behavior changes. SP-067..SP-070 remain proposed/unexecuted; PV-45 remains open. PV-47/PV-50 remain open pending independent charge validation and allocation-focused implementation tests.
+
+
+## 2026-12-25 progress — SP-069 audit schema precision
+
+- Exact-head Rust CI #51664434979 and Documentation CI #51664434945 passed on Ubuntu and Windows for parent `cb7ebe26fca8bcd4595ef97f5c7bf80f8456ad92`.
+- Corrected SP-069's previously invalid generic reason-code sequence and cancellation-count pattern. ADR-024 §18 now defines the complete event-kind → allowed reason → required/forbidden Option-field matrix for all 12 current kinds; only SynapsePruned may carry a nonzero cancellation count. Every current kind requires an evidence digest, so the fixture no longer demands an impossible None case for that field.
+- Aligned audit restore validation across ADR-024 and benchmark spec: retained FIFO records must be the exact contiguous suffix beginning at dropped_event_count+1 and ending immediately before next_event_sequence. Updated SP-069 to test malformed combinations, sequence gaps and suffix/counter mismatch.
+- Documentation-only; no src/, tests/, Cargo or runtime changes. SP-069 remains a proposed, unexecuted oracle; PV-45 and PV-47/PV-50 remain open; Planning Gate remains BLOCKED.
