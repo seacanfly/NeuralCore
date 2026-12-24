@@ -4,7 +4,7 @@
 - Review mode: read-only source/contract review by the same model/runtime; no independent second-agent execution environment was available. This is explicitly not represented as independent verification.
 - Reviewed branch: `plan/M07-structural-plasticity-v2`, PR #73 (DRAFT).
 - Reviewed source/contract areas: M07 in `19_MILESTONE_EXECUTION_SPEC.md`; FR-006 / FTS-003 / NFRs in `23_REQUIREMENTS_TRACEABILITY_MATRIX.md`; ADR-015/017/019/023; `src/graph/sparse.rs`, `src/graph/ids.rs`, `src/graph/snapshot.rs`, `src/plasticity/stdp.rs`, `src/plasticity/coordinator.rs`, `src/persistence/snapshot.rs`; M07 Task Brief, ADR-024, proposal, vectors, benchmark and planning audit.
-- Verdict: **BLOCKED / NOT READY FOR PLANNING GATE**. The source review identified material lifecycle, resource and policy questions. The planning materials have been updated to make these visible, but they are not yet frozen decisions.
+- Verdict: **BLOCKED / NOT READY FOR PLANNING GATE**. ADR-024 §17 now contains a comprehensive recommended resolution set, and SP-001..SP-095 now has provisional fixture constants and expected outcomes. These proposals materially close the ambiguity but are still NOT FROZEN; exact API/config contracts, boundary-vector confirmation, SnapshotLimits and final traceability must pass before the Planning Gate.
 
 ## 1. Confirmed upstream facts
 
@@ -31,7 +31,7 @@ A batch that calls the current single-edge removal method repeatedly can rescan 
 
 ### PV-03 — Complete budget model and region mapping
 
-The roadmap requires neuron and synapse budgets, not synapse-only budgets. The updated proposal adds fixed-population global/per-region neuron ceilings, per-neuron in/out degree caps, global synapse capacity and regional synapse quotas. Proposed cross-region rule: count an edge once in each distinct endpoint region (same-region once), while the global count increments once; boundary vectors must still confirm this and region-remap behavior. The mapping must be complete, unique, live, bound to graph identity and validated after restore.
+The roadmap requires neuron and synapse budgets, not synapse-only budgets. The updated proposal adds fixed-population global/per-region neuron ceilings, per-neuron in/out degree caps, global synapse capacity and regional synapse quotas. ADR-024 §17 proposes counting an edge once in each distinct endpoint region (same-region once), while the global count increments once; SP-019..026 must confirm this and region-remap behavior. The mapping must be complete, unique, live, bound to graph identity and validated after restore.
 
 ### PV-04 — Graph-instance identity
 
@@ -63,7 +63,7 @@ The roadmap requires separate growth, potentiation, depression and pruning count
 
 ### PV-11 — Stress and measurement definitions
 
-The roadmap requires at least 100,000 structural updates, 20 deterministic replays and false-connection reporting. The proposal now recommends at least 100,000 successful committed topology operations, with candidate decisions reported separately. Planning must prove the stronger gate is feasible under hard budgets, define repeated bounded grow/prune cycles, label negative controls, define FDP/FPR denominators, and freeze canonical topology/audit hashes and memory limits. Timing remains informational unless target hardware is declared.
+The roadmap requires at least 100,000 structural updates, 20 deterministic replays and false-connection reporting. ADR-024 §17 and the benchmark spec now define at least 100,000 successful committed topology operations, with candidate decisions reported separately; the canonical 50,000-growth/50,000-prune fixture and 20 replays still require frozen exact setup and hash fields. Planning must prove the stronger gate is feasible under hard budgets, define repeated bounded grow/prune cycles, label negative controls, define FDP/FPR denominators, and freeze canonical topology/audit hashes and memory limits. Timing remains informational unless target hardware is declared.
 
 ### PV-13 — NFR-007 trace completeness mapping
 
