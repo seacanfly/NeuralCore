@@ -241,5 +241,7 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-137 | Evidence-record and candidate-decision digest completeness | EvidenceAccepted/EvidenceRejected use canonical record digest; accepted/rejected/expired/evicted/budget/topology decisions bind the complete sorted evidence-set digest; retention events bind retention-record digest |
 | SP-138 | Candidate/evidence capacity behavior | Candidate cap evicts exactly the lowest-ranked candidate including the incoming candidate by score, oldest last evidence, then pair; per-candidate/total evidence cap rejects the entire boundary atomically |
 | SP-139 | Candidate-cooldown hard capacity | At the 1,000,000 live cooldown ceiling, a prune that would add a cooldown rejects the entire boundary with CooldownCapacityExceeded; cooldown_steps=0 does not allocate a cooldown entry |
+| SP-140 | Graph-step boundary pairing | process_boundary(step) requires step==graph.current_step(); mismatch returns MismatchedGraphStep with graph, M06, M07 and audit state unchanged |
+| SP-141 | Empty structural boundary is a no-op for graph/M06 topology | When there are no additions/removals, skip GraphStructuralBatch and M06 topology staging; graph mutation/topology revisions and trace IDs remain unchanged while validated M07 evidence/retention/audit state may commit |
 
 
