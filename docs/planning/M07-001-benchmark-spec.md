@@ -11,6 +11,7 @@ Measure deterministic bounded topology change, candidate-processing cost, prunin
 ## 2. Proposed workloads
 
 - Sparse low-churn: mostly rejected candidates, a small stable set of confirmed edges.
+- Sparse generation: submit a bounded candidate-pair stream over a large fixed population; instrument candidate visits and prove no O(V²) all-pairs enumeration or dense matrix allocation.
 - Growth burst: many qualified candidates competing for global, per-node and regional budgets; cross-region edges consume one quota unit in each distinct endpoint region (same-region once).
 - Prune/retain mix: low-value edges, rare-but-useful edges and protected edges evaluated over multiple windows.
 - Pending-event churn: structural removals while the graph contains delayed events, proving cancellation remains bounded and deterministic.
