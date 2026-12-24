@@ -89,3 +89,11 @@ No source files, tests, Cargo files or runtime behavior were changed.
 ADR-024 §20 now supplies a normative enabled-config validation matrix, and canonical-fixtures §11 enumerates exact single-field overrides for SP-001..SP-006. It covers corroboration counts, confidence/formation threshold, evidence windows/decay, candidate/evidence capacities, pruning equations/hysteresis, and topology/budget/audit limits. Each invalid subcase starts from G6-DEFAULT, expects StructuralPlasticityError::InvalidConfig before graph binding, and asserts no graph/M06/M07/audit mutation. A valid Allow-policy cycle-visit control is included.
 
 This closes the missing *documentary detail for the first six config vectors only*. It does not close PV-45: the exact input/action/state/digest oracle matrix remains incomplete across SP-007..SP-144, and all proposed config rules remain unfrozen until Gate acceptance.
+
+## 8. Follow-up candidate evidence/bounds vectors — SP-007..SP-018 expanded
+
+Canonical-fixtures §12 now defines exact G6 input records and score/state/event oracles for SP-007..SP-014: one-shot evidence, exact duplicate idempotence, conflicting duplicate rollback, value-free terminal rejection, predictive/task-feedback positive controls, eligibility-only rejection and negative-feedback score offset. ADR-024 §18 now makes the evidence processing order total and permutation-stable by appending (source,target) to (observed_step,provider_id,episode_id,kind); exact duplicates do not emit a second EvidenceAccepted event.
+
+Canonical-fixtures §13 defines SP-015..SP-018 with exact inclusive evidence-window/TTL boundaries, checked i64 accumulation overflow, low-confidence EvidenceRejected behavior, and deterministic candidate-capacity eviction including the incoming candidate in the tie-break. SP-016 includes the exact graph step advance before its second boundary.
+
+This is documentary coverage for SP-007..SP-018 only. Literal SHA-256 golden outputs remain intentionally deferred to the first accepted implementation per the benchmark contract; the digest field order/domain/family is specified, but PV-45 remains open for the complete SP-019..SP-144 oracle matrix and exact digest-family applicability.
