@@ -129,7 +129,7 @@ M11 prediction/reward feedback is not implemented yet, and M06 does not expose i
 
 ### 17. Proposed resolution set (review recommendations; not yet frozen)
 
-The following choices are recommended to close PV-01..PV-13. They remain PROPOSED until exact SP vectors, compatibility review and the Planning Gate accept them.
+The following choices are recommended to address PV-01..PV-15; the second verifier review PV-16..PV-24 remains blocking. They remain PROPOSED until exact SP vectors, compatibility review and the Planning Gate accept them. This section is a policy summary; §18 is the canonical proposed field inventory.
 
 1. **Evidence contract.** Accept a versioned caller-supplied `StructuralEvidenceRecord` containing source/target NeuronId, provider ID, episode ID, observed step, evidence kind, signed Q16.16 score and confidence in basis points. Deduplicate by (source, target, provider, episode, kind); identical repeats are idempotent and conflicting repeats reject. Require at least three distinct episodes and at least one positive PredictiveImprovement or TaskFeedback episode before formation. RepeatedAssociation and Eligibility may contribute score but cannot independently qualify an edge. This makes the high-coactivity/no-predictive-value negative control produce zero growth. The first producer is the caller-supplied typed evidence adapter; M11 can later implement a provider without changing the DTO. No internal causal/semantic inference is added.
 2. **Synapse parameters.** Require an explicit validated SynapseProposal (polarity, initial weight and positive delay) from the provider or an explicitly configured policy default. Never infer polarity or delay from correlation. Structural plasticity is disabled unless the caller explicitly supplies a validated enabled configuration.
@@ -155,9 +155,9 @@ The following API shape is recommended so the implementation and SP vectors have
 - Candidate providers submit only observed/proposed directed pairs; M07 must never enumerate all neuron pairs or allocate a dense adjacency/candidate matrix. Work is bounded by submitted evidence, candidate/evidence capacities and the explicit cycle-visit budget.
 - `StructuralEvidenceRecord`: `source: NeuronId`, `target: NeuronId`, `provider_id: EvidenceProviderId`, `episode_id: EvidenceEpisodeId`, `observed_step: SimStep`, `kind: StructuralEvidenceKind`, `score: Q16_16`, `confidence_bp: u16`, `proposal: Option<SynapseProposal>`.
 - `RetentionEvidence`: `synapse_id: SynapseId`, `observed_step: SimStep`, normalized `weight/activity/predictive_utility/negative_feedback: Q16_16`, `last_used_step: SimStep`, `protected: bool`. All normalized signals are validated in [0, 65,536].
-- `StructuralEvidenceConfig`: minimum distinct episodes, minimum positive predictive/task-feedback episodes, minimum confidence, formation threshold, evidence window, candidate TTL, decay factor, candidate/evidence capacities and cooldown.
-- `StructuralBudgetConfig`: global/per-region neuron ceilings, per-neuron in/out degree caps, global synapse cap, per-region incident-synapse caps, maximum batch operations and maximum cycle visits.
-- `StructuralPruningConfig`: four Q16.16 weights, prune/keep thresholds, grace windows, minimum age, positive-feedback protection window, cooldown and maximum prunes per step.
+- `StructuralEvidenceConfig`: minimum distinct episodes, minimum positive predictive/task-feedback episodes, minimum confidence, formation threshold, evidence window, candidate TTL, decay factor, candidate/evidence capacities and per-boundary evidence batch cap. Post-prune pair cooldown belongs only to StructuralPruningConfig.
+- `StructuralBudgetConfig`: global/per-region neuron ceilings, per-neuron in/out degree caps, global synapse cap, per-region incident-synapse caps, maximum batch operations, maximum cycle visits and maximum synapse delay.
+- `StructuralPruningConfig`: four Q16.16 weights, prune/keep thresholds, evaluation window, grace windows, minimum observed age, positive-feedback protection window, post-prune pair cooldown and maximum prunes per step.
 - `StructuralTopologyPolicy`: `allow_self_loops` and `CyclePolicy::{Allow, RejectNewCycles}`; the hard traversal ceiling is `StructuralBudgetConfig.max_cycle_visits`.
 - `StructuralAuditConfig`: bounded FIFO capacity. `StructuralEvent` fields: sequence, step, graph revision, policy version, event kind, provider/episode provenance, source/target IDs, SynapseId where applicable, reason code and cancelled-event count.
 - `StructuralPlasticityConfig`: disabled by default; enabling requires explicit validated evidence, budget, pruning, topology and audit configurations. No hidden thresholds or unbounded defaults.
@@ -169,9 +169,9 @@ The following API shape is recommended so the implementation and SP vectors have
 
 **Exact proposed config fields:**
 
-- `StructuralEvidenceConfig`: `min_distinct_episodes: u16` (must be >=3), `min_positive_value_episodes: u16` (>=1), `min_confidence_bp: u16` (<=10,000), `formation_threshold_q16: Q16_16`, `evidence_window_steps: u64`, `candidate_ttl_steps: u64`, `decay_factor_q16: Q16_16`, `max_candidates: usize`, `max_evidence_per_candidate: usize`, `max_total_evidence: usize`.
+- `StructuralEvidenceConfig`: `min_distinct_episodes: u16` (must be >=3), `min_positive_value_episodes: u16` (>=1), `min_confidence_bp: u16` (<=10,000), `formation_threshold_q16: Q16_16`, `evidence_window_steps: u64`, `candidate_ttl_steps: u64`, `decay_factor_q16: Q16_16`, `max_candidates: usize`, `max_evidence_per_candidate: usize`, `max_total_evidence: usize`, `max_evidence_records_per_step: usize`.
 - `StructuralBudgetConfig`: `max_live_neurons: usize`, `max_neurons_per_region: BTreeMap<RegionId, usize>`, `max_in_degree: usize`, `max_out_degree: usize`, `max_synapses: usize`, `max_incident_synapses_per_region: BTreeMap<RegionId, usize>`, `max_batch_operations: usize`, `max_cycle_visits: usize`, `max_delay_steps: u32`.
-- `StructuralPruningConfig`: `weight_weight_q16`, `activity_weight_q16`, `predictive_weight_q16`, `negative_penalty_weight_q16`, `prune_threshold_q16`, `keep_threshold_q16`, `grace_windows: u16`, `min_age_steps: u64`, `feedback_protection_steps: u64`, `cooldown_steps: u64`, `max_prunes_per_step: usize`.
+- `StructuralPruningConfig`: `weight_weight_q16`, `activity_weight_q16`, `predictive_weight_q16`, `negative_penalty_weight_q16`, `prune_threshold_q16`, `keep_threshold_q16`, `evaluation_window_steps: u64`, `grace_windows: u16`, `min_age_steps: u64`, `feedback_protection_steps: u64`, `cooldown_steps: u64` (post-prune pair cooldown), `max_prunes_per_step: usize`, `max_retention_records_per_step: usize`.
 - `StructuralAuditConfig`: `capacity: usize`; capacity is >0 and <=1,000,000.
 - `SnapshotLimits` additions: `max_region_entries=10,000,000`, `max_retention_entries=100,000,000`, `max_structural_candidates=1,000,000`, `max_total_structural_evidence=1,000,000`, `max_evidence_per_candidate=64`, `max_structural_events=1,000,000`, `max_candidate_cooldowns=1,000,000`, `max_structural_batch_operations=4,096`; existing `max_payload_bytes=512 MiB` remains unchanged.
 - Canonical fixture values are in the reference-vector document; they are not implicit production defaults. `StructuralPlasticityConfig::default()` is disabled. Enabled config requires all nested policy values explicitly supplied and validated.
@@ -179,7 +179,7 @@ The following API shape is recommended so the implementation and SP vectors have
 **Complete proposed field/type inventory:**
 
 - `type RegionMap = BTreeMap<NeuronId, RegionId>`.
-- `StructuralBudgetConfig`: `max_live_neurons: usize`; `max_neurons_per_region: BTreeMap<RegionId, usize>`; `max_in_degree: usize`; `max_out_degree: usize`; `max_synapses: usize`; `max_incident_synapses_per_region: BTreeMap<RegionId, usize>`; `max_batch_operations: usize`; `max_cycle_visits: usize`.
+- `StructuralBudgetConfig`: `max_live_neurons: usize`; `max_neurons_per_region: BTreeMap<RegionId, usize>`; `max_in_degree: usize`; `max_out_degree: usize`; `max_synapses: usize`; `max_incident_synapses_per_region: BTreeMap<RegionId, usize>`; `max_batch_operations: usize`; `max_cycle_visits: usize`; `max_delay_steps: u32`.
 - `StructuralPruningConfig`: four weights and two thresholds as `Q16_16`; `grace_windows: u16`; `min_age_steps: u64`; `feedback_protection_steps: u64`; `cooldown_steps: u64` (pair regrowth cooldown after pruning); `max_prunes_per_step: usize`.
 - `StructuralPlasticityConfig`: `enabled: bool`, `weight_bounds: WeightBounds`, `evidence: StructuralEvidenceConfig`, `budgets: StructuralBudgetConfig`, `pruning: StructuralPruningConfig`, `topology: StructuralTopologyPolicy`, `audit: StructuralAuditConfig`.
 - `StructuralStepReport` count fields are `usize`; cumulative persisted counters are `u64` with checked updates.
@@ -190,6 +190,17 @@ The following API shape is recommended so the implementation and SP vectors have
 - `StructuralPlasticityCoordinator::process_boundary(&mut self, graph: &mut SparseGraph, plasticity: Option<&mut PlasticityCoordinator>, step: SimStep, plasticity_report: Option<&PlasticityStepReport>, evidence: &[StructuralEvidenceRecord], retention: &[RetentionEvidence]) -> Result<StructuralStepReport, StructuralPlasticityError>`.
 - `SparseGraph::apply_structural_batch(&mut self, batch: GraphStructuralBatch) -> Result<GraphStructuralBatchReport, GraphError>` and `PlasticityCoordinator::stage_topology_reconciliation(&self, removed_ids, added_ids) -> Result<PlasticityCoordinator, PlasticityCoordinatorError>` are crate-internal. All fallible validation and staged state preparation precede graph commit; post-commit coordinator/engine state installation is infallible move/assignment.
 - `PlasticityCoordinator::selected_weight_bounds() -> Option<WeightBounds>` returns the active weight-changing rule interval: STDP-only or Hebbian-only uses that engine's configured interval; Combined returns [0,w_max] after existing compatibility validation; Homeostasis-only returns None.
+
+**Proposed deterministic evidence and retention arithmetic (requires SP vectors before freeze):**
+
+- Evidence is sorted by `(observed_step, provider_id, episode_id, kind)`. Its deduplication key is `(source, target, provider_id, episode_id, kind)`; distinct episodes for qualification are distinct `(provider_id, episode_id)` pairs.
+- Confidence adjustment is `trunc_toward_zero(score_raw * confidence_bp / 10_000)`, computed in checked i128 and range-checked to i64.
+- Q16.16 multiplication is `trunc_toward_zero(a_raw * b_raw / 65_536)`, with checked i128 intermediate. Decay for age `d` is `mul_q16(confidence_adjusted_score, pow_q16(decay_factor_q16, d))`; `pow_q16` uses deterministic exponentiation by squaring. Contributions are summed in sorted order with checked i64 addition.
+- Evidence with observed_step > current step is rejected. The active window is inclusive: `observed_step >= current_step.saturating_sub(evidence_window_steps - 1)`. A candidate expires when `current_step - last_evidence_step > candidate_ttl_steps`. The candidate qualifies only when the recomputed score reaches formation_threshold, distinct episode count reaches min_distinct_episodes and at least min_positive_value_episodes distinct episodes contain positive PredictiveImprovement or TaskFeedback evidence at/above min_confidence_bp.
+- Retention score is `clamp(trunc(sum(positive_weight_i * signal_i) / 65_536) - trunc(negative_penalty_weight * negative_feedback / 65_536), 0, 65_536)`, with checked i128 products/sums and truncation toward zero. Positive weights sum exactly 65,536. `negative_feedback` is a nonnegative normalized magnitude.
+- Retention is evaluated only at `step % evaluation_window_steps == 0`. At most one record per live SynapseId is accepted per evaluation boundary; duplicate or stale records reject the retention batch. Missing records do not advance or reset a synapse's below-threshold window count and cannot trigger pruning. The first observation initializes `first_observed_step`; minimum age is measured from that point because SparseGraph does not persist synapse creation time.
+- At an evaluation boundary, score < prune_threshold increments the consecutive-low-window counter; score >= keep_threshold resets it to zero; score in [prune_threshold, keep_threshold) preserves the existing counter. Pruning requires counter >= grace_windows, observed age >= min_age_steps, no explicit protection, and no positive value evidence inside the inclusive feedback protection window. The lower score sorts first, then oldest last-use step, then SynapseId.
+- Per-call evidence and retention slices are capped by `max_evidence_records_per_step` and `max_retention_records_per_step` before processing. All rejected inputs leave candidate/retention state unchanged.
 
 **Proposed validation invariants:**
 
@@ -225,22 +236,21 @@ The first provider contract is caller-supplied typed evidence; M07 does not pret
 
 ## Remaining decisions before acceptance
 
-1. Confirm the proposed Rust DTO/config field inventory in §18 against existing graph/plasticity APIs; freeze exact public names, numeric types, Q16.16 scaling/rounding and checked-overflow errors.
-2. Freeze the complete SP-001..SP-102 names, canonical values, fixtures and requirement mapping.
-3. Confirm the proposed cross-region quota rule with boundary vectors (one quota unit in each distinct endpoint region).
-4. Confirm exact snapshot resource-limit values against current global payload limits and SnapshotStore recovery behavior.
-5. Confirm the exact 100,000-operation fixture schedule and false-connection labels/denominators.
-6. Resolve all verifier findings, including same-model/no-second-agent limitation, then accept the Planning Gate.
+The following items remain blocking under the second Planning Verifier review dated 2026-12-25:
 
+1. PV-16: freeze the exact confidence adjustment, fixed-point decay recurrence, active-window/TTL boundaries, episode identity and overflow behavior.
+2. PV-17: freeze the exact retention score equation, missing-evidence behavior, evaluation cadence, grace/hysteresis and age/protection boundaries.
+3. PV-18: reconcile the complete API field inventory and all capacity/ownership semantics; the §18 list is the single source of truth once corrected.
+4. PV-19: specify graph identity token creation/rebinding, revision mismatch/overflow, region-map replacement and sparse completeness validation.
+5. PV-20: specify a compilable staged M06 topology reconciliation object and exact graph batch error/commit ownership.
+6. PV-21: prove snapshot byte limits, allocation preflight order and SnapshotStore recovery with a bounded fixture.
+7. PV-22: freeze exact 100,000-operation schedule, replay digest fields and labelled TP/FP/TN/FN counts.
+8. PV-23: map every FR-006/FTS-003/applicable NFR criterion to exact vectors and future test names.
+9. PV-24: reconcile every ADR decision status; no decision may be both proposed/frozen and unresolved.
+10. Complete SP-001..SP-102 with canonical input/output fixtures and exact expected state/digest values; add further vectors if needed for PV-16..PV-22.
+11. Re-run exact-head Rust/Documentation CI and disclose the same-model/no-second-agent verification limitation.
 
-1. Exact evidence score and independent-episode/corroboration thresholds.
-2. Evidence decay/window and candidate expiry/cooldown.
-3. Regional membership completeness and behavior when region mappings change.
-4. Retention score, grace period, hysteresis and protected-edge contract.
-5. Structural event capacity and overflow semantics.
-6. Exact batch conflict rules and whether edge replacement is ever allowed.
-7. Whether v4 structural payload is mandatory or optional.
-8. Operational definitions for 100,000 updates, 20 replay runs and false-connection denominator.
+No source implementation or Planning Gate acceptance is authorized while any item above remains unresolved.
 
 ## Consequences if accepted
 
