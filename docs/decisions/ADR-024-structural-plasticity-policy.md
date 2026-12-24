@@ -248,7 +248,7 @@ The following items remain PROPOSED and require a third read-only verifier pass;
 
 1. PV-16..PV-17: verify evidence/retention equations, rounding, decay windows, missing-evidence and boundary vectors against the canonical fixture constants.
 2. PV-18: verify one complete, internally consistent API/config inventory, including per-call evidence/retention caps and all typed errors/reasons.
-3. PV-19 and PV-27: verify graph identity, separate mutation/topology revisions, external topology mutation handling, overflow and snapshot restore rebinding.
+3. PV-19, PV-27 and PV-28: verify graph identity, separate mutation/topology revisions, external topology mutation handling, overflow, snapshot restore rebinding and reuse of the existing Arc<u8> identity_token().
 4. PV-20: verify opaque staged M06 trace reconciliation and the all-fallible-before-commit boundary.
 5. PV-21: verify streaming SnapshotCodec preflight, 512 MiB aggregate byte cap, all M07 array limits and SnapshotStore recovery using the same configured limits.
 6. PV-22: verify the exact 100,000-operation schedule, 20-replay SHA-256 digest contract and labelled confusion matrix.
@@ -257,8 +257,9 @@ The following items remain PROPOSED and require a third read-only verifier pass;
 9. PV-25: verify all M07 synapse weights use f64 nanoamp units matching `Synapse.weight_na`, STDP and Hebbian configuration; no stale f32 contract remains.
 10. PV-26: verify per-evidence provenance audit records and aggregate evidence digests remain bounded and complete.
 11. PV-27: verify both graph revision counters and graph-instance identity semantics, including non-topology M06/event mutations.
-12. Complete SP-001..SP-126 with canonical input fixtures and exact expected state/counter outputs; implementation-generated golden digest values are pinned when the first accepted implementation is merged.
-13. The Planning Audit Guide remains unchecked until each criterion has concrete documentary/test evidence. The same-model/no-second-agent limitation must remain disclosed.
+12. PV-28: verify the existing SparseGraph Arc<u8> identity_token() is reused without adding a duplicate identity field.
+13. Complete SP-001..SP-126 with canonical input fixtures and exact expected state/counter outputs; implementation-generated golden digest values are pinned when the first accepted implementation is merged.
+14. The Planning Audit Guide remains unchecked until each criterion has concrete documentary/test evidence. The same-model/no-second-agent limitation must remain disclosed.
 
 No source implementation or Planning Gate acceptance is authorized while any item above remains unverified.
 
