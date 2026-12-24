@@ -174,6 +174,18 @@ The following API shape is recommended so the implementation and SP vectors have
 - `SnapshotLimits` additions: `max_region_entries=10,000,000`, `max_retention_entries=100,000,000`, `max_structural_candidates=1,000,000`, `max_total_structural_evidence=1,000,000`, `max_evidence_per_candidate=64`, `max_structural_events=1,000,000`, `max_candidate_cooldowns=1,000,000`, `max_structural_batch_operations=4,096`; existing `max_payload_bytes=512 MiB` remains unchanged.
 - Canonical fixture values are in the reference-vector document; they are not implicit production defaults. `StructuralPlasticityConfig::default()` is disabled. Enabled config requires all nested policy values explicitly supplied and validated.
 
+**Proposed validation invariants:**
+
+- `StructuralPlasticityConfig { enabled, evidence, budgets, pruning, topology, audit }`; default is disabled. When enabled, every nested configuration is explicit and validated.
+- `RegionMap = BTreeMap<NeuronId, RegionId>`; it contains every live neuron exactly once and no non-live IDs. It is immutable for one policy version; changing it creates a new version and clears pending candidates.
+- Evidence window >0; candidate TTL >= evidence window; decay factor is in [0,65,536]; min confidence <=10,000; episode thresholds meet the minimums; capacities are positive and do not exceed SnapshotLimits.
+- A candidate without a SynapseProposal cannot form. The first accepted proposal is stored; any conflicting proposal for the same directed pair is rejected. The proposed weight is validated against configured graph bounds and delay_steps >0.
+- `max_live_neurons` and per-region neuron ceilings must be >= current graph population; `max_synapses` and regional incident quotas must be >= current projected population. Per-neuron in/out caps are checked against current and projected degrees.
+- Regional quota map must cover every region in RegionMap. Each cross-region edge consumes one quota in both endpoint regions; a same-region edge consumes one.
+- `max_batch_operations` is in 1..=4,096. `max_cycle_visits` is >0 when RejectNewCycles is enabled; it may be zero only when cycle policy is Allow.
+- Pruning weights (weight + activity + predictive utility) sum exactly to 65,536; negative-feedback penalty is separately bounded in [0,65,536]. Require prune_threshold < keep_threshold and grace_windows >=2.
+- `max_prunes_per_step`, audit capacity and every candidate/evidence/event capacity are positive and bounded. All counters use checked arithmetic; overflow is a typed pre-commit error.
+
 **Exact proposed report/event fields:**
 
 - `StructuralEvent`: `sequence: u64`, `step: SimStep`, `graph_revision: u64`, `policy_version: u32`, `kind: StructuralEventKind`, `provider_id: Option<EvidenceProviderId>`, `episode_id: Option<EvidenceEpisodeId>`, `source: Option<NeuronId>`, `target: Option<NeuronId>`, `synapse_id: Option<SynapseId>`, `reason: StructuralReasonCode`, `cancelled_event_count: u32`.
