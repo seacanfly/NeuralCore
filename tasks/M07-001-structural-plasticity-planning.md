@@ -312,3 +312,11 @@ The unique planning checkpoint is workstreams/M07-001.md. On interruption, re-fe
 - Added SNP-ALLOC-011 for migration exact-equality/+1 admission and buffer-lifetime assertions; updated SNP-ALLOC-010 to prove a small encode fits the default 1 GiB budget and a one-byte-under control rejects before DTO cloning. Benchmark spec links these as deterministic correctness checks, not timing/RSS benchmarks.
 - Read-only source inspection covered graph DTOs/index rebuild, allocator slots/free lists, pending-event regrouping/event-ID set, STDP trace map and restore scratch, Homeostasis population/spike-count map, M06 event FIFO, current encode buffer lifetime and migration copy path. The charge table is still a proposal: M07 v4 DTOs/restore structures do not exist on main, so their nested collections/strings cannot yet be reconciled against concrete allocations.
 - PV-47/PV-50 remain OPEN pending concrete v4 DTO/restore and encode/decode/migration/Store implementations plus independent charge-table verification. PV-45 remains open. No source, tests, Cargo or runtime changes; ADR-024 remains PROPOSED / NOT ACCEPTED, SP-001..SP-144 remain PROVISIONAL / NOT FROZEN, Planning Gate BLOCKED.
+
+
+
+## 2026-12-25 migration lifetime accounting refinement
+
+- A follow-up lifetime check identified that a borrowed `&[u8]` source remains caller-owned and live across all migration edges. Therefore a multi-edge migration can retain three payload buffers on later edges: original borrowed input, current intermediate, and next output. The earlier two-buffer migration expression would undercount this case.
+- ADR-024 §19 and SNP-ALLOC-011 now use a per-edge formula charging the original input, actual current-intermediate length (zero on the first edge), one maximum next-output payload, decoded state and fixed reserve. The test requires a v1→v2→v3→v4 lifetime trace and exact-equality/+1 controls. No source change.
+- PV-47/PV-50 remain open until the migration implementation enforces this charge and the complete v4 schema/restore allocations are independently verified.
