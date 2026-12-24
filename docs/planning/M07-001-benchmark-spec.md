@@ -113,3 +113,8 @@ SP-095..SP-100 and SP-102 are exact small-fixture correctness oracles in canonic
 - Control run uses the same graph/population/configuration but only 10 submitted candidate pairs and 30 evidence records.
 - Report submitted pair/evidence counts, accepted/rejected candidate counts, committed topology operations, peak candidate/evidence/audit lengths and deterministic digest. Any available operation counters must show no hidden all-pairs traversal or dense pair-matrix construction.
 - Correctness is a hard gate: state/output is deterministic and every collection stays within configured caps. Runtime and RSS are informational; do not invent numeric pass thresholds absent target-hardware requirements.
+
+
+## SP-103..SP-110 correctness/benchmark linkage
+
+The eight vectors are deterministic correctness gates, not throughput claims. SP-103/104 exercise signed checked-i128 confidence adjustment and Q16.16 exponentiation-by-squaring exact values; SP-105/106 exercise bounded evidence-window/TTL and provider-scoped episode/dedup semantics; SP-107/108/109 exercise retention score, missing/duplicate input and evaluation hysteresis; SP-110 exercises sparse RegionMap/quota validation. Reuse G6-CANDIDATE and G6-RETENTION from canonical-fixtures §§3–5. Do not create an additional large benchmark or wall-clock threshold for these arithmetic fixtures; G1000-SPARSE and G1000-STRESS remain the separate scale workloads.
