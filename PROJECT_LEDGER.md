@@ -233,3 +233,5 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - M07 depends on M06 ACCEPTED, now satisfied by M06-003 merge and post-merge checks.
 - Source review confirms immediate single-edge graph mutations, generation-safe slot allocator, pending-event cancellation on removal, no atomic mixed structural batch, no native region membership, and SnapshotCodec v3 after M06.
 - Next: finish evidence/budget/pruning/transaction/persistence options review, define measurable false-connection and 100k-update/20-replay fixtures, propose ADR and freeze reference vectors; then Planning Verifier and Gate.
+
+- M07 planning artifacts (draft): Proposed ADR-024, SP-001..SP-078 vector inventory, benchmark protocol, options inventory and Planning Gate audit guide are committed on plan/M07-structural-plasticity-v2; none is accepted/frozen and no source implementation is authorized.
