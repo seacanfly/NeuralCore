@@ -154,14 +154,14 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-050 | Use old SynapseId after reuse | Stale ID rejected |
 | SP-051 | Slot generation at u32::MAX released | Slot retired permanently |
 | SP-052 | Multiple free slots and additions | Allocated IDs follow deterministic allocator order |
-| SP-053 | SnapshotCodec v3 decoded and migrated to v4 | Structural state is None; prior state preserved |
-| SP-054 | v4 snapshot with empty structural state | Round-trip succeeds without ambiguous defaults |
-| SP-055 | v4 snapshot with candidates, retention state and audit | Exact round-trip |
-| SP-056 | Candidate count exceeds SnapshotLimits | Rejected during preflight before allocation |
-| SP-057 | Evidence count/per-candidate count exceeds limits | Rejected during preflight |
-| SP-058 | Structural event count exceeds limit | Rejected during preflight |
-| SP-059 | Region-map entries exceed neuron limit | Rejected during preflight |
-| SP-060 | SnapshotStore round-trip after structural commit | Restored graph, allocator and structural state match |
+| SP-053 | Direct v1/v2/v3 decode and migration to v4 | Exact migration IDs; v1 writer and v1→v2→v3 intermediate bytes preserved; v3→v4 writes structural=None |
+| SP-054 | v4 snapshot with structural state None | Explicit null round-trips; no implicit enabled engine or defaults |
+| SP-055 | v4 mid-window candidate, four retention entries, cooldown and audit | Exact round-trip; two independent restore copies replay identically |
+| SP-056 | Candidate count exceeds SnapshotLimits | M07 candidate-count error before typed allocation |
+| SP-057 | Nested per-candidate and total evidence exceed limits | Correct first resource error before typed allocation |
+| SP-058 | Structural audit event count exceeds limit | M07 audit-count error before typed allocation |
+| SP-059 | Region map and both region-budget maps exceed limit | Independent preflight counters and fixed error precedence |
+| SP-060 | SnapshotStore round-trip after SP-026 structural commit | v4 state restores; failed inactive-slot replace preserves prior generation |
 | SP-061 | Structural event append | Sequence increments monotonically |
 | SP-062 | Six events appended to capacity-four FIFO | Last four retained; dropped_count=2 |
 | SP-063 | Event sequence at u64::MAX | Batch rejected without topology mutation |
@@ -263,3 +263,8 @@ Canonical exact steps, signals and state oracles are specified in `M07-001-canon
 ## Exact atomic-batch, pending-event and allocator oracle status — SP-037..SP-052
 
 Canonical inputs and state oracles are in `M07-001-canonical-fixtures.md` §16. SP-037..SP-044 cover stale removal generations, duplicate removals/additions, remove-add conflict, stale endpoints, projected global/region/degree budgets, successful mixed mutation and stale topology revision. SP-045..SP-047 pin multi-edge event cancellation, unrelated-event preservation and event-ID ordering independent of delivery order. SP-048 pins rollback when M07 staging fails after graph prepare. SP-049..SP-052 cover generation-incremented slot reuse, stale old handles, max-generation retirement and LIFO allocation order for multiple freed slots. These remain proposed documentary oracles, not executable tests, and do not close PV-45.
+
+
+## Exact persistence oracle status — SP-053..SP-060 and SP-133
+
+The canonical input/state/action oracles are in M07-001-canonical-fixtures.md §17. SP-053 pins direct legacy decode, all migration paths and preservation of the v1 writer plus v1→v2→v3 intermediate bytes. SP-054 pins explicit absent structural state. SP-055 pins complete v4 mid-window candidate/retention/cooldown/audit round-trip and deterministic continuation from two independent restores. SP-056..SP-059 pin M07 candidate, nested evidence, audit and region-map preflight limits. SP-060 pins SnapshotStore v4 round-trip and two-slot rollback. SP-133 pins exactly one retention record per live SynapseId. All remain proposed, not executable tests; SNP-ALLOC-001..010 cover aggregate working-set admission and the complete collection-limit family.
