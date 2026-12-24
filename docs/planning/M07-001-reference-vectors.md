@@ -90,6 +90,7 @@ All values below are proposed deterministic fixture values. Production configura
 - Budget fixture: six neurons, three each in regions A and B; global neuron cap=6; per-region neuron cap=3; per-neuron in/out degree cap=2; global synapse cap=8; per-region incident-synapse cap=4. A cross-region edge consumes one regional unit in each endpoint region; same-region edge consumes one; global count consumes one.
 - Pending-event fixture: three pruned edges, eight queued events, four matching cancellations; one queue traversal, four ordered cancellation records, four unrelated events preserved.
 - Event-log fixture: capacity=4; appending six events retains the last four in FIFO order, sequence reaches 6 and dropped_count=2. Sequence or drop-counter overflow rejects the structural batch without committing it. Maximum cycle visits=6; region-map entries=6.
+- Snapshot ceilings (proposed): payload=512 MiB; regions=10,000,000; retention entries=100,000,000; structural candidates=1,000,000; total evidence=1,000,000; evidence/candidate=64; structural events=1,000,000; cooldown entries=1,000,000; batch operations=4,096. Each may be lowered, never raised.
 - STDP fixture: initialized/enabled at last_processed_step=10 with two live synapses. Prune one and add one (allowing staged allocator slot reuse with generation increment); remove only the old trace and immediately add the new ID's zero trace at step 10. Snapshot/restore before the next STDP call must succeed.
 - Stress fixture: at least 100,000 successful committed topology operations (50,000 growth + 50,000 prune) under fixed caps; report attempted/accepted/rejected candidate decisions separately. Repeat the full fixture 20 times from identical initial state and require identical topology, allocator, pending-event, audit and counter digests. Negative high-coactivity/no-predictive-value fixture must accept zero edges; positive controls must demonstrate qualified growth. Peak RSS is recorded and compared across runs; no hardware-independent RSS SLA is imposed. Hard memory bounds come from explicit candidate, evidence, audit and snapshot payload limits.
 
@@ -183,7 +184,7 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-084 | Add edge with slot reuse | New generation receives independent zero trace; old trace never aliases |
 | SP-085 | Active activation continuation during structural boundary | Typed retryable rejection; no mutation |
 | SP-086 | M06 weight events and M07 structural events in same step | Separate counts/reasons; no duplicate weight records |
-| SP-087 | v4 payload contains oversized structural arrays | Preflight rejects before typed allocation |
+| SP-087 | v4 payload exceeds any candidate/evidence/per-candidate/retention/cooldown/region/event ceiling | Preflight rejects before typed allocation; 512 MiB payload cap remains authoritative |
 | SP-088 | v3→v4 migration followed by clean restore | Migration chain and graph state preserved |
 | SP-089 | Multi-edge prune with pending events | One pending-queue traversal for the complete removed-ID set |
 | SP-090 | Successful and rejected structural batches | Revision increments once on success, zero on failure |
