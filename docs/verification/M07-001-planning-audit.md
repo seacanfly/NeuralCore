@@ -36,6 +36,8 @@ This guide is for read-only verification of the proposed M07 structural-plastici
 - [ ] Structural commit is blocked/retryable while activation continuation leases are outstanding.
 - [ ] process_boundary requires step==graph.current_step() and rejects mismatch before any M07/audit/graph changes.
 - [ ] Empty topology delta skips GraphStructuralBatch and M06 trace staging; both graph revisions and trace IDs remain unchanged.
+- [ ] Active continuation blocks all process_boundary work, including evidence-only/no-topology updates.
+- [ ] M07 failure after M06 step preserves already-committed M06 weights/events and discards only staged trace/M07 changes.
 - [ ] Growth/potentiation/depression/pruning counts have reason codes and do not duplicate M06 weight-event records.
 - [ ] NFR-007 trace completeness: structural events include per-record provider/episode provenance, aggregate evidence digests, both graph revisions, monotonic sequence, step, affected IDs, reason codes and cancellation counts; one boundary's full event batch fits the FIFO capacity; bounded export/replay is deterministic.
 - [ ] Snapshot v4 resource ceilings include candidate/evidence and structural audit arrays, with preflight before allocation.
