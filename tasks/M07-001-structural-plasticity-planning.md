@@ -37,6 +37,7 @@ M07 must not equate edge count or weight growth with learning success. Structura
 11. Scale and false connections: operationalize 100,000 structural updates, 20-run deterministic topology hashes, and false-connection measurement with a frozen labelled fixture.
 12. Topology policy: freeze self-loop and directed-cycle defaults (M03 currently permits both); any optional cycle rejection must use deterministic bounded traversal.
 13. Evidence-provider availability: M11 predictive/reward feedback is not implemented and M06 STDP traces are private. Separate the generic versioned evidence DTO from producers and identify the first implementable evidence producer.
+14. Graph identity: bind candidate/region-map state to a graph instance, reject coincident IDs from a different graph and validate/rebind identity during snapshot restore.
 
 ## 4. Mandatory planning deliverables
 
