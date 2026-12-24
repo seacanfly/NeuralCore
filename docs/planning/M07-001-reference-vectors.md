@@ -40,7 +40,14 @@ These IDs are candidate names only. Freeze names, fixtures, values and expected 
 
 | Immediate post-growth snapshot | SP-094 | With enabled/initialized STDP, add an edge and snapshot before the next STDP call; zero trace is present at last_processed_step and restore/replay succeeds. Disabled/uninitialized modes preserve empty trace semantics. |
 
-| Audit trace completeness | SP-095 | Every structural decision/action carries monotonic sequence, step, policy version, evidence provenance/source, graph revision, affected IDs, reason code and cancellation counts; export/replay is deterministic. |
+| Audit trace completeness | SP-095 | All 12 event kinds use the exact ADR-024 §18 kind/reason/Option matrix, required provenance/IDs/digest/cancellation fields, contiguous FIFO suffix and deterministic export/replay. |
+| Missing/conflicting proposal | SP-096 | Qualified candidate without a proposal rejects atomically; a conflicting proposal cannot replace the first accepted proposal; identical proposal is idempotent. |
+| Pruning config validation | SP-097 | Positive weights must sum to 65,536; prune threshold < keep threshold; grace_windows >= 2; invalid values reject before state seeding. |
+| Region-map completeness | SP-098 | RegionMap covers each live neuron exactly once and both quota maps cover exactly the configured live regions; stale/extra/missing entries reject. |
+| Cycle visit budget | SP-099 | RejectNewCycles requires nonzero bounded visits; BFS exhaustion fails closed and a detected cycle is denied without mutation. |
+| Retention evidence validation | SP-100 | Four normalized Q16.16 signals are in [0,65,536]; last_used_step cannot exceed observed_step; invalid records reject atomically. |
+| Sparse provider scale | SP-101 | 1,000-neuron provider submits only its candidate pairs; work/state scale with submitted records and explicit caps, never all-pairs enumeration. |
+| Proposal weight/delay bounds | SP-102 | Finite non-negative non-negative-zero f64 weights within inclusive WeightBounds and delay 1..=max_delay_steps; active M06 bounds match bitwise. |
 
 ## Required fixture classes
 
