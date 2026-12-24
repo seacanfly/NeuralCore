@@ -28,6 +28,10 @@ These IDs are candidate names only. Freeze names, fixtures, values and expected 
 | M06 reconciliation | SP-083..084 | Pruning removes only deleted SynapseId traces; new IDs start with zero trace; historical M06 events remain; slot reuse never aliases trace state. |
 | Commit boundary / audit | SP-085..086 | Active continuation blocks/retries structural commit; M06 potentiation/depression counts are aggregated without duplicate structural audit records. |
 | Snapshot resource limits | SP-087..088 | Candidate/evidence and structural audit preflight ceilings; v3→v4 migration and clean restore at boundary values. |
+| Proposal, arithmetic and retention bounds | SP-096..109, SP-118, SP-121 | Proposal requirement, config equations, fixed-point evidence/retention arithmetic, window/cooldown/protection boundaries. |
+| Identity, revision and region-map lifecycle | SP-110..112, SP-120 | Sparse map completeness, external graph mutation, revision overflow and policy replacement. |
+| Snapshot preflight and M06 transaction staging | SP-113..114, SP-117, SP-119 | Byte/array preflight, SnapshotStore recovery, staged M06 reconciliation and report pairing. |
+| Canonical stress and labelled outcomes | SP-115..116 | Exact 100k topology operation schedule, 20 deterministic replays and confusion-matrix denominators. |
 
 | Batch cancellation / revision | SP-089..090 | Large multi-edge prune scans pending events once, preserves unrelated events and orders cancellations; mutation revision advances once per successful batch and not on failure. |
 | STDP restore boundary | SP-091..092 | Enabled initialized trace set reconciles exactly with live synapses after prune/growth; disabled mode clears traces and re-enable/restore remains deterministic. |
@@ -67,7 +71,7 @@ These IDs are candidate names only. Freeze names, fixtures, values and expected 
 - Report candidate decisions and committed topology operations separately. Proposed gate: at least 100,000 committed topology operations (growth + pruning combined) across bounded repeated cycles; candidate decisions and acceptance/rejection counts are reported separately.
 - Does a replay mean a complete identical evidence stream from a fresh initial snapshot? Proposed: yes, 20 independent runs from the same canonical initial state.
 - Report both FDP = FP/(TP+FP) and FPR = FP/(FP+TN); the first denominator is accepted edges, the second is all labelled-negative proposals.
-- Exact fixture sizes, score thresholds, decay constants, and acceptable false-positive rate remain unfrozen.
+- The 100,000-operation schedule and labelled confusion-matrix fixture are now proposed in the benchmark spec. Exact canonical input/output fixtures for the remaining SP rows and final implementation-generated golden digests remain unfrozen.
 
 
 ## 6. Additional proposed deterministic semantics
