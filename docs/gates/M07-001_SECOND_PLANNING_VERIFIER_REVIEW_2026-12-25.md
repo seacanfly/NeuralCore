@@ -71,6 +71,10 @@ The benchmark document states 100,000 committed operations and 20 replays but do
 
 The Catalog and planning documents refer to SP-001..SP-102 as a range, but do not map each FR-006 and FTS-003 criterion, NFR-007 trace field, NFR-008 determinism requirement and relevant NFR-001/002/003/005/006/008 acceptance to exact vector IDs and future executable test names. Add a traceability table with no unmapped requirement and no orphan vector. The old Planning Audit remains entirely unchecked until evidence exists.
 
+### PV-29 — Pruning decisions must preserve retention-evidence provenance
+
+The original `RetentionEvidence` DTO contained normalized signals and a SynapseId but no provider/episode identity or evidence digest. A `SynapsePruned` event therefore could not trace which source episode supplied the retention decision. The contract now requires `provider_id`, `episode_id` and a SHA-256 digest on every RetentionEvidence; each accepted record emits `RetentionEvidenceAccepted`, RetentionSnapshot retains the last provenance/digest, and SynapsePruned carries it. SP-108/SP-127 and the 100k benchmark event totals cover this path. Confirm the audit FIFO and snapshot ceilings remain sufficient.
+
 ### PV-28 — Reuse the graph's existing identity token rather than adding a duplicate
 
 The source already defines `SparseGraph.identity: Arc<u8>`, creates a fresh token in `Default`/restore, and exposes `identity_token() -> Arc<u8>` for `Arc::ptr_eq`. ADR-024 must reuse this exact existing mechanism; adding a second `Arc<()>` token would duplicate identity state and create unnecessary coupling. The ADR and SP-126 now specify reuse of the existing token.
@@ -108,6 +112,7 @@ ADR-024 §17 says its recommendation set closes PV-01..PV-13, although PV-14 and
 9. Resolve PV-26 by verifying every accepted evidence record is auditable and aggregate events bind the full sorted evidence set; update the stress/negative fixture event counts.
 10. Resolve PV-27 by proving ordinary M06/event mutations do not invalidate topology binding and external topology changes do; verify both revision counters and snapshot rebind behavior.
 11. Resolve PV-28 by confirming the existing identity_token() Arc<u8> mechanism is reused without a duplicate token.
-12. Re-run the verifier and update the audit checklist only where evidence exists. Keep same-model/no-second-agent limitation disclosed.
+12. Resolve PV-29 by verifying retention provenance survives event export, snapshot/restore and bounded FIFO eviction accounting.
+13. Re-run the verifier and update the audit checklist only where evidence exists. Keep same-model/no-second-agent limitation disclosed.
 
 No M07 source implementation, Cargo manifest change, runtime behavior change, PR merge or Planning Gate acceptance is authorized by this review.
