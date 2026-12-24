@@ -259,7 +259,7 @@ The following items remain PROPOSED and require a third read-only verifier pass;
 11. PV-27: verify both graph revision counters and graph-instance identity semantics, including non-topology M06/event mutations.
 12. PV-28: verify the existing SparseGraph Arc<u8> identity_token() is reused without adding a duplicate identity field.
 13. PV-29: verify RetentionEvidence provider/episode/digest provenance is emitted, snapshotted and retained in bounded audit.
-14. Complete SP-001..SP-143 with canonical input fixtures and exact expected state/counter outputs; implementation-generated golden digest values are pinned when the first accepted implementation is merged.
+14. Complete SP-001..SP-144 with canonical input fixtures and exact expected state/counter outputs; implementation-generated golden digest values are pinned when the first accepted implementation is merged.
 15. PV-30: verify Homeostasis-only M06 bounds are exposed as a primitive `(min_na,max_na)` tuple without an M06→M07 type dependency.
 16. PV-31: verify positive-feedback protection timestamp persistence, explicit protection clearing, retention freshness and monotonic last_used_step.
 17. PV-32: verify the exact G4000-CLASSIFICATION graph, pair mapping, budgets, proposal placement, final IDs and confusion matrix.
@@ -276,7 +276,8 @@ The following items remain PROPOSED and require a third read-only verifier pass;
 28. PV-43: verify active continuation blocks every process_boundary call before any M07 state change, including empty topology deltas.
 29. PV-44: verify the transaction preserves already-committed M06 weights/events while rolling back staged M06 trace and M07 state.
 30. PV-45: provide exact canonical input/action/expected-state oracles for every SP-001..SP-143; do not treat scenario names as executable fixtures.
-31. The Planning Audit Guide remains unchecked until each criterion has concrete documentary/test evidence. The same-model/no-second-agent limitation must remain disclosed.
+31. PV-46: verify prepared graph batch exposes exact IDs before commit and can be dropped without graph mutation on M06/M07 staging failure.
+32. The Planning Audit Guide remains unchecked until each criterion has concrete documentary/test evidence. The same-model/no-second-agent limitation must remain disclosed.
 
 No source implementation or Planning Gate acceptance is authorized while any item above remains unverified.
 
