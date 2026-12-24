@@ -111,7 +111,7 @@ Graph mutation revision invalidates outstanding activation continuations when th
 The following are implementation facts, not frozen design decisions:
 
 - `StdpEngine` keeps per-synapse traces keyed by generation-safe `SynapseId`. On its next processing call it rejects a trace whose ID is no longer live with `StdpError::StaleTrace`. A structural prune therefore requires explicit staged M06 trace reconciliation; simply relying on generation changes is insufficient.
-- Newly created synapses are assigned a zero-initialized STDP trace on the next step. This behavior must be specified and replay-tested.
+- Newly created synapses receive a zero-initialized STDP trace on the next step only when the engine is not yet initialized. If STDP is enabled and already initialized, M07 must insert the new trace immediately at commit using last_processed_step; otherwise a snapshot before the next STDP call cannot be restored.
 - M06 learning-event records are historical weight-change audit entries. They may continue to refer to a now-removed SynapseId; they must not be deleted or reinterpreted as live topology state.
 - SparseGraph exposes active continuation lease count within the crate and blocks snapshot capture while leases exist. A structural mutation boundary must reject/retry while a continuation is active.
 - The M07 roadmap requires neuron and synapse budgets at per-neuron, per-region and global levels. Current proposal only made synapse budgets explicit; add bounded live-neuron and regional-neuron ceilings over the fixed population. M07 does not create neurons.
