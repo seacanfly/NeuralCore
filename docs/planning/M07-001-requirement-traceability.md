@@ -1,7 +1,7 @@
 # M07-001 Requirement-to-Vector and Future Test Traceability — Proposed
 
 - Status: PROPOSED / NOT FROZEN; planning-only.
-- Canonical vector inventory: `docs/planning/M07-001-reference-vectors.md`, SP-001..SP-126.
+- Canonical vector inventory: `docs/planning/M07-001-reference-vectors.md`, SP-001..SP-127.
 - This matrix is the sole proposed mapping from governing requirements to vector families and future executable test names. A Planning Gate must verify every vector is mapped and every requirement is covered.
 
 ## 1. Governing requirement mapping
@@ -15,7 +15,7 @@
 | NFR-003 | Sparse computation and measurable resource/latency without unsupported performance claims | SP-045..047, SP-071, SP-075..078, SP-089, SP-101, SP-113, SP-115 | `structural_sparse_work`, `structural_pending_event_complexity`, `structural_stress_benchmark` |
 | NFR-005 | Windows/Linux build and platform-neutral persistence | SP-053..060, SP-069..072, SP-087..095, SP-103..104, SP-113..115, SP-119, SP-124..126 | `structural_snapshot_cross_platform`, `structural_replay_cross_platform` |
 | NFR-006 | Versioned contracts/schema, documented API and low coupling | SP-053..060, SP-069..070, SP-087..088, SP-093..095, SP-117, SP-119..120, SP-124..126 | `structural_public_contracts`, `structural_snapshot_v4_migration`, `structural_module_boundary` |
-| NFR-007 | Input-to-output provenance, module/generation/state revision traceability | SP-061..070, SP-083..095, SP-111..112, SP-116..117, SP-120..SP-126 | `structural_audit_trace_completeness`, `structural_generation_trace`, `structural_revision_trace` |
+| NFR-007 | Input-to-output provenance, module/generation/state revision traceability | SP-061..070, SP-083..095, SP-111..112, SP-116..117, SP-120..SP-127 | `structural_audit_trace_completeness`, `structural_generation_trace`, `structural_revision_trace` |
 | NFR-008 | Fixed-seed, ordered, reproducible state/topology hashes | SP-018, SP-034, SP-047, SP-052, SP-069..072, SP-078, SP-082, SP-088..095, SP-103..106, SP-109, SP-115..126 | `structural_deterministic_replay`, `structural_canonical_digest` |
 
 ## 2. Vector family ownership
@@ -28,7 +28,7 @@
 | SP-027..036, SP-107..109, SP-118, SP-121 | Retention, grace, protection, cooldown and prune ordering | `structural_pruning_vectors` |
 | SP-037..052 | Atomic graph batch, pending events and generation-safe IDs | `structural_transaction_vectors` |
 | SP-053..060, SP-087..088, SP-113..114 | Snapshot v4, preflight and durable recovery | `structural_snapshot_vectors` |
-| SP-061..070, SP-095, SP-122 | Structural event log, counters and export | `structural_audit_vectors` |
+| SP-061..070, SP-095, SP-122, SP-127 | Structural event log, counters and export | `structural_audit_vectors` |
 | SP-071..078, SP-115..116 | Stress, deterministic replay and false-connection controls | `structural_stress_vectors` |
 | SP-079..082, SP-098..100, SP-110..112, SP-120, SP-123..126 | Region/topology/identity/revision policy | `structural_identity_policy_vectors` |
 | SP-083..086, SP-091..094, SP-117, SP-119 | M06 trace reconciliation, continuations and staged commit | `structural_m06_integration_vectors` |
@@ -41,6 +41,6 @@
 1. Every SP row must be linked to at least one governing requirement and one future executable test module.
 2. Every FR-006, FTS-003 and applicable NFR acceptance statement must link to at least one SP row; no prose-only coverage is accepted.
 3. The future test module names above are proposed stable names; implementation may add subtests but must not silently remove a mapped requirement.
-4. Exact canonical fixture bytes/values and expected state/digest oracles are still required before the Planning Gate. SP-118..SP-126 add cooldown, M06 report pairing, region-map replacement, feedback-protection boundary and per-episode provenance audit cases. This matrix does not claim that a test is implemented or passed.
+4. Exact canonical fixture bytes/values and expected state/digest oracles are still required before the Planning Gate. SP-118..SP-127 add cooldown, M06 report pairing, region-map replacement, feedback-protection boundary and per-episode provenance audit cases. This matrix does not claim that a test is implemented or passed.
 5. NFR-005 exact-head CI is a build/platform check; it does not substitute for the cross-platform deterministic replay tests.
 6. NFR-007 audit fields must include provider/episode provenance, policy version, graph mutation revision, event sequence, simulation step, affected IDs, reason and pending-event cancellation count.
