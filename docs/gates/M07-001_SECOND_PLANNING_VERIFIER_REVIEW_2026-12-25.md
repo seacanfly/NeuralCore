@@ -127,13 +127,25 @@ The traceability table maps only the broad FTS-003 row. It does not distinguish 
 
 The ADR named `StructuralPlasticityCoordinator::process_boundary` without a receiver or engine parameter, while the state owner was `StructuralPlasticityEngine`. Also, `StructuralEvidenceRecord.proposal` is optional but fixtures described a separate proposal, without identifying which record carries it or how multiple proposals are ordered. Make the stateful method belong to the engine, define first non-None proposal selection in canonical order, conflict handling, and atomic behavior when a qualified candidate has no proposal.
 
+### PV-38 — Record-level and aggregate evidence digest semantics are incomplete
+
+The audit schema has one `evidence_digest`, but the exact canonical bytes for an individual formation record, retention record and sorted aggregate set must be defined. Specify domain separators, field order, and which event kinds carry record versus aggregate digests. CandidateRejected/Expired/Evicted and budget/topology decisions must preserve the full evidence-set path, not only successful growth.
+
+### PV-39 — Candidate/evidence capacity behavior needs deterministic overflow semantics
+
+The candidate cap mentions deterministic eviction, but does not say whether the incoming candidate participates in the ranking. Per-candidate and total-evidence caps also need explicit reject-versus-evict behavior. Define the exact ranking tuple and ensure evidence is never silently truncated.
+
+### PV-40 — Cooldown map runtime capacity must be enforced before pruning
+
+SnapshotLimits caps cooldown entries at 1,000,000, but the runtime prune path must not create an unbounded cooldown map or prune without recording a required cooldown. When cooldown_steps>0 and the hard live-cooldown ceiling is reached, the structural boundary must reject atomically; cooldown_steps=0 must not allocate an entry.
+
 ## 3. Required resolution before a Planning Gate
 
 1. Publish one canonical API/config inventory with every field, type, default/required rule, bound and owner.
 2. Freeze deterministic evidence and retention equations, including all rounding, decay, window, overflow and tie-break behavior.
 3. Define graph identity/revision and region-map lifecycle, plus the exact M06 staged-commit ownership model.
 4. Freeze snapshot resource preflight and prove a bounded SnapshotStore recovery fixture.
-5. Create exact executable fixtures for SP-001..SP-136, including canonical input data and expected state/digest outputs.
+5. Create exact executable fixtures for SP-001..SP-139, including canonical input data and expected state/digest outputs.
 6. Freeze the 100,000-operation schedule, 20-replay digest contract and labelled FP/FN/TP/TN negative/positive controls.
 7. Map FR-006, FTS-003 and applicable NFR requirements to vector IDs and future test names; reconcile all ADR decision statuses.
 8. Resolve PV-25 by verifying the f64 nanoamp contract is consistent across ADR, vectors, benchmark, Task Brief, Catalog and Ledger; no stale f32 weight reference may remain in M07 planning.
@@ -149,6 +161,9 @@ The ADR named `StructuralPlasticityCoordinator::process_boundary` without a rece
 18. Resolve PV-35 by checking exact live-synapse retention coverage and all snapshot invariants.
 19. Resolve PV-36 by checking clause-level traceability and the M06/M07/M11 scope boundary.
 20. Resolve PV-37 by checking engine-owned process_boundary and canonical proposal selection.
-21. Re-run the verifier and update the audit checklist only where evidence exists. Keep same-model/no-second-agent limitation disclosed.
+21. Resolve PV-38 by verifying record/aggregate digest domain separation and event-kind binding.
+22. Resolve PV-39 by verifying candidate eviction ranking and atomic evidence-cap rejection.
+23. Resolve PV-40 by verifying the hard cooldown-map ceiling and prune rollback.
+24. Re-run the verifier and update the audit checklist only where evidence exists. Keep same-model/no-second-agent limitation disclosed.
 
 No M07 source implementation, Cargo manifest change, runtime behavior change, PR merge or Planning Gate acceptance is authorized by this review.
