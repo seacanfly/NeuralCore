@@ -126,6 +126,6 @@ These findings were added to the Proposed ADR and remain open until the Planning
 - False-discovery proportion (FDP): false accepted edges divided by all accepted edges (TP + FP).
 - False-positive rate (FPR): false accepted edges divided by all labelled-negative candidate proposals (FP + TN).
 - Report both, plus precision/recall, so a low acceptance rate cannot disguise a high false-positive rate.
-- For the 100,000-update requirement, report attempted candidate decisions and committed topology operations separately. Planning recommendation: require at least 100,000 committed structural operations (growth + pruning combined) across bounded repeated cycles, as well as at least 100,000 candidate decisions; budget invariants must hold after every operation.
+- For the 100,000-update requirement, report attempted candidate decisions and committed topology operations separately. Planning recommendation: require at least 100,000 committed structural operations (growth + pruning combined) across bounded repeated cycles; report candidate decisions separately. Budget invariants must hold after every operation.
 - A replay is one complete evidence stream applied to a fresh graph/engine restored from the same canonical initial state. Run 20 independent replays and compare canonical topology hash, audit sequence and all counters.
 - For regional quotas, count a directed edge against the source neuron's region; target-side limits are enforced by the per-neuron incoming-degree cap. Region assignment must be explicit and versioned.
