@@ -115,5 +115,5 @@ The unique planning checkpoint is workstreams/M07-001.md. On interruption, re-fe
 - Options inventory: docs/planning/M07-001-structural-plasticity-proposal.md.
 - Planning audit: docs/verification/M07-001-planning-audit.md.
 - Planning Verifier review: docs/gates/M07-001_PLANNING_VERIFIER_REVIEW_2026-12-24.md (BLOCKED / NOT READY; same-model/no-second-agent limitation disclosed).
-- Recommended resolution set: ADR-024 §17; SP-001..SP-101 expected outcomes and provisional constants are in docs/planning/M07-001-reference-vectors.md. Both remain PROPOSED / NOT FROZEN until the Planning Gate.
+- Recommended resolution set: ADR-024 §17; SP-001..SP-102 expected outcomes and provisional constants are in docs/planning/M07-001-reference-vectors.md. Both remain PROPOSED / NOT FROZEN until the Planning Gate.
 - The proposal is a review starting point, not an authorization to implement. Exact evidence score, decay, budgets, pruning formula, region mapping, audit capacity and snapshot schema remain open.
