@@ -29,6 +29,9 @@ These IDs are candidate names only. Freeze names, fixtures, values and expected 
 | Commit boundary / audit | SP-085..086 | Active continuation blocks/retries structural commit; M06 potentiation/depression counts are aggregated without duplicate structural audit records. |
 | Snapshot resource limits | SP-087..088 | Candidate/evidence and structural audit preflight ceilings; v3→v4 migration and clean restore at boundary values. |
 
+| Batch cancellation / revision | SP-089..090 | Large multi-edge prune scans pending events once, preserves unrelated events and orders cancellations; mutation revision advances once per successful batch and not on failure. |
+| STDP restore boundary | SP-091..092 | Enabled initialized trace set reconciles exactly with live synapses after prune/growth; disabled mode clears traces and re-enable/restore remains deterministic. |
+
 ## Required fixture classes
 
 1. Small hand-calculable graph for exact IDs, edge counts, budgets and event cancellation.
