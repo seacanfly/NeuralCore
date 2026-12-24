@@ -26,7 +26,7 @@ This guide is for read-only verification of the proposed M07 structural-plastici
 - [ ] Pruning score, grace period, hysteresis, protection and deterministic tie-break are specified.
 - [ ] Structural command ordering, complete preflight, allocator handling, atomicity and rollback are specified.
 - [ ] Pending-event cancellation and active-continuation commit boundary preserve ADR-015 semantics.
-- [ ] Bounded candidate state and bounded structural audit schema are specified.
+- [ ] Bounded candidate state and bounded structural audit schema are specified, including incoming-candidate participation in eviction ranking and atomic rejection at per-candidate/total evidence caps.
 - [ ] Snapshot schema evolution and explicit v1→v2→v3→v4 migration are specified without changing historical v1 bytes.
 - [ ] 100,000-update stress definition, 20 replay topology hashes and cross-platform determinism are operationalized.
 - [ ] Every FR-006/FTS-003 criterion maps to named vectors/tests.
@@ -38,7 +38,7 @@ This guide is for read-only verification of the proposed M07 structural-plastici
 - [ ] NFR-007 trace completeness: structural events include per-record provider/episode provenance, aggregate evidence digests, both graph revisions, monotonic sequence, step, affected IDs, reason codes and cancellation counts; one boundary's full event batch fits the FIFO capacity; bounded export/replay is deterministic.
 - [ ] Snapshot v4 resource ceilings include candidate/evidence and structural audit arrays, with preflight before allocation.
 - [ ] Multi-edge pruning scans pending events once per batch, preserves unrelated events, emits stable cancellation records and keeps cancellation memory bounded.
-- [ ] Graph mutation revision increments exactly once on successful batch commit and remains unchanged on rejection.
+- [ ] Graph mutation_revision and topology_revision each increment exactly once on successful structural batch commit and remain unchanged on rejection; ordinary M06/event mutations advance only mutation_revision.
 - [ ] Enabled STDP trace-ID set matches live synapses after topology change and snapshot/restore; disabled/re-enabled behavior is explicit.
 - [ ] An immediate snapshot after growth, before the next STDP call, restores with the exact live trace-ID set and zero trace for the new synapse.
 - [ ] Candidate/evidence/region-map state is bound to graph identity; coincident IDs from another graph are rejected and snapshot restore rebinds safely.
@@ -48,6 +48,8 @@ This guide is for read-only verification of the proposed M07 structural-plastici
 - [ ] Snapshot restore requires exact one-to-one retention coverage of all live synapses and validates candidate score/proposal, cooldown, timestamp and audit sequence/drop invariants.
 - [ ] Labelled false-connection fixture freezes graph IDs, disjoint candidate pairs, region map, budgets, proposal placement, final SynapseIds and exact confusion-matrix counts.
 - [ ] M07-DIGEST-v1 freezes family tags/domain separators, all field orders, enum codes, Option/collection encodings and M06 snapshot representation.
+- [ ] EvidenceRecordDigest, RetentionRecordDigest and EvidenceSetDigest have exact domain-separated bytes and every relevant event kind carries the correct record/aggregate digest.
+- [ ] Candidate cooldown map enforces the 1,000,000 hard ceiling before pruning; cooldown_steps=0 creates no entry and capacity failure rolls back the whole boundary.
 - [ ] FTS-003 clause-level traceability assigns growth/pruning to M07, strengthen/weaken to M06, and explicitly defers the live production evidence provider to M11.
 - [ ] Planning Verifier and Planning Gate report all limitations and exact-head CI evidence.
 
