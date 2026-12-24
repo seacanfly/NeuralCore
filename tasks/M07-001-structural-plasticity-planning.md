@@ -3,7 +3,7 @@
 - Status: PLANNING / NOT FROZEN
 - Milestone: M07 / V0.7
 - Depends on: M06 COMPLETE / ACCEPTED / MERGED
-- Planning branch: plan/M07-structural-plasticity
+- Planning branch: `plan/M07-structural-plasticity-v2` (PR #73).
 - Implementation is explicitly NOT authorized by this planning brief until a separate Planning Gate is ACCEPTED.
 - Primary requirements: FR-006, FTS-003; relevant NFR-001/002/003/005/006/008.
 
@@ -27,14 +27,16 @@ M07 must not equate edge count or weight growth with learning success. Structura
 1. Candidate evidence: compare repeated pairwise activity, eligibility evidence, prediction improvement, externally supplied task feedback, and combinations. A single co-activation must never permanently create an edge. Specify evidence provenance, confidence, decay, time window, and deterministic aggregation.
 2. Candidate lifecycle: define deduplication, cooldown, expiry, re-evaluation and whether candidate state is bounded/persisted.
 3. New-edge initialization: define explicit polarity, initial weight, delay, and whether these are policy outputs or caller-supplied validated fields. Do not infer polarity or semantic relation from raw co-activity.
-4. Budgets: define global synapse cap, per-neuron in/out degree caps, and regional quotas. Since SparseGraph has no region model, decide whether region membership is an immutable caller-supplied mapping, a new graph-domain feature, or deferred with an explicit requirement change proposal.
+4. Budgets: satisfy the M07 execution spec's neuron and synapse budgets at per-neuron, per-region and global levels. M07 does not create neurons, so define bounded ceilings over the fixed live population as well as per-neuron in/out degree, global synapse and regional synapse limits. SparseGraph has no region model or public canonical neuron iterator; test whether a complete immutable mapping can be validated by unique live IDs plus mapping length == graph.stats().neuron_count. Define cross-region edge quota accounting.
 5. Pruning: define a multi-signal retention score and grace period. Avoid deleting an edge solely because it had one inactive interval. Define protected edges, minimum age, hysteresis, and tie-breaking.
 6. Batch transaction: define a deterministic structural command plan, complete preflight, allocator reservation/rollback, atomic application and failure semantics. No adjacency mutation while iterating a live adjacency view.
-7. Pending events: preserve ADR-015 semantics. Removing a synapse must cancel its pending events and report them; an update must not rewrite already scheduled payloads.
-8. Concurrent continuations: determine the safe graph boundary for structural commit and how active activation continuations are rejected or drained.
+7. Pending events and M06 state: preserve ADR-015 cancellation and immutable scheduled payloads. Source review confirms StdpEngine stores traces by SynapseId and returns StaleTrace after a referenced edge is removed. Define staged trace cleanup on prune, zero-trace initialization on growth, historical M06 event-log retention, coordinator snapshot/restore and generation-reuse behavior.
+8. Concurrent continuations: graph exposes active continuation lease count within the crate and rejects snapshot while a lease is active. Define a step-boundary structural commit that returns a typed retryable result while any activation continuation remains outstanding.
 9. Persistence: decide how candidate/pruning policy state and structural event log are snapshotted. Assess SnapshotCodec v4 and explicit v1→v2→v3→v4 migration while preserving historical v1 bytes.
-10. Audit: define typed bounded structural events and counters for growth, potentiation, depression, pruning, rejection and budget denial, with reason codes.
+10. Audit: define typed bounded structural events and counters for growth, potentiation, depression, pruning, rejection and budget denial, with reason codes. M06 already owns weight-change events; define aggregate count attribution without duplicate audit records.
 11. Scale and false connections: operationalize 100,000 structural updates, 20-run deterministic topology hashes, and false-connection measurement with a frozen labelled fixture.
+12. Topology policy: freeze self-loop and directed-cycle defaults (M03 currently permits both); any optional cycle rejection must use deterministic bounded traversal.
+13. Evidence-provider availability: M11 predictive/reward feedback is not implemented and M06 STDP traces are private. Separate the generic versioned evidence DTO from producers and identify the first implementable evidence producer.
 
 ## 4. Mandatory planning deliverables
 
