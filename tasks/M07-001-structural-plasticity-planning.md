@@ -141,3 +141,11 @@ The unique planning checkpoint is workstreams/M07-001.md. On interruption, re-fe
 - Added canonical-fixtures §15 and reference-vector status for SP-027..SP-036: keep-threshold hysteresis reset; first and second low windows; minimum age; explicit protection; positive-feedback protection; cooldown and expiry; deterministic score/last-use/SynapseId tie-break; per-step prune cap; and inactivity without retention evidence.
 - ADR-024 §17.2 proposes inclusive prune-step/exclusive expiry cooldown semantics and terminal CandidateRejected(CooldownActive), with fresh evidence permitted at step >= expiry. SP-033 is the explicit review vector for this policy choice.
 - These are documentary proposals only. No src/, tests/, Cargo or runtime changes; PV-45 remains open. No merge or implementation authorization.
+
+
+## 2026-12-25 progress — exact-head verification and SP-032 correction
+
+- Exact current planning head before this documentation refresh: `b9b13addec57d02908494e532ada0f96b5fac081`; Rust CI #51658348100 and Documentation CI #51658348070 both completed SUCCESS on Ubuntu and Windows.
+- Rust CI passed formatting, workspace target compilation, Clippy (including all-features), unit/integration tests, documentation/build checks, CLI and deterministic/smoke demonstrations. The full M06-003 MB-001..009 benchmark matrix was explicitly skipped by workflow conditions and is not claimed as executed.
+- Re-read SP-032 and made the protection-expiry oracle executable in principle: `evaluation_window_steps=1` is fixed at engine construction, step 601 is an evaluation boundary, the third low record after expiry prunes S0, and the prune provenance/cooldown/revision effects are stated. This remains a proposed fixture, not an executable test.
+- Current planning head and CI evidence are being synchronized in the durable workstream checkpoint and PR description. PR #73 remains OPEN / DRAFT; branch is 455 commits ahead and 0 behind main. PV-45 and PV-47/PV-50 remain open; Planning Gate remains BLOCKED. No source, tests, Cargo or runtime changes; no merge or implementation authorization.
