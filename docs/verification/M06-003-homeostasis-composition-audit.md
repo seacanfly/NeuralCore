@@ -161,3 +161,21 @@ The MB-006 smoke and full MB-001..009 measurements are informational and do not 
 - Implementation Gate: ACCEPTED WITH THE SAME DISCLOSED LIMITATION. This follows the explicit repository precedent in M06-002 and M05-004; it does not claim a separate second-agent review.
 - Exact reviewed head: `a5130969703956945d74c89d96bb6e3c4dffe2a1`; Rust CI #51582355582 and Documentation CI #51582355700 PASS on both platforms.
 - The verifier and Gate decision documents advance the branch after that reviewed head. Final exact-head Rust and Documentation CI must pass on the latest live PR head before Ready / merge.
+
+
+## 9. Final merged-main verification — 2026-12-24
+
+Merged implementation: PR #71, commit `a4dbae31ddf7d276bb9df95647b8b63a36be9e03`.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Final PR exact-head Rust CI | PASS (Ubuntu / Windows) | #51588769857 |
+| Final PR exact-head Documentation CI | PASS (Ubuntu / Windows) | #51588769893 |
+| Post-merge main Rust CI | PASS (Ubuntu / Windows) | #51596954605 |
+| Post-merge main Documentation CI | PASS | #51596954513 |
+| Post-merge Repository Backup | PASS | #51596954584; artifact 17773270655 |
+| Artifact SHA-256 | PASS | `6053e210484ec3c850388f8456e8009e4aa9879afdd2d3228c0a5a0f79ec6e56` |
+| Git bundle integrity / clean restore | PASS | Restored exact merge commit in a clean repository |
+| Restored documentation validation | PASS | 79 required files, M00–M17 sequence and internal Markdown links |
+
+HC-001..039 and MB-001..009 passed on both CI platforms; all five deterministic digest families match per fixture. The verifier / Gate limitation (same model, no separate second agent) remains explicitly disclosed. No Owner manual test is required.
