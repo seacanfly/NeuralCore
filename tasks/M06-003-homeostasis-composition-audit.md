@@ -6,7 +6,7 @@
 - Created: 2026-12-23 / Updated: 2026-12-24
 - Milestone: M06 — Fixed-Topology Synaptic Plasticity
 - Risk level: R2
-- Status: IMPLEMENTATION IN PROGRESS — PR #70 MERGED; PR #71 OPEN / DRAFT
+- Status: COMPLETE / ACCEPTED / MERGED — PR #71 merged at `a4dbae31ddf7d276bb9df95647b8b63a36be9e03`; final exact-head and post-merge Rust/Docs CI PASS; Repository Backup artifact 17773270655 independently verified and clean-restored. Historical intermediate statuses below are retained for audit.
 - Baseline branch and commit: main @ e5d303795d52d5623cbcbd644ce5d853696114db (PR #71 base)
 - Planning branch: plan/M06-003-design-decisions-mainbase (PR #70 merged); implementation branch: feature/M06-003-homeostasis-composition (PR #71).
 - PR #66: merged at fdfe3121d3de030ca379edf562bb4ad24ecc3079 (initial M06-003 planning baseline).
