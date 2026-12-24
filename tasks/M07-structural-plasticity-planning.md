@@ -53,7 +53,7 @@ M07 is not allowed to weaken the M03 graph/ID/event contracts or silently change
 - M03 graph implementation: `src/graph/sparse.rs`, `src/graph/ids.rs`, `src/graph/snapshot.rs`; public graph domain types in `src/domain/graph.rs`.
 - M03 verification: `tasks/M03-001-sparse-graph-and-event-propagation.md`, `docs/benchmarks/M03-001-sparse-graph-reference-vectors.md`.
 - M05 snapshot codec/store and migration contracts must be inspected before choosing any topology/evidence persistence format.
-- M06 accepted fixed-topology plasticity: `docs/decisions/ADR-023-activity-homeostasis-and-plasticity-composition.md` (confirm exact path from live tree before relying on it), `src/plasticity/**`, `tests/plasticity_coordinator.rs`, `tests/snapshot_plasticity.rs`.
+- M06 accepted fixed-topology plasticity: `docs/decisions/ADR-023-homeostasis-composition-and-learning-log.md`, `src/plasticity/**`, `tests/plasticity_coordinator.rs`, `tests/snapshot_plasticity.rs`.
 - M06 implementation is COMPLETE / ACCEPTED / MERGED. Its known boundary is fixed topology; M07 owns structural growth/pruning.
 - The graph's current public add/remove APIs already mutate topology; planning must decide whether M07 orchestrates these APIs transactionally or requires a new graph batch primitive. Do not assume that existing single-edge APIs provide all-or-nothing multi-edge batches.
 
