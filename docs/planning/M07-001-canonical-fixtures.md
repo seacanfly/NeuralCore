@@ -241,3 +241,18 @@ Use the exact charge formula and table from ADR-024 §19. Unless a case says oth
 | SNP-ALLOC-010 | Encode a live graph/M06/M07 state whose preflight charge plus reserved maximum output payload exceeds the configured working-set limit | Reject before graph/allocator/M06/M07 snapshot DTO cloning |
 
 The fixture harness must expose a test-only allocation sentinel around typed DTO construction and assert it remains untouched for SNP-ALLOC-003..010 rejection cases. It must also record the computed count vector and aggregate charge for each fixture so Linux and Windows compare identical integer results. No wall-clock or allocator-specific RSS assertion is used as a substitute for the deterministic charge oracle.
+
+## 11. Exact configuration validation vectors SP-001..SP-006 (proposed)
+
+Every case starts from a fresh G6 graph at step 0, G6-DEFAULT from §1A, no M06 coordinator, empty candidate/retention/cooldown/audit state, and an unbound engine. Call StructuralPlasticityEngine::new with enabled=true and the listed single-field override. Each subcase is a separate test input. Expected result for every subcase is StructuralPlasticityError::InvalidConfig; graph identity/revisions/allocators/pending events and all M07 state remain unchanged; no audit event is emitted.
+
+| Vector | Single-field overrides (one per subcase) | Exact oracle |
+|---|---|---|
+| SP-001 — corroboration counts | min_distinct_episodes=2; min_positive_value_episodes=0; min_positive_value_episodes=4 while min_distinct_episodes=3; min_distinct_episodes=9 while max_evidence_per_candidate=8 | Each independently returns InvalidConfig before graph binding |
+| SP-002 — confidence and formation threshold | min_confidence_bp=10,001; formation_threshold_q16.raw=0; formation_threshold_q16.raw=-1 | Each independently returns InvalidConfig; signed evidence scores remain valid and are not part of this config rejection |
+| SP-003 — windows and decay | evidence_window_steps=0; decay_window_steps=0; candidate_ttl_steps=0; candidate_ttl_steps=99 while evidence_window_steps=100; decay_factor_q16.raw=-1; decay_factor_q16.raw=65,537 | Each independently returns InvalidConfig; boundaries at decay_factor 0 and 65,536 are valid |
+| SP-004 — candidate/evidence capacities | max_candidates=0; max_candidates=1,000,001; max_evidence_per_candidate=65; max_total_evidence=0; max_total_evidence=7 while max_evidence_per_candidate=8; max_evidence_records_per_step=0; max_evidence_records_per_step=33 while max_total_evidence=32 | Each independently returns InvalidConfig; exact upper bounds 1,000,000 / 64 / 1,000,000 are accepted subject to aggregate snapshot budget |
+| SP-005 — pruning equations and hysteresis | weight_weight_q16.raw=16,383 (sum becomes 65,535); negative_penalty_weight_q16.raw=65,537; prune_threshold_q16.raw=32,768 while keep_threshold_q16.raw=32,768; grace_windows=1; evaluation_window_steps=0; max_prunes_per_step=5 while max_batch_operations=4; audit capacity=0 | Each independently returns InvalidConfig; exact pruning weight sum and strict prune<keep are required |
+| SP-006 — topology/budget bounds | max_live_neurons=5 with six live neurons; max_batch_operations=4,097; max_cycle_visits=7 with RejectNewCycles and max_live_neurons=6; max_cycle_visits=1 with CyclePolicy::Allow is valid; max_delay_steps=0; audit capacity=1,000,001; remove Region B from either regional quota map | Each invalid subcase returns InvalidConfig; the explicit valid max_cycle_visits=1/Allow control succeeds |
+
+For SP-006, the final valid control uses otherwise unchanged G6-DEFAULT and proves that a nonzero cycle-visit budget is permitted under Allow; it does not run cycle traversal. Invalid-config checks must not depend on map insertion order.
