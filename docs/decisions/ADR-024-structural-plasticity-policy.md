@@ -175,6 +175,18 @@ The following API shape is recommended so the implementation and SP vectors have
 - `SnapshotLimits` additions: `max_region_entries=10,000,000`, `max_retention_entries=100,000,000`, `max_structural_candidates=1,000,000`, `max_total_structural_evidence=1,000,000`, `max_evidence_per_candidate=64`, `max_structural_events=1,000,000`, `max_candidate_cooldowns=1,000,000`, `max_structural_batch_operations=4,096`; existing `max_payload_bytes=512 MiB` remains unchanged.
 - Canonical fixture values are in the reference-vector document; they are not implicit production defaults. `StructuralPlasticityConfig::default()` is disabled. Enabled config requires all nested policy values explicitly supplied and validated.
 
+**Complete proposed field/type inventory:**
+
+- `type RegionMap = BTreeMap<NeuronId, RegionId>`.
+- `StructuralBudgetConfig`: `max_live_neurons: usize`; `max_neurons_per_region: BTreeMap<RegionId, usize>`; `max_in_degree: usize`; `max_out_degree: usize`; `max_synapses: usize`; `max_incident_synapses_per_region: BTreeMap<RegionId, usize>`; `max_batch_operations: usize`; `max_cycle_visits: usize`.
+- `StructuralPruningConfig`: four weights and two thresholds as `Q16_16`; `grace_windows: u16`; `min_age_steps: u64`; `feedback_protection_steps: u64`; `cooldown_steps: u64`; `max_prunes_per_step: usize`.
+- `StructuralPlasticityConfig`: `enabled: bool`, `evidence: StructuralEvidenceConfig`, `budgets: StructuralBudgetConfig`, `pruning: StructuralPruningConfig`, `topology: StructuralTopologyPolicy`, `audit: StructuralAuditConfig`.
+- `StructuralStepReport` count fields are `usize`; cumulative persisted counters are `u64` with checked updates.
+- `StructuralPlasticitySnapshot`: `schema_version: u16`, `config: StructuralPlasticityConfig`, `policy_version: u32`, `region_map: RegionMap`, `candidates: Vec<CandidateSnapshot>`, `retention_state: Vec<RetentionSnapshot>`, `cooldowns: Vec<CooldownSnapshot>`, `audit_events: Vec<StructuralEvent>`, `next_event_sequence: u64`, `dropped_event_count: u64`, `cumulative_counts: StructuralCounters`.
+- `PendingSynapseAddition`: source/target NeuronId, SynapsePolarity, initial weight converted from Q16.16 and delay_steps. `GraphStructuralBatch`: expected graph revision, sorted removals and sorted additions. `GraphStructuralBatchReport`: added pair→SynapseId mappings, removed IDs, cancelled events and before/after revisions.
+- `StructuralPlasticityCoordinator::process_boundary(&mut self, graph: &mut SparseGraph, plasticity: Option<&mut PlasticityCoordinator>, step: SimStep, plasticity_report: Option<&PlasticityStepReport>, evidence: &[StructuralEvidenceRecord], retention: &[RetentionEvidence]) -> Result<StructuralStepReport, StructuralPlasticityError>`.
+- `SparseGraph::apply_structural_batch(GraphStructuralBatch)` and `PlasticityCoordinator::stage_topology_reconciliation(removed_ids, added_ids)` are crate-internal. All fallible validation and staged state preparation precede graph commit; post-commit coordinator/engine state installation is infallible move/assignment.
+
 **Proposed validation invariants:**
 
 - `StructuralPlasticityConfig { enabled, evidence, budgets, pruning, topology, audit }`; default is disabled. When enabled, every nested configuration is explicit and validated.
