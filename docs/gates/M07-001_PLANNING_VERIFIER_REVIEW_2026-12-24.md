@@ -31,7 +31,7 @@ A batch that calls the current single-edge removal method repeatedly can rescan 
 
 ### PV-03 — Complete budget model and region mapping
 
-The roadmap requires neuron and synapse budgets, not synapse-only budgets. The updated proposal adds fixed-population global/per-region neuron ceilings, per-neuron in/out degree caps, global synapse capacity and regional synapse quotas. The exact cross-region edge accounting rule and behavior when region membership changes remain open. The mapping must be complete, unique, live, bound to graph identity and validated after restore.
+The roadmap requires neuron and synapse budgets, not synapse-only budgets. The updated proposal adds fixed-population global/per-region neuron ceilings, per-neuron in/out degree caps, global synapse capacity and regional synapse quotas. Proposed cross-region rule: count an edge once in each distinct endpoint region (same-region once), while the global count increments once; boundary vectors must still confirm this and region-remap behavior. The mapping must be complete, unique, live, bound to graph identity and validated after restore.
 
 ### PV-04 — Graph-instance identity
 
@@ -63,7 +63,7 @@ The roadmap requires separate growth, potentiation, depression and pruning count
 
 ### PV-11 — Stress and measurement definitions
 
-The roadmap requires at least 100,000 structural updates, 20 deterministic replays and false-connection reporting. The proposal currently recommends 100,000 candidate decisions plus 100,000 committed topology operations. Planning must prove the stronger gate is feasible under hard budgets, define repeated bounded grow/prune cycles, label negative controls, define FDP/FPR denominators, and freeze canonical topology/audit hashes and memory limits. Timing remains informational unless target hardware is declared.
+The roadmap requires at least 100,000 structural updates, 20 deterministic replays and false-connection reporting. The proposal now recommends at least 100,000 successful committed topology operations, with candidate decisions reported separately. Planning must prove the stronger gate is feasible under hard budgets, define repeated bounded grow/prune cycles, label negative controls, define FDP/FPR denominators, and freeze canonical topology/audit hashes and memory limits. Timing remains informational unless target hardware is declared.
 
 ### PV-13 — NFR-007 trace completeness mapping
 
