@@ -1,15 +1,15 @@
 # M06-003 — Homeostasis, Composition and Audit Verification Guide
 
-- Status: IMPLEMENTATION VERIFICATION GUIDE. Source implementation is active on PR #71. Exact-head Rust/Documentation CI, HC-001..039 and full MB-001..009 matrix pass on Ubuntu/Windows at 5bb4db56893bf9e4fd9e888f57c949491f844502. Implementation Verifier PASS WITH DISCLOSED SAME-MODEL / NO-SECOND-AGENT LIMITATION; Implementation Gate ACCEPTED WITH THE SAME DISCLOSED LIMITATION. PR #71 remains Draft pending final exact-head CI.
+- Status: CLOSED / ACCEPTED / MERGED verification guide. PR #71 merged at `a4dbae31ddf7d276bb9df95647b8b63a36be9e03`; final exact-head Rust/Documentation CI and post-merge Rust #51596954605, Docs #51596954513, Backup #51596954584 passed. Artifact 17773270655 was independently checksum-verified, bundle-verified and clean-restored. HC-001..039 and MB-001..009 pass on Ubuntu/Windows at tested implementation head `5bb4db56893bf9e4fd9e888f57c949491f844502`; all five deterministic digest families match. Verifier/Gate accepted with the disclosed same-model/no-second-agent limitation.
 - Repository: https://github.com/seacanfly/NeuralCore
 - Exact commit: record the checked-out implementation commit with `git rev-parse HEAD`; latest reviewed PR #71 head before verifier/Gate decision docs: `a5130969703956945d74c89d96bb6e3c4dffe2a1`; re-fetch live head and Actions before each run.
 - Working directory: Repository 根目錄 `NeuralCore/`, containing Cargo.toml, Cargo.lock and rust-toolchain.toml.
 
 ## 1. 測試這項功能
 
-M06-003 will provide fixed-window activity homeostasis, deterministic STDP → Hebbian → Homeostasis composition, a bounded learning-event log, four immutable ablation modes and snapshot/restore of coordinator state.
+M06-003 provides fixed-window activity homeostasis, deterministic STDP → Hebbian → Homeostasis composition, a bounded learning-event log, four immutable ablation modes and snapshot/restore of coordinator state. This feature is complete and merged; this guide is retained for repeatable verification.
 
-Current status: homeostasis, bounded event log, coordinator/overlay, SnapshotCodec v3 and the MB-001..009 harness are implemented in PR #71. HC-001..039 and the full MB-001..009 matrix pass on Ubuntu/Windows at exact head 5bb4db56893bf9e4fd9e888f57c949491f844502. Full cross-platform measurements and deterministic digests are recorded in [M06-003 full benchmark results](../benchmarks/M06-003-full-results-2026-12-24.md). Implementation Verifier and Implementation Gate are ACCEPTED with the disclosed same-model/no-second-agent limitation; final exact-head CI after the decision-document commits is still mandatory before merge.
+Current status: homeostasis, bounded event log, coordinator/overlay, SnapshotCodec v3 and the MB-001..009 harness are implemented in PR #71. HC-001..039 and the full MB-001..009 matrix pass on Ubuntu/Windows at exact head 5bb4db56893bf9e4fd9e888f57c949491f844502. Full cross-platform measurements and deterministic digests are recorded in [M06-003 full benchmark results](../benchmarks/M06-003-full-results-2026-12-24.md). Implementation Verifier and Implementation Gate are ACCEPTED with the disclosed same-model/no-second-agent limitation. Final exact-head CI, post-merge CI and backup restoration are complete.
 
 ## 2. 前置條件和完整起點
 
