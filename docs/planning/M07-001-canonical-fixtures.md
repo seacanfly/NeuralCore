@@ -95,12 +95,9 @@ A rejected/stale/overflow/active-continuation batch leaves graph, allocator, pen
 Use directed pair N0 -> N5, which is not present in G6. First call `drain_due(1)` through `drain_due(10)` in order (empty event queue); this sets current_step=10 and mutation_revision=20 while topology_revision remains 10. At simulation step 10 submit three records from provider 1:
 - episode 1: RepeatedAssociation, raw score +32,768, confidence 5,000bp;
 - episode 2: RepeatedAssociation, raw score +32,768, confidence 5,000bp;
-- episode 3: PredictiveImprovement, raw score +65,536, confidence 5,000bp.
+- episode 3: PredictiveImprovement, raw score +65,536, confidence 5,000bp, `proposal=Some(SynapseProposal { polarity: Excitatory, initial_weight_na: 0.5f64, delay_steps: 10 })`; episodes 1 and 2 use `proposal=None`.
 
-All records have observed_step=10. For this growth fixture, set per-region incident-synapse quota to 5 for A and B (G6 baseline uses 4); global synapse cap remains 8, in/out degree caps remain 2, max_delay_steps=1,000, WeightBounds=[0.0,1.0] f64, cycle policy=Allow. Proposal:
-- polarity=Excitatory;
-- initial_weight_na=0.5f64;
-- delay_steps=10.
+All records have observed_step=10. For this growth fixture, set per-region incident-synapse quota to 5 for A and B (G6 baseline uses 4); global synapse cap remains 8, in/out degree caps remain 2, max_delay_steps=1,000, WeightBounds=[0.0,1.0] f64, cycle policy=Allow. The proposal is carried only by the positive PredictiveImprovement record; this is the first non-None proposal in canonical evidence order.
 
 Expected confidence-adjusted contributions are +16,384, +16,384 and +32,768; aggregate score=65,536 exactly. With minimum distinct episodes=3, minimum positive value episodes=1 and formation threshold=65,536, the candidate qualifies at the inclusive threshold. Expected:
 - three EvidenceAccepted events, one CandidateAccepted and one SynapseCreated;
@@ -112,7 +109,7 @@ Expected confidence-adjusted contributions are +16,384, +16,384 and +32,768; agg
 
 Negative controls:
 - One RepeatedAssociation record cannot form an edge (insufficient distinct episodes).
-- Three RepeatedAssociation records with the same raw scores/confidence aggregate to 49,152 and have no positive value corroboration; no edge is created.
+- Three RepeatedAssociation records with the same raw scores/confidence aggregate to 49,152 and have no positive value corroboration; no edge is created. When score and distinct-episode thresholds are both met but positive-value corroboration is absent, emit one CandidateRejected(MissingValueEvidence) event and remove the candidate; later evidence starts a fresh candidate.
 - Three records with the same provider/episode identity do not count as three distinct episodes.
 - A conflicting proposal for an already-fixed candidate is rejected deterministically; the first accepted proposal is immutable.
 - An exact duplicate evidence record is idempotent; same deduplication key with differing content is a conflict.
@@ -157,7 +154,7 @@ Use G6, advance graph by drain_due(1)..drain_due(10), then initialize an STDP-on
 
 Create a non-empty structural payload containing:
 - one candidate (N0 -> N5) with the three G6-CANDIDATE evidence records;
-- one RetentionSnapshot for S3 with a non-empty provider/episode/digest;
+- four RetentionSnapshot entries, exactly one for each live synapse S0..S3; S0..S2 retain the engine-seeded keep-threshold/zero-grace/no-provenance state, while S3 has non-empty provider/episode/digest provenance;
 - one cooldown pair with a future expiry;
 - two structural audit events with distinct sequence numbers and both graph revision fields;
 - nonzero cumulative counters and the next event sequence.
