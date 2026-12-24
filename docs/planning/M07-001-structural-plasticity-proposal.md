@@ -2,7 +2,7 @@
 
 - Status: DRAFT / NOT FROZEN
 - Governing roadmap: 19_MILESTONE_EXECUTION_SPEC.md §M07
-- Requirements: FR-006, FTS-003, NFR-001/002/003/005/006/008
+- Requirements: FR-006, FTS-003, NFR-001/002/003/005/006/007/008
 - Depends on M06 ACCEPTED.
 
 ## 1. Existing facts
