@@ -253,3 +253,8 @@ All values below are proposed deterministic fixture values. Production configura
 ## Exact growth-budget oracle status — SP-019..SP-026
 
 Canonical inputs and state oracles are in `M07-001-canonical-fixtures.md` §14: fixed-population neuron ceilings (SP-019/020), temporary degree/global-synapse denials with retained qualified candidates (SP-021..023), same-/cross-region incident accounting (SP-024/025), and atomic final-projection prune-plus-grow with generation-safe slot reuse (SP-026). All remain PROPOSED; not executable tests and do not close PV-45.
+
+
+## Exact retention/pruning oracle status — SP-027..SP-036
+
+Canonical exact steps, signals and state oracles are specified in `M07-001-canonical-fixtures.md` §15. They cover keep-threshold reset, first/second low windows, minimum age, explicit and positive-feedback protection, pair cooldown/expiry, deterministic SynapseId tie-break, per-step prune cap and inactivity without evidence. All remain PROPOSED and do not close PV-45.

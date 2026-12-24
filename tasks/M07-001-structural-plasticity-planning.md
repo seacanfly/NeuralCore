@@ -133,3 +133,11 @@ The unique planning checkpoint is workstreams/M07-001.md. On interruption, re-fe
 - Added canonical-fixtures §14 with exact SP-019..SP-026 inputs and state oracles: fixed population at cap; invalid overfull region map; source out-degree, target in-degree and global-synapse denials; same-region versus cross-region quota charging; and atomic prune-plus-grow evaluated against final projected capacity.
 - ADR-024 §17.1 proposes that a qualified candidate denied by a temporary topology budget remains bounded with its evidence/proposal, increments budget_denial_count (not candidate_rejection_count), emits BudgetDenied and retries at the next boundary until admission or TTL expiry. SP-021..SP-023 exercise this lifecycle.
 - Additions remain documentary proposals. No source/tests/Cargo/runtime changes; PV-45 and Planning Gate remain open. No merge or implementation authorization.
+
+
+## 2026-12-25 progress — retention/pruning vectors SP-027..SP-036
+
+- Exact-head Rust CI and Documentation CI both PASS on preceding planning head f105fccd5fea8b501fa99a284b671a879f56beb4; the immediately preceding growth-budget commit 4f88744bbf9abcf0db5af02e5e970b9eecac5c12 also completed Rust Ubuntu/Windows and Documentation Ubuntu/Windows successfully.
+- Added canonical-fixtures §15 and reference-vector status for SP-027..SP-036: keep-threshold hysteresis reset; first and second low windows; minimum age; explicit protection; positive-feedback protection; cooldown and expiry; deterministic score/last-use/SynapseId tie-break; per-step prune cap; and inactivity without retention evidence.
+- ADR-024 §17.2 proposes inclusive prune-step/exclusive expiry cooldown semantics and terminal CandidateRejected(CooldownActive), with fresh evidence permitted at step >= expiry. SP-033 is the explicit review vector for this policy choice.
+- These are documentary proposals only. No src/, tests/, Cargo or runtime changes; PV-45 remains open. No merge or implementation authorization.
