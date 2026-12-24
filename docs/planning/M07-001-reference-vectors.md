@@ -198,4 +198,5 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-098 | Region map omits a live neuron or quota map omits a mapped region | Configuration rejected |
 | SP-099 | RejectNewCycles with max_cycle_visits=0, or traversal exhausts configured budget | Config rejected or candidate fails closed; no cycle is admitted |
 | SP-100 | Retention signal outside [0,65,536] or last_used_step > observed_step | Retention evidence rejected
+| SP-101 | Sparse candidate provider on a large fixed population | Work scales with submitted candidates/evidence and configured caps; no all-pairs enumeration or dense matrix allocation |
 
