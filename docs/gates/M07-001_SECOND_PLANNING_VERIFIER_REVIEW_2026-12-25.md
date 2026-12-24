@@ -71,6 +71,10 @@ The benchmark document states 100,000 committed operations and 20 replays but do
 
 The Catalog and planning documents refer to SP-001..SP-102 as a range, but do not map each FR-006 and FTS-003 criterion, NFR-007 trace field, NFR-008 determinism requirement and relevant NFR-001/002/003/005/006/008 acceptance to exact vector IDs and future executable test names. Add a traceability table with no unmapped requirement and no orphan vector. The old Planning Audit remains entirely unchecked until evidence exists.
 
+### PV-26 — Aggregate structural audit must preserve every contributing evidence provenance
+
+A single `provider_id`/`episode_id` pair on CandidateAccepted or SynapseCreated cannot represent a candidate formed from multiple independent episodes. NFR-007 requires the complete input-to-output provenance path, not only one selected episode. The proposed fix emits one `EvidenceAccepted` event per accepted evidence record, with provider/episode/source/target, and attaches a SHA-256 digest of the full sorted evidence set to CandidateAccepted and SynapseCreated. SP-122 specifies rollback emits no evidence/decision events. Stress and negative-control event totals must include these additional records; all remain under the bounded audit FIFO/snapshot limits.
+
 ### PV-25 — Synapse weight representation must match the live source API
 
 A source-level recheck found that the graph stores `Synapse.weight_na: f64` in `src/domain/graph.rs`, `SparseGraph::add_synapse` validates an f64 weight, and M06 `StdpConfig.w_min_na/w_max_na` plus `HebbianConfig.w_max_na` are f64. The earlier proposed f32 WeightBounds/SynapseProposal was therefore incorrect. The canonical contract is now `WeightBounds { min_na: f64, max_na: f64 }`, `SynapseProposal.initial_weight_na: f64`, and `PendingSynapseAddition.initial_weight_na: f64`, with inclusive finite nonnegative bounds compared to active M06 intervals by f64 `to_bits()`. SP-102 and the stress fixture must use f64 nanoamp units. This correction is present in the post-review ADR/vector/benchmark commits; verify no stale f32 M07 reference remains before Gate acceptance.
@@ -89,6 +93,7 @@ ADR-024 §17 says its recommendation set closes PV-01..PV-13, although PV-14 and
 6. Freeze the 100,000-operation schedule, 20-replay digest contract and labelled FP/FN/TP/TN negative/positive controls.
 7. Map FR-006, FTS-003 and applicable NFR requirements to vector IDs and future test names; reconcile all ADR decision statuses.
 8. Resolve PV-25 by verifying the f64 nanoamp contract is consistent across ADR, vectors, benchmark, Task Brief, Catalog and Ledger; no stale f32 weight reference may remain in M07 planning.
-9. Re-run the verifier and update the audit checklist only where evidence exists. Keep same-model/no-second-agent limitation disclosed.
+9. Resolve PV-26 by verifying every accepted evidence record is auditable and aggregate events bind the full sorted evidence set; update the stress/negative fixture event counts.
+10. Re-run the verifier and update the audit checklist only where evidence exists. Keep same-model/no-second-agent limitation disclosed.
 
 No M07 source implementation, Cargo manifest change, runtime behavior change, PR merge or Planning Gate acceptance is authorized by this review.
