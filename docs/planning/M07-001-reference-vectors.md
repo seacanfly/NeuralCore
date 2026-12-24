@@ -238,5 +238,8 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-134 | Fully specified labelled confusion-matrix fixture | G4000-CLASSIFICATION uses 4,000 neurons, 20 regions, 2,000 disjoint labelled pairs, exact 6,000 evidence records, 1,000 positive growths, 1,000 terminal negative rejections, 9,000 audit events and exact final state |
 | SP-135 | Canonical digest byte schema | Every digest family has fixed tag, domain separator, field order, enum/Option encoding, collection order and M06 snapshot byte representation; identical bytes across OS |
 | SP-136 | Terminal rejection of value-free candidates | At score and episode thresholds with no positive-value episode, emit one CandidateRejected(MissingValueEvidence) and remove candidate; below score/episode thresholds candidate remains until more evidence or TTL |
+| SP-137 | Evidence-record and candidate-decision digest completeness | EvidenceAccepted/EvidenceRejected use canonical record digest; accepted/rejected/expired/evicted/budget/topology decisions bind the complete sorted evidence-set digest; retention events bind retention-record digest |
+| SP-138 | Candidate/evidence capacity behavior | Candidate cap evicts exactly the lowest-ranked candidate including the incoming candidate by score, oldest last evidence, then pair; per-candidate/total evidence cap rejects the entire boundary atomically |
+| SP-139 | Candidate-cooldown hard capacity | At the 1,000,000 live cooldown ceiling, a prune that would add a cooldown rejects the entire boundary with CooldownCapacityExceeded; cooldown_steps=0 does not allocate a cooldown entry |
 
 
