@@ -458,3 +458,9 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 
 - Found that `CoreConfig::new` stores the incoming String without shrinking excess capacity. Encode source-string accounting must use actual retained capacity, not only UTF-8 length.
 - Updated ADR-024 formula and added proposed SNP-ALLOC-019 for identical-content/different-capacity cases, with pre-clone rejection under a lowered budget. Linked from canonical fixtures, benchmark and Task Brief. No source/tests/Cargo/runtime changes; PV-47 remains OPEN.
+
+
+## 2026-12-26 PV-47 source-capacity observability dependency
+
+- The current `CoreConfig::instance_name() -> &str` accessor cannot expose retained source String capacity. ADR-024 now requires a crate-private capacity accessor or construction-time canonicalization before capacity-based encode admission can be implemented.
+- Recorded in the Task Brief and workstream. No source/tests/Cargo/runtime changes; PV-47 remains OPEN and Planning Gate BLOCKED.
