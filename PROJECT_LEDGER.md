@@ -439,3 +439,9 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 
 - Clarified that decode counts decoded DTO Strings once, while encode must separately count still-live source-owned heap Strings and DTO-owned copies. Current `CoreConfig.instance_name` is copied into the snapshot DTO while the source config remains live; model descriptor IDs/versions are static literals whose DTO copies allocate.
 - Added proposed SNP-ALLOC-018 and linked it from the benchmark and Task Brief. It is unexecuted; no source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 remain OPEN and Planning Gate remains BLOCKED.
+
+
+## 2026-12-26 M07 encode string fixture boundary
+
+- Verified `CoreConfig` owns a validated 1–64 UTF-8-byte instance name and the snapshot encoder copies it while the source config remains live. Verified model descriptor IDs/versions are static string literals whose DTO copies are owned.
+- Corrected SNP-ALLOC-018 to use only valid config names; synchronized Task Brief and benchmark links through SNP-ALLOC-018. The oracle remains proposed/unexecuted. No source/tests/Cargo/runtime changes; PV-45/PV-47/PV-50 remain OPEN and Planning Gate BLOCKED.
