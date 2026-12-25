@@ -114,12 +114,12 @@ All values below are proposed deterministic fixture values. Production configura
 
 | ID | Fixture / action | Expected result |
 |---|---|---|
-| SP-001 | Zero candidate capacity | Configuration rejected |
-| SP-002 | Out-of-range score/confidence or score sign inconsistent with evidence kind | Evidence/config rejected |
-| SP-003 | Zero evidence window | Configuration rejected |
-| SP-004 | Candidate TTL shorter than evidence window | Configuration rejected |
-| SP-005 | Configured neuron/synapse ceiling below current graph population | Configuration rejected |
-| SP-006 | Zero batch-operation budget | Configuration rejected |
+| SP-001 | Corroboration-count constraints: minimum distinct episodes and positive-value episode bounds | Each invalid single-field subcase returns InvalidConfig before graph binding; no state/audit mutation |
+| SP-002 | Confidence minimum and positive formation-threshold bounds | Each invalid single-field subcase returns InvalidConfig; signed evidence-score values are not treated as config errors |
+| SP-003 | Evidence/decay windows, TTL ordering and Q16.16 decay-factor bounds | Each invalid single-field subcase returns InvalidConfig; decay factors 0 and 65,536 remain valid boundaries |
+| SP-004 | Candidate, per-candidate evidence, total evidence and per-step evidence capacities | Each invalid single-field subcase returns InvalidConfig; valid exact upper-bound controls remain admissible subject to aggregate snapshot budget |
+| SP-005 | Pruning weight sum, penalty bound, prune/keep ordering, grace/cadence, prune cap and audit capacity | Each invalid single-field subcase returns InvalidConfig before graph binding; no state/audit mutation |
+| SP-006 | Fixed-population/global and regional budgets, batch/cycle/delay limits and region-quota map completeness | Each invalid subcase returns InvalidConfig; max_cycle_visits=1 with CyclePolicy::Allow is an explicit valid control |
 | SP-007 | One distinct episode only | Candidate retained, no growth |
 | SP-008 | Identical evidence key and payload repeated | Idempotent; score/count unchanged |
 | SP-009 | Same evidence key with conflicting payload | Typed duplicate-conflict rejection |
