@@ -414,3 +414,9 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - A range-expansion audit found SP-081, SP-082 and SP-102 missing from clause-level governing-requirement ownership rows even though broad requirement and test-family indexes covered them. Added FR-006 rows for self-loop/cycle policy with bounded traversal (SP-075/081/082/099) and SynapseProposal weight/delay plus active M06 interval validation (SP-096..102/128).
 - Re-ran range expansion: clause-level, broad requirement and future test-family mappings each cover SP-001..SP-144 (144/144), with no missing IDs. This proves mapping presence only, not semantic sufficiency or executable acceptance.
 - Workstream §69 records the result. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; vectors PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Documentation-only; no source/tests/Cargo/runtime changes; no implementation or merge.
+
+
+### M07-001 clause-level ownership completion — 2026-12-26
+
+- Added explicit FR-006 ownership for self-loop/directed-cycle policy and bounded traversal (SP-075/081/082/099), plus SynapseProposal weight/delay bounds and active M06 interval compatibility (SP-096..102/128). These were the only three IDs absent from clause-level ownership despite appearing in broad and test-family mappings.
+- Static range expansion now confirms 144/144 coverage in broad requirement mapping, clause-level ownership mapping and future test-family mapping. This is mapping completeness only, not semantic or implementation verification. Workstream §70 records the result. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; vectors PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. No source/tests/Cargo/runtime changes; no implementation or merge.
