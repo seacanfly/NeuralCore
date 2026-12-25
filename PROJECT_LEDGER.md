@@ -277,3 +277,11 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Also corrected candidate/retention/snapshot/audit/M06 fixture ownership for SP-096, SP-100, SP-128..SP-133 and SP-138..SP-139.
 - Documentation-only; no source/tests/Cargo/runtime changes. PR #73 remains OPEN / DRAFT / unmerged; main unchanged. PV-45, PV-47 and PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. No implementation authorized.
 - New documentation commit requires fresh exact-head Documentation and Rust CI before validation is claimed.
+
+
+### M07-001 SP-071..SP-078 oracle responsibility reconciliation — 2026-12-26
+
+- Exact predecessor head `3b9f1caf03f07682643d397d022aa9257358f875`: Rust CI #51819616611 and Documentation CI #51819616643 SUCCESS on Ubuntu and Windows; all four jobs completed without failed steps.
+- Reconciled Reference Vectors to exact Canonical Fixtures §20 definitions: SP-071 workload, SP-072 continuous invariants, SP-073 labelled classification, SP-074 negative-only control, SP-075 cycle-search cap, SP-076 snapshot preflight, SP-077 allocator churn, SP-078 20-run cross-platform replay.
+- Requirement Traceability no longer misclassifies invariant sampling as replay, classification as growth qualification, or cycle/snapshot/stress cases as false-connection controls. Canonical Fixtures mapping already matched and was left unchanged.
+- Documentation-only; no source/tests/Cargo/runtime changes. PR #73 remains draft/unmerged; main unchanged. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. No implementation authorized. Fresh exact-head CI required.

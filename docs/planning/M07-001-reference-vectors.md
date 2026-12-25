@@ -21,7 +21,7 @@ These IDs are candidate names only. Freeze names, fixtures, values and expected 
 | Persistence | SP-053..060, SP-133 | Snapshot mid-candidate window, restore replay, optional state, v1/v2/v3 decode, v3→v4 migration and preflight limits. |
 | Structural audit | SP-061..066, SP-132, SP-137 | Typed reason codes, FIFO cap, sequence/drop counters, overflow rollback and deterministic event order. |
 | Determinism | SP-067..070 | 20 fixed-seed replays, canonical topology hash, statistics equality and cross-platform digest equality. |
-| Stress / negative controls | SP-071..078, SP-134 | 100,000 updates, continuous budget invariants, high-coactivity/no-predictive-value distractors and false-connection measurement. |
+| Stress workload / resource invariants | SP-071..072, SP-077..078 | 100,000 committed operations, continuous budget sampling, generation-safe allocator churn and 20-run cross-platform replay. |
 | Canonical digest / byte determinism | SP-067..070, SP-078, SP-135 | Fixed-seed replay, canonical byte schema, digest-family/domain separation and byte-identical cross-platform output. |
 
 | Fixed-population budgets | SP-079..080 | Global and per-region neuron ceilings, complete region mapping validation, stale/duplicate mapping rejection and topology changes outside the policy boundary. |
@@ -32,8 +32,10 @@ These IDs are candidate names only. Freeze names, fixtures, values and expected 
 | Proposal, arithmetic and retention bounds | SP-096..109, SP-118, SP-121, SP-128..130, SP-131 | Proposal requirement, config equations, fixed-point evidence/retention arithmetic, window/cooldown/protection boundaries. |
 | Identity, revision and region-map lifecycle | SP-110..112, SP-120, SP-133 | Sparse map completeness, external graph mutation, revision overflow and policy replacement. |
 | Snapshot preflight and M06 transaction staging | SP-113..114, SP-117, SP-119, SP-132, SP-140..144 | Byte/array preflight, SnapshotStore recovery, staged M06 reconciliation and report pairing. |
-| Canonical stress workload | SP-115 | Exact 100k topology operation schedule and 20 deterministic replays. |
+| Canonical stress workload | SP-115 | Exact 100k topology operation schedule: 50,000 growth and 50,000 later prune commits. |
 | Labelled classification | SP-073..074, SP-116, SP-134 | G4000-CLASSIFICATION confusion-matrix denominators, labelled positive/negative controls and exact per-pair outcomes. |
+| Cycle policy / bounded traversal | SP-075, SP-081..082, SP-099 | Deterministic BFS visit accounting, self-loop/cycle allow/reject policy and fail-closed traversal budget. |
+| Snapshot preflight resource limits | SP-076, SP-113 | Independent per-array exact-limit/+1 preflight and payload-byte ordering before typed allocation. |
 
 | Batch cancellation / revision | SP-089..090, SP-132 | Large multi-edge prune scans pending events once, preserves unrelated events and orders cancellations; mutation revision advances once per successful batch and not on failure. |
 | STDP restore boundary | SP-091..092 | Enabled initialized trace set reconciles exactly with live synapses after prune/growth; disabled mode clears traces and re-enable/restore remains deterministic. |
@@ -182,13 +184,13 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-069 | Structural event serialization | Exact event-kind/reason/Option matrix, field widths/order, prune-only cancellation count, contiguous audit suffix and deterministic serde/wire round-trip |
 | SP-070 | Export and replay structural audit | Stable event ordering and digest |
 | SP-071 | 100,000 committed topology operations under fixed budgets | All operations complete; caps never exceeded |
-| SP-072 | Twenty identical stress replays | All canonical digests identical |
-| SP-073 | High co-activity, no predictive/task-feedback evidence | Zero accepted edges; negative-fixture FPR=0 |
-| SP-074 | Qualified positive evidence | At least one expected edge forms |
-| SP-075 | Candidate capacity exceeded | Deterministic eviction; bounded memory |
-| SP-076 | High-degree/cycle-rejection fixture | Cycle traversal obeys visit budget; budget exhaustion fails closed |
-| SP-077 | Maximum candidate/event workload | Candidate/evidence/audit/snapshot resource limits are never exceeded; peak RSS is recorded as informational data |
-| SP-078 | Repeated growth/prune cycles | No unbounded topology or candidate growth |
+| SP-072 | Continuous bounded-invariant sampling | Every observed state remains within all configured hard limits |
+| SP-073 | Labelled positive/negative classification | Exact TP/FN/FP/TN counts and FPR/FDP denominators for G4000-CLASSIFICATION |
+| SP-074 | High-coactivity-only negative control | All repeated-association-only candidates reject; zero false connections |
+| SP-075 | Deterministic cycle-search work cap | BFS visit order and exact budget-exhausted versus cycle-detected result |
+| SP-076 | Independent snapshot-array preflight boundaries | Exact-L entries pass; L+1 rejects before typed collection allocation |
+| SP-077 | Repeated allocator churn and generation safety | Each reuse increments generation; previous handles become stale; baseline IDs remain unchanged |
+| SP-078 | Twenty-run full stress replay and platform equality | All family bytes/digests match across 20 runs and Ubuntu/Windows; timing/RSS remain informational |
 | SP-079 | Region mapping covers all live neurons exactly once | Accepted when global/per-region caps pass |
 | SP-080 | Stale or incomplete region map / external neuron mutation | Structural update rejected until a new policy map is installed |
 | SP-081 | Self-loop under default policy and RejectSelfLoops | Allowed by default; rejected only when configured |
@@ -287,9 +289,9 @@ Canonical inputs and state oracles are in M07-001-canonical-fixtures.md §18. SP
 SP-067..SP-070 now have exact proposed fixture/action/result/state coverage in canonical-fixtures.md §19. SP-069's event-kind/reason/Option matrix and contiguous retained-audit suffix are aligned across ADR-024, canonical fixtures and benchmark import validation. M06 FIFO behavior is source-grounded; M07 event wire/serde and audit export/replay remain proposed until implementation.
 
 
-## Exact stress and negative-control oracle status — SP-071..SP-078
+## Exact G1000 stress, classification, cycle and snapshot oracle status — SP-071..SP-078
 
-Canonical inputs and state oracles are in M07-001-canonical-fixtures.md §20. SP-071 pins the 100,000 committed topology-operation G1000-STRESS run; SP-072 checks every-step budget invariants; SP-073 pins labelled positive/negative confusion-matrix outcomes; SP-074 isolates high-coactivity/no-predictive-value false-connection control; SP-075 pins deterministic bounded BFS cycle rejection; SP-076 checks independent snapshot-array preflight boundaries; SP-077 checks 50,000 generation-safe allocator reuse cycles; SP-078 requires 20 full stress replays with Ubuntu/Windows byte and digest equality. All remain proposed and unexecuted; literal golden digests remain open under PV-45.
+Canonical inputs and state oracles are in M07-001-canonical-fixtures.md §20. SP-071 pins the 100,000 committed topology-operation G1000-STRESS run; SP-072 samples all configured invariants after every drain and boundary; SP-073 pins the G4000 labelled positive/negative confusion matrix; SP-074 isolates the high-coactivity-only negative control; SP-075 pins deterministic bounded BFS visit accounting and fail-closed cycle rejection; SP-076 checks independent snapshot-array preflight boundaries; SP-077 checks 50,000 generation-safe allocator reuse cycles; SP-078 requires 20 full stress replays with Ubuntu/Windows byte and digest equality. These are distinct test responsibilities even though some reuse the same canonical stress/labelled fixtures. All remain proposed and unexecuted; literal golden digests remain open under PV-45.
 
 ## Exact fixed-population, topology-policy, M06-reconciliation and continuation oracle status — SP-079..SP-086
 
