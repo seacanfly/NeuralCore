@@ -500,3 +500,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 
 - Clarified ADR-024's 128 B allocator-slot row to explicitly cover simultaneous caller-owned `SlotState`, `SlotSnapshot` DTO, restored `SlotState`, and worst-case free-list live entries in source and DTO vectors. Unused vector capacities remain separate encode spare-slot terms.
 - Free-list live vector storage is not charged twice; the distinct `seen` BTreeSet validation nodes are charged separately at 128 B per free-list entry for decode/migration only. Workstream §81 records the ownership partition. Proposed charge remains unverified; no source/tests/Cargo/runtime changes.
+
+
+
+## 2026-12-26 PV-47 allocator scratch peak correction
+
+- Refined the free-list validation scratch lifetime after tracing `SparseGraph::from_snapshot()`: neuron and synapse `SlotAllocator::from_snapshot()` calls run sequentially and each local `seen` BTreeSet is dropped before the next call. The aggregate peak is therefore 128 B × `max(neuron_free_list_count, synapse_free_list_count)`, not the sum.
+- Corrected ADR-024 decode/migration formulas and SNP-ALLOC-023, synchronized benchmark/Task Brief, and recorded the lifetime correction in Workstream §82. The 128 B/entry rate remains proposed/unverified; no source/tests/Cargo/runtime changes and no fixture executed.
