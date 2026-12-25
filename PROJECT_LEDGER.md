@@ -394,3 +394,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Replaced the imprecise “100k update stress” FR-006 description with the exact proposed workload: 100,000 committed topology operations (50,000 growth + 50,000 prune), separate G4000-CLASSIFICATION, 20 complete replays, and named SP budget/digest vectors. Explicitly marked M07-001 planning-only and all evidence proposed/unexecuted pending Planning Gate acceptance and implementation tests.
 - Read-only main-source check confirms successful `drain_due` increments mutation_revision once even with an empty queue, consistent with the proposed G1000-STRESS drain arithmetic. Future topology_revision remains a proposal, not current source behavior.
 - Workstream §66 records the change. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. No source/tests/Cargo/runtime changes; no implementation or merge.
+
+
+### M07-001 requirement matrix and Task Brief status reconciliation — 2026-12-26
+
+- Aligned the summary NFR-005/NFR-008 vector lists in `docs/planning/M07-001-requirement-traceability.md` with their narrower clause-level ownership rows, removing stress/resource-only vectors from portability and deterministic-hash evidence.
+- Corrected stale Task Brief statements that claimed NFR-007 was satisfied, stopped snapshot allocation fixtures at SNP-ALLOC-010, said the full SP-007..144 oracle matrix was still absent, and prescribed the superseded two-payload encode reserve. It now accurately records proposed/unverified status, SNP-ALLOC-001..016, all 144 proposed fixtures, PV-45's remaining verifier/digest work, and ADR-024 §19's one-buffer future encode obligation (current main remains two-buffer).
+- Workstream §67 records the audit. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Documentation-only; no source/tests/Cargo/runtime changes; no implementation or merge.
