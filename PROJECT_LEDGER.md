@@ -407,3 +407,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 
 - Updated the Task Brief's stale SNP-ALLOC-001..010-only progress note to identify the full proposed SNP-ALLOC-001..016 charge/lifetime oracle set, retaining the original 001/002/003 illustrative values and describing later encode, migration, store, decode-lifetime and preflight coverage.
 - PV-47/PV-50 remain OPEN; the complete oracle inventory is not independent verification against concrete v4 implementation allocations. Workstream §68 records the correction. Documentation-only; no source/tests/Cargo/runtime changes; no implementation or merge.
+
+
+### M07-001 clause-level requirement coverage audit — 2026-12-26
+
+- A range-expansion audit found SP-081, SP-082 and SP-102 missing from clause-level governing-requirement ownership rows even though broad requirement and test-family indexes covered them. Added FR-006 rows for self-loop/cycle policy with bounded traversal (SP-075/081/082/099) and SynapseProposal weight/delay plus active M06 interval validation (SP-096..102/128).
+- Re-ran range expansion: clause-level, broad requirement and future test-family mappings each cover SP-001..SP-144 (144/144), with no missing IDs. This proves mapping presence only, not semantic sufficiency or executable acceptance.
+- Workstream §69 records the result. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; vectors PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Documentation-only; no source/tests/Cargo/runtime changes; no implementation or merge.
