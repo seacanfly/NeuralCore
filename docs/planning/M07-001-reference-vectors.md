@@ -187,14 +187,14 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-072 | Continuous bounded-invariant sampling | Every observed state remains within all configured hard limits |
 | SP-073 | Labelled positive/negative classification | Exact TP/FN/FP/TN counts and FPR/FDP denominators for G4000-CLASSIFICATION |
 | SP-074 | High-coactivity-only negative control | All repeated-association-only candidates reject; zero false connections |
-| SP-075 | Deterministic cycle-search work cap | BFS visit order and exact budget-exhausted versus cycle-detected result |
+| SP-075 | Deterministic cycle-search work cap | Five-node N0..N4 graph, exact N4→N0 formation records/proposal and A=5/B=4 regional quotas; BFS budget4 returns CycleVisitBudgetExceeded, budget5 returns CycleDetected |
 | SP-076 | Independent snapshot-array preflight boundaries | Exact-L entries pass; L+1 rejects before typed collection allocation |
 | SP-077 | Repeated allocator churn and generation safety | Each reuse increments generation; previous handles become stale; baseline IDs remain unchanged |
 | SP-078 | Twenty-run full stress replay and platform equality | All family bytes/digests match across 20 runs and Ubuntu/Windows; timing/RSS remain informational |
 | SP-079 | Region mapping covers all live neurons exactly once | Accepted when global/per-region caps pass |
 | SP-080 | Stale or incomplete region map / external neuron mutation | Structural update rejected until a new policy map is installed |
-| SP-081 | Self-loop under default policy and RejectSelfLoops | Allowed by default; rejected only when configured |
-| SP-082 | Directed cycle under default policy and RejectNewCycles | Allowed by default; optional bounded traversal rejects cycle |
+| SP-081 | Self-loop under default policy and RejectSelfLoops | Exact N0→N0 formation records; A quota raised from4 to5 so default-allowed self-loop commits, while explicit RejectSelfLoops denies atomically |
+| SP-082 | Directed cycle under default policy and RejectNewCycles | Exact five-node cycle-forming N4→N0 records/proposal and regional budget; Allow commits, RejectNewCycles denies at BFS visit5 |
 | SP-083 | Prune one of several traced synapses | Only removed SynapseId trace is removed |
 | SP-084 | Add edge with slot reuse | New generation receives independent zero trace; old trace never aliases |
 | SP-085 | Active activation continuation during structural boundary | Typed retryable rejection; no mutation |
@@ -208,16 +208,16 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-093 | Candidate state replayed against another graph with coincident IDs | Graph identity mismatch rejected |
 | SP-094 | Snapshot immediately after growth, before next STDP call | New zero trace at last_processed_step; restore succeeds |
 | SP-095 | Full NFR-007 structural audit trace | All provenance/revision/sequence/step/ID/reason/cancellation fields complete and deterministic |
-| SP-096 | Qualified candidate without SynapseProposal, or conflicting proposal for same pair | No growth; conflicting proposal is rejected |
+| SP-096 | Qualified candidate without SynapseProposal, or conflicting proposal for same pair | Exact three-record MissingSynapseProposal case plus one-record pending proposal seed, conflicting Some(Q) rejection and identical Some(P) continuation control |
 | SP-097 | Pruning weights do not sum to 65,536, prune threshold >= keep threshold, or grace_windows < 2 | Configuration rejected |
 | SP-098 | Region map omits a live neuron or quota map omits a mapped region | Configuration rejected |
-| SP-099 | RejectNewCycles with max_cycle_visits=0, or traversal exhausts configured budget | Config rejected or candidate fails closed; no cycle is admitted |
+| SP-099 | RejectNewCycles with max_cycle_visits=0, or traversal exhausts configured budget | Exact N3→N4→N5→N1 chain and N1→N3 evidence; zero rejects config, budget2 exhausts, budget4 detects cycle |
 | SP-100 | Retention signal outside [0,65,536] or last_used_step > observed_step | Retention evidence rejected
-| SP-101 | Sparse candidate provider on a large fixed population | Work scales with submitted candidates/evidence and configured caps; no all-pairs enumeration or dense matrix allocation |
+| SP-101 | Sparse candidate provider on a large fixed population | Exact 1,000-neuron ring with 3,000 specified evidence records, 1,000 growths/5,000 audit events; 10-pair control; no all-pairs enumeration |
 | SP-102 | SynapseProposal at weight/delay boundaries and outside bounds | Finite inclusive f64 nanoamp weight bounds and delay 1..=max_delay_steps accepted; negative/negative-zero/non-finite/out-of-range weight, delay 0/over max or M06 f64-bitwise-bound mismatch rejected before mutation |
 | SP-103 | Confidence adjustment uses signed truncation toward zero | score=32,768/confidence=5,000bp yields +16,384; score=-32,769/confidence=5,000bp yields -16,384; checked i128 intermediate |
 | SP-104 | Q16.16 decay uses exponentiation by squaring | decay=32,768, decay_window_steps=1, age=3, input=32,768 yields 4,096 exactly; same result on Windows/Linux |
-| SP-105 | Evidence window and TTL boundaries | window=5 at step=10 includes observed_step=6 and excludes 5; TTL=8 includes last_evidence_step=2 and expires step=1 |
+| SP-105 | Evidence window and TTL boundaries | At step10, three exact formation records observed at6 qualify with decay_factor=65,536; changing one to5 leaves two active episodes; TTL age8 retained/age9 expired |
 | SP-106 | Episode identity is provider-scoped | (provider A, episode 7) and (provider B, episode 7) count as two distinct episodes; duplicate key within same provider remains idempotent/conflicting as specified |
 | SP-107 | Exact retention weighted score and penalty | weights=(32768,16384,16384), signals=(65536,32768,65536), negative_penalty=32768, negative_feedback=32768 yields score=40960 |
 | SP-108 | Missing and duplicate retention evidence | Missing live-synapse record does not advance/reset grace counter; duplicate record for one SynapseId rejects the entire retention batch with no state change; accepted record provenance/digest is persisted and audited |
@@ -250,7 +250,7 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-135 | Canonical digest byte schema | Canonical byte contract: compare exact bytes and digests for all nine M07-DIGEST-v1 families/final envelope, record/set/retention digest domains, little-endian widths, Options, enum wire codes, f64 bits, sorted collections and M06 snapshot bytes; caller/map permutations and Ubuntu/Windows outputs are byte-identical; process-local identity/revisions excluded |
 | SP-136 | Terminal rejection of value-free candidates | Independent G6 input using provider/episode keys 1/7, 1/8, 2/7: all RepeatedAssociation, raw scores +32,768/+32,768/+65,536, confidence 5,000bp, proposal=None; adjusted total=65,536 with zero positive-value episodes. Emit CandidateRejected(MissingValueEvidence), remove candidate/evidence, rejection counter +1, no allocation/topology change. Three +32,768 records total only 49,152 and remain pending. |
 | SP-137 | Evidence-record and candidate-decision digest completeness | EvidenceAccepted/EvidenceRejected use individual record digest; candidate decisions and SynapseCreated use complete sorted EvidenceSetDigest; RetentionEvidenceAccepted and SynapsePruned use complete latest RetentionRecordDigest; field mutation changes appropriate digest and permutations do not |
-| SP-138 | Candidate/evidence capacity behavior | At max_candidates=2, adding third candidate evicts exactly minimum rank (score, oldest last evidence, pair) independent of caller order; incoming minimum may self-evict. Per-candidate or total evidence cap overflow returns EvidenceBatchLimitExceeded for whole boundary without partial state/audit changes |
+| SP-138 | Candidate capacity eviction and evidence caps are deterministic and atomic | Exact three-candidate score10/10/20 eviction, per-candidate cap3 overflow and total-cap3 overflow controls; all evidence overflow is atomic |
 | SP-139 | Candidate-cooldown hard capacity | At 1,000,000 live cooldowns with cooldown_steps>0, prune requiring entry1,000,001 rejects atomically with CooldownCapacityExceeded; 999,999→1,000,000 succeeds; cooldown_steps=0 prunes without allocating cooldown |
 | SP-140 | Graph-step boundary pairing | Reuse §9 G6-STEP-BOUNDARY: graph current_step1/request0 returns MismatchedGraphStep before later validation, preserving graph/allocator/pending/M06/M07/audit exactly |
 | SP-141 | Empty structural boundary is a no-op for graph/M06 topology | Reuse §9 G6-EMPTY-DELTA: accepted below-threshold evidence commits candidate/audit state but skips GraphStructuralBatch and M06 topology staging; graph revisions/allocator/queue and M06 traces unchanged |

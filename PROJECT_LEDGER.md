@@ -293,3 +293,11 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Corrected Canonical Fixtures §1B and SP-136 detail, Reference Vectors SP-136 expected-result row, Task Brief and Workstream §34/§49. The exact terminal case is all-RepeatedAssociation with raw scores +32,768/+32,768/+65,536, confidence 5,000bp and provider/episode keys 1/7, 1/8, 2/7; adjusted total 65,536, zero positive-value episodes, one CandidateRejected(MissingValueEvidence), no graph/allocator/revision mutation. Three +32,768 records are the 49,152 pending control.
 - Documentation-only; no vector IDs, ADR policy, source, tests, Cargo or runtime behavior changed. PR #73 remains OPEN / DRAFT / unmerged; main unchanged. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Same-model/no-second-agent limitation remains disclosed.
 - Exact predecessor head `81976e220e2fefc686308bdcf4032316f6bda8cd`: Documentation CI #51843885981 SUCCESS; Rust CI #51843885743 SUCCESS on Ubuntu and Windows. This new docs-only commit requires fresh exact-head Documentation and Rust CI.
+
+
+### M07-001 PV-45 oracle precision correction — 2026-12-26
+
+- Exact predecessor head `e990df4bfb11870d6dd4eb933b07d80bdf4eb268`: Documentation CI #51845734600 SUCCESS; Rust CI #51845734731 SUCCESS on Ubuntu and Windows, no failed steps.
+- Tightened SP-075/081/082/096/099/101/105/138 after identifying missing exact evidence inputs, budget infeasibility in the self-loop control, missing proposal-conflict continuation state, and SP-105's accidental decay below threshold. Canonical Fixtures, Reference Vectors and Benchmark Spec G1000-SPARSE now share exact inputs/actions/expected outputs; SP-101 pins the full 1,000-ring workload and 10-pair control.
+- Documentation-only; no source/tests/Cargo/runtime changes. PR #73 remains OPEN / DRAFT / unmerged; main unchanged. PV-45 remains OPEN pending full per-vector/digest applicability closure and implementation-generated goldens; PV-47/PV-50 remain OPEN. ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Same-model/no-second-agent limitation disclosed.
+- Fresh exact-head Documentation and Rust CI are required for this commit.
