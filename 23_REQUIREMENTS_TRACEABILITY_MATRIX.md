@@ -27,7 +27,7 @@
 | FR-003 | 只向有效 target 投遞，delay／weight／排序正確 | Sparse Graph、Event Scheduler | M03 | hand-calculated single/multi-hop、delay、branch/fan-in、event-order fixtures |
 | FR-004 | 活動集合可限制，未觸及節點不進入本輪計算 | Sparse Activation Engine | M04 | active-frontier counters、noise-node scaling、precision/recall tests |
 | FR-005 | ACCEPTED（M06 fixed-topology plasticity）：M06-001 STDP、M06-002 Hebbian、M06-003 homeostasis／rule composition／bounded event log 均已 COMPLETE / ACCEPTED / MERGED；不包含自動建邊與修剪（FR-006 / M07） | Plasticity Engine | M06-001 / M06-002 / M06-003 | STDP-001..022、HB-001..015、HC-001..039、MB-001..009；snapshot／restore、atomic weight updates、topology invariants、cross-platform deterministic digests；M06-003 merge `a4dbae31`，post-merge Rust/Docs/Backup #51596954605/#51596954513/#51596954584 PASS |
-| FR-006 | 自動建邊／修剪並遵守 budget、去重及 ID 安全 | Structural Plasticity | M07 | growth/prune fixtures、100k update stress、budget and topology-hash tests |
+| FR-006 | 自動建邊／修剪並遵守 budget、去重及 ID 安全 | Structural Plasticity | M07-001（規劃中；ADR-024 尚未接受，未授權實作） | SP-019..026（固定人口、degree/global/regional budget、prune+grow）；SP-071..078（G1000-STRESS：100,000 次已提交拓撲操作、G4000-CLASSIFICATION、20 次完整重播）；SP-135..137（digest/事件 provenance）；實際驗收須待 Planning Gate 接受後執行對應 tests、跨平台 digest 與 benchmark；目前均為 proposed/unexecuted |
 | FR-007 | 接收有來源的標準輸入事件 | Ingestion API、Observation Model | M08 | schema validation、idempotency、size limits、invalid-input isolation |
 | FR-008 | 已知／相似／新穎／歧義概念處理 | Concept Resolver、Assembly Manager | M09 | frozen synthetic split、macro-F1、novel/abstain and false-merge tests |
 | FR-009 | 主張可追溯來源、時間、上下文和抽取版本 | Provenance / Evidence Store | M08 | provenance completeness、conflicting-claim and source-chain tests |
