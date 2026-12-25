@@ -401,3 +401,9 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Aligned the summary NFR-005/NFR-008 vector lists in `docs/planning/M07-001-requirement-traceability.md` with their narrower clause-level ownership rows, removing stress/resource-only vectors from portability and deterministic-hash evidence.
 - Corrected stale Task Brief statements that claimed NFR-007 was satisfied, stopped snapshot allocation fixtures at SNP-ALLOC-010, said the full SP-007..144 oracle matrix was still absent, and prescribed the superseded two-payload encode reserve. It now accurately records proposed/unverified status, SNP-ALLOC-001..016, all 144 proposed fixtures, PV-45's remaining verifier/digest work, and ADR-024 §19's one-buffer future encode obligation (current main remains two-buffer).
 - Workstream §67 records the audit. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Documentation-only; no source/tests/Cargo/runtime changes; no implementation or merge.
+
+
+### M07-001 snapshot-allocation oracle inventory reference correction — 2026-12-26
+
+- Updated the Task Brief's stale SNP-ALLOC-001..010-only progress note to identify the full proposed SNP-ALLOC-001..016 charge/lifetime oracle set, retaining the original 001/002/003 illustrative values and describing later encode, migration, store, decode-lifetime and preflight coverage.
+- PV-47/PV-50 remain OPEN; the complete oracle inventory is not independent verification against concrete v4 implementation allocations. Workstream §68 records the correction. Documentation-only; no source/tests/Cargo/runtime changes; no implementation or merge.
