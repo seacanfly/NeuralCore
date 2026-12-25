@@ -21,7 +21,8 @@ These IDs are candidate names only. Freeze names, fixtures, values and expected 
 | Persistence | SP-053..060, SP-133 | Snapshot mid-candidate window, restore replay, optional state, v1/v2/v3 decode, v3→v4 migration and preflight limits. |
 | Structural audit | SP-061..066, SP-132, SP-137 | Typed reason codes, FIFO cap, sequence/drop counters, overflow rollback and deterministic event order. |
 | Determinism | SP-067..070 | 20 fixed-seed replays, canonical topology hash, statistics equality and cross-platform digest equality. |
-| Stress / negative controls | SP-071..078, SP-134..135 | 100,000 updates, continuous budget invariants, high-coactivity/no-predictive-value distractors and false-connection measurement. |
+| Stress / negative controls | SP-071..078, SP-134 | 100,000 updates, continuous budget invariants, high-coactivity/no-predictive-value distractors and false-connection measurement. |
+| Canonical digest / byte determinism | SP-067..070, SP-078, SP-135 | Fixed-seed replay, canonical byte schema, digest-family/domain separation and byte-identical cross-platform output. |
 
 | Fixed-population budgets | SP-079..080 | Global and per-region neuron ceilings, complete region mapping validation, stale/duplicate mapping rejection and topology changes outside the policy boundary. |
 | Topology policy | SP-081..082 | Self-loop and directed-cycle allow/reject policy, deterministic bounded cycle traversal and budget exhaustion. |
