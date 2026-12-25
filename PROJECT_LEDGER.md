@@ -445,3 +445,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 
 - Verified `CoreConfig` owns a validated 1–64 UTF-8-byte instance name and the snapshot encoder copies it while the source config remains live. Verified model descriptor IDs/versions are static string literals whose DTO copies are owned.
 - Corrected SNP-ALLOC-018 to use only valid config names; synchronized Task Brief and benchmark links through SNP-ALLOC-018. The oracle remains proposed/unexecuted. No source/tests/Cargo/runtime changes; PV-45/PV-47/PV-50 remain OPEN and Planning Gate BLOCKED.
+
+
+## 2026-12-26 M07 encode string inventory checkpoint
+
+- Added proposed SNP-ALLOC-018 for separate encode source String and DTO-copy accounting, corrected its config-name cases to valid 1–64 UTF-8-byte names, and synchronized ADR-024/canonical fixtures/benchmark/Task Brief/workstream/ledger.
+- Pre-checkpoint exact-head CI: Rust CI #51861587806 PENDING; Documentation CI #51861587724 QUEUED. Neither passed; the checkpoint commit needs its own CI result.
+- No source/tests/Cargo/runtime changes. PR #73 remains open/draft/unmerged; PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
