@@ -5,13 +5,13 @@
 | 項目 | 本次已核實結果 |
 |---|---|
 | Repository | seacanfly/NeuralCore（Public），default branch main |
-| Live main SHA observed 2026-12-24 | `a4dbae31ddf7d276bb9df95647b8b63a36be9e03`; M06-003 PR #71 merged; post-merge Rust #51596954605, Documentation #51596954513, Backup #51596954584 all PASS. Backup artifact 17773270655 independently verified and clean-restored; SHA-256 `6053e210484ec3c850388f8456e8009e4aa9879afdd2d3228c0a5a0f79ec6e56`. |
+| Live main SHA observed 2026-12-24 | `5f44e1b68ef651188bcf3da5c49b98db6e22f622`; M06 closeout PR #72 merged. Post-merge Rust #51602438214, Documentation #51602438126 and Backup #51602438108 all PASS. Backup artifact 17775525636 independently verified and clean-restored; bundle SHA-256 `75d6dbeb182a93a788fdc2cda240c5789ec00dd4841ca9833da310ecaa898228`. |
 | Main branch protection | protected=false；依 GOV-EXC-001 豁免，必須執行 PR／CI／Verifier／Integrator 補償流程 |
-| Latest main Documentation CI | [Run 51596954513](https://github.com/seacanfly/NeuralCore/actions/runs/51596954513) PASS on M06-003 merge commit. |
-| Latest main Rust CI | [Run 51596954605](https://github.com/seacanfly/NeuralCore/actions/runs/51596954605) PASS on Ubuntu / Windows on M06-003 merge commit. |
-| Latest main Repository Backup | [Run 51596954584](https://github.com/seacanfly/NeuralCore/actions/runs/51596954584) PASS; artifact 17773270655 SHA-256 and clean restore independently verified. |
-| Active workstream | M05 Aggregate Gate ACCEPTED; M05-001..004 COMPLETE / ACCEPTED / MERGED. M06-001 STDP and M06-002 Hebbian COMPLETE / ACCEPTED / MERGED. M06-003 COMPLETE / ACCEPTED / MERGED (PR #71; `a4dbae31`); next task is M07 structural-plasticity planning. ADR-023 and Planning Gate ACCEPTED; HC-001..039 implemented; MB-001..009 full matrix PASS on Ubuntu/Windows at tested head 5bb4db5 with matching deterministic digests. Full report docs/benchmarks/M06-003-full-results-2026-12-24.md. Implementation Verifier PASS and Implementation Gate ACCEPTED with explicitly disclosed same-model/no-second-agent limitation; final exact-head Rust/Docs and post-merge Rust/Docs/Backup all PASS; artifact 17773270655 independently restored and docs-validated. Unique checkpoint workstreams/M06-003.md. |
-| Last completed PR | PR #70 M06-003 planning proposal MERGED; ADR-023 and Planning Gate ACCEPTED 2026-12-24. PR #71 implementation remains OPEN / DRAFT. Benchmark-tested head 5bb4db56893bf9e4fd9e888f57c949491f844502: Rust CI #51448472726 and Documentation CI #51448472742 PASS on Ubuntu/Windows; MB-001..009 full matrix and cross-platform digest equality PASS.  Prior PR #65 M06-002 Hebbian implementation MERGED via squash at 7bc80723fa73a759939a13b06a79af277b91cb94; post-merge Rust #51342672717, Docs #51342672589 and Backup #51342672549 PASS; artifact 17665838334 verified. Prior PR #63 M06-001 STDP implementation MERGED via squash at 327d6e275e76b714b71babdeb57d242da101ca01; exact-head Rust #51167370179 and Docs #51167370359 PASS on Ubuntu/Windows; post-merge Rust #51326148705, Docs #51326148578 and Backup #51326148507 PASS; artifact 17659971286 (1,077,886 bytes), SHA-256 c54ca445a2340129d21f22d142e1fb7e3353526bb01fbdcd8385d62e0de773a verified/restored. Prior PR #61 M05-004 implementation MERGED via squash at b02eee08a83837b05a284e48dd337e01cd3fe708; post-merge Rust #51132366042, Docs #51132366337 and Backup #51132366210 PASS; backup artifact 17577114148 verified and restored. Prior M05-003 PR #58 remains merged at 03423b5b425bb45f88c4110fab89053b10921fb0. Final exact-head Rust #51085507567 and Docs #51085507551 PASS on 8a2d5cf5461f999e9defa4d01df54bc961264d3c; post-merge Rust #51086421879, Docs #51086421893 and Repository Backup #51086421858 PASS. Backup artifact 17556709657 (901,562 bytes) created, verified and restored. Read-only AI Implementation Verifier PASS and Implementation Gate ACCEPTED; no separate second-agent runtime was available and limitation is recorded. Dedicated migration benchmark, 100-fixture migration continuation, strict v1/future-version, all resource-limit, newest-v1 slot and generation-overflow tests PASS. PR #59 duplicate branch was verified superseded and is CLOSED. PR #57 is closed/superseded. PR #56 docs reconciliation merged at efe5391b189743a980bfbf430ff34443db1ebf9b; automated PR CI not triggered, manual docs-only exception recorded. PR #55 planning merged at 06e03d61591e2c8743f16a49be387bf2aa3ddbfd; PR #54 duplicate planning closed. PR #51 remains optional and separate. M05-002 PR #53, M05-001 PR #50, M05-002 planning PR #52 are merged. |
+| Latest main Documentation CI | [Run 51602438126](https://github.com/seacanfly/NeuralCore/actions/runs/51602438126) PASS on M06-003 merge commit. |
+| Latest main Rust CI | [Run 51602438214](https://github.com/seacanfly/NeuralCore/actions/runs/51602438214) PASS on Ubuntu / Windows on M06-003 merge commit. |
+| Latest main Repository Backup | [Run 51602438108](https://github.com/seacanfly/NeuralCore/actions/runs/51602438108) PASS; artifact 17775525636 SHA-256 and clean restore independently verified. |
+| Active workstream | M05 Aggregate Gate ACCEPTED; M05-001..004 COMPLETE / ACCEPTED / MERGED. M06-001..003 COMPLETE / ACCEPTED / MERGED. M06-003 PR #71 merged at `a4dbae31`; closeout docs PR #72 merged at `5f44e1b`. Active task M07-001 structural-plasticity planning on plan/M07-structural-plasticity-v2; planning PR #73 DRAFT (second verifier PV-16..PV-29 plus third-pass findings PV-30..PV-46 pending read-only verification; live head before Ledger refresh `7e8d1f35d519b2c147129c4b038dea2eb4c60d4c`). Proposed ADR-024 §17-18 resolution/API set and SP-001..SP-144 expected outcomes and canonical G6/stress fixtures are PROVISIONAL / NOT FROZEN; proposed SnapshotLimits ceilings, sparse candidate rule (no all-pairs scan), f64 nanoamp WeightBounds, separate topology_revision and per-episode retention audit documented. No M07 implementation authorized. Unique active checkpoint workstreams/M07-001.md. |
+| Last completed PR | PR #70 M06-003 planning proposal MERGED; ADR-023 and Planning Gate ACCEPTED 2026-12-24. PR #71 implementation MERGED at `a4dbae31`; closeout PR #72 MERGED at `5f44e1b`; M06-003 final exact-head and post-merge Rust/Docs/Backup all PASS. Benchmark-tested head 5bb4db56893bf9e4fd9e888f57c949491f844502: Rust CI #51448472726 and Documentation CI #51448472742 PASS on Ubuntu/Windows; MB-001..009 full matrix and cross-platform digest equality PASS.  Prior PR #65 M06-002 Hebbian implementation MERGED via squash at 7bc80723fa73a759939a13b06a79af277b91cb94; post-merge Rust #51342672717, Docs #51342672589 and Backup #51342672549 PASS; artifact 17665838334 verified. Prior PR #63 M06-001 STDP implementation MERGED via squash at 327d6e275e76b714b71babdeb57d242da101ca01; exact-head Rust #51167370179 and Docs #51167370359 PASS on Ubuntu/Windows; post-merge Rust #51326148705, Docs #51326148578 and Backup #51326148507 PASS; artifact 17659971286 (1,077,886 bytes), SHA-256 c54ca445a2340129d21f22d142e1fb7e3353526bb01fbdcd8385d62e0de773a verified/restored. Prior PR #61 M05-004 implementation MERGED via squash at b02eee08a83837b05a284e48dd337e01cd3fe708; post-merge Rust #51132366042, Docs #51132366337 and Backup #51132366210 PASS; backup artifact 17577114148 verified and restored. Prior M05-003 PR #58 remains merged at 03423b5b425bb45f88c4110fab89053b10921fb0. Final exact-head Rust #51085507567 and Docs #51085507551 PASS on 8a2d5cf5461f999e9defa4d01df54bc961264d3c; post-merge Rust #51086421879, Docs #51086421893 and Repository Backup #51086421858 PASS. Backup artifact 17556709657 (901,562 bytes) created, verified and restored. Read-only AI Implementation Verifier PASS and Implementation Gate ACCEPTED; no separate second-agent runtime was available and limitation is recorded. Dedicated migration benchmark, 100-fixture migration continuation, strict v1/future-version, all resource-limit, newest-v1 slot and generation-overflow tests PASS. PR #59 duplicate branch was verified superseded and is CLOSED. PR #57 is closed/superseded. PR #56 docs reconciliation merged at efe5391b189743a980bfbf430ff34443db1ebf9b; automated PR CI not triggered, manual docs-only exception recorded. PR #55 planning merged at 06e03d61591e2c8743f16a49be387bf2aa3ddbfd; PR #54 duplicate planning closed. PR #51 remains optional and separate. M05-002 PR #53, M05-001 PR #50, M05-002 planning PR #52 are merged. |
 | PR #14 historical integration | histories diverged；原 PR／branch 保留且未合併；PR #45 已合併；PR #37、#39–#44 均關閉且分支保留，不可另行合併；PR #47 closeout docs merged |
 | M04 exact-head CI | PR #44 exact head cdf65d2: Docs #50642924793、Rust #50642924727 Windows／Ubuntu PASS；PR #45 final head e729b57: Docs #50643383164、Rust #50643383064 Windows／Ubuntu PASS；21 tests、Demo、Benchmark PASS；post-merge main CI／Backup 全部 PASS |
 | Local Owner clone／working tree | UNKNOWN；AI 不可推斷 Owner 電腦的未提交狀態 |
@@ -26,11 +26,11 @@
 - **M05-003** — COMPLETE / ACCEPTED / MERGED（Planning Gate #55 and Implementation Gate ACCEPTED; PR #58 squash-merged at 03423b5b425bb45f88c4110fab89053b10921fb0; final exact-head Rust/Docs CI #51085507567/#51085507551 PASS; post-merge Rust/Docs/Backup #51086421879/#51086421893/#51086421858 PASS; backup artifact 17556709657 verified; MIG-001..MIG-023 mapped to executable tests; 100 fixed-seed continuation fixtures; 1k/10k migration benchmark; verifier same-agent/no-second-agent limitation disclosed in docs/gates）。
 - **M05-004** — COMPLETE / ACCEPTED / MERGED（PR #61 squash merge b02eee08a83837b05a284e48dd337e01cd3fe708; Implementation Gate and M05 Aggregate Gate ACCEPTED; exact-head Rust/Docs #51131486813/#51131486788 PASS; post-merge Rust/Docs/Backup #51132366042/#51132366337/#51132366210 PASS; backup artifact 17577114148 verified, clean-restored and docs validation PASS; 26 RSM tests and cross-platform benchmark PASS）
 - **M06-001** — COMPLETE / ACCEPTED / MERGED（Planning PR #62 merged at 104500b; Implementation Gate ACCEPTED; PR #63 squash-merged at 327d6e275e76b714b71babdeb57d242da101ca01; final-head Rust #51167370179 and Docs #51167370359 PASS; post-merge Rust #51326148705, Docs #51326148578 and Backup #51326148507 PASS; backup artifact 17659971286 verified/restored; 28 STDP integration tests, graph atomic-batch test and 9-fixture benchmark PASS on Ubuntu/Windows; closeout checkpoint workstreams/M06-001.md）
-- **M06-002** — IN_PROGRESS（Planning Gate ACCEPTED; PR #64 merged at 86eb3ee; post-merge Rust/Docs/Backup PASS; implementation branch feat/M06-002-hebbian-association / PR #65 Draft; engine, HB-001..015 tests and nine-fixture benchmark implemented; Rust #51339882736 / Docs #51339882976 PASS on both platforms; Implementation Gate ACCEPTED with disclosed same-model verifier limitation; final docs-sync CI and merge/post-merge checks pending; checkpoint workstreams/M06-002.md）
-- Latest completed checkpoint：workstreams/M06-003.md（M06-003 closeout）。Next planning checkpoint to be created for M07.
+- **M06-002** — COMPLETE / ACCEPTED / MERGED（PR #65 at 7bc80723; HB-001..015 and nine-fixture benchmark PASS; post-merge Rust #51342672717, Docs #51342672589 and Backup #51342672549 PASS; verifier limitation disclosed; checkpoint workstreams/M06-002.md）
+- Latest completed checkpoint：workstreams/M06-003.md（M06-003 closeout）。Active planning checkpoint：workstreams/M07-001.md。
 - Completed M05-001 checkpoint：workstreams/M05-001.md
 - Recovery policy：docs/AI_INTERRUPTION_RECOVERY.md
-- Active Task Brief：tasks/M06-003-homeostasis-composition-audit.md
+- Active Task Brief：tasks/M07-001-structural-plasticity-planning.md
 - Completed M05-002 Task Brief：tasks/M05-002-atomic-two-slot-store.md
 - M05-002 operation guide：docs/verification/M05-002-atomic-two-slot-store.md
 - M05-002 implementation report：docs/verification/M05-002-implementation-report-2026-12-21.md
@@ -161,7 +161,7 @@ Owner-reserved actions remain as defined in GOV-AUTONOMY-001: final-goal changes
 
 - M06-001 STDP: COMPLETE / ACCEPTED / MERGED (PR #63).
 - M06-002 Hebbian: COMPLETE / ACCEPTED / MERGED (PR #65 at 7bc80723); post-merge Rust #51342672717, Docs #51342672589 and Backup #51342672549 PASS. Detailed closeout: workstreams/M06-002.md.
-- M06-003 Homeostasis / rule composition / bounded event log: ACTIVE — implementation on PR #71. Planning Gate ACCEPTED; HC-001..039 and full MB-001..009 matrix pass on Ubuntu/Windows at tested head 5bb4db5. Implementation Verifier/Gate and post-merge checks pending. Task Brief tasks/M06-003-homeostasis-composition-audit.md; checkpoint workstreams/M06-003.md.
+- M06-003 Homeostasis / rule composition / bounded event log: COMPLETE / ACCEPTED / MERGED (PR #71 at a4dbae31); final exact-head and post-merge Rust/Docs/Backup PASS; artifact 17773270655 independently restored and docs-validated. M06 closeout docs PR #72 merged at 5f44e1b68ef651188bcf3da5c49b98db6e22f622.
 
 ### M04-001 — Selective sparse activation
 
@@ -216,11 +216,294 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 
 ### Latest verified recovery snapshot — 2026-12-24 (supersedes older M06-003 snapshots)
 
-- Live main at closeout: `a4dbae31ddf7d276bb9df95647b8b63a36be9e03`.
-- M06-003 PR #71 MERGED; merge commit `a4dbae31ddf7d276bb9df95647b8b63a36be9e03`.
+- Live main after M06 closeout PR #72: `5f44e1b68ef651188bcf3da5c49b98db6e22f622`.
+- M06-003 PR #71 MERGED at `a4dbae31ddf7d276bb9df95647b8b63a36be9e03`; closeout docs PR #72 MERGED at `5f44e1b68ef651188bcf3da5c49b98db6e22f622`.
 - Final PR exact-head Rust / Documentation CI #51588769857 / #51588769893 PASS on Ubuntu and Windows.
-- Post-merge Rust / Documentation / Repository Backup #51596954605 / #51596954513 / #51596954584 all PASS on the merge commit.
-- Backup artifact 17773270655 (1,268,789 bytes) independently verified: SHA-256 `6053e210484ec3c850388f8456e8009e4aa9879afdd2d3228c0a5a0f79ec6e56`; Git bundle integrity PASS; clean restore to exact merge SHA; restored docs validator PASS (79 required files, M00–M17 sequence, internal links).
+- Post-merge Rust / Documentation / Repository Backup for PR #72 commit #51602438214 / #51602438126 / #51602438108 all PASS.
+- Backup artifact 17775525636 (1,273,353 bytes) independently verified: bundle SHA-256 `75d6dbeb182a93a788fdc2cda240c5789ec00dd4841ca9833da310ecaa898228`; Git bundle integrity PASS; clean restore to exact main SHA; restored docs validator PASS (79 required files, M00–M17 sequence, internal links).
 - M06-003 COMPLETE / ACCEPTED / MERGED. Full implementation, benchmark, verifier limitation and scope limits are recorded in the Catalog, Task Brief, runbook and workstream closeout.
 - Next planning area: M07 structural plasticity (synapse formation, strengthening/weakening, pruning and capacity limits). No M07 implementation branch is active yet. Start by reconciling M07 requirements, dependencies, ADR candidates, frozen vectors and a self-contained planning gate; do not treat M07 as implementation-ready until its planning gate is accepted.
 - Owner local clone/worktree remains UNKNOWN.
+
+
+### M07-001 active planning task — 2026-12-24
+
+- Active task: M07-001 Structural Plasticity Planning; Task Brief tasks/M07-001-structural-plasticity-planning.md; unique checkpoint workstreams/M07-001.md.
+- Planning branch plan/M07-structural-plasticity-v2. No implementation branch is authorized.
+- M07 depends on M06 ACCEPTED, now satisfied by M06-003 merge and post-merge checks.
+- Source review confirms immediate single-edge graph mutations, generation-safe slot allocator, pending-event cancellation on removal, no atomic mixed structural batch, no native region membership, and SnapshotCodec v3 after M06.
+- Current verifier state: BLOCKED. PV-45 remains open for the complete SP-001..SP-144 executable-oracle matrix and implementation-generated digest goldens; PV-47/PV-50 remain open for independent verification of the aggregate snapshot working-set charge against concrete DTO/restore allocations. PV-48 and PV-49 were corrected documentarily after their reviewed head. Earlier PV-01..PV-46 findings still require consolidated disposition in the final verifier; do not infer closure from later vector notes. Latest exact-head CI for `1edad9fa175c50d3b55edfeb096cd8d4fa011fa8`: Documentation CI #51758219529 and Rust CI #51758219546 PASS on Ubuntu and Windows. PR #73 remains OPEN / DRAFT / unmerged; 569 ahead / 0 behind; 18 Markdown files only. No source implementation is authorized.
+
+- M07 planning artifacts (draft): Proposed ADR-024, SP-001..SP-144 vector inventory, canonical G6 fixture catalog, benchmark protocol, requirement traceability, options inventory and Planning Gate audit guide are committed on plan/M07-structural-plasticity-v2; none is accepted/frozen and no source implementation is authorized.
+
+- Source review findings now tracked in ADR-024 / proposal / task brief / vectors: STDP stale-trace cleanup on edge pruning; immediate zero-trace initialization on new edges when STDP is already enabled and initialized; active-continuation-safe commit boundary; fixed-population neuron budgets and complete region mapping; explicit self-loop/cycle policy; M06 vs M07 audit count attribution; future M11 evidence-provider boundary. All remain open design items, not accepted implementation decisions. Batched pruning must scan pending events once per batch (not once per removed edge) and advance graph mutation revision exactly once; SP-089..SP-094 cover cancellation complexity, revision, STDP restore, graph-instance identity and immediate post-growth snapshot restore.
+
+- PR #72 post-merge backup artifact 17775525636 for main commit 5f44e1b68ef651188bcf3da5c49b98db6e22f622: ZIP digest `sha256:53d6d01e0e03e38174df39449f93f174464404efc19a50773a7eb4ba3ddab5f5`; bundle SHA-256 `75d6dbeb182a93a788fdc2cda240c5789ec00dd4841ca9833da310ecaa898228`; checksum, bundle verify, clean restore and docs validation PASS. Post-merge Rust CI #51602438214 also PASS on Ubuntu / Windows.
+
+- **M07-001** — IN_PROGRESS（Structural Plasticity Planning only; PR #73 DRAFT; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Verifier BLOCKED. First/second/third same-model reviews are recorded in docs/gates/M07-001_PLANNING_VERIFIER_REVIEW_2026-12-24.md, docs/gates/M07-001_SECOND_PLANNING_VERIFIER_REVIEW_2026-12-25.md and docs/gates/M07-001_THIRD_PLANNING_VERIFIER_REVIEW_2026-12-25.md. PV-45, PV-47 and PV-50 remain open; PV-48/PV-49 are documentary corrections only; PV-16..PV-46 require consolidated final disposition. No implementation authorized; checkpoint workstreams/M07-001.md）
+
+
+### M07-001 exact-head recovery snapshot — 2026-12-25
+
+- Live task branch HEAD: `ea157f2eab2db61de43053066f4892369b6a99e4`; PR #73 OPEN / DRAFT / unmerged.
+- Exact-head Documentation CI #51761493269 PASS on Ubuntu and Windows; Rust CI #51761493123 PASS on Ubuntu 24.04 and Windows Server 2025. Both Rust quality jobs completed with no failed steps.
+- Compare against `main`: 571 ahead / 0 behind. PR diff: 18 Markdown files only. Main unchanged; no M07 source, tests, Cargo or runtime changes.
+- Third verifier review is recorded but is same-model, not independent. PV-45, PV-47 and PV-50 remain OPEN; PV-48/PV-49 are documentary corrections only; PV-16..PV-46 still need consolidated disposition.
+- ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. No implementation or merge authorized. M06-003 MB-001..009 full benchmark matrix is not claimed as run by these CI checks.
+- Durable checkpoint: `workstreams/M07-001.md`, §44. This is a status synchronization only; any future documentation commit requires new exact-head Documentation and Rust CI.
+
+
+### M07-001 PV-45 ownership correction — 2026-12-25
+
+- Corrected test-family ownership for SP-135, SP-136 and SP-140..SP-144 in the reference-vector inventory and requirement traceability matrix.
+- SP-135 is canonical digest/determinism, not stress; SP-136 is candidate evidence, not pruning; boundary/transaction vectors are assigned to transaction/M06 integration modules rather than audit as their sole owner.
+- This does not close PV-45 or change vector semantics. Full per-vector oracle review and implementation-generated digest goldens remain outstanding; no M07 implementation authorized.
+- Previous exact head `ac6c2e49d64d4c893bb9451fa9c4c8a21ab69e9b` passed Documentation CI and Rust CI on Ubuntu/Windows. New correction head requires fresh exact-head CI.
+
+
+### M07-001 canonical evidence ordering correction — 2026-12-25
+
+- Exact predecessor head `39a52df52f7af86d321e23b35e1047428ee669c7` passed Documentation CI #51764586778 and Rust CI #51764586729 on Ubuntu and Windows; both Rust quality jobs succeeded without failed steps.
+- A cross-document audit found ADR-024 §18 retained a four-field evidence ordering while §19, Canonical Fixtures and Benchmark Spec specified the six-field canonical order. ADR-024 §18 is corrected to `(observed_step,provider_id,episode_id,kind,source,target)`.
+- Rechecked ADR-024, Canonical Fixtures, Benchmark Spec, Reference Vectors, Requirement Traceability, Proposal, Task Brief and Workstream; no remaining conflicting four-field order was found.
+- Documentation-only correction; no source/tests/Cargo/runtime changes. Current correction head `c88633fea06f06eb96211940a2872da4f4d2ef6e` requires fresh exact-head Documentation and Rust CI; no green result is claimed for it.
+- PR #73 remains OPEN / DRAFT / unmerged; main unchanged. PV-45, PV-47 and PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. No implementation authorized.
+
+
+### M07-001 vector-to-fixture ownership correction — 2026-12-26
+
+- Exact predecessor head `c8414b7f4846e600f2797b0c0fdfd2565f29da63`: Rust CI #51765879952 and Documentation CI #51765880246 both SUCCESS on Ubuntu and Windows.
+- Corrected Canonical Fixtures, Reference Vectors and Requirement Traceability so the 100k stress workload, G4000 labelled classification, cycle-policy probes, snapshot preflight and M07-DIGEST-v1 byte contract have distinct, semantically accurate ownership. FR-006's 100k operation criterion no longer includes classification/cycle/preflight vectors.
+- Also corrected candidate/retention/snapshot/audit/M06 fixture ownership for SP-096, SP-100, SP-128..SP-133 and SP-138..SP-139.
+- Documentation-only; no source/tests/Cargo/runtime changes. PR #73 remains OPEN / DRAFT / unmerged; main unchanged. PV-45, PV-47 and PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. No implementation authorized.
+- New documentation commit requires fresh exact-head Documentation and Rust CI before validation is claimed.
+
+
+### M07-001 SP-071..SP-078 oracle responsibility reconciliation — 2026-12-26
+
+- Exact predecessor head `3b9f1caf03f07682643d397d022aa9257358f875`: Rust CI #51819616611 and Documentation CI #51819616643 SUCCESS on Ubuntu and Windows; all four jobs completed without failed steps.
+- Reconciled Reference Vectors to exact Canonical Fixtures §20 definitions: SP-071 workload, SP-072 continuous invariants, SP-073 labelled classification, SP-074 negative-only control, SP-075 cycle-search cap, SP-076 snapshot preflight, SP-077 allocator churn, SP-078 20-run cross-platform replay.
+- Requirement Traceability no longer misclassifies invariant sampling as replay, classification as growth qualification, or cycle/snapshot/stress cases as false-connection controls. Canonical Fixtures mapping already matched and was left unchanged.
+- Documentation-only; no source/tests/Cargo/runtime changes. PR #73 remains draft/unmerged; main unchanged. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. No implementation authorized. Fresh exact-head CI required.
+
+
+### M07-001 SP-136 score-oracle correction — 2026-12-26
+
+- The previous SP-136 fixture wording incorrectly reused SP-122's adjusted score while overlooking that SP-122 uses 10,000bp confidence; its actual adjusted total is 131,072. SP-136 now has an independent exact input set at 5,000bp confidence.
+- Corrected Canonical Fixtures §1B and SP-136 detail, Reference Vectors SP-136 expected-result row, Task Brief and Workstream §34/§49. The exact terminal case is all-RepeatedAssociation with raw scores +32,768/+32,768/+65,536, confidence 5,000bp and provider/episode keys 1/7, 1/8, 2/7; adjusted total 65,536, zero positive-value episodes, one CandidateRejected(MissingValueEvidence), no graph/allocator/revision mutation. Three +32,768 records are the 49,152 pending control.
+- Documentation-only; no vector IDs, ADR policy, source, tests, Cargo or runtime behavior changed. PR #73 remains OPEN / DRAFT / unmerged; main unchanged. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Same-model/no-second-agent limitation remains disclosed.
+- Exact predecessor head `81976e220e2fefc686308bdcf4032316f6bda8cd`: Documentation CI #51843885981 SUCCESS; Rust CI #51843885743 SUCCESS on Ubuntu and Windows. This new docs-only commit requires fresh exact-head Documentation and Rust CI.
+
+
+### M07-001 PV-45 oracle precision correction — 2026-12-26
+
+- Exact predecessor head `e990df4bfb11870d6dd4eb933b07d80bdf4eb268`: Documentation CI #51845734600 SUCCESS; Rust CI #51845734731 SUCCESS on Ubuntu and Windows, no failed steps.
+- Tightened SP-075/081/082/096/099/101/105/138 after identifying missing exact evidence inputs, budget infeasibility in the self-loop control, missing proposal-conflict continuation state, and SP-105's accidental decay below threshold. Canonical Fixtures, Reference Vectors and Benchmark Spec G1000-SPARSE now share exact inputs/actions/expected outputs; SP-101 pins the full 1,000-ring workload and 10-pair control.
+- Documentation-only; no source/tests/Cargo/runtime changes. PR #73 remains OPEN / DRAFT / unmerged; main unchanged. PV-45 remains OPEN pending full per-vector/digest applicability closure and implementation-generated goldens; PV-47/PV-50 remain OPEN. ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Same-model/no-second-agent limitation disclosed.
+- Fresh exact-head Documentation and Rust CI are required for this commit.
+
+
+### M07-001 temporal/cooldown oracle reconciliation — 2026-12-26
+
+- Exact predecessor head `60bedb3643ac9e94e19dcc14a292b6679ce1b53f`: Documentation CI #51846552488 and Rust CI #51846552511 both SUCCESS on Ubuntu and Windows; no failed steps.
+- Tightened SP-118/121/127/129/138/139: aligned evaluation boundaries/minimum age/grace windows with the exact test steps; pinned cooldown prune/rejection/expiry/regrowth at100/199/200; defined deterministic one-million-entry cooldown keys; and added incoming-candidate self-eviction coverage.
+- Documentation-only; no source/tests/Cargo/runtime changes. PR #73 remains OPEN / DRAFT / unmerged; main unchanged. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Fresh exact-head CI required.
+
+
+### M07-001 graph-budget and M06 fixture reconciliation — 2026-12-26
+
+- Exact predecessor head `164b8892d648ac442839e2ab50fa05bc0b894786`: Documentation CI #51847148436 and Rust CI #51847148445 both SUCCESS on Ubuntu and Windows, no failed steps.
+- Corrected SP-079/083/084/086/094/096/119/120 for measured degree, live M06 SynapseIds, regional incident quota headroom, exact replacement RegionMap populations, and proposal/report continuation inputs.
+- Documentation-only; no source/tests/Cargo/runtime changes. PR #73 remains OPEN / DRAFT / unmerged; main unchanged. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Fresh exact-head CI required.
+
+
+### M07-001 Combined M06 report/audit-order oracle correction — 2026-12-26
+
+- Exact predecessor head `5deac615ad1d78b86c8770e6ff3b0245b9e38b2a`: Documentation CI #51847936247 and Rust CI #51847936251 SUCCESS on Ubuntu and Windows, no failed steps.
+- Added a separate G6-M06-COMBINED fixture and corrected SP-067/SP-086 from source formulas: six current-step M06 events are generated by STDP S0/S3, Hebbian S0/S1 and Homeostasis S1/S2; four unique SynapseIds are atomically committed. `committed_weight_updates=4`, not6. SP-086 now specifies eight M07 audit records across step9/step10 in ADR cross-kind order.
+- Documentation-only; no source/tests/Cargo/runtime changes. PR #73 remains OPEN / DRAFT / unmerged; main unchanged. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Fresh exact-head CI required.
+
+
+### M07-001 M06 aggregation/FIFO and M07 determinism taxonomy audit — 2026-12-26
+
+- Exact predecessor head `4066b90fb29364871b240b5fc173873e89d86c87`: Documentation CI #51849349271 and Rust CI #51849349226 SUCCESS on Ubuntu and Windows, no failed steps.
+- Reclassified SP-067/SP-068 as M06 current-step report aggregation and historical FIFO semantics, separate from M07 audit serialization/replay. Canonical Fixtures now uses G6-M06-COMBINED (§6A), G6-M06-FIFO (§6B), and G6-AUDIT for SP-061..066/SP-069..070. Requirement Traceability now maps the FR-006 20-run topology/statistics replay to SP-078, the complete 100k stress replay, and removes M06-only vectors from M07 deterministic digest/provenance ownership.
+- Documentation-only; no source/tests/Cargo/runtime changes. PR #73 remains OPEN / DRAFT / unmerged; main unchanged. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Same-model/no-second-agent limitation disclosed. Fresh exact-head CI required.
+
+
+### M07-001 canonical fixture primary-ownership audit — 2026-12-26
+
+- Exact predecessor head `f9f93360e54e47d3b5a9e0ee89579548d9bbec1f`: Documentation CI #51850963332 and Rust CI #51850963307 SUCCESS on Ubuntu and Windows; all Rust steps completed without failures.
+- Canonical Fixtures §1 mapping normalized to one primary fixture per vector. Range expansion verified SP-001..SP-144 exactly once, zero duplicate or missing mappings. SP-119 G6-M06; SP-120/SP-123..126 G6-IDENTITY; SP-122 G6-CANDIDATE; SP-127/SP-129..130 G6-RETENTION; SP-076 G6-SNAPSHOT. Cross-module side-effect assertions remain in vector definitions.
+- Documentation-only; PR #73 remains OPEN / DRAFT / unmerged; main unchanged. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN. Same-model/no-second-agent limitation disclosed.
+
+
+### M07-001 SP-068 unique committed-weight oracle correction — 2026-12-26
+
+- Current `main` source `src/plasticity/coordinator.rs` assigns `committed_weight_updates=final_weights.len()`, the number of unique SynapseIds in the final sparse overlay.
+- Corrected SP-068: five current-step event drafts touch S0 twice and S1/S2/S3 once, so exact `committed_weight_updates=4`. The full report still contains all five appended events; the capacity-3 historical FIFO retains seq5..7 and drops four records.
+- Canonical Fixtures §6B/SP-068, Reference Vectors SP-068, Task Brief and Workstream §56 synchronized. Documentation-only; no source/tests/Cargo/runtime changes. PR #73 remains OPEN / DRAFT / unmerged; main unchanged. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Same-model/no-second-agent limitation disclosed. Fresh exact-head Documentation and Rust CI required.
+
+
+### M07-001 traceability taxonomy correction — 2026-12-26
+
+- Corrected NFR-005/NFR-008 vector mapping to avoid treating stress/resource tests as portability or deterministic-hash evidence. SP-071/SP-072/SP-115 are workload/resource vectors; SP-078 is the 20-run cross-platform replay vector. NFR-008 now points to the actual restore/audit/store replay and record/set/retention digest vectors.
+- Canonical digest family index now lists SP-055, SP-069..070, SP-078, SP-095, SP-114, SP-122, SP-127, SP-135 and SP-137; the stress family separately identifies SP-071..072, SP-077 and SP-115.
+- Documentation-only. PR #73 remains OPEN / DRAFT / unmerged; main unchanged. Planning Gate BLOCKED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; same-model/no-second-agent limitation disclosed. Fresh exact-head CI required.
+
+
+### M07-001 PV-45 semantic correction and PV-47/PV-50 source-lifetime audit — 2026-12-26
+
+- Corrected the stale proposal §7 regional quota statement: cross-region edges charge each distinct endpoint region once; same-region edges charge one region once; global count remains one. This now matches ADR-024 §§4/17, task brief and SP-019..SP-026.
+- PV-45 recheck confirmed the reference-vector outcome index contains 144 unique SP rows, but explicitly does not claim every detailed fixture/state/digest oracle is closed. PV-45 remains OPEN pending vector-by-vector referenced-fixture and cross-document semantic validation.
+- Read-only current-main source audit recorded exact blob SHAs in workstream §61. Confirmed the existing two-buffer encode, owned String allocation in preflight, absent aggregate/string/key budget checks, migration duplicate decode/redundant clone/output decode overlap, and two-slot store retaining both bytes and decoded networks. PV-47/PV-50 remain OPEN; the proposed 1 GiB contract must not be weakened to fit current implementation.
+- Latest reviewed planning commit before this ledger update: `8c4092702ed9498383cb243afbd94eceaf8e1768`; PR #73 OPEN / DRAFT / unmerged, 595 ahead / 0 behind main, Markdown-only diff. Latest exact-head workflow result was not yet available at inspection; earlier head `f5a18ce` had Documentation CI SUCCESS and Rust CI IN_PROGRESS, so do not claim both passed for the current head.
+- No Rust source, tests, Cargo files, runtime behavior, implementation branch or merge changed. ADR-024 remains PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; same-model/no-independent-second-agent limitation remains disclosed.
+
+
+### M07-001 PV-45 SP-001..SP-006 vector-index correction — 2026-12-26
+
+- Cross-checking the 144-row reference index against Canonical Fixtures §11 / ADR-024 §20 found that SP-001..SP-006 summary labels had drifted from their exact fixture groupings. Corrected the index: SP-001 corroboration counts; SP-002 confidence/formation threshold; SP-003 windows/decay/TTL; SP-004 candidate/evidence capacities; SP-005 pruning equations/hysteresis; SP-006 topology/budget validation (including the valid CyclePolicy::Allow control).
+- This demonstrates that 144/144 ID coverage and unique ownership are insufficient by themselves; PV-45 now explicitly includes semantic summary-row ↔ fixture correspondence. Workstream §62 records the correction.
+- Documentation-only; no source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+### M07-001 PV-45 SP-007..SP-052 detailed oracle cross-check — 2026-12-26
+
+- Compared the reference rows with Canonical Fixtures §§12–16 and ADR-024: evidence idempotency/conflict and corroboration; window/TTL and overflow boundaries; candidate-capacity ordering; fixed-population and degree/global/regional budgets; pruning hysteresis/protection/cooldown/tie-breaks; atomic batches, pending-event cancellation and allocator generations.
+- No summary-row/fixture mismatch found in this slice. Verified SP-018 evicts the minimum ordered tuple (N0→N5) as specified; SP-047 deliberately sorts cancellation output by event ID despite reverse delivery order; the other cited cancellation fixtures use the stated queue order. No new doc correction was needed.
+- Workstream §63 records scope and limitations. This is planning consistency review only; literal digest goldens and runtime execution remain open. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. No source/tests/Cargo/runtime changes; no implementation or merge.
+
+
+### M07-001 PV-45 SP-053..SP-078 persistence/audit/stress oracle audit — 2026-12-26
+
+- Found and corrected SP-055's impossible setup sequence: the row mixed an already-step-10 G6-SNAPSHOT with engine construction and retention seeding at graph step0. It now starts from fresh G6 at step0, binds/seeds M07, then advances the same graph through step10 before snapshot/evidence processing.
+- Cross-checked SP-053..SP-060/SP-133 migration and snapshot semantics, SP-061..SP-070 audit/FIFO/M06 report contracts, and SP-071..SP-078 benchmark fixture mapping. No other summary-row/fixture mismatch was found in this bounded slice.
+- Workstream §64 records the audit. All v4, stress and digest vectors remain proposed/unexecuted; no literal golden digests or benchmark pass are claimed. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Documentation-only; no source/tests/Cargo/runtime changes; no implementation or merge.
+
+
+### M07-001 PV-45 SP-079..SP-144 identity/arithmetic/digest/boundary audit — 2026-12-26
+
+- Corrected SP-122's missing required SynapseProposal: the positive PredictiveImprovement record now carries Excitatory / weight 0.5 / delay 10, so its expected CandidateAccepted/SynapseCreated result satisfies ADR-024. The reused SP-122 setup in SP-132/SP-137 is now valid.
+- Cross-checked SP-079..SP-144 against Canonical Fixtures §§21–28, benchmark spec and ADR-024. No additional summary-row/fixture mismatch was found in this bounded pass. Workstream §65 records scope and status.
+- All vectors remain proposed/unexecuted; digest golden values still require the accepted implementation and independent verification. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Documentation-only; no source/tests/Cargo/runtime changes; no implementation or merge.
+
+
+### M07-001 FR-006 traceability wording audit — 2026-12-26
+
+- Replaced the imprecise “100k update stress” FR-006 description with the exact proposed workload: 100,000 committed topology operations (50,000 growth + 50,000 prune), separate G4000-CLASSIFICATION, 20 complete replays, and named SP budget/digest vectors. Explicitly marked M07-001 planning-only and all evidence proposed/unexecuted pending Planning Gate acceptance and implementation tests.
+- Read-only main-source check confirms successful `drain_due` increments mutation_revision once even with an empty queue, consistent with the proposed G1000-STRESS drain arithmetic. Future topology_revision remains a proposal, not current source behavior.
+- Workstream §66 records the change. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. No source/tests/Cargo/runtime changes; no implementation or merge.
+
+
+### M07-001 requirement matrix and Task Brief status reconciliation — 2026-12-26
+
+- Aligned the summary NFR-005/NFR-008 vector lists in `docs/planning/M07-001-requirement-traceability.md` with their narrower clause-level ownership rows, removing stress/resource-only vectors from portability and deterministic-hash evidence.
+- Corrected stale Task Brief statements that claimed NFR-007 was satisfied, stopped snapshot allocation fixtures at SNP-ALLOC-010, said the full SP-007..144 oracle matrix was still absent, and prescribed the superseded two-payload encode reserve. It now accurately records proposed/unverified status, SNP-ALLOC-001..016, all 144 proposed fixtures, PV-45's remaining verifier/digest work, and ADR-024 §19's one-buffer future encode obligation (current main remains two-buffer).
+- Workstream §67 records the audit. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Documentation-only; no source/tests/Cargo/runtime changes; no implementation or merge.
+
+
+### M07-001 snapshot-allocation oracle inventory reference correction — 2026-12-26
+
+- Updated the Task Brief's stale SNP-ALLOC-001..010-only progress note to identify the full proposed SNP-ALLOC-001..016 charge/lifetime oracle set, retaining the original 001/002/003 illustrative values and describing later encode, migration, store, decode-lifetime and preflight coverage.
+- PV-47/PV-50 remain OPEN; the complete oracle inventory is not independent verification against concrete v4 implementation allocations. Workstream §68 records the correction. Documentation-only; no source/tests/Cargo/runtime changes; no implementation or merge.
+
+
+### M07-001 clause-level requirement coverage audit — 2026-12-26
+
+- A range-expansion audit found SP-081, SP-082 and SP-102 missing from clause-level governing-requirement ownership rows even though broad requirement and test-family indexes covered them. Added FR-006 rows for self-loop/cycle policy with bounded traversal (SP-075/081/082/099) and SynapseProposal weight/delay plus active M06 interval validation (SP-096..102/128).
+- Re-ran range expansion: clause-level, broad requirement and future test-family mappings each cover SP-001..SP-144 (144/144), with no missing IDs. This proves mapping presence only, not semantic sufficiency or executable acceptance.
+- Workstream §69 records the result. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; vectors PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Documentation-only; no source/tests/Cargo/runtime changes; no implementation or merge.
+
+
+### M07-001 clause-level ownership completion — 2026-12-26
+
+- Added explicit FR-006 ownership for self-loop/directed-cycle policy and bounded traversal (SP-075/081/082/099), plus SynapseProposal weight/delay bounds and active M06 interval compatibility (SP-096..102/128). These were the only three IDs absent from clause-level ownership despite appearing in broad and test-family mappings.
+- Static range expansion now confirms 144/144 coverage in broad requirement mapping, clause-level ownership mapping and future test-family mapping. This is mapping completeness only, not semantic or implementation verification. Workstream §70 records the result. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; vectors PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. No source/tests/Cargo/runtime changes; no implementation or merge.
+
+## 2026-12-26 PV-47/PV-50 encode source/DTO overlap refinement
+
+- Read-only `main` source audit confirmed that graph snapshot vectors/allocator snapshots, LIF model records/copied descriptor strings and M06 snapshot state are materialized while the caller-owned graph, allocator, LIF and coordinator state remain live.
+- Clarified ADR-024 §19 that encode charge is total simultaneous working-set accounting, not incremental allocation-only accounting; per-entry/string terms must cover source-plus-DTO overlap exactly once and admission precedes DTO cloning.
+- Added canonical SNP-ALLOC-017 and linked it from benchmark/task docs. It is proposed and unexecuted. No source/tests/Cargo/runtime changes.
+- PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+## 2026-12-26 M07 encode allocation audit checkpoint
+
+- Added ADR-024 §19 encode source/DTO overlap accounting and proposed canonical SNP-ALLOC-017 after inspecting the current main encoder's live-source plus DTO-clone lifetimes. Benchmark, Task Brief, workstream and ledger references are synchronized; the SNP-ALLOC-015/016/017 numbering was rechecked.
+- Pre-checkpoint head `ce43034e455628026c45f46a4ee39ae6c8b99753`: Rust CI #51860327475 PENDING; Documentation CI #51860327498 QUEUED. These do not validate the following checkpoint commit.
+- No source/tests/Cargo/runtime changes. PR #73 remains OPEN / DRAFT / unmerged; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 2026-12-26 PV-47 encode string inventory refinement
+
+- Clarified that decode counts decoded DTO Strings once, while encode must separately count still-live source-owned heap Strings and DTO-owned copies. Current `CoreConfig.instance_name` is copied into the snapshot DTO while the source config remains live; model descriptor IDs/versions are static literals whose DTO copies allocate.
+- Added proposed SNP-ALLOC-018 and linked it from the benchmark and Task Brief. It is unexecuted; no source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 remain OPEN and Planning Gate remains BLOCKED.
+
+
+## 2026-12-26 M07 encode string fixture boundary
+
+- Verified `CoreConfig` owns a validated 1–64 UTF-8-byte instance name and the snapshot encoder copies it while the source config remains live. Verified model descriptor IDs/versions are static string literals whose DTO copies are owned.
+- Corrected SNP-ALLOC-018 to use only valid config names; synchronized Task Brief and benchmark links through SNP-ALLOC-018. The oracle remains proposed/unexecuted. No source/tests/Cargo/runtime changes; PV-45/PV-47/PV-50 remain OPEN and Planning Gate BLOCKED.
+
+
+## 2026-12-26 M07 encode string inventory checkpoint
+
+- Added proposed SNP-ALLOC-018 for separate encode source String and DTO-copy accounting, corrected its config-name cases to valid 1–64 UTF-8-byte names, and synchronized ADR-024/canonical fixtures/benchmark/Task Brief/workstream/ledger.
+- Pre-checkpoint exact-head CI: Rust CI #51861587806 PENDING; Documentation CI #51861587724 QUEUED. Neither passed; the checkpoint commit needs its own CI result.
+- No source/tests/Cargo/runtime changes. PR #73 remains open/draft/unmerged; PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-26 PV-47 source String capacity refinement
+
+- Found that `CoreConfig::new` stores the incoming String without shrinking excess capacity. Encode source-string accounting must use actual retained capacity, not only UTF-8 length.
+- Updated ADR-024 formula and added proposed SNP-ALLOC-019 for identical-content/different-capacity cases, with pre-clone rejection under a lowered budget. Linked from canonical fixtures, benchmark and Task Brief. No source/tests/Cargo/runtime changes; PV-47 remains OPEN.
+
+
+## 2026-12-26 PV-47 source-capacity observability dependency
+
+- A structure audit moved SNP-ALLOC-019 into canonical-fixtures §10 immediately after SNP-ALLOC-018 and extended the allocation sentinel coverage to 018/019 rejection cases.
+- Extended the canonical pre-DTO allocation sentinel coverage to SNP-ALLOC-015..019, including SNP-ALLOC-016's exact string-byte/count charge boundary.
+- Reconciled ADR-024 §19 formula prose with the distinct decode and encode string variables; decode byte/count totals are no longer described as the encode source/DTO inventory.
+- The current `CoreConfig::instance_name() -> &str` accessor cannot expose retained source String capacity. ADR-024 now requires a crate-private capacity accessor or construction-time canonicalization before capacity-based encode admission can be implemented.
+- Recorded in the Task Brief and workstream. No source/tests/Cargo/runtime changes; PV-47 remains OPEN and Planning Gate BLOCKED.
+
+
+
+## 2026-12-26 PV-47 restore scratch and M06 event-log capacity audit
+
+- Read current `main` graph/allocator/STDP/homeostasis/M06 event-log source shapes. Graph restore creates derived maps/indexes/adjacency sets and pending-event ID scratch; allocator restore builds a `seen` BTreeSet from free-list entries while slot/free vectors remain live; STDP restore holds the restored trace map plus a cloned all-synapses Vec and two ID BTreeSets. The ADR's allocator and STDP scratch rows name only some of these families or lack a concrete conservative decomposition, so their sufficiency remains unproven.
+- Found that M06 `LearningEventLog` stores events in a `VecDeque`; its constructor reserves up to 4,096 slots even for an empty log, and the backing allocation can grow beyond the retained event count. Snapshot capture builds a separate event Vec while the source VecDeque remains live. The public capacity getter is the configured logical limit, not actual backing capacity.
+- Added ADR-024 encode term `256 × source_event_log_spare_capacity_slots` based on actual `VecDeque::capacity() - len()`, added proposed SNP-ALLOC-020 for equal event counts/different backing capacities, and synchronized the benchmark and Task Brief. Extended canonical pre-DTO allocation sentinel coverage through SNP-ALLOC-020. The 256 B/slot charge and accessor/canonicalization strategy remain proposed and unverified.
+- Workstream §78 records the detailed source evidence and open questions. No source/tests/Cargo/runtime changes; no tests or proposed allocation fixtures executed. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; no implementation or merge.
+
+
+
+## 2026-12-26 PV-47 source Vec spare-capacity inventory
+
+- Extended the read-only allocation audit to every current source vector observed on snapshot capture. `HomeostasisEngine::new` retains a caller-supplied population Vec without shrinking it; `SlotAllocator` retains slot/free-list Vecs; `SparseGraph.pending` retains per-delivery-step event Vecs. Snapshot DTO copies coexist with those source buffers, so logical lengths alone do not describe the full encode working set.
+- Generalized ADR-024 encode charge with two source spare-slot totals: 128 B/slot for allocator slot/free-list and M06 homeostasis population vectors; 256 B/slot for graph pending-event vectors and the M06 learning-event VecDeque. Only unused source capacity is charged here; live source/DTO records remain in the existing per-entry rows.
+- Added proposed SNP-ALLOC-021 (homeostasis population capacity) and SNP-ALLOC-022 (allocator/free-list and multi-bucket pending-event capacities), advanced the canonical allocation sentinel through SNP-ALLOC-022, and synchronized benchmark/Task Brief/workstream.
+- Workstream §79 records the source evidence. Charges and accessors/canonicalization remain unverified; no source/tests/Cargo/runtime changes and no proposed fixtures executed. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+
+## 2026-12-26 PV-47 allocator free-list restore scratch
+
+- Source audit of `SlotAllocator::from_snapshot()` found a temporary `BTreeSet<u32>` named `seen`, populated once per free-list entry while decoded slot/free vectors remain live. The allocator-slot row already covers free-list vector storage, but did not explicitly cover this distinct validation set.
+- Added decode/migration-only charge `128 × allocator_free_list_validation_entries`; encode does not build the set. Added SNP-ALLOC-023 and extended the pre-DTO allocation sentinel through SNP-ALLOC-023; synchronized ADR-024, benchmark and Task Brief. Workstream §80 records the evidence.
+- 128 B/entry is a proposed policy rate, not a measured allocator size. No source/tests/Cargo/runtime changes and no fixtures executed. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+
+## 2026-12-26 PV-47 allocator charge partition clarification
+
+- Clarified ADR-024's 128 B allocator-slot row to explicitly cover simultaneous caller-owned `SlotState`, `SlotSnapshot` DTO, restored `SlotState`, and worst-case free-list live entries in source and DTO vectors. Unused vector capacities remain separate encode spare-slot terms.
+- Free-list live vector storage is not charged twice; the distinct `seen` BTreeSet validation nodes are charged separately at 128 B per free-list entry for decode/migration only. Workstream §81 records the ownership partition. Proposed charge remains unverified; no source/tests/Cargo/runtime changes.
+
+
+
+## 2026-12-26 PV-47 allocator scratch peak correction
+
+- Refined the free-list validation scratch lifetime after tracing `SparseGraph::from_snapshot()`: neuron and synapse `SlotAllocator::from_snapshot()` calls run sequentially and each local `seen` BTreeSet is dropped before the next call. The aggregate peak is therefore 128 B × `max(neuron_free_list_count, synapse_free_list_count)`, not the sum.
+- Corrected ADR-024 decode/migration formulas and SNP-ALLOC-023, synchronized benchmark/Task Brief, and recorded the lifetime correction in Workstream §82. The 128 B/entry rate remains proposed/unverified; no source/tests/Cargo/runtime changes and no fixture executed.

@@ -1,0 +1,438 @@
+# M07-001 — Structural Plasticity Planning and Acceptance Contract
+
+- Status: PLANNING / NOT FROZEN
+- Milestone: M07 / V0.7
+- Depends on: M06 COMPLETE / ACCEPTED / MERGED
+- Planning branch: `plan/M07-structural-plasticity-v2` (PR #73).
+- Implementation is explicitly NOT authorized by this planning brief until a separate Planning Gate is ACCEPTED.
+- Primary requirements: FR-006, FTS-003; relevant NFR-001/002/003/005/006/007/008.
+
+## 1. Objective
+
+Define and verify a bounded, deterministic structural-plasticity capability that can create and remove directed synapses from explicit evidence while preserving graph identity, pending-event semantics, atomicity, persistence compatibility, and hard capacity limits.
+
+M07 must not equate edge count or weight growth with learning success. Structural changes are candidate operations whose evidence, policy decision, budget impact and final result are auditable.
+
+## 2. Accepted upstream baseline
+
+- M03 SparseGraph owns generation-safe NeuronId/SynapseId, directed sparse adjacency, one edge per ordered pair, self-edge support, deterministic event scheduling and cancellation on deletion.
+- M05 owns versioned graph snapshots, migration and durable persistence.
+- M06-001..003 provide STDP, Hebbian, fixed-population homeostasis, bounded learning event log and deterministic composition on fixed topology.
+- M06-003 deliberately does not create or prune topology. Its event log records weight changes, not sufficient evidence by itself to infer that a new edge should exist.
+- Current graph mutation APIs add/remove entities individually; there is not yet a public all-or-nothing structural batch API.
+- The graph has no built-in region/group membership metadata. Any regional budget must define an explicit source of region membership rather than assume one exists.
+
+## 3. Planning questions that must be resolved before implementation
+
+1. Candidate evidence: compare repeated pairwise activity, eligibility evidence, prediction improvement, externally supplied task feedback, and combinations. A single co-activation must never permanently create an edge. Specify evidence provenance, confidence, decay, time window, and deterministic aggregation.
+2. Candidate lifecycle: define deduplication, cooldown, expiry, re-evaluation and whether candidate state is bounded/persisted.
+3. New-edge initialization: define explicit polarity, initial weight, delay, and whether these are policy outputs or caller-supplied validated fields. Do not infer polarity or semantic relation from raw co-activity.
+4. Budgets: satisfy the M07 execution spec's neuron and synapse budgets at per-neuron, per-region and global levels. M07 does not create neurons, so define bounded ceilings over the fixed live population as well as per-neuron in/out degree, global synapse and regional synapse limits. SparseGraph has no region model or public canonical neuron iterator; test whether a complete immutable mapping can be validated by unique live IDs plus mapping length == graph.stats().neuron_count. Proposed cross-region accounting: count each edge once in each distinct endpoint region (same-region edge once); global synapse count once. Freeze with boundary vectors.
+5. Pruning: define a multi-signal retention score and grace period. Avoid deleting an edge solely because it had one inactive interval. Define protected edges, minimum age, hysteresis, and tie-breaking.
+6. Batch transaction: define a deterministic structural command plan, complete preflight, allocator reservation/rollback, atomic application and failure semantics. No adjacency mutation while iterating a live adjacency view.
+7. Pending events and M06 state: preserve ADR-015 cancellation and immutable scheduled payloads. Source review confirms StdpEngine stores traces by SynapseId and returns StaleTrace after a referenced edge is removed. Define staged trace cleanup on prune and immediate zero-trace insertion on growth when STDP is enabled/initialized (using last_processed_step), so snapshot/restore succeeds even before the next STDP call; preserve disabled/uninitialized semantics, historical M06 event-log retention, coordinator restore and generation-reuse behavior.
+8. Concurrent continuations: graph exposes active continuation lease count within the crate and rejects snapshot while a lease is active. Define a step-boundary structural commit that returns a typed retryable result while any activation continuation remains outstanding.
+9. Persistence: decide how candidate/pruning policy state and structural event log are snapshotted. Assess SnapshotCodec v4 and explicit v1→v2→v3→v4 migration while preserving historical v1 bytes.
+10. Audit: define typed bounded structural events and counters for growth, potentiation, depression, pruning, rejection and budget denial, with reason codes. M06 already owns weight-change events; define aggregate count attribution without duplicate audit records.
+11. Scale and false connections: operationalize 100,000 structural updates, 20-run deterministic topology hashes, and false-connection measurement with a frozen labelled fixture.
+12. Topology policy: freeze self-loop and directed-cycle defaults (M03 currently permits both); any optional cycle rejection must use deterministic bounded traversal.
+13. Evidence-provider availability: M11 predictive/reward feedback is not implemented and M06 STDP traces are private. Separate the generic versioned evidence DTO from producers and identify the first implementable evidence producer.
+14. Graph identity: bind candidate/region-map state to a graph instance, reject coincident IDs from a different graph and validate/rebind identity during snapshot restore.
+
+## 4. Mandatory planning deliverables
+
+- Proposed ADR (candidate evidence, policy, budgets, pruning, transaction and compatibility).
+- Frozen reference-vector inventory and deterministic fixture-generation contract.
+- Planning verifier report and Planning Gate decision.
+- Self-contained planning audit/runbook with exact future implementation acceptance criteria.
+- Updated requirement traceability and Catalog only when the Planning Gate is accepted.
+- Explicit dependency/parallelism decision and rollback strategy.
+
+## 5. Frozen upstream acceptance requirements (must not be weakened)
+
+The current M07 roadmap contract requires:
+- controlled candidates create only after their evidence threshold; below-threshold candidates are rejected;
+- low-value test connections decay and are pruned only after a grace period; useful connections survive a single inactive window;
+- at least 100,000 structural updates with every budget and degree cap respected at all times;
+- no duplicate edge, dangling reference or stale-ID alias;
+- 20 fixed-seed replays produce identical topology hashes and statistics;
+- high-co-occurrence but no-predictive-value distractors do not cause unbounded edge growth; report false-connection rate;
+- growth, potentiation, depression and pruning are separately counted with reason codes.
+
+The planning process may clarify measurable definitions and add stricter safeguards, but may not remove these outcomes.
+
+## 6. Planning test inventory (not yet frozen)
+
+Candidate vector families to define:
+- SP-CFG: invalid policy, budget arithmetic, threshold and cooldown configuration.
+- SP-EVD: repeated evidence accumulation, one-shot evidence rejection, decay, expiry, provenance and conflicting evidence.
+- SP-GRW: deterministic candidate ordering, duplicate candidate collapse, degree/global/regional budget boundaries and ID allocation.
+- SP-PRN: grace period, hysteresis, protected edges, rare-use retention and deterministic ties.
+- SP-TXN: atomic success/failure, stale endpoints, duplicate edge, allocator exhaustion, rollback and pending-event cancellation.
+- SP-SNP: snapshot/restore mid-candidate-window, schema migration, event-log retention and bounded preflight.
+- SP-DET: 20 replay hashes and cross-platform equality.
+- SP-STRESS: at least 100,000 successful committed topology operations; separately report attempted candidates, acceptance/rejection, hard-budget invariants, bounded candidate queues and false-connection fixtures.
+
+Names, expected values, fixtures and thresholds remain NOT FROZEN until the Planning Gate; see SP-001..SP-144 and the exact proposed stress schedule.
+
+## 7. Non-goals and safety boundaries
+
+- No natural-language semantic fact generation from co-activity.
+- No claim that a new edge is a true relation or causal link.
+- No unbounded graph growth, hidden auto-allocation or unbounded candidate queues.
+- No mutation of frozen M03/M05/M06 behavior or historical snapshot bytes.
+- No new neuron/assembly creation unless an explicit dependency and requirement analysis shows it belongs in M07; otherwise leave it for the concept/assembly workstream.
+- No production implementation before Planning Gate ACCEPTED.
+
+## 8. Exit criteria for the Planning Gate
+
+- Every question in §3 has a documented decision or explicit deferred scope with traceability.
+- ADR, vector inventory, deterministic generator, failure semantics, budgets and compatibility plan agree.
+- Global/per-region neuron ceilings and global/per-region/per-neuron synapse/degree budgets are explicitly covered; fixed population and region-map completeness are validated.
+- Self-loop and directed-cycle policies are explicit, compatible with M03 defaults unless configured otherwise, and any cycle search has a deterministic work bound.
+- STDP trace cleanup on prune, zero-trace initialization on growth, historical M06 event-log retention and generation-safe slot reuse are specified.
+- Structural commit boundary rejects outstanding activation-continuation leases without mutation.
+- Growth/potentiation/depression/pruning counters are separately attributable without duplicate M06/M07 audit records.
+- Snapshot v4 preflight limits cover candidate/evidence and structural-audit arrays before allocation. Proposed ceilings: 10m region entries, 100m retention entries, 1m candidates, 1m total evidence, 64 evidence/candidate, 1m structural events, 1m cooldown entries and 4,096 batch ops, under the existing 512 MiB payload cap.
+- NFR-007's proposed trace-completeness contract is specified in ADR-024 and the canonical audit vectors: structural records include policy/source provenance, graph revisions, event sequence, step, affected IDs, reason codes and cancellation counts. This is not yet satisfied or verified: no M07 implementation or executable audit/export/replay tests exist.
+- Candidate processing remains sparse: only submitted directed pairs are evaluated; no all-neuron-pairs scan or dense candidate matrix, and work is bounded by evidence/candidate/cycle-visit caps.
+- SynapseProposal initial f64 nanoamp weight is finite and within explicit WeightBounds in nanoamps (matching active M06 rule bounds) and delay is in 1..=max_delay_steps; boundary and mismatch cases reject before mutation.
+- Every upstream M07 acceptance criterion maps to one or more named executable tests/fixtures.
+- Planning verifier and Gate review pass with any same-model/no-second-agent limitation explicitly disclosed; the second review PV-16..PV-46 must be closed.
+- Exact-head Rust CI and Documentation CI pass on Ubuntu and Windows.
+- Planning PR merged; only then create the implementation branch from current main.
+
+## 9. Recovery
+
+The unique planning checkpoint is workstreams/M07-001.md. On interruption, re-fetch live main, branch, PR, CI and checkpoint before acting. Do not infer local owner state.
+
+
+## 10. Initial proposal artifacts — 2026-12-24
+
+- Proposed decision record: docs/decisions/ADR-024-structural-plasticity-policy.md (PROPOSED / NOT ACCEPTED).
+- Candidate vectors: docs/planning/M07-001-reference-vectors.md (DRAFT / NOT FROZEN).
+- Candidate benchmark/stress protocol: docs/planning/M07-001-benchmark-spec.md (DRAFT / NOT FROZEN).
+- Options inventory: docs/planning/M07-001-structural-plasticity-proposal.md.
+- Planning audit: docs/verification/M07-001-planning-audit.md; docs/planning/M07-001-requirement-traceability.md; docs/planning/M07-001-canonical-fixtures.md.
+- Planning Verifier reviews: docs/gates/M07-001_PLANNING_VERIFIER_REVIEW_2026-12-24.md and docs/gates/M07-001_SECOND_PLANNING_VERIFIER_REVIEW_2026-12-25.md (BLOCKED); third read-only review is recorded in docs/gates/M07-001_THIRD_PLANNING_VERIFIER_REVIEW_2026-12-25.md (BLOCKED; PV-47..PV-50 added). Same-model/no-second-agent limitation remains disclosed.
+- Recommended resolution set: ADR-024 §17-18; SP-001..SP-144 expected outcomes and provisional constants are in docs/planning/M07-001-reference-vectors.md. Both remain PROPOSED / NOT FROZEN until the Planning Gate.
+- The proposal is a review starting point, not an authorization to implement. Exact evidence/retention arithmetic and API lifecycle are proposed in ADR-024 §18; SP-103..SP-144 cover boundary cases but are not yet accepted. Requirement mapping is in docs/planning/M07-001-requirement-traceability.md. The second verifier review dated 2026-12-25 remains BLOCKED on PV-16..PV-46.
+
+- Snapshot resource limits are a two-level proposed contract: the existing 512 MiB encoded-payload cap and the 1 GiB aggregate working-set budget in ADR-024 §19. Per-array ceilings remain independent hard limits; they do not imply that all maxima can coexist. The proposed preflight charge covers graph/allocator, M05, M06, M07 nested arrays/maps, owned strings and restore indexes before typed allocation. PV-47/PV-50 remain open until the charge is independently reconciled against concrete v4 DTO/restore allocations; SNP-ALLOC-001..023 are proposed fixtures only.
+
+- Exact configuration validation and single-field SP-001..SP-006 oracles are documented in ADR-024 §20 and canonical-fixtures §11. Canonical fixtures now define SP-001..SP-144, but they remain proposed/unexecuted; PV-45 stays open for final semantic and cross-document verification plus digest-family applicability/golden closure.
+- Follow-up source review identified the M06 STDP restore temporary all-synapse Vec/ID-set allocation and the current encode path's simultaneous serialized-payload/final-envelope buffers. ADR-024 §19 now requires a 128 B per-live-synapse scratch charge and a single-buffer envelope writer (one max-payload buffer), not a two-payload reserve. Current main still uses two buffers; PV-47/PV-50 remain open until the future v4 DTO, restore and one-buffer encode paths can be checked against the aggregate charge.
+
+- Canonical-fixtures §12-13 now expands SP-007..SP-018 with exact G6 input records, confidence-adjusted Q16.16 scores, duplicate/conflict behavior, value-evidence rejection, TTL/window boundaries, overflow rollback, confidence rejection and deterministic candidate eviction. ADR §18 extends evidence sort order with source/target tie-breaks and specifies exact-duplicate audit idempotence.
+- Literal SHA-256 golden outputs remain deferred until the first accepted implementation as specified by the benchmark contract. SP-001..SP-144 now have proposed canonical input/action/state fixtures; PV-45 remains open for final verifier closure and digest-family applicability, and no literal digest goldens are claimed.
+
+
+## 2026-12-25 progress — growth-budget vectors SP-019..SP-026
+
+- Exact-head Rust CI #51652025714 and Documentation CI #51652025776 both completed SUCCESS on f105fccd5fea8b501fa99a284b671a879f56beb4 (Ubuntu and Windows jobs).
+- Added canonical-fixtures §14 with exact SP-019..SP-026 inputs and state oracles: fixed population at cap; invalid overfull region map; source out-degree, target in-degree and global-synapse denials; same-region versus cross-region quota charging; and atomic prune-plus-grow evaluated against final projected capacity.
+- ADR-024 §17.1 proposes that a qualified candidate denied by a temporary topology budget remains bounded with its evidence/proposal, increments budget_denial_count (not candidate_rejection_count), emits BudgetDenied and retries at the next boundary until admission or TTL expiry. SP-021..SP-023 exercise this lifecycle.
+- Additions remain documentary proposals. No source/tests/Cargo/runtime changes; PV-45 and Planning Gate remain open. No merge or implementation authorization.
+
+
+## 2026-12-25 progress — retention/pruning vectors SP-027..SP-036
+
+- Exact-head Rust CI and Documentation CI both PASS on preceding planning head f105fccd5fea8b501fa99a284b671a879f56beb4; the immediately preceding growth-budget commit 4f88744bbf9abcf0db5af02e5e970b9eecac5c12 also completed Rust Ubuntu/Windows and Documentation Ubuntu/Windows successfully.
+- Added canonical-fixtures §15 and reference-vector status for SP-027..SP-036: keep-threshold hysteresis reset; first and second low windows; minimum age; explicit protection; positive-feedback protection; cooldown and expiry; deterministic score/last-use/SynapseId tie-break; per-step prune cap; and inactivity without retention evidence.
+- ADR-024 §17.2 proposes inclusive prune-step/exclusive expiry cooldown semantics and terminal CandidateRejected(CooldownActive), with fresh evidence permitted at step >= expiry. SP-033 is the explicit review vector for this policy choice.
+- These are documentary proposals only. No src/, tests/, Cargo or runtime changes; PV-45 remains open. No merge or implementation authorization.
+
+
+## 2026-12-25 progress — exact-head verification and SP-032 correction
+
+- Exact current planning head before this documentation refresh: `b9b13addec57d02908494e532ada0f96b5fac081`; Rust CI #51658348100 and Documentation CI #51658348070 both completed SUCCESS on Ubuntu and Windows.
+- Rust CI passed formatting, workspace target compilation, Clippy (including all-features), unit/integration tests, documentation/build checks, CLI and deterministic/smoke demonstrations. The full M06-003 MB-001..009 benchmark matrix was explicitly skipped by workflow conditions and is not claimed as executed.
+- Re-read SP-032 and made the protection-expiry oracle executable in principle: `evaluation_window_steps=1` is fixed at engine construction, step 601 is an evaluation boundary, the third low record after expiry prunes S0, and the prune provenance/cooldown/revision effects are stated. This remains a proposed fixture, not an executable test.
+- Current planning head and CI evidence are being synchronized in the durable workstream checkpoint and PR description. PR #73 remains OPEN / DRAFT; branch is 455 commits ahead and 0 behind main. PV-45 and PV-47/PV-50 remain open; Planning Gate remains BLOCKED. No source, tests, Cargo or runtime changes; no merge or implementation authorization.
+
+
+## 2026-12-25 progress — source-grounded SP-037..SP-052 batch/event/ID oracles
+
+- Read-only source audit used current main `src/graph/sparse.rs`, `src/graph/ids.rs`, `src/plasticity/coordinator.rs`, `src/plasticity/stdp.rs`, and accepted ADR-015. Confirmed the current graph removes one edge at a time, scans pending events inside each individual removal, sorts each cancellation list by event ID, advances the current mutation revision per ordinary mutation, and the allocator uses a Vec free stack (`pop` allocation / `push` release) while retiring a slot at generation `u32::MAX`. Current main has no GraphStructuralBatch or topology_revision API; all such M07 contracts remain proposals.
+- Added canonical-fixtures §16 with exact SP-037..SP-052 cases: stale generation removal; duplicate removals; duplicate pair additions; remove/add conflict; stale endpoint; global/region/degree projected-budget rejection; successful mixed batch with one revision increment; stale expected topology revision; three-edge pending-event cancellation; unrelated event preservation; cancellation event-ID ordering independent of delivery order; prepared-plan drop on M07 staging failure; generation-safe reuse; stale old handle; max-generation retirement; and deterministic LIFO multi-slot allocation.
+- Corrected fixture-family mapping so SP-037..044 use G6-BATCH, SP-045..047 use G6-PENDING, SP-048 uses the staged-state fault fixture, and SP-049..052 cover allocator/batch behavior. Reference-vector family and exact-oracle status now agree with those ranges.
+- SP-048 uses a test-only M07 staging failure seam after graph prepare, with `min_age_steps=0` so the seeded low-window count can reach prune eligibility; it does not claim a production failpoint. M06 staged-trace rollback remains covered separately by SP-143.
+- All SP-037..SP-052 content remains proposed documentary specification, not executable tests. PV-45 remains open for SP-053..SP-144 and canonical digest-family applicability. PV-47/PV-50 remain open. No source, tests, Cargo or runtime behavior changes; no implementation branch or merge.
+
+
+### SP-048 fixture precision correction
+
+- SP-048 now uses a realistic prior budget-denied candidate rather than an empty audit baseline: at step3 the N0→N5 candidate qualifies but remains pending because max_synapses=4; S0 receives its first low-retention record. The step3 audit is exactly EvidenceAccepted×3, RetentionEvidenceAccepted(S0), CandidateAccepted and BudgetDenied (sequences1..6; next_event_sequence=7), following the cross-kind event order. At step4 the second low record makes S0 prune-eligible (min_age_steps=0), so the retained candidate and prune form one projected mixed batch. The injected M07-stage failure drops the prepared plan and preserves the pre-boundary graph, eight pending events, allocator, candidate, retention and audit snapshots. This remains a test-only failure seam; no production fault API is proposed.
+
+
+## 2026-12-25 progress — SP-053..SP-060 snapshot/persistence contract
+
+- Read-only source audit covered src/persistence/snapshot.rs, src/persistence/store.rs, src/graph/snapshot.rs, and existing persistence tests. Current main is schema v3: public encode() remains the v1 writer; current encoding writes v3; migration registry contains v1→v2 and v2→v3; decode validates envelope/checksum then runs streaming IgnoredAny array preflight before typed DTO construction; SnapshotStore uses the same codec decode path and two-slot atomic replacement.
+- Critical migration compatibility invariant: after v4 becomes current, the existing v2→v3 migration must use a dedicated v3 encoder, not the new current-v4 writer. Preserve the v1 writer and exact v1→v2/v2→v3 intermediate bytes, then append v3→v4 which copies graph/models/M06 and writes structural_plasticity=None.
+- Proposed v4 adds optional StructuralPlasticitySnapshot alongside optional M06 state; restore order is graph/allocator, M06 coordinator, then M07 engine. Graph identity tokens and process-local revisions remain un-serialized; restored M07 binds to the new graph instance/current topology revision.
+- Added canonical-fixtures §17 and reference-vector exact-oracle status for SP-053..SP-060 and SP-133: legacy decode/migration; explicit absent state; mid-window candidate + complete retention/cooldown/audit round-trip and two-copy deterministic replay; candidate/evidence/audit/region preflight ceilings; SnapshotStore round-trip after SP-026; and exact one-retention-entry-per-live-SynapseId restore validation.
+- SP-048 audit order was made explicit: formation evidence events, retention events by SynapseId, candidate decisions, prune events, then create events. The step3 baseline therefore contains EvidenceAccepted×3, RetentionEvidenceAccepted(S0), CandidateAccepted and BudgetDenied (sequences1..6; next sequence7).
+- Snapshot allocation fixtures SNP-ALLOC-001..023 are the proposed aggregate charge/lifetime oracle set; fixtures 001/002/003 retain the illustrative charge values 67,584 B / 71,697 B / 71,953 B. Later fixtures add encode exact-limit, migration edge lifetimes, sequential two-slot recovery, decode-lifetime, preflight key/string and charge-partition checks. PV-47/PV-50 remain open pending independent verification against concrete implementation allocations and tests.
+- All SP-053..SP-060/SP-133 content remains proposed documentary specification. No source, tests, Cargo or runtime behavior changes; no implementation branch or merge.
+
+
+## 2026-12-25 progress — SP-061..SP-066 audit and M06 report oracles
+
+- Added canonical-fixtures §18 and exact reference-vector rows for SP-061..SP-066: cross-kind event order; stable numeric reason/event codes; FIFO eviction after whole-batch capacity preflight; sequence overflow; proof that dropped-counter overflow is unreachable for valid state; and M06 current-step appended-event aggregation.
+- Audit ordering now has an exact shared order: formation EvidenceAccepted/EvidenceRejected in canonical evidence order; RetentionEvidenceAccepted by ascending SynapseId; candidate decisions by ordered pair; prunes by SynapseId; creations by ordered pair. SP-026/SP-060 and SP-048 baselines now agree with this order.
+- Found and documented an invariant implication: because valid snapshots require dropped_event_count = next_event_sequence - 1 - audit_events.len(), a valid state cannot reach DropCounterOverflow before SequenceOverflow. Code43 remains defensive-only for corrupted in-memory state; SP-065 pins the arithmetic and malformed-snapshot rejection.
+- Source-grounded M06 report fixture uses PlasticityStepReport.appended_events only; historical M06 event-log entries are not re-counted or duplicated in M07 structural audit.
+- No source, tests, Cargo or runtime behavior changes. All vectors remain proposed and unexecuted; PV-45 remains open.
+
+
+## 2026-12-25 progress — SP-067..SP-070 M06 aggregation and audit replay
+
+- Source-inspected src/plasticity/event_log.rs and src/plasticity/coordinator.rs on main. Confirmed append_batch sorts by (LearningRule, SynapseId), returns the complete appended batch, then evicts oldest records from the bounded FIFO; PlasticityStepReport.appended_events carries that complete batch.
+- Added canonical-fixtures §19 with SP-067 combined-rule potentiation/depression aggregation, SP-068 M06 FIFO eviction without loss of current-step counts, SP-069 exact StructuralEvent field/wire preservation, and SP-070 20-run audit export/import/replay equality.
+- Tightened SP-055 naming to reflect its actually empty cooldown map; fixed SP-057's per-candidate evidence resource label; SP-059 now names all three exact region-map resource labels.
+- Made audit wire widths explicit in ADR-024 and benchmark digest schema: event kind u8, reason code u16, IDs as slot/generation u32 pairs, revisions u128, digest32, cancellation count u32, and one-byte Option tags. This removes ambiguity in future serialization and cross-platform digest implementations.
+- No source, tests, Cargo or runtime behavior changes. SP-067..SP-070 remain proposed/unexecuted; PV-45 remains open. PV-47/PV-50 remain open pending independent charge validation and allocation-focused implementation tests.
+
+
+## 2026-12-25 progress — SP-069 audit schema precision
+
+- Exact-head Rust CI #51664434979 and Documentation CI #51664434945 passed on Ubuntu and Windows for parent `cb7ebe26fca8bcd4595ef97f5c7bf80f8456ad92`.
+- Corrected SP-069's previously invalid generic reason-code sequence and cancellation-count pattern. ADR-024 §18 now defines the complete event-kind → allowed reason → required/forbidden Option-field matrix for all 12 current kinds; only SynapsePruned may carry a nonzero cancellation count. Every current kind requires an evidence digest, so the fixture no longer demands an impossible None case for that field.
+- Aligned audit restore validation across ADR-024 and benchmark spec: retained FIFO records must be the exact contiguous suffix beginning at dropped_event_count+1 and ending immediately before next_event_sequence. Updated SP-069 to test malformed combinations, sequence gaps and suffix/counter mismatch.
+- Documentation-only; no src/, tests/, Cargo or runtime changes. SP-069 remains a proposed, unexecuted oracle; PV-45 and PV-47/PV-50 remain open; Planning Gate remains BLOCKED.
+
+
+## 2026-12-25 progress — SP-071..SP-078 stress and negative-control oracles
+
+- Exact-head CI for parent `1a1ea773b90b3d246d00f118b13b3ebb10c12a3b`: Documentation CI #51665602558 SUCCESS on Ubuntu/Windows; Rust CI #51665602569 SUCCESS on Ubuntu/Windows.
+- Added canonical-fixtures §20 and reference-vector mapping for SP-071..SP-078. Reused the already-defined G1000-STRESS 50,000 growth + 50,000 prune schedule without changing its inputs; added every-step budget sampling, G4000 labelled positive/negative classification, an all-negative high-coactivity control, deterministic bounded cycle-search semantics, independent lowered-limit snapshot preflight, 50,000 generation-safe slot reuses and 20 full stress replays per platform.
+- ADR-024 now defines cycle rejection traversal precisely: breadth-first from target to source, ascending outgoing NeuronId order, discovered-on-enqueue, and one visit per dequeued unique node. SP-075 distinguishes visit-budget exhaustion from a cycle found within budget.
+- SP-076 deliberately lowers test SnapshotLimits and checks L/L+1 without trying to allocate every theoretical maximum; 512 MiB encoded payload and 1 GiB working-set budget remain aggregate constraints. PV-47/PV-50 remain open; no aggregate charge formula is declared independently verified.
+- These are proposed documentary oracles, not executable tests. No src/, tests/, Cargo or runtime changes; no implementation authorization, ADR/vector freeze or merge. PV-45 remains open for SP-079..SP-144 and literal golden digests. Planning Gate remains BLOCKED.
+
+## 2026-12-25 progress — SP-079..SP-086 fixed-population, topology and M06 boundary oracles
+
+- Read-only source audit of main: `SparseGraph` stores generation-safe IDs in ordered maps, exposes `query_neuron` for live-ID validation, tracks active continuation leases, and rejects graph snapshot while a lease is outstanding. `StdpEngine` stores traces keyed by full SynapseId; processing rejects stale trace IDs, snapshot records initialization/last_processed_step and trace values, and restore validates trace IDs against the restored graph. `PlasticityCoordinator` snapshots/restores its component engines and bounded M06 event log.
+- Added canonical-fixtures §21 and exact reference-vector status for SP-079..SP-086: fixed-population exact-equality/under-limit controls; external topology invalidation and explicit remap; self-loop/cycle allow/reject policy; initialized versus disabled/uninitialized STDP trace reconciliation across generation-safe slot reuse; active-continuation retry/no-mutation; and separate M06 weight aggregation versus M07 structural audit.
+- SP-083/084 explicitly distinguish initialized STDP (remove the old generation trace and seed a zero trace for the new generation at last_processed_step) from disabled/uninitialized STDP (preserve empty trace semantics). No stale SynapseId may survive slot reuse.
+- SP-085 relies on the existing crate-internal continuation lease; it does not introduce a new public test-only runtime API. SP-086 counts only current PlasticityStepReport.appended_events and never duplicates M06 events into the structural audit.
+- These are proposed documentary oracles, not executable tests. No src/, tests/, Cargo or runtime behavior changes. PV-45 remains open for SP-087..SP-144 and implementation-generated digest goldens; PV-47/PV-50 remain open. Planning Gate remains BLOCKED.
+
+## 2026-12-25 progress — SP-087..SP-094 snapshot, cancellation, revision and STDP oracles
+
+- Exact-head parent commit `f80cc79a1d582277c44b615aae2003d0dd665e13`: Documentation CI #51668020133 and Rust CI #51668020294 both SUCCESS on Ubuntu and Windows.
+- Corrected SP-083/084: the prior draft incorrectly used step1/step2 despite the normative G6-M06 fixture being initialized at step10. All initialized traces now begin at step10; post-commit zero traces use last_trace_step=10; the next processing step is11. Disabled and re-enabled/uninitialized restore cases now establish last_processed_step=10 explicitly so they are valid at graph step10.
+- Added canonical-fixtures §22 and reference-vector entries for SP-087..SP-094: complete per-array preflight matrix; v3→v4 clean restore; one-pass pending-event cancellation; dual revision success/no-op/rejection/overflow; initialized STDP trace equality; disabled/re-enabled lifecycle; graph identity mismatch and restore rebinding; immediate post-growth snapshot.
+- Read-only source audit confirmed StdpEngine::restore requires last_processed_step to be no more than one step behind graph.current_step, requires empty traces when uninitialized, and when initialized requires trace IDs to equal all live synapse IDs. process_step lazily creates zero traces for newly live synapses, but that is too late for an immediate snapshot; ADR-024 therefore requires M06 topology reconciliation at commit.
+- SP-087..SP-094 are proposed documentary oracles, not executable tests. No src/, tests/, Cargo or runtime changes. PV-45 remains open for SP-095..SP-144 and literal implementation-generated digest goldens; PV-47/PV-50 remain open. Planning Gate remains BLOCKED.
+
+
+## 2026-12-25 progress — SP-095..SP-102 exact boundary oracles
+
+- Exact-head predecessor 423ed4538172465ea131b7724a46496930f8ffc4: Documentation CI #51669289250 and Rust CI #51669289253 both SUCCESS on Ubuntu and Windows.
+- Added canonical-fixtures §23 and reference-vector outcomes for SP-095..SP-102: all 12 structural audit event kinds and required field/reason/digest/cancellation matrix; missing/conflicting/identical SynapseProposal cases; pruning config sum/hysteresis/grace validation; exact RegionMap and quota-map coverage; zero/exhausted/detected BFS cycle cases; Q16.16 retention signal and last-use bounds; sparse 1,000-neuron provider scale; and f64 weight/delay/M06 bitwise-bound validation.
+- Added G1000-SPARSE to the benchmark specification with explicit 1,000 candidates, 3,000 evidence records and bounded audit/config capacities. It is distinct from G1000-STRESS and makes no unsupported wall-clock/RSS threshold claim.
+- SP-095..SP-102 remain proposed/unexecuted. No source, tests, Cargo or runtime changes; no implementation authorization, ADR/vector freeze or merge. PV-45 remains open for SP-103..SP-144 and literal implementation-generated digest goldens; PV-47/PV-50 remain open. Planning Gate remains BLOCKED.
+
+
+## 2026-12-25 progress — SP-103..SP-110 deterministic arithmetic and retention oracles
+
+- Added canonical-fixtures §24 and aligned reference vectors SP-103..SP-110 with ADR-024: signed confidence truncation toward zero; exact Q16.16 decay powers; inclusive evidence window versus independent TTL; provider-scoped episode identity and duplicate-key semantics; weighted retention score/penalty; missing/duplicate retention records; evaluation cadence and hysteresis; sparse complete RegionMap and exact quota-map keys.
+- Exact arithmetic pinned: -32,769 × 5,000 / 10,000 truncates toward zero to -16,384; Q16.16 0.5^3 × 0.5 is 4,096; SP-107 positive subtotal 57,344 less penalty 16,384 yields 40,960.
+- SP-105 uses window=5 at step10 (observed step6 included, step5 excluded), independently from TTL=8 (age8 retained, age9 expires before new evidence).
+- SP-109 uses evaluation window4 with exact steps 7/8/12/16/20/24/28 and below/middle/keep hysteresis. SP-110 tests missing live ID, same-size stale ID and exact quota-map region keys.
+- Benchmark spec links these as small deterministic correctness gates; no new timing/RSS thresholds or duplicate large-scale workload.
+- SP-103..SP-110 remain proposed/unexecuted. No source, tests, Cargo or runtime changes; PV-45 remains open for SP-111..SP-144 and literal implementation-generated digest goldens; PV-47/PV-50 remain open; Planning Gate remains BLOCKED.
+
+
+## SP-111..SP-118 planning completion note (2026-12-25)
+
+- SP-111 is now precise about topology invalidation: an external neuron/synapse add/remove advances topology_revision and the bound engine returns GraphTopologyRevisionMismatch. There is no in-place rebind. Recovery means constructing a fresh engine against the current graph with a complete RegionMap (fresh retention, empty candidate/cooldown/audit state), or restoring only a snapshot that matches the target graph. Non-topology mutation_revision changes do not invalidate the binding.
+- SP-112 isolates mutation_revision and topology_revision overflow in separate test-only probes for the same valid remove-S0/add-N0→N5 batch. Typed overflow must be raised during prepare, before any graph/allocator/event/M06-entry-state/M07/audit mutation; no production test seam is permitted.
+- SP-113 reuses SP-087's exact byte/array preflight; SP-114 adds a separate two-slot corrupt-primary fallback oracle in canonical-fixtures §25, while SP-060 remains the independent before-replace atomic-save failure control; SP-115/116 reuse G1000-STRESS and G4000-CLASSIFICATION; SP-117 reuses the exact staged M06 reconciliation contract in SP-144/§§6,9; SP-118 uses the exact step100/199/200 cooldown boundary in §5. No duplicate workload is introduced.
+- ADR-024, canonical fixtures, reference-vector inventory and benchmark linkage must agree on these boundaries. All vectors remain proposed/unexecuted; no source, tests, Cargo or runtime changes. Planning Gate remains BLOCKED pending the full remaining verification and acceptance work.
+
+
+## SP-119..SP-126 planning completion note (2026-12-25)
+
+- SP-119 defines the only valid M06 pairing states (None/None and Some/Some with matching step/mode), typed mismatch precedence, and no-partial-mutation guarantees.
+- SP-120 pins RegionMap/policy replacement success and rejection controls, including exact live-ID/quota coverage, candidate/cooldown clearing, retention reseeding, historical audit preservation and unchanged graph revisions. It cannot recover an externally invalidated engine.
+- SP-121 pins the inclusive positive-feedback protection boundary at step 600 and expiry at 601 for feedback recorded at step 100 with a 500-step window.
+- SP-122 distinguishes per-record M07-EVIDENCE-v1 digests from the complete canonical M07-EVIDENCE-SET-v1 digest shared by CandidateAccepted and SynapseCreated; it specifies permutation determinism and rollback with no partial audit.
+- SP-123 separates exact topology_revision and mutation_revision deltas for structural batches, ordinary graph mutations, and no-op boundaries.
+- SP-124 fixes restore order and process-local identity/revision rebinding while preserving historical audit provenance. SP-125 separately tests all four ordinary topology mutation overflow paths at u128::MAX. SP-126 requires reuse of the existing SparseGraph Arc<u8> token by M06/M07, including fresh restore identity.
+- Canonical fixtures §26 and reference-vector rows SP-119..SP-126 are aligned. ADR-024 already contains the normative APIs/semantics; no new runtime contract was invented. All vectors remain proposed/unexecuted. No src/, tests/, Cargo or runtime changes. Planning Gate remains BLOCKED.
+
+
+## SP-127..SP-134 planning completion note (2026-12-25)
+
+- Added canonical-fixtures §27 and aligned reference-vector rows SP-127..SP-134. SP-127 pins per-record retention provenance and latest-record SynapsePruned digest; SP-128 pins exact f64 bitwise M06 Homeostasis-only interval matching and the no-M06-type-dependency boundary.
+- SP-129 pins positive-feedback timestamp persistence through snapshot/restore, neutral and missing evidence, including the inclusive step600 / expiry step601 boundary. SP-130 separates evaluation-boundary freshness from monotonic last_used_step clamping. SP-131 fixes proposal selection to the first Some in canonical evidence order, independent of caller order.
+- SP-132 defines the complete five-event audit-capacity rejection/control and FIFO suffix behavior. SP-133 requires exact generation-safe retention coverage for all live S0..S3. SP-134 reuses G4000-CLASSIFICATION unchanged and records all four confusion-matrix cells.
+- Benchmark linkage reuses the existing M07-RETENTION-v1 digest encoding and G4000-CLASSIFICATION workload; no duplicate scale workload or performance threshold. No literal digest golden is fabricated before an accepted implementation.
+- All SP-127..SP-134 remain proposed/unexecuted. No src/, tests/, Cargo or runtime changes; PV-45 remains open for SP-135..SP-144 and implementation-generated literal digest goldens; PV-47/PV-50 remain open. Planning Gate remains BLOCKED.
+
+
+## SP-135..SP-142 planning completion note (2026-12-25)
+
+- Added canonical-fixtures §28 and aligned reference-vector rows SP-135..SP-142. SP-135 pins byte-level M07-DIGEST-v1 family/final and record-level digest contracts, explicit wire codes, Option/f64 encoding, sorted collections, M06 snapshot bytes, cross-platform determinism and exclusion of process-local identity/revisions.
+- SP-136 distinguishes terminal MissingValueEvidence rejection from candidates that remain pending below score/episode thresholds. SP-137 makes record, evidence-set and retention digest provenance explicit across every relevant event kind.
+- SP-138 pins deterministic candidate-cap eviction rank and all-or-nothing evidence-cap rejection. SP-139 pins the one-million live cooldown ceiling, preflight atomicity and zero-cooldown no-allocation path.
+- SP-140..SP-142 cross-reference the already-defined G6 graph-step, empty-delta and active-continuation fixtures in §9; no duplicate fixtures or conflicting boundary rules were added. Benchmark linkage reuses the existing digest schema and scale workloads.
+- All SP-135..SP-142 remain proposed/unexecuted. No src/, tests/, Cargo or runtime changes. PV-45 remains open for implementation-generated literal digest goldens; PV-47/PV-50 remain open. Planning Gate remains BLOCKED.
+
+
+
+## 2026-12-25 progress — SP-143..SP-144 transaction-boundary reconciliation
+
+- Reconciled the final two vector rows against the existing proposed ADR-024 transaction contract, canonical G6 prepared-batch/M06 staging fixtures, and the accepted M06 report/commit boundary. SP-143 is explicitly scoped after the same-step M06 weight/event commit: later M07 validation or topology failure cannot roll back those already-committed M06 weight updates/events; it discards only M07-uncommitted state and staged M06 topology-trace reconciliation.
+- SP-144 pins prepare-before-stage ordering: GraphStructuralBatch preparation yields the exact generation-safe SynapseIds while holding the exclusive graph borrow; M06 trace reconciliation and M07 retention/audit staging consume those exact IDs; only after all staging succeeds does the infallible graph commit publish the prepared topology. Dropping the prepared plan on any staging failure leaves graph topology, allocator and pending events unchanged.
+- The two semantics are consistent with ADR-024 and the existing G6 fixture contract; no duplicate transaction model, contradictory rollback scope, or new public API is introduced. SP-117 continues to reuse the same staged M06 reconciliation failure/success fixture.
+- Updated the durable workstream checkpoint and benchmark correctness linkage. SP-001..SP-144 now have provisional vector definitions and requirement/test-module mapping; this does not mean their fixtures are executable or accepted. All vectors remain PROVISIONAL / NOT FROZEN, and ADR-024 remains PROPOSED / NOT ACCEPTED.
+- Exact-head CI on parent `00ce1362265454773334171b8c272ed2d02a215e`: Documentation CI #51679477523 SUCCESS and Rust CI #51679477489 SUCCESS, both with Ubuntu and Windows jobs. These results validate the parent head only; the documentation refresh itself requires fresh exact-head CI.
+- No source, tests, Cargo or runtime changes. PR #73 remains OPEN / DRAFT / unmerged; main unchanged. PV-45 remains open for implementation-generated literal digest goldens and final verifier closure; PV-47/PV-50 remain open for independent snapshot working-set/restore validation. Planning Gate remains BLOCKED; no implementation authorization or merge.
+
+
+
+## 2026-12-25 cross-document audit correction — SP-136
+
+- A full inventory pass confirmed exactly 144 unique SP rows in the reference-vector table (SP-001..SP-144) and explicit fixture mentions for all 144 IDs. The audit found one genuine mapping defect: SP-136 was incorrectly also classified as a config-only vector, and SP-137 was unnecessarily listed under the G1000 stress fixture despite being a G6 audit-provenance vector.
+- Corrected canonical-fixture §1B: SP-136 maps only to G6-CANDIDATE; SP-137 maps only to G6-AUDIT. A subsequent arithmetic audit found the original SP-136 correction incorrectly reused SP-122's stated adjusted score: SP-122 records use 10,000bp confidence, whereas the intended SP-136 total of 65,536 requires its own 5,000bp inputs. The superseding exact SP-136 set uses provider/episode keys 1/7, 1/8, 2/7; all records are RepeatedAssociation with raw scores +32,768/+32,768/+65,536 and confidence 5,000bp, proposal=None. Contributions are +16,384/+16,384/+32,768, totaling 65,536 without positive-value corroboration. The all-+32,768 control totals 49,152 and remains pending.
+- Re-ran the static inventory check after correction: 144 vector rows, no missing IDs, no duplicate vector rows, and fixture references cover all SP-001..SP-144. This checks document indexing/coverage only; it does not claim executable tests or close PV-45.
+- No source, tests, Cargo or runtime changes. PV-45/PV-47/PV-50 remain open; ADR-024 PROPOSED / NOT ACCEPTED; all vectors PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+
+## 2026-12-25 snapshot working-set budget correction — PV-47 / PV-50 remain open
+
+- Source-grounded finding: current `encode_envelope` serializes into a payload Vec, then allocates a second final envelope Vec while the payload Vec is still live. The earlier proposed encode formula reserved 2 × 512 MiB under a 1 GiB hard budget plus 65,536 B fixed reserve; this necessarily rejected every encode, including an empty snapshot. The prior proposal was internally inconsistent.
+- Corrected ADR-024 §19 to require a single-buffer envelope writer: reserve one final envelope allocation with header space, serialize the JSON payload directly after the header through a bounded writer, hash the in-place payload slice and patch the header. The proposed encode charge now reserves one max_payload_bytes buffer. This is a future implementation obligation; current main has not been changed and still uses two buffers.
+- Added a separate migration working-set formula for one retained input payload plus one maximum next-output payload, decoded runtime/state charge and fixed reserve. The migration design must avoid the current redundant initial `bytes.to_vec()` clone and release each prior intermediate after validating the next output. This is not yet implemented.
+- Clarified allocator charging: free-list lengths remain independently preflighted in fixed error order, while the allocator-slot charge already covers worst-case free-list storage; do not double-charge the same free-list capacity.
+- Added SNP-ALLOC-011 for migration exact-equality/+1 admission and buffer-lifetime assertions; updated SNP-ALLOC-010 to prove a small encode fits the default 1 GiB budget and a one-byte-under control rejects before DTO cloning. Benchmark spec links these as deterministic correctness checks, not timing/RSS benchmarks.
+- Read-only source inspection covered graph DTOs/index rebuild, allocator slots/free lists, pending-event regrouping/event-ID set, STDP trace map and restore scratch, Homeostasis population/spike-count map, M06 event FIFO, current encode buffer lifetime and migration copy path. The charge table is still a proposal: M07 v4 DTOs/restore structures do not exist on main, so their nested collections/strings cannot yet be reconciled against concrete allocations.
+- PV-47/PV-50 remain OPEN pending concrete v4 DTO/restore and encode/decode/migration/Store implementations plus independent charge-table verification. PV-45 remains open. No source, tests, Cargo or runtime changes; ADR-024 remains PROPOSED / NOT ACCEPTED, SP-001..SP-144 remain PROVISIONAL / NOT FROZEN, Planning Gate BLOCKED.
+
+
+## 2026-12-25 migration decode-lifetime audit — PV-47/PV-50
+
+- A further source-level lifetime check found a second migration issue beyond payload-buffer duplication: `migrate_to_current()` decodes the current `migrated_bytes` into an outer `network`, then its v1→v2 branch calls `migrate_v1_to_v2()`, which decodes the same bytes again before encoding. The outer restored value remains in scope during the helper call, so the current path can hold two decoded `RestoredNetwork` graphs concurrently on that edge.
+- ADR-024 §19 now requires at most one decoded `RestoredNetwork` per migration edge. The edge should consume the already validated decoded state, or explicitly release it before another decode; the formula's single decoded-state charge must not rely on optimizer/lifetime assumptions.
+- Added SNP-ALLOC-013 to instrument live decoded-state count for the v1→v2→v3 migration path. This is source-grounded planning only; current main is unchanged and does not satisfy the proposed single-decode contract.
+- PV-47/PV-50 remain OPEN; PV-45 remains OPEN. No source, tests, Cargo or runtime changes; Planning Gate remains BLOCKED.
+
+
+
+## 2026-12-25 migration lifetime accounting refinement
+
+- A follow-up lifetime check identified that a borrowed `&[u8]` source remains caller-owned and live across all migration edges. Therefore a multi-edge migration can retain three payload buffers on later edges: original borrowed input, current intermediate, and next output. The earlier two-buffer migration expression would undercount this case.
+- ADR-024 §19 and SNP-ALLOC-011 now use a per-edge formula charging the original input, actual current-intermediate length (zero on the first edge), one maximum next-output payload, decoded state and fixed reserve. The test requires a v1→v2→v3→v4 lifetime trace and exact-equality/+1 controls. No source change.
+- PV-47/PV-50 remain open until the migration implementation enforces this charge and the complete v4 schema/restore allocations are independently verified.
+
+
+## 2026-12-25 SnapshotStore two-slot recovery working-set finding
+
+- Source inspection of `SnapshotStore::inspect_slots()` shows it reads and retains both slot byte buffers and both decoded `RestoredNetwork` values simultaneously. A per-slot decode budget therefore does not bound the actual two-slot recovery peak. `SnapshotStore::migrate_to_current()` also clones the selected source bytes while the slot state still retains its own copy.
+- ADR-024 §19 now requires sequential slot validation: decode one slot, discard its restored network, keep only bounded generation/validity metadata, then validate the other; after selection, reread and decode only the winner. The store recovery charge is max(per-slot decode charge) plus bounded metadata. SNP-ALLOC-012 pins this and fallback behavior.
+- The Store migration path must avoid the redundant source clone and apply the per-edge borrowed-input/intermediate/output formula from SNP-ALLOC-011. Current main does not satisfy these proposed lifetime requirements.
+- PV-47/PV-50 remain OPEN; no source/tests/Cargo/runtime changes. This is documentary planning only and does not authorize implementation before Planning Gate acceptance.
+
+
+## 2026-12-25 migration output-validation lifetime audit — PV-47/PV-50
+
+- The migration loop retains the input `network` while calling `validate_migration_output()` after producing the next edge bytes. That helper decodes the output into a second `RestoredNetwork` before the input binding leaves scope. Thus even after removing the duplicate v1→v2 helper decode, the current loop can still overlap the input and output decoded states.
+- ADR-024 §19 now requires the input decoded state to be released after encoding and before output validation. Added SNP-ALLOC-014 to instrument the full edge lifetime, including the output-validation decode. The source pre-validation decode must likewise be dropped before edge processing.
+- Current main remains unchanged and does not satisfy this one-live-restored-state contract. PV-47/PV-50 remain OPEN; PV-45 remains OPEN; Planning Gate remains BLOCKED. No source, tests, Cargo or runtime changes.
+
+
+## 2026-12-25 snapshot preflight string/key allocation audit — PV-47 / PV-50
+
+- Read-only source inspection of `src/persistence/snapshot.rs` found that streaming map visitors use `map.next_key::<String>()`. Each JSON object key is therefore materialized as an owned String during preflight, including unknown keys that are later ignored by preflight and rejected by typed `deny_unknown_fields` deserialization. A very large unknown key can create a transient allocation not bounded by the proposed 65,536 B fixed reserve.
+- The preflight also does not currently compute the aggregate decoded UTF-8 byte/count totals for DTO-owned strings. The proposed §19 charge formula includes `Σ(string_utf8_bytes + 64 × string_count)`, but the known current owned fields (`core_instance_name`, LIF/neuron-model `model_id` and `model_version`) are not yet counted by preflight. Future M07 v4 String fields cannot be audited until the DTO exists.
+- ADR-024 §19 now requires schema-aware decoded-byte/count accounting before typed allocation and key scanning that does not materialize attacker-sized Strings. Unknown unescaped/escaped keys must be rejected deterministically with bounded scratch; the fixed reserve must bound preflight allocations independently of key length. Added SNP-ALLOC-015 for exact-charge/+1 and huge-key/escaped-key allocation sentinels, and linked it from the benchmark spec.
+- This is a source-grounded specification/test-oracle correction only. Current main still has the owned-key preflight behavior and missing string accounting; no source/tests/Cargo/runtime changes were made. PV-47/PV-50 remain OPEN pending concrete v4 DTO/restore implementation and independent verification; PV-45 remains OPEN for implementation-generated digest goldens. ADR-024 remains PROPOSED / NOT ACCEPTED, SP-001..SP-144 remain PROVISIONAL / NOT FROZEN, and Planning Gate remains BLOCKED.
+
+
+## 2026-12-25 snapshot charge-table partition audit — PV-47 / PV-50
+
+- Source cross-check covered `SparseGraphSnapshot` and `SparseGraph::from_snapshot`, allocator restore, v1/v2/v3 LIF DTOs, STDP trace restore, homeostasis population/spike-count restore, learning-event log restore and the two-slot SnapshotStore path. Existing fixed-size charge families have corresponding DTO/runtime structures; the STDP full-synapse validation scratch is explicitly represented as its own per-live-synapse term.
+- The audit found an ambiguity/double-count risk in ADR-024 §19: the LIF model-record row said its 512 B included model descriptor strings, while the aggregate formula separately adds every owned String's decoded UTF-8 bytes plus 64 B per String. The normative partition is now explicit: per-entry rows cover fixed-size records, collection/index structures and fixed allocator/node overhead only; all variable String heap bytes and 64 B per-String overhead are charged exactly once by the string term. Parent collection rows may include nested collection descriptors only, never child element storage already counted by the child row.
+- Added SNP-ALLOC-016: hold all counts fixed and vary only string bytes/count; the charge delta must be exactly decoded UTF-8 byte delta plus 64 B per added String, with no per-entry row change. The LIF 512 B row now explicitly excludes model_id/model_version heap storage.
+- This corrects the specification's charge partition; it does not establish measured allocator RSS or close PV-47/PV-50. M07 v4 DTOs and restore allocations do not exist on main, so their nested structures/strings remain unauditable until after Gate acceptance. Current main still has the known two-buffer encode, migration clone/overlap, dual-slot retention and preflight key/string accounting gaps. No source/tests/Cargo/runtime changes were made. PV-47/PV-50 remain OPEN; PV-45 remains OPEN; ADR-024 remains PROPOSED / NOT ACCEPTED; SP-001..SP-144 remain PROVISIONAL / NOT FROZEN; Planning Gate remains BLOCKED.
+
+
+## 2026-12-26 SP-075/081/082/096/099/101/105/138 oracle precision audit
+
+- A second PV-45 pass found under-specified or internally infeasible fixture details despite the vector IDs being present and mapped. SP-075/082 cycle probes lacked exact formation records and ordinary-budget headroom; SP-081's G6 region quota was already full, so its default-allowed self-loop could not be admitted; SP-096 did not pin the pending-state sequence for proposal conflict/idempotence; SP-099 lacked exact candidate evidence; SP-101 did not pin evidence payloads; SP-105's decay factor would let the intended threshold score decay below formation; SP-138 lacked exact record-level capacity inputs.
+- Canonical Fixtures now pins exact evidence records, graph/RegionMap/budget setup, step ordering and state/event outcomes for those cases. SP-081 raises only Region A incident quota from4 to5; SP-105 uses decay_factor_q16=65,536 to isolate window/TTL behavior; SP-101 and G1000-SPARSE now share one exact 1,000-ring / 3,000-record fixture and explicit 10-pair control.
+- Reference Vectors summaries and Benchmark Spec G1000-SPARSE were synchronized. The corrected fixtures remain proposed and unexecuted; no source/test/Cargo/runtime behavior changed. This is not PV-45 closure: all 144 oracles still need final disposition and implementation-generated digest golden values remain deferred.
+
+
+## 2026-12-26 temporal and cooldown oracle audit — SP-118/121/127/129/138/139
+
+- Cross-checking the evaluation cadence against the actual step numbers found that SP-127's steps12/16 were not boundaries under the G6-RETENTION default 50-step cadence and could not satisfy the default 100-step minimum age. The corrected fixture explicitly uses evaluation_window_steps=4, grace_windows=2 and min_age_steps=0, making the two provenance records valid boundaries and the prune at step16 reachable.
+- SP-121's evaluation_window_steps=1 override is now explicit in its exact inputs; SP-129 reuses it and pins neutral/missing records plus the two low windows at600/601. SP-118 now gives exact step50/100 low records, step199 cooldown rejection and step200 regrowth. SP-139 now defines the exact million valid pair keys and the absent prune pair. SP-138 adds the incoming-candidate self-eviction control.
+- These are documentary oracle corrections only; no source/tests/Cargo/runtime behavior changed. PV-45 remains OPEN pending full per-vector digest applicability and implementation-generated literal goldens; PV-47/PV-50 remain OPEN. No implementation authorization.
+
+
+## 2026-12-26 graph-budget and M06-fixture audit — SP-079/083/084/086/094/096/119/120
+
+- Found that SP-079's below-degree control did not name a graph whose measured degree exceeded a positive configured cap; SP-119's N0→N5 growth was blocked by G6's full A/B incident quotas; SP-120's proposed replacement map assigned four neurons to B despite the configured ceiling of three. SP-094 also attempted growth-only N0→N5 against full regional quotas.
+- Corrected SP-079 with a separate N0→N1 graph whose N0 out-degree is2 against cap1; SP-083/084 now name N0→N5 as the cross-region replacement edge; SP-094 and SP-119 explicitly raise incident quotas to the minimum required; SP-120 swaps N2/N3 and preserves 3/3 populations. SP-067/068 now use live G6 synapse IDs; SP-086 pins its combined growth/prune/report/FIFO state. SP-096's proposal conflict/idempotence controls now attach the first proposal to a positive-value record.
+- Documentation-only, proposed/unexecuted; no source/tests/Cargo/runtime changes. PV-45 remains OPEN; PV-47/PV-50 remain OPEN. No implementation authorization.
+
+
+## 2026-12-26 Combined M06 oracle source audit — SP-067/SP-086
+
+- Source inspection of `src/plasticity/coordinator.rs`, `stdp.rs`, `hebbian.rs`, `homeostasis.rs` and `event_log.rs` found that the previous SP-067/SP-086 oracle was not executable as written: §6 G6-M06 is STDP-only; the listed same-edge STDP/Hebbian reasons were not simultaneously achievable from one spike set; and `committed_weight_updates` counts unique overlay SynapseIds, not six per-rule event drafts.
+- Added a separate G6-M06-COMBINED fixture with exact graph polarity/weights, coordinator snapshot configs/traces/homeostasis window state, M06 FIFO suffix and step10 spikes. Re-derived six events from the current rule order and formulas: STDP S0/S3; Hebbian S0/S1; Homeostasis S1/S2. Six appended events are three potentiations/three depressions but only four distinct SynapseIds are atomically committed.
+- SP-086 now explicitly emits step9 retention event then step10 formation/retention/candidate/prune/create events in ADR-024 §18 cross-kind order, for exactly eight M07 audit records. It uses M06 None/None at step9 and the exact same-step coordinator/report pair at step10.
+- Planning-only, proposed/unexecuted. No source/tests/Cargo/runtime changes. PV-45 remains OPEN; PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Same-model/no-second-agent limitation disclosed.
+
+
+## 2026-12-26 M06 aggregation/FIFO versus M07 determinism taxonomy audit — SP-067..070
+
+- Cross-document review found SP-067 (Combined M06 current-step aggregation) and SP-068 (M06 historical FIFO eviction versus the full current-step report) were incorrectly included in M07 Determinism / canonical-digest families and in M07 audit fixture ownership. Their semantics are M06 report/history lifetime contracts, not M07 replay or digest behavior.
+- Canonical Fixtures now maps SP-067/SP-086 to G6-M06-COMBINED (§6A), SP-068 to a separate G6-M06-FIFO (§6B), and keeps SP-061..066 plus SP-069..070 in G6-AUDIT. The new §6B explicitly distinguishes the complete PlasticityStepReport.appended_events batch from the lossy bounded historical M06 FIFO.
+- Reference Vectors now classifies SP-067..068 as M06 report aggregation/FIFO, SP-069..070 as structural-event wire/audit behavior, and SP-078 as the full 20-run stress replay. Requirement Traceability no longer claims SP-067..071 as the FR-006 topology/statistics replay; SP-078 is the exact full stress replay. NFR-007/NFR-008 and the M06 integration ownership rows were corrected accordingly.
+- This is a taxonomy/fixture clarification only. No vector ID, policy, implementation or benchmark threshold changed. All fixtures remain proposed/unexecuted; no source/tests/Cargo/runtime changes. PV-45 remains OPEN; PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Same-model/no-second-agent limitation remains disclosed.
+
+
+## 2026-12-26 Canonical fixture primary-ownership audit — SP-076, SP-118..129
+
+- Exact predecessor head `f9f93360e54e47d3b5a9e0ee89579548d9bbec1f`: Documentation CI #51850963332 SUCCESS; Rust CI #51850963307 SUCCESS on Ubuntu 24.04 and Windows Server 2025, all 28/28 steps completed with no failed steps.
+- Canonical Fixtures §1 now gives each SP-001..SP-144 vector exactly one primary fixture mapping. Removed duplicate SP-076 and SP-118..121 rows already represented by their primary fixture ranges; separated SP-119 (G6-M06), SP-120 (G6-IDENTITY), SP-122 (G6-CANDIDATE), SP-123..126 (G6-IDENTITY), SP-127/SP-129..130 (G6-RETENTION), and SP-076 (G6-SNAPSHOT). Removed SP-122/SP-127 from G6-AUDIT and SP-124/SP-129 from G6-SNAPSHOT secondary mappings. Cross-module assertions remain in the vector definitions.
+- Range-expansion audit verified 144/144 IDs appear exactly once, with zero duplicate or missing IDs.
+- Documentation-only; no source/tests/Cargo/runtime changes. All vectors remain proposed/unexecuted. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Same-model/no-second-agent limitation disclosed.
+
+
+## 2026-12-26 SP-068 unique committed-weight oracle correction
+
+- Re-read the current `main` implementation in `src/plasticity/coordinator.rs`: `PlasticityStepReport.committed_weight_updates` is assigned `final_weights.len()`, the number of unique SynapseIds in the final sparse overlay.
+- SP-068's five ordered drafts touch S0, S1, S2, S3, S0; therefore the report's exact `committed_weight_updates` is **4**, not 5. The full `appended_events` list still contains all five records, and FIFO retention remains seq5..7 with four drops.
+- Canonical Fixtures §6B/SP-068 and Reference Vectors SP-068 now state the exact count and its source-grounded derivation. This is an oracle precision correction only; no policy, implementation, tests, Cargo or runtime behavior changed. The fixture remains proposed/unexecuted.
+- PV-45 remains OPEN; PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Same-model/no-second-agent limitation remains disclosed.
+
+
+## 2026-12-26 traceability classification correction
+
+- Narrowed NFR-005 to persistence, serialization/replay, arithmetic portability and explicit cross-platform digest vectors; removed SP-071/SP-072 stress/resource sampling and SP-115 operation-count workload from portability evidence.
+- Narrowed NFR-008 to vectors that actually assert deterministic replay/bytes/digest provenance. Removed unrelated budget, arithmetic, stress-workload and policy-boundary vectors; added SP-055 restore-copy replay, SP-095 deterministic audit trace, SP-114 store recovery digests, SP-122 evidence-record/set digests, SP-127 retention digest and SP-137 digest completeness.
+- Split stress workload classification from replay: SP-071..072/SP-077/SP-115 are workload/resource/allocator vectors; SP-078 remains the 20-run cross-platform replay vector. Canonical digest family index now includes the actual record/set/retention digest vectors.
+- Documentation-only classification correction; no source/tests/Cargo/runtime changes. Planning Gate remains BLOCKED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN. Same-model/no-second-agent limitation remains disclosed.
+
+PV-47/PV-50 encode-lifetime refinement: SNP-ALLOC-017 requires the working-set charge to include caller-owned live graph/allocator/LIF/M06 structures and source-owned strings that coexist with newly materialized snapshot DTO collections and copied DTO strings. Do not treat the encode formula as incremental allocation-only accounting; admission must precede the first DTO clone. This remains a proposed, unexecuted oracle pending v4 implementation.
+
+
+PV-47 encode-string refinement: SNP-ALLOC-018 separates decode and encode string inventories. Decode counts the decoded schema-owned String set once. Encode counts still-live heap-owned source Strings and separately materialized DTO copies; `CoreConfig.instance_name` therefore contributes two allocations; test names must satisfy its 1–64 UTF-8-byte, non-empty, non-whitespace validation. Static model descriptor literals contribute only their owned DTO copies. Do not reuse decode string totals for encode. This oracle is proposed and unexecuted.
+
+
+PV-47 encode source-capacity refinement: SNP-ALLOC-019 requires charging source-owned Strings by actual retained capacity, not UTF-8 length. `CoreConfig::new` accepts `impl Into<String>` and stores the incoming String without normalizing spare capacity; identical short names can therefore retain different source allocations. DTO-owned copies remain charged by UTF-8 bytes only if their construction helper guarantees capacity equal to length and a fixture verifies it. This oracle is proposed and unexecuted.
+
+The source-capacity charge is not implementable through the current `CoreConfig::instance_name() -> &str` accessor alone. Before PV-47 can close, the accepted implementation must add a crate-private capacity accessor or normalize the stored representation at construction so source capacity is bounded by validated content length; this remains unimplemented while the Planning Gate is blocked.
+
+PV-47 M06 event-log capacity refinement: SNP-ALLOC-020 requires charging the caller-owned `LearningEventLog`'s actual retained `VecDeque` spare slots (`capacity - len`) at the proposed 256 B per slot while the DTO event vector is materialized. The public `LearningEventLog::capacity()` reports configured logical capacity, not backing storage capacity; the encoder needs a crate-private storage-capacity accessor or a proven canonical representation. This remains a proposed, unexecuted dependency.
+
+PV-47 source-vector capacity refinement: SNP-ALLOC-021/022 cover caller-owned M06 homeostasis population, graph allocator slot/free-list vectors and per-delivery pending-event vectors whose retained capacities can exceed their logical lengths. Encode admission must charge actual spare slots at 128 B or 256 B according to the existing entry family, without double-counting live entries; expose actual capacities or canonicalize the source representation. The current code does not provide all required capacity observability, so these oracles remain proposed/unexecuted.
+
+PV-47 allocator restore scratch refinement: `SlotAllocator::from_snapshot()` creates a `BTreeSet<u32>` for the allocator currently being restored while its decoded slot/free vectors remain live. Because neuron allocator restoration completes and drops its local set before synapse allocator restoration begins, SNP-ALLOC-023 charges 128 B × `max(neuron_free_list_count, synapse_free_list_count)`, not the sum. This is separate from free-list vector storage already covered by the allocator-slot row; encode constructs neither validation set. This remains proposed/unexecuted pending implementation and allocation sentinel.

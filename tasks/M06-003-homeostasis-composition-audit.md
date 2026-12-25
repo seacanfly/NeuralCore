@@ -6,7 +6,7 @@
 - Created: 2026-12-23 / Updated: 2026-12-24
 - Milestone: M06 — Fixed-Topology Synaptic Plasticity
 - Risk level: R2
-- Status: IMPLEMENTATION IN PROGRESS — PR #70 MERGED; PR #71 OPEN / DRAFT
+- Status: COMPLETE / ACCEPTED / MERGED — PR #71 merged at `a4dbae31ddf7d276bb9df95647b8b63a36be9e03`; final exact-head and post-merge Rust/Docs CI PASS; Repository Backup artifact 17773270655 independently verified and clean-restored. Historical intermediate statuses below are retained for audit.
 - Baseline branch and commit: main @ e5d303795d52d5623cbcbd644ce5d853696114db (PR #71 base)
 - Planning branch: plan/M06-003-design-decisions-mainbase (PR #70 merged); implementation branch: feature/M06-003-homeostasis-composition (PR #71).
 - PR #66: merged at fdfe3121d3de030ca379edf562bb4ad24ecc3079 (initial M06-003 planning baseline).
@@ -145,7 +145,7 @@ The Owner can run the exact commands in docs/verification/M06-003-homeostasis-co
 - Implementation acceptance vectors and full benchmark matrix: PASS at tested head `5bb4db56893bf9e4fd9e888f57c949491f844502`.
 - Implementation self-audit: `docs/gates/M06-003_IMPLEMENTATION_SELF_AUDIT_2026-12-24.md` (no blocking defect found; NOT independent).
 - Implementation Verifier: PASS WITH DISCLOSED SAME-MODEL / NO-SECOND-AGENT LIMITATION in `docs/gates/M06-003_IMPLEMENTATION_VERIFIER_REVIEW_2026-12-24.md`, following the accepted M06-002 / M05-004 precedent.
-- Implementation Gate: ACCEPTED WITH THE SAME DISCLOSED LIMITATION in `docs/gates/M06-003_IMPLEMENTATION_GATE_REVIEW_2026-12-24.md`. PR #71 remains Draft pending final exact-head CI after the decision-document commits.
+- Implementation Gate: ACCEPTED WITH THE SAME DISCLOSED LIMITATION in `docs/gates/M06-003_IMPLEMENTATION_GATE_REVIEW_2026-12-24.md`. Historical pre-merge checkpoint: PR #71 remained Draft until final exact-head CI passed; superseded by the COMPLETE / ACCEPTED / MERGED status at the top of this brief.
 - Production code: homeostasis, bounded FIFO event log, sparse transactional coordinator overlay, four modes, engine/coordinator snapshots, SnapshotCodec v3 and explicit v1→v2→v3 migration are implemented on PR #71.
 - HC-001..039: all 39 canonical test names are present across the homeostasis, event-log, coordinator and snapshot modules; exact-head workspace tests pass on Ubuntu (299/0) and Windows (297/0).
 - Exact-head CI: Rust #51446283752 PASS on Ubuntu/Windows; Documentation #51446283553 PASS on Ubuntu/Windows; exact commit `edc60cebab7384970e5471d257e8a75533195f56`.
