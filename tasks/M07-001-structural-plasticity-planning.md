@@ -422,3 +422,6 @@ The unique planning checkpoint is workstreams/M07-001.md. On interruption, re-fe
 - Documentation-only classification correction; no source/tests/Cargo/runtime changes. Planning Gate remains BLOCKED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN. Same-model/no-second-agent limitation remains disclosed.
 
 PV-47/PV-50 encode-lifetime refinement: SNP-ALLOC-017 requires the working-set charge to include caller-owned live graph/allocator/LIF/M06 structures and source-owned strings that coexist with newly materialized snapshot DTO collections and copied DTO strings. Do not treat the encode formula as incremental allocation-only accounting; admission must precede the first DTO clone. This remains a proposed, unexecuted oracle pending v4 implementation.
+
+
+PV-47 encode-string refinement: SNP-ALLOC-018 separates decode and encode string inventories. Decode counts the decoded schema-owned String set once. Encode counts still-live heap-owned source Strings and separately materialized DTO copies; `CoreConfig.instance_name` therefore contributes two allocations, while static model descriptor literals contribute only their owned DTO copies. Do not reuse decode string totals for encode. This oracle is proposed and unexecuted.
