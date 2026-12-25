@@ -49,16 +49,17 @@
 | Vector range | Family | Primary future test module |
 |---|---|---|
 | SP-001..006, SP-112 | Configuration and capacity validation | `structural_config_vectors` |
-| SP-007..018, SP-103..106 | Evidence, qualification, provenance and score | `structural_evidence_vectors` |
+| SP-007..018, SP-103..106, SP-122, SP-131, SP-136 | Evidence, qualification, provenance and score | `structural_evidence_vectors` |
 | SP-019..026 | Fixed-population, region, degree and global budgets | `structural_budget_vectors` |
-| SP-027..036, SP-107..109, SP-118, SP-121, SP-129..130, SP-136, SP-139 | Retention, grace, protection, cooldown and prune ordering | `structural_pruning_vectors` |
-| SP-037..052 | Atomic graph batch, pending events and generation-safe IDs | `structural_transaction_vectors` |
+| SP-027..036, SP-107..109, SP-118, SP-121, SP-129..130, SP-139 | Retention, grace, protection, cooldown and prune ordering | `structural_pruning_vectors` |
+| SP-037..052, SP-089..090, SP-140, SP-143..144 | Atomic graph batch, boundary pairing, pending events and generation-safe IDs | `structural_transaction_vectors` |
 | SP-053..060, SP-087..088, SP-113..114 | Snapshot v4, preflight and durable recovery | `structural_snapshot_vectors` |
-| SP-061..070, SP-095, SP-122, SP-127, SP-132, SP-137, SP-140..144 | Structural event log, counters and export | `structural_audit_vectors` |
-| SP-071..078, SP-115..116, SP-134..135 | Stress, deterministic replay and false-connection controls | `structural_stress_vectors` |
+| SP-061..070, SP-095, SP-122, SP-127, SP-132, SP-137 | Structural event log, counters and export | `structural_audit_vectors` |
+| SP-071..078, SP-115..116, SP-134 | Stress, deterministic replay and false-connection controls | `structural_stress_vectors` |
+| SP-067..070, SP-078, SP-088..095, SP-103..106, SP-109, SP-115, SP-123..127, SP-135 | Canonical byte schema, digest families and deterministic replay | `structural_canonical_digest` |
 | SP-079..082, SP-098..100, SP-110..112, SP-120, SP-123..126, SP-133 | Region/topology/identity/revision policy | `structural_identity_policy_vectors` |
 | SP-083..086, SP-091..094, SP-117, SP-119, SP-128, SP-141..144 | M06 trace reconciliation, continuations and staged commit | `structural_m06_integration_vectors` |
-| SP-096..097, SP-102..109, SP-118, SP-121, SP-129..131, SP-136, SP-138..139 | Proposal bounds, fixed-point arithmetic and retention cadence | `structural_arithmetic_vectors` |
+| SP-096..097, SP-102..109, SP-118, SP-121, SP-129..131, SP-138..139 | Proposal bounds, fixed-point arithmetic and retention cadence | `structural_arithmetic_vectors` |
 | SP-089..090, SP-119, SP-132 | One-pass event cancellation and revision semantics | `structural_batch_complexity_vectors` |
 | SP-101 | Sparse candidate generation | `structural_sparse_work_vectors` |
 
