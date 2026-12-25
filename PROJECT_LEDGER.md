@@ -420,3 +420,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 
 - Added explicit FR-006 ownership for self-loop/directed-cycle policy and bounded traversal (SP-075/081/082/099), plus SynapseProposal weight/delay bounds and active M06 interval compatibility (SP-096..102/128). These were the only three IDs absent from clause-level ownership despite appearing in broad and test-family mappings.
 - Static range expansion now confirms 144/144 coverage in broad requirement mapping, clause-level ownership mapping and future test-family mapping. This is mapping completeness only, not semantic or implementation verification. Workstream §70 records the result. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; vectors PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. No source/tests/Cargo/runtime changes; no implementation or merge.
+
+## 2026-12-26 PV-47/PV-50 encode source/DTO overlap refinement
+
+- Read-only `main` source audit confirmed that graph snapshot vectors/allocator snapshots, LIF model records/copied descriptor strings and M06 snapshot state are materialized while the caller-owned graph, allocator, LIF and coordinator state remain live.
+- Clarified ADR-024 §19 that encode charge is total simultaneous working-set accounting, not incremental allocation-only accounting; per-entry/string terms must cover source-plus-DTO overlap exactly once and admission precedes DTO cloning.
+- Added canonical SNP-ALLOC-017 and linked it from benchmark/task docs. It is proposed and unexecuted. No source/tests/Cargo/runtime changes.
+- PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
