@@ -191,14 +191,14 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-076 | Independent snapshot-array preflight boundaries | Exact-L entries pass; L+1 rejects before typed collection allocation |
 | SP-077 | Repeated allocator churn and generation safety | Each reuse increments generation; previous handles become stale; baseline IDs remain unchanged |
 | SP-078 | Twenty-run full stress replay and platform equality | All family bytes/digests match across 20 runs and Ubuntu/Windows; timing/RSS remain informational |
-| SP-079 | Region mapping covers all live neurons exactly once | Accepted when global/per-region caps pass |
+| SP-079 | Fixed-population budget equality and invalid boundaries | Exact G6 equality limits; degree-under-limit control adds N0→N1 so N0 out-degree2 exceeds configured cap1 while all other budgets pass |
 | SP-080 | Stale or incomplete region map / external neuron mutation | Structural update rejected until a new policy map is installed |
 | SP-081 | Self-loop under default policy and RejectSelfLoops | Exact N0→N0 formation records; A quota raised from4 to5 so default-allowed self-loop commits, while explicit RejectSelfLoops denies atomically |
 | SP-082 | Directed cycle under default policy and RejectNewCycles | Exact five-node cycle-forming N4→N0 records/proposal and regional budget; Allow commits, RejectNewCycles denies at BFS visit5 |
-| SP-083 | Prune one of several traced synapses | Only removed SynapseId trace is removed |
+| SP-083 | Initialized STDP trace prune, slot reuse and preservation | Prune S1 and add N0→N5; both cross-region, slot1 generation2 reused; traces S0/S2/S3 preserved |
 | SP-084 | Add edge with slot reuse | New generation receives independent zero trace; old trace never aliases |
 | SP-085 | Active activation continuation during structural boundary | Typed retryable rejection; no mutation |
-| SP-086 | M06 weight events and M07 structural events in same step | Separate counts/reasons; no duplicate weight records |
+| SP-086 | M06 weight aggregation is separate from M07 structural audit | Exact G6 S0 prune/N0→N5 growth with SP-067 six-event report and SP-068-style FIFO history; M07 audit excludes M06 events |
 | SP-087 | v4 payload exceeds any candidate/evidence/per-candidate/retention/cooldown/region/event ceiling | Preflight rejects before typed allocation; 512 MiB payload cap remains authoritative |
 | SP-088 | v3→v4 migration followed by clean restore | Migration chain and graph state preserved |
 | SP-089 | Multi-edge prune with pending events | One pending-queue traversal for the complete removed-ID set |
@@ -206,7 +206,7 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-091 | Enabled initialized STDP after prune and growth | Trace-ID set equals live synapse-ID set |
 | SP-092 | Disabled then re-enabled STDP around topology changes | Empty/uninitialized semantics and deterministic initialization preserved |
 | SP-093 | Candidate state replayed against another graph with coincident IDs | Graph identity mismatch rejected |
-| SP-094 | Snapshot immediately after growth, before next STDP call | New zero trace at last_processed_step; restore succeeds |
+| SP-094 | Immediate post-growth snapshot with initialized STDP | N0→N5 growth-only snapshot with explicit A/B incident quotas5/5; slot4 generation1 and five matching traces |
 | SP-095 | Full NFR-007 structural audit trace | All provenance/revision/sequence/step/ID/reason/cancellation fields complete and deterministic |
 | SP-096 | Qualified candidate without SynapseProposal, or conflicting proposal for same pair | Exact three-record MissingSynapseProposal case plus one-record pending proposal seed, conflicting Some(Q) rejection and identical Some(P) continuation control |
 | SP-097 | Pruning weights do not sum to 65,536, prune threshold >= keep threshold, or grace_windows < 2 | Configuration rejected |
@@ -231,8 +231,8 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-116 | Labelled false-connection confusion matrix | 1,000 qualified positive candidates and 1,000 repeated-association-only negatives; expected TP=1,000, FN=0, FP=0, TN=1,000; FPR=0/1,000 and FDP=0/1,000 |
 | SP-117 | Staged M06 reconciliation failure boundary | Failure before graph commit discards staged trace map; success installs removed/new zero traces after one graph commit; historical M06 event log and Hebbian/Homeostasis state remain byte/semantically unchanged |
 | SP-118 | Post-prune cooldown exact expiry boundary | Step50/100 low-retention records prune S0 at100; cooldown blocks N0→N3 through199, CandidateRejected(CooldownActive), then fresh evidence regrows at200 with slot0 generation2 |
-| SP-119 | M06 report/coordinator pairing | None/None and Some/Some same-step/same-mode are the only valid pairings. Some/None returns the required-report error; None/Some returns UnexpectedPlasticityReport; paired wrong step/mode returns its typed mismatch. Pair-presence errors precede metadata checks and all failures preserve entry graph/M06/M07/audit state |
-| SP-120 | Region-map replacement lifecycle | At safe boundary, policy 7→8 and a complete exact replacement map atomically install; candidates/cooldowns clear, retention reseeds exactly once per live synapse at current step, historical audit/counters/sequence and graph revisions remain unchanged. Test same/lower version, missing/duplicate/stale IDs, quota-key mismatch and active continuation; every rejection preserves old state. Not a recovery path after topology mismatch |
+| SP-119 | M06 coordinator and step report are an inseparable pair | Exact N0→N5 formation records with A/B quotas5/5; tests None/None, Some/Some, missing/unexpected report and metadata precedence |
+| SP-120 | RegionMap replacement is an explicit atomic policy transition | Version7 map swaps N2/N3 into A={N0,N1,N3}, B={N2,N4,N5}; preserves configured 3/3 region ceilings |
 | SP-121 | Positive-feedback protection expiry boundary | evaluation_window=1; predictive utility at100 protects through600 inclusive; consecutive low windows at600/601 prune only at601 |
 | SP-122 | Per-episode evidence provenance audit | Three canonical accepted records (provider/episode 1/7,1/8,2/7) each emit EvidenceAccepted with its own M07-EVIDENCE-v1 digest; CandidateAccepted and SynapseCreated carry the same M07-EVIDENCE-SET-v1 digest over the complete sorted records. Permuted input is byte-identical; malformed/later-stage failure emits no partial audit or sequence advance |
 | SP-123 | Topology and mutation revision separation | One mixed structural batch advances mutation_revision and topology_revision exactly once each; ordinary weight/parameter/scheduling/delivery changes advance mutation_revision only; each ordinary neuron/synapse add/remove advances topology_revision once; no-op M07 boundary advances neither. External topology change invalidates bound engine; non-topology change does not |

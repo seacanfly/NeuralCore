@@ -308,3 +308,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Exact predecessor head `60bedb3643ac9e94e19dcc14a292b6679ce1b53f`: Documentation CI #51846552488 and Rust CI #51846552511 both SUCCESS on Ubuntu and Windows; no failed steps.
 - Tightened SP-118/121/127/129/138/139: aligned evaluation boundaries/minimum age/grace windows with the exact test steps; pinned cooldown prune/rejection/expiry/regrowth at100/199/200; defined deterministic one-million-entry cooldown keys; and added incoming-candidate self-eviction coverage.
 - Documentation-only; no source/tests/Cargo/runtime changes. PR #73 remains OPEN / DRAFT / unmerged; main unchanged. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Fresh exact-head CI required.
+
+
+### M07-001 graph-budget and M06 fixture reconciliation — 2026-12-26
+
+- Exact predecessor head `164b8892d648ac442839e2ab50fa05bc0b894786`: Documentation CI #51847148436 and Rust CI #51847148445 both SUCCESS on Ubuntu and Windows, no failed steps.
+- Corrected SP-079/083/084/086/094/096/119/120 for measured degree, live M06 SynapseIds, regional incident quota headroom, exact replacement RegionMap populations, and proposal/report continuation inputs.
+- Documentation-only; no source/tests/Cargo/runtime changes. PR #73 remains OPEN / DRAFT / unmerged; main unchanged. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Fresh exact-head CI required.
