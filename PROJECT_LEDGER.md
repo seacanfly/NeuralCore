@@ -366,3 +366,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Cross-checking the 144-row reference index against Canonical Fixtures §11 / ADR-024 §20 found that SP-001..SP-006 summary labels had drifted from their exact fixture groupings. Corrected the index: SP-001 corroboration counts; SP-002 confidence/formation threshold; SP-003 windows/decay/TTL; SP-004 candidate/evidence capacities; SP-005 pruning equations/hysteresis; SP-006 topology/budget validation (including the valid CyclePolicy::Allow control).
 - This demonstrates that 144/144 ID coverage and unique ownership are insufficient by themselves; PV-45 now explicitly includes semantic summary-row ↔ fixture correspondence. Workstream §62 records the correction.
 - Documentation-only; no source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+### M07-001 PV-45 SP-007..SP-052 detailed oracle cross-check — 2026-12-26
+
+- Compared the reference rows with Canonical Fixtures §§12–16 and ADR-024: evidence idempotency/conflict and corroboration; window/TTL and overflow boundaries; candidate-capacity ordering; fixed-population and degree/global/regional budgets; pruning hysteresis/protection/cooldown/tie-breaks; atomic batches, pending-event cancellation and allocator generations.
+- No summary-row/fixture mismatch found in this slice. Verified SP-018 evicts the minimum ordered tuple (N0→N5) as specified; SP-047 deliberately sorts cancellation output by event ID despite reverse delivery order; the other cited cancellation fixtures use the stated queue order. No new doc correction was needed.
+- Workstream §63 records scope and limitations. This is planning consistency review only; literal digest goldens and runtime execution remain open. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. No source/tests/Cargo/runtime changes; no implementation or merge.
