@@ -179,7 +179,7 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-064 | Event sequence at u64::MAX | SequenceOverflow before any audit or topology mutation |
 | SP-065 | Drop-counter overflow reachability | Prove unreachable for valid audit state; SequenceOverflow occurs first |
 | SP-066 | M06 current-step event aggregation | Potentiation/depression counts use appended_events only; no duplicate M07 audit entries |
-| SP-067 | M06 PlasticityStepReport contains potentiation/depression | Counts copied to M07 report by reason, no duplicate events |
+| SP-067 | M06 PlasticityStepReport contains potentiation/depression | G6-M06-COMBINED §6A: six rule events across four unique committed SynapseIds; counts copied from appended_events, no duplicate M07 events |
 | SP-068 | M06 bounded FIFO evicts old events | M07 does not infer cumulative counts from lossy log |
 | SP-069 | Structural event serialization | Exact event-kind/reason/Option matrix, field widths/order, prune-only cancellation count, contiguous audit suffix and deterministic serde/wire round-trip |
 | SP-070 | Export and replay structural audit | Stable event ordering and digest |
@@ -198,7 +198,7 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-083 | Initialized STDP trace prune, slot reuse and preservation | Prune S1 and add N0→N5; both cross-region, slot1 generation2 reused; traces S0/S2/S3 preserved |
 | SP-084 | Add edge with slot reuse | New generation receives independent zero trace; old trace never aliases |
 | SP-085 | Active activation continuation during structural boundary | Typed retryable rejection; no mutation |
-| SP-086 | M06 weight aggregation is separate from M07 structural audit | Exact G6 S0 prune/N0→N5 growth with SP-067 six-event report and SP-068-style FIFO history; M07 audit excludes M06 events |
+| SP-086 | M06 weight aggregation is separate from M07 structural audit | G6-M06-COMBINED §6A: exact Combined report/FIFO state; eight M07 audit events in ADR cross-kind order; topology reconcile preserves non-STDP state |
 | SP-087 | v4 payload exceeds any candidate/evidence/per-candidate/retention/cooldown/region/event ceiling | Preflight rejects before typed allocation; 512 MiB payload cap remains authoritative |
 | SP-088 | v3→v4 migration followed by clean restore | Migration chain and graph state preserved |
 | SP-089 | Multi-edge prune with pending events | One pending-queue traversal for the complete removed-ID set |
@@ -286,7 +286,7 @@ The canonical input/state/action oracles are in M07-001-canonical-fixtures.md §
 Canonical inputs and state oracles are in M07-001-canonical-fixtures.md §18. SP-061 pins cross-kind event sequence; SP-062 pins all explicit numeric reason/event codes; SP-063 pins FIFO eviction only after whole-batch capacity admission and atomic rejection when the batch exceeds capacity; SP-064 pins sequence overflow; SP-065 proves dropped-counter overflow unreachable under the valid snapshot invariant; SP-066 pins M06 report aggregation from current-step appended events only. These remain proposed, not executable tests.
 
 
-SP-067..SP-070 now have exact proposed fixture/action/result/state coverage in canonical-fixtures.md §19. SP-069's event-kind/reason/Option matrix and contiguous retained-audit suffix are aligned across ADR-024, canonical fixtures and benchmark import validation. M06 FIFO behavior is source-grounded; M07 event wire/serde and audit export/replay remain proposed until implementation.
+SP-067..SP-070 now have exact proposed fixture/action/result/state coverage in canonical-fixtures.md §19; SP-067's Combined report now has a distinct source-grounded G6-M06-COMBINED fixture, and SP-086's report/audit pairing uses the same exact state. SP-069's event-kind/reason/Option matrix and contiguous retained-audit suffix are aligned across ADR-024, canonical fixtures and benchmark import validation. M06 FIFO behavior is source-grounded; M07 event wire/serde and audit export/replay remain proposed until implementation.
 
 
 ## Exact G1000 stress, classification, cycle and snapshot oracle status — SP-071..SP-078
