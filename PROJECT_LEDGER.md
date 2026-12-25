@@ -251,3 +251,11 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Third verifier review is recorded but is same-model, not independent. PV-45, PV-47 and PV-50 remain OPEN; PV-48/PV-49 are documentary corrections only; PV-16..PV-46 still need consolidated disposition.
 - ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. No implementation or merge authorized. M06-003 MB-001..009 full benchmark matrix is not claimed as run by these CI checks.
 - Durable checkpoint: `workstreams/M07-001.md`, §44. This is a status synchronization only; any future documentation commit requires new exact-head Documentation and Rust CI.
+
+
+### M07-001 PV-45 ownership correction — 2026-12-25
+
+- Corrected test-family ownership for SP-135, SP-136 and SP-140..SP-144 in the reference-vector inventory and requirement traceability matrix.
+- SP-135 is canonical digest/determinism, not stress; SP-136 is candidate evidence, not pruning; boundary/transaction vectors are assigned to transaction/M06 integration modules rather than audit as their sole owner.
+- This does not close PV-45 or change vector semantics. Full per-vector oracle review and implementation-generated digest goldens remain outstanding; no M07 implementation authorized.
+- Previous exact head `ac6c2e49d64d4c893bb9451fa9c4c8a21ab69e9b` passed Documentation CI and Rust CI on Ubuntu/Windows. New correction head requires fresh exact-head CI.
