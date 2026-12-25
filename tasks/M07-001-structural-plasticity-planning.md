@@ -336,3 +336,10 @@ The unique planning checkpoint is workstreams/M07-001.md. On interruption, re-fe
 - ADR-024 §19 now requires sequential slot validation: decode one slot, discard its restored network, keep only bounded generation/validity metadata, then validate the other; after selection, reread and decode only the winner. The store recovery charge is max(per-slot decode charge) plus bounded metadata. SNP-ALLOC-012 pins this and fallback behavior.
 - The Store migration path must avoid the redundant source clone and apply the per-edge borrowed-input/intermediate/output formula from SNP-ALLOC-011. Current main does not satisfy these proposed lifetime requirements.
 - PV-47/PV-50 remain OPEN; no source/tests/Cargo/runtime changes. This is documentary planning only and does not authorize implementation before Planning Gate acceptance.
+
+
+## 2026-12-25 migration output-validation lifetime audit — PV-47/PV-50
+
+- The migration loop retains the input `network` while calling `validate_migration_output()` after producing the next edge bytes. That helper decodes the output into a second `RestoredNetwork` before the input binding leaves scope. Thus even after removing the duplicate v1→v2 helper decode, the current loop can still overlap the input and output decoded states.
+- ADR-024 §19 now requires the input decoded state to be released after encoding and before output validation. Added SNP-ALLOC-014 to instrument the full edge lifetime, including the output-validation decode. The source pre-validation decode must likewise be dropped before edge processing.
+- Current main remains unchanged and does not satisfy this one-live-restored-state contract. PV-47/PV-50 remain OPEN; PV-45 remains OPEN; Planning Gate remains BLOCKED. No source, tests, Cargo or runtime changes.
