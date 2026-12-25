@@ -700,7 +700,7 @@ Expected: at step600, age=500 is still protected because the interval is inclusi
 Use one candidate N0→N5 with exactly three accepted formation records in canonical order:
 - (provider=1, episode=7, kind=RepeatedAssociation, raw=32768, confidence=10000bp)
 - (provider=1, episode=8, kind=RepeatedAssociation, raw=32768, confidence=10000bp)
-- (provider=2, episode=7, kind=PredictiveImprovement, raw=65536, confidence=10000bp)
+- (provider=2, episode=7, kind=PredictiveImprovement, raw=65536, confidence=10000bp, proposal=Some(Excitatory, initial_weight_na=0.5f64, delay_steps=10)); the first two records have proposal=None
 
 Expected on success: emit exactly three EvidenceAccepted events, one per record, each carrying its own provider, episode, source, target and M07-EVIDENCE-v1 record digest. Then emit CandidateAccepted and SynapseCreated; both carry the identical M07-EVIDENCE-SET-v1 digest computed from all three canonical sorted records, and SynapseCreated also carries the committed SynapseId. The digest is calculated over the complete sorted formation-evidence set, not only the threshold-crossing record, not a concatenation of per-record digest hex strings, and not retention records. Event ordering follows ADR-024's cross-kind order. Reordering caller input to the same canonical records yields byte-identical event payloads/digests. A malformed record or any later fallible stage failure rejects the boundary atomically: no EvidenceAccepted/CandidateAccepted/SynapseCreated events, no sequence advancement, and no graph/candidate/retention change. A valid below-min-confidence record follows the separate EvidenceRejected event contract and is not counted as accepted evidence.
 
