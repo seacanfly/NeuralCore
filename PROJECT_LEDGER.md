@@ -336,3 +336,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Exact predecessor head `f9f93360e54e47d3b5a9e0ee89579548d9bbec1f`: Documentation CI #51850963332 and Rust CI #51850963307 SUCCESS on Ubuntu and Windows; all Rust steps completed without failures.
 - Canonical Fixtures §1 mapping normalized to one primary fixture per vector. Range expansion verified SP-001..SP-144 exactly once, zero duplicate or missing mappings. SP-119 G6-M06; SP-120/SP-123..126 G6-IDENTITY; SP-122 G6-CANDIDATE; SP-127/SP-129..130 G6-RETENTION; SP-076 G6-SNAPSHOT. Cross-module side-effect assertions remain in vector definitions.
 - Documentation-only; PR #73 remains OPEN / DRAFT / unmerged; main unchanged. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN. Same-model/no-second-agent limitation disclosed.
+
+
+### M07-001 SP-068 unique committed-weight oracle correction — 2026-12-26
+
+- Current `main` source `src/plasticity/coordinator.rs` assigns `committed_weight_updates=final_weights.len()`, the number of unique SynapseIds in the final sparse overlay.
+- Corrected SP-068: five current-step event drafts touch S0 twice and S1/S2/S3 once, so exact `committed_weight_updates=4`. The full report still contains all five appended events; the capacity-3 historical FIFO retains seq5..7 and drops four records.
+- Canonical Fixtures §6B/SP-068, Reference Vectors SP-068, Task Brief and Workstream §56 synchronized. Documentation-only; no source/tests/Cargo/runtime changes. PR #73 remains OPEN / DRAFT / unmerged; main unchanged. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Same-model/no-second-agent limitation disclosed. Fresh exact-head Documentation and Rust CI required.

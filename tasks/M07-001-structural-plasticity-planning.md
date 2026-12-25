@@ -404,3 +404,11 @@ The unique planning checkpoint is workstreams/M07-001.md. On interruption, re-fe
 - Canonical Fixtures §1 now gives each SP-001..SP-144 vector exactly one primary fixture mapping. Removed duplicate SP-076 and SP-118..121 rows already represented by their primary fixture ranges; separated SP-119 (G6-M06), SP-120 (G6-IDENTITY), SP-122 (G6-CANDIDATE), SP-123..126 (G6-IDENTITY), SP-127/SP-129..130 (G6-RETENTION), and SP-076 (G6-SNAPSHOT). Removed SP-122/SP-127 from G6-AUDIT and SP-124/SP-129 from G6-SNAPSHOT secondary mappings. Cross-module assertions remain in the vector definitions.
 - Range-expansion audit verified 144/144 IDs appear exactly once, with zero duplicate or missing IDs.
 - Documentation-only; no source/tests/Cargo/runtime changes. All vectors remain proposed/unexecuted. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Same-model/no-second-agent limitation disclosed.
+
+
+## 2026-12-26 SP-068 unique committed-weight oracle correction
+
+- Re-read the current `main` implementation in `src/plasticity/coordinator.rs`: `PlasticityStepReport.committed_weight_updates` is assigned `final_weights.len()`, the number of unique SynapseIds in the final sparse overlay.
+- SP-068's five ordered drafts touch S0, S1, S2, S3, S0; therefore the report's exact `committed_weight_updates` is **4**, not 5. The full `appended_events` list still contains all five records, and FIFO retention remains seq5..7 with four drops.
+- Canonical Fixtures §6B/SP-068 and Reference Vectors SP-068 now state the exact count and its source-grounded derivation. This is an oracle precision correction only; no policy, implementation, tests, Cargo or runtime behavior changed. The fixture remains proposed/unexecuted.
+- PV-45 remains OPEN; PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Same-model/no-second-agent limitation remains disclosed.

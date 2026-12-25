@@ -181,7 +181,7 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-065 | Drop-counter overflow reachability | Prove unreachable for valid audit state; SequenceOverflow occurs first |
 | SP-066 | M06 current-step event aggregation | Potentiation/depression counts use appended_events only; no duplicate M07 audit entries |
 | SP-067 | M06 PlasticityStepReport contains potentiation/depression | G6-M06-COMBINED §6A: six rule events across four unique committed SynapseIds; counts copied from appended_events, no duplicate M07 events |
-| SP-068 | M06 bounded FIFO evicts old events | M07 does not infer cumulative counts from lossy log |
+| SP-068 | M06 bounded FIFO evicts old events; five event drafts touch four unique synapses, so `committed_weight_updates=4` | M07 counts all five current-step events (3 potentiation/2 depression), not the three retained FIFO records |
 | SP-069 | Structural event serialization | Exact event-kind/reason/Option matrix, field widths/order, prune-only cancellation count, contiguous audit suffix and deterministic serde/wire round-trip |
 | SP-070 | Export and replay structural audit | Stable event ordering and digest |
 | SP-071 | 100,000 committed topology operations under fixed budgets | All operations complete; caps never exceeded |
