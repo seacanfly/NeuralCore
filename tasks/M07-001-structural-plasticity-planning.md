@@ -412,3 +412,11 @@ The unique planning checkpoint is workstreams/M07-001.md. On interruption, re-fe
 - SP-068's five ordered drafts touch S0, S1, S2, S3, S0; therefore the report's exact `committed_weight_updates` is **4**, not 5. The full `appended_events` list still contains all five records, and FIFO retention remains seq5..7 with four drops.
 - Canonical Fixtures §6B/SP-068 and Reference Vectors SP-068 now state the exact count and its source-grounded derivation. This is an oracle precision correction only; no policy, implementation, tests, Cargo or runtime behavior changed. The fixture remains proposed/unexecuted.
 - PV-45 remains OPEN; PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Same-model/no-second-agent limitation remains disclosed.
+
+
+## 2026-12-26 traceability classification correction
+
+- Narrowed NFR-005 to persistence, serialization/replay, arithmetic portability and explicit cross-platform digest vectors; removed SP-071/SP-072 stress/resource sampling and SP-115 operation-count workload from portability evidence.
+- Narrowed NFR-008 to vectors that actually assert deterministic replay/bytes/digest provenance. Removed unrelated budget, arithmetic, stress-workload and policy-boundary vectors; added SP-055 restore-copy replay, SP-095 deterministic audit trace, SP-114 store recovery digests, SP-122 evidence-record/set digests, SP-127 retention digest and SP-137 digest completeness.
+- Split stress workload classification from replay: SP-071..072/SP-077/SP-115 are workload/resource/allocator vectors; SP-078 remains the 20-run cross-platform replay vector. Canonical digest family index now includes the actual record/set/retention digest vectors.
+- Documentation-only classification correction; no source/tests/Cargo/runtime changes. Planning Gate remains BLOCKED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN. Same-model/no-second-agent limitation remains disclosed.

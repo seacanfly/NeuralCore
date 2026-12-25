@@ -343,3 +343,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Current `main` source `src/plasticity/coordinator.rs` assigns `committed_weight_updates=final_weights.len()`, the number of unique SynapseIds in the final sparse overlay.
 - Corrected SP-068: five current-step event drafts touch S0 twice and S1/S2/S3 once, so exact `committed_weight_updates=4`. The full report still contains all five appended events; the capacity-3 historical FIFO retains seq5..7 and drops four records.
 - Canonical Fixtures §6B/SP-068, Reference Vectors SP-068, Task Brief and Workstream §56 synchronized. Documentation-only; no source/tests/Cargo/runtime changes. PR #73 remains OPEN / DRAFT / unmerged; main unchanged. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Same-model/no-second-agent limitation disclosed. Fresh exact-head Documentation and Rust CI required.
+
+
+### M07-001 traceability taxonomy correction — 2026-12-26
+
+- Corrected NFR-005/NFR-008 vector mapping to avoid treating stress/resource tests as portability or deterministic-hash evidence. SP-071/SP-072/SP-115 are workload/resource vectors; SP-078 is the 20-run cross-platform replay vector. NFR-008 now points to the actual restore/audit/store replay and record/set/retention digest vectors.
+- Canonical digest family index now lists SP-055, SP-069..070, SP-078, SP-095, SP-114, SP-122, SP-127, SP-135 and SP-137; the stress family separately identifies SP-071..072, SP-077 and SP-115.
+- Documentation-only. PR #73 remains OPEN / DRAFT / unmerged; main unchanged. Planning Gate BLOCKED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; same-model/no-second-agent limitation disclosed. Fresh exact-head CI required.
