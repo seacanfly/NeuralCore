@@ -425,3 +425,6 @@ PV-47/PV-50 encode-lifetime refinement: SNP-ALLOC-017 requires the working-set c
 
 
 PV-47 encode-string refinement: SNP-ALLOC-018 separates decode and encode string inventories. Decode counts the decoded schema-owned String set once. Encode counts still-live heap-owned source Strings and separately materialized DTO copies; `CoreConfig.instance_name` therefore contributes two allocations; test names must satisfy its 1–64 UTF-8-byte, non-empty, non-whitespace validation. Static model descriptor literals contribute only their owned DTO copies. Do not reuse decode string totals for encode. This oracle is proposed and unexecuted.
+
+
+PV-47 encode source-capacity refinement: SNP-ALLOC-019 requires charging source-owned Strings by actual retained capacity, not UTF-8 length. `CoreConfig::new` accepts `impl Into<String>` and stores the incoming String without normalizing spare capacity; identical short names can therefore retain different source allocations. DTO-owned copies remain charged by UTF-8 bytes only if their construction helper guarantees capacity equal to length and a fixture verifies it. This oracle is proposed and unexecuted.
