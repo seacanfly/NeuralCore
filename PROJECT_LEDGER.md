@@ -467,3 +467,12 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Reconciled ADR-024 §19 formula prose with the distinct decode and encode string variables; decode byte/count totals are no longer described as the encode source/DTO inventory.
 - The current `CoreConfig::instance_name() -> &str` accessor cannot expose retained source String capacity. ADR-024 now requires a crate-private capacity accessor or construction-time canonicalization before capacity-based encode admission can be implemented.
 - Recorded in the Task Brief and workstream. No source/tests/Cargo/runtime changes; PV-47 remains OPEN and Planning Gate BLOCKED.
+
+
+
+## 2026-12-26 PV-47 restore scratch and M06 event-log capacity audit
+
+- Read current `main` graph/allocator/STDP/homeostasis/M06 event-log source shapes. Graph restore creates derived maps/indexes/adjacency sets and pending-event ID scratch; allocator restore builds a `seen` BTreeSet from free-list entries while slot/free vectors remain live; STDP restore holds the restored trace map plus a cloned all-synapses Vec and two ID BTreeSets. The ADR's allocator and STDP scratch rows name only some of these families or lack a concrete conservative decomposition, so their sufficiency remains unproven.
+- Found that M06 `LearningEventLog` stores events in a `VecDeque`; its constructor reserves up to 4,096 slots even for an empty log, and the backing allocation can grow beyond the retained event count. Snapshot capture builds a separate event Vec while the source VecDeque remains live. The public capacity getter is the configured logical limit, not actual backing capacity.
+- Added ADR-024 encode term `256 × source_event_log_spare_capacity_slots` based on actual `VecDeque::capacity() - len()`, added proposed SNP-ALLOC-020 for equal event counts/different backing capacities, and synchronized the benchmark and Task Brief. Extended canonical pre-DTO allocation sentinel coverage through SNP-ALLOC-020. The 256 B/slot charge and accessor/canonicalization strategy remain proposed and unverified.
+- Workstream §78 records the detailed source evidence and open questions. No source/tests/Cargo/runtime changes; no tests or proposed allocation fixtures executed. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; no implementation or merge.
