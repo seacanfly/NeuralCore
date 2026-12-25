@@ -285,3 +285,11 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Reconciled Reference Vectors to exact Canonical Fixtures §20 definitions: SP-071 workload, SP-072 continuous invariants, SP-073 labelled classification, SP-074 negative-only control, SP-075 cycle-search cap, SP-076 snapshot preflight, SP-077 allocator churn, SP-078 20-run cross-platform replay.
 - Requirement Traceability no longer misclassifies invariant sampling as replay, classification as growth qualification, or cycle/snapshot/stress cases as false-connection controls. Canonical Fixtures mapping already matched and was left unchanged.
 - Documentation-only; no source/tests/Cargo/runtime changes. PR #73 remains draft/unmerged; main unchanged. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. No implementation authorized. Fresh exact-head CI required.
+
+
+### M07-001 SP-136 score-oracle correction — 2026-12-26
+
+- The previous SP-136 fixture wording incorrectly reused SP-122's adjusted score while overlooking that SP-122 uses 10,000bp confidence; its actual adjusted total is 131,072. SP-136 now has an independent exact input set at 5,000bp confidence.
+- Corrected Canonical Fixtures §1B and SP-136 detail, Reference Vectors SP-136 expected-result row, Task Brief and Workstream §34/§49. The exact terminal case is all-RepeatedAssociation with raw scores +32,768/+32,768/+65,536, confidence 5,000bp and provider/episode keys 1/7, 1/8, 2/7; adjusted total 65,536, zero positive-value episodes, one CandidateRejected(MissingValueEvidence), no graph/allocator/revision mutation. Three +32,768 records are the 49,152 pending control.
+- Documentation-only; no vector IDs, ADR policy, source, tests, Cargo or runtime behavior changed. PR #73 remains OPEN / DRAFT / unmerged; main unchanged. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Same-model/no-second-agent limitation remains disclosed.
+- Exact predecessor head `81976e220e2fefc686308bdcf4032316f6bda8cd`: Documentation CI #51843885981 SUCCESS; Rust CI #51843885743 SUCCESS on Ubuntu and Windows. This new docs-only commit requires fresh exact-head Documentation and Rust CI.
