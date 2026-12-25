@@ -485,3 +485,11 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Generalized ADR-024 encode charge with two source spare-slot totals: 128 B/slot for allocator slot/free-list and M06 homeostasis population vectors; 256 B/slot for graph pending-event vectors and the M06 learning-event VecDeque. Only unused source capacity is charged here; live source/DTO records remain in the existing per-entry rows.
 - Added proposed SNP-ALLOC-021 (homeostasis population capacity) and SNP-ALLOC-022 (allocator/free-list and multi-bucket pending-event capacities), advanced the canonical allocation sentinel through SNP-ALLOC-022, and synchronized benchmark/Task Brief/workstream.
 - Workstream §79 records the source evidence. Charges and accessors/canonicalization remain unverified; no source/tests/Cargo/runtime changes and no proposed fixtures executed. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+
+## 2026-12-26 PV-47 allocator free-list restore scratch
+
+- Source audit of `SlotAllocator::from_snapshot()` found a temporary `BTreeSet<u32>` named `seen`, populated once per free-list entry while decoded slot/free vectors remain live. The allocator-slot row already covers free-list vector storage, but did not explicitly cover this distinct validation set.
+- Added decode/migration-only charge `128 × allocator_free_list_validation_entries`; encode does not build the set. Added SNP-ALLOC-023 and extended the pre-DTO allocation sentinel through SNP-ALLOC-023; synchronized ADR-024, benchmark and Task Brief. Workstream §80 records the evidence.
+- 128 B/entry is a proposed policy rate, not a measured allocator size. No source/tests/Cargo/runtime changes and no fixtures executed. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
