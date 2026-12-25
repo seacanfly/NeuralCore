@@ -452,3 +452,9 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Added proposed SNP-ALLOC-018 for separate encode source String and DTO-copy accounting, corrected its config-name cases to valid 1–64 UTF-8-byte names, and synchronized ADR-024/canonical fixtures/benchmark/Task Brief/workstream/ledger.
 - Pre-checkpoint exact-head CI: Rust CI #51861587806 PENDING; Documentation CI #51861587724 QUEUED. Neither passed; the checkpoint commit needs its own CI result.
 - No source/tests/Cargo/runtime changes. PR #73 remains open/draft/unmerged; PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-26 PV-47 source String capacity refinement
+
+- Found that `CoreConfig::new` stores the incoming String without shrinking excess capacity. Encode source-string accounting must use actual retained capacity, not only UTF-8 length.
+- Updated ADR-024 formula and added proposed SNP-ALLOC-019 for identical-content/different-capacity cases, with pre-clone rejection under a lowered budget. Linked from canonical fixtures, benchmark and Task Brief. No source/tests/Cargo/runtime changes; PV-47 remains OPEN.
