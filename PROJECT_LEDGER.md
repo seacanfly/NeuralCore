@@ -301,3 +301,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Tightened SP-075/081/082/096/099/101/105/138 after identifying missing exact evidence inputs, budget infeasibility in the self-loop control, missing proposal-conflict continuation state, and SP-105's accidental decay below threshold. Canonical Fixtures, Reference Vectors and Benchmark Spec G1000-SPARSE now share exact inputs/actions/expected outputs; SP-101 pins the full 1,000-ring workload and 10-pair control.
 - Documentation-only; no source/tests/Cargo/runtime changes. PR #73 remains OPEN / DRAFT / unmerged; main unchanged. PV-45 remains OPEN pending full per-vector/digest applicability closure and implementation-generated goldens; PV-47/PV-50 remain OPEN. ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Same-model/no-second-agent limitation disclosed.
 - Fresh exact-head Documentation and Rust CI are required for this commit.
+
+
+### M07-001 temporal/cooldown oracle reconciliation — 2026-12-26
+
+- Exact predecessor head `60bedb3643ac9e94e19dcc14a292b6679ce1b53f`: Documentation CI #51846552488 and Rust CI #51846552511 both SUCCESS on Ubuntu and Windows; no failed steps.
+- Tightened SP-118/121/127/129/138/139: aligned evaluation boundaries/minimum age/grace windows with the exact test steps; pinned cooldown prune/rejection/expiry/regrowth at100/199/200; defined deterministic one-million-entry cooldown keys; and added incoming-candidate self-eviction coverage.
+- Documentation-only; no source/tests/Cargo/runtime changes. PR #73 remains OPEN / DRAFT / unmerged; main unchanged. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Fresh exact-head CI required.
