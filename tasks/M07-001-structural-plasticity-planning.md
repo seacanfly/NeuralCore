@@ -396,3 +396,11 @@ The unique planning checkpoint is workstreams/M07-001.md. On interruption, re-fe
 - Canonical Fixtures now maps SP-067/SP-086 to G6-M06-COMBINED (§6A), SP-068 to a separate G6-M06-FIFO (§6B), and keeps SP-061..066 plus SP-069..070 in G6-AUDIT. The new §6B explicitly distinguishes the complete PlasticityStepReport.appended_events batch from the lossy bounded historical M06 FIFO.
 - Reference Vectors now classifies SP-067..068 as M06 report aggregation/FIFO, SP-069..070 as structural-event wire/audit behavior, and SP-078 as the full 20-run stress replay. Requirement Traceability no longer claims SP-067..071 as the FR-006 topology/statistics replay; SP-078 is the exact full stress replay. NFR-007/NFR-008 and the M06 integration ownership rows were corrected accordingly.
 - This is a taxonomy/fixture clarification only. No vector ID, policy, implementation or benchmark threshold changed. All fixtures remain proposed/unexecuted; no source/tests/Cargo/runtime changes. PV-45 remains OPEN; PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Same-model/no-second-agent limitation remains disclosed.
+
+
+## 2026-12-26 Canonical fixture primary-ownership audit — SP-076, SP-118..129
+
+- Exact predecessor head `f9f93360e54e47d3b5a9e0ee89579548d9bbec1f`: Documentation CI #51850963332 SUCCESS; Rust CI #51850963307 SUCCESS on Ubuntu 24.04 and Windows Server 2025, all 28/28 steps completed with no failed steps.
+- Canonical Fixtures §1 now gives each SP-001..SP-144 vector exactly one primary fixture mapping. Removed duplicate SP-076 and SP-118..121 rows already represented by their primary fixture ranges; separated SP-119 (G6-M06), SP-120 (G6-IDENTITY), SP-122 (G6-CANDIDATE), SP-123..126 (G6-IDENTITY), SP-127/SP-129..130 (G6-RETENTION), and SP-076 (G6-SNAPSHOT). Removed SP-122/SP-127 from G6-AUDIT and SP-124/SP-129 from G6-SNAPSHOT secondary mappings. Cross-module assertions remain in the vector definitions.
+- Range-expansion audit verified 144/144 IDs appear exactly once, with zero duplicate or missing IDs.
+- Documentation-only; no source/tests/Cargo/runtime changes. All vectors remain proposed/unexecuted. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Same-model/no-second-agent limitation disclosed.

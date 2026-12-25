@@ -329,3 +329,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Exact predecessor head `4066b90fb29364871b240b5fc173873e89d86c87`: Documentation CI #51849349271 and Rust CI #51849349226 SUCCESS on Ubuntu and Windows, no failed steps.
 - Reclassified SP-067/SP-068 as M06 current-step report aggregation and historical FIFO semantics, separate from M07 audit serialization/replay. Canonical Fixtures now uses G6-M06-COMBINED (§6A), G6-M06-FIFO (§6B), and G6-AUDIT for SP-061..066/SP-069..070. Requirement Traceability now maps the FR-006 20-run topology/statistics replay to SP-078, the complete 100k stress replay, and removes M06-only vectors from M07 deterministic digest/provenance ownership.
 - Documentation-only; no source/tests/Cargo/runtime changes. PR #73 remains OPEN / DRAFT / unmerged; main unchanged. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Same-model/no-second-agent limitation disclosed. Fresh exact-head CI required.
+
+
+### M07-001 canonical fixture primary-ownership audit — 2026-12-26
+
+- Exact predecessor head `f9f93360e54e47d3b5a9e0ee89579548d9bbec1f`: Documentation CI #51850963332 and Rust CI #51850963307 SUCCESS on Ubuntu and Windows; all Rust steps completed without failures.
+- Canonical Fixtures §1 mapping normalized to one primary fixture per vector. Range expansion verified SP-001..SP-144 exactly once, zero duplicate or missing mappings. SP-119 G6-M06; SP-120/SP-123..126 G6-IDENTITY; SP-122 G6-CANDIDATE; SP-127/SP-129..130 G6-RETENTION; SP-076 G6-SNAPSHOT. Cross-module side-effect assertions remain in vector definitions.
+- Documentation-only; PR #73 remains OPEN / DRAFT / unmerged; main unchanged. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN. Same-model/no-second-agent limitation disclosed.

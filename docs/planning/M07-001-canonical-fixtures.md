@@ -46,27 +46,25 @@ Every vector starts from the listed fixture and changes only the parameter/actio
 | Vector IDs | Canonical fixture | Input basis |
 |---|---|---|
 | SP-001..006, SP-097 | G6-DEFAULT / config-only | Exact config values in §1A; each vector applies one invalid/boundary config mutation and asserts typed rejection before state change. |
-| SP-007..018, SP-096, SP-103..106, SP-122, SP-131, SP-136, SP-138 | G6-CANDIDATE | N0->N5. SP-007..018 use their per-row inputs; SP-122 uses provider/episode 1/7, 1/8, 2/7 at 10000bp. SP-136 reuses only those episode keys, not SP-122's confidence/score values: all three records are RepeatedAssociation with raw scores +32,768/+32,768/+65,536 at 5000bp, proposal=None, giving adjusted contributions +16,384/+16,384/+32,768 (total 65,536) and zero positive-value episodes. |
+| SP-007..018, SP-096, SP-103..106, SP-131, SP-136, SP-138 | G6-CANDIDATE | N0->N5. SP-007..018 use their per-row inputs; SP-122 uses provider/episode 1/7, 1/8, 2/7 at 10000bp. SP-136 reuses only those episode keys, not SP-122's confidence/score values: all three records are RepeatedAssociation with raw scores +32,768/+32,768/+65,536 at 5000bp, proposal=None, giving adjusted contributions +16,384/+16,384/+32,768 (total 65,536) and zero positive-value episodes. |
 | SP-019..026 | G6-DEFAULT / budget boundaries | Six neurons, four baseline cross-region edges; exact global/region/degree ceilings in §1A; each row changes only the tested cap or candidate pair. |
 | SP-027..036, SP-100, SP-107..109, SP-118, SP-121, SP-139 | G6-RETENTION | G6 seeded retention state; score vectors and exact evaluation/protection/cooldown steps in §5. |
 | SP-037..044 | G6-BATCH | Fresh G6 graph; exact command batches and single-fault rollback cases in §16. |
 | SP-045..047, SP-089..090 | G6-PENDING | Exact eight-event schedule and removal set in §2; SP-047 uses a separate two-delay ordering probe in §16. |
 | SP-048 | G6-PENDING + staged-state fault fixture | Exact prepared-plan drop and unchanged graph/M07 state in §16. |
 | SP-049..052 | G6-ALLOCATOR / G6-BATCH | Generation-safe reuse, stale-handle, retirement and LIFO multi-slot allocation oracles in §16. |
-| SP-053..060, SP-076, SP-087..088, SP-113..114, SP-124, SP-129, SP-133 | G6-SNAPSHOT | Step-10 mid-window candidate, complete live-synapse retention coverage, cooldown/audit state, v4 migration/preflight and store replay; exact persistence oracles in §17. |
-| SP-061..066, SP-069..070, SP-095, SP-122, SP-127, SP-132, SP-137 | G6-AUDIT | Evidence and retention event provenance/digests from §§3 and 5; FIFO capacity=64 unless overridden. |
+| SP-053..060, SP-076, SP-087..088, SP-113..114, SP-133 | G6-SNAPSHOT | Step-10 mid-window candidate, complete live-synapse retention coverage, cooldown/audit state, v4 migration/preflight and store replay; exact persistence oracles in §17. |
+| SP-061..066, SP-069..070, SP-095, SP-132, SP-137 | G6-AUDIT | Evidence and retention event provenance/digests from §§3 and 5; FIFO capacity=64 unless overridden. |
 | SP-071..072, SP-077..078, SP-115 | G1000-STRESS | Exact initial graph, pair generator, step schedule, budgets, 20 replays and expected counters/digests in benchmark spec. |
-| SP-079..080, SP-098, SP-110..112, SP-120, SP-123..126 | G6-IDENTITY | G6 complete RegionMap; external topology mutation, map replacement, dual revisions, restore and existing Arc token behavior as defined in §§1, 2 and 7. |
+| SP-079..080, SP-098, SP-110..112, SP-120 | G6-IDENTITY | G6 complete RegionMap; external topology mutation, map replacement, dual revisions, restore and existing Arc token behavior as defined in §§1, 2 and 7. |
 | SP-083..085, SP-091..094, SP-117, SP-119, SP-128 | G6-M06 | G6 with initialized STDP-only coordinator at step 10; exact trace removal/new generation-2 zero trace in §6. |
 | SP-067, SP-086 | G6-M06-COMBINED | G6 Combined coordinator snapshot at step9, exact seeded traces/rule configs/FIFO suffix, and step10 spike set/report; §6A. |
 | SP-068 | G6-M06-FIFO | G6 M06 event-log capacity=3 with two retained pre-step events and a five-event current-step append batch; §6B. |
 | SP-073..074, SP-116, SP-134 | G4000-CLASSIFICATION | Exact labelled confusion-matrix positives/negatives, high-coactivity false-positive controls and denominator/outcome oracle in benchmark spec §§2 and 8. |
 | SP-075, SP-081..082, SP-099 | G6-DEFAULT / cycle-policy probes | Deterministic bounded BFS, self-loop/cycle policy and traversal-budget controls; exact overrides and expected results in §23. |
-| SP-076 | G6-SNAPSHOT | Independent snapshot-array preflight resource-limit boundary; exact count and +1 controls in §17. |
 | SP-135 | M07-DIGEST-v1 | Canonical digest byte contract and nine digest families/final envelope; benchmark spec §3. Not a stress workload. |
 | SP-101 | G1000-SPARSE | 1,000 neurons; provider supplies only the exact submitted directed candidate pairs; no all-pairs scan. |
 | SP-102 | G6-CANDIDATE | WeightBounds and delay boundary values; f64 nanoamp representation. |
-| SP-118..121 | G6-RETENTION | Exact cooldown, missing evidence, evaluation cadence and feedback-protection boundary steps in §5. |
 | SP-122 | G6-CANDIDATE | Three accepted formation evidence records; per-record digest plus sorted aggregate digest. |
 | SP-123..126 | G6-IDENTITY | Both revision counters, snapshot restore rebinding, ordinary topology overflow and existing identity token. |
 | SP-127, SP-129..130 | G6-RETENTION | One RetentionEvidence per SynapseId/evaluation boundary, provider 2, unique episode ID, engine-computed digest; RetentionEvidenceAccepted and SynapsePruned events. |
