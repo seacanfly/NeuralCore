@@ -433,3 +433,9 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Added ADR-024 §19 encode source/DTO overlap accounting and proposed canonical SNP-ALLOC-017 after inspecting the current main encoder's live-source plus DTO-clone lifetimes. Benchmark, Task Brief, workstream and ledger references are synchronized; the SNP-ALLOC-015/016/017 numbering was rechecked.
 - Pre-checkpoint head `ce43034e455628026c45f46a4ee39ae6c8b99753`: Rust CI #51860327475 PENDING; Documentation CI #51860327498 QUEUED. These do not validate the following checkpoint commit.
 - No source/tests/Cargo/runtime changes. PR #73 remains OPEN / DRAFT / unmerged; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 2026-12-26 PV-47 encode string inventory refinement
+
+- Clarified that decode counts decoded DTO Strings once, while encode must separately count still-live source-owned heap Strings and DTO-owned copies. Current `CoreConfig.instance_name` is copied into the snapshot DTO while the source config remains live; model descriptor IDs/versions are static literals whose DTO copies allocate.
+- Added proposed SNP-ALLOC-018 and linked it from the benchmark and Task Brief. It is unexecuted; no source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 remain OPEN and Planning Gate remains BLOCKED.
