@@ -252,7 +252,7 @@ The first provider contract is caller-supplied typed evidence; M07 does not pret
 
 ## Remaining decisions before acceptance
 
-The following items remain PROPOSED and require a third read-only verifier pass; this list is synchronized with `docs/gates/M07-001_SECOND_PLANNING_VERIFIER_REVIEW_2026-12-25.md`:
+The following items consolidate the second-pass findings PV-16..PV-46 and the third-pass findings PV-47..PV-50. The third review is recorded in `docs/gates/M07-001_THIRD_PLANNING_VERIFIER_REVIEW_2026-12-25.md`; it is BLOCKED and is a same-model review, not independent verification. PV-48 is resolved documentarily after its reviewed head; PV-49 is closed as a documentation correction. PV-45, PV-47 and PV-50 remain explicitly open. PV-16..PV-46 are not collectively closed by later documentary edits and require final disposition against the current artifacts and exact vectors:
 
 1. PV-16..PV-17: verify evidence/retention equations, rounding, decay windows, missing-evidence and boundary vectors against the canonical fixture constants.
 2. PV-18: verify one complete, internally consistent API/config inventory, including per-call evidence/retention caps and all typed errors/reasons.
@@ -285,7 +285,11 @@ The following items remain PROPOSED and require a third read-only verifier pass;
 29. PV-44: verify the transaction preserves already-committed M06 weights/events while rolling back staged M06 trace and M07 state.
 30. PV-45: provide exact canonical input/action/expected-state oracles for every SP-001..SP-144; do not treat scenario names as executable fixtures.
 31. PV-46: verify prepared graph batch exposes exact IDs before commit and can be dropped without graph mutation on M06/M07 staging failure.
-32. The Planning Audit Guide remains unchecked until each criterion has concrete documentary/test evidence. The same-model/no-second-agent limitation must remain disclosed.
+32. PV-47: independently validate the aggregate 1 GiB snapshot working-set charge against every concrete DTO, nested collection, owned string, encode/decode/migration/recovery allocation and validation temporary; reconcile the one-buffer encode and sequential two-slot recovery lifetimes. It remains OPEN because M07 v4 DTO/restore structures do not exist on main.
+33. PV-48: CLOSED as a documentary mapping/lifecycle correction for SP-140..SP-144 after the reviewed head; this does not close PV-45 or freeze those vectors.
+34. PV-49: CLOSED as a stale SP-001..SP-143 range correction; this does not establish vector implementation or test evidence.
+35. PV-50: independently verify that ADR-024 §19, canonical-fixtures §10, Task Brief, benchmark and actual encode/decode/migration/Store implementations use one conservative aggregate working-set contract. It remains OPEN pending concrete DTO/restore validation.
+36. The Planning Audit Guide remains unchecked until each criterion has concrete documentary/test evidence. The same-model/no-second-agent limitation must remain disclosed.
 
 No source implementation or Planning Gate acceptance is authorized while any item above remains unverified.
 
