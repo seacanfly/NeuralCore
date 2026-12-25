@@ -462,5 +462,6 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 
 ## 2026-12-26 PV-47 source-capacity observability dependency
 
+- A structure audit moved SNP-ALLOC-019 into canonical-fixtures §10 immediately after SNP-ALLOC-018 and extended the allocation sentinel coverage to 018/019 rejection cases.
 - The current `CoreConfig::instance_name() -> &str` accessor cannot expose retained source String capacity. ADR-024 now requires a crate-private capacity accessor or construction-time canonicalization before capacity-based encode admission can be implemented.
 - Recorded in the Task Brief and workstream. No source/tests/Cargo/runtime changes; PV-47 remains OPEN and Planning Gate BLOCKED.
