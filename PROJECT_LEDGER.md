@@ -427,3 +427,9 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Clarified ADR-024 §19 that encode charge is total simultaneous working-set accounting, not incremental allocation-only accounting; per-entry/string terms must cover source-plus-DTO overlap exactly once and admission precedes DTO cloning.
 - Added canonical SNP-ALLOC-017 and linked it from benchmark/task docs. It is proposed and unexecuted. No source/tests/Cargo/runtime changes.
 - PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+## 2026-12-26 M07 encode allocation audit checkpoint
+
+- Added ADR-024 §19 encode source/DTO overlap accounting and proposed canonical SNP-ALLOC-017 after inspecting the current main encoder's live-source plus DTO-clone lifetimes. Benchmark, Task Brief, workstream and ledger references are synchronized; the SNP-ALLOC-015/016/017 numbering was rechecked.
+- Pre-checkpoint head `ce43034e455628026c45f46a4ee39ae6c8b99753`: Rust CI #51860327475 PENDING; Documentation CI #51860327498 QUEUED. These do not validate the following checkpoint commit.
+- No source/tests/Cargo/runtime changes. PR #73 remains OPEN / DRAFT / unmerged; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
