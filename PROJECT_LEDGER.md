@@ -380,3 +380,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Found and corrected SP-055's impossible setup sequence: the row mixed an already-step-10 G6-SNAPSHOT with engine construction and retention seeding at graph step0. It now starts from fresh G6 at step0, binds/seeds M07, then advances the same graph through step10 before snapshot/evidence processing.
 - Cross-checked SP-053..SP-060/SP-133 migration and snapshot semantics, SP-061..SP-070 audit/FIFO/M06 report contracts, and SP-071..SP-078 benchmark fixture mapping. No other summary-row/fixture mismatch was found in this bounded slice.
 - Workstream §64 records the audit. All v4, stress and digest vectors remain proposed/unexecuted; no literal golden digests or benchmark pass are claimed. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Documentation-only; no source/tests/Cargo/runtime changes; no implementation or merge.
+
+
+### M07-001 PV-45 SP-079..SP-144 identity/arithmetic/digest/boundary audit — 2026-12-26
+
+- Corrected SP-122's missing required SynapseProposal: the positive PredictiveImprovement record now carries Excitatory / weight 0.5 / delay 10, so its expected CandidateAccepted/SynapseCreated result satisfies ADR-024. The reused SP-122 setup in SP-132/SP-137 is now valid.
+- Cross-checked SP-079..SP-144 against Canonical Fixtures §§21–28, benchmark spec and ADR-024. No additional summary-row/fixture mismatch was found in this bounded pass. Workstream §65 records scope and status.
+- All vectors remain proposed/unexecuted; digest golden values still require the accepted implementation and independent verification. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Documentation-only; no source/tests/Cargo/runtime changes; no implementation or merge.
