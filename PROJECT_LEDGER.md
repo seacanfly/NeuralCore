@@ -268,3 +268,12 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Rechecked ADR-024, Canonical Fixtures, Benchmark Spec, Reference Vectors, Requirement Traceability, Proposal, Task Brief and Workstream; no remaining conflicting four-field order was found.
 - Documentation-only correction; no source/tests/Cargo/runtime changes. Current correction head `c88633fea06f06eb96211940a2872da4f4d2ef6e` requires fresh exact-head Documentation and Rust CI; no green result is claimed for it.
 - PR #73 remains OPEN / DRAFT / unmerged; main unchanged. PV-45, PV-47 and PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. No implementation authorized.
+
+
+### M07-001 vector-to-fixture ownership correction — 2026-12-26
+
+- Exact predecessor head `c8414b7f4846e600f2797b0c0fdfd2565f29da63`: Rust CI #51765879952 and Documentation CI #51765880246 both SUCCESS on Ubuntu and Windows.
+- Corrected Canonical Fixtures, Reference Vectors and Requirement Traceability so the 100k stress workload, G4000 labelled classification, cycle-policy probes, snapshot preflight and M07-DIGEST-v1 byte contract have distinct, semantically accurate ownership. FR-006's 100k operation criterion no longer includes classification/cycle/preflight vectors.
+- Also corrected candidate/retention/snapshot/audit/M06 fixture ownership for SP-096, SP-100, SP-128..SP-133 and SP-138..SP-139.
+- Documentation-only; no source/tests/Cargo/runtime changes. PR #73 remains OPEN / DRAFT / unmerged; main unchanged. PV-45, PV-47 and PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. No implementation authorized.
+- New documentation commit requires fresh exact-head Documentation and Rust CI before validation is claimed.

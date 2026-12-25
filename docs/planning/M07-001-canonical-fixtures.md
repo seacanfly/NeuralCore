@@ -45,19 +45,23 @@ Every vector starts from the listed fixture and changes only the parameter/actio
 
 | Vector IDs | Canonical fixture | Input basis |
 |---|---|---|
-| SP-001..006, SP-096..100, SP-128..133, SP-138..139 | G6-DEFAULT / config-only | Exact config values in §1A; each vector applies one invalid/boundary config mutation and asserts typed rejection before state change. |
-| SP-007..018, SP-103..106, SP-122, SP-131, SP-136 | G6-CANDIDATE | N0->N5. SP-007..018 use their per-row inputs; SP-122 uses provider/episode 1/7, 1/8, 2/7 at 10000bp; SP-136 reuses those three episode keys and adjusted contributions +16,384/+16,384/+32,768, but changes the third kind from PredictiveImprovement to RepeatedAssociation (all three are then RepeatedAssociation), preserving total score 65,536 and three distinct episodes while removing positive-value corroboration. |
+| SP-001..006, SP-097 | G6-DEFAULT / config-only | Exact config values in §1A; each vector applies one invalid/boundary config mutation and asserts typed rejection before state change. |
+| SP-007..018, SP-096, SP-103..106, SP-122, SP-131, SP-136, SP-138 | G6-CANDIDATE | N0->N5. SP-007..018 use their per-row inputs; SP-122 uses provider/episode 1/7, 1/8, 2/7 at 10000bp; SP-136 reuses those three episode keys and adjusted contributions +16,384/+16,384/+32,768, but changes the third kind from PredictiveImprovement to RepeatedAssociation (all three are then RepeatedAssociation), preserving total score 65,536 and three distinct episodes while removing positive-value corroboration. |
 | SP-019..026 | G6-DEFAULT / budget boundaries | Six neurons, four baseline cross-region edges; exact global/region/degree ceilings in §1A; each row changes only the tested cap or candidate pair. |
-| SP-027..036, SP-107..109, SP-118, SP-121 | G6-RETENTION | G6 seeded retention state; score vectors and exact evaluation/protection/cooldown steps in §5. |
+| SP-027..036, SP-100, SP-107..109, SP-118, SP-121, SP-139 | G6-RETENTION | G6 seeded retention state; score vectors and exact evaluation/protection/cooldown steps in §5. |
 | SP-037..044 | G6-BATCH | Fresh G6 graph; exact command batches and single-fault rollback cases in §16. |
 | SP-045..047, SP-089..090 | G6-PENDING | Exact eight-event schedule and removal set in §2; SP-047 uses a separate two-delay ordering probe in §16. |
 | SP-048 | G6-PENDING + staged-state fault fixture | Exact prepared-plan drop and unchanged graph/M07 state in §16. |
 | SP-049..052 | G6-ALLOCATOR / G6-BATCH | Generation-safe reuse, stale-handle, retirement and LIFO multi-slot allocation oracles in §16. |
-| SP-053..060, SP-087..088, SP-113..114, SP-124, SP-133 | G6-SNAPSHOT | Step-10 mid-window candidate, complete live-synapse retention coverage, cooldown/audit state, v4 migration/preflight and store replay; exact persistence oracles in §17. |
-| SP-061..070, SP-095, SP-122, SP-127, SP-137 | G6-AUDIT | Evidence and retention event provenance/digests from §§3 and 5; FIFO capacity=64 unless overridden. |
-| SP-071..078, SP-115..116, SP-134..135 | G1000-STRESS | Exact initial graph, pair generator, step schedule, budgets, 20 replays and expected counters/digests in benchmark spec. |
-| SP-079..082, SP-098..100, SP-110..112, SP-120, SP-123..126, SP-133 | G6-IDENTITY | G6 complete RegionMap; external topology mutation, map replacement, dual revisions, restore and existing Arc token behavior as defined in §§1, 2 and 7. |
-| SP-083..086, SP-091..094, SP-117, SP-119 | G6-M06 | G6 with initialized STDP-only coordinator at step 10; exact trace removal/new generation-2 zero trace in §6. |
+| SP-053..060, SP-076, SP-087..088, SP-113..114, SP-124, SP-129, SP-133 | G6-SNAPSHOT | Step-10 mid-window candidate, complete live-synapse retention coverage, cooldown/audit state, v4 migration/preflight and store replay; exact persistence oracles in §17. |
+| SP-061..070, SP-095, SP-122, SP-127, SP-132, SP-137 | G6-AUDIT | Evidence and retention event provenance/digests from §§3 and 5; FIFO capacity=64 unless overridden. |
+| SP-071..072, SP-077..078, SP-115 | G1000-STRESS | Exact initial graph, pair generator, step schedule, budgets, 20 replays and expected counters/digests in benchmark spec. |
+| SP-079..080, SP-098, SP-110..112, SP-120, SP-123..126 | G6-IDENTITY | G6 complete RegionMap; external topology mutation, map replacement, dual revisions, restore and existing Arc token behavior as defined in §§1, 2 and 7. |
+| SP-083..086, SP-091..094, SP-117, SP-119, SP-128 | G6-M06 | G6 with initialized STDP-only coordinator at step 10; exact trace removal/new generation-2 zero trace in §6. |
+| SP-073..074, SP-116, SP-134 | G4000-CLASSIFICATION | Exact labelled confusion-matrix positives/negatives, high-coactivity false-positive controls and denominator/outcome oracle in benchmark spec §§2 and 8. |
+| SP-075, SP-081..082, SP-099 | G6-DEFAULT / cycle-policy probes | Deterministic bounded BFS, self-loop/cycle policy and traversal-budget controls; exact overrides and expected results in §23. |
+| SP-076 | G6-SNAPSHOT | Independent snapshot-array preflight resource-limit boundary; exact count and +1 controls in §17. |
+| SP-135 | M07-DIGEST-v1 | Canonical digest byte contract and nine digest families/final envelope; benchmark spec §3. Not a stress workload. |
 | SP-101 | G1000-SPARSE | 1,000 neurons; provider supplies only the exact submitted directed candidate pairs; no all-pairs scan. |
 | SP-102 | G6-CANDIDATE | WeightBounds and delay boundary values; f64 nanoamp representation. |
 | SP-118..121 | G6-RETENTION | Exact cooldown, missing evidence, evaluation cadence and feedback-protection boundary steps in §5. |

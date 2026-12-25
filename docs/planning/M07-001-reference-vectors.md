@@ -32,7 +32,8 @@ These IDs are candidate names only. Freeze names, fixtures, values and expected 
 | Proposal, arithmetic and retention bounds | SP-096..109, SP-118, SP-121, SP-128..130, SP-131 | Proposal requirement, config equations, fixed-point evidence/retention arithmetic, window/cooldown/protection boundaries. |
 | Identity, revision and region-map lifecycle | SP-110..112, SP-120, SP-133 | Sparse map completeness, external graph mutation, revision overflow and policy replacement. |
 | Snapshot preflight and M06 transaction staging | SP-113..114, SP-117, SP-119, SP-132, SP-140..144 | Byte/array preflight, SnapshotStore recovery, staged M06 reconciliation and report pairing. |
-| Canonical stress and labelled outcomes | SP-115..116, SP-134 | Exact 100k topology operation schedule, 20 deterministic replays and confusion-matrix denominators. |
+| Canonical stress workload | SP-115 | Exact 100k topology operation schedule and 20 deterministic replays. |
+| Labelled classification | SP-073..074, SP-116, SP-134 | G4000-CLASSIFICATION confusion-matrix denominators, labelled positive/negative controls and exact per-pair outcomes. |
 
 | Batch cancellation / revision | SP-089..090, SP-132 | Large multi-edge prune scans pending events once, preserves unrelated events and orders cancellations; mutation revision advances once per successful batch and not on failure. |
 | STDP restore boundary | SP-091..092 | Enabled initialized trace set reconciles exactly with live synapses after prune/growth; disabled mode clears traces and re-enable/restore remains deterministic. |
