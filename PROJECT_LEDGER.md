@@ -241,3 +241,13 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - PR #72 post-merge backup artifact 17775525636 for main commit 5f44e1b68ef651188bcf3da5c49b98db6e22f622: ZIP digest `sha256:53d6d01e0e03e38174df39449f93f174464404efc19a50773a7eb4ba3ddab5f5`; bundle SHA-256 `75d6dbeb182a93a788fdc2cda240c5789ec00dd4841ca9833da310ecaa898228`; checksum, bundle verify, clean restore and docs validation PASS. Post-merge Rust CI #51602438214 also PASS on Ubuntu / Windows.
 
 - **M07-001** — IN_PROGRESS（Structural Plasticity Planning only; PR #73 DRAFT; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Verifier BLOCKED. First/second/third same-model reviews are recorded in docs/gates/M07-001_PLANNING_VERIFIER_REVIEW_2026-12-24.md, docs/gates/M07-001_SECOND_PLANNING_VERIFIER_REVIEW_2026-12-25.md and docs/gates/M07-001_THIRD_PLANNING_VERIFIER_REVIEW_2026-12-25.md. PV-45, PV-47 and PV-50 remain open; PV-48/PV-49 are documentary corrections only; PV-16..PV-46 require consolidated final disposition. No implementation authorized; checkpoint workstreams/M07-001.md）
+
+
+### M07-001 exact-head recovery snapshot — 2026-12-25
+
+- Live task branch HEAD: `ea157f2eab2db61de43053066f4892369b6a99e4`; PR #73 OPEN / DRAFT / unmerged.
+- Exact-head Documentation CI #51761493269 PASS on Ubuntu and Windows; Rust CI #51761493123 PASS on Ubuntu 24.04 and Windows Server 2025. Both Rust quality jobs completed with no failed steps.
+- Compare against `main`: 571 ahead / 0 behind. PR diff: 18 Markdown files only. Main unchanged; no M07 source, tests, Cargo or runtime changes.
+- Third verifier review is recorded but is same-model, not independent. PV-45, PV-47 and PV-50 remain OPEN; PV-48/PV-49 are documentary corrections only; PV-16..PV-46 still need consolidated disposition.
+- ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. No implementation or merge authorized. M06-003 MB-001..009 full benchmark matrix is not claimed as run by these CI checks.
+- Durable checkpoint: `workstreams/M07-001.md`, §44. This is a status synchronization only; any future documentation commit requires new exact-head Documentation and Rust CI.
