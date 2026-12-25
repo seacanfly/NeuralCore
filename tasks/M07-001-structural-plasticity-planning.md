@@ -314,6 +314,14 @@ The unique planning checkpoint is workstreams/M07-001.md. On interruption, re-fe
 - PV-47/PV-50 remain OPEN pending concrete v4 DTO/restore and encode/decode/migration/Store implementations plus independent charge-table verification. PV-45 remains open. No source, tests, Cargo or runtime changes; ADR-024 remains PROPOSED / NOT ACCEPTED, SP-001..SP-144 remain PROVISIONAL / NOT FROZEN, Planning Gate BLOCKED.
 
 
+## 2026-12-25 migration decode-lifetime audit — PV-47/PV-50
+
+- A further source-level lifetime check found a second migration issue beyond payload-buffer duplication: `migrate_to_current()` decodes the current `migrated_bytes` into an outer `network`, then its v1→v2 branch calls `migrate_v1_to_v2()`, which decodes the same bytes again before encoding. The outer restored value remains in scope during the helper call, so the current path can hold two decoded `RestoredNetwork` graphs concurrently on that edge.
+- ADR-024 §19 now requires at most one decoded `RestoredNetwork` per migration edge. The edge should consume the already validated decoded state, or explicitly release it before another decode; the formula's single decoded-state charge must not rely on optimizer/lifetime assumptions.
+- Added SNP-ALLOC-013 to instrument live decoded-state count for the v1→v2→v3 migration path. This is source-grounded planning only; current main is unchanged and does not satisfy the proposed single-decode contract.
+- PV-47/PV-50 remain OPEN; PV-45 remains OPEN. No source, tests, Cargo or runtime changes; Planning Gate remains BLOCKED.
+
+
 
 ## 2026-12-25 migration lifetime accounting refinement
 
