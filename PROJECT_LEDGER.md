@@ -359,3 +359,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Read-only current-main source audit recorded exact blob SHAs in workstream §61. Confirmed the existing two-buffer encode, owned String allocation in preflight, absent aggregate/string/key budget checks, migration duplicate decode/redundant clone/output decode overlap, and two-slot store retaining both bytes and decoded networks. PV-47/PV-50 remain OPEN; the proposed 1 GiB contract must not be weakened to fit current implementation.
 - Latest reviewed planning commit before this ledger update: `8c4092702ed9498383cb243afbd94eceaf8e1768`; PR #73 OPEN / DRAFT / unmerged, 595 ahead / 0 behind main, Markdown-only diff. Latest exact-head workflow result was not yet available at inspection; earlier head `f5a18ce` had Documentation CI SUCCESS and Rust CI IN_PROGRESS, so do not claim both passed for the current head.
 - No Rust source, tests, Cargo files, runtime behavior, implementation branch or merge changed. ADR-024 remains PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; same-model/no-independent-second-agent limitation remains disclosed.
+
+
+### M07-001 PV-45 SP-001..SP-006 vector-index correction — 2026-12-26
+
+- Cross-checking the 144-row reference index against Canonical Fixtures §11 / ADR-024 §20 found that SP-001..SP-006 summary labels had drifted from their exact fixture groupings. Corrected the index: SP-001 corroboration counts; SP-002 confidence/formation threshold; SP-003 windows/decay/TTL; SP-004 candidate/evidence capacities; SP-005 pruning equations/hysteresis; SP-006 topology/budget validation (including the valid CyclePolicy::Allow control).
+- This demonstrates that 144/144 ID coverage and unique ownership are insufficient by themselves; PV-45 now explicitly includes semantic summary-row ↔ fixture correspondence. Workstream §62 records the correction.
+- Documentation-only; no source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
