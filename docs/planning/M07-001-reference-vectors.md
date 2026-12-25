@@ -19,10 +19,11 @@ These IDs are candidate names only. Freeze names, fixtures, values and expected 
 | Pending events | SP-045..048, SP-089..090 | Multi-edge cancellation in one scan, unrelated-event preservation, stable cancellation ordering and prepared-plan rollback. |
 | ID lifecycle | SP-049..052 | Generation-incremented reuse, stale-handle rejection, generation-overflow retirement and deterministic LIFO multi-slot allocation. |
 | Persistence | SP-053..060, SP-133 | Snapshot mid-candidate window, restore replay, optional state, v1/v2/v3 decode, v3→v4 migration and preflight limits. |
-| Structural audit | SP-061..066, SP-132, SP-137 | Typed reason codes, FIFO cap, sequence/drop counters, overflow rollback and deterministic event order. |
-| Determinism | SP-067..070 | 20 fixed-seed replays, canonical topology hash, statistics equality and cross-platform digest equality. |
+| Structural audit | SP-061..066, SP-069..070, SP-132, SP-137 | Typed reason codes, FIFO cap, sequence/drop counters, overflow rollback, event serialization and deterministic audit export/replay. |
+| M06 report aggregation / FIFO | SP-067..068 | Current-step potentiation/depression counts come from the complete appended-event batch, independently of unique committed SynapseIds and historical FIFO eviction. |
+| Deterministic audit replay | SP-070, SP-078 | 20-run structural-audit replay and 20-run full stress-workload replay; these are distinct scopes. |
 | Stress workload / resource invariants | SP-071..072, SP-077..078 | 100,000 committed operations, continuous budget sampling, generation-safe allocator churn and 20-run cross-platform replay. |
-| Canonical digest / byte determinism | SP-067..070, SP-078, SP-135 | Fixed-seed replay, canonical byte schema, digest-family/domain separation and byte-identical cross-platform output. |
+| Canonical digest / byte determinism | SP-069..070, SP-078, SP-135 | Structural-event wire bytes, deterministic audit export/replay, full stress replay, canonical digest schema and byte-identical cross-platform output. |
 
 | Fixed-population budgets | SP-079..080 | Global and per-region neuron ceilings, complete region mapping validation, stale/duplicate mapping rejection and topology changes outside the policy boundary. |
 | Topology policy | SP-081..082 | Self-loop and directed-cycle allow/reject policy, deterministic bounded cycle traversal and budget exhaustion. |

@@ -54,11 +54,12 @@ Every vector starts from the listed fixture and changes only the parameter/actio
 | SP-048 | G6-PENDING + staged-state fault fixture | Exact prepared-plan drop and unchanged graph/M07 state in §16. |
 | SP-049..052 | G6-ALLOCATOR / G6-BATCH | Generation-safe reuse, stale-handle, retirement and LIFO multi-slot allocation oracles in §16. |
 | SP-053..060, SP-076, SP-087..088, SP-113..114, SP-124, SP-129, SP-133 | G6-SNAPSHOT | Step-10 mid-window candidate, complete live-synapse retention coverage, cooldown/audit state, v4 migration/preflight and store replay; exact persistence oracles in §17. |
-| SP-061..070, SP-095, SP-122, SP-127, SP-132, SP-137 | G6-AUDIT | Evidence and retention event provenance/digests from §§3 and 5; FIFO capacity=64 unless overridden. |
+| SP-061..066, SP-069..070, SP-095, SP-122, SP-127, SP-132, SP-137 | G6-AUDIT | Evidence and retention event provenance/digests from §§3 and 5; FIFO capacity=64 unless overridden. |
 | SP-071..072, SP-077..078, SP-115 | G1000-STRESS | Exact initial graph, pair generator, step schedule, budgets, 20 replays and expected counters/digests in benchmark spec. |
 | SP-079..080, SP-098, SP-110..112, SP-120, SP-123..126 | G6-IDENTITY | G6 complete RegionMap; external topology mutation, map replacement, dual revisions, restore and existing Arc token behavior as defined in §§1, 2 and 7. |
 | SP-083..085, SP-091..094, SP-117, SP-119, SP-128 | G6-M06 | G6 with initialized STDP-only coordinator at step 10; exact trace removal/new generation-2 zero trace in §6. |
 | SP-067, SP-086 | G6-M06-COMBINED | G6 Combined coordinator snapshot at step9, exact seeded traces/rule configs/FIFO suffix, and step10 spike set/report; §6A. |
+| SP-068 | G6-M06-FIFO | G6 M06 event-log capacity=3 with two retained pre-step events and a five-event current-step append batch; §6B. |
 | SP-073..074, SP-116, SP-134 | G4000-CLASSIFICATION | Exact labelled confusion-matrix positives/negatives, high-coactivity false-positive controls and denominator/outcome oracle in benchmark spec §§2 and 8. |
 | SP-075, SP-081..082, SP-099 | G6-DEFAULT / cycle-policy probes | Deterministic bounded BFS, self-loop/cycle policy and traversal-budget controls; exact overrides and expected results in §23. |
 | SP-076 | G6-SNAPSHOT | Independent snapshot-array preflight resource-limit boundary; exact count and +1 controls in §17. |
@@ -177,6 +178,18 @@ This is a separate, source-grounded G6 variant for SP-067/SP-086. It does not ch
 - The step10 rule outputs are determined by the existing M06 algorithms and overlay order: STDP S0 0.5→0.6 potentiation and S3 0.5→0.375 depression; Hebbian S0 0.6→0.7 co-activity potentiation and S1 1.0→0.9 post-only depression; Homeostasis S1 0.9→0.7200000000000001 above-target depression and S2 0.5→0.6 below-target potentiation. The report therefore has six appended rule events (three potentiation/three depression) but `committed_weight_updates=4`, because the overlay atomically commits four distinct SynapseIds (S0,S1,S2,S3), not six per-rule drafts. M06 event sequences are 11..16 in canonical (rule,SynapseId) order.
 - After the step10 call, STDP traces are current through step10; Homeostasis has completed its tenth call and reset window counts/call counter to zero; Hebbian and Homeostasis last_processed_step=10. Topology reconciliation after the M07 batch must preserve the post-step10 Hebbian/Homeostasis state, remove S0's old trace, add the generation-2 slot-0 trace with zero pre/post and last_trace_step=10, and preserve S1/S2/S3 traces. The M06 FIFO after six appends retains seq14..16, `next_sequence=17`, `dropped_count=13`.
 - This fixture is an exact test setup/oracle, not an assertion that any M06/M07 test has been implemented or run.
+
+
+## 6B. M06 bounded FIFO/current-step report fixture (G6-M06-FIFO)
+
+This fixture is separate from G6-M06-COMBINED (§6A): SP-068 verifies that the current-step report retains the full appended event batch even when the historical M06 event log evicts older records. It is not a M07 structural-audit replay or a canonical M07 digest test.
+
+- Start from G6 at `current_step=19`, with live synapses exactly S0..S3. Configure the M06 learning-event log with capacity=3, `next_sequence=3`, `dropped_count=0`, and retained contiguous historical events seq1 and seq2. The log contains only historical M06 records; it is not the M07 structural audit.
+- At step20, run a valid M06 coordinator call whose canonical appended event batch is exactly five records, ordered as: seq3 Stdp/S0 potentiation; seq4 Stdp/S1 depression; seq5 Hebbian/S2 potentiation; seq6 Hebbian/S3 depression; seq7 Homeostasis/S0 potentiation. Each record represents one valid weight change on a live G6 SynapseId. The coordinator report is the same call's `PlasticityStepReport`.
+- Expected `PlasticityStepReport.appended_events` contains all five newly appended records seq3..seq7, with `potentiation_count=3` and `depression_count=2`. `committed_weight_updates` counts distinct SynapseIds in the final sparse overlay, not rule drafts; the exact unique count is pinned by the implementation oracle for this fixture and must not be inferred as five.
+- After append, the bounded historical FIFO retains only seq5..seq7, `next_sequence=8`, `dropped_count=4`. The four older records (seq1, seq2 and newly evicted seq3, seq4) are absent from the historical log, but remain represented in the current-step report's `appended_events` for this call.
+- M07 aggregation, when supplied this exact same-step coordinator/report pair, uses the full report counts 3/2. It must not recompute counts from the three retained FIFO events, and FIFO eviction must not create M07 audit records or alter M07 counters.
+- This fixture pins the report-versus-history lifetime boundary only. It does not claim the M06 rule outputs, M07 integration test, or any implementation test has been run.
 
 ## 7. Snapshot v4 fixture
 
