@@ -428,3 +428,5 @@ PV-47 encode-string refinement: SNP-ALLOC-018 separates decode and encode string
 
 
 PV-47 encode source-capacity refinement: SNP-ALLOC-019 requires charging source-owned Strings by actual retained capacity, not UTF-8 length. `CoreConfig::new` accepts `impl Into<String>` and stores the incoming String without normalizing spare capacity; identical short names can therefore retain different source allocations. DTO-owned copies remain charged by UTF-8 bytes only if their construction helper guarantees capacity equal to length and a fixture verifies it. This oracle is proposed and unexecuted.
+
+The source-capacity charge is not implementable through the current `CoreConfig::instance_name() -> &str` accessor alone. Before PV-47 can close, the accepted implementation must add a crate-private capacity accessor or normalize the stored representation at construction so source capacity is bounded by validated content length; this remains unimplemented while the Planning Gate is blocked.
