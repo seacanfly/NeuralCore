@@ -259,3 +259,12 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - SP-135 is canonical digest/determinism, not stress; SP-136 is candidate evidence, not pruning; boundary/transaction vectors are assigned to transaction/M06 integration modules rather than audit as their sole owner.
 - This does not close PV-45 or change vector semantics. Full per-vector oracle review and implementation-generated digest goldens remain outstanding; no M07 implementation authorized.
 - Previous exact head `ac6c2e49d64d4c893bb9451fa9c4c8a21ab69e9b` passed Documentation CI and Rust CI on Ubuntu/Windows. New correction head requires fresh exact-head CI.
+
+
+### M07-001 canonical evidence ordering correction — 2026-12-25
+
+- Exact predecessor head `39a52df52f7af86d321e23b35e1047428ee669c7` passed Documentation CI #51764586778 and Rust CI #51764586729 on Ubuntu and Windows; both Rust quality jobs succeeded without failed steps.
+- A cross-document audit found ADR-024 §18 retained a four-field evidence ordering while §19, Canonical Fixtures and Benchmark Spec specified the six-field canonical order. ADR-024 §18 is corrected to `(observed_step,provider_id,episode_id,kind,source,target)`.
+- Rechecked ADR-024, Canonical Fixtures, Benchmark Spec, Reference Vectors, Requirement Traceability, Proposal, Task Brief and Workstream; no remaining conflicting four-field order was found.
+- Documentation-only correction; no source/tests/Cargo/runtime changes. Current correction head `c88633fea06f06eb96211940a2872da4f4d2ef6e` requires fresh exact-head Documentation and Rust CI; no green result is claimed for it.
+- PR #73 remains OPEN / DRAFT / unmerged; main unchanged. PV-45, PV-47 and PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. No implementation authorized.
