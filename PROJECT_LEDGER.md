@@ -373,3 +373,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Compared the reference rows with Canonical Fixtures §§12–16 and ADR-024: evidence idempotency/conflict and corroboration; window/TTL and overflow boundaries; candidate-capacity ordering; fixed-population and degree/global/regional budgets; pruning hysteresis/protection/cooldown/tie-breaks; atomic batches, pending-event cancellation and allocator generations.
 - No summary-row/fixture mismatch found in this slice. Verified SP-018 evicts the minimum ordered tuple (N0→N5) as specified; SP-047 deliberately sorts cancellation output by event ID despite reverse delivery order; the other cited cancellation fixtures use the stated queue order. No new doc correction was needed.
 - Workstream §63 records scope and limitations. This is planning consistency review only; literal digest goldens and runtime execution remain open. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. No source/tests/Cargo/runtime changes; no implementation or merge.
+
+
+### M07-001 PV-45 SP-053..SP-078 persistence/audit/stress oracle audit — 2026-12-26
+
+- Found and corrected SP-055's impossible setup sequence: the row mixed an already-step-10 G6-SNAPSHOT with engine construction and retention seeding at graph step0. It now starts from fresh G6 at step0, binds/seeds M07, then advances the same graph through step10 before snapshot/evidence processing.
+- Cross-checked SP-053..SP-060/SP-133 migration and snapshot semantics, SP-061..SP-070 audit/FIFO/M06 report contracts, and SP-071..SP-078 benchmark fixture mapping. No other summary-row/fixture mismatch was found in this bounded slice.
+- Workstream §64 records the audit. All v4, stress and digest vectors remain proposed/unexecuted; no literal golden digests or benchmark pass are claimed. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Documentation-only; no source/tests/Cargo/runtime changes; no implementation or merge.
