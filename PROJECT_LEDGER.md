@@ -493,3 +493,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Source audit of `SlotAllocator::from_snapshot()` found a temporary `BTreeSet<u32>` named `seen`, populated once per free-list entry while decoded slot/free vectors remain live. The allocator-slot row already covers free-list vector storage, but did not explicitly cover this distinct validation set.
 - Added decode/migration-only charge `128 × allocator_free_list_validation_entries`; encode does not build the set. Added SNP-ALLOC-023 and extended the pre-DTO allocation sentinel through SNP-ALLOC-023; synchronized ADR-024, benchmark and Task Brief. Workstream §80 records the evidence.
 - 128 B/entry is a proposed policy rate, not a measured allocator size. No source/tests/Cargo/runtime changes and no fixtures executed. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+
+## 2026-12-26 PV-47 allocator charge partition clarification
+
+- Clarified ADR-024's 128 B allocator-slot row to explicitly cover simultaneous caller-owned `SlotState`, `SlotSnapshot` DTO, restored `SlotState`, and worst-case free-list live entries in source and DTO vectors. Unused vector capacities remain separate encode spare-slot terms.
+- Free-list live vector storage is not charged twice; the distinct `seen` BTreeSet validation nodes are charged separately at 128 B per free-list entry for decode/migration only. Workstream §81 records the ownership partition. Proposed charge remains unverified; no source/tests/Cargo/runtime changes.
