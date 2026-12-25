@@ -464,5 +464,6 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 
 - A structure audit moved SNP-ALLOC-019 into canonical-fixtures §10 immediately after SNP-ALLOC-018 and extended the allocation sentinel coverage to 018/019 rejection cases.
 - Extended the canonical pre-DTO allocation sentinel coverage to SNP-ALLOC-015..019, including SNP-ALLOC-016's exact string-byte/count charge boundary.
+- Reconciled ADR-024 §19 formula prose with the distinct decode and encode string variables; decode byte/count totals are no longer described as the encode source/DTO inventory.
 - The current `CoreConfig::instance_name() -> &str` accessor cannot expose retained source String capacity. ADR-024 now requires a crate-private capacity accessor or construction-time canonicalization before capacity-based encode admission can be implemented.
 - Recorded in the Task Brief and workstream. No source/tests/Cargo/runtime changes; PV-47 remains OPEN and Planning Gate BLOCKED.
