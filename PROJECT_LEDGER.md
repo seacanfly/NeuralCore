@@ -584,3 +584,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Current encode checks graph counts, materializes `graph.snapshot()`, then checks the LIF model count; it materializes LIF DTOs before snapshotting optional M06 state. This does not admit all graph/LIF/M06/M07 families before the first DTO clone.
 - ADR-024 §19 now records these current-main gaps. Added SNP-ALLOC-029 for all v4 collection counts, nested evidence, bounded unknown-key/String scanning, escaped/multibyte tokens, deterministic precedence under key-order changes, aggregate exact-boundary checks and pre-DTO allocation sentinels. Updated Canonical Fixtures, Benchmark Spec, Task Brief and Workstream §90.
 - Scope: source audit and planning documentation only. No source/tests/Cargo/runtime changes. SNP-ALLOC-029 is proposed and unexecuted; PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. No M07 implementation or merge is authorized.
+
+
+## 2026-12-27 PV-47 exact equal-generation byte identity
+
+- Current `SnapshotStore::select_active()` compares complete envelope byte vectors when both valid slots have equal generations. Exact byte identity selects slot A; unequal bytes return `ConflictingGeneration`.
+- A digest match alone cannot preserve this exact rule. ADR-024 now allows a digest only as a fast mismatch prefilter; equal digests must trigger a full bounded streaming byte comparison, and forced digest-match/unequal-byte behavior is added to SNP-ALLOC-027 and Benchmark Spec.
+- Documentation-only preservation of current behavior. No runtime or test code changed; fixture proposed/unexecuted. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. No M07 implementation or merge is authorized.
