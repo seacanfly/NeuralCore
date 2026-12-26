@@ -680,3 +680,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - The measured BTreeMap/BTreeSet node Layout includes all inline K/V bytes and any descriptors embedded in the map value (e.g. outgoing/incoming root BTreeSet descriptors). These bytes are charged only through source/dto/decoded B-tree node terms, never duplicated in per-entry `charge_i`, `source_runtime_charge_i` or fixed source-header charge.
 - Per-entry rows now cover DTO/vector backing records and non-tree buffers; tree node charges own inline K/V fields. Nested BTreeSet nodes and candidate evidence Vec buffers are independent allocations and remain separate terms. SNP-ALLOC-032 records exact production K/V Layouts.
 - Updated ADR-024, Canonical Fixtures, Benchmark Spec, Task Brief and Workstream §102. Documentation only; no code/tests/Cargo changes; SNP-ALLOC-032 proposed/unexecuted; Planning Gate remains BLOCKED.
+
+
+## 2026-12-27 PV-47 audit FIFO zero-copy restore
+
+- The proposed snapshot audit field is `Vec<StructuralEvent>` and runtime is `VecDeque<StructuralEvent>`. Rust 1.100.1 guarantees `VecDeque::from(Vec<T>)` O(1), with no reallocation/additional allocation. ADR-024 now requires that direct buffer transfer and forbids element-wise reconstruction into a second deque. Pinned source: https://github.com/rust-lang/rust/blob/1.100.1/library/alloc/src/collections/vec_deque/mod.rs#L4054-L4075.
+- Restore must not reserve the full configured audit FIFO ceiling; empty state remains allocation-free. DTO Vec must obey the exact-capacity rule and caller-owned deque spare capacity stays charged in the 512 B source class. Added SNP-ALLOC-034 to test pointer/capacity identity, zero allocator calls and event fidelity.
+- Documentation only; no runtime/test/Cargo changes. SNP-ALLOC-034 is proposed/unexecuted; PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
