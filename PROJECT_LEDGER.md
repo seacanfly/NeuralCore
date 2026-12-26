@@ -517,3 +517,13 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Updated ADR-024 §19 to require in-place unstable ordering or an equivalent verified allocation-free operation; added SNP-ALLOC-024 for exact order/serialized-byte equivalence and sort-specific allocation sentinels. Updated benchmark and Task Brief references through SNP-ALLOC-024; Workstream §83 records the source audit.
 - This is documentation-only and remains proposed/unexecuted. Current `main` still has the stable sorts; no Rust source/tests/Cargo/runtime changes. No allocation fixture was run and no charge rate was independently measured. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; no implementation or merge.
 - Reference: https://doc.rust-lang.org/std/primitive.slice.html#method.sort_unstable_by_key (Rust std 1.101.0, 2026-12-22).
+
+
+
+## 2026-12-26 PV-47 SnapshotStore migration source-buffer lifetime audit
+
+- Read-only `main` inspection found `SnapshotStore::migrate_to_current()` retains both results of `inspect_slots()` (both slot byte Vecs and both decoded networks) and then clones the selected slot's full envelope into `source_bytes`. The codec also currently clones the borrowed input into `migrated_bytes`, before a next output envelope is produced.
+- This exceeds the proposed migration lifetime of one original input buffer + current intermediate (zero on first edge) + next output and at most one decoded RestoredNetwork at a time. The Store-level clone is separate from the codec-level initial clone and must be eliminated, not hidden in a wider budget assumption.
+- ADR-024 §19 now requires sequential slot validation/discard, bounded selection metadata only, one reread of the selected source slot, and a borrowed pass-through of that original buffer into codec migration. The selected slot remains unchanged; the next generation is published to the inactive slot.
+- Added SNP-ALLOC-025 for full Store→Codec migration payload/state lifetime and both invalid-slot fallback controls. Updated Benchmark Spec and Task Brief; Workstream §84 records the exact source finding.
+- Documentation-only and proposed/unexecuted. No source/tests/Cargo/runtime changes. Current `main` still retains both slot states and the Store-level clone. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; no implementation or merge.
