@@ -591,3 +591,11 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Current `SnapshotStore::select_active()` compares complete envelope byte vectors when both valid slots have equal generations. Exact byte identity selects slot A; unequal bytes return `ConflictingGeneration`.
 - A digest match alone cannot preserve this exact rule. ADR-024 now allows a digest only as a fast mismatch prefilter; equal digests must trigger a full bounded streaming byte comparison, and forced digest-match/unequal-byte behavior is added to SNP-ALLOC-027 and Benchmark Spec.
 - Documentation-only preservation of current behavior. No runtime or test code changed; fixture proposed/unexecuted. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. No M07 implementation or merge is authorized.
+
+
+## 2026-12-27 PV-47/PV-50 all-schema single-buffer writer requirement
+
+- Current `src/persistence/snapshot.rs` has two-buffer allocation on every existing envelope writer family: the public legacy v1 writer serializes to `BoundedVecWriter`'s payload Vec then allocates a final envelope; v2 migration and current v3 writers use `encode_envelope()` with the same payload-plus-envelope peak.
+- The aggregate working-set contract must not apply only to future v4. ADR-024 now requires one reserved-header final-envelope Vec for v1, v2 migration intermediate, v3 compatibility and v4 writers, with pre-DTO admission at each applicable entry point. The single-buffer refactor must preserve frozen v1/v2/v3 bytes, field order and digests exactly.
+- Added SNP-ALLOC-030 and Benchmark Spec coverage for all schema writers, one-buffer allocation/no reallocation, exact-budget/pre-DTO rejection and legacy byte-golden compatibility. Updated ADR-024, Task Brief and Workstream §92.
+- Documentation-only planning. No runtime or test code changed; SNP-ALLOC-030 is proposed/unexecuted. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. No M07 implementation or merge is authorized.
