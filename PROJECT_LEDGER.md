@@ -800,3 +800,11 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - ADR-024 now records the lock identity, stable directory trust boundary, cleanup race and platform no-follow/handle validation requirements. Workstream §118 adds proposed SNP-ALLOC-039 for symlink/reparse lock rejection, cross-process lock identity, lock-path replacement, cleanup replacement, symlink-target sentinel and unrelated-entry controls on Linux/Windows.
 - Documentation only; no source/tests/Cargo changes. SNP-ALLOC-039 proposed/unexecuted; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; PR #73 unmerged.
 
+
+## 2026-12-27 Store atomic replacement and durability audit
+
+- Linux `replace_slot()` uses same-directory `fs::rename`, then syncs the parent directory. Linux rename is atomic and replaces the destination symlink entry itself rather than following its target. Parent-directory sync is required separately from file sync for durable directory-entry publication. The existing post-rename error path correctly represents publication with uncertain durability.
+- Windows closes the temporary handle before direct `MoveFileExW(REPLACE_EXISTING | WRITE_THROUGH)`. The Microsoft contract distinguishes its WRITE_THROUGH behavior from Linux's explicit file-plus-directory fsync; ADR-024 now prevents treating these confirmations as identical. Destination reparse-point behavior needs a sentinel test because MoveFileExW docs do not fully specify it. Windows default MAX_PATH behavior must be explicit at Store open.
+- Added proposed SNP-ALLOC-040 covering atomic visibility, symlink/reparse target safety, sync ordering, post-publish uncertainty, pre-publish failure preservation, long-path policy and prohibition of cross-volume copy/delete fallback.
+- Documentation only; no source/tests/Cargo changes. SNP-ALLOC-040 proposed/unexecuted; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; PR #73 unmerged.
+
