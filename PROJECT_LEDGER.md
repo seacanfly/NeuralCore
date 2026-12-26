@@ -606,3 +606,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Rust std documents that `Vec::with_capacity(n)` supplies at least n elements; its reported capacity can be greater. The one-buffer contract must not assume requested and actual capacity are interchangeable.
 - ADR-024 now requires the final envelope buffer's actual `Vec::capacity()` to equal its policy-charged length or to charge the measured excess before DTO construction. Each DTO-owned Vec must have `capacity() == len()` or have a separate pre-admitted spare-capacity term; caller source spare terms do not cover DTO vectors. See official Rust std [`Vec::with_capacity`](https://doc.rust-lang.org/std/vec/struct.Vec.html#method.with_capacity).
 - Extended SNP-ALLOC-030/Benchmark Spec for actual envelope/DTO Vec capacity recording. Documentation only; no runtime/test code changed; fixture proposed/unexecuted. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 2026-12-27 PV-50 dynamic String map-key census
+
+- The reviewed v4 schema lists `RegionMap = BTreeMap<NeuronId, RegionId>` and two region-budget `BTreeMap<RegionId, usize>` fields, but RegionId's concrete wire/storage type is not frozen in the current contract. If dynamic keys deserialize into owned Strings, their decoded UTF-8 bytes and 64 B header join the retained String charge; fixed DTO field names do not. Numeric/newtype keys must be preflight-validated without materializing owned Strings. The scanner must use each map's declared key type.
+- ADR-024 and SNP-ALLOC-029 now explicitly cover dynamic String map keys, including RegionId if String-backed; Benchmark Spec, Task Brief and Workstream §94 synchronized. RegionId representation remains part of the schema-freeze work.
+- Documentation only, no implementation or tests changed; SNP-ALLOC-029 is proposed/unexecuted. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
