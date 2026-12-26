@@ -664,7 +664,7 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 ## 2026-12-27 PV-47 decode scratch and pending bucket capacity
 
 - Current `StdpEngine::restore()` calls `graph.all_synapses()` and clones S live Synapse records into a temporary Vec while constructing the live-ID BTreeSet. This is a non-tree allocation outside the node charge. ADR-024 now requires a crate-internal borrowed `SparseGraph::synapse_ids()` iterator and requires STDP restore to use it, leaving Phase A with the live-ID set only and Phase B with the two sets (2S maximum) without the cloned Vec.
-- Current graph restore groups the canonical flat pending-event DTO array into per-delivery-step Vec buckets using push. Spare bucket capacity is not covered by the current decode formula. ADR-024 requires exact bucket group counts and restored `capacity() == len()` on both CI targets; if it does not hold, an explicit `decoded_pending_vec_spare_slots_256` charge must be added and pre-admitted.
+- Historical checkpoint (superseded): the first pending-bucket draft named a generic `decoded_pending_vec_spare_slots_256` charge. The current ADR-024 formula uses `decoded_pending_vec_spare_bytes`, the exact requested Layout excess for each grouped bucket Vec, or a deterministic pre-admitted upper bound; no fixed 256 B per-slot policy remains.
 - Added SNP-ALLOC-033 for exact pending bucket capacity/lifetime and updated SNP-ALLOC-026 for the no-clone STDP iterator. No code/tests/Cargo changed; fixtures proposed/unexecuted; PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
 
 
