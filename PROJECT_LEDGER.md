@@ -759,3 +759,11 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - With two valid slots and a v1→v3 migration, current observed full decode calls total up to nine: two slot-inspection decodes + six Codec migration decodes + one post-generation-patch Store validation decode. At the last decode, both inspected slot states, their bytes/networks, the Store's cloned source envelope and final migrated bytes remain in scope; the decode creates another restored output network.
 - Workstream §113 extends the existing proposed SNP-ALLOC-025 timeline to include generation patch, final validation, hashing and write boundary. The optimization must preserve validation of the post-patch envelope while dropping old slot decoded states and redundant source copies before that final decode. No fixture execution is claimed.
 - Documentation-only audit; no source/tests/Cargo/fixture-ID changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; PR #73 unmerged.
+
+
+## 2026-12-27 Store migration operation-level budget reconciliation
+
+- Audit found ADR-024 §19 defined per-edge codec migration and sequential recovery charges but omitted an explicit Store-operation maximum for the generation-patched final-output decode and source/output hashing phase.
+- Added Store migration hash, final-validation and overall max-phase charges to ADR-024 §19. Proposed sequencing hashes the source while available, releases its buffer, then validates the exact generation-patched output; if both payloads overlap during final validation, both must be charged.
+- Workstream §114 records the source evidence and extends proposed/unexecuted SNP-ALLOC-025 instrumentation to cover exact byte ownership and pre-work admission.
+- Documentation-only; no source/tests/Cargo/fixture-ID changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; PR #73 unmerged.
