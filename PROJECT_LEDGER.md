@@ -635,3 +635,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Extended SNP-ALLOC-028 to capture per-family live requested allocation bytes and peak outstanding bytes from a test allocation recorder (alloc/realloc/dealloc Layout sizes), across identical key sets built with ascending/descending/deterministic-permuted insertion, deletion/reinsertion churn, and node split/merge boundary cardinalities.
 - Source fixed/per-entry rates must cover the maximum measured bytes for every supported target/toolchain; RSS-only measurements are insufficient. If an upper bound cannot be demonstrated for the supported standard-library implementation, use a custom deterministic capacity-observable collection/arena or keep PV-47 OPEN. No per-entry rate is assigned by this audit.
 - ADR-024, Canonical Fixtures and Benchmark Spec updated. Documentation only, no runtime/tests/Cargo changed; SNP-ALLOC-028 proposed/unexecuted. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 2026-12-27 PV-50 duplicate RegionId budget-key guard
+
+- Serde's default BTreeMap visitor inserts decoded pairs; duplicate keys are last-value-wins and silently replace the earlier value (Serde issue [#2897](https://github.com/serde-rs/serde/issues/2897)). This can collapse repeated numeric RegionId members after preflight has counted them.
+- ADR-024 and SNP-ALLOC-031 now require the two budget-map JSON objects to use strictly ascending numeric RegionId keys. Preflight parses each u32 key and checks it against the previous key, rejecting duplicates/descending order in constant scratch before typed map allocation. This matches BTreeMap serialization and keeps root/DTO field ordering independently flexible.
+- SNP-ALLOC-031 adds duplicate, descending, leading-zero, escaped-digit, non-numeric and out-of-range controls. Documentation only, no runtime/tests/Cargo changes; fixture proposed/unexecuted; PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
