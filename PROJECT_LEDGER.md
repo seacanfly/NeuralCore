@@ -816,3 +816,11 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - ADR-024 §20 now limits the concurrency guarantee to participants using the same stable lock-file object and protocol inside the private application-controlled directory. External non-cooperating slot mutation is outside the supported model unless a separate detection/identity design is accepted.
 - Workstream §120 records the source and official Rust API contract. Proposed SNP-ALLOC-041 tests cooperating process contention and records non-cooperating direct-write behavior without asserting universal blocking.
 - Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-041 proposed/unexecuted; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; PR #73 remains unmerged.
+
+
+## 2026-12-27 Windows publication crash-coverage audit
+
+- Found a platform coverage asymmetry: Windows MoveFileExW replacement has only a pre-call failure injection point; the existing after-replacement process-crash recovery test is Linux-only. Windows successful publication returns durability confirmation immediately, leaving no test boundary for termination after API success but before the caller receives CommitReport/MigrationCommitReport.
+- Added ADR-024 §21 and proposed SNP-ALLOC-042 to exercise that exact Windows process-crash boundary and fresh-process recovery for save and migration, while preserving the original source slot and validating complete target envelopes.
+- Explicitly separated process-crash testing from power-loss durability claims; a child-process termination test cannot prove behavior under sudden power loss or physical-media failure.
+- Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-042 proposed/unexecuted; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; PR #73 unmerged.
