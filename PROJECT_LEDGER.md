@@ -782,3 +782,11 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Store save and migration operation maxima also need the sequential slot-selection peak as an independent phase, not only spare-byte additions in later encode/validation formulas. ADR-024 now defines the full read-buffer charge, over-limit rejection charge and slot-selection maximum, and includes that phase in recovery/save/migration formulas.
 - Audited and documented current fail-closed unsupported-version precedence: any unsupported slot errors before valid-slot fallback; A is checked before B. Ordinary Invalid slots still permit fallback; equal-generation valid slots require complete byte identity. SNP-ALLOC-027 now pins these cases and the metadata/read race rejection path.
 - Workstream §116 records the evidence. Documentation-only; fixture remains proposed/unexecuted; no source/tests/Cargo/fixture-ID changes. Planning Gate remains BLOCKED.
+
+
+## 2026-12-27 Store slot no-follow open audit
+
+- Current `inspect_slot()` checks `symlink_metadata(path)` and then calls `File::open(path)`. The path can be replaced between those operations; default open follows a final-component symlink, so the earlier check does not bind the non-symlink decision to the file handle read.
+- Verified the pinned Rust 1.100.1 platform APIs and Microsoft behavior. ADR-024 now requires Linux/Unix `O_NOFOLLOW` or Windows `FILE_FLAG_OPEN_REPARSE_POINT` with post-open handle-metadata rejection of reparse points, and authoritative file-type/length checks from that same handle before bounded read.
+- Added proposed SNP-ALLOC-038 for deterministic path replacement, sentinel-target non-read, pre-existing symlink/reparse point, regular-file replacement and post-open replacement controls on both supported CI targets.
+- Workstream §117 records evidence. Documentation-only; no source/tests/Cargo changes. Fixture remains proposed/unexecuted; Planning Gate remains BLOCKED.
