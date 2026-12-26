@@ -873,3 +873,9 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 
 - SP-055 now explicitly preserves the third G6-CANDIDATE record's original observed_step=10 when replaying it after drain_due(11) on restored graphs. ADR-024 permits past evidence within the inclusive evidence window and rejects only future-dated evidence; age1 is valid under the default window.
 - This pins identical evidence bytes/digests across both restored copies. Workstream §127 records the source-grounded clarification. Documentation-only; no source/tests/Cargo/runtime changes; SP-055 proposed/unexecuted; Planning Gate remains BLOCKED.
+
+
+## 2026-12-27 Combined M06 retention-only boundary clarification
+
+- G6-M06-COMBINED §6A and SP-086 now state that the step9 M07 retention-only boundary receives `None/None` while the Combined coordinator remains alive, graph-bound and unchanged outside that call. The first low window is below grace_windows2 and cannot create a topology delta; the same coordinator is passed with its exact step10 report for the structural boundary.
+- Workstream §128 records the call-boundary rationale. Documentation-only; no source/tests/Cargo/runtime changes; Planning Gate remains BLOCKED.
