@@ -774,3 +774,11 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Current `inspect_slot()` uses `Vec::with_capacity(metadata.len())` (bounded by max envelope + 1) followed by `read_to_end`; actual capacity may exceed the requested length and a metadata/read race may trigger growth. Logical payload-byte terms did not explicitly include this read-buffer spare allocation.
 - ADR-024 now charges actual post-read capacity-minus-length for sequential slot inspections and the selected migration reread. SNP-ALLOC-025/027 now require read-buffer Layout/capacity and growth instrumentation.
 - Workstream §115 records the source evidence. Documentation-only; no source/tests/Cargo/fixture-ID changes. Gate remains BLOCKED.
+
+
+## 2026-12-27 Store slot-selection and read-race peak reconciliation
+
+- The §115 capacity-minus-length term was insufficient when a file grows after metadata inspection: `inspect_slot()` reads at most `max_envelope_bytes + 1`, then rejects the over-limit buffer before SnapshotCodec decode. That rejected path has no decode payload term, so the complete actual read Vec Layout plus bounded read/error scratch must be charged.
+- Store save and migration operation maxima also need the sequential slot-selection peak as an independent phase, not only spare-byte additions in later encode/validation formulas. ADR-024 now defines the full read-buffer charge, over-limit rejection charge and slot-selection maximum, and includes that phase in recovery/save/migration formulas.
+- Audited and documented current fail-closed unsupported-version precedence: any unsupported slot errors before valid-slot fallback; A is checked before B. Ordinary Invalid slots still permit fallback; equal-generation valid slots require complete byte identity. SNP-ALLOC-027 now pins these cases and the metadata/read race rejection path.
+- Workstream §116 records the evidence. Documentation-only; fixture remains proposed/unexecuted; no source/tests/Cargo/fixture-ID changes. Planning Gate remains BLOCKED.
