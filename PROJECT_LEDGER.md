@@ -767,3 +767,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Added Store migration hash, final-validation and overall max-phase charges to ADR-024 §19. Proposed sequencing hashes the source while available, releases its buffer, then validates the exact generation-patched output; if both payloads overlap during final validation, both must be charged.
 - Workstream §114 records the source evidence and extends proposed/unexecuted SNP-ALLOC-025 instrumentation to cover exact byte ownership and pre-work admission.
 - Documentation-only; no source/tests/Cargo/fixture-ID changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; PR #73 unmerged.
+
+
+## 2026-12-27 Store slot-read allocation capacity reconciliation
+
+- Current `inspect_slot()` uses `Vec::with_capacity(metadata.len())` (bounded by max envelope + 1) followed by `read_to_end`; actual capacity may exceed the requested length and a metadata/read race may trigger growth. Logical payload-byte terms did not explicitly include this read-buffer spare allocation.
+- ADR-024 now charges actual post-read capacity-minus-length for sequential slot inspections and the selected migration reread. SNP-ALLOC-025/027 now require read-buffer Layout/capacity and growth instrumentation.
+- Workstream §115 records the source evidence. Documentation-only; no source/tests/Cargo/fixture-ID changes. Gate remains BLOCKED.
