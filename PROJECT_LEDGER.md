@@ -527,3 +527,12 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - ADR-024 §19 now requires sequential slot validation/discard, bounded selection metadata only, one reread of the selected source slot, and a borrowed pass-through of that original buffer into codec migration. The selected slot remains unchanged; the next generation is published to the inactive slot.
 - Added SNP-ALLOC-025 for full Store→Codec migration payload/state lifetime and both invalid-slot fallback controls. Updated Benchmark Spec and Task Brief; Workstream §84 records the exact source finding.
 - Documentation-only and proposed/unexecuted. No source/tests/Cargo/runtime changes. Current `main` still retains both slot states and the Store-level clone. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; no implementation or merge.
+
+
+
+## 2026-12-26 PV-47 envelope writer single-allocation boundary
+
+- Read the current `BoundedVecWriter::new()` in `src/persistence/snapshot.rs`: it reserves only `min(max_payload_bytes, 64 KiB)` and expands during serialization. Even after removing the separate payload/envelope Vec pair, an expanding writer does not itself prove a single-allocation peak across reallocations.
+- Tightened ADR-024 §19 and SNP-ALLOC-010 to require one final envelope Vec allocated once at checked capacity `HEADER_LEN + max_payload_bytes`, header reserved, JSON serialized into that same allocation, and no later growth/reallocation or second payload Vec. The encode formula already reserves one max-payload buffer; fixed reserve covers the header.
+- Updated Benchmark Spec and Task Brief; Workstream §85 records the evidence. Current `main` remains unchanged and still has its 64 KiB initial writer buffer, growth, and separate final envelope allocation.
+- Documentation-only, proposed/unexecuted. No source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
