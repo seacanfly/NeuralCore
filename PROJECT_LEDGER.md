@@ -860,3 +860,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - If effective ACLs or a live handle prevent temp deletion, a reserved temp can remain although both published slots are intact. The next save/migration runs stale-temp cleanup first and can then fail with TempCleanupFailed, blocking retry until the cause is corrected. This is an availability/storage-leak boundary, not partial publication.
 - ADR-024 §24 / SNP-ALLOC-045 now avoid assuming cleanup succeeds under every ACL. ADR-024 §25 and proposed SNP-ALLOC-046 define observable cleanup failure, primary-plus-cleanup error preservation, stale-temp retry and ACL-repair controls.
 - Documentation-only; no Rust source/tests/Cargo/runtime changes. SNP-ALLOC-046 proposed/unexecuted; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; PR #73 remains unmerged.
+
+
+## 2026-12-27 SP-048 canonical fixture chronology correction
+
+- PV-45 review found SP-048 attempted a step3 boundary after describing G6-PENDING as already advanced through step4, an impossible backward step.
+- Corrected chronology: G6-PENDING through step2; drain_due(3)+schedule event7; first boundary at step3 with events1..7 and revisions20/10; drain_due(4)+schedule event8; second boundary at step4 with events1..8 and revisions22/10 before the injected staged-M07 failure.
+- Workstream §126 records the source-grounded revision derivation. Documentation-only; SP-048 remains proposed/unexecuted; Planning Gate remains BLOCKED.
