@@ -859,3 +859,8 @@ Reuse G6-CONTINUATION in canonical-fixtures §9 unchanged. Hold one suspended ac
 
 All SP-135..SP-142 remain proposed and unexecuted. They add no source, tests, Cargo or runtime changes.
 
+
+
+### SNP-ALLOC-041 — Store OS-lock cooperation boundary
+
+**Status: PROPOSED / NOT EXECUTED.** On Linux and Windows, (1) process A acquires the Store exclusive lock and process B, using the same persistent lock-file object and the Store lock API, receives the expected busy result; (2) shared-load locks coexist and exclude a cooperating exclusive writer; (3) direct non-cooperating slot mutation while a lock is held is recorded as platform behavior and is not misrepresented as universally blocked by the OS lock; (4) all Store reads/writes continue to use the same lock protocol; (5) lock release on normal return and injected error is verified; (6) no duplicated/inherited lock handle is introduced by the Store lifecycle. Record OS, filesystem, Rust version, handle identity where available, lock results and direct-write behavior. This fixture verifies the documented cooperation boundary; it does not authorize arbitrary external mutation or weaken the private-directory requirement.
