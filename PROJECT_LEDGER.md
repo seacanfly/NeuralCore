@@ -867,3 +867,9 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - PV-45 review found SP-048 attempted a step3 boundary after describing G6-PENDING as already advanced through step4, an impossible backward step.
 - Corrected chronology: G6-PENDING through step2; drain_due(3)+schedule event7; first boundary at step3 with events1..7 and revisions20/10; drain_due(4)+schedule event8; second boundary at step4 with events1..8 and revisions22/10 before the injected staged-M07 failure.
 - Workstream §126 records the source-grounded revision derivation. Documentation-only; SP-048 remains proposed/unexecuted; Planning Gate remains BLOCKED.
+
+
+## 2026-12-27 SP-055 restored-candidate timestamp clarification
+
+- SP-055 now explicitly preserves the third G6-CANDIDATE record's original observed_step=10 when replaying it after drain_due(11) on restored graphs. ADR-024 permits past evidence within the inclusive evidence window and rejects only future-dated evidence; age1 is valid under the default window.
+- This pins identical evidence bytes/digests across both restored copies. Workstream §127 records the source-grounded clarification. Documentation-only; no source/tests/Cargo/runtime changes; SP-055 proposed/unexecuted; Planning Gate remains BLOCKED.
