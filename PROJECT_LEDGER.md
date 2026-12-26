@@ -507,3 +507,13 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 
 - Refined the free-list validation scratch lifetime after tracing `SparseGraph::from_snapshot()`: neuron and synapse `SlotAllocator::from_snapshot()` calls run sequentially and each local `seen` BTreeSet is dropped before the next call. The aggregate peak is therefore 128 B × `max(neuron_free_list_count, synapse_free_list_count)`, not the sum.
 - Corrected ADR-024 decode/migration formulas and SNP-ALLOC-023, synchronized benchmark/Task Brief, and recorded the lifetime correction in Workstream §82. The 128 B/entry rate remains proposed/unverified; no source/tests/Cargo/runtime changes and no fixture executed.
+
+
+
+## 2026-12-26 PV-47 pending-event sort allocation audit
+
+- Read-only `main` source inspection found stable `sort_by_key` on both snapshot capture (one flattened pending-event DTO vector) and restore (each delivery-step bucket). Rust 1.101.0's official slice documentation says stable `sort_by_key` may allocate auxiliary memory proportional to the input slice; the pending-event charge table did not separately identify this transient peak.
+- Verified event IDs are allocated globally and monotonically by `SparseGraph::schedule_spike()` using checked arithmetic; restore rejects duplicate event IDs before grouping/sorting. Both persisted sort keys are therefore unique, so `sort_unstable_by_key` preserves exact canonical ordering while the standard library guarantees it is in-place and non-allocating.
+- Updated ADR-024 §19 to require in-place unstable ordering or an equivalent verified allocation-free operation; added SNP-ALLOC-024 for exact order/serialized-byte equivalence and sort-specific allocation sentinels. Updated benchmark and Task Brief references through SNP-ALLOC-024; Workstream §83 records the source audit.
+- This is documentation-only and remains proposed/unexecuted. Current `main` still has the stable sorts; no Rust source/tests/Cargo/runtime changes. No allocation fixture was run and no charge rate was independently measured. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; no implementation or merge.
+- Reference: https://doc.rust-lang.org/std/primitive.slice.html#method.sort_unstable_by_key (Rust std 1.101.0, 2026-12-22).
