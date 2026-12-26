@@ -536,3 +536,12 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Tightened ADR-024 §19 and SNP-ALLOC-010 to require one final envelope Vec allocated once at checked capacity `HEADER_LEN + max_payload_bytes`, header reserved, JSON serialized into that same allocation, and no later growth/reallocation or second payload Vec. The encode formula already reserves one max-payload buffer; fixed reserve covers the header.
 - Updated Benchmark Spec and Task Brief; Workstream §85 records the evidence. Current `main` remains unchanged and still has its 64 KiB initial writer buffer, growth, and separate final envelope allocation.
 - Documentation-only, proposed/unexecuted. No source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+
+## 2026-12-26 PV-47 M06 event restore buffer-transfer clarification
+
+- Read `LearningEventLog::from_snapshot()` and confirmed `snapshot.events.into()` invokes `From<Vec<T>> for VecDeque<T>`. The Rust standard library guarantees this conversion is O(1), does not reallocate the Vec buffer, and allocates no additional memory.
+- Decode therefore transfers the DTO `Vec<LearningEvent>` backing allocation into the restored `VecDeque`; it does not retain a duplicate full-size event array. Clarified the M06 event row in ADR-024 §19. Encode still has simultaneous caller-owned VecDeque and copied DTO Vec storage; its live per-event and spare-capacity terms remain separate.
+- Workstream §86 records this source/API lifetime check. This narrows the live-allocation model but does not validate the proposed 256 B/event rate or close PV-47/PV-50. No source/tests/Cargo/runtime changes and no fixture executed.
+- Official reference: https://doc.rust-lang.org/std/collections/struct.VecDeque.html. Planning Gate remains BLOCKED; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN.
