@@ -808,3 +808,11 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Added proposed SNP-ALLOC-040 covering atomic visibility, symlink/reparse target safety, sync ordering, post-publish uncertainty, pre-publish failure preservation, long-path policy and prohibition of cross-volume copy/delete fallback.
 - Documentation only; no source/tests/Cargo changes. SNP-ALLOC-040 proposed/unexecuted; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; PR #73 unmerged.
 
+
+
+## 2026-12-27 Store OS-lock cooperation boundary audit
+
+- Confirmed current acquire_lock() uses shared locks for load and exclusive locks for save/migration, while SnapshotLock::drop() explicitly unlocks. Rust's File lock contract allows advisory or mandatory locks and platform-specific interaction with ordinary reads/writes; Store locks therefore coordinate cooperating clients but are not a portable access-control barrier against arbitrary external file mutation.
+- ADR-024 §20 now limits the concurrency guarantee to participants using the same stable lock-file object and protocol inside the private application-controlled directory. External non-cooperating slot mutation is outside the supported model unless a separate detection/identity design is accepted.
+- Workstream §120 records the source and official Rust API contract. Proposed SNP-ALLOC-041 tests cooperating process contention and records non-cooperating direct-write behavior without asserting universal blocking.
+- Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-041 proposed/unexecuted; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; PR #73 remains unmerged.
