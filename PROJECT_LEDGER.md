@@ -627,3 +627,11 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - serde_json 1.0.157's `MapKey` deserializer implements `deserialize_u32` for numeric JSON object keys and delegates `deserialize_newtype_struct` to the wrapped value visitor. With transparent serde derives on the existing `domain::RegionId(u32)`, region-budget map keys can round-trip as numeric keys without a retained String allocation.
 - ADR-024 §18 and SNP-ALLOC-031 now require both transparent Serialize/Deserialize derives, canonical decimal key encoding, u32 parsing, invalid/out-of-range rejection and map round-trip. Versioned 1.0.157 serializer/deserializer source links are recorded in ADR.
 - Current main still lacks RegionId serde derives; this is a future prerequisite, not an implemented feature. Documentation only, no code/tests/Cargo changes; SNP-ALLOC-031 proposed/unexecuted; PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 2026-12-27 PV-47 BTreeMap/BTreeSet node allocation visibility
+
+- The source runtime uses BTreeMap/BTreeSet in graph indexes and per-neuron adjacency, LIF model storage, M06 STDP/Homeostasis state, and planned M07 maps. These standard collections expose `len()` but no retained-capacity accessor; source counts alone cannot establish live tree-node allocation bytes.
+- Extended SNP-ALLOC-028 to capture per-family live requested allocation bytes and peak outstanding bytes from a test allocation recorder (alloc/realloc/dealloc Layout sizes), across identical key sets built with ascending/descending/deterministic-permuted insertion, deletion/reinsertion churn, and node split/merge boundary cardinalities.
+- Source fixed/per-entry rates must cover the maximum measured bytes for every supported target/toolchain; RSS-only measurements are insufficient. If an upper bound cannot be demonstrated for the supported standard-library implementation, use a custom deterministic capacity-observable collection/arena or keep PV-47 OPEN. No per-entry rate is assigned by this audit.
+- ADR-024, Canonical Fixtures and Benchmark Spec updated. Documentation only, no runtime/tests/Cargo changed; SNP-ALLOC-028 proposed/unexecuted. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
