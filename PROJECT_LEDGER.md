@@ -852,3 +852,11 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - This is an availability/retry boundary: preserve both prior slot byte sequences, clean the temporary file, report ordinary I/O failure (not StoreBusy), and permit retry after releasing the handle or correcting permissions.
 - ADR-024 §24 and Workstream §124 record the contract; proposed SNP-ALLOC-045 tests no-delete-share contention, exact Win32 error, ACL alternatives, source/target preservation and retry.
 - Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-045 proposed/unexecuted; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; PR #73 remains unmerged.
+
+
+## 2026-12-27 Temporary-file cleanup error-visibility audit
+
+- Cargo.lock pins tempfile 3.27.0. SnapshotStore currently relies on NamedTempFile/TempPath Drop for cleanup on pre-publication early returns, including failed MoveFileExW replacement. tempfile documents that Drop attempts deletion but does not report failure; explicit close() is required to observe deletion errors.
+- If effective ACLs or a live handle prevent temp deletion, a reserved temp can remain although both published slots are intact. The next save/migration runs stale-temp cleanup first and can then fail with TempCleanupFailed, blocking retry until the cause is corrected. This is an availability/storage-leak boundary, not partial publication.
+- ADR-024 §24 / SNP-ALLOC-045 now avoid assuming cleanup succeeds under every ACL. ADR-024 §25 and proposed SNP-ALLOC-046 define observable cleanup failure, primary-plus-cleanup error preservation, stale-temp retry and ACL-repair controls.
+- Documentation-only; no Rust source/tests/Cargo/runtime changes. SNP-ALLOC-046 proposed/unexecuted; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; PR #73 remains unmerged.
