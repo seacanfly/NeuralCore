@@ -586,3 +586,10 @@ PV-47 allocator restore scratch refinement: `SlotAllocator::from_snapshot()` cre
 
 - The measured BTreeMap/BTreeSet node `Layout` includes the concrete inline K and V storage and any embedded collection descriptors stored as V (for example, the BTreeSet descriptor in each outgoing/incoming graph root). These bytes must not also be included in `charge_i`, `source_runtime_charge_i` or the fixed source header charge. Those terms cover only wire DTO/vector storage, caller-owned non-tree buffers/fields and outer collection object headers; node terms own inline key/value bytes. Inner BTreeSet heap nodes and candidate evidence Vec buffers remain separate allocations and receive their own terms.
 - ADR-024's per-entry table now describes only DTO/Vec backing records and non-tree buffers where values are inline in B-tree nodes. SNP-ALLOC-032 requires the Layout oracle to record the exact production K/V type so this ownership boundary is checked rather than estimated. Documentation only; no source/tests/Cargo changed; fixture proposed/unexecuted; PV-47 remains OPEN.
+
+
+## PV-47 structural audit FIFO ownership transfer — 2026-12-27
+
+- The proposed M07 DTO stores `audit_events` as `Vec<StructuralEvent>` while the live runtime log is `VecDeque<StructuralEvent>`. Rust 1.100.1 `VecDeque::from(Vec<T>)` is documented as O(1), with no reallocation or additional allocation; ADR-024 now requires this direct ownership transfer, not element-wise `push_back` into a second buffer. Reference: https://github.com/rust-lang/rust/blob/1.100.1/library/alloc/src/collections/vec_deque/mod.rs#L4054-L4075.
+- Restore must not reserve the full configured audit FIFO ceiling. It moves the serialized event Vec buffer into the runtime deque; empty logs remain allocation-free. Caller-owned source VecDeque spare capacity remains included in the 512 B source spare class; DTO Vec must satisfy the writer's `capacity == len` rule.
+- Added SNP-ALLOC-034 to verify pointer/capacity identity, zero alloc/realloc, content order and empty/partial/full controls. No implementation/tests/Cargo changed; fixture proposed/unexecuted; PV-47 remains OPEN and Planning Gate BLOCKED.
