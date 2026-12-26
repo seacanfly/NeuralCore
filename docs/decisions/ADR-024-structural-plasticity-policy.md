@@ -338,7 +338,7 @@ The current graph snapshot path calls stable `sort_by_key` on the flattened pend
 | M06 STDP trace | 256 B | Trace DTO plus restored ordered trace-map entry |
 | M06 homeostasis population entry | 128 B | Population DTO/vector entry and restored population state |
 | M06 homeostasis spike-count entry | 128 B | Spike-count DTO/vector entry and restored count-map entry |
-| M06 learning event | 256 B | One retained event's source/DTO or DTO/restored-FIFO record storage; does not include unused retained source `VecDeque` slots, which are charged separately by `source_event_log_spare_capacity_slots` on encode |
+| M06 learning event | 256 B | Fixed event-record storage. On decode, `LearningEventLog::from_snapshot()` converts the DTO `Vec<LearningEvent>` into the runtime `VecDeque<LearningEvent>` through `From<Vec<T>>`; the standard library guarantees this is O(1) and does not reallocate or allocate another buffer, so the same backing allocation is transferred rather than duplicated. On encode, source `VecDeque` and copied DTO `Vec` entries coexist and are covered by this per-entry row; unused retained source `VecDeque` slots are charged separately by `source_event_log_spare_capacity_slots`. |
 | M07 region-map entry | 256 B | Region-map BTreeMap key/value and node overhead |
 | Each M07 region-budget map entry | 256 B | One entry in either max-neurons-per-region or max-incident-synapses-per-region |
 | M07 candidate | 512 B | Candidate DTO, candidate map entry and nested evidence-vector descriptor |
