@@ -824,3 +824,11 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Added ADR-024 §21 and proposed SNP-ALLOC-042 to exercise that exact Windows process-crash boundary and fresh-process recovery for save and migration, while preserving the original source slot and validating complete target envelopes.
 - Explicitly separated process-crash testing from power-loss durability claims; a child-process termination test cannot prove behavior under sudden power loss or physical-media failure.
 - Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-042 proposed/unexecuted; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; PR #73 unmerged.
+
+
+## 2026-12-27 Windows MoveFileExW durability wording audit
+
+- Current Windows publication uses MoveFileExW(REPLACE_EXISTING | WRITE_THROUGH) after syncing and closing the temporary file; it does not request COPY_ALLOWED. Microsoft's explicit copy/delete flush wording must not be repurposed as proof of an identical same-volume namespace flush contract. The separate CreateFileW FILE_FLAG_WRITE_THROUGH metadata wording is not the flag currently used by this implementation.
+- ADR-024 §22 now distinguishes temporary-file data sync, MoveFileExW API success and actual power-loss/physical-media durability. It does not conclude that Windows is defective; it prevents unsupported equivalence claims with Linux's explicit parent-directory sync.
+- Workstream §122 records the source/API audit and proposed SNP-ALLOC-043 for exact flag/order/result wording. SNP-ALLOC-042 remains the separate post-success process-crash recovery probe.
+- Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-043 proposed/unexecuted; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; PR #73 unmerged.
