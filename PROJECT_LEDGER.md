@@ -790,3 +790,13 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Verified the pinned Rust 1.100.1 platform APIs and Microsoft behavior. ADR-024 now requires Linux/Unix `O_NOFOLLOW` or Windows `FILE_FLAG_OPEN_REPARSE_POINT` with post-open handle-metadata rejection of reparse points, and authoritative file-type/length checks from that same handle before bounded read.
 - Added proposed SNP-ALLOC-038 for deterministic path replacement, sentinel-target non-read, pre-existing symlink/reparse point, regular-file replacement and post-open replacement controls on both supported CI targets.
 - Workstream §117 records evidence. Documentation-only; no source/tests/Cargo changes. Fixture remains proposed/unexecuted; Planning Gate remains BLOCKED.
+
+
+## 2026-12-27 Store lock identity and stale-temp cleanup namespace audit
+
+- Current-main audit found `acquire_lock()` opens the lock path with ordinary `create(true)` semantics and no no-follow/handle-type validation. A symlink/reparse point can redirect the open; replacing/unlinking the lock path while an existing handle is locked can let another process lock a different file object, defeating mutual exclusion.
+- `SnapshotStore::open()` canonicalizes the directory path but does not pin the directory object. The documented “application-controlled” precondition must mean a private, stable namespace not mutable by untrusted concurrent actors. The lock file must be persistent and never removed/replaced while any store instance may be active. Hostile namespace mutation requires directory-handle-relative operations or fail-closed behavior.
+- `cleanup_stale_temps()` uses `symlink_metadata` then `remove_file`; a replacement entry can be unlinked between check and use. The final symlink itself is unlinked rather than followed to its target, but a replacement regular entry can still be removed. Cleanup is restricted to the reserved temp prefix/suffix and regular non-symlink entries.
+- ADR-024 now records the lock identity, stable directory trust boundary, cleanup race and platform no-follow/handle validation requirements. Workstream §118 adds proposed SNP-ALLOC-039 for symlink/reparse lock rejection, cross-process lock identity, lock-path replacement, cleanup replacement, symlink-target sentinel and unrelated-entry controls on Linux/Windows.
+- Documentation only; no source/tests/Cargo changes. SNP-ALLOC-039 proposed/unexecuted; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; PR #73 unmerged.
+
