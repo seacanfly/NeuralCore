@@ -599,3 +599,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - The aggregate working-set contract must not apply only to future v4. ADR-024 now requires one reserved-header final-envelope Vec for v1, v2 migration intermediate, v3 compatibility and v4 writers, with pre-DTO admission at each applicable entry point. The single-buffer refactor must preserve frozen v1/v2/v3 bytes, field order and digests exactly.
 - Added SNP-ALLOC-030 and Benchmark Spec coverage for all schema writers, one-buffer allocation/no reallocation, exact-budget/pre-DTO rejection and legacy byte-golden compatibility. Updated ADR-024, Task Brief and Workstream §92.
 - Documentation-only planning. No runtime or test code changed; SNP-ALLOC-030 is proposed/unexecuted. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. No M07 implementation or merge is authorized.
+
+
+## 2026-12-27 PV-47 actual Vec capacity accounting
+
+- Rust std documents that `Vec::with_capacity(n)` supplies at least n elements; its reported capacity can be greater. The one-buffer contract must not assume requested and actual capacity are interchangeable.
+- ADR-024 now requires the final envelope buffer's actual `Vec::capacity()` to equal its policy-charged length or to charge the measured excess before DTO construction. Each DTO-owned Vec must have `capacity() == len()` or have a separate pre-admitted spare-capacity term; caller source spare terms do not cover DTO vectors. See official Rust std [`Vec::with_capacity`](https://doc.rust-lang.org/std/vec/struct.Vec.html#method.with_capacity).
+- Extended SNP-ALLOC-030/Benchmark Spec for actual envelope/DTO Vec capacity recording. Documentation only; no runtime/test code changed; fixture proposed/unexecuted. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
