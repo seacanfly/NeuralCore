@@ -673,3 +673,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - ADR-024 now requires a borrowed, allocation-free `SparseGraph::synapse_ids()` iterator for `StdpEngine::restore()`; current `graph.all_synapses()` clones an S-entry Vec alongside the live-ID BTreeSet. The future restore path must not allocate that Vec. Phase A then holds one ID set and Phase B two ID sets (2S maximum); their bytes use `decoded_btree_node_charge` via the concrete BTreeSet<SynapseId> Layout.
 - Current graph restore groups the flat pending event DTO Vec into per-delivery-step Vec buckets. Those newly created Vecs can have unused capacity; SNP-ALLOC-033 requires per-bucket exact group count and `capacity()==len()` on both CI targets. If not exact, the `decoded_pending_vec_spare_slots_256` term must be added to decode/migration/Store-save validation and admitted before restore.
 - Synced ADR-024, Canonical Fixtures (SNP-ALLOC-026 and new SNP-ALLOC-033), Benchmark Spec, Task Brief and Workstream §101. Final allocation fixture set is 001–033, contiguous. No source/tests/Cargo changes; SNP-ALLOC-026/032/033 remain proposed/unexecuted. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 2026-12-27 PV-47 B-tree inline key/value charge ownership
+
+- The measured BTreeMap/BTreeSet node Layout includes all inline K/V bytes and any descriptors embedded in the map value (e.g. outgoing/incoming root BTreeSet descriptors). These bytes are charged only through source/dto/decoded B-tree node terms, never duplicated in per-entry `charge_i`, `source_runtime_charge_i` or fixed source-header charge.
+- Per-entry rows now cover DTO/vector backing records and non-tree buffers; tree node charges own inline K/V fields. Nested BTreeSet nodes and candidate evidence Vec buffers are independent allocations and remain separate terms. SNP-ALLOC-032 records exact production K/V Layouts.
+- Updated ADR-024, Canonical Fixtures, Benchmark Spec, Task Brief and Workstream §102. Documentation only; no code/tests/Cargo changes; SNP-ALLOC-032 proposed/unexecuted; Planning Gate remains BLOCKED.
