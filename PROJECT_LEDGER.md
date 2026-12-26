@@ -832,3 +832,13 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - ADR-024 §22 now distinguishes temporary-file data sync, MoveFileExW API success and actual power-loss/physical-media durability. It does not conclude that Windows is defective; it prevents unsupported equivalence claims with Linux's explicit parent-directory sync.
 - Workstream §122 records the source/API audit and proposed SNP-ALLOC-043 for exact flag/order/result wording. SNP-ALLOC-042 remains the separate post-success process-crash recovery probe.
 - Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-043 proposed/unexecuted; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; PR #73 unmerged.
+
+
+
+## 2026-12-27 Snapshot directory permission and filesystem qualification audit
+
+- SnapshotStore::open() checks canonicalized path and directory type only; it does not validate Unix owner/mode, Windows ACL/DACL, directory stability or filesystem type. Private/stable application-controlled directory remains a caller precondition.
+- Publication uses tempfile::Builder::tempfile_in() in the Store directory. The tempfile crate documents Unix tempfile mode 0600 subject to umask; Windows file security is subject to security descriptor and parent ACL inheritance. The published slot is the temp file object, so custom per-slot ACL/mode preservation must not be promised. The Windows implementation uses MoveFileExW, not ReplaceFile (whose docs separately describe ACL preservation). Existing lock-file permissions are not validated.
+- Linux rename + parent sync and Windows MoveFileExW WRITE_THROUGH do not qualify every filesystem, mount, remote server or cache configuration. MoveFileEx support listings for SMB 3.0/ReFS are not project-specific crash-durability evidence. The code does not identify or reject network/virtual/removable filesystems.
+- ADR-024 §23 and Workstream §123 record the caller security boundary, ACL/mode semantics, and requirement to scope durability claims to tested OS + filesystem/volume configurations. Proposed SNP-ALLOC-044 covers Unix modes, Windows DACL inheritance/replacement, lock-file permissions and filesystem metadata capture.
+- Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-044 proposed/unexecuted; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; PR #73 remains unmerged.
