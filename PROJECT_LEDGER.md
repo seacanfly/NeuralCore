@@ -842,3 +842,13 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Linux rename + parent sync and Windows MoveFileExW WRITE_THROUGH do not qualify every filesystem, mount, remote server or cache configuration. MoveFileEx support listings for SMB 3.0/ReFS are not project-specific crash-durability evidence. The code does not identify or reject network/virtual/removable filesystems.
 - ADR-024 §23 and Workstream §123 record the caller security boundary, ACL/mode semantics, and requirement to scope durability claims to tested OS + filesystem/volume configurations. Proposed SNP-ALLOC-044 covers Unix modes, Windows DACL inheritance/replacement, lock-file permissions and filesystem metadata capture.
 - Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-044 proposed/unexecuted; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; PR #73 remains unmerged.
+
+
+
+## 2026-12-27 Windows replacement share-mode and delete-access audit
+
+- Current Windows publication calls MoveFileExW(REPLACE_EXISTING | WRITE_THROUGH). Its failure is captured immediately and classified pre-publication. The Store does not control unrelated process share modes or preflight the target's delete ACL.
+- Microsoft CreateFileW sharing rules require FILE_SHARE_DELETE on existing handles to permit subsequent delete/rename access. MoveFileExW requires DELETE permission on the file or FILE_DELETE_CHILD on its parent. A deliberately conflicting external handle or restrictive ACL can therefore reject replacement before publication.
+- This is an availability/retry boundary: preserve both prior slot byte sequences, clean the temporary file, report ordinary I/O failure (not StoreBusy), and permit retry after releasing the handle or correcting permissions.
+- ADR-024 §24 and Workstream §124 record the contract; proposed SNP-ALLOC-045 tests no-delete-share contention, exact Win32 error, ACL alternatives, source/target preservation and retry.
+- Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-045 proposed/unexecuted; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; PR #73 remains unmerged.
