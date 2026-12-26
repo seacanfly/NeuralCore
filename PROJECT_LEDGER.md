@@ -642,3 +642,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Serde's default BTreeMap visitor inserts decoded pairs; duplicate keys are last-value-wins and silently replace the earlier value (Serde issue [#2897](https://github.com/serde-rs/serde/issues/2897)). This can collapse repeated numeric RegionId members after preflight has counted them.
 - ADR-024 and SNP-ALLOC-031 now require the two budget-map JSON objects to use strictly ascending numeric RegionId keys. Preflight parses each u32 key and checks it against the previous key, rejecting duplicates/descending order in constant scratch before typed map allocation. This matches BTreeMap serialization and keeps root/DTO field ordering independently flexible.
 - SNP-ALLOC-031 adds duplicate, descending, leading-zero, escaped-digit, non-numeric and out-of-range controls. Documentation only, no runtime/tests/Cargo changes; fixture proposed/unexecuted; PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 2026-12-27 PV-50 canonical numeric RegionId key tokens
+
+- The two budget-map JSON objects require unescaped canonical ASCII decimal u32 key tokens (`0` or nonzero-leading digits, no leading zero), checked u32 range, and strictly ascending numeric order. This matches BTreeMap serialization after transparent serde derives on the existing RegionId type.
+- Preflight retains only the previous numeric key and rejects escaped/leading-zero/overflow/duplicate/descending forms before typed map construction, preventing Serde's default last-value-wins duplicate behavior without a temporary set.
+- ADR-024, SNP-ALLOC-031 and Benchmark Spec updated. Documentation only; no source/tests/Cargo changed; fixture proposed/unexecuted; PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
