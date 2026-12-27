@@ -1152,3 +1152,7 @@ Read canonical-fixtures §28. Manually checked SP-136 adjusted score (16,384+16,
 
 Current M06 `process_step()` stages rule engines and event-log changes, commits graph weights, installs M06 state/log and returns its report. Therefore SP-143 correctly scopes later M07 failure: already committed M06 weights/events remain; only M07 state and not-yet-committed topology trace staging may roll back. The M07 boundary/trace stage is absent. SP-144 is also absent: ordinary `add_synapse()` allocates and publishes an ID immediately; `SlotAllocator` mutates in place; no prepared structural plan exposes exact IDs before commit. Future implementation must prepare an exclusive-borrow plan, stage M06/M07 against exact IDs, drop it without side effects on stage failure, and finish with one infallible commit. Read-only source audit; no M07 tests or source changes. PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
 
+## 2026-12-28 — SP-125 mutation-revision error wording correction
+
+Corrected SP-125's phrase “existing typed error”: current-main `GraphError` has no mutation-revision overflow variant and `mark_mutated()` wraps. `GraphStructuralBatchError::MutationRevisionOverflow` is a proposed SP-112 structural-batch error, distinct from `GraphError::TopologyRevisionOverflow`; it is not existing runtime behavior. Canonical fixture now states this explicitly. Documentation-only; no source/tests/Cargo changes.
+
