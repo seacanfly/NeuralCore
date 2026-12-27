@@ -1180,3 +1180,9 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Escaped keys may share the existing Deserializer scratch Vec; keep that scratch charged once. Prefer the bounded Store scanner comparing escaped/decoded key spellings directly from input without owned key materialization.
 - Extend existing SNP-ALLOC-058 with long/escaped/unknown/nested keys, pinned Serde 1.0.230 deny_unknown_fields diagnostics, exact-budget and one-byte-under allocation checks, and proof that Store converts residual errors to fixed private codes without formatting or retaining attacker-derived key text.
 - This is a documentation/spec finding only. No Rust source/tests/Cargo/runtime changes; SNP-ALLOC-058 PROPOSED / NOT EXECUTED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+## 2026-12-28 Store diagnostic retention mismatch
+
+- Current src/persistence/store.rs inspect_slot maps decode failures through error.to_string() and retains the result as SlotState::Invalid(String). During load recovery, the reason is cloned into RecoveryReport.rejection_reason while the original invalid-slot String remains live.
+- This is a concrete input-dependent diagnostic allocation/overlap path that conflicts with the proposed fixed-code Store contract. SNP-ALLOC-058 must instrument formatting, retention and clone lifetimes, including long unknown keys and all decoder error families.
+- SNP-ALLOC-059 remains the separate public API compatibility gate for RecoveryReport/SnapshotError String surfaces. No source/tests changes; PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
