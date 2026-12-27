@@ -1395,3 +1395,12 @@ Planning Gate remains BLOCKED; PV-45/PV-47/PV-50 remain OPEN.
 - SP-125: `mark_mutated()` wraps. Add operations mutate allocator/index state before marking; synapse removal mutates indexes, allocator and pending deliveries before marking; neuron removal may invoke multiple inner synapse removals before its final mark. Ordinary topology revision overflow must be preflighted before the first mutation, including the entire public operation's revision delta.
 - Bounded same-model source/manual audit only; no M07 tests/source/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
 
+## 2026-12-28 SP-127..SP-134 retention, bounds, audit and classification audit
+
+- SP-127/129/130/133 M07 retention provenance, feedback timestamp persistence, freshness/monotonic last-use and exact snapshot coverage are absent from current main.
+- SP-128: current M06 Combined bounds validation uses numeric `f64 !=` and skips all checks for HomeostasisOnly; there is no bitwise M07 WeightBounds/coordinator interval API.
+- SP-131 proposal selection is M07-only and absent.
+- SP-132 requires a distinct M07 audit FIFO contract. M06 LearningEventLog `append_batch()` can evict earlier entries from the same batch when the batch exceeds capacity; SP-132 instead requires preflight rejection so no current-batch record is evicted. Do not reuse M06 behavior without a separate M07 admission layer.
+- SP-134 reuses G4000-CLASSIFICATION; no duplicate workload should be added. No M07 tests/classification benchmarks were run.
+- Bounded same-model audit only. No source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
