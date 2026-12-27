@@ -334,3 +334,7 @@ Benchmark/allocator-instrument the public decode path separately from the Store-
 Preflight uses a stack-owned state plus closed resource enum, not custom Serde error text. Exercise each count family at limit/limit+1, overflow followed by malformed tail, and malformed type/syntax before overflow; assert the documented precedence and ensure the overflow flag does not hide an earlier parser failure. Measure visitor/key allocation separately (SNP-ALLOC-058 §44.2) and do not count a non-existent marker/error String. Store SlotState and selection state hold fixed codes only; the public RecoveryReport String is measured as a separate boundary allocation under the selected SNP-ALLOC-059 diagnostic policy.
 
 Include Store migration in a separate benchmark and allocation lifetime scenario: all validation/decode calls must use compact mode, while the source buffer, current intermediate, target output and restored network peaks are charged under PV-50. These are proposed requirements, not executed results.
+
+
+
+**Preflight precedence requirement.** Every Serde parser category (Syntax/Data/Eof/Io) wins over a previously recorded count overflow; a resource code is emitted only after full successful traversal plus `deserializer.end()`. Benchmark malformed tails after overflow and valid complete over-limit arrays separately, including worst-case payload-size traversal after the overflow point. Distinguish schema-v1 LIF model count from schema-v2/v3 neuron model count. This is a proposed acceptance requirement, not an executed result.
