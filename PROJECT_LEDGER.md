@@ -1440,3 +1440,9 @@ Corrected “separate existing typed error” in SP-125. Current main has no mut
 - Manually checked SP-027..036 score/hysteresis, grace, age, explicit/feedback protection, cooldown expiry, deterministic prune ordering/cap and inactivity controls. No arithmetic/state contradiction found in this bounded pass.
 - Manual/documentary only; M07 runtime is absent and no SP-019..036 tests or digest goldens were run. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED. No source/tests/Cargo/runtime changes.
 
+## 2026-12-28 SP-037..SP-052 atomic batch, cancellation and allocator audit
+
+- Checked single-fault batch rejection controls, final-projection budgets, exact event cancellation and allocator ordering. SP-045 cancels [1,2,3,5] and preserves [4,6,7,8]; SP-047 revisions10→14 during schedule/drain then batch15/11, with cancellation sorted by event ID rather than delivery order.
+- SP-043/049/050 reuse slot0 as generation2; SP-052 LIFO releases [0,1] then allocates slot1/gen2 followed by slot0/gen2. SP-051 matches current allocator retirement at generation u32::MAX. SP-048's injected post-prepare failure preserves step4 entry state (22/10, pending IDs1..8).
+- Current main has no GraphStructuralBatch/topology_revision/M07 stage; all proposed batch vectors remain unexecuted. Bounded manual/source audit only; no source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
