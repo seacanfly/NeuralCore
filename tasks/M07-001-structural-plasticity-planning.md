@@ -993,3 +993,17 @@ PV-47 allocator restore scratch refinement: `SlotAllocator::from_snapshot()` cre
 
 
 - Verified the pinned serde_json 1.0.157 source: `Error::classify()` maps custom `ErrorCode::Message(_)` to `Category::Data`. Thus replacing marker-string search with category-only detection would misclassify ordinary wrong-type errors as resource-limit failures. The stack-state/full-traversal preflight design is necessary unless a separate parser interface is proven.
+
+
+## 2026-12-28 Store migration lifetime follow-up
+
+A current-main source trace found a separate PV-50 blocker in `SnapshotStore::migrate_to_current()`:
+
+- `inspect_slots()` retains both valid slots as `ValidSlot { bytes, network: Some(RestoredNetwork), ... }`.
+- The selected slot bytes are cloned to `source_bytes` while both slot states remain live.
+- `SnapshotCodec::migrate_to_current()` validates the original input by decoding it, clones the input into `migrated_bytes`, and decodes each intermediate again. The v1→v2 edge calls `migrate_v1_to_v2()`, which independently decodes v1 and validates v2 by decoding it; the outer migration loop then validates that v2 output again. The v2→v3 edge decodes v2 to encode v3 and separately decodes v3 for output validation.
+- Store patches generation and performs another full final decode while the slot states and source clone remain live.
+
+Required correction: sequential slot validation with released payload/network owners; bounded metadata-only selection; one selected-source reread and borrowed input; one decoded network per migration edge; no duplicate intermediate decode/validation; source and committed hashing in an explicitly budgeted overlap phase; release source bytes before the required post-generation-patch final decode; preserve exact same-generation conflict semantics and atomic source-slot safety. Store migration must use the compact Store error channel from ADR-024 §44.6 throughout.
+
+Extend SNP-ALLOC-025 and SNP-ALLOC-058 with exact schema decode counts, one-live-network proof, sequential slot lifetimes, collision-safe equal-generation comparison, no source clone, phase-specific allocation Layouts, malformed/semantic failure cases and failure atomicity. This remains planning-only. No source/tests/Cargo changes or test results are claimed; PV-47/PV-50 OPEN; Planning Gate BLOCKED.
