@@ -1144,3 +1144,13 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - SliceRead borrows unescaped strings, uses its reusable scratch Vec after escapes, and ignore_str skips without decoded scratch. Visitor-only preflight cannot avoid scratch growth for an escaped wrong-type string before visit_str.
 - Raw byte scanner should reject wrong-type strings at the opening quote, skip ignored unknown strings without allocation, and match serde_json's depth boundary. Keep typed-pass scratch in decoded_json_scratch_buffer_bytes, no duplicate charge.
 - Extended SNP-ALLOC-058/benchmark; no new fixture ID or source changes. Documentation-only; SNP-ALLOC-058/059 PROPOSED / NOT EXECUTED; Planning Gate BLOCKED.
+
+
+## 2026-12-27 bounded scanner state-machine contract
+
+- ADR-024 §43 formalizes the preferred Store-only scanner prototype: fixed explicit nesting frames, single-pass JSON token state machine, schema-directed dispatch, compile-time field bitsets, duplicate/required/Option handling, strict versus default-ignore unknown fields, array-item schemas and adjacent-tag/content rules.
+- Pins escape/UTF-8/surrogate handling, decoded String byte counting without allocation, number lexical grammar versus typed numeric range conversion, literal boundaries, whitespace and trailing-data rejection.
+- Requires exact differential parity with current serde_json 1.0.157 at mixed-container recursion boundaries; do not infer the accepted nesting count from the raw counter value.
+- Separates scanner shape checks from residual typed numeric conversion and semantic restore failures. Store must map all residual errors directly to fixed-size private codes without formatting or retaining parser text.
+- Extended SNP-ALLOC-058 and benchmark coverage only; no new fixture ID or duplicate charge. Transition/schema/differential/fuzz/allocation/exact-budget evidence remains PROPOSED / NOT EXECUTED.
+- Documentation-only; no Rust source/tests/Cargo/runtime changes. ADR-024 PROPOSED / NOT ACCEPTED; PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
