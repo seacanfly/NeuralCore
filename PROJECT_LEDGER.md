@@ -932,3 +932,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Added the missing decoded `RestoredNetwork` root owner layout and unique restore-created Arc control-block allocations to ADR-024 §19 as `decoded_runtime_fixed_charge`. It is included in direct decode, every migration edge, Store migration final validation and Store-save output validation; the 65,536 B fixed reserve is explicitly reserved for schema-root DTO and bounded parser/report/header state, not the returned runtime owner/Arc blocks.
 - Added proposed canonical SNP-ALLOC-048 to measure `size_of::<RestoredNetwork>()`, graph identity/continuation Arc requested Layouts, M06/M07 identity sharing, root DTO fixed-reserve sufficiency and exact-budget admission on Linux/Windows. Task Brief and Benchmark Spec are synchronized. Workstream §136 records the audit.
 - Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-048 proposed/unexecuted; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 2026-12-27 M06/M07 FIFO transfer and source-rate wording alignment
+
+- Expanded canonical SNP-ALLOC-034 from the M07 structural-audit FIFO alone to both M06 learning-event and M07 structural-audit `Vec<T>` → `VecDeque<T>` ownership transfers. ADR-024 already relied on the M06 transfer being allocation-free; the fixture now verifies pointer/capacity identity and zero allocation/reallocation/copy for both.
+- Corrected stale Benchmark Spec paragraphs that still described 128/256 B per-spare-slot and 512 B source spare classes. SNP-ALLOC-020..022 are explicitly historical component probes; current policy charges complete requested source Vec/VecDeque Layouts through SNP-ALLOC-028/035. Workstream §137 and Task Brief record the alignment.
+- Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-034 proposed/unexecuted; PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
