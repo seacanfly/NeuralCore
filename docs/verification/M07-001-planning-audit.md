@@ -197,3 +197,10 @@ Manually recomputed SP-103..107's fixed-point examples and checked SP-105/106 ti
 - SP-142's graph RAII continuation lease and `SparseGraph::snapshot()` active-continuation rejection are source-grounded. M07 engine construction, M07 restore and every-boundary rejection are not implemented; the graph-level guard is not full-vector coverage.
 - Bounded same-model review only, not independent verifier acceptance. No M07 tests, digest golden, allocation tests or classification runs; no source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
 
+## 15. SP-143..SP-144 M06 commit scope and prepared-ID transaction audit — 2026-12-28
+
+- SP-143's transaction boundary aligns with current M06 source: coordinator rule engines and event-log append are staged, graph weight updates are committed, then staged M06 state/log are installed before the report returns. A subsequent M07 failure must preserve this completed M06 step/report; only M07 changes and uncommitted topology trace staging can be rolled back. The M07 boundary/staging path is absent.
+- SP-144 is absent from current graph/allocator source. `add_synapse()` allocates and inserts immediately; `SlotAllocator::allocate()` mutates in place; there is no prepared structural batch, exact-ID report, exclusive-borrow plan or infallible commit. A later staging failure therefore cannot currently drop a plan and preserve graph/allocator/pending state.
+- Required future transaction: prepare projected topology and exact generation-safe IDs without publishing; stage M06 trace and M07 state/audit using those IDs; reject/drop plan with no side effects on any stage failure; commit the graph once and infallibly only after all fallible stages succeed.
+- Bounded same-model source review, not independent verifier acceptance. No SP-143/144 tests or source/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
