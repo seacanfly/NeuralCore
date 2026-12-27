@@ -1220,3 +1220,7 @@ Recomputed all 50,000 G1000 candidate pairs: unique, directed, non-self; each ne
 
 Found SP snapshot fixture S3 had `predictive_utility=65,536` at observed_step10 but `last_positive_feedback_step=9`. ADR-024 requires any accepted positive predictive utility to set that timestamp to observed_step. Corrected snapshot oracle to10; last_observed/last_used remain10 and provenance unchanged. Documentation-only; no restore test run. PV-45 OPEN; no source changes.
 
+## 2026-12-28 — Snapshot v4 cooldown oracle made exact
+
+SP snapshot fixture previously specified only an unspecified cooldown pair/future expiry. Pinned exact entry N1→N5, expiry20 at graph step10; endpoints are live and pair is not a baseline edge. Deterministic restore/digest input now fixed. Documentation-only; no restore test run; PV-45 OPEN.
+
