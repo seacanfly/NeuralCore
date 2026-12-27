@@ -1452,3 +1452,7 @@ Corrected “separate existing typed error” in SP-125. Current main has no mut
 - SP-060's post-SP-026 state and inactive-slot before_replace failure preserve generation1; SP-133 requires exact live retention SynapseId coverage but does not apply that constraint to historical audit IDs.
 - Current main remains SnapshotCodec v3 with no M07 DTO/v4 migration/restore/Store support. Manual/documentary only; no tests or digest goldens. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED; no source/tests/Cargo/runtime changes.
 
+## 2026-12-28 SP-061 first-boundary revision correction
+
+Added the omitted seq1 step-1 RetentionEvidenceAccepted revision pair11/10; step-2 decisions remain12/10 and topology actions13/11. Documentation-only oracle completeness correction; no source/tests/Cargo changes.
+
