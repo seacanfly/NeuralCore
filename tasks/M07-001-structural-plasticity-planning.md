@@ -923,3 +923,12 @@ PV-47 allocator restore scratch refinement: `SlotAllocator::from_snapshot()` cre
 - SliceRead borrows unescaped strings, but after an escape it copies preceding bytes and decoded escapes into the reusable scratch Vec. IgnoredAny's ignore_str path can skip strings without materializing decoded scratch.
 - Therefore Visitor-based preflight still has an escaped-string scratch peak before visit_str; raw byte scanning can avoid it for wrong-type values by rejecting at the opening quote and can skip ignored unknown strings without decoded scratch. Actual typed-pass scratch remains under decoded_json_scratch_buffer_bytes.
 - Extended §41/SNP-ALLOC-058 and benchmark source oracle. No new fixture ID/charge; documentation-only, no Rust source/tests/Cargo/runtime changes. Planning Gate BLOCKED.
+
+
+## 2026-12-27 bounded scanner state-machine contract
+
+- Added ADR-024 §43 to formalize the §41 preferred Store scanner as a fixed-state, single-pass parser over the already-admitted payload slice. It defines root/object/array/token phases, fixed nesting frames, field bitsets, strict versus default-ignore key handling, schema-directed array items, and fixed private rejection categories.
+- Specified JSON string escape/UTF-8/surrogate validation, decoded-string byte counting without allocation, number lexical grammar versus typed numeric range conversion, literal boundaries and trailing-data rejection.
+- Pinned Serde compatibility obligations: duplicate/missing fields, Option absent/null behavior, escaped known keys/enums, ModelStateV2 adjacent tag/content order, and current strict persistence/graph versus default-ignore plasticity/ID policy.
+- Separated scanner lexical/shape acceptance from residual serde_json numeric conversion and semantic restore failures. Every residual Store error must map directly to a fixed-size code without formatting or retaining parser text.
+- Extended existing SNP-ALLOC-058 and benchmark matrix only; no new fixture ID or duplicate charge. Differential/fuzz/allocation/boundary tests remain PROPOSED / NOT EXECUTED. No Rust source/tests/Cargo/runtime changes; Planning Gate remains BLOCKED.
