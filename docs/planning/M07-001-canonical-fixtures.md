@@ -1080,3 +1080,19 @@ Extend the existing fixture without adding an ID or charge. Drive each reachable
 - Compatibility controls: public SnapshotCodec continues returning the existing public SnapshotError variants and descriptive Display content; Store's private code mapping remains separate. RecoveryReport None/Some and selected/rejected slot semantics are tested under the explicitly selected SNP-ALLOC-059 content policy.
 
 The test inventory must distinguish errors that can originate from decode/load from encode-only controls (for example ActiveContinuation) and migration-only registry failures. No single generic error test substitutes for exhaustive variant coverage. Proposed/unexecuted.
+
+
+### SNP-ALLOC-025 / SNP-ALLOC-058 — exact slot-selection behavior and compatibility controls
+
+The sequential-slot redesign must preserve the current `select_active` behavior:
+
+- Unsupported format/schema in either slot wins before valid-slot selection, even if the other slot is valid.
+- Two valid slots with unequal generations select the higher generation.
+- Two valid slots with equal generations select A only when the complete envelope bytes are identical; otherwise return ConflictingGeneration. A SHA-256 match is not sufficient proof of byte equality.
+- Exactly one valid slot is selected; only an Invalid opposite slot produces rejected-slot plus rejection-reason metadata. Missing does not create a rejection reason.
+- No valid slots return None only if both are Missing; otherwise return NoValidSnapshot.
+- load and migrate share the same selection precedence; migration may discard recovery metadata but must not choose a different source.
+
+For equal-generation comparison, validate each slot sequentially and retain bounded metadata only; reread both files in a separately budgeted collision-safe comparison phase, then reread the selected source once for migration. Include file replacement/truncation/growth between phases and require detection rather than selecting bytes that were not validated. Keep the original source slot byte-for-byte unchanged.
+
+Explicit tests required: identical equal-generation A/B selects A; same-generation differing payload/header bytes conflicts; higher/lower generation selection; unsupported plus valid returns unsupported error; valid plus invalid fallback; valid plus missing; both missing; both invalid. The source audit found no direct existing equal-generation test. Proposed/unexecuted.
