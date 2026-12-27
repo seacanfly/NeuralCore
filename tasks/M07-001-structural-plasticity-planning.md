@@ -989,3 +989,7 @@ PV-47 allocator restore scratch refinement: `SlotAllocator::from_snapshot()` cre
 
 
 - Preflight precedence was made deterministic: every Serde Syntax/Data/Eof/Io error wins over any recorded count overflow, regardless of input order. Emit a resource-limit code only after complete successful traversal and `deserializer.end()`; distinguish schema-v1 LIF-model count from schema-v2/v3 neuron-model count. This intentionally requires completing bounded traversal after overflow, so worst-case scan cost must be measured.
+
+
+
+- Verified the pinned serde_json 1.0.157 source: `Error::classify()` maps custom `ErrorCode::Message(_)` to `Category::Data`. Thus replacing marker-string search with category-only detection would misclassify ordinary wrong-type errors as resource-limit failures. The stack-state/full-traversal preflight design is necessary unless a separate parser interface is proven.
