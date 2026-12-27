@@ -1204,3 +1204,13 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 
 
 - RecoveryReport compatibility nuance: retaining the public `Option<String>` field preserves source shape but a generic bounded reason changes current detailed SnapshotError diagnostic content. In-repository tests pin rejected-slot identity, not exact reason text. Require an explicit bounded diagnostic-content policy and release note if detail is generalized; SNP-ALLOC-059 must not equate successful external compilation with full behavioral compatibility.
+
+
+## 2026-12-28 typed Store decoder and preflight classification audit
+
+- Current SnapshotCodec decodes schema v1/v2/v3 with serde_json::from_slice and formats parser failures into `InvalidPayload(String)`; preflight creates dynamic resource-marker errors, formats them and searches the formatted text. Typed graph/LIF/plasticity restore errors are also converted into public String-bearing variants.
+- Cargo.lock pins serde_json 1.0.157. The proposed Store-only path uses structured `Error::classify()` and private fixed codes, preserving public SnapshotCodec's descriptive error behavior separately.
+- Proposed preflight replaces custom marker strings with stack-owned shared overflow state and a closed resource enum; malformed-input/resource precedence must be explicitly pinned by tests. No input-derived parser diagnostics are retained in Store mode.
+- Store slot/selection state retains fixed codes; public RecoveryReport reason text is created only at the API boundary according to the still-open SNP-ALLOC-059 diagnostic-content policy.
+- Store migration remains a separate unresolved route: it clones selected bytes and repeats public decode/migration calls, so compact error handling and PV-50 lifetime reconciliation must cover it too.
+- Documentation-only; no Rust source/tests/Cargo/runtime changes and no tests executed. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
