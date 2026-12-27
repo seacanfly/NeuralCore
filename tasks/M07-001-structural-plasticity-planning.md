@@ -1160,3 +1160,7 @@ Corrected SP-125's phrase “existing typed error”: current-main `GraphError` 
 
 Programmatically expanded vector singleton/range references in the governing requirement matrix, clause-level ownership matrix and future test-family matrix. The reference inventory has exactly 144 unique rows; all three mapping layers cover SP-001..SP-144 with no orphan IDs. This proves mapping presence only, not fixture semantics, executable-oracle sufficiency, digest goldens or independent verification. PV-45/PV-47/PV-50 remain OPEN; Planning Gate BLOCKED. Documentation-only.
 
+## 2026-12-28 — SP-001..SP-018 config/evidence/lifecycle oracle pass
+
+Re-read canonical-fixtures §§11–13. Manually checked config bound relationships and SP-007..018 exact score/window/TTL/ID/tie-break controls. The 5,000bp contributions are half raw score; SP-011/012 total65,536 and allocate slot4/generation1 after G6's four baseline edges; SP-010/013 are score-qualified but value-free terminal rejections; SP-014 totals49,152 and remains pending; SP-015 separates evidence qualification age100 from TTL expiry age501; SP-016 overflows on the second i64::MAX contribution; SP-018 evicts N0→N5 on the canonical tie-break. No arithmetic contradiction found in this bounded manual pass. M07 runtime is absent, so no executable tests or digest goldens. Documentation-only; PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
