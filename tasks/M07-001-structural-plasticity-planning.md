@@ -964,3 +964,11 @@ PV-47 allocator restore scratch refinement: `SlotAllocator::from_snapshot()` cre
 - Store then formats the returned SnapshotError again, retains Invalid(String), and clones the reason for RecoveryReport. The unbounded diagnostic path begins inside SnapshotCodec, before Store's outer conversion.
 - Proposed compatible design: add an internal compact Store decode outcome that classifies preflight and DTO failures structurally, never formats/retains Serde's input-derived diagnostic, and maps exhaustively to fixed private codes. Keep public SnapshotCodec signatures, SnapshotError variants and Display behavior unchanged; public recovery text, if retained, must be generated from a bounded code at the API boundary, not copied from the payload. SNP-ALLOC-058 covers allocation/lifetime proof; SNP-ALLOC-059 covers API compatibility.
 - No Rust source/tests changed or executed. PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+
+## 2026-12-28 — Semantic error provenance and public API boundary
+
+- Audited the concrete current-main error definitions reachable from snapshot restoration: GraphSnapshotError, NeuronError, PlasticityCoordinatorError and nested STDP/Hebbian/Homeostasis/LearningEventLog/GraphError. The inspected semantic payloads are fixed categories, static labels and fixed-width numeric identifiers/steps/counters/versions; they do not carry arbitrary snapshot strings.
+- These errors are nevertheless formatted into Strings by current SnapshotCodec restore wrappers. The future internal Store path must classify typed provenance before Display/formatting and map every variant exhaustively to fixed private codes. Bound any public semantic text from fixed templates and numeric widths; do not retain input-derived identifiers.
+- Confirmed `RecoveryReport.rejection_reason` is a public `Option<String>`. Preserve it and the public SnapshotError String-bearing variants/Display under SNP-ALLOC-059. Materialize at most one bounded, non-input-derived report message at the public boundary after successful fallback; account for it separately.
+- Extended ADR-024 §44.4, SNP-ALLOC-058/059 and benchmark acceptance. Documentation-only; no Rust source/tests/Cargo/runtime changes and no tests executed. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
