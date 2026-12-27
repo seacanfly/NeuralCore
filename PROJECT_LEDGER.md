@@ -1033,3 +1033,12 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Pinned Rust 1.100.1 source audit found cleanup's `read_dir()` path has cross-target allocations beyond the caller's obvious `file_name()`/lossy-name/path buffers: Unix native `opendir` state and Arc-backed root ownership; Windows root clone, wildcard path and UTF-16 search conversion; each current DirEntry also owns its native name representation.
 - Added a dedicated cleanup phase charge and SNP-ALLOC-055. It must be admitted before `read_dir()`, and Store save/migration max-of-phases formulas must include it. The Unix native allocator domain needs direct instrumentation or a narrowed supported-runtime contract; a Rust global allocator alone is insufficient.
 - Documentation-only; no Rust source/tests/Cargo/runtime changes. SNP-ALLOC-055 PROPOSED / NOT EXECUTED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; PR #73 remains OPEN / DRAFT / unmerged.
+
+
+
+## 2026-12-27 Store tempfile publication admission finding
+
+- Both Store save and migration create a named tempfile through pinned `tempfile 3.27.0` Builder, retain its TempPath through write/sync and close, then create the destination path and call custom atomic replacement. Builder owns randomized OsString and joined PathBuf scratch; TempPath retains a boxed path; the candidate-to-box conversion may cause a reallocating overlap.
+- Added a distinct tempfile-name/path scratch term and explicit save/migration publication peaks. The actual output buffer and (for save) source runtime remain live through publication. Existing generic path scratch owns destination/replacement conversion, including Windows source/destination UTF-16 overlap. OS handles and on-disk bytes are not Rust heap Layouts.
+- Added SNP-ALLOC-056 for both CI targets, native/Rust allocator separation, retry/failure lifetimes and exact-budget/one-byte-under pre-admission before file creation.
+- Documentation-only; no Rust source/tests/Cargo/runtime changes. SNP-ALLOC-056 PROPOSED / NOT EXECUTED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; PR #73 remains OPEN / DRAFT / unmerged.
