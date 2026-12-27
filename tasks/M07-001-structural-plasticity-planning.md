@@ -1061,3 +1061,12 @@ Current-main source still has two stable pending-event sorts: `SparseGraph::snap
 Graph, allocator, STDP, Homeostasis, event-log and Store allocation families are represented in ADR-024 §19, but future v4/M07 runtime DTOs do not exist on main and their actual Layout/lifetime partition cannot yet be measured against implementation. Keep PV-47/PV-50 open until source implementation and allocation oracles exist and are reviewed. The SP fixture index and detailed sections have grown through SP-144, but mapping coverage alone is not independent proof of complete per-vector input/action/state oracles; keep PV-45 open pending verifier acceptance.
 
 No source/tests/Cargo changes or M07 tests/benchmarks were made. Planning Gate remains BLOCKED; PR #73 remains Draft and unmerged.
+
+
+## 2026-12-28 — SP fixture-structure audit checkpoint
+
+The SP reference index and canonical fixture document were read as a whole. The index contains 144 distinct entries (SP-001..SP-144), with no missing identifier or orphaned row found in this structural pass. Fixture coverage is organized as detailed sections for SP-001..SP-112, explicit canonical-fixture cross-references for SP-113..SP-118, detailed later sections for SP-119..SP-142, and §9 for SP-143..SP-144. Shared baselines and cross-references were checked across evidence/lifecycle, budget, retention/pruning, atomic batch/allocator, persistence/recovery, audit/digest, fixed-point, graph identity/revisions, M06 boundaries and stress/classification cases.
+
+This is a same-model documentary structure/consistency pass only. It does not prove every semantic oracle independently correct; implementation-generated literal digest goldens remain outstanding, and future v4/M07 runtime DTO/restore code is not present on main. PV-45 therefore remains OPEN. Exact PR head `5b6872e79e50ea362b5da97c9a579fe386196cee` has Rust CI run `52150287612` SUCCESS on Ubuntu/Windows and Documentation CI run `52150287585` SUCCESS. These workflows do not execute proposed M07 vectors or allocation fixtures.
+
+No source, tests, Cargo or runtime changes; no M07 tests/benchmarks executed; no merge. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
