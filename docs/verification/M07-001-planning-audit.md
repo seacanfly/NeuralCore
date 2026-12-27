@@ -61,3 +61,15 @@ This guide is for read-only verification of the proposed M07 structural-plastici
 ## 4. Exit
 
 Planning Gate remains NOT ACCEPTED until all checklist items have frozen evidence and the exact planning PR head passes Documentation and Rust CI on Ubuntu and Windows. No Owner manual test is needed for this planning-only review.
+
+
+## 5. Exact-head and source recheck — 2026-12-28
+
+- Exact PR #73 head checked: `45bbfc546bd59b8d3d4a2047be7b335befb72c3b`.
+- Documentation CI run `52148240929`: SUCCESS.
+- Rust CI run `52148240968`: SUCCESS on `ubuntu-24.04` and `windows-2025`; both jobs completed all 28 steps without failed steps.
+- This CI evidence is for the existing main-branch code plus planning documents. It does not execute any proposed SP vector, M07 implementation test, aggregate-allocation oracle or cross-platform Store handle fixture.
+- Current-main source recheck confirms the two pending-event snapshot/restore paths still use stable `sort_by_key`, and STDP restore still clones all live synapses through `all_synapses()`; see ADR-024 §19 and workstream §178. These remain source implementation/allocation-test obligations.
+- The fixture index has mappings through SP-001..SP-144, but the mapping index is not itself proof that every referenced setup provides exact ordered inputs/actions and complete expected state/counter oracles. PV-45 remains OPEN pending a read-only verifier pass over all referenced fixtures.
+- The proposed v4/M07 DTO and restore types do not exist on main. Consequently, PV-47/PV-50's future schema charge table cannot yet be reconciled to every actual implementation allocation/Layout. Keep the checklist above unchecked until each item has frozen documentary evidence and the applicable implementation/allocation tests are available.
+- This is a same-model read-only checkpoint, not an independent second-agent verification and not Planning Gate acceptance. ADR-024 remains PROPOSED / NOT ACCEPTED; SP-001..SP-144 remain PROVISIONAL / NOT FROZEN; Planning Gate remains BLOCKED. No source/tests/Cargo/runtime changes are authorized.
