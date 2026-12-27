@@ -1342,3 +1342,8 @@ Planning Gate remains BLOCKED; PV-45/PV-47/PV-50 remain OPEN.
 
 - Corrected the compact vector inventory to match canonical-fixtures §21: SP-080 no longer suggests replacing the stale engine's RegionMap in place; SP-081 uses `allow_self_loops=false` and SelfLoopPolicy; SP-083/084 distinguish initialized, disabled and re-enabled-uninitialized STDP trace behavior and generation2 zero trace.
 - Documentation-only; no source/tests/Cargo/runtime changes or tests executed. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+## 2026-12-28 SP-128 STDP fixture-scope cross-reference correction
+
+- Corrected the remaining §6A introduction that still listed SP-128 as part of the STDP-only G6-M06 fixture. SP-128 exclusively uses G6-M06-HOMEOSTASIS in §27; G6-M06 remains STDP-only for SP-083..085, SP-091..094, SP-117 and SP-119.
+- Documentation-only; no source/tests/Cargo/runtime changes or tests executed. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
