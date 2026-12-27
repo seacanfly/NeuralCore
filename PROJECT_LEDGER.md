@@ -1186,3 +1186,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Current src/persistence/store.rs inspect_slot maps decode failures through error.to_string() and retains the result as SlotState::Invalid(String). During load recovery, the reason is cloned into RecoveryReport.rejection_reason while the original invalid-slot String remains live.
 - This is a concrete input-dependent diagnostic allocation/overlap path that conflicts with the proposed fixed-code Store contract. SNP-ALLOC-058 must instrument formatting, retention and clone lifetimes, including long unknown keys and all decoder error families.
 - SNP-ALLOC-059 remains the separate public API compatibility gate for RecoveryReport/SnapshotError String surfaces. No source/tests changes; PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+## 2026-12-28 decoder diagnostic provenance finding
+
+- Current V1/V2/V3 serde_json::from_slice failures become SnapshotError::InvalidPayload(error.to_string()). preflight_payload also formats Serde errors, searches the String for M05_RESOURCE_LIMIT markers, and retains non-resource errors as InvalidPayload(message).
+- This proves the input-derived diagnostic path starts inside SnapshotCodec, before Store's own error.to_string()/SlotState::Invalid retention and RecoveryReport clone. Fixing only Store formatting is insufficient.
+- Track a compatible internal compact Store decode classifier: structured preflight/DTO failure categories and fixed private codes, no Serde message formatting/retention, exhaustive error-family mapping. Preserve public SnapshotCodec signatures, SnapshotError variants and Display under SNP-ALLOC-059; generate any public RecoveryReport text from a bounded code at the API boundary and account for it separately.
+- SNP-ALLOC-058 must instrument all schema versions, preflight/typed DTO error families, long unknown keys/wrong-type strings and dual-slot recovery overlap. No source/tests changes; PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
