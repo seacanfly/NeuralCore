@@ -925,3 +925,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Aligned ADR-024 §19, canonical SNP-ALLOC-025 and Benchmark Spec with the distinct Store-level `decode_with_limits()` after generation/header patching. The normative sequence hashes the original input and patched output while both buffers exist, releases the original input, then validates the exact final patched output before inactive-slot publication.
 - The final-validation working-set charge covers the final output and one decoded output state plus bounded metadata; any implementation that retains the source input must add its full payload to that phase. Canonical fixture now instruments the hash point, input release, final decode and source-slot preservation.
 - Workstream §135 and Task Brief record the correction. Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-025 remains proposed/unexecuted; PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED. Fresh exact-head CI is required after these documentation commits.
+
+
+## 2026-12-27 decoded runtime fixed-owner budget correction
+
+- Added the missing decoded `RestoredNetwork` root owner layout and unique restore-created Arc control-block allocations to ADR-024 §19 as `decoded_runtime_fixed_charge`. It is included in direct decode, every migration edge, Store migration final validation and Store-save output validation; the 65,536 B fixed reserve is explicitly reserved for schema-root DTO and bounded parser/report/header state, not the returned runtime owner/Arc blocks.
+- Added proposed canonical SNP-ALLOC-048 to measure `size_of::<RestoredNetwork>()`, graph identity/continuation Arc requested Layouts, M06/M07 identity sharing, root DTO fixed-reserve sufficiency and exact-budget admission on Linux/Windows. Task Brief and Benchmark Spec are synchronized. Workstream §136 records the audit.
+- Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-048 proposed/unexecuted; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
