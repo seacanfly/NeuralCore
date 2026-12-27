@@ -1446,3 +1446,9 @@ Corrected “separate existing typed error” in SP-125. Current main has no mut
 - SP-043/049/050 reuse slot0 as generation2; SP-052 LIFO releases [0,1] then allocates slot1/gen2 followed by slot0/gen2. SP-051 matches current allocator retirement at generation u32::MAX. SP-048's injected post-prepare failure preserves step4 entry state (22/10, pending IDs1..8).
 - Current main has no GraphStructuralBatch/topology_revision/M07 stage; all proposed batch vectors remain unexecuted. Bounded manual/source audit only; no source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
 
+## 2026-12-28 SP-053..SP-060 / SP-133 snapshot and migration audit
+
+- Manually checked v1→v2→v3→v4 path/writer compatibility, explicit-null M07 state, SP-055 candidate score/revision/identity continuation, and independent preflight arrays/maps SP-056..059.
+- SP-060's post-SP-026 state and inactive-slot before_replace failure preserve generation1; SP-133 requires exact live retention SynapseId coverage but does not apply that constraint to historical audit IDs.
+- Current main remains SnapshotCodec v3 with no M07 DTO/v4 migration/restore/Store support. Manual/documentary only; no tests or digest goldens. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED; no source/tests/Cargo/runtime changes.
+
