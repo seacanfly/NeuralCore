@@ -124,3 +124,10 @@ Found and corrected a fixture-map mismatch: SP-128's vector body requires Homeos
 ## 2026-12-28 — SP-095 revision phase correction
 
 Found a normative contradiction in SP-095: “same step/revisions” for all records disagreed with ADR-024 §18's pre-batch decision versus post-batch topology-action revision rule. Corrected SP-095 to carry the actual boundary step and phase-correct revisions; mixed prune/create from 20/10 uses 20/10 for accepted/decision records and 21/11 for SynapsePruned/SynapseCreated. Same-model documentary correction only; not independent acceptance. No tests/source changes; PV-45 OPEN and Planning Gate BLOCKED.
+
+
+## 2026-12-28 — SP-095 event-source fixture refinement
+
+Refined SP-095 beyond the revision-phase correction: it is explicitly an isolated serialization/import matrix assembled from legal event examples in SP-011, SP-026, SP-010, SP-015, SP-018, SP-021..SP-023, SP-081, SP-082 and SP-017, not a claim that one process_boundary generates all twelve event kinds. Each event retains its source vector's step, policy version, IDs, provenance and digest family; only the isolated fixture's audit sequence is renumbered contiguously. Revision values remain phase-correct per ADR-024 §18 and source vector. This prevents synthetic test data from pretending to be a single live boundary. Documentation-only; no source/tests/Cargo changes or tests executed.
+
+Same-model documentary review only; not independent verifier acceptance. PV-45 remains OPEN and Planning Gate BLOCKED.
