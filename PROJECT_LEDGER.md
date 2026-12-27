@@ -1428,3 +1428,9 @@ Corrected “separate existing typed error” in SP-125. Current main has no mut
 - Expanded singleton/range mappings: governing requirement matrix 144/144; clause-level ownership matrix 144/144; future test-family matrix 144/144. No orphan vector ID found.
 - This is mapping-coverage evidence only; it does not close PV-45's per-vector semantic/oracle review, implementation-generated digest goldens or independent verifier requirement. PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED. No source/tests/Cargo/runtime changes.
 
+## 2026-12-28 SP-001..SP-018 configuration/evidence/lifecycle audit
+
+- Rechecked config relationships in SP-001..006 and manually recomputed SP-007..018 score, qualification, dedup, TTL, overflow and deterministic eviction examples. No contradiction found in this bounded pass.
+- Key controls: 5,000bp halves raw Q16.16 contribution; SP-011/012 sum65,536 and allocate slot4/gen1; SP-010/013 are value-free terminal rejection; SP-014 totals49,152; SP-015 age100 exits qualification but age501 alone expires TTL500; SP-016 overflows on second i64::MAX; SP-018 tie-break evicts N0→N5.
+- Manual/documentary only; main has no M07 runtime and no SP-001..018 tests or digest goldens were run. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED. No source/tests/Cargo/runtime changes.
+
