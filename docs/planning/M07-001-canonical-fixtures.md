@@ -1066,3 +1066,17 @@ This extends the existing allocation fixtures; it does not create a new fixture 
 - **Failure atomicity:** every failed edge, digest, generation patch or final validation must leave the source slot unchanged and must not publish a temporary target slot. Exercise exact-budget and one-byte-under boundaries for every distinct phase peak.
 
 Record requested Layouts, simultaneous live owners and peak bytes separately for slot inspection/selection, source reread, each migration edge, hash overlap, final validation and publication on Linux and Windows. These are proposed/unexecuted oracles; do not substitute process RSS or inferred Vec capacity for requested-Layout evidence.
+
+
+### SNP-ALLOC-058 — exhaustive Store failure-code mapping controls (2026-12-28)
+
+Extend the existing fixture without adding an ID or charge. Drive each reachable Store failure origin independently and assert its exact private code family, while asserting no parser/semantic Display, to_string() or input-derived text is retained:
+
+- Envelope/header: truncated header, invalid magic, payload-length mismatch, trailing bytes, checksum mismatch and zero generation.
+- Version/migration: unsupported format/schema, missing migration path, and each invalid-registry reason (empty/duplicate ID, malformed progression, duplicate edge, ambiguous source, excessive path, cycle, output-schema mismatch, missing implementation).
+- Resource limits: each configured ceiling, payload bytes, graph counts, allocator slots, v1 LIF count, v2/v3 neuron-model count and each preflight resource enum.
+- Parser/DTO: Syntax, Data (wrong type, unknown strict field/variant, duplicate/missing/tag shape), Eof and Io classification. Verify the pinned custom-message-to-Data behavior does not reintroduce marker-string classification.
+- Semantic restore: invalid CoreConfig, unsupported model descriptor without retaining model ID/version, missing graph reference, duplicate model, every GraphSnapshotError variant, every NeuronError variant and every PlasticityCoordinatorError/nested variant.
+- Compatibility controls: public SnapshotCodec continues returning the existing public SnapshotError variants and descriptive Display content; Store's private code mapping remains separate. RecoveryReport None/Some and selected/rejected slot semantics are tested under the explicitly selected SNP-ALLOC-059 content policy.
+
+The test inventory must distinguish errors that can originate from decode/load from encode-only controls (for example ActiveContinuation) and migration-only registry failures. No single generic error test substitutes for exhaustive variant coverage. Proposed/unexecuted.
