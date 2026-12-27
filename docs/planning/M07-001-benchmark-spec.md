@@ -246,3 +246,5 @@ SNP-ALLOC-053 covers the second path-conversion phase inside `SnapshotStore::ope
 
 
 SNP-ALLOC-053 also includes a canonical regular-file negative control to execute the !metadata.is_dir() branch. Measure the io::Error::new custom-error allocation while the canonical PathBuf remains live and prove it is covered by the fixed 65,536 B open metadata/error reserve on both targets. A metadata-failure control records the mapped OS-error path; invalid limits must be rejected before canonicalization/metadata. These are bounded correctness probes, not throughput measurements.
+
+SNP-ALLOC-053's regular-file branch should use the allocation-free io::Error::from(ErrorKind::InvalidInput) representation and preserve context in the static SnapshotStoreError operation field. Verify no source-error allocation occurs and assert the error kind/context. If Error::new remains, measure its heap payload and overlap as part of the fixed open error reserve. This is a correctness/allocation probe, not a throughput benchmark.
