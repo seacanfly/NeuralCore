@@ -994,3 +994,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Pinned Rust 1.100.1 source audit found a hidden allocation domain in `fs::canonicalize()`: Unix `realpath(path, NULL)` allocates through libc, then Rust copies that buffer into a Vec before freeing it; Windows `fill_utf16_buf` may spill from a 512-u16 stack buffer into a heap Vec and overlaps that buffer with returned OsString construction.
 - A Rust global allocator recorder alone cannot validate the complete Store-open peak. ADR-024 §27 now defines combined Rust/native scratch accounting and requires a bounded caller-buffer Unix resolution path or an instrumented, pre-admitted native allocator bound. Added SNP-ALLOC-052 for allocator-domain overlap, Windows growth/conversion, exact-budget and pre-allocation rejection controls.
 - Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-051/052 PROPOSED / NOT EXECUTED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; PR #73 remains OPEN / DRAFT / unmerged.
+
+
+## 2026-12-27 Store-open metadata path conversion correction
+
+- The pinned Rust 1.100.1 `fs::metadata(&directory)` call after canonicalization has its own path-dependent native-path conversion peak while the canonical PathBuf remains live. Unix uses a 384-byte stack threshold before allocating CString; Windows `with_native_path` allocates a UTF-16 Vec and may enter long-path conversion/growth.
+- ADR-024 §27 now separates `store_open_metadata_path_scratch_bytes` from canonicalization scratch, retained canonical path/Store owner and the fixed metadata/error reserve. Added SNP-ALLOC-053 to test the actual canonical path branches and require budget admission before both filesystem calls.
+- Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-051/052/053 PROPOSED / NOT EXECUTED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; PR #73 remains OPEN / DRAFT / unmerged.
