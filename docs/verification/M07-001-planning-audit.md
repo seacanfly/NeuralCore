@@ -232,3 +232,7 @@ Re-read canonical-fixtures §17. SP-053's explicit migration IDs preserve v1→v
 
 Found an omitted exact field in SP-061: seq1 step-1 RetentionEvidenceAccepted must carry graph revisions11/10 after drain_due(1) from G6's10/10. Added it; step-2 decisions12/10 and prune/create13/11 remain unchanged. Documentation-only; no tests/source changes.
 
+## 22. SP-061..SP-070 audit ordering, overflow and M06 report pass — 2026-12-28
+
+Checked §§18–19 against ADR-024 §18 and current M06 coordinator/event-log source. SP-061 revision phases are explicit: step1 seq1=11/10, step2 decision events=12/10 and prune/create=13/11. SP-062's reason1..46/event0..11 and SP-069's kind/reason/Option/provenance matrix match ADR. SP-063's retained suffix/drop arithmetic and whole-batch-over-cap rejection are consistent. SP-064 valid next=MAX/dropped=MAX−1 fails sequence before mutation; SP-065 advances a valid near-boundary state to next=MAX/dropped=MAX−2 and then fails sequence before drop overflow; forged snapshot violates the invariant. Current M06 `PlasticityStepReport.appended_events` contains the complete new batch while `LearningEventLog` retains a FIFO suffix, grounding SP-066..068. SP-069/070 M07 event wire/audit export/import/replay are absent; no literal digests or cross-platform replay results claimed. Bounded same-model review, not independent acceptance; no M07 tests/source/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
