@@ -714,3 +714,10 @@ PV-47 allocator restore scratch refinement: `SlotAllocator::from_snapshot()` cre
 
 - A final ADR-024 §19/§17 cross-check found two preflight sentences that still said future String-backed map keys incur per-String overhead. That contradicted the finalized ownership partition: String descriptors belong to the containing DTO record/B-tree node Layout; only their backing-buffer requested Layout belongs in the String term.
 - Updated both preflight sentences to specify decoded UTF-8 backing-buffer bytes only and no duplicate descriptor/header charge. This aligns key scanning with SNP-ALLOC-016/018/035 and the LIF DTO row. Documentation-only; no source/tests/Cargo/runtime changes. PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
+
+
+## PV-47 decoded fixed-owner term propagated into charge examples — 2026-12-27
+
+- After adding `decoded_runtime_fixed_charge` to the normative decode/migration/Store-validation formulas, the two arithmetic examples in canonical SNP-ALLOC-001/002 still displayed only the older per-entry and B-tree terms.
+- Updated both examples to add `decoded_runtime_fixed_charge` alongside `decoded_btree_node_charge`. SNP-ALLOC-003's +256 B delta remains unchanged because the decoded fixed-owner term is constant across that one-record variation. No total-byte golden is frozen before SNP-ALLOC-048 measures both targets.
+- Documentation-only; no source/tests/Cargo/runtime changes. Fixtures proposed/unexecuted; PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
