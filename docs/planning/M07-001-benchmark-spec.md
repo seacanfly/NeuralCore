@@ -229,3 +229,5 @@ SNP-ALLOC-048 adds the decoded runtime fixed-owner/Arc term to the aggregate bud
 
 
 The M06 learning-event FIFO and M07 structural-audit FIFO share the same `Vec<T>` → `VecDeque<T>` ownership-transfer rule. SNP-ALLOC-034 instruments both conversions independently so the M06 `charge_i` row's no-duplicate-buffer assumption is verified rather than relying only on the M07 audit-log case.
+
+SNP-ALLOC-049 closes a distinct decode-side buffer family not represented by `decoded_pending_vec_spare_bytes`: `SparseGraph::from_snapshot()` groups pending DTO events into runtime per-delivery-step `Vec<ScheduledSynapticEvent>` buckets. The 256 B pending-event row covers live event elements, while the additional `decoded_runtime_pending_bucket_vec_spare_bytes` covers only spare capacity in those runtime bucket buffers. Preflight uses the total pending-event count and the pinned Vec growth bound, so it does not need an attacker-sized bucket histogram. The oracle tests worst-case one-event buckets and other partitions on both targets.
