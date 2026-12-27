@@ -1404,3 +1404,11 @@ Planning Gate remains BLOCKED; PV-45/PV-47/PV-50 remain OPEN.
 - SP-134 reuses G4000-CLASSIFICATION; no duplicate workload should be added. No M07 tests/classification benchmarks were run.
 - Bounded same-model audit only. No source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
 
+## 2026-12-28 SP-135..SP-142 digest, capacity and boundary audit
+
+- SP-136 arithmetic verified: adjusted score 16,384+16,384+32,768=65,536; three 32,768 raw records at 5,000bp total49,152. SP-138's score/tie ordering and per-candidate/global one-record-overflow controls are internally consistent.
+- SP-139 cardinality verified: 1,000×(1,001−1)=1,000,000 unique cooldown pairs; attempted new pair exceeds cap by one; 999,999 control reaches exact cap; cooldown0 requires no entry.
+- SP-135/137 digest encoders, SP-138 candidate/evidence capacity, and SP-139 cooldown map are absent from main. No golden digest values invented.
+- SP-140/141 M07 boundary/structural-batch behavior is absent; existing M06 validation order does not prove graph-step-first M07 precedence. SP-142 has a graph RAII continuation lease and graph snapshot guard, but no M07 engine construction/restore/boundary checks.
+- Bounded same-model audit only. No M07 tests, digest goldens, allocation tests or classification benchmarks executed; no source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
