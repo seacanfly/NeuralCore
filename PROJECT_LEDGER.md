@@ -1434,3 +1434,9 @@ Corrected “separate existing typed error” in SP-125. Current main has no mut
 - Key controls: 5,000bp halves raw Q16.16 contribution; SP-011/012 sum65,536 and allocate slot4/gen1; SP-010/013 are value-free terminal rejection; SP-014 totals49,152; SP-015 age100 exits qualification but age501 alone expires TTL500; SP-016 overflows on second i64::MAX; SP-018 tie-break evicts N0→N5.
 - Manual/documentary only; main has no M07 runtime and no SP-001..018 tests or digest goldens were run. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED. No source/tests/Cargo/runtime changes.
 
+## 2026-12-28 SP-019..SP-036 budget and pruning audit
+
+- Manually checked degree/region/global budget and revision oracles SP-019..026. Same-region edge charges one endpoint region once; cross-region charges both; SP-026's drains/batch produce mutation revision10→11→12→13 and topology10→11 with slot0/gen2.
+- Manually checked SP-027..036 score/hysteresis, grace, age, explicit/feedback protection, cooldown expiry, deterministic prune ordering/cap and inactivity controls. No arithmetic/state contradiction found in this bounded pass.
+- Manual/documentary only; M07 runtime is absent and no SP-019..036 tests or digest goldens were run. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED. No source/tests/Cargo/runtime changes.
+
