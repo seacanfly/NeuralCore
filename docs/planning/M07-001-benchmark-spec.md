@@ -342,3 +342,19 @@ Include Store migration in a separate benchmark and allocation lifetime scenario
 
 
 Pinned serde_json 1.0.157 source maps custom `ErrorCode::Message(_)` errors to `Category::Data`; therefore a custom resource-limit sentinel cannot be recovered from `Error::classify()` separately from a wrong-type data error. The benchmark/acceptance harness must reject any implementation that replaces marker-string search with category-only marker detection. Validate the shared-state strategy and its complete traversal cost.
+
+
+## Store migration phase/lifetime benchmark extension — SNP-ALLOC-025 / SNP-ALLOC-058
+
+The current Store migration path is not a single-buffer/single-network pipeline. Benchmark it as distinct phases and report requested Layouts plus simultaneous owners:
+
+1. **Slot inspection and selection:** sequentially read and validate A/B. The future path must drop each full slot buffer and decoded network before advancing, retaining bounded metadata only. Same-generation exact-byte comparison must use a bounded reread/stream comparison; a digest match alone is not byte equality.
+2. **Selected-source reread:** one read into one admitted buffer; no clone of `active.bytes`. Preserve source slot bytes.
+3. **Migration edges:** v1→v2 and v2→v3 each consume one decoded network and emit the next envelope. Record per-schema decode counts. Do not count an envelope-only header/checksum check as a restored network.
+4. **Hash overlap:** source input and final generation-patched output may coexist only while computing source and committed digests. Record both buffers and all metadata in this phase.
+5. **Final validation:** drop the original source input before the full decode/restore of the generation-patched current-schema output. Assert exactly one final restore and no migration intermediate network remains live.
+6. **Publication:** retain only the validated final bytes and bounded file/temporary metadata required for atomic replacement.
+
+Required workloads: v1→v2→v3, v2→v3, already-current no-op, invalid A/valid B and valid A/invalid B fallback, equal-generation equal/conflicting bytes, maximum admitted payload, malformed input, resource overflow, graph/LIF/plasticity semantic failures and injected failure before publication. Report peak requested bytes, owner lifetime trace, decode count per schema, source/committed digest, and target-slot publication outcome on Linux and Windows.
+
+The benchmark must first reproduce the current implementation's overlapping slot buffers/networks, source clone, duplicate v1 decode and repeated output validation, then demonstrate the proposed phase bounds. No benchmark or allocation test is claimed executed; SNP-ALLOC-025/058 remain PROPOSED / NOT EXECUTED.
