@@ -1412,3 +1412,9 @@ Planning Gate remains BLOCKED; PV-45/PV-47/PV-50 remain OPEN.
 - SP-140/141 M07 boundary/structural-batch behavior is absent; existing M06 validation order does not prove graph-step-first M07 precedence. SP-142 has a graph RAII continuation lease and graph snapshot guard, but no M07 engine construction/restore/boundary checks.
 - Bounded same-model audit only. No M07 tests, digest goldens, allocation tests or classification benchmarks executed; no source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
 
+## 2026-12-28 SP-143..SP-144 M06 commit scope and prepared-ID transaction audit
+
+- SP-143 matches the current M06 commit boundary: `process_step()` stages rule engines/event-log append, commits graph weights, installs M06 state/log and returns the report. Later M07 failure must not undo that committed M06 step; only uncommitted topology trace staging and M07 state may roll back. No M07 boundary/trace stage exists on main.
+- SP-144 is not implemented. Current `add_synapse()` allocates and publishes immediately; `SlotAllocator` performs in-place allocate/release; no prepared structural batch exposes exact SynapseIds before graph commit. Required future sequence: prepare exact IDs under exclusive graph borrow without publication; stage M06/M07; drop plan with zero graph mutation on stage failure; infallible single commit on success.
+- Bounded same-model source audit only; no M07 tests/source/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
