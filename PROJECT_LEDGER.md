@@ -1165,4 +1165,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - No new fixture ID, no duplicate charge, no Rust source/tests/Cargo/runtime changes. SNP-ALLOC-058/059 PROPOSED / NOT EXECUTED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
 
 
-- Numeric scratch bound refined from source: track u64 significand overflow and integer/fraction digit count. Long integer path is bounded by digit_count; fractional-overflow path conservatively by digit_count + 19; exponent digits do not add scratch; non-overflowing numeric tokens are not charged. Rust 1.100.1 RawVec growth supports the checked max(8, 2 × D) upper bound, pending measured validation on both targets.
+- Numeric scratch bound refined from source: track u64 significand overflow and integer/fraction digit count. Long integer path is bounded by digit_count; fractional-overflow path conservatively by digit_count + 20; exponent digits do not add scratch; non-overflowing numeric tokens are not charged. Rust 1.100.1 RawVec growth supports the checked max(8, 2 × D) upper bound, pending measured validation on both targets.
+
+
+## 2026-12-28 u64 significand-width correction
+
+- Rechecked pinned serde_json 1.0.157 `parse_decimal_overflow`: the partial significand is a `u64`, whose maximum decimal representation is 20 digits, not 19. Corrected the conservative fractional-overflow scratch allowance to `digit_count + 20` in ADR-024 §44.1, the SNP-ALLOC-058 canonical fixture, benchmark, Task Brief and Workstream §167.
+- No new fixture ID, no additional scratch charge and no source/API changes. This is a conservative bound correction only; the exact allocation/Layout oracle remains PROPOSED / NOT EXECUTED, and PV-45/PV-47/PV-50 remain OPEN with Planning Gate BLOCKED.
