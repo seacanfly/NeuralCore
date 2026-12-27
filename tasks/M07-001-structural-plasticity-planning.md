@@ -1085,3 +1085,8 @@ Corrected SP-024's target degree: canonical G6 has no incoming edge to N1, so ad
 ## 2026-12-28 — SP-080 topology-binding contract correction
 
 SP-080 previously contradicted ADR-024/SP-111 by using RegionMapVersionMismatch and allowing the stale engine to recover through in-place RegionMap remapping after an external topology change. Corrected it to GraphTopologyRevisionMismatch and the required recovery paths: construct a fresh engine with a complete current map and fresh M07 state, or restore a snapshot matching the target topology. SP-120 remains the separate map-replacement operation on an otherwise valid engine. Documentation-only; no source/tests/Cargo/runtime changes. PV-45 remains OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-28 — SP-015 / budget-denial index reconciliation
+
+The compact vector index had described SP-021..SP-023 as terminal candidate rejection. Canonical fixture §14 and ADR-024 §17.1 instead require a retryable BudgetDenied outcome: preserve the qualified candidate/evidence/immutable proposal, increment only budget_denial_count, and retry at the next boundary without resubmitting evidence. The index is corrected to match. SP-015's index now distinguishes the inclusive evidence qualification window from TTL retention: leaving the window stops qualification contribution but does not delete the record; expiry occurs only after candidate age exceeds TTL. Documentation-only; no source/tests/Cargo changes or tests executed.
