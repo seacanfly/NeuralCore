@@ -165,7 +165,7 @@ Use G6, advance graph by drain_due(1)..drain_due(10), then initialize an STDP-on
 
 ## 6A. Combined M06 aggregation fixture (G6-M06-COMBINED)
 
-This is a separate, source-grounded G6 variant for SP-067/SP-086. It does not change G6-M06 in §6, which remains STDP-only for trace-lifecycle vectors SP-083..085, SP-091..094, SP-117, SP-119 and SP-128.
+This is a separate, source-grounded G6 variant for SP-067/SP-086. It does not change G6-M06 in §6, which remains STDP-only for trace-lifecycle vectors SP-083..085, SP-091..094, SP-117 and SP-119. SP-128 uses the separate G6-M06-HOMEOSTASIS fixture in §27 and is not part of this STDP-only setup.
 
 - Start from G6 at `current_step=9`, after `drain_due(1)..drain_due(9)`. Keep the same six NeuronIds, four SynapseIds, RegionMap, graph limits and cross-region incidence counts. Set S0 weight=0.5 Excitatory; S1 weight=1.0 Excitatory; S2 weight=0.5 Excitatory; S3 weight=0.5 Inhibitory. The S3 polarity override is intentional: STDP still observes it, while the source-grounded Hebbian and Homeostasis engines skip inhibitory edges.
 - Restore a `PlasticityCoordinator` in `PlasticityMode::Combined`, bound to this graph, with all three engines enabled and `last_processed_step=9`:
