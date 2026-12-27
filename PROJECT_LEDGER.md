@@ -946,3 +946,9 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Reconciled canonical SNP-ALLOC-016/018 and Benchmark Spec with ADR-024 §19: String descriptors belong to their containing owner/root DTO/LIF record/B-tree node Layout; String terms charge backing-buffer requested Layouts only. Removed stale 64 B per-String header additions from the normative fixture oracles.
 - The LIF 512 B DTO record charge now explicitly includes `model_id` / `model_version` descriptors and excludes only their variable backing buffers. Source CoreConfig and copied DTO String buffers remain separately charged while simultaneously live. Workstream §138 and Task Brief record the correction.
 - Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-016/018 proposed/unexecuted; PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-27 preflight String-key descriptor wording
+
+- Aligned ADR-024 preflight key scanning with the final String ownership partition: future String-backed map keys contribute decoded UTF-8 backing-buffer Layout bytes only; their descriptors are already part of the containing DTO record/B-tree node Layout. Removed the stale per-String-overhead wording.
+- Workstream §139 and Task Brief record the clarification. Documentation-only; no source/tests/Cargo/runtime changes. PV-47/PV-50 OPEN; Planning Gate BLOCKED.
