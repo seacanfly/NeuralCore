@@ -1472,3 +1472,9 @@ Added the omitted seq1 step-1 RetentionEvidenceAccepted revision pair11/10; step
 
 Clarified that live RegionMap is a BTreeMap and cannot represent duplicate keys at engine construction. Duplicate/descending-order rejection belongs to the v4 wire entry Vec restore/preflight path, while constructor controls cover incomplete/extra/stale IDs and quota keys. Documentation-only; no vector ID/policy change.
 
+## 2026-12-28 SP-095..SP-102 audit and proposal/sparse controls
+
+- SP-095 event source/revision phases align with ADR; SP-096 proposal selection/conflict; SP-097 config matrix; SP-098 constructor-vs-wire RegionMap duplicate distinction; SP-099 BFS visit limits; SP-100 retention numeric/time validation; SP-101 ring score/revision/audit counts; SP-102 weight/delay boundary arithmetic checked.
+- Source constraint: current `validate_weight()` accepts finite -0.0 because `-0.0 >= 0.0`; M07 must explicitly reject the negative-zero bit pattern before graph staging to satisfy SP-102.
+- Manual/source review only; no M07 tests/sparse/cycle benchmarks/digest goldens. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED; no source/tests/Cargo/runtime changes.
+
