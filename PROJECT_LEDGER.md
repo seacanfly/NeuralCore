@@ -1154,3 +1154,12 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Separates scanner shape checks from residual typed numeric conversion and semantic restore failures. Store must map all residual errors directly to fixed-size private codes without formatting or retaining parser text.
 - Extended SNP-ALLOC-058 and benchmark coverage only; no new fixture ID or duplicate charge. Transition/schema/differential/fuzz/allocation/exact-budget evidence remains PROPOSED / NOT EXECUTED.
 - Documentation-only; no Rust source/tests/Cargo/runtime changes. ADR-024 PROPOSED / NOT ACCEPTED; PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-28 serde_json numeric parser scratch finding
+
+- Source audit of serde_json 1.0.157 with the repository's `float_roundtrip` feature found that the Deserializer's reusable scratch Vec is used not only for escaped strings but also for long integer and decimal significands (`parse_long_integer`, `parse_decimal_overflow`, `parse_long_decimal`).
+- Long numeric tokens can therefore allocate parser scratch before typed conversion, including an oversized integer eventually rejected by an integer DTO target. This is a scratch-budget gap, not an input-sized diagnostic: numeric range errors remain fixed parser categories.
+- ADR-024 §44 corrects the scratch bound: one shared `decoded_json_scratch_buffer_bytes` charge must cover the maximum capacity reached by either string or numeric parsing, including checked partial-significand/synthesized-zero allowance. Do not sum the two paths or add a second numeric charge.
+- Extend existing SNP-ALLOC-058/benchmark with all §40 numeric target boundaries, long significands, f32/f64 range behavior, exponent overflow/underflow, negative zero, Option wrappers, mixed string/number ordering and numeric scratch exact-budget / one-byte-under tests.
+- No new fixture ID, no duplicate charge, no Rust source/tests/Cargo/runtime changes. SNP-ALLOC-058/059 PROPOSED / NOT EXECUTED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
