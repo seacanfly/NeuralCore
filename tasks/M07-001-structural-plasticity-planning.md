@@ -904,3 +904,13 @@ PV-47 allocator restore scratch refinement: `SlotAllocator::from_snapshot()` cre
 - Corrected an important strictness boundary: persistence/graph structs and ModelStateV2 reject unknown fields; plasticity snapshot structs and imported NeuronId/SynapseId currently ignore unknown fields. Fixture must preserve both behaviors.
 - The field matrix shows CountSeed and nested preflight visitors mostly count arrays and skip their records/other fields via IgnoredAny. No claim of complete schema validation is made.
 - Extended existing SNP-ALLOC-058 and benchmark spec; no new fixture ID, duplicate charge or source changes. The matrix is planning evidence only and requires implementation/parity tests before acceptance.
+
+
+## 2026-12-27 bounded Store preflight architecture evaluation
+
+- Compared three paths: (A) schema-aware Serde Visitors, (B) extending the already-proposed §19 bounded byte scanner to validate field value kinds, and (C) truncating/sanitizing after serde error formatting.
+- Candidate A can return static visitor errors, but serde_json parses escaped strings into its reusable scratch Vec before visit_str. It therefore removes the dynamic error message only if the scratch capacity is separately admitted; it is not automatically bounded.
+- Candidate C is rejected because formatting/truncation happens after parser Box<str>, SnapshotError String and possible escaped scratch allocations already exist.
+- Candidate B is the preferred Store-only prototype direction: extend the existing §19 scanner to validate every field's JSON kind, enum spelling, unknown-field policy, nested array entries, duplicate/missing fields and Option/tag behavior; reject a wrong-type string at the opening quote; count valid owned strings without allocation; skip default-ignored unknown values; and use fixed depth/field masks. Full JSON grammar and differential parity against serde_json are mandatory.
+- Keep public SnapshotCodec's descriptive error behavior unchanged. A private Store-only bounded decode route is separate; scanner acceptance followed by an input-sized typed-parser error is a scanner defect.
+- This is a prototype recommendation only, not accepted implementation. Extended SNP-ALLOC-058/benchmark; no new fixture or duplicate charge. Documentation-only; no Rust source/tests/Cargo/runtime changes. ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
