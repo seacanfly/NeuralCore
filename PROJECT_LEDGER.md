@@ -1337,3 +1337,8 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 Refined SP-095 beyond the revision-phase correction: it is explicitly an isolated serialization/import matrix assembled from legal event examples in SP-011, SP-026, SP-010, SP-015, SP-018, SP-021..SP-023, SP-081, SP-082 and SP-017, not a claim that one process_boundary generates all twelve event kinds. Each event retains its source vector's step, policy version, IDs, provenance and digest family; only the isolated fixture's audit sequence is renumbered contiguously. Revision values remain phase-correct per ADR-024 §18 and source vector. This prevents synthetic test data from pretending to be a single live boundary. Documentation-only; no source/tests/Cargo changes or tests executed.
 
 Planning Gate remains BLOCKED; PV-45/PV-47/PV-50 remain OPEN.
+
+## 2026-12-28 SP-080..SP-084 reference-index alignment
+
+- Corrected the compact vector inventory to match canonical-fixtures §21: SP-080 no longer suggests replacing the stale engine's RegionMap in place; SP-081 uses `allow_self_loops=false` and SelfLoopPolicy; SP-083/084 distinguish initialized, disabled and re-enabled-uninitialized STDP trace behavior and generation2 zero trace.
+- Documentation-only; no source/tests/Cargo/runtime changes or tests executed. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
