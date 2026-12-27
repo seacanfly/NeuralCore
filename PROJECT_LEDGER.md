@@ -1218,3 +1218,7 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 
 
 - Preflight precedence is now explicit: every Serde Syntax/Data/Eof/Io failure wins over any recorded count overflow; only a completely successful traversal plus `deserializer.end()` can return a resource-limit code. Schema-v1 LIF-model count and schema-v2/v3 neuron-model count are distinct enum values; full bounded traversal after overflow requires benchmark evidence.
+
+
+
+- Pinned serde_json 1.0.157 source confirms custom `ErrorCode::Message(_)` classifies as `Category::Data`; a custom resource marker cannot be separated from an ordinary data/type error using `classify()` alone. The preflight redesign therefore uses shared overflow state and successful full traversal, not category-only marker detection.
