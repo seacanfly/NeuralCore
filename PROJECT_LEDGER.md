@@ -1378,3 +1378,12 @@ Planning Gate remains BLOCKED; PV-45/PV-47/PV-50 remain OPEN.
 - `drain_due`, scheduling, parameter/weight updates are mutation-only operations in the current source; the separate topology counter required to prove this distinction does not yet exist. No M07 tests were run.
 - Bounded same-model source audit; documentation checkpoint only. No source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
 
+## 2026-12-28 SP-113..SP-118 persistence, stress and cooldown audit
+
+- SP-113: current main remains SnapshotCodec v3; M07 v4 candidate/evidence/retention/cooldown/region/audit array preflight is absent.
+- SP-114: current Store selection semantics preserve highest valid generation, exact-byte same-generation conflict detection, unsupported-version fatality and one-valid-slot fallback. Current tests cover bounded growth and publication failpoints, but no dedicated v4 corrupt-newest-slot structural fallback path/test exists; current main has no v4 restore.
+- SP-115/116 correctly reuse the single G1000-STRESS and G4000-CLASSIFICATION workloads. They are not duplicate schedules and remain unexecuted.
+- SP-117 staged M06 trace reconciliation has no current implementation because GraphStructuralBatch/M07 transaction integration is absent.
+- SP-118 cooldown boundary arithmetic is consistent: expiry at step200 blocks through step199 and must be processed before fresh candidate evidence at step200. Runtime implementation absent.
+- Bounded same-model audit only. No source/tests/Cargo/runtime changes or SP-113..118 tests/benchmarks executed. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
