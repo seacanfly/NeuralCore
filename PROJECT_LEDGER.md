@@ -1324,3 +1324,9 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 
 - Corrected canonical-fixture §1B: SP-128 requires a HomeostasisOnly coordinator with active HomeostasisConfig [0.0,1.0], whereas the shared G6-M06 fixture is explicitly STDP-only. SP-128 now maps to a dedicated G6-M06-HOMEOSTASIS setup in §27; the other listed trace-lifecycle vectors remain on G6-M06.
 - Documentation-only. No source/tests/Cargo/runtime changes and no tests executed. PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-28 SP-095 audit revision phase correction
+
+- Fixed a direct fixture/ADR contradiction: SP-095 had required one shared revision pair for all events, but ADR-024 §18 defines pre-batch revisions for evidence/retention/candidate decisions and post-batch revisions for SynapsePruned/SynapseCreated. Mixed prune/create from 20/10 yields decision records 20/10 and topology-action records 21/11.
+- Documentation-only; no source/tests/Cargo/runtime changes or tests executed. Planning Gate remains BLOCKED.
