@@ -1068,3 +1068,16 @@ This section corrects and extends §43's scratch accounting. The §43 statement 
 - Include exact-budget and one-byte-under tests where the numeric scratch term is the deciding allocation. A scanner-accepted payload must never cause an unadmitted numeric scratch growth in the typed pass. No new fixture ID or additive charge is introduced; SNP-ALLOC-058 remains PROPOSED / NOT EXECUTED.
 
 The Store diagnostic conclusion remains unchanged: numeric parser range errors do not justify retaining formatted parser text. The private Store route maps residual numeric parser/typed errors directly to fixed-size rejection codes without `to_string()`; the public SnapshotCodec descriptive error API remains unchanged. No implementation or Planning Gate acceptance is authorized by this section.
+
+
+### §44.1 Numeric scratch bound derivation — source-checked refinement
+
+The numeric preflight bound can be made explicit for the pinned `float_roundtrip` implementation:
+
+- During JSON number scanning, maintain a checked u64 significand exactly as serde_json does across the integer and fractional digits. Track total integer-plus-fraction digit count without allocating. Exponent digits are not added to scratch and are not included in the scratch-length bound.
+- If the integer significand overflows u64 before a decimal point, serde_json enters `parse_long_integer`. It formats the partial significand (at most 19 decimal digits) into scratch and appends the remaining integer digits; if a fraction follows, it appends the fractional digits too. Thus scratch content length is no greater than the token's total integer-plus-fraction digit count.
+- If the significand overflows while parsing fractional digits, `parse_decimal_overflow` can synthesize leading zero bytes before appending the remaining fractional digits. Its `significand` is still at most 19 decimal digits, so a conservative upper bound is total integer-plus-fraction digit count + 19. This covers the synthesized-zero branch without depending on the exact point at which overflow occurred.
+- If the significand never overflows, the pinned parser's ordinary integer/decimal/exponent route does not append numeric digits to scratch. Do not charge that token as a numeric scratch producer.
+- Therefore, for each scratch-producing numeric token, use `D_num <= digit_count + 19` with checked addition; for the integer-overflow-only route the tighter `D_num <= digit_count` also holds. The shared parser scratch content bound is `D = max(D_escaped_string, max(D_num))` over the complete payload, not a sum.
+- Rust 1.100.1 RawVec `grow_amortized` chooses `max(old_capacity × 2, required_capacity, min_non_zero_capacity)`; for `Vec<u8>`, the initial minimum is 8. The requested capacity upper bound `max(8, 2 × D)` is therefore conservative for incremental pushes and bulk extensions, subject to checked arithmetic and a measured allocation oracle. Source: [Rust 1.100.1 RawVec::grow_amortized](https://github.com/rust-lang/rust/blob/1.100.1/library/alloc/src/raw_vec/mod.rs#L524-L555).
+- This is a preflight memory bound only. It does not reject otherwise valid numbers or replace serde_json's conversion. The differential suite must still verify exact scanner/typed parity, and measured requested Layouts must confirm the bound on both targets.
