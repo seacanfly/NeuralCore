@@ -1117,3 +1117,8 @@ Corrected a remaining §6A introductory cross-reference that still named SP-128 
 ## 2026-12-28 — SP-080 fresh-engine recovery budget completeness
 
 Clarified SP-080's add-neuron recovery control: N6 is assigned to Region B; fresh engine receives the complete seven-ID map, max_live_neurons=7 and Region B neuron ceiling=4. The mapping now distinguishes SP-080 external invalidation/reconstruction from SP-120 explicit map/policy replacement on a still-valid engine. Documentation-only; no source/tests/Cargo changes or tests executed.
+
+
+## 2026-12-28 — SP-087..SP-094 source-audit checkpoint
+
+Rechecked canonical-fixtures §22 against current main. SP-089 revision arithmetic is consistent (22/10 before the batch, 23/11 after one successful batch); SP-091/092's initialized, disabled and re-enabled-uninitialized STDP semantics match current StdpEngine; SP-093's fresh graph identity premise matches SparseGraph::from_snapshot. The M07-specific acceptance behavior remains unimplemented: current SnapshotCodec is v3, with no M07 DTO/v4 migration, GraphStructuralBatch, topology_revision, M07 preflight, multi-edge one-pass cancellation or topology-triggered STDP reconciliation. This was a bounded read-only source audit, not an executed M07 test or independent verifier sign-off. No source/tests/Cargo changes.
