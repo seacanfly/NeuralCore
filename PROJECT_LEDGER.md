@@ -1516,3 +1516,7 @@ Clarified that live RegionMap is a BTreeMap and cannot represent duplicate keys 
 
 Corrected G6-SNAPSHOT S3 `last_positive_feedback_step` from9 to10: its accepted step10 RetentionEvidence has predictive_utility=65,536, and ADR-024 sets the timestamp to observed_step whenever predictive_utility>0. No other fixture state changed. Documentation-only; no M07 restore tests or source changes. PV-45 OPEN; Planning Gate BLOCKED.
 
+## 2026-12-28 Snapshot v4 cooldown exact-state correction
+
+Pinned the formerly unspecified G6-SNAPSHOT cooldown to N1→N5, expires_at_step20 (graph step10); both endpoints live and pair absent from baseline topology. This closes an exact-input ambiguity only; restore/digest tests remain unexecuted. PV-45 OPEN; no source changes.
+
