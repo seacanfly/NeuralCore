@@ -208,3 +208,7 @@ Manually recomputed SP-103..107's fixed-point examples and checked SP-105/106 ti
 
 A source/API audit found the phrase “separate existing typed error” was inaccurate for current main. `GraphError` contains no mutation-revision overflow variant and `mark_mutated()` wraps. `GraphStructuralBatchError::MutationRevisionOverflow` is the proposed SP-112 structural-batch result, not an existing runtime API; `GraphError::TopologyRevisionOverflow` is separately proposed for ordinary topology operations. Corrected canonical-fixtures SP-125 to state this distinction. Documentation-only; no source/tests/Cargo changes. This is a same-model wording correction, not implementation acceptance.
 
+## 17. SP-001..SP-144 traceability range-expansion verification — 2026-12-28
+
+The reference-vector inventory contains exactly 144 rows and 144 distinct IDs, SP-001..SP-144. Expanded all singleton/range references in the governing-requirement mapping, clause-level ownership mapping and future test-family mapping; each layer covers all 144 IDs with no orphan. This verifies traceability presence only. It does not prove each fixture's full semantic sufficiency, literal digest goldens, implementation tests or independent verifier acceptance. PV-45 remains OPEN; PV-47/PV-50 remain OPEN; Planning Gate BLOCKED. Documentation-only; no source/tests/Cargo/runtime changes.
+
