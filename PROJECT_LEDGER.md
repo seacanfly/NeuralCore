@@ -1222,3 +1222,11 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 
 
 - Pinned serde_json 1.0.157 source confirms custom `ErrorCode::Message(_)` classifies as `Category::Data`; a custom resource marker cannot be separated from an ordinary data/type error using `classify()` alone. The preflight redesign therefore uses shared overflow state and successful full traversal, not category-only marker detection.
+
+
+## 2026-12-28 Store migration buffer/network lifetime audit
+
+- Current-main source trace of `SnapshotStore::migrate_to_current()` found that `inspect_slots()` retains both valid slots' envelope byte buffers and decoded `RestoredNetwork` values. Store then clones the selected bytes while those owners remain live.
+- `SnapshotCodec::migrate_to_current()` validates by decoding the source, clones the input, decodes each migration intermediate, and the v1→v2 path additionally decodes v1 inside `migrate_v1_to_v2()` and decodes the v2 output for validation; the outer loop validates that v2 output again. Store finally performs another full decode after generation patching.
+- Updated ADR-024 §44.7, Canonical Fixtures (existing SNP-ALLOC-025/058), Benchmark Spec, Task Brief and Workstream §172. The required pipeline is sequential slot inspection/release, bounded metadata-only selection, one selected-source reread/borrow, one decoded network per migration edge, at most one migration RestoredNetwork live, collision-safe same-generation byte comparison, explicitly budgeted source/final hash overlap, source release before post-generation-patch final validation, and atomic publication only after validation.
+- This extends existing fixture/charge ownership; no new fixture ID or duplicate charge. Documentation-only: no Rust source/tests/Cargo/runtime changes; no tests or benchmarks executed. PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
