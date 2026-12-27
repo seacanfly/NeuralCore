@@ -128,15 +128,15 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-012 | Three repeated episodes plus positive task feedback | Candidate qualifies if score threshold met |
 | SP-013 | Eligibility-only evidence | No growth without predictive/task-feedback corroboration |
 | SP-014 | Negative feedback offsets positive evidence below threshold | No growth |
-| SP-015 | Evidence older than TTL/window | Expired; cannot qualify |
+| SP-015 | Evidence qualification window versus candidate TTL | Outside the inclusive qualification window stops contributing to qualification but remains stored until candidate age exceeds TTL; expiry is terminal only after TTL |
 | SP-016 | Checked fixed-point accumulation overflow | Typed rejection; no partial candidate update |
 | SP-017 | Confidence below configured minimum | Evidence rejected |
 | SP-018 | Equal-score candidates compete for one slot | Ordered-pair tie-break is deterministic |
 | SP-019 | Live neuron count equals global neuron cap | No neuron creation; existing graph remains valid |
 | SP-020 | Region mapping exceeds per-region neuron cap | Configuration rejected |
-| SP-021 | Candidate exceeds source out-degree cap | Candidate rejected with budget reason |
-| SP-022 | Candidate exceeds target in-degree cap | Candidate rejected with budget reason |
-| SP-023 | Candidate exceeds global synapse cap | Candidate rejected |
+| SP-021 | Candidate exceeds source out-degree cap | Qualified candidate is retained; emit BudgetDenied(OutDegreeBudget), then retry next boundary without resubmitting evidence |
+| SP-022 | Candidate exceeds target in-degree cap | Qualified candidate is retained; emit BudgetDenied(InDegreeBudget), then retry next boundary without resubmitting evidence |
+| SP-023 | Candidate exceeds global synapse cap | Qualified candidate is retained; emit BudgetDenied(GlobalSynapseBudget), then retry next boundary without resubmitting evidence |
 | SP-024 | Same-region edge admission | Regional quota charged once |
 | SP-025 | Cross-region edge admission | Both endpoint region quotas charged once |
 | SP-026 | Same batch prunes then grows within projected capacity | Accepted only when final projected budgets pass |
