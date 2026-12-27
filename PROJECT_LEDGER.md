@@ -892,3 +892,9 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Current Store source derives initial slot Vec capacity from path metadata, then calls `read_to_end`; a file that grows after metadata can cause a read-time Vec growth before the post-read limit check. Actual-capacity accounting after the fact is not proof of pre-allocation budget admission.
 - ADR-024 §26 and SNP-ALLOC-047 now require no-follow open, authoritative handle metadata, pre-admitted exact-length read buffer, exact read and one-byte stack sentinel for growth detection. SNP-ALLOC-038 remains the path-replacement/no-follow fixture; SNP-ALLOC-027 retains whole-Store peak coverage.
 - Workstream §130 records the source audit. Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-047 proposed/unexecuted; PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-27 Store read fixture reconciliation
+
+- Aligned SNP-ALLOC-025 (migration reread) and SNP-ALLOC-027 (whole-Store save/recovery) with ADR-024 §26 / SNP-ALLOC-047: pre-admit the opened-handle-length buffer, use exact-length `read_exact`, detect append with a stack sentinel, and fail closed on truncation. Removed stale fixture expectations that the future reader grow its Vec during reading; SNP-ALLOC-027 delegates detailed race and budget controls to SNP-ALLOC-047.
+- Preserved the distinction between current-main `read_to_end` source behavior documented in ADR-024 §19 and the proposed replacement contract in §26. Workstream §131 records the reconciliation. Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-025/027/047 proposed/unexecuted; PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
