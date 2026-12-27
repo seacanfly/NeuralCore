@@ -1075,3 +1075,8 @@ No source, tests, Cargo or runtime changes; no M07 tests/benchmarks executed; no
 ## 2026-12-28 — SP-143 fixture topology correction
 
 A read-only SP-vector cross-check found one concrete mismatch: SP-143 described G6 S1 as N1→N3 although canonical G6 §1 defines S1=N1→N4. Corrected the STDP explanation: S1=N1→N4 and S2=N2→N5 have neither the step-9 presynaptic spike nor step-10 postsynaptic spike, so neither emits an event; S0 and S3 remain the only two events. A bounded rescan of all explicit S0..S3 references found no further identity/topology mismatch. This is a documentation correction only, not independent semantic acceptance. No source/tests/Cargo/runtime changes. PV-45 remains OPEN and Planning Gate BLOCKED; verify exact-head CI before further gate decisions.
+
+
+## 2026-12-28 — SP-024 degree-oracle correction
+
+Corrected SP-024's target degree: canonical G6 has no incoming edge to N1, so adding N0→N1 yields N1 in-degree1, while N0 out-degree becomes2. The region incidence counts and allocated SynapseId are unchanged. A bounded scan of all explicit degree-oracle lines found SP-021/022/025/026/079/101 consistent with their baseline edges. Documentation-only; no source/tests/Cargo/runtime changes. PV-45 remains OPEN; Planning Gate BLOCKED.
