@@ -895,3 +895,12 @@ PV-47 allocator restore scratch refinement: `SlotAllocator::from_snapshot()` cre
 - Current preflight validates selected array cardinalities only. It uses IgnoredAny for root unknown fields, array entries, graph records, allocator records and most plasticity values; CountSeed counts elements but does not validate their schema. It therefore cannot prove bounded diagnostics for the later typed parse. The preflight itself can also create Unexpected::Str errors when a field expected to be a map/sequence receives a long string.
 - Recommended next design to evaluate: schema-aware preflight covering every field's expected JSON kind, optional/required state, enum vocabulary, unknown-field policy and cardinality, with constant bounded rejection messages. Preserve current plasticity unknown-field ignore semantics and compare accepted/rejected behavior to main. Custom visitors are acceptable only with the same full compatibility matrix and constant error text.
 - Extended ADR-024 §39 and existing SNP-ALLOC-058/benchmark matrix; no new fixture ID or duplicate charge. Documentation-only; no Rust source/tests/Cargo/runtime changes. SNP-ALLOC-058/059 PROPOSED / NOT EXECUTED; PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-27 field-level schema/preflight matrix
+
+- Added ADR-024 §40 with exact current-main fields and expected JSON kinds for v1/v2/v3 root/LIF/model DTOs; graph/allocator/ID/neuron/synapse/pending-event DTOs; plasticity coordinator, STDP, Hebbian, Homeostasis, event-log DTOs and enums; and imported SimStep/NeuronId/SynapseId.
+- Pinned Option absent/null behavior, required fields, tagged ModelStateV2 kind/data, enum wire spellings, per-array count limits, and exact preflight route.
+- Corrected an important strictness boundary: persistence/graph structs and ModelStateV2 reject unknown fields; plasticity snapshot structs and imported NeuronId/SynapseId currently ignore unknown fields. Fixture must preserve both behaviors.
+- The field matrix shows CountSeed and nested preflight visitors mostly count arrays and skip their records/other fields via IgnoredAny. No claim of complete schema validation is made.
+- Extended existing SNP-ALLOC-058 and benchmark spec; no new fixture ID, duplicate charge or source changes. The matrix is planning evidence only and requires implementation/parity tests before acceptance.
