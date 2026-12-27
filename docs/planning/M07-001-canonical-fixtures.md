@@ -57,7 +57,8 @@ Every vector starts from the listed fixture and changes only the parameter/actio
 | SP-061..066, SP-069..070, SP-095, SP-132, SP-137 | G6-AUDIT | Evidence and retention event provenance/digests from §§3 and 5; FIFO capacity=64 unless overridden. |
 | SP-071..072, SP-077..078, SP-115 | G1000-STRESS | Exact initial graph, pair generator, step schedule, budgets, 20 replays and expected counters/digests in benchmark spec. |
 | SP-079..080, SP-098, SP-110..112, SP-120 | G6-IDENTITY | G6 complete RegionMap; external topology mutation, map replacement, dual revisions, restore and existing Arc token behavior as defined in §§1, 2 and 7. |
-| SP-083..085, SP-091..094, SP-117, SP-119, SP-128 | G6-M06 | G6 with initialized STDP-only coordinator at step 10; exact trace removal/new generation-2 zero trace in §6. |
+| SP-083..085, SP-091..094, SP-117, SP-119 | G6-M06 | G6 with initialized STDP-only coordinator at step 10; exact trace removal/new generation-2 zero trace in §6. |
+| SP-128 | G6-M06-HOMEOSTASIS | Dedicated HomeostasisOnly coordinator with active [0.0,1.0] weight interval; bitwise endpoint equality/one-ULP mismatch controls in §27. |
 | SP-067, SP-086 | G6-M06-COMBINED | G6 Combined coordinator snapshot at step9, exact seeded traces/rule configs/FIFO suffix, and step10 spike set/report; §6A. |
 | SP-068 | G6-M06-FIFO | G6 M06 event-log capacity=3 with two retained pre-step events and a five-event current-step append batch; §6B. |
 | SP-073..074, SP-116, SP-134 | G4000-CLASSIFICATION | Exact labelled confusion-matrix positives/negatives, high-coactivity false-positive controls and denominator/outcome oracle in benchmark spec §§2 and 8. |
