@@ -1422,3 +1422,9 @@ Planning Gate remains BLOCKED; PV-45/PV-47/PV-50 remain OPEN.
 
 Corrected “separate existing typed error” in SP-125. Current main has no mutation-revision overflow variant and uses wrapping_add; `GraphStructuralBatchError::MutationRevisionOverflow` is the proposed SP-112 structural-batch outcome, distinct from the proposed ordinary-operation `GraphError::TopologyRevisionOverflow`. No vector semantics or IDs changed; documentation-only.
 
+## 2026-12-28 SP-001..SP-144 traceability range-expansion verification
+
+- Reference-vector table: 144 rows / 144 unique IDs, SP-001..SP-144.
+- Expanded singleton/range mappings: governing requirement matrix 144/144; clause-level ownership matrix 144/144; future test-family matrix 144/144. No orphan vector ID found.
+- This is mapping-coverage evidence only; it does not close PV-45's per-vector semantic/oracle review, implementation-generated digest goldens or independent verifier requirement. PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED. No source/tests/Cargo/runtime changes.
+
