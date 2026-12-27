@@ -918,3 +918,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - ADR-024 §19's proposed Store formulas still added Vec-capacity spare terms after §26 had moved the future reader to an exact-layout fixed byte slice.
 - Replaced the future slot buffer term with `Layout::array::<u8>(opened_handle_len)`; successful decode is covered by payload bytes plus the fixed reserve (including the envelope header), while sentinel-append rejection charges the full slice Layout plus bounded read/error scratch. An opened handle already over cap is rejected before allocation. Removed `original_input_read_buffer_spare_bytes` from migration/hash phases because the input is a fixed slice, not a Vec.
 - Kept current-main `Vec + read_to_end` capacity/growth as a source-audit fact only. Task Brief and Workstream §134 record the correction. Documentation-only; no source/tests/Cargo/runtime changes. PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-27 Store migration final-validation fixture alignment
+
+- Aligned ADR-024 §19, canonical SNP-ALLOC-025 and Benchmark Spec with the distinct Store-level `decode_with_limits()` after generation/header patching. The normative sequence hashes the original input and patched output while both buffers exist, releases the original input, then validates the exact final patched output before inactive-slot publication.
+- The final-validation working-set charge covers the final output and one decoded output state plus bounded metadata; any implementation that retains the source input must add its full payload to that phase. Canonical fixture now instruments the hash point, input release, final decode and source-slot preservation.
+- Workstream §135 and Task Brief record the correction. Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-025 remains proposed/unexecuted; PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED. Fresh exact-head CI is required after these documentation commits.
