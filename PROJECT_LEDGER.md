@@ -898,3 +898,9 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 
 - Aligned SNP-ALLOC-025 (migration reread) and SNP-ALLOC-027 (whole-Store save/recovery) with ADR-024 §26 / SNP-ALLOC-047: pre-admit the opened-handle-length buffer, use exact-length `read_exact`, detect append with a stack sentinel, and fail closed on truncation. Removed stale fixture expectations that the future reader grow its Vec during reading; SNP-ALLOC-027 delegates detailed race and budget controls to SNP-ALLOC-047.
 - Preserved the distinction between current-main `read_to_end` source behavior documented in ADR-024 §19 and the proposed replacement contract in §26. Workstream §131 records the reconciliation. Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-025/027/047 proposed/unexecuted; PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-27 Exact-layout Store read-buffer correction
+
+- Corrected a feasibility gap in the prior §26 wording: observing a larger Vec capacity after allocation cannot prove that allocation was admitted beforehand. The proposed Store reader now uses an exact-layout fixed byte slice requested as `Layout::array::<u8>(opened_handle_len)`, fills it with `read_exact`, and detects growth with a separate stack sentinel. No growable Vec/read_to_end path is part of the future contract.
+- Aligned SNP-ALLOC-025/027/047 to fixed-slice Layout accounting; current-main read_to_end/Vec-capacity descriptions remain source-audit facts only. Workstream §132 records the correction. Documentation-only; no source/tests/Cargo/runtime changes. PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
