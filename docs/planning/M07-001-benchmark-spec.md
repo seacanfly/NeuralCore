@@ -325,3 +325,12 @@ Preserve and externally compile-check `RecoveryReport.rejection_reason: Option<S
 ### SNP-ALLOC-059 — RecoveryReport diagnostic-content behavior
 
 The API compatibility run must distinguish source-shape compatibility (`rejection_reason: Option<String>`) from diagnostic-content compatibility. Current Store exposes detailed SnapshotError Display text, but existing in-repository assertions do not pin exact reason content. Before implementation acceptance, record the chosen bounded public diagnostic policy (category-only or category plus bounded metadata), assert its exact categories/maximum UTF-8 length and None/Some behavior, and verify no input-provided field/value text is exposed. If detail is intentionally generalized, require an explicit compatibility note/release note; do not claim full behavioral compatibility from a successful external compile alone. PROPOSED / NOT EXECUTED.
+
+
+### SNP-ALLOC-058/059 — compact Store decoder and structured preflight errors
+
+Benchmark/allocator-instrument the public decode path separately from the Store-only path. Public direct `SnapshotCodec` retains descriptive error formatting; Store decode must use structured serde_json 1.0.157 `Error::classify()` and fixed private codes, with no parser/semantic `Display`, `to_string`, marker `format!`, or dynamic resource-name String. Include v1/v2/v3 malformed syntax, EOF, data-type/unknown-field/unknown-variant and all typed semantic error families.
+
+Preflight uses a stack-owned state plus closed resource enum, not custom Serde error text. Exercise each count family at limit/limit+1, overflow followed by malformed tail, and malformed type/syntax before overflow; assert the documented precedence and ensure the overflow flag does not hide an earlier parser failure. Measure visitor/key allocation separately (SNP-ALLOC-058 §44.2) and do not count a non-existent marker/error String. Store SlotState and selection state hold fixed codes only; the public RecoveryReport String is measured as a separate boundary allocation under the selected SNP-ALLOC-059 diagnostic policy.
+
+Include Store migration in a separate benchmark and allocation lifetime scenario: all validation/decode calls must use compact mode, while the source buffer, current intermediate, target output and restored network peaks are charged under PV-50. These are proposed requirements, not executed results.
