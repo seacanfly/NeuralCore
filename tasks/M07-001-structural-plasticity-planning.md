@@ -1113,3 +1113,7 @@ Aligned the compact reference-vector inventory with canonical-fixtures §21: SP-
 ## 2026-12-28 — SP-128 STDP fixture-scope cross-reference correction
 
 Corrected a remaining §6A introductory cross-reference that still named SP-128 as an STDP-only G6-M06 vector. SP-128 is exclusively mapped to G6-M06-HOMEOSTASIS in §27; G6-M06 remains STDP-only for SP-083..085, SP-091..094, SP-117 and SP-119. Documentation-only; no source/tests/Cargo changes or tests executed.
+
+## 2026-12-28 — SP-080 fresh-engine recovery budget completeness
+
+Clarified SP-080's add-neuron recovery control: N6 is assigned to Region B; fresh engine receives the complete seven-ID map, max_live_neurons=7 and Region B neuron ceiling=4. The mapping now distinguishes SP-080 external invalidation/reconstruction from SP-120 explicit map/policy replacement on a still-valid engine. Documentation-only; no source/tests/Cargo changes or tests executed.
