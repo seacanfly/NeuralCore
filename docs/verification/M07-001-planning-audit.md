@@ -244,3 +244,7 @@ Re-read canonical-fixtures §20 and benchmark-spec §§2/8. Recomputed G1000 tot
 
 Found an API-shape mismatch: RegionMap is a live BTreeMap, so duplicate keys cannot be represented in a constructor input. Corrected SP-098 to test duplicate/descending NeuronId entries in the v4 wire Vec restore path before BTreeMap collection; constructor tests remain for incomplete/extra/stale IDs and quota keys. Documentation-only; no source/tests/Cargo changes.
 
+## 24. SP-095..SP-102 audit, proposal and sparse-boundary pass — 2026-12-28
+
+Checked canonical-fixtures §23 against ADR-024. SP-095 source-vector event matrix and revision phases align; SP-096 first accepted Some proposal is immutable, conflicting Some rejects and None is neutral; SP-097 config inequalities are consistent. Corrected SP-098: the live RegionMap BTreeMap cannot express duplicate keys, so duplicate/descending controls belong to the v4 entry Vec restore path, not constructor inputs. SP-099 BFS from N3 to N1 visits N3,N4,N5,N1; budget2 fails before source and budget4 detects. SP-100 accepts normalized endpoints0/65,536 and rejects out-of-range/future-use data; SP-101 ring score65,536, 5,000 events and revisions1,002/1,001 are consistent. SP-102's negative-zero rejection is important: current `validate_weight()` checks `is_finite() && weight >= 0.0`, which accepts -0.0, so M07 must inspect its sign bit before graph staging. Manual/source audit only; no M07 tests/sparse/cycle benchmarks/digest goldens; no source changes. PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
