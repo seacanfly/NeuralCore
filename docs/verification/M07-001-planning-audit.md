@@ -228,3 +228,7 @@ Re-read canonical-fixtures §16. The isolated preflight rejection cases SP-037..
 
 Re-read canonical-fixtures §17. SP-053's explicit migration IDs preserve v1→v2→v3 historical writers, with v2→v3 using the frozen v3 writer before v3→v4. SP-054 explicit null remains absent state. SP-055 score/revision arithmetic is consistent: two records total32,768; third contributes32,768 to reach65,536; restore resets process revisions0/0; drain_due(11) yields1/0; one growth yields2/1; each restored engine binds its own fresh graph identity. SP-056..059 exercise distinct preflight limits and ensure other earlier-precedence counts stay within bounds. SP-060's post-SP-026 state, audit sequences1..8 and inactive-slot before_replace failure preserve generation1; SP-133 validates exact live retention coverage separately from historical audit references. Current main remains schema v3 with no M07 v4 DTO/restore/Store path. Manual/documentary only, not executable tests or independent verifier acceptance; no tests/goldens/source changes. PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
 
+## 2026-12-28 — SP-061 first-boundary revision correction
+
+Found an omitted exact field in SP-061: seq1 step-1 RetentionEvidenceAccepted must carry graph revisions11/10 after drain_due(1) from G6's10/10. Added it; step-2 decisions12/10 and prune/create13/11 remain unchanged. Documentation-only; no tests/source changes.
+
