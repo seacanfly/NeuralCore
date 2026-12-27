@@ -904,3 +904,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 
 - Corrected a feasibility gap in the prior §26 wording: observing a larger Vec capacity after allocation cannot prove that allocation was admitted beforehand. The proposed Store reader now uses an exact-layout fixed byte slice requested as `Layout::array::<u8>(opened_handle_len)`, fills it with `read_exact`, and detects growth with a separate stack sentinel. No growable Vec/read_to_end path is part of the future contract.
 - Aligned SNP-ALLOC-025/027/047 to fixed-slice Layout accounting; current-main read_to_end/Vec-capacity descriptions remain source-audit facts only. Workstream §132 records the correction. Documentation-only; no source/tests/Cargo/runtime changes. PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-27 SNP-ALLOC-047 fixed-slice oracle wording correction
+
+- ADR-024 §26 retained one stale assertion that a pre-admitted Vec capacity must not grow, even though the proposed reader and canonical SNP-ALLOC-047 use an exact-layout fixed byte slice with no Vec.
+- Replaced it with the actual oracle: exact equality between pre-admitted and allocator-requested `Layout::array::<u8>(opened_handle_len)`; exact slice length; full initialization by `read_exact` before codec exposure; stack-sentinel append detection; zero SnapshotCodec calls for changed/oversized slots; and no growable Vec/read-to-end or second read-buffer allocation. Truncation fails closed without larger-buffer retry; exact-budget/one-byte-under admission is checked before allocation.
+- Canonical SNP-ALLOC-047 already matched the fixed-slice contract. Workstream §133 and the Task Brief record the reconciliation. Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-047 proposed/unexecuted; PV-47/PV-50 OPEN; Planning Gate BLOCKED.
