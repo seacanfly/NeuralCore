@@ -1107,3 +1107,13 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Therefore long wrong-type string values can produce payload-sized parser messages even when all field names are recognized. Escaped input uses serde_json reusable scratch; unescaped slice input may be borrowed, but both paths can feed the full value into error formatting.
 - An unknown-key-only preflight or Store-side fixed rejection code does not eliminate this parser allocation; preflight currently skips many nested DTO values via IgnoredAny.
 - Extended ADR-024 §38 and existing SNP-ALLOC-058/benchmark acceptance for nested v1/v2/v3 wrong-type strings, escaped/multibyte cases, and custom Unexpected::Other/Error::custom. No new fixture ID or duplicate charge. Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-058/059 PROPOSED / NOT EXECUTED; PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-27 snapshot DTO/preflight diagnostic-source inventory
+
+- Audited current-main v1/v2/v3 persistence DTOs, graph snapshot DTOs, plasticity snapshot DTOs and shared ID/step types. The audited DTO paths use derive-generated Deserialize; no manual Deserialize or deserialize_with hook was found.
+- Mapped three input-derived diagnostic families: unknown keys for deny_unknown_fields persistence/graph structs, unknown enum variants, and long JSON strings received by non-string fields (Unexpected::Str invalid_type). Matrix scope includes LIF/model/ModelStateV2, graph/allocator/ID/event, plasticity coordinator/STDP/Hebbian/Homeostasis/event-log, and SimStep/NeuronId/SynapseId.
+- Critical wire-compatibility finding: plasticity snapshot structs omit deny_unknown_fields and currently ignore unknown fields; graph and persistence structs reject unknown fields. The bounded design must preserve this distinction.
+- Current preflight only counts selected arrays and uses IgnoredAny for array entries, unknown keys and most nested fields. It is not a schema validator, and a long wrong-type string may fail in preflight or later typed decode.
+- ADR-024 §39, SNP-ALLOC-058 and benchmark scope now require a per-field schema/preflight matrix, long wrong-type/unknown-key/unknown-variant cases, array-entry coverage, and accepted/rejected parity with main. Schema-aware preflight is the preferred design to evaluate; no implementation decision accepted yet.
+- Documentation-only; no source/tests/Cargo/runtime changes. No new fixture ID or duplicate charge. SNP-ALLOC-058/059 PROPOSED / NOT EXECUTED; PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
