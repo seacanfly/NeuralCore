@@ -188,3 +188,12 @@ Manually recomputed SP-103..107's fixed-point examples and checked SP-105/106 ti
 - SP-134 correctly points to the single G4000-CLASSIFICATION benchmark fixture. No second classification workload should be introduced.
 - Bounded same-model source/manual review, not independent verifier acceptance. No M07 tests or benchmark runs; no source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
 
+## 14. SP-135..SP-142 digest, capacity and boundary audit — 2026-12-28
+
+- Manually recomputed SP-136: 5,000bp confidence turns raw 32,768/32,768/65,536 into 16,384/16,384/32,768, total65,536; the three-32,768 control totals49,152. SP-138's candidate ranking evicts N0→N5 on the equal-score source tie; the incoming score5 candidate is the minimum; per-candidate/global caps reject exactly the next record. No arithmetic contradiction found in this bounded check.
+- SP-139's generated cooldown cardinality is 1,000 sources × 1,000 non-self targets = 1,000,000; the absent N1000→N0 insertion would exceed by one, while 999,999 entries permit exact-cap insertion. At graph step2, existing expires_at=101 entries and new expires_at=102 remain live. Zero cooldown adds no key. This is manual arithmetic, not a runtime test.
+- SP-135/137 require canonical digest byte encoders and golden bytes absent from main; no literal hashes are fabricated. SP-138/139 M07 candidate/cooldown state is absent.
+- SP-140/141 require M07 process_boundary and GraphStructuralBatch, both absent. Current M06 coordinator validates combined bounds before rule processing and STDP checks step later; this does not establish the proposed M07 step-mismatch-first error precedence. No evidence-only M07 path exists to prove skipping empty graph/M06 topology staging.
+- SP-142's graph RAII continuation lease and `SparseGraph::snapshot()` active-continuation rejection are source-grounded. M07 engine construction, M07 restore and every-boundary rejection are not implemented; the graph-level guard is not full-vector coverage.
+- Bounded same-model review only, not independent verifier acceptance. No M07 tests, digest golden, allocation tests or classification runs; no source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
