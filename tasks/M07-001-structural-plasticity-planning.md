@@ -1164,3 +1164,7 @@ Programmatically expanded vector singleton/range references in the governing req
 
 Re-read canonical-fixtures §§11–13. Manually checked config bound relationships and SP-007..018 exact score/window/TTL/ID/tie-break controls. The 5,000bp contributions are half raw score; SP-011/012 total65,536 and allocate slot4/generation1 after G6's four baseline edges; SP-010/013 are score-qualified but value-free terminal rejections; SP-014 totals49,152 and remains pending; SP-015 separates evidence qualification age100 from TTL expiry age501; SP-016 overflows on the second i64::MAX contribution; SP-018 evicts N0→N5 on the canonical tie-break. No arithmetic contradiction found in this bounded manual pass. M07 runtime is absent, so no executable tests or digest goldens. Documentation-only; PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
 
+## 2026-12-28 — SP-019..SP-036 budget and pruning oracle pass
+
+Manually rechecked canonical-fixtures §§14–15. SP-019/020 exact global/regional neuron ceilings; SP-021/022 projected degree denials; SP-023 global cap; SP-024 same-region single charge; SP-025 cross-region dual charge; SP-026 revisions10→11→12→13/11, final quotas4/4 and slot0/gen2 are consistent. SP-027..036 threshold, grace, min-age, explicit/positive-feedback protection, cooldown expiry, SynapseId tie-break, prune cap and inactivity controls are internally consistent. No contradiction found in this bounded manual pass. No M07 runtime/tests/goldens; no source changes. PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
