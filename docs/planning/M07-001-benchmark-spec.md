@@ -365,3 +365,10 @@ The benchmark must first reproduce the current implementation's overlapping slot
 For SNP-ALLOC-058, enumerate each top-level SnapshotError source branch and all nested GraphSnapshotError, NeuronError, PlasticityCoordinatorError and plasticity sub-error variants. Capture whether any formatting call or String allocation occurs before the private Store code is produced. For parser failures, record only the structured serde_json category; for resource excess, record the closed resource enum; for typed semantic failures, record the mapped fixed variant. Prove that no input key, model descriptor, event ID or parser message is retained in slot/selection state.
 
 Keep public SnapshotCodec compatibility tests separate from Store allocation tests. The benchmark must include the bounded public RecoveryReport string allocation only at the selected API boundary and must not count it as internal slot-state storage. Do not infer full compatibility from retaining the public Option<String> field shape.
+
+
+### Slot-selection semantic and reread-race workload
+
+The benchmark and correctness harness must separately record slot metadata inspection, exact same-generation byte comparison, selected-source reread, and migration. Preserve the current selection precedence documented in ADR-024 §44.9. In particular, do not use a digest match as final byte equality and do not downgrade unsupported versions to ordinary invalid slots.
+
+Exercise slot mutation between inspection and reread (replacement with a different valid generation, truncation, growth, symlink/type replacement where applicable). The implementation must either bind validation to the exact file identity/content subsequently consumed or detect the race and fail safely. It must never migrate bytes different from those used to establish the selected generation. Include the two-slot equal-generation comparison's extra bounded I/O and peak memory in the phase budget.
