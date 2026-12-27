@@ -89,3 +89,10 @@ Planning Gate remains NOT ACCEPTED until all checklist items have frozen evidenc
 - The vector-by-vector cross-check caught a concrete fixture mismatch in SP-143: the shared G6 baseline defines S1 as N1→N4, but the SP-143 prose incorrectly called it N1→N3. Corrected the sentence to state that S1=N1→N4 and S2=N2→N5 have neither the step-9 presynaptic spike nor the step-10 postsynaptic spike, so neither emits an STDP learning event. S0/S3 remain the only two event-producing edges.
 - Re-scanned every explicit S0..S3 assignment/reference in the canonical fixture document against §1's G6 definitions; no other S0..S3 identity/topology mismatch was found in that scan. This targeted check does not replace a full semantic or independent review.
 - Canonical fixture document changed only; no source/tests/Cargo/runtime changes. The correction must be verified at the new PR head and CI rerun before considering this checkpoint complete. PV-45 remains OPEN; Planning Gate BLOCKED.
+
+
+## 8. SP-024 degree-oracle correction — 2026-12-28
+
+- A degree-accounting pass found SP-024's expected target in-degree was overstated. In canonical G6, N1 has no incoming edge; adding N0→N1 therefore makes N1 in-degree 1, not 2. N0 out-degree correctly becomes 2 because S0 already leaves N0. Corrected the expected state and made the baseline reason explicit.
+- Rechecked all explicit degree-oracle lines in the canonical fixture document against G6's four baseline edges. SP-021 (N0 out-degree2), SP-022 (N5 in-degree2), SP-025 (N5 in-degree2), SP-026 (post-prune degrees), SP-079 (N0 out-degree2) and SP-101 (ring degree1) are consistent with their stated graph inputs in this bounded pass.
+- Canonical fixture document changed only; no source/tests/Cargo/runtime changes. Exact-head CI must be checked again after the resulting documentation commits. PV-45 remains OPEN; Planning Gate BLOCKED.
