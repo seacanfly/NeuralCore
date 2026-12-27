@@ -1156,3 +1156,7 @@ Current M06 `process_step()` stages rule engines and event-log changes, commits 
 
 Corrected SP-125's phrase “existing typed error”: current-main `GraphError` has no mutation-revision overflow variant and `mark_mutated()` wraps. `GraphStructuralBatchError::MutationRevisionOverflow` is a proposed SP-112 structural-batch error, distinct from `GraphError::TopologyRevisionOverflow`; it is not existing runtime behavior. Canonical fixture now states this explicitly. Documentation-only; no source/tests/Cargo changes.
 
+## 2026-12-28 — SP-001..SP-144 traceability range-expansion check
+
+Programmatically expanded vector singleton/range references in the governing requirement matrix, clause-level ownership matrix and future test-family matrix. The reference inventory has exactly 144 unique rows; all three mapping layers cover SP-001..SP-144 with no orphan IDs. This proves mapping presence only, not fixture semantics, executable-oracle sufficiency, digest goldens or independent verification. PV-45/PV-47/PV-50 remain OPEN; Planning Gate BLOCKED. Documentation-only.
+
