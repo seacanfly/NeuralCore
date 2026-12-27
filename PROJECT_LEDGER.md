@@ -1347,3 +1347,8 @@ Planning Gate remains BLOCKED; PV-45/PV-47/PV-50 remain OPEN.
 
 - Corrected the remaining §6A introduction that still listed SP-128 as part of the STDP-only G6-M06 fixture. SP-128 exclusively uses G6-M06-HOMEOSTASIS in §27; G6-M06 remains STDP-only for SP-083..085, SP-091..094, SP-117 and SP-119.
 - Documentation-only; no source/tests/Cargo/runtime changes or tests executed. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+## 2026-12-28 SP-080 fresh-engine recovery budget completeness
+
+- Made SP-080's add-neuron recovery control executable as a specification: N6 belongs to Region B; fresh engine uses the complete seven-ID map, max_live_neurons=7 and Region B neuron ceiling=4.
+- Clarified SP-080 external topology invalidation/reconstruction versus SP-120 explicit map/policy replacement on a still-valid engine. Documentation-only; no source/tests/Cargo/runtime changes or tests executed. Planning Gate remains BLOCKED.
