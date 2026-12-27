@@ -1070,3 +1070,8 @@ The SP reference index and canonical fixture document were read as a whole. The 
 This is a same-model documentary structure/consistency pass only. It does not prove every semantic oracle independently correct; implementation-generated literal digest goldens remain outstanding, and future v4/M07 runtime DTO/restore code is not present on main. PV-45 therefore remains OPEN. Exact PR head `5b6872e79e50ea362b5da97c9a579fe386196cee` has Rust CI run `52150287612` SUCCESS on Ubuntu/Windows and Documentation CI run `52150287585` SUCCESS. These workflows do not execute proposed M07 vectors or allocation fixtures.
 
 No source, tests, Cargo or runtime changes; no M07 tests/benchmarks executed; no merge. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 2026-12-28 — SP-143 fixture topology correction
+
+A read-only SP-vector cross-check found one concrete mismatch: SP-143 described G6 S1 as N1→N3 although canonical G6 §1 defines S1=N1→N4. Corrected the STDP explanation: S1=N1→N4 and S2=N2→N5 have neither the step-9 presynaptic spike nor step-10 postsynaptic spike, so neither emits an event; S0 and S3 remain the only two events. A bounded rescan of all explicit S0..S3 references found no further identity/topology mismatch. This is a documentation correction only, not independent semantic acceptance. No source/tests/Cargo/runtime changes. PV-45 remains OPEN and Planning Gate BLOCKED; verify exact-head CI before further gate decisions.
