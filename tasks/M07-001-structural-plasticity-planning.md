@@ -1095,3 +1095,8 @@ The compact vector index had described SP-021..SP-023 as terminal candidate reje
 ## 2026-12-28 — SP-128 fixture ownership correction
 
 SP-128's body requires a HomeostasisOnly coordinator, but the family map previously grouped it under G6-M06, whose shared fixture is STDP-only. Corrected canonical-fixtures §1B to give SP-128 a dedicated G6-M06-HOMEOSTASIS fixture mapping to §27. Other STDP trace-lifecycle vectors remain on G6-M06. Documentation-only; no source/tests/Cargo changes or tests executed.
+
+
+## 2026-12-28 — SP-095 audit revision phase
+
+Corrected the SP-095 canonical oracle: ADR-024 §18 requires accepted evidence/retention and candidate-decision events to carry pre-batch graph revisions, while SynapsePruned/SynapseCreated carry post-batch revisions. A mixed prune/create batch from 20/10 therefore uses 20/10 for decisions and 21/11 for topology-action records. No policy change; documentation-only, no tests/source changes.
