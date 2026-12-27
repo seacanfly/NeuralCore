@@ -1468,3 +1468,7 @@ Added the omitted seq1 step-1 RetentionEvidenceAccepted revision pair11/10; step
 - G4000 classification yields TP/FN/FP/TN=1,000/0/0/1,000 and9,000 events; negative-only control yields2,000 terminal rejections/8,000 events. SP-075 BFS budget4/5 boundary, SP-076 independent array limits, SP-077 allocator generation and SP-078 20 full replays are consistent.
 - Manual/spec review only; no stress/classification/cycle/resource/cross-platform tests or digest goldens executed. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED; no source/tests/Cargo/runtime changes.
 
+## 2026-12-28 SP-098 RegionMap duplicate-input correction
+
+Clarified that live RegionMap is a BTreeMap and cannot represent duplicate keys at engine construction. Duplicate/descending-order rejection belongs to the v4 wire entry Vec restore/preflight path, while constructor controls cover incomplete/extra/stale IDs and quota keys. Documentation-only; no vector ID/policy change.
+
