@@ -1117,3 +1117,12 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Current preflight only counts selected arrays and uses IgnoredAny for array entries, unknown keys and most nested fields. It is not a schema validator, and a long wrong-type string may fail in preflight or later typed decode.
 - ADR-024 §39, SNP-ALLOC-058 and benchmark scope now require a per-field schema/preflight matrix, long wrong-type/unknown-key/unknown-variant cases, array-entry coverage, and accepted/rejected parity with main. Schema-aware preflight is the preferred design to evaluate; no implementation decision accepted yet.
 - Documentation-only; no source/tests/Cargo/runtime changes. No new fixture ID or duplicate charge. SNP-ALLOC-058/059 PROPOSED / NOT EXECUTED; PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-27 field-level snapshot schema/preflight matrix
+
+- ADR-024 §40 now maps exact v1/v2/v3 persistence fields, graph/allocator fields, plasticity coordinator/STDP/Hebbian/Homeostasis/event-log fields, enums and imported ID/step types to JSON kinds and preflight routes.
+- Pins absent/null Option semantics, required fields, cardinality limits, ModelStateV2 kind/data shape and enum spellings.
+- Preserves current unknown-field behavior: persistence/graph DTO structs and ModelStateV2 reject unknown keys; plasticity snapshot structs and NeuronId/SynapseId ignore them. Do not make the latter stricter.
+- Matrix exposes that current CountSeed/nested visitors mostly count arrays and skip entries/fields with IgnoredAny; they are not schema validators.
+- Extended existing SNP-ALLOC-058 and benchmark spec only. No new fixture ID, duplicate charge, or Rust changes. Documentation-only; SNP-ALLOC-058/059 PROPOSED / NOT EXECUTED; PV-47/PV-50 OPEN; Planning Gate BLOCKED.
