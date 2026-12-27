@@ -143,3 +143,8 @@ A cross-section audit found §6A still listed SP-128 as an STDP-only G6-M06 vect
 ## 2026-12-28 — SP-080 recovery ceiling and identity mapping
 
 Found an underspecified SP-080 recovery control: adding N6 requires the replacement fresh engine's population and relevant regional ceilings to admit seven live neurons. The fixture now assigns N6 to Region B and explicitly raises max_live_neurons=7 and Region B's ceiling=4. The family map also distinguishes SP-080 reconstruction after external topology invalidation from SP-120 explicit map/policy replacement on a still-valid engine. Same-model documentary check only; no tests/source changes; PV-45 remains OPEN and Planning Gate BLOCKED.
+
+
+## 2026-12-28 — SP-087..SP-094 bounded source audit
+
+Checked canonical §22 against current-main persistence, graph and STDP source. SP-089's revision arithmetic is consistent (22/10 → 23/11, one increment per counter); SP-091/092 lifecycle premises match current STDP process/set_enabled/restore behavior; SP-093's fresh identity premise matches graph restore. The M07-specific behavior remains absent from main (schema v3; no M07 DTO/v4 migration, GraphStructuralBatch, topology_revision, M07 preflight or topology-triggered trace reconciliation). Therefore these checks establish fixture/source consistency only where current M06 primitives exist; they do not establish implementation acceptance. No executable M07 tests were run and no independent verifier was available. PV-45 remains OPEN; PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
