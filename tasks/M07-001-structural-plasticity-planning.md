@@ -772,3 +772,10 @@ PV-47 allocator restore scratch refinement: `SlotAllocator::from_snapshot()` cre
 - The fixed 65,536 B open metadata/error reserve is intended to cover this bounded branch, but the existing SNP-ALLOC-053 wording did not explicitly require the regular-file negative control or measure the custom error's requested Layouts and overlap.
 - Expanded ADR-024 §27 and SNP-ALLOC-053 to measure the non-directory branch, metadata failure, and invalid-limits early rejection. The fixed error allocation remains separate from path-length-dependent metadata conversion scratch; revise the fixed reserve and synchronized formulas if either target exceeds it.
 - Documentation-only; no Rust source/tests/Cargo/runtime changes. SNP-ALLOC-053 remains PROPOSED / NOT EXECUTED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+## 2026-12-27 Allocation-free Store-open non-directory error representation
+
+- Rechecked the current source: the non-directory branch calls io::Error::new(InvalidInput, "path is not a directory"). Rust documents Error::new as heap-allocating its custom payload; the allocation-free alternative is io::Error::from(ErrorKind), intended for cases where allocating is too costly.
+- SnapshotStoreError::Io already has a static operation field, so the preferred design is to use io::Error::from(ErrorKind::InvalidInput) and preserve the non-directory explanation in that static operation context. This avoids adding a heap-backed custom error while the canonical PathBuf is live.
+- Expanded ADR-024 §27 and SNP-ALLOC-053 to require the allocation-free representation, verify the error kind/context, and observe zero source-error allocator requests. If compatibility requires Error::new, the fixture must instead measure and charge its custom payload against the fixed reserve.
+- Documentation-only; no Rust source/tests/Cargo/runtime changes. SNP-ALLOC-053 PROPOSED / NOT EXECUTED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
