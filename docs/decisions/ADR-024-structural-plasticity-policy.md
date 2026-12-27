@@ -1154,7 +1154,7 @@ The design above is proposed, not implemented. No test result is implied. SNP-AL
 
 **§44.6 precedence clarification.** Every Serde parser/preflight failure takes precedence over a recorded resource excess, regardless of whether the failure occurs before or after the count first crosses its limit. In particular, Syntax, Data (including wrong JSON type/unknown mandatory field), Eof and Io categories always map to the corresponding malformed-payload private code. Return a resource-limit code only when the complete preflight traversal and `deserializer.end()` both succeed and the shared state contains an overflow. This avoids hiding malformed input with a resource result. The visitor continues consuming the bounded input after recording overflow; the cost of this complete traversal is measured and must remain within the payload-size/CPU policy.
 
-The closed resource enum must distinguish both `LifModelCount` (schema-v1 `lif_neurons`) and `NeuronModelCount` (schema-v2/v3 `neuron_models`), as well as the remaining ten named resource families. No resource-name String is built on this path.
+The closed resource enum must distinguish both `LifModelCount` (schema-v1 `lif_neurons`) and `NeuronModelCount` (schema-v2/v3 `neuron_models`), as well as the remaining eleven named resource families. No resource-name String is built on this path.
 
 
 
