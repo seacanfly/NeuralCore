@@ -243,3 +243,6 @@ SNP-ALLOC-052 is a Store-open resource-admission correctness oracle, not a throu
 
 
 SNP-ALLOC-053 covers the second path-conversion phase inside `SnapshotStore::open()`: `fs::metadata(&directory)` runs after canonicalization while the returned canonical PathBuf is still live. Unix `run_path_with_cstr` switches from a 384-byte stack workspace to an owned CString at the threshold; Windows `with_native_path` creates a UTF-16 Vec via `to_u16s` and may execute `get_long_path`/`fill_utf16_buf`. The path-dependent peak is `store_open_metadata_path_scratch_bytes`, separate from canonicalization scratch, retained canonical-path storage and the fixed 65,536 B metadata/error reserve. The open budget must sum all four terms before canonicalize; this is an allocation-admission correctness oracle, not an RSS or throughput benchmark.
+
+
+SNP-ALLOC-053 also includes a canonical regular-file negative control to execute the !metadata.is_dir() branch. Measure the io::Error::new custom-error allocation while the canonical PathBuf remains live and prove it is covered by the fixed 65,536 B open metadata/error reserve on both targets. A metadata-failure control records the mapped OS-error path; invalid limits must be rejected before canonicalization/metadata. These are bounded correctness probes, not throughput measurements.
