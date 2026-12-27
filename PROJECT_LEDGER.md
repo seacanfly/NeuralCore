@@ -967,3 +967,9 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-049 proposed/unexecuted; PV-47/PV-50 OPEN; Planning Gate BLOCKED.
 
 - SNP-ALLOC-049 separately checks that the 256 B pending-event live-element charge covers the combined `PendingEventSnapshot` and `ScheduledSynapticEvent` inline sizes on both targets; the spare-capacity term is not a substitute for this check.
+
+## 2026-12-27 SnapshotStore owner and path-buffer working-set audit
+
+- Current-main `SnapshotStore` retains its canonical directory `PathBuf` and constructs transient lock, slot, cleanup-entry and tempfile paths during Store operations. These allocations were not explicitly included in the Store-specific working-set formulas; the existing 65,536 B reserve was described as bounded metadata/read/error scratch and could not serve as an unproven substitute for the retained Store owner/path buffers.
+- Added `store_handle_live_charge` and `store_path_scratch_bytes` to Store recovery, save and migration phases, with pre-admission before path construction, lock open, file read or DTO cloning. Added canonical SNP-ALLOC-050 for requested-Layout/lifetime and cross-target exact-budget instrumentation.
+- Documentation-only; no Rust source/tests/Cargo/runtime changes. SNP-ALLOC-050 proposed/unexecuted; PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
