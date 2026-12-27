@@ -1016,3 +1016,10 @@ The current public SnapshotError surface has been enumerated for the Store-only 
 Important provenance split: InvalidPayload(String) currently represents both Serde parser/preflight errors and typed plasticity restore errors. The internal route must classify the original source before the current String conversion; Error::classify() is only appropriate for actual serde_json errors. Migration registry static reason strings and resource labels must also become closed enums at their source branches. The private mapping must be exhaustive and must not retain dynamic error text, IDs or model descriptors.
 
 Extend SNP-ALLOC-058 with one control per reachable variant and keep encode-only/migration-only cases labelled separately. Preserve public SnapshotCodec variants/Display and the unresolved RecoveryReport diagnostic-content decision under SNP-ALLOC-059. Documentation-only; no implementation/tests or gate closure.
+
+
+## 2026-12-28 slot-selection compatibility and TOCTOU follow-up
+
+Current selection semantics are now specified explicitly in ADR-024 §44.9: unsupported version in either slot wins; otherwise highest generation wins; equal generation requires exact complete-byte equality and deterministically selects A; same-generation different bytes conflict; one valid slot falls back with rejection metadata only for an Invalid opposite slot; both Missing return None, otherwise no valid slot errors. Load and migration must share this selection precedence.
+
+Sequential metadata inspection introduces a reread race that the old retain-both implementation does not have in the same form. The design must detect slot replacement/truncation/growth between inspection, equal-generation comparison and selected-source reread, or otherwise bind the consumed bytes to the bytes validated. A digest match is not proof of exact equality. The current source scan did not locate direct tests for equal-generation exact equality/conflict; add the complete explicit control matrix. Planning-only; no code/tests run.
