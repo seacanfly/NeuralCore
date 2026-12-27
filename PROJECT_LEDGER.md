@@ -885,3 +885,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 
 - SP-143 now accounts for both traces created by step9 spike N0: S0 pre-trace causes step10 potentiation; reverse edge S3 post-trace causes step10 depression. The coordinator appends exactly two changed-weight events; S1's zero-delta update is filtered. Both changed weights and both retained events are asserted across M07's later MissingSynapseProposal rejection.
 - Workstream §129 records the source-grounded correction. Documentation-only; no source/tests/Cargo/runtime changes; SP-143 proposed/unexecuted; Planning Gate remains BLOCKED.
+
+
+## 2026-12-27 Snapshot slot-read admission ordering
+
+- Current Store source derives initial slot Vec capacity from path metadata, then calls `read_to_end`; a file that grows after metadata can cause a read-time Vec growth before the post-read limit check. Actual-capacity accounting after the fact is not proof of pre-allocation budget admission.
+- ADR-024 §26 and SNP-ALLOC-047 now require no-follow open, authoritative handle metadata, pre-admitted exact-length read buffer, exact read and one-byte stack sentinel for growth detection. SNP-ALLOC-038 remains the path-replacement/no-follow fixture; SNP-ALLOC-027 retains whole-Store peak coverage.
+- Workstream §130 records the source audit. Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-047 proposed/unexecuted; PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
