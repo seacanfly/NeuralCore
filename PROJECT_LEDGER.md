@@ -1126,3 +1126,13 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Preserves current unknown-field behavior: persistence/graph DTO structs and ModelStateV2 reject unknown keys; plasticity snapshot structs and NeuronId/SynapseId ignore them. Do not make the latter stricter.
 - Matrix exposes that current CountSeed/nested visitors mostly count arrays and skip entries/fields with IgnoredAny; they are not schema validators.
 - Extended existing SNP-ALLOC-058 and benchmark spec only. No new fixture ID, duplicate charge, or Rust changes. Documentation-only; SNP-ALLOC-058/059 PROPOSED / NOT EXECUTED; PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-27 bounded Store preflight architecture comparison
+
+- Evaluated custom Serde Visitor preflight, extending the proposed §19 bounded byte scanner, and post-format error truncation.
+- Visitor static errors do not eliminate serde_json's escaped-string scratch allocation because the parser decodes the string before calling visit_str; that scratch must be separately admitted.
+- Post-format truncation is too late to prevent parser/codec allocations and is rejected.
+- Preferred Store prototype: extend the existing §19 bounded scanner to validate every field's JSON kind, enum vocabulary, unknown-field policy, nested array entry, duplicate/missing/Option/tag behavior; reject wrong-type string tokens before decoding; count valid owned strings without allocation; preserve ignored unknown fields; fixed depth/field masks; differential JSON grammar/parity tests against serde_json.
+- Keep public SnapshotCodec descriptive errors unchanged; a private Store-only bounded decode path may follow only after scanner parity and allocation evidence. This is a prototype direction, not accepted implementation.
+- Extended SNP-ALLOC-058 and benchmark only; no new fixture/charge. Documentation-only; no source/tests/Cargo/runtime changes. ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
