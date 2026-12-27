@@ -1212,3 +1212,7 @@ Checked §28 against benchmark spec and ADR. SP-135 byte-before-hash and digest 
 
 Source-checked current STDP formula and coordinator report. Step9 N0 initializes S0 pre/S3 post traces; step10 N3 updates S0 to≈0.5951229424500715 and S3 to≈0.3847052673017212, with exactly two events. SP-143 M07 MissingSynapseProposal must preserve that already-committed M06 state. SP-144 remove S0/add N0→N5 predicts slot0/gen2; staged M06 traces replace old ID with zero new trace at step10 while preserving other traces/event log; stage failpoint drops prepared plan before commit. Main lacks M07 batch/engine/topology revision/staging. No tests/failpoint executed; no source changes. PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
 
+## 2026-12-28 — G1000/G4000 independent arithmetic replay
+
+Recomputed all 50,000 G1000 candidate pairs: unique, directed, non-self; each neuron has50 incoming/outgoing candidates; offsets1..50 do not overlap baseline +100. Sequential three-step schedule ends at150,000; peak synapses101 and degree51; eight audit events per pair yield400,000; allocator slot100 is free at generation50,001 after release increments on each cycle. Revisions finish mutation251,100/topology101,100. G4000 has100 pairs per region, 1,000 positive/1,000 negative outcomes and 9,000 events. Rechecked SNP-ALLOC-001..005: 67,456 / 70,545 / +256 B; 1,267,200,000 B DTO floor >1 GiB. Manual arithmetic/source review only; no stress/replay/preflight tests run; no source changes. PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
