@@ -939,3 +939,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Expanded canonical SNP-ALLOC-034 from the M07 structural-audit FIFO alone to both M06 learning-event and M07 structural-audit `Vec<T>` → `VecDeque<T>` ownership transfers. ADR-024 already relied on the M06 transfer being allocation-free; the fixture now verifies pointer/capacity identity and zero allocation/reallocation/copy for both.
 - Corrected stale Benchmark Spec paragraphs that still described 128/256 B per-spare-slot and 512 B source spare classes. SNP-ALLOC-020..022 are explicitly historical component probes; current policy charges complete requested source Vec/VecDeque Layouts through SNP-ALLOC-028/035. Workstream §137 and Task Brief record the alignment.
 - Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-034 proposed/unexecuted; PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-27 String descriptor/backing-buffer charge alignment
+
+- Reconciled canonical SNP-ALLOC-016/018 and Benchmark Spec with ADR-024 §19: String descriptors belong to their containing owner/root DTO/LIF record/B-tree node Layout; String terms charge backing-buffer requested Layouts only. Removed stale 64 B per-String header additions from the normative fixture oracles.
+- The LIF 512 B DTO record charge now explicitly includes `model_id` / `model_version` descriptors and excludes only their variable backing buffers. Source CoreConfig and copied DTO String buffers remain separately charged while simultaneously live. Workstream §138 and Task Brief record the correction.
+- Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-016/018 proposed/unexecuted; PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
