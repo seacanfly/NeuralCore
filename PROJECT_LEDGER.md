@@ -1499,3 +1499,9 @@ Clarified that live RegionMap is a BTreeMap and cannot represent duplicate keys 
 - Corrected SP-139 to override evaluation_window_steps=1, grace_windows=2, min_age_steps=0; G6-RETENTION defaults 50/100 meant the former step2 cooldown test was not at a retention boundary and could not prune. 1,000,000 existing pairs plus one insertion exceeds the cap.
 - SP-140 mismatch precedence, SP-141 empty graph delta skip, SP-142 active continuation guards align with ADR-024. No M07 digest/capacity/restore/boundary tests executed; no source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
 
+## 2026-12-28 SP-143..SP-144 M06 post-commit and prepared-batch audit
+
+- Current STDP source supports SP-143: step9 N0 initializes S0 pre/S3 post; step10 N3 produces S0≈0.5951229424500715 and S3≈0.3847052673017212, exactly two events. M07 MissingSynapseProposal must not roll back this already-committed M06 state.
+- SP-144 prepared remove-S0/add-N0→N5 predicts SynapseId(slot0,generation2); stage reconciliation removes old S0 trace and inserts zero new trace at step10, preserving S1..S3 and M06 history. Test-only stage failure drops prepared plan before commit.
+- Current main has no M07 engine/GraphStructuralBatch/topology revision/staging. Source/formula audit only; no M07 tests/failpoint. No source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
