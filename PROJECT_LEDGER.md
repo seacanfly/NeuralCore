@@ -1013,3 +1013,8 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 
 - Current io::Error::new(InvalidInput, "path is not a directory") heap-allocates its custom payload. Rust documents io::Error::from(ErrorKind) as an allocation-free alternative. Since the outer SnapshotStoreError::Io already carries static operation context, ADR-024 now prefers the allocation-free representation and requires a zero-allocation fixture assertion; if Error::new remains, its payload must be measured and included in the fixed reserve.
 - Documentation-only; no Rust source/tests/Cargo/runtime changes. SNP-ALLOC-053 PROPOSED / NOT EXECUTED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; PR #73 remains OPEN / DRAFT / unmerged.
+
+## 2026-12-27 SnapshotStore::open constructor-body audit closure
+
+- Remaining explicit open-path operations were checked: validation/arithmetic are scalar, filesystem error mapping moves the existing io::Error, metadata.is_dir() is a query, and successful Store construction moves the canonical PathBuf without cloning it. The non-directory custom Error::new branch is addressed separately by preferring allocation-free ErrorKind construction.
+- Constructor-body source inspection is complete, but Store-open budget acceptance remains blocked on canonicalize/metadata scratch bounds and execution of SNP-ALLOC-051/052/053. Documentation-only; no Rust source/tests/Cargo/runtime changes. PR #73 remains OPEN / DRAFT / unmerged.
