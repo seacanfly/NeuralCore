@@ -911,3 +911,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - ADR-024 §26 retained one stale assertion that a pre-admitted Vec capacity must not grow, even though the proposed reader and canonical SNP-ALLOC-047 use an exact-layout fixed byte slice with no Vec.
 - Replaced it with the actual oracle: exact equality between pre-admitted and allocator-requested `Layout::array::<u8>(opened_handle_len)`; exact slice length; full initialization by `read_exact` before codec exposure; stack-sentinel append detection; zero SnapshotCodec calls for changed/oversized slots; and no growable Vec/read-to-end or second read-buffer allocation. Truncation fails closed without larger-buffer retry; exact-budget/one-byte-under admission is checked before allocation.
 - Canonical SNP-ALLOC-047 already matched the fixed-slice contract. Workstream §133 and the Task Brief record the reconciliation. Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-047 proposed/unexecuted; PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-27 Store budget formula reconciliation — fixed read slice
+
+- ADR-024 §19's proposed Store formulas still added Vec-capacity spare terms after §26 had moved the future reader to an exact-layout fixed byte slice.
+- Replaced the future slot buffer term with `Layout::array::<u8>(opened_handle_len)`; successful decode is covered by payload bytes plus the fixed reserve (including the envelope header), while sentinel-append rejection charges the full slice Layout plus bounded read/error scratch. An opened handle already over cap is rejected before allocation. Removed `original_input_read_buffer_spare_bytes` from migration/hash phases because the input is a fixed slice, not a Vec.
+- Kept current-main `Vec + read_to_end` capacity/growth as a source-audit fact only. Task Brief and Workstream §134 record the correction. Documentation-only; no source/tests/Cargo/runtime changes. PV-47/PV-50 OPEN; Planning Gate BLOCKED.
