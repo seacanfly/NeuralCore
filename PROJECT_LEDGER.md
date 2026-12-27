@@ -1418,3 +1418,7 @@ Planning Gate remains BLOCKED; PV-45/PV-47/PV-50 remain OPEN.
 - SP-144 is not implemented. Current `add_synapse()` allocates and publishes immediately; `SlotAllocator` performs in-place allocate/release; no prepared structural batch exposes exact SynapseIds before graph commit. Required future sequence: prepare exact IDs under exclusive graph borrow without publication; stage M06/M07; drop plan with zero graph mutation on stage failure; infallible single commit on success.
 - Bounded same-model source audit only; no M07 tests/source/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
 
+## 2026-12-28 SP-125 mutation-revision overflow wording correction
+
+Corrected “separate existing typed error” in SP-125. Current main has no mutation-revision overflow variant and uses wrapping_add; `GraphStructuralBatchError::MutationRevisionOverflow` is the proposed SP-112 structural-batch outcome, distinct from the proposed ordinary-operation `GraphError::TopologyRevisionOverflow`. No vector semantics or IDs changed; documentation-only.
+
