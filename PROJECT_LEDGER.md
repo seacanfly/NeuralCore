@@ -1050,3 +1050,11 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - The pinned std lock maps to Unix `flock` and Windows `LockFileEx`. Lock ownership is tied to the opened file object/handle, so the persistent lock entry must never be unlinked/replaced. The private application-controlled directory remains a normative precondition.
 - Added lock-open path scratch as a named subcomponent of generic `store_path_scratch_bytes`, plus SNP-ALLOC-057 for no-follow open/handle validation, cross-process shared/exclusive conflict matrix, stable identity, and exact-budget admission.
 - Documentation-only; no Rust source/tests/Cargo/runtime changes. SNP-ALLOC-057 PROPOSED / NOT EXECUTED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; PR #73 remains OPEN / DRAFT / unmerged.
+
+
+## 2026-12-27 Snapshot slot-open identity and bounded-read conformance finding
+
+- Current `inspect_slot()` uses path-based `symlink_metadata()` then ordinary `File::open()`, so final-component no-follow semantics and opened-handle metadata validation in SNP-ALLOC-038 are not implemented. The path metadata and opened object can differ under a replacement race.
+- Pinned Rust 1.100.1 Windows source shows `FileType::is_symlink()` recognizes only name-surrogate reparse points, and `is_file()` can therefore accept another `FILE_ATTRIBUTE_REPARSE_POINT` object. Extended SNP-ALLOC-038 to reject the raw reparse attribute from opened-handle metadata.
+- The current `take(max+1).read_to_end(Vec)` is byte-bounded but may grow after pre-admission; it does not meet ADR-024 §26/SNP-ALLOC-047 exact-layout fixed-buffer + `read_exact` + stack-sentinel requirements. Existing tests do not cover the path-swap race, Windows non-name-surrogate reparse objects or the exact sentinel protocol.
+- No duplicate fixture or additive charge was introduced: updated the existing SNP-ALLOC-038/047 acceptance contract. Documentation-only; no Rust source/tests/Cargo/runtime changes. SNP-ALLOC-038/047 PROPOSED / NOT EXECUTED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; PR #73 remains OPEN / DRAFT / unmerged.
