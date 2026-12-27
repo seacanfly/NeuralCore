@@ -1462,3 +1462,9 @@ Added the omitted seq1 step-1 RetentionEvidenceAccepted revision pair11/10; step
 - SP-063 FIFO/capacity arithmetic verified; SP-064/065 sequence/drop invariant and overflow ordering verified. Current M06 coordinator returns full appended_events while its bounded LearningEventLog retains only the suffix, grounding SP-066..068 current-step report behavior.
 - M07 StructuralEvent serialization/audit export/import and 20-run replay SP-069/070 are absent from main; no M07 tests/goldens/replays executed. Bounded same-model review only; no source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
 
+## 2026-12-28 SP-071..SP-078 stress and classification audit
+
+- Manually checked G1000-STRESS: 100,000 topology commits, 150,000 drains, 250,000 evidence records, 400,000 audit events, peak101/final100 edges, final revisions251,100/101,100 and slot100 generation50,001. SP-072 continuous caps align with workload.
+- G4000 classification yields TP/FN/FP/TN=1,000/0/0/1,000 and9,000 events; negative-only control yields2,000 terminal rejections/8,000 events. SP-075 BFS budget4/5 boundary, SP-076 independent array limits, SP-077 allocator generation and SP-078 20 full replays are consistent.
+- Manual/spec review only; no stress/classification/cycle/resource/cross-platform tests or digest goldens executed. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED; no source/tests/Cargo/runtime changes.
+
