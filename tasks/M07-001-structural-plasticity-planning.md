@@ -914,3 +914,12 @@ PV-47 allocator restore scratch refinement: `SlotAllocator::from_snapshot()` cre
 - Candidate B is the preferred Store-only prototype direction: extend the existing §19 scanner to validate every field's JSON kind, enum spelling, unknown-field policy, nested array entries, duplicate/missing fields and Option/tag behavior; reject a wrong-type string at the opening quote; count valid owned strings without allocation; skip default-ignored unknown values; and use fixed depth/field masks. Full JSON grammar and differential parity against serde_json are mandatory.
 - Keep public SnapshotCodec's descriptive error behavior unchanged. A private Store-only bounded decode route is separate; scanner acceptance followed by an input-sized typed-parser error is a scanner defect.
 - This is a prototype recommendation only, not accepted implementation. Extended SNP-ALLOC-058/benchmark; no new fixture or duplicate charge. Documentation-only; no Rust source/tests/Cargo/runtime changes. ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+
+## 2026-12-27 pinned serde_json parser scratch/depth source audit
+
+- Verified current Cargo.toml enables serde_json float_roundtrip only and does not enable unbounded_depth; Cargo.lock pins serde_json 1.0.157 and Serde 1.0.230.
+- serde_json Deserializer initializes remaining_depth to 128. Its recursion guard applies to nested arrays/objects/enum containers. The scanner must match this exact accepted nesting boundary.
+- SliceRead borrows unescaped strings, but after an escape it copies preceding bytes and decoded escapes into the reusable scratch Vec. IgnoredAny's ignore_str path can skip strings without materializing decoded scratch.
+- Therefore Visitor-based preflight still has an escaped-string scratch peak before visit_str; raw byte scanning can avoid it for wrong-type values by rejecting at the opening quote and can skip ignored unknown strings without decoded scratch. Actual typed-pass scratch remains under decoded_json_scratch_buffer_bytes.
+- Extended §41/SNP-ALLOC-058 and benchmark source oracle. No new fixture ID/charge; documentation-only, no Rust source/tests/Cargo/runtime changes. Planning Gate BLOCKED.
