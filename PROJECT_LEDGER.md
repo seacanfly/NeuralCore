@@ -1387,3 +1387,11 @@ Planning Gate remains BLOCKED; PV-45/PV-47/PV-50 remain OPEN.
 - SP-118 cooldown boundary arithmetic is consistent: expiry at step200 blocks through step199 and must be processed before fresh candidate evidence at step200. Runtime implementation absent.
 - Bounded same-model audit only. No source/tests/Cargo/runtime changes or SP-113..118 tests/benchmarks executed. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
 
+## 2026-12-28 SP-119..SP-126 coordinator, revision and identity audit
+
+- SP-119: current M06 coordinator returns a `PlasticityStepReport` with step/mode/appended events after committing staged M06 state, event-log batch and graph weights. There is no M07 boundary API for the proposed paired coordinator/report checks or no-replay aggregation.
+- SP-120 and SP-122 remain M07-only: atomic RegionMap/policy replacement and evidence/audit digest provenance are absent from main. SP-121's inclusive feedback protection arithmetic is consistent (age500 protected, age501 eligible after the second low window).
+- SP-123: main has only `mutation_revision`, no separate `topology_revision`. SP-124/SP-126's base identity premise is present: graph restore creates a fresh Arc identity and resets mutation revision to zero; STDP uses the graph's existing identity getter/token.
+- SP-125: `mark_mutated()` wraps. Add operations mutate allocator/index state before marking; synapse removal mutates indexes, allocator and pending deliveries before marking; neuron removal may invoke multiple inner synapse removals before its final mark. Ordinary topology revision overflow must be preflighted before the first mutation, including the entire public operation's revision delta.
+- Bounded same-model source/manual audit only; no M07 tests/source/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
