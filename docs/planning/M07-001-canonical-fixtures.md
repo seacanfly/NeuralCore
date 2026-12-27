@@ -1050,3 +1050,19 @@ For semantic restore, force every typed GraphSnapshotError, NeuronError, Plastic
 
 
 **SNP-ALLOC-058 pinned serde source sentinel.** Verify against the Cargo.lock-pinned serde_json 1.0.157 source that `ErrorCode::Message(_)` classifies as `Category::Data`. Prove that a custom `de::Error::custom` resource marker and a genuine wrong-type/data error both classify as Data; the Store path must not attempt to distinguish them by category. Assert the chosen shared-state/full-traversal strategy instead. PROPOSED / NOT EXECUTED.
+
+
+## SNP-ALLOC-025 / SNP-ALLOC-058 — Store migration lifetime and compact-error oracle extension (2026-12-28)
+
+This extends the existing allocation fixtures; it does not create a new fixture ID or additive charge.
+
+- **Slot inspection:** create two valid slots with different generations and force the migration selection path. Instrument live requested bytes and owner lifetimes. The inspection phase must not retain both slot byte buffers or both `RestoredNetwork` values. Include A-valid/B-valid, A-valid/B-invalid, A-invalid/B-valid, both-invalid and same-generation equal/conflicting-byte cases.
+- **Exact equality:** preserve the existing same-generation conflict semantics. A matching SHA-256 is only a prefilter; exact equality must be established by a bounded reread/stream comparison or another explicitly collision-safe procedure. Do not keep both full envelopes live merely to compare them.
+- **Source reread:** after selection, reread the selected slot exactly once into the admitted source buffer. Assert there is no `active.bytes.clone()`-equivalent second full source allocation and that the source slot remains byte-for-byte unchanged.
+- **Decode schedule:** for v1→v2→v3, assert one source-schema decode for the v1 edge, one v2 decode for the v2→v3 edge, and one final v3 decode after generation patching. For v2→v3, assert one v2 edge decode and one final v3 decode. No preliminary duplicate decode, nested helper decode or duplicate intermediate-output decode is permitted.
+- **Network lifetime:** allocation/lifetime instrumentation must prove no more than one migration `RestoredNetwork` is live at any instant. Include the current regression shape where an outer edge-local network overlaps a helper's second decode and output-validation decode.
+- **Hash/final-validation phases:** prove the source digest is calculated from the exact original envelope and the committed digest from the generation-patched output. The source input may overlap the final output during source/committed hashing, but must be released before full final-output decode/restore. Final validation must occur after generation patching.
+- **Compact errors:** inject malformed syntax, wrong JSON type, unknown strict field, count overflow, graph semantic error, LIF state error, plasticity restore error and unsupported version at each applicable stage. Assert Store slot/selection/migration state retains only fixed codes and no error formatting; public SnapshotCodec descriptive errors remain separately tested under SNP-ALLOC-059.
+- **Failure atomicity:** every failed edge, digest, generation patch or final validation must leave the source slot unchanged and must not publish a temporary target slot. Exercise exact-budget and one-byte-under boundaries for every distinct phase peak.
+
+Record requested Layouts, simultaneous live owners and peak bytes separately for slot inspection/selection, source reread, each migration edge, hash overlap, final validation and publication on Linux and Windows. These are proposed/unexecuted oracles; do not substitute process RSS or inferred Vec capacity for requested-Layout evidence.
