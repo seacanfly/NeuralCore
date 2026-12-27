@@ -342,11 +342,13 @@ store_slot_selection_working_set_charge = max(
 
 store_recovery_working_set_charge = store_slot_selection_working_set_charge
 
+store_migration_codec_working_set_charge(step) = migration_working_set_charge(step) + store_handle_live_charge + store_path_scratch_bytes + 65,536 B bounded Store path/lock bookkeeping
+
 store_migration_hash_working_set_charge = original_input_payload_bytes + final_output_payload_bytes + store_handle_live_charge + store_path_scratch_bytes + 65,536 B bounded slot-selection/hash metadata
 
 store_migration_final_validation_working_set_charge = final_output_payload_bytes + 65,536 + decoded_runtime_fixed_charge + Σ(count_i × charge_i) + decoded_btree_node_charge + decoded_dto_vec_spare_bytes + decoded_pending_vec_spare_bytes + decoded_runtime_pending_bucket_vec_spare_bytes + decoded_json_scratch_buffer_bytes + decoded_string_buffer_bytes + store_handle_live_charge + store_path_scratch_bytes + 65,536 B bounded slot-selection metadata
 
-store_migration_working_set_charge = max(store_slot_selection_working_set_charge, max_step(migration_working_set_charge(step)), store_migration_hash_working_set_charge, store_migration_final_validation_working_set_charge)
+store_migration_working_set_charge = max(store_slot_selection_working_set_charge, max_step(store_migration_codec_working_set_charge(step)), store_migration_hash_working_set_charge, store_migration_final_validation_working_set_charge)
 
 The Store migration phase order is part of this budget contract. After sequential slot inspection has discarded both slot buffers and decoded networks, reread only the selected source slot into its one pre-admitted fixed byte slice and borrow that input through the codec migration edges. Once the codec returns, patch the generation/header on the final output, compute the source-envelope digest while the original input is still available, and compute the committed-envelope digest over the generation-patched output. This is the `store_migration_hash_working_set_charge` phase, where the original input and final output coexist. Then release the original input buffer before calling `decode_with_limits` on the exact generation-patched final output; this is the `store_migration_final_validation_working_set_charge` phase and includes only the final output plus its complete decode/restore peak and bounded selection metadata. Do not validate only the pre-patch codec output or silently remove the post-patch validation. The source slot remains byte-for-byte unchanged; publication to the inactive slot occurs only after final validation. If an implementation retains the original input through final validation, its full payload bytes must also be added to that phase's charge rather than relying on this ordered-lifetime formula.
 
