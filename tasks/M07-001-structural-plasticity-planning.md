@@ -1007,3 +1007,12 @@ A current-main source trace found a separate PV-50 blocker in `SnapshotStore::mi
 Required correction: sequential slot validation with released payload/network owners; bounded metadata-only selection; one selected-source reread and borrowed input; one decoded network per migration edge; no duplicate intermediate decode/validation; source and committed hashing in an explicitly budgeted overlap phase; release source bytes before the required post-generation-patch final decode; preserve exact same-generation conflict semantics and atomic source-slot safety. Store migration must use the compact Store error channel from ADR-024 §44.6 throughout.
 
 Extend SNP-ALLOC-025 and SNP-ALLOC-058 with exact schema decode counts, one-live-network proof, sequential slot lifetimes, collision-safe equal-generation comparison, no source clone, phase-specific allocation Layouts, malformed/semantic failure cases and failure atomicity. This remains planning-only. No source/tests/Cargo changes or test results are claimed; PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-28 private Store failure-code inventory
+
+The current public SnapshotError surface has been enumerated for the Store-only decoder design. Required code families include envelope integrity, unsupported versions, migration-path/registry failures, configured and payload resource limits, schema-specific preflight resource excess, Serde Syntax/Data/Eof/Io, invalid CoreConfig, unsupported model descriptor, missing model reference, duplicate model, every GraphSnapshotError variant, every NeuronError variant, and every PlasticityCoordinatorError plus nested STDP/Hebbian/Homeostasis/LearningEventLog/Graph variant.
+
+Important provenance split: InvalidPayload(String) currently represents both Serde parser/preflight errors and typed plasticity restore errors. The internal route must classify the original source before the current String conversion; Error::classify() is only appropriate for actual serde_json errors. Migration registry static reason strings and resource labels must also become closed enums at their source branches. The private mapping must be exhaustive and must not retain dynamic error text, IDs or model descriptors.
+
+Extend SNP-ALLOC-058 with one control per reachable variant and keep encode-only/migration-only cases labelled separately. Preserve public SnapshotCodec variants/Display and the unresolved RecoveryReport diagnostic-content decision under SNP-ALLOC-059. Documentation-only; no implementation/tests or gate closure.
