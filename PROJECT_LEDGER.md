@@ -973,3 +973,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Current-main `SnapshotStore` retains its canonical directory `PathBuf` and constructs transient lock, slot, cleanup-entry and tempfile paths during Store operations. These allocations were not explicitly included in the Store-specific working-set formulas; the existing 65,536 B reserve was described as bounded metadata/read/error scratch and could not serve as an unproven substitute for the retained Store owner/path buffers.
 - Added `store_handle_live_charge` and `store_path_scratch_bytes` to Store recovery, save and migration phases, with pre-admission before path construction, lock open, file read or DTO cloning. Added canonical SNP-ALLOC-050 for requested-Layout/lifetime and cross-target exact-budget instrumentation.
 - Documentation-only; no Rust source/tests/Cargo/runtime changes. SNP-ALLOC-050 proposed/unexecuted; PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-27 Store path representation census correction
+
+- Source inspection of `cleanup_stale_temps()` found that `to_string_lossy()` may allocate an owned String for invalid-UTF-8 directory-entry names. The Windows `replace_slot()` wrapper also creates two transient UTF-16 `Vec<u16>` syscall buffers. Neither allocation family was explicit in the original PathBuf/OsString-only Store scratch definition.
+- Expanded ADR-024 `store_path_scratch_bytes`, SNP-ALLOC-050, Benchmark Spec and Task Brief to include simultaneously live PathBuf/OsString, lossy-name String, platform syscall-encoding buffers (including both Windows UTF-16 vectors), and pinned tempfile-internal path/name buffers. Added invalid-UTF-8 directory-entry coverage where supported; retain pre-allocation admission and exact-budget rejection.
+- Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-050 PROPOSED / NOT EXECUTED; PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; PR #73 remains OPEN / DRAFT / unmerged.
