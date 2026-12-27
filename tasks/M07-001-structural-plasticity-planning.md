@@ -1216,3 +1216,7 @@ Source-checked current STDP formula and coordinator report. Step9 N0 initializes
 
 Recomputed all 50,000 G1000 candidate pairs: unique, directed, non-self; each neuron has50 incoming/outgoing candidates; offsets1..50 do not overlap baseline +100. Sequential three-step schedule ends at150,000; peak synapses101 and degree51; eight audit events per pair yield400,000; allocator slot100 is free at generation50,001 after release increments on each cycle. Revisions finish mutation251,100/topology101,100. G4000 has100 pairs per region, 1,000 positive/1,000 negative outcomes and 9,000 events. Rechecked SNP-ALLOC-001..005: 67,456 / 70,545 / +256 B; 1,267,200,000 B DTO floor >1 GiB. Manual arithmetic/source review only; no stress/replay/preflight tests run; no source changes. PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
 
+## 2026-12-28 — Snapshot v4 positive-feedback timestamp correction
+
+Found SP snapshot fixture S3 had `predictive_utility=65,536` at observed_step10 but `last_positive_feedback_step=9`. ADR-024 requires any accepted positive predictive utility to set that timestamp to observed_step. Corrected snapshot oracle to10; last_observed/last_used remain10 and provenance unchanged. Documentation-only; no restore test run. PV-45 OPEN; no source changes.
+
