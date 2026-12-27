@@ -1246,3 +1246,25 @@ Reinspection of current `main` `src/persistence/store.rs` and its complete Store
 **Design recommendation for §44.5/SNP-ALLOC-059 (not an ADR acceptance):** choose a stable bounded category-level `RecoveryReport.rejection_reason` mapping, optionally including only fixed-width, non-input-derived numeric metadata where it materially improves diagnosis. Keep the public `Option<String>` field and all public `SnapshotError` signatures/Display behavior unchanged. Do not attempt to preserve arbitrary detailed `SnapshotError::to_string()` text in Store recovery: unknown-field/variant names can be input-controlled and unbounded relative to the fixed selection reserve. Make the diagnostic change explicit in release/API notes; test stable category text, UTF-8 length ≤128, no input-derived text, and `None`/`Some` plus slot mapping. This preserves useful failure classification and source shape, but deliberately does **not** claim exact diagnostic-text compatibility. Until independently reviewed and accepted, this remains a recommendation only; ADR-024 stays PROPOSED / NOT ACCEPTED.
 
 This is a source/test-inventory and design recommendation only. No Rust source/tests/Cargo changes and no tests/benchmarks were executed. PV-45/PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
+### §44.12 Proposed stable public recovery-diagnostic taxonomy — 2026-12-28
+
+To make the §44.11 recommendation implementable and reviewable, use a closed internal rejection enum and a separate exhaustive public-message mapping. The following is the proposed minimum taxonomy; it is not a change to `SnapshotError` or `SnapshotStoreError` and is not yet accepted:
+
+| Internal code family | Public `RecoveryReport.rejection_reason` message |
+|---|---|
+| `NotRegularFile` | `snapshot slot is not a regular file` |
+| `EnvelopeLimitExceeded` | `snapshot slot exceeds the configured size limit` |
+| `ReadGrewBeyondLimit` | `snapshot slot exceeded the size limit while being read` |
+| `EnvelopeInvalid` | `snapshot envelope is invalid` |
+| `ResourceLimitExceeded` | `snapshot exceeds a configured resource limit` |
+| `PayloadMalformed` | `snapshot payload is malformed` |
+| `CoreConfigInvalid` | `snapshot core configuration is invalid` |
+| `ModelStateInvalid` | `snapshot neuron model state is invalid` |
+| `GraphStateInvalid` | `snapshot graph state is invalid` |
+| `NeuronStateInvalid` | `snapshot neuron state is invalid` |
+| `ModelReferenceInvalid` | `snapshot references a missing neuron model` |
+| `DuplicateModelState` | `snapshot contains duplicate neuron model state` |
+
+Map every currently reachable decode/slot-rejection origin to exactly one code with exhaustive matches. Keep unsupported format/schema as the existing fatal Store errors, not a fallback report code; filesystem I/O errors that currently abort inspection remain fatal and must not be converted to recoverable rejection. Migration-registry errors are migration-operation errors, not load fallback report codes. Do not place raw resource names, model IDs, graph/event IDs, unknown field names, OS error strings or arbitrary parser messages in the report. If later evidence shows the minimum taxonomy loses operationally important distinctions, add explicit fixed categories before implementation review rather than appending dynamic text. The fixed strings above are all shorter than 128 UTF-8 bytes; the implementation test must pin exact bytes and count the returned String allocation separately from internal code storage.
+
+Compatibility statement: the taxonomy preserves the public struct/field/enum/function shapes and useful broad classification, but it changes the exact `rejection_reason` text for existing fallback cases. A release note is mandatory. This table is a proposed implementation contract only; no source code or test has implemented or verified it.
