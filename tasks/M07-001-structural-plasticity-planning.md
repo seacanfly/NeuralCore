@@ -736,3 +736,10 @@ PV-47 allocator restore scratch refinement: `SlotAllocator::from_snapshot()` cre
 - A current-main Store source audit found that `SnapshotStore` retains a canonical `directory: PathBuf` throughout load/save/migration, while each operation also constructs transient lock, slot, directory-entry and tempfile paths. The existing Store formulas charged graph/config/model/M06/M07 source owners and bounded slot-selection metadata, but did not explicitly enumerate the Store owner or its retained/transient path backing allocations.
 - Added `store_handle_live_charge` and `store_path_scratch_bytes` to all Store-specific working-set phases, separate from codec `source_runtime_live_charge` and the 65,536 B fixed reserve. Added canonical SNP-ALLOC-050 for cross-target owner/path Layout, path-length and lifetime instrumentation, and pre-admission before path allocation, lock open, read or DTO clone.
 - Documentation-only; no Rust source/tests/Cargo/runtime changes. SNP-ALLOC-050 proposed/unexecuted; PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-27 Store path-representation census correction
+
+- A follow-up source audit of `cleanup_stale_temps()` and the Windows `replace_slot()` wrapper found two transient allocation families not named by the initial SNP-ALLOC-050 wording: `to_string_lossy()` can allocate an owned `String` for invalid-UTF-8 directory-entry names, and Windows replacement constructs separate source/destination UTF-16 `Vec<u16>` buffers. These are not PathBuf/OsString allocations and cannot be assumed covered by the previous term definition.
+- Expanded `store_path_scratch_bytes` and SNP-ALLOC-050 to cover every simultaneously live path representation: PathBuf/OsString, lossy-name String, platform syscall-encoding buffers (including both Windows UTF-16 vectors), and pinned tempfile-internal path/name buffers. Added invalid-UTF-8 entry-name coverage where supported and retained pre-admission/exact-budget requirements. Benchmark Spec synchronized.
+- Documentation-only correction. No Rust source/tests/Cargo/runtime changes; SNP-ALLOC-050 remains PROPOSED / NOT EXECUTED; PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
