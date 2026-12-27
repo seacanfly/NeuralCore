@@ -814,3 +814,12 @@ PV-47 allocator restore scratch refinement: `SlotAllocator::from_snapshot()` cre
 - Added `store_tempfile_name_path_scratch_bytes`, explicit save/migration tempfile-publication phase charges and SNP-ALLOC-056. The output buffer and source runtime (save), or final output buffer (migration), remain live during write/sync/publication. Lock and Store owners remain live; disk bytes and kernel handles are not Rust heap Layouts.
 - SNP-ALLOC-056 requires Rust/native allocator separation, retry/failure-path lifetime checks, exact-budget and one-byte-under admission before tempfile creation on Linux and Windows.
 - Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-056 PROPOSED / NOT EXECUTED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 2026-12-27 lock-file open and OS-lock audit
+
+- Audited `acquire_lock()`: it joins `.neuralcore-snapshot.lock`, opens with `create(true)`/no truncation, then acquires shared/exclusive File lock. The current open follows final-component symlink/reparse points and does not validate the opened handle as a regular non-reparse file.
+- Rust 1.100.1 stable `OpenOptions` does not expose stable `nofollow()`; the API is currently unstable. A metadata-before-open check is not an acceptable substitute. The accepted design needs an atomic platform-specific no-follow open and opened-handle validation, including Windows non-symlink reparse tags.
+- Pinned std implementation uses nonblocking `flock` on Unix and `LockFileEx` on Windows. `SnapshotLock` owns the File and explicitly unlocks in Drop. Kernel handle/lock state is not a Rust heap Layout; lock path join/native conversion is generic `store_path_scratch_bytes`, while the File/SnapshotLock inline owner remains in bounded bookkeeping.
+- Added `store_lock_open_path_scratch_bytes` as a named subcomponent of generic path scratch and SNP-ALLOC-057 for symlink/reparse rejection, handle validation, cross-process conflict matrix, stable identity, and exact-budget pre-admission on Linux/Windows.
+- Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-057 PROPOSED / NOT EXECUTED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
