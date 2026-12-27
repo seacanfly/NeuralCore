@@ -1486,3 +1486,10 @@ Clarified that live RegionMap is a BTreeMap and cannot represent duplicate keys 
 - SP-121/122 protection and evidence digest contracts are coherent. SP-123/125 revision deltas and topology-overflow preflight remain proposed. SP-124/126 reuse the existing graph Arc identity token; restore creates a fresh token.
 - No M07 runtime/tests/v4 restore/overflow tests/digest goldens executed; no source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
 
+## 2026-12-28 SP-127..SP-134 provenance, M06 bounds and classification audit
+
+- SP-127 requires latest accepted retention provenance/digest (provider3/episode42) on SynapsePruned; missing boundaries preserve it. SP-128 requires bitwise selected M06 weight-bound matching via scalar coordinator query. SP-129 neutral score equals keep_threshold32,768, so timestamp100 remains; inclusive protection through600, expires601. SP-130 last-use max clamp is distinct from freshness validation.
+- SP-131 proposal selection follows canonical evidence order. SP-132 full FIFO capacity5 + five events retains seq6..10, dropped5, next11; capacity4 rejects without eviction. SP-133 requires exact generation-safe live SynapseId coverage.
+- SP-134 cross-checks benchmark G4000: 4k neurons, 20 regions, 2k disjoint pairs, 6k records, TP/FN/FP/TN=1000/0/0/1000, 9k events, 1k retention entries, revisions4002/4001.
+- Manual/spec review only; no M07 tests/v4 restore/audit/classification/digest goldens. No source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
