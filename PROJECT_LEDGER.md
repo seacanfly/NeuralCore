@@ -1214,3 +1214,7 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Store slot/selection state retains fixed codes; public RecoveryReport reason text is created only at the API boundary according to the still-open SNP-ALLOC-059 diagnostic-content policy.
 - Store migration remains a separate unresolved route: it clones selected bytes and repeats public decode/migration calls, so compact error handling and PV-50 lifetime reconciliation must cover it too.
 - Documentation-only; no Rust source/tests/Cargo/runtime changes and no tests executed. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+
+- Preflight precedence is now explicit: every Serde Syntax/Data/Eof/Io failure wins over any recorded count overflow; only a completely successful traversal plus `deserializer.end()` can return a resource-limit code. Schema-v1 LIF-model count and schema-v2/v3 neuron-model count are distinct enum values; full bounded traversal after overflow requires benchmark evidence.
