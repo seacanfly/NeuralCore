@@ -82,3 +82,10 @@ Planning Gate remains NOT ACCEPTED until all checklist items have frozen evidenc
 - This is a same-model documentary consistency pass, not an independent verifier and not proof that every numeric oracle is semantically correct. In particular, SP-135 and other digest-dependent cases still intentionally lack implementation-generated literal SHA-256 goldens; several vectors rely on shared ADR/benchmark contracts; the future v4/M07 runtime types do not exist on main. Those require independent review and implementation-backed differential tests before PV-45 can close.
 - Exact PR #73 head at the start of this pass: `5b6872e79e50ea362b5da97c9a579fe386196cee`. Rust CI run `52150287612` is now completed SUCCESS on `ubuntu-24.04` and `windows-2025`; Documentation CI run `52150287585` is SUCCESS. These workflows validate current main/runtime and docs only; they do not execute the proposed SP vectors or SNP-ALLOC fixtures.
 - No fixture content, source, tests, Cargo files or runtime behavior were changed in this pass. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. No implementation or merge is authorized by this checkpoint.
+
+
+## 7. SP-143 topology-reference correction — 2026-12-28
+
+- The vector-by-vector cross-check caught a concrete fixture mismatch in SP-143: the shared G6 baseline defines S1 as N1→N4, but the SP-143 prose incorrectly called it N1→N3. Corrected the sentence to state that S1=N1→N4 and S2=N2→N5 have neither the step-9 presynaptic spike nor the step-10 postsynaptic spike, so neither emits an STDP learning event. S0/S3 remain the only two event-producing edges.
+- Re-scanned every explicit S0..S3 assignment/reference in the canonical fixture document against §1's G6 definitions; no other S0..S3 identity/topology mismatch was found in that scan. This targeted check does not replace a full semantic or independent review.
+- Canonical fixture document changed only; no source/tests/Cargo/runtime changes. The correction must be verified at the new PR head and CI rerun before considering this checkpoint complete. PV-45 remains OPEN; Planning Gate BLOCKED.
