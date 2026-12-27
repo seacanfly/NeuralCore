@@ -338,3 +338,7 @@ Include Store migration in a separate benchmark and allocation lifetime scenario
 
 
 **Preflight precedence requirement.** Every Serde parser category (Syntax/Data/Eof/Io) wins over a previously recorded count overflow; a resource code is emitted only after full successful traversal plus `deserializer.end()`. Benchmark malformed tails after overflow and valid complete over-limit arrays separately, including worst-case payload-size traversal after the overflow point. Distinguish schema-v1 LIF model count from schema-v2/v3 neuron model count. This is a proposed acceptance requirement, not an executed result.
+
+
+
+Pinned serde_json 1.0.157 source maps custom `ErrorCode::Message(_)` errors to `Category::Data`; therefore a custom resource-limit sentinel cannot be recovered from `Error::classify()` separately from a wrong-type data error. The benchmark/acceptance harness must reject any implementation that replaces marker-string search with category-only marker detection. Validate the shared-state strategy and its complete traversal cost.
