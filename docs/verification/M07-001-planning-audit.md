@@ -109,3 +109,8 @@ Planning Gate remains NOT ACCEPTED until all checklist items have frozen evidenc
 ## 2026-12-28 — SP-015 / SP-021..SP-023 summary-oracle reconciliation
 
 A cross-document check found the compact reference-vector index contradicted the detailed canonical fixture and ADR-024 §17.1. Corrected SP-021..SP-023 to describe retryable BudgetDenied outcomes with the qualified candidate/evidence/immutable proposal retained, budget_denial_count incremented (not candidate_rejection_count), and next-boundary retry without resubmission. Clarified SP-015's inclusive evidence qualification window versus TTL: out-of-window evidence stops contributing to qualification but remains retained until candidate age exceeds TTL. The canonical fixture and ADR were already aligned; no vector IDs or fixture actions changed. Documentation-only, same-model audit; not independent verifier acceptance. No tests or source changes. PV-45 remains OPEN and Planning Gate BLOCKED.
+
+
+## 2026-12-28 — SP-080 compact-summary consistency
+
+A targeted repository search found two stale secondary summaries that still described “explicit remap” after external topology invalidation. Corrected the reference-vector status paragraph and Task Brief to match the canonical fixture and ADR-024/SP-111: a stale engine returns GraphTopologyRevisionMismatch and cannot be repaired in place; recovery requires fresh-engine construction with a complete current map/fresh M07 state or a matching snapshot. SP-120 remains valid-engine policy replacement. Documentation-only same-model consistency pass; not independent acceptance. No tests or source changes; PV-45 remains OPEN and Planning Gate BLOCKED.
