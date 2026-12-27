@@ -730,3 +730,9 @@ PV-47 allocator restore scratch refinement: `SlotAllocator::from_snapshot()` cre
 - Cross-checked M06 restore: Homeostasis population Vec and LearningEventLog VecDeque are moved from their DTO buffers; STDP uses BTreeSet validation scratch already represented by decoded tree-node charges. No additional M06 runtime Vec slack family found in current main. M07 restore remains proposed and must satisfy the same ownership census. Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-049 proposed/unexecuted; PV-47/PV-50 OPEN; Planning Gate BLOCKED.
 
 - Added an explicit two-target check that the 256 B pending-event row covers `size_of::<PendingEventSnapshot>() + size_of::<ScheduledSynapticEvent>()`; if it does not, the live-element row must be revised independently of the spare-capacity term.
+
+## PV-47 Store handle and path-buffer census — 2026-12-27
+
+- A current-main Store source audit found that `SnapshotStore` retains a canonical `directory: PathBuf` throughout load/save/migration, while each operation also constructs transient lock, slot, directory-entry and tempfile paths. The existing Store formulas charged graph/config/model/M06/M07 source owners and bounded slot-selection metadata, but did not explicitly enumerate the Store owner or its retained/transient path backing allocations.
+- Added `store_handle_live_charge` and `store_path_scratch_bytes` to all Store-specific working-set phases, separate from codec `source_runtime_live_charge` and the 65,536 B fixed reserve. Added canonical SNP-ALLOC-050 for cross-target owner/path Layout, path-length and lifetime instrumentation, and pre-admission before path allocation, lock open, read or DTO clone.
+- Documentation-only; no Rust source/tests/Cargo/runtime changes. SNP-ALLOC-050 proposed/unexecuted; PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
