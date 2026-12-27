@@ -1046,3 +1046,7 @@ For semantic restore, force every typed GraphSnapshotError, NeuronError, Plastic
 
 
 **SNP-ALLOC-058 preflight precedence clarification.** All parser/preflight errors take precedence over any previously recorded overflow, independent of input order: Syntax, Data (wrong type/unknown mandatory field), Eof and Io always map to malformed-payload codes. A resource-limit code is returned only if the complete preflight traversal and `deserializer.end()` succeed and the shared state recorded an overflow. Include malformed tails after overflow for all relevant categories, malformed input before overflow, and successful over-limit traversal. The closed resource enum distinguishes schema-v1 LIF-model count from schema-v2/v3 neuron-model count. The full traversal cost after overflow must be benchmarked against the bounded payload/CPU policy. PROPOSED / NOT EXECUTED.
+
+
+
+**SNP-ALLOC-058 pinned serde source sentinel.** Verify against the Cargo.lock-pinned serde_json 1.0.157 source that `ErrorCode::Message(_)` classifies as `Category::Data`. Prove that a custom `de::Error::custom` resource marker and a genuine wrong-type/data error both classify as Data; the Store path must not attempt to distinguish them by category. Assert the chosen shared-state/full-traversal strategy instead. PROPOSED / NOT EXECUTED.
