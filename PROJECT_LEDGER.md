@@ -1318,3 +1318,9 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 
 - Corrected stale reference-vector and Task Brief summaries that still described explicit remapping after external topology invalidation. The normative contract is GraphTopologyRevisionMismatch with no in-place repair on the stale engine; recover only by constructing a fresh engine with a complete current RegionMap/fresh M07 state or restoring a matching snapshot. SP-120 remains valid-engine policy replacement.
 - Documentation-only; no source/tests/Cargo/runtime changes and no tests executed. PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-28 SP-128 fixture ownership correction
+
+- Corrected canonical-fixture §1B: SP-128 requires a HomeostasisOnly coordinator with active HomeostasisConfig [0.0,1.0], whereas the shared G6-M06 fixture is explicitly STDP-only. SP-128 now maps to a dedicated G6-M06-HOMEOSTASIS setup in §27; the other listed trace-lifecycle vectors remain on G6-M06.
+- Documentation-only. No source/tests/Cargo/runtime changes and no tests executed. PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
