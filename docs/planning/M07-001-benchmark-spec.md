@@ -358,3 +358,10 @@ The current Store migration path is not a single-buffer/single-network pipeline.
 Required workloads: v1→v2→v3, v2→v3, already-current no-op, invalid A/valid B and valid A/invalid B fallback, equal-generation equal/conflicting bytes, maximum admitted payload, malformed input, resource overflow, graph/LIF/plasticity semantic failures and injected failure before publication. Report peak requested bytes, owner lifetime trace, decode count per schema, source/committed digest, and target-slot publication outcome on Linux and Windows.
 
 The benchmark must first reproduce the current implementation's overlapping slot buffers/networks, source clone, duplicate v1 decode and repeated output validation, then demonstrate the proposed phase bounds. No benchmark or allocation test is claimed executed; SNP-ALLOC-025/058 remain PROPOSED / NOT EXECUTED.
+
+
+### Store error-code coverage and diagnostic-allocation benchmark
+
+For SNP-ALLOC-058, enumerate each top-level SnapshotError source branch and all nested GraphSnapshotError, NeuronError, PlasticityCoordinatorError and plasticity sub-error variants. Capture whether any formatting call or String allocation occurs before the private Store code is produced. For parser failures, record only the structured serde_json category; for resource excess, record the closed resource enum; for typed semantic failures, record the mapped fixed variant. Prove that no input key, model descriptor, event ID or parser message is retained in slot/selection state.
+
+Keep public SnapshotCodec compatibility tests separate from Store allocation tests. The benchmark must include the bounded public RecoveryReport string allocation only at the selected API boundary and must not count it as internal slot-state storage. Do not infer full compatibility from retaining the public Option<String> field shape.
