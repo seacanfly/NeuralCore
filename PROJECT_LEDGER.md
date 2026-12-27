@@ -1285,3 +1285,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Checked shared baseline/config inheritance, ordered inputs/actions and expected typed outcomes/state/counter organization across candidate, budget, pruning, atomic batch, allocator, persistence/recovery, audit/digest, fixed-point, identity/revision, M06 and stress/classification groups. This is a same-model documentation-structure pass, not independent semantic acceptance. Literal implementation-generated digest goldens and independent verification remain open; future v4/M07 runtime types are not on main.
 - Exact PR head at start of pass: `5b6872e79e50ea362b5da97c9a579fe386196cee`. Rust CI `52150287612` now SUCCESS on Ubuntu and Windows; Documentation CI `52150287585` SUCCESS. Neither workflow executes proposed SP vectors or SNP-ALLOC fixtures.
 - Documentation-only. No fixture/source/tests/Cargo/runtime changes and no M07 tests/benchmarks executed. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 2026-12-28 SP-143 G6 topology-reference correction
+
+- Corrected canonical SP-143: G6 S1 is N1→N4 (not N1→N3); S1 and S2 have no matching step-9 pre-spike/step-10 post-spike and therefore produce no STDP event. S0 and S3 remain the only event-producing edges.
+- Bounded rescan of explicit S0..S3 fixture references found no other identity/topology mismatch. This is not independent semantic verification.
+- Documentation-only correction. No source/tests/Cargo/runtime changes. New exact-head CI required; PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
