@@ -193,11 +193,11 @@ All values below are proposed deterministic fixture values. Production configura
 | SP-077 | Repeated allocator churn and generation safety | Each reuse increments generation; previous handles become stale; baseline IDs remain unchanged |
 | SP-078 | Twenty-run full stress replay and platform equality | All family bytes/digests match across 20 runs and Ubuntu/Windows; timing/RSS remain informational |
 | SP-079 | Fixed-population budget equality and invalid boundaries | Exact G6 equality limits; degree-under-limit control adds N0→N1 so N0 out-degree2 exceeds configured cap1 while all other budgets pass |
-| SP-080 | Stale or incomplete region map / external neuron mutation | Structural update rejected until a new policy map is installed |
-| SP-081 | Self-loop under default policy and RejectSelfLoops | Exact N0→N0 formation records; A quota raised from4 to5 so default-allowed self-loop commits, while explicit RejectSelfLoops denies atomically |
+| SP-080 | External topology mutation invalidates the bound RegionMap | Old engine returns GraphTopologyRevisionMismatch; no in-place RegionMap replacement/remap; recover only with a fresh engine and complete current map or a matching snapshot |
+| SP-081 | Self-loop under default policy and explicit rejection | Exact N0→N0 formation records; A quota raised from4 to5 so default-allowed self-loop commits, while `allow_self_loops=false` emits SelfLoopDenied(SelfLoopPolicy) atomically |
 | SP-082 | Directed cycle under default policy and RejectNewCycles | Exact five-node cycle-forming N4→N0 records/proposal and regional budget; Allow commits, RejectNewCycles denies at BFS visit5 |
-| SP-083 | Initialized STDP trace prune, slot reuse and preservation | Prune S1 and add N0→N5; both cross-region, slot1 generation2 reused; traces S0/S2/S3 preserved |
-| SP-084 | Add edge with slot reuse | New generation receives independent zero trace; old trace never aliases |
+| SP-083 | Initialized STDP trace prune, slot reuse and preservation | Prune S1 and add N0→N5; both cross-region, slot1 generation2 reused; deleted generation1 trace is absent, new generation2 trace is zero at step10, and S0/S2/S3 traces are preserved |
+| SP-084 | Disabled and uninitialized STDP reconciliation | Disabled/uninitialized paths preserve empty traces across prune/slot reuse; re-enabled uninitialized STDP initializes only current live IDs at step11; historical M06 event-log state remains unchanged |
 | SP-085 | Active activation continuation during structural boundary | Typed retryable rejection; no mutation |
 | SP-086 | M06 weight aggregation is separate from M07 structural audit | G6-M06-COMBINED §6A: exact Combined report/FIFO state; eight M07 audit events in ADR cross-kind order; topology reconcile preserves non-STDP state |
 | SP-087 | v4 payload exceeds any candidate/evidence/per-candidate/retention/cooldown/region/event ceiling | Preflight rejects before typed allocation; 512 MiB payload cap remains authoritative |
