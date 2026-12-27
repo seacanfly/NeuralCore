@@ -786,3 +786,12 @@ PV-47 allocator restore scratch refinement: `SlotAllocator::from_snapshot()` cre
 - The only explicit custom error constructor in this method is the non-directory Error::new branch already addressed in §148. Prefer the allocation-free ErrorKind representation; the success-path fixture must verify the retained canonical path backing is not allocated a second time during Store construction.
 - No additional allocation site was found in the remaining explicit SnapshotStore::open() body. This closes source inspection of the constructor body, but does not close the Store-open budget gate: canonicalization/native metadata scratch bounds and the SNP-ALLOC-051/052/053 execution evidence are still outstanding.
 - Documentation-only; no Rust source/tests/Cargo/runtime changes. SNP-ALLOC-051/052/053 PROPOSED / NOT EXECUTED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 2026-12-27 SnapshotStore Clone admission audit
+
+- The current public `SnapshotStore` derives `Clone` and owns a `PathBuf`. A clone duplicates the path backing allocation while the original handle remains live, so the existing `store_handle_live_charge` is a per-handle term and must be charged again for every independent clone.
+- The type is publicly re-exported from `persistence` and the crate root. The audited persistence tests, fixtures and Store benchmark do not call `SnapshotStore::clone()`, but external callers can still invoke the derived public trait implementation.
+- Unrestricted derived Clone cannot perform M07 pre-admission before allocating the second path buffer. Preferred design: remove Clone. If a use case justifies retaining it, provide an explicit fallible admission-aware clone operation with pre-allocation reservation and release-on-drop; an Arc-shared redesign needs a separately specified one-time shared-path/control-block charge.
+- Added ADR-024 §28 and proposed SNP-ALLOC-054 / benchmark oracle for long-path clone Layout, overlapping live handles, two-handle accounting, API-level clone prevention or admitted-clone exact-budget controls, and drop release on both targets.
+- Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-054 PROPOSED / NOT EXECUTED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
