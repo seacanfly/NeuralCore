@@ -1176,3 +1176,7 @@ Manually checked §16: SP-037..044 are isolated preflight failures; SP-043/049/0
 
 Manually checked canonical-fixtures §17. Migration paths v1→v2→v3→v4 and frozen historical writers are distinct; SP-054 explicit null does not create defaults. SP-055 candidate scores32768 then65536, restores bind fresh graph identity, and revisions restore0/0→drain1/0→growth2/1; observed_step10 remains valid at current step11. SP-056..059 cover independent preflight array/map counts before typed allocation. SP-060's SP-026 state (4 edges, slot0/gen2, revisions13/11, expiry102, audit1..8) and before_replace inactive-slot failure preserve generation1. SP-133 exact live retention coverage excludes historical audit IDs. Main remains schema v3 without M07 DTO/Store support; no tests/goldens. PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
 
+## 2026-12-28 — SP-061 first-boundary revision oracle correction
+
+Pinned the previously omitted seq1 step-1 RetentionEvidenceAccepted revision pair as11/10 (G6 starts10/10; drain_due(1) increments mutation only). Step-2 decisions remain12/10 and prune/create13/11. Documentation-only; no source/tests/Cargo changes.
+
