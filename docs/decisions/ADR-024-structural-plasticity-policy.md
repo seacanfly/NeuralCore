@@ -1149,3 +1149,9 @@ Source audit of `serde_json = 1.0.157` (Cargo.lock) and the current decoder esta
 7. Store migration is a second call path: current `SnapshotStore::migrate_to_current` clones selected bytes, calls public `SnapshotCodec::migrate_to_current`, and that routine validates/re-decodes the same bytes multiple times. The accepted Store migration route must use the same compact failure channel for every validation/decode step and must separately satisfy PV-50 buffer/network lifetime requirements; it cannot be considered fixed merely because `load()` uses `decode_for_store`.
 
 The design above is proposed, not implemented. No test result is implied. SNP-ALLOC-058/059 and PV-47/PV-50 remain OPEN.
+
+
+
+**§44.6 precedence clarification.** Every Serde parser/preflight failure takes precedence over a recorded resource excess, regardless of whether the failure occurs before or after the count first crosses its limit. In particular, Syntax, Data (including wrong JSON type/unknown mandatory field), Eof and Io categories always map to the corresponding malformed-payload private code. Return a resource-limit code only when the complete preflight traversal and `deserializer.end()` both succeed and the shared state contains an overflow. This avoids hiding malformed input with a resource result. The visitor continues consuming the bounded input after recording overflow; the cost of this complete traversal is measured and must remain within the payload-size/CPU policy.
+
+The closed resource enum must distinguish both `LifModelCount` (schema-v1 `lif_neurons`) and `NeuronModelCount` (schema-v2/v3 `neuron_models`), as well as the remaining ten named resource families. No resource-name String is built on this path.
