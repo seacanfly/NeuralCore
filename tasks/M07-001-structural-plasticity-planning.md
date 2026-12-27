@@ -985,3 +985,7 @@ PV-47 allocator restore scratch refinement: `SlotAllocator::from_snapshot()` cre
 - Proposed internal Store-only decoder returns fixed codes; exhaustive typed matches occur before any formatting. Store SlotState/selection retains codes only. Public RecoveryReport text is created only at the API boundary under the still-open diagnostic-content policy.
 - Store migration is a separate remaining route: current code clones bytes and repeatedly calls the public migration/decode path. It must use compact errors too and independently satisfy PV-50 lifetime accounting.
 - Documentation-only; no Rust source/tests/Cargo changes and no tests executed. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+
+
+- Preflight precedence was made deterministic: every Serde Syntax/Data/Eof/Io error wins over any recorded count overflow, regardless of input order. Emit a resource-limit code only after complete successful traversal and `deserializer.end()`; distinguish schema-v1 LIF-model count from schema-v2/v3 neuron-model count. This intentionally requires completing bounded traversal after overflow, so worst-case scan cost must be measured.
