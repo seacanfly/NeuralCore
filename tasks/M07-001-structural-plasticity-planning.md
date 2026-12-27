@@ -1040,3 +1040,13 @@ Current-main source inspection confirms the proposed persistence-boundary requir
 - Current migration tests do not assert decode-call counts, one-live-RestoredNetwork lifetime, no source-byte clone, or equal-generation identical/conflicting byte selection. Preserve these as explicit SNP-ALLOC-025/058 acceptance checks; existing ordinary migration/source-preservation tests do not prove the allocation design.
 - Documentation-only; no Rust source/tests/Cargo changes and no tests/benchmarks executed. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
 - ADR-024 §44.12 proposes a closed fixed-code → stable public report-message mapping, including separate file type/size/read-growth/envelope/resource/payload/config/model/graph/neuron/reference/duplicate-model categories. Unsupported format/schema and fatal I/O remain fatal Store errors, not fallback report codes. Pin exact UTF-8 message bytes and ≤128-byte maximum in SNP-ALLOC-059 only after policy acceptance; no implementation or tests are implied.
+
+## 2026-12-28 — Cross-platform opened-handle identity audit
+
+Current-main source and dependency inspection confirms the Store path still has a pathname-to-handle race: lock acquisition uses ordinary OpenOptions::open; slot inspection uses symlink_metadata(path) followed by File::open(path). The latter check can be invalidated by replacement before open. The bounded max_envelope_bytes + 1 read limits memory but does not authenticate the opened file or prove handle metadata remained stable.
+
+Cargo.toml directly enables windows-sys 0.61.2 with Foundation and Storage_FileSystem on Windows, but does not directly declare libc or rustix; transitive Cargo.lock entries cannot be used as undeclared direct dependencies. Windows currently publishes with MoveFileExW(REPLACE_EXISTING | WRITE_THROUGH), so slot-reader share flags must be compatible with replacement.
+
+Before PV-47/PV-50 closure, implement and test no-follow handle opens and opened-handle regular-file/reparse validation on both platforms; derive size and identity from the handle; add post-open and post-metadata failpoints; verify metadata after bounded read; preserve exact in-memory bytes through decode/hash/migration; test Windows replacement/share-mode behavior and independent-process lock semantics. Explicitly document the private Store-directory/cooperating-writer precondition: metadata checks alone cannot guarantee protection from a hostile same-size in-place rewrite.
+
+Reuse SNP-ALLOC-047/057/058 and SNP-ALLOC-025/040/056; no new fixture ID or duplicate charge. ADR-024 §44.13 records the platform contract. Documentation-only; no Rust source/tests/Cargo changes and no tests executed. PV-47/PV-50 OPEN; Planning Gate BLOCKED.
