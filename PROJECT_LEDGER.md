@@ -958,3 +958,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 
 - Updated canonical SNP-ALLOC-001/002 arithmetic examples to include the newly normative `decoded_runtime_fixed_charge` in addition to B-tree node charges. SNP-ALLOC-003's 256 B incremental evidence delta is unchanged because the fixed owner is constant.
 - Workstream §140 and Task Brief record the update. No source/tests/Cargo/runtime changes; fixtures remain proposed/unexecuted; PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-27 runtime pending-event bucket spare-capacity accounting
+
+- Added the missing decode-side spare-capacity term for the per-delivery-step `Vec<ScheduledSynapticEvent>` buffers rebuilt by `SparseGraph::from_snapshot()`. The existing pending-event row covers live elements and `decoded_pending_vec_spare_bytes` covers DTO Vec slack; neither covered runtime bucket Vec slack.
+- Added `decoded_runtime_pending_bucket_vec_spare_bytes` to decode, migration and Store validation formulas and canonical SNP-ALLOC-049 to verify the conservative pinned-Vec-growth upper bound on Linux/Windows. M06 restore ownership transfers and STDP BTreeSet scratch were cross-checked; no additional current-main M06 runtime Vec slack family found.
+- Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-049 proposed/unexecuted; PV-47/PV-50 OPEN; Planning Gate BLOCKED.
