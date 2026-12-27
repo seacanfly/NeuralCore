@@ -926,3 +926,39 @@ This is the field-level companion to §39. It records the current main DTO decla
 The matrix makes the compatibility boundary explicit: strict persistence/graph structs must still reject unknown keys, while plasticity snapshot structs and the imported NeuronId/SynapseId derived structs must continue to ignore unknown fields. All enum unknown variants remain rejected. Option fields' absent/null semantics, required fields, duplicate-field behavior and tagged ModelStateV2 kind/data behavior must be parity-tested. Any new field or imported DTO change must update this matrix and its preflight route before the fixture can pass.
 
 No source implementation is authorized by this matrix. The next gate is executable parity and allocation evidence; do not claim that a schema-aware validator exists until it is implemented and independently exercised.
+
+
+## §41 Bounded Store preflight architecture comparison — 2026-12-27
+
+§39–§40 establish the field matrix; this section evaluates how to enforce it without recreating the dynamic Serde diagnostic or escaped-string scratch peak.
+
+### Candidate A — schema-aware Serde Visitor preflight
+
+A custom DeserializeSeed/Visitor tree can emit constant error text from visit_str instead of calling the default invalid_type/unknown_field/unknown_variant formatter. It can also track known fields and array limits. However, serde_json 1.0.157 must parse a JSON string before calling the visitor. For escaped strings it decodes into the Deserializer's reusable scratch Vec first. A long wrong-type escaped string therefore avoids the boxed full-value error message but can still grow parser scratch proportional to the input. This scratch remains live until the preflight Deserializer is dropped. A Visitor-only solution is acceptable only if that scratch's actual requested Layout/capacity upper bound is included in decoded_json_scratch_buffer_bytes and admitted before the parse; the 65,536 B reserve cannot cover it. It must also implement the entire §40 field matrix and use custom key/enum visitors so unknown identifiers do not invoke default dynamic error formatting.
+
+### Candidate B — extend the existing bounded byte-level schema scanner
+
+The proposed §19 preflight already requires a bounded scanner for object keys, escaped-key decoding/counting, schema-owned string byte measurement, unknown-key policy and pre-DTO admission. Extend that same scanner from key-only accounting to full schema-directed value-kind validation. This is the preferred Store-path design to prototype because it can inspect the next JSON token before decoding a string value:
+- If a field expects a non-string kind but the next token is a quote, reject immediately with a fixed private error code; do not decode/copy the offending string into serde_json scratch or an error message.
+- If a field expects an enum string, compare the decoded token against the finite allowed spellings while scanning escapes, without creating an owned String. Unknown variants become a fixed rejection code.
+- If a strict struct receives an unknown key, reject with a fixed code without formatting or retaining the key. If the current DTO's policy is default-ignore (plasticity snapshot structs and NeuronId/SynapseId), scan/skip the associated JSON value without materializing a key String and preserve acceptance.
+- For a valid owned String field, count decoded UTF-8 bytes, including escaped and multibyte forms, and include its later typed String allocation in the existing decoded_string_buffer_bytes term. Do not allocate the String during preflight.
+- For arrays, validate each entry recursively against its DTO schema while enforcing the existing per-family count cap before typed Vec construction. Do not treat CountSeed's IgnoredAny count as schema validation.
+- For Option fields, preserve absent/null semantics; for tagged ModelStateV2 preserve kind/data pairing and duplicate/missing behavior. Track duplicate fields with bounded per-object field masks; do not allocate a map of seen keys.
+- Keep a fixed maximum nesting depth consistent with the pinned serde_json recursion policy; no attacker-sized stack Vec or recursive heap structure. Unknown plasticity fields are skipped with a bounded token scanner, not rejected.
+
+This scanner must validate JSON string escapes, UTF-8 and surrogate pairs, number token grammar, literals, arrays/objects, separators and trailing data sufficiently to ensure accepted input is exactly the input the subsequent serde_json typed pass will parse. It must not claim to replace serde_json's full semantic deserializer. The typed pass remains the authoritative construction of DTOs and values; the scanner is an admission/shape/compatibility gate. Any scanner rejection on valid current-main input is a compatibility bug. Any scanner acceptance that allows an input-sized derived error message in the subsequent typed pass is a safety bug.
+
+### Candidate C — post-format truncation/sanitization
+
+Rejected. Truncating SnapshotError text or mapping it to a fixed code after serde_json returns is too late: the parser Box<str>, codec String, and possibly escaped-string scratch have already been allocated. It only reduces retained Store state and does not close the parser peak.
+
+### Store/public API split
+
+Keep the public SnapshotCodec decode path and its existing descriptive SnapshotError behavior unchanged under §36. Add a private Store-only decode entry point only after the bounded scanner and parity oracle are accepted. Its sequence is: bounded schema scanner/admission → typed serde_json decode → semantic graph/LIF/plasticity restore → exhaustive conversion to private fixed-size Store rejection code before retaining slot state. The public path must not be advertised as bounded-error or allocation-free. If the Store typed pass returns a parser error despite the scanner accepting the input, treat that as a scanner coverage defect; do not retain/format that error in SlotState.
+
+The scanner itself must be included in the working-set formula: fixed inline scanner state and nesting/field masks belong in the fixed reserve; scanner scratch must remain fixed/bounded; decoded owned String capacities remain under decoded_string_buffer_bytes; serde_json escaped-string scratch remains under decoded_json_scratch_buffer_bytes for valid strings the typed pass actually decodes. Wrong-type long string values should be rejected by the scanner before the typed pass and should not grow either error text or decoded string storage. Exact Layout/capacity and peak overlap must be measured on both supported targets. Do not double-count existing key scanner/string accounting terms.
+
+### Required decision evidence
+
+Before choosing Candidate B as accepted implementation: build an executable scanner parity suite from §40 covering all valid v1/v2/v3 fixtures and malformed categories; differential-test scanner acceptance against serde_json typed decode on generated and adversarial JSON; assert current strict/ignore unknown-field behavior; assert duplicate/missing/tag/Option/enum semantics; exercise escaped and multibyte keys/values; fuzz nesting, malformed escapes, number grammar and trailing data; instrument allocations to prove wrong-type long strings and unknown keys/variants do not create input-sized scratch/messages; and demonstrate exact-budget acceptance plus one-byte-under rejection before scanner/typed allocations. Until then Candidate B is the preferred prototype direction, not an accepted design. ADR-024 remains PROPOSED / NOT ACCEPTED and Planning Gate remains BLOCKED.
