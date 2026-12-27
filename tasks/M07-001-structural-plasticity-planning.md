@@ -1023,3 +1023,13 @@ Extend SNP-ALLOC-058 with one control per reachable variant and keep encode-only
 Current selection semantics are now specified explicitly in ADR-024 §44.9: unsupported version in either slot wins; otherwise highest generation wins; equal generation requires exact complete-byte equality and deterministically selects A; same-generation different bytes conflict; one valid slot falls back with rejection metadata only for an Invalid opposite slot; both Missing return None, otherwise no valid slot errors. Load and migration must share this selection precedence.
 
 Sequential metadata inspection introduces a reread race that the old retain-both implementation does not have in the same form. The design must detect slot replacement/truncation/growth between inspection, equal-generation comparison and selected-source reread, or otherwise bind the consumed bytes to the bytes validated. A digest match is not proof of exact equality. The current source scan did not locate direct tests for equal-generation exact equality/conflict; add the complete explicit control matrix. Planning-only; no code/tests run.
+
+## 2026-12-28 Store lock and opened-handle race conformance follow-up
+
+Current-main source inspection confirms the proposed persistence-boundary requirements are not yet implemented:
+
+- `load()` takes a shared OS lock; save and migration take exclusive locks. The lock file is opened with ordinary `OpenOptions::open`, follows a final-component symlink/reparse point, and is not validated from the opened handle. The lock coordinates participating Store operations only; it is not a defense against arbitrary external writers.
+- Slot inspection uses `symlink_metadata(path)` followed by ordinary `File::open(path)`, leaving a path replacement/symlink race. The bounded `max_envelope_bytes + 1` read does not prove that the opened file is the file whose metadata was inspected.
+- The existing growth failpoint runs before `File::open`, not after opened-handle metadata; no opened-handle append/truncate/replacement identity tests were located. The only direct StoreBusy test found holds an exclusive lock in the same process; no independent-process shared/shared, exclusive/shared, exclusive/exclusive or lock identity/symlink tests were located.
+- Existing Linux post-rename directory-sync uncertainty and Windows replacement-failure tests are partial coverage only; retain the complete existing SNP-ALLOC-040/056/057 matrix as acceptance criteria.
+- ADR-024 §44.10 and Workstream §175 record the source/test gap. Keep fixture ownership in SNP-ALLOC-025/040/047/056/057/058. Documentation-only; no Rust source/tests/Cargo changes and no tests or benchmarks executed. PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
