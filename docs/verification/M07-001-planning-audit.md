@@ -139,3 +139,7 @@ Found and corrected compact reference-vector descriptions that no longer matched
 ## 2026-12-28 — SP-128 STDP fixture-scope cross-reference consistency
 
 A cross-section audit found §6A still listed SP-128 as an STDP-only G6-M06 vector after §1B had moved it to G6-M06-HOMEOSTASIS. Corrected the canonical §6A introduction; SP-128 is now consistently scoped to §27. Same-model documentary consistency correction only, not independent semantic acceptance. No tests/source changes; PV-45 remains OPEN and Planning Gate BLOCKED.
+
+## 2026-12-28 — SP-080 recovery ceiling and identity mapping
+
+Found an underspecified SP-080 recovery control: adding N6 requires the replacement fresh engine's population and relevant regional ceilings to admit seven live neurons. The fixture now assigns N6 to Region B and explicitly raises max_live_neurons=7 and Region B's ceiling=4. The family map also distinguishes SP-080 reconstruction after external topology invalidation from SP-120 explicit map/policy replacement on a still-valid engine. Same-model documentary check only; no tests/source changes; PV-45 remains OPEN and Planning Gate BLOCKED.
