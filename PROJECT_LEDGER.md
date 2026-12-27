@@ -952,3 +952,9 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 
 - Aligned ADR-024 preflight key scanning with the final String ownership partition: future String-backed map keys contribute decoded UTF-8 backing-buffer Layout bytes only; their descriptors are already part of the containing DTO record/B-tree node Layout. Removed the stale per-String-overhead wording.
 - Workstream §139 and Task Brief record the clarification. Documentation-only; no source/tests/Cargo/runtime changes. PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-27 decoded fixed-owner term in charge examples
+
+- Updated canonical SNP-ALLOC-001/002 arithmetic examples to include the newly normative `decoded_runtime_fixed_charge` in addition to B-tree node charges. SNP-ALLOC-003's 256 B incremental evidence delta is unchanged because the fixed owner is constant.
+- Workstream §140 and Task Brief record the update. No source/tests/Cargo/runtime changes; fixtures remain proposed/unexecuted; PV-47/PV-50 OPEN; Planning Gate BLOCKED.
