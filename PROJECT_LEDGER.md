@@ -1067,3 +1067,11 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - `invalid_reason()` clones the full String in one-valid/one-invalid fallback while the original is still live. When both slots are invalid, both diagnostic Strings are retained although the result is only `NoValidSnapshot`.
 - Added ADR-024 §33, SNP-ALLOC-058 and benchmark requirements: fixed-size internal reason codes, no input-controlled diagnostic text retained, no heap String clone in selection, and at most one ≤128-byte public reason after successful fallback. Retain the existing reserve only with exact-budget/one-byte-under evidence; no additive/duplicate charge term added.
 - Documentation-only; no Rust source/tests/Cargo/runtime changes. SNP-ALLOC-058 PROPOSED / NOT EXECUTED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; PR #73 remains OPEN / DRAFT / unmerged.
+
+
+## 2026-12-27 Public persistence API compatibility finding
+
+- Public exports include `SnapshotError`, `SnapshotStoreError` and `RecoveryReport`; public shapes include String-bearing SnapshotError variants, nested SnapshotError Store variants and `RecoveryReport.rejection_reason: Option<String>`.
+- Replacing these payload/field types or removing variants is a source-breaking change for downstream exhaustive matches, constructors and field consumers. Current in-repository wildcard-pattern tests do not prove external compatibility.
+- M07 should use private fixed-size slot rejection codes and bounded Store diagnostics while preserving public API shapes; at most one static ≤128-byte RecoveryReport reason is materialized after successful fallback. Classify all SnapshotError categories before internal retention. Any public type change requires explicit semver/API approval and migration documentation.
+- Added ADR-024 §34 and SNP-ALLOC-059. Documentation-only; no source/API changes or duplicate allocation charge. SNP-ALLOC-058/059 PROPOSED / NOT EXECUTED; PR #73 OPEN / DRAFT / unmerged; Planning Gate BLOCKED.
