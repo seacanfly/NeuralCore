@@ -804,3 +804,13 @@ PV-47 allocator restore scratch refinement: `SlotAllocator::from_snapshot()` cre
 - A Rust global allocator recorder alone cannot prove the Unix native `opendir` allocation bound. Added a distinct `store_directory_enumeration_scratch_bytes` and `store_cleanup_working_set_charge`; include this phase in Store save/migration max-of-phases admission without double-counting generic path scratch.
 - Added ADR-024 §29, SNP-ALLOC-055 and benchmark requirements for cross-target allocation domains, one-entry peak overlap, many-entry streaming proof, exact-budget and one-byte-under pre-admission.
 - Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-055 PROPOSED / NOT EXECUTED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+
+## 2026-12-27 named-tempfile and atomic-publication allocation audit
+
+- Audited both Store writers: save and migration use `tempfile::Builder::tempfile_in(&self.directory)` from the pinned direct dependency `tempfile 3.27.0`, then write, `sync_all()`, convert to TempPath, construct the inactive-slot destination PathBuf and call the custom platform `replace_slot()`. They do not use TempPath::persist/persist_noclobber.
+- Pinned tempfile Builder source shows randomized OsString name construction, base-directory PathBuf join, bounded collision retries and a retained TempPath represented by Box<Path>. The candidate path may be reallocated/shrunk when converted to the retained boxed path; this must be measured, not assumed. Windows replacement creates two simultaneous UTF-16 vectors; those remain in the existing generic `store_path_scratch_bytes` term.
+- Added `store_tempfile_name_path_scratch_bytes`, explicit save/migration tempfile-publication phase charges and SNP-ALLOC-056. The output buffer and source runtime (save), or final output buffer (migration), remain live during write/sync/publication. Lock and Store owners remain live; disk bytes and kernel handles are not Rust heap Layouts.
+- SNP-ALLOC-056 requires Rust/native allocator separation, retry/failure-path lifetime checks, exact-budget and one-byte-under admission before tempfile creation on Linux and Windows.
+- Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-056 PROPOSED / NOT EXECUTED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
