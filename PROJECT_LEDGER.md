@@ -1312,3 +1312,9 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Corrected the compact SP index to match canonical fixture §13–§14 and ADR-024 §17.1. SP-021..SP-023 are retryable BudgetDenied outcomes, not terminal candidate rejections: retain qualified candidate/evidence/immutable proposal, increment budget_denial_count only, and retry next boundary without resubmitting evidence.
 - Clarified SP-015's separate inclusive evidence qualification window and candidate TTL: an out-of-window record remains stored until candidate age exceeds TTL; only then is CandidateExpired terminally emitted.
 - Documentation-only; no vector IDs or canonical actions changed; no source/tests/Cargo/runtime changes and no tests executed. PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-28 SP-080 compact-summary consistency
+
+- Corrected stale reference-vector and Task Brief summaries that still described explicit remapping after external topology invalidation. The normative contract is GraphTopologyRevisionMismatch with no in-place repair on the stale engine; recover only by constructing a fresh engine with a complete current RegionMap/fresh M07 state or restoring a matching snapshot. SP-120 remains valid-engine policy replacement.
+- Documentation-only; no source/tests/Cargo/runtime changes and no tests executed. PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
