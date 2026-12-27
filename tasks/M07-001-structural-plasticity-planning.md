@@ -795,3 +795,12 @@ PV-47 allocator restore scratch refinement: `SlotAllocator::from_snapshot()` cre
 - Unrestricted derived Clone cannot perform M07 pre-admission before allocating the second path buffer. Preferred design: remove Clone. If a use case justifies retaining it, provide an explicit fallible admission-aware clone operation with pre-allocation reservation and release-on-drop; an Arc-shared redesign needs a separately specified one-time shared-path/control-block charge.
 - Added ADR-024 §28 and proposed SNP-ALLOC-054 / benchmark oracle for long-path clone Layout, overlapping live handles, two-handle accounting, API-level clone prevention or admitted-clone exact-budget controls, and drop release on both targets.
 - Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-054 PROPOSED / NOT EXECUTED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 2026-12-27 stale-temp directory enumeration audit
+
+- `cleanup_stale_temps()` is called by Store save and migration while the Store handle and exclusive lock are live. It streams `read_dir()` entries rather than collecting the entire directory, but its peak includes standard-library iterator ownership and one current entry's name/path representations.
+- Pinned Rust 1.100.1 source shows Unix `read_dir` calls native `libc::opendir`, clones the root PathBuf and stores an Arc-backed iterator; readdir-based DirEntry owns a CString name. Windows clones the root, builds a wildcard search path, converts it through `maybe_verbatim`, and retains the enumeration handle/current find data. The caller loop adds OsString/lossy String and matching-entry PathBuf allocations.
+- A Rust global allocator recorder alone cannot prove the Unix native `opendir` allocation bound. Added a distinct `store_directory_enumeration_scratch_bytes` and `store_cleanup_working_set_charge`; include this phase in Store save/migration max-of-phases admission without double-counting generic path scratch.
+- Added ADR-024 §29, SNP-ALLOC-055 and benchmark requirements for cross-target allocation domains, one-entry peak overlap, many-entry streaming proof, exact-budget and one-byte-under pre-admission.
+- Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-055 PROPOSED / NOT EXECUTED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
