@@ -1080,3 +1080,8 @@ A read-only SP-vector cross-check found one concrete mismatch: SP-143 described 
 ## 2026-12-28 — SP-024 degree-oracle correction
 
 Corrected SP-024's target degree: canonical G6 has no incoming edge to N1, so adding N0→N1 yields N1 in-degree1, while N0 out-degree becomes2. The region incidence counts and allocated SynapseId are unchanged. A bounded scan of all explicit degree-oracle lines found SP-021/022/025/026/079/101 consistent with their baseline edges. Documentation-only; no source/tests/Cargo/runtime changes. PV-45 remains OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-28 — SP-080 topology-binding contract correction
+
+SP-080 previously contradicted ADR-024/SP-111 by using RegionMapVersionMismatch and allowing the stale engine to recover through in-place RegionMap remapping after an external topology change. Corrected it to GraphTopologyRevisionMismatch and the required recovery paths: construct a fresh engine with a complete current map and fresh M07 state, or restore a snapshot matching the target topology. SP-120 remains the separate map-replacement operation on an otherwise valid engine. Documentation-only; no source/tests/Cargo/runtime changes. PV-45 remains OPEN; Planning Gate BLOCKED.
