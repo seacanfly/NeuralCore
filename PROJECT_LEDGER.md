@@ -1456,3 +1456,9 @@ Corrected “separate existing typed error” in SP-125. Current main has no mut
 
 Added the omitted seq1 step-1 RetentionEvidenceAccepted revision pair11/10; step-2 decisions remain12/10 and topology actions13/11. Documentation-only oracle completeness correction; no source/tests/Cargo changes.
 
+## 2026-12-28 SP-061..SP-070 audit and M06 report audit
+
+- SP-061 phase revisions pinned: seq1=11/10, step2 decisions=12/10, prune/create=13/11. SP-062/069 numeric code and event Option/provenance matrix matches ADR-024.
+- SP-063 FIFO/capacity arithmetic verified; SP-064/065 sequence/drop invariant and overflow ordering verified. Current M06 coordinator returns full appended_events while its bounded LearningEventLog retains only the suffix, grounding SP-066..068 current-step report behavior.
+- M07 StructuralEvent serialization/audit export/import and 20-run replay SP-069/070 are absent from main; no M07 tests/goldens/replays executed. Bounded same-model review only; no source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
