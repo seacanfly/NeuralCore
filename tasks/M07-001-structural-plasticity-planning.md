@@ -1090,3 +1090,8 @@ SP-080 previously contradicted ADR-024/SP-111 by using RegionMapVersionMismatch 
 ## 2026-12-28 — SP-015 / budget-denial index reconciliation
 
 The compact vector index had described SP-021..SP-023 as terminal candidate rejection. Canonical fixture §14 and ADR-024 §17.1 instead require a retryable BudgetDenied outcome: preserve the qualified candidate/evidence/immutable proposal, increment only budget_denial_count, and retry at the next boundary without resubmitting evidence. The index is corrected to match. SP-015's index now distinguishes the inclusive evidence qualification window from TTL retention: leaving the window stops qualification contribution but does not delete the record; expiry occurs only after candidate age exceeds TTL. Documentation-only; no source/tests/Cargo changes or tests executed.
+
+
+## 2026-12-28 — SP-128 fixture ownership correction
+
+SP-128's body requires a HomeostasisOnly coordinator, but the family map previously grouped it under G6-M06, whose shared fixture is STDP-only. Corrected canonical-fixtures §1B to give SP-128 a dedicated G6-M06-HOMEOSTASIS fixture mapping to §27. Other STDP trace-lifecycle vectors remain on G6-M06. Documentation-only; no source/tests/Cargo changes or tests executed.
