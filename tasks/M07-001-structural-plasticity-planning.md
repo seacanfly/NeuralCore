@@ -708,3 +708,9 @@ PV-47 allocator restore scratch refinement: `SlotAllocator::from_snapshot()` cre
 - A cross-document check found canonical SNP-ALLOC-016/018 and Benchmark Spec still charged 64 B per owned String even though ADR-024 §19's final ownership partition includes each String descriptor in its containing root DTO, LIF record, owner or B-tree node Layout and charges only the separate String backing buffer.
 - Corrected SNP-ALLOC-016 to assert exact decoded String backing-Layout deltas with no per-String header. Corrected SNP-ALLOC-018 to charge the source CoreConfig String's retained buffer Layout plus the DTO copy's buffer Layout, while descriptors remain in their owner/root DTO layouts. Updated the ADR LIF model row so its 512 B DTO-record charge includes String descriptors and excludes only their backing buffers. Benchmark Spec now reflects the same partition.
 - The previous 64 B/String wording is superseded and must not be used for current budget calculations. Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-016/018 remain proposed/unexecuted; PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
+
+## PV-47 preflight String-key descriptor wording — 2026-12-27
+
+- A final ADR-024 §19/§17 cross-check found two preflight sentences that still said future String-backed map keys incur per-String overhead. That contradicted the finalized ownership partition: String descriptors belong to the containing DTO record/B-tree node Layout; only their backing-buffer requested Layout belongs in the String term.
+- Updated both preflight sentences to specify decoded UTF-8 backing-buffer bytes only and no duplicate descriptor/header charge. This aligns key scanning with SNP-ALLOC-016/018/035 and the LIF DTO row. Documentation-only; no source/tests/Cargo/runtime changes. PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
