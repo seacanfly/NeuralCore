@@ -965,3 +965,5 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Added the missing decode-side spare-capacity term for the per-delivery-step `Vec<ScheduledSynapticEvent>` buffers rebuilt by `SparseGraph::from_snapshot()`. The existing pending-event row covers live elements and `decoded_pending_vec_spare_bytes` covers DTO Vec slack; neither covered runtime bucket Vec slack.
 - Added `decoded_runtime_pending_bucket_vec_spare_bytes` to decode, migration and Store validation formulas and canonical SNP-ALLOC-049 to verify the conservative pinned-Vec-growth upper bound on Linux/Windows. M06 restore ownership transfers and STDP BTreeSet scratch were cross-checked; no additional current-main M06 runtime Vec slack family found.
 - Documentation-only; no source/tests/Cargo/runtime changes. SNP-ALLOC-049 proposed/unexecuted; PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
+- SNP-ALLOC-049 separately checks that the 256 B pending-event live-element charge covers the combined `PendingEventSnapshot` and `ScheduledSynapticEvent` inline sizes on both targets; the spare-capacity term is not a substitute for this check.
