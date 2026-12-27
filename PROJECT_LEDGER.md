@@ -1493,3 +1493,9 @@ Clarified that live RegionMap is a BTreeMap and cannot represent duplicate keys 
 - SP-134 cross-checks benchmark G4000: 4k neurons, 20 regions, 2k disjoint pairs, 6k records, TP/FN/FP/TN=1000/0/0/1000, 9k events, 1k retention entries, revisions4002/4001.
 - Manual/spec review only; no M07 tests/v4 restore/audit/classification/digest goldens. No source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
 
+## 2026-12-28 SP-135..SP-142 digest, capacity and boundary audit
+
+- SP-135 specifies exact family bytes before hashes, domain separation and permutation/field-change controls; literal goldens await accepted implementation. SP-136 value-free qualified candidate yields MissingValueEvidence; SP-137 distinguishes record, evidence-set and retention digests. SP-138 eviction ranking includes incoming candidate; evidence caps reject atomically.
+- Corrected SP-139 to override evaluation_window_steps=1, grace_windows=2, min_age_steps=0; G6-RETENTION defaults 50/100 meant the former step2 cooldown test was not at a retention boundary and could not prune. 1,000,000 existing pairs plus one insertion exceeds the cap.
+- SP-140 mismatch precedence, SP-141 empty graph delta skip, SP-142 active continuation guards align with ADR-024. No M07 digest/capacity/restore/boundary tests executed; no source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
