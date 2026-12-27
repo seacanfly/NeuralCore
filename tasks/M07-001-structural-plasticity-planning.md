@@ -1105,3 +1105,7 @@ Corrected the SP-095 canonical oracle: ADR-024 §18 requires accepted evidence/r
 ## 2026-12-28 — SP-095 event-source fixture refinement
 
 Refined SP-095 beyond the revision-phase correction: it is explicitly an isolated serialization/import matrix assembled from legal event examples in SP-011, SP-026, SP-010, SP-015, SP-018, SP-021..SP-023, SP-081, SP-082 and SP-017, not a claim that one process_boundary generates all twelve event kinds. Each event retains its source vector's step, policy version, IDs, provenance and digest family; only the isolated fixture's audit sequence is renumbered contiguously. Revision values remain phase-correct per ADR-024 §18 and source vector. This prevents synthetic test data from pretending to be a single live boundary. Documentation-only; no source/tests/Cargo changes or tests executed.
+
+## 2026-12-28 — SP-080..SP-084 reference-index alignment
+
+Aligned the compact reference-vector inventory with canonical-fixtures §21: SP-080 forbids in-place remap of the stale engine and requires GraphTopologyRevisionMismatch; SP-081 names the explicit `allow_self_loops=false`/SelfLoopPolicy rejection; SP-083 records generation2 zero-trace creation and preservation of other traces; SP-084 distinguishes disabled and re-enabled-uninitialized STDP paths. Documentation-only; no source/tests/Cargo changes and no tests executed.
