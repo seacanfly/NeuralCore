@@ -873,3 +873,56 @@ Build a schema coverage table from exact DTO declarations, with every field assi
 Do not yet choose implementation details or mark this design accepted. Required evidence: exhaustive field/type/policy matrix for all v1/v2/v3 DTOs and imported graph/plasticity DTOs; tests for every dynamic diagnostic family and preflight-vs-typed rejection route; accepted-input parity against current main; rejected-input category/policy parity; duplicate/missing field and enum-tag behavior; escaped/unescaped/multibyte values; and allocation instrumentation proving no input-sized message is created before rejection. Public direct SnapshotCodec errors remain source-compatible under §36; Store's bounded path may use a private schema-aware decode route, but must not accidentally promise that the public descriptive error String is bounded.
 
 Source inventory anchors: [persistence DTOs](https://github.com/seacanfly/NeuralCore/blob/5f44e1b68ef651188bcf3da5c49b98db6e22f622/src/persistence/snapshot.rs#L184-L270), [preflight visitors](https://github.com/seacanfly/NeuralCore/blob/5f44e1b68ef651188bcf3da5c49b98db6e22f622/src/persistence/snapshot.rs#L1049-L1530), [graph DTOs](https://github.com/seacanfly/NeuralCore/blob/5f44e1b68ef651188bcf3da5c49b98db6e22f622/src/graph/snapshot.rs#L58-L127), [plasticity DTOs](https://github.com/seacanfly/NeuralCore/tree/5f44e1b68ef651188bcf3da5c49b98db6e22f622/src/plasticity), [ID and step Serde types](https://github.com/seacanfly/NeuralCore/blob/5f44e1b68ef651188bcf3da5c49b98db6e22f622/src/domain/graph.rs#L8-L66).
+
+
+## §40 Field-level snapshot schema and preflight mapping — 2026-12-27
+
+This is the field-level companion to §39. It records the current main DTO declarations and current preflight route. For fields not explicitly marked Option, the derived struct requires the field unless the source declaration adds a serde default (none of the listed snapshot fields does). Option fields accept null and default to None when omitted under Serde derive. JSON kinds below describe the expected wire shape, not a proposed new format.
+
+| DTO | Exact fields and expected JSON kinds | Current strictness / preflight |
+|---|---|---|
+| SnapshotPayloadV1 | core_instance_name:string; graph:object; lif_neurons:array | deny_unknown_fields; root preflight only graph and lif_neurons count; core name and unknown keys IgnoredAny |
+| LifNeuronSnapshot | neuron_id:object; model_id:string; model_version:string; parameters:object; state:object | deny_unknown_fields; array elements are IgnoredAny in preflight |
+| LifParametersSnapshot | dt_ms, tau_m_ms, resting_potential_mv, reset_potential_mv, threshold_potential_mv, membrane_resistance_mohm, refractory_period_ms: number | deny_unknown_fields; typed pass only |
+| NeuronStateSnapshot | membrane_potential_mv, simulation_time_ms: number; refractory_until_ms:number|null (Option); spike_count:integer | deny_unknown_fields; typed pass only |
+| SnapshotPayloadV2 | core_instance_name:string; graph:object; neuron_models:array | deny_unknown_fields; graph and neuron_models count preflight |
+| NeuronModelSnapshotV2 | neuron_id:object; model_id:string; model_version:string; model_state:object/tagged enum | deny_unknown_fields; model entries IgnoredAny in preflight |
+| ModelStateV2 | kind:string enum tag; data:object content | adjacent tag/content, snake_case, deny_unknown_fields; typed pass only |
+| LifModelStateV2 | parameters:object; state:object | deny_unknown_fields; typed pass only |
+| SnapshotPayloadV3 | core_instance_name:string; graph:object; neuron_models:array; plasticity:object|null (Option) | deny_unknown_fields; graph, neuron_models count and plasticity preflight |
+| SparseGraphSnapshot | current_step:integer; next_event_id:integer; neurons/synapses/pending_events:arrays; neuron_allocator/synapse_allocator:objects | deny_unknown_fields; arrays counted; entries IgnoredAny; allocators descended |
+| SlotAllocatorSnapshot | slots:array; free:array of integers | deny_unknown_fields; both arrays counted; entries IgnoredAny |
+| SlotSnapshot | generation:integer; occupied:boolean; retired:boolean | deny_unknown_fields; typed pass only |
+| IdSnapshot | slot/generation:integer | deny_unknown_fields; typed pass only |
+| NeuronSnapshot | id:object; last_spike_step:integer|null (Option) | deny_unknown_fields; typed pass only |
+| SynapseSnapshot | id/source/target:objects; polarity:enum; weight_na:number; delay_steps:integer | deny_unknown_fields; typed pass only |
+| PendingEventSnapshot | event_id:integer; source/target/synapse_id:objects; emitted_at_step/delivery_step:integer; signed_current_na:number | deny_unknown_fields; typed pass only |
+| SnapshotPolarity | excitatory or inhibitory string variant | snake_case enum; unknown variants rejected; typed pass only |
+| PlasticityCoordinatorSnapshot | schema_version:integer; mode:enum; stdp/hebbian/homeostasis:object|null (Option); event_log:object | default unknown-field ignore; preflight descends stdp/homeostasis/event_log only |
+| PlasticityMode | stdp_only, hebbian_only, homeostasis_only, combined | snake_case enum; unknown variants rejected |
+| StdpEngineSnapshot | schema_version:integer; config:object; enabled/traces_initialized:boolean; last_processed_step:integer|null (Option); traces:array | default unknown-field ignore; preflight counts traces; entries IgnoredAny |
+| StdpConfig | a_plus_na, a_minus_na, tau_pre_steps, tau_post_steps, w_min_na, w_max_na:number | default unknown-field ignore; typed pass only |
+| StdpTraceSnapshot | synapse_id:object; pre_trace/post_trace:number; last_trace_step:integer | default unknown-field ignore; trace entries IgnoredAny in preflight |
+| HebbianEngineSnapshot | config:object; enabled:boolean; last_processed_step:integer|null (Option) | default unknown-field ignore; current preflight skips these fields |
+| HebbianConfig | eta, w_max_na:number | default unknown-field ignore; current preflight skips |
+| HomeostasisEngineSnapshot | config:object; population:array; spike_counts:array; processed_calls_in_window:integer; last_processed_step:integer|null (Option) | default unknown-field ignore; preflight counts population/spike_counts; entries IgnoredAny |
+| HomeostasisConfig | target_rate_per_step, gain, factor_min, factor_max, weight_min_na, weight_max_na:number | default unknown-field ignore; typed pass only |
+| HomeostasisSpikeCountSnapshot | neuron_id:object; spike_count:integer | default unknown-field ignore; entries IgnoredAny in preflight |
+| LearningEventLogSnapshot | capacity/next_sequence/dropped_count:integer; events:array | default unknown-field ignore; preflight counts events; entries IgnoredAny |
+| LearningEvent | sequence/step:integer; rule/reason:enum; synapse_id:object; old_weight_na/new_weight_na:number | default unknown-field ignore; entries IgnoredAny in preflight |
+| LearningRule | Stdp, Hebbian, Homeostasis string variants | default externally named enum variants; unknown variants rejected |
+| LearningEventReason | StdpPotentiation, StdpDepression, HebbianCoActivityPotentiation, HebbianPostOnlyDepression, HomeostasisBelowTargetPotentiation, HomeostasisAboveTargetDepression | default externally named enum variants; unknown variants rejected |
+| SimStep | u64 newtype integer | derived scalar; no object-field policy |
+| NeuronId / SynapseId | slot/generation:integer | derived structs without deny_unknown_fields; unknown object fields are ignored |
+
+### Exact current preflight routes
+
+- Root PayloadPreflightVisitor: graph → GraphPreflightSeed; lif_neurons and neuron_models → CountSeed(max_lif_models); plasticity → PlasticityPreflightSeed; every other key/value → IgnoredAny.
+- GraphPreflightVisitor: neurons → CountSeed(max_neurons); synapses → CountSeed(max_synapses); pending_events → CountSeed(max_pending_events); neuron_allocator/synapse_allocator → AllocatorPreflightSeed with matching neuron/synapse limit; all other keys → IgnoredAny.
+- AllocatorPreflightVisitor: slots and free → CountSeed(matching max_neurons/max_synapses); all other keys → IgnoredAny.
+- PlasticityPreflightVisitor: stdp → PlasticityArrayPreflightSeed(array_name=traces, limit=max_synapses); homeostasis → HomeostasisPreflightSeed(population and spike_counts each max_neurons); event_log → PlasticityArrayPreflightSeed(array_name=events, limit=MAX_LEARNING_EVENT_LOG_CAPACITY); other keys including schema_version, mode, hebbian → IgnoredAny.
+- CountSeed consumes each array item as IgnoredAny. PlasticityArrayPreflightVisitor consumes all non-target map values as IgnoredAny; HomeostasisPreflightVisitor consumes all non-count fields as IgnoredAny. No current visitor validates the full nested DTO schema or enum vocabulary.
+
+The matrix makes the compatibility boundary explicit: strict persistence/graph structs must still reject unknown keys, while plasticity snapshot structs and the imported NeuronId/SynapseId derived structs must continue to ignore unknown fields. All enum unknown variants remain rejected. Option fields' absent/null semantics, required fields, duplicate-field behavior and tagged ModelStateV2 kind/data behavior must be parity-tested. Any new field or imported DTO change must update this matrix and its preflight route before the fixture can pass.
+
+No source implementation is authorized by this matrix. The next gate is executable parity and allocation evidence; do not claim that a schema-aware validator exists until it is implemented and independently exercised.
