@@ -1168,3 +1168,7 @@ Re-read canonical-fixtures §§11–13. Manually checked config bound relationsh
 
 Manually rechecked canonical-fixtures §§14–15. SP-019/020 exact global/regional neuron ceilings; SP-021/022 projected degree denials; SP-023 global cap; SP-024 same-region single charge; SP-025 cross-region dual charge; SP-026 revisions10→11→12→13/11, final quotas4/4 and slot0/gen2 are consistent. SP-027..036 threshold, grace, min-age, explicit/positive-feedback protection, cooldown expiry, SynapseId tie-break, prune cap and inactivity controls are internally consistent. No contradiction found in this bounded manual pass. No M07 runtime/tests/goldens; no source changes. PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
 
+## 2026-12-28 — SP-037..SP-052 atomic batch/allocator oracle pass
+
+Manually checked §16: SP-037..044 are isolated preflight failures; SP-043/049/050 reuse slot0 as generation2 and preserve old-handle staleness; SP-052's LIFO free stack [0,1] assigns slot1/gen2 then slot0/gen2. SP-045/046 cancellation [1,2,3,5] and unrelated-event retention [4,6,7,8] match G6-PENDING. SP-047 revisions progress10→14 during drains/scheduling, event delivery order differs from cancellation ID order, and one batch yields15/11. SP-048's step3 budget-denied state and step4 projected prune+grow failure preserve the boundary-entry state at22/10. SP-051's generation-max retirement matches current SlotAllocator source. No M07 GraphStructuralBatch or staged allocator exists on main; manual/source audit only, no tests. PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
