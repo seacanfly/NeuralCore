@@ -975,3 +975,13 @@ PV-47 allocator restore scratch refinement: `SlotAllocator::from_snapshot()` cre
 
 
 - Compatibility refinement: retaining `RecoveryReport.rejection_reason: Option<String>` preserves field shape, not necessarily the current detailed diagnostic content. Current Store exposes SnapshotError Display text; in-repository tests pin rejected-slot identity but not exact reason text. The bounded generic/category message is therefore a proposed observable behavior change requiring an explicit API policy and release note if adopted. SNP-ALLOC-059 now requires this decision before implementation acceptance.
+
+
+## 2026-12-28 — Typed Store decode and preflight classification design
+
+- Audited `SnapshotCodec::decode_with_limits`: v1, v2 and v3 each call `serde_json::from_slice` and format parser errors into `SnapshotError::InvalidPayload(String)`; preflight also formats custom resource-marker errors and searches their text. Typed graph/LIF/plasticity failures are formatted into String-bearing public variants.
+- `serde_json` is pinned by Cargo.lock to 1.0.157. The Store path can classify parser failures via structured `Error::classify()` without retaining input-derived Display text, while the public codec path keeps its existing descriptive behavior.
+- Proposed preflight redesign: stack-owned shared state + closed resource enum, record overflow without synthesizing custom Serde errors, finish bounded traversal, then apply explicit malformed-input/resource precedence. Tests must pin malformed-before-overflow and malformed-tail-after-overflow behavior.
+- Proposed internal Store-only decoder returns fixed codes; exhaustive typed matches occur before any formatting. Store SlotState/selection retains codes only. Public RecoveryReport text is created only at the API boundary under the still-open diagnostic-content policy.
+- Store migration is a separate remaining route: current code clones bytes and repeatedly calls the public migration/decode path. It must use compact errors too and independently satisfy PV-50 lifetime accounting.
+- Documentation-only; no Rust source/tests/Cargo changes and no tests executed. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
