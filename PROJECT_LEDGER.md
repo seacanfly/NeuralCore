@@ -1505,3 +1505,10 @@ Clarified that live RegionMap is a BTreeMap and cannot represent duplicate keys 
 - SP-144 prepared remove-S0/add-N0→N5 predicts SynapseId(slot0,generation2); stage reconciliation removes old S0 trace and inserts zero new trace at step10, preserving S1..S3 and M06 history. Test-only stage failure drops prepared plan before commit.
 - Current main has no M07 engine/GraphStructuralBatch/topology revision/staging. Source/formula audit only; no M07 tests/failpoint. No source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
 
+## 2026-12-28 G1000/G4000 and SNP-ALLOC arithmetic cross-check
+
+- G1000 50,000 pair stream recomputed: unique directed non-self pairs, 50 in/out per neuron, no overlap with baseline; sequential growth/retention/prune schedule ends step150,000, peak101 synapses, max degree51, 400,000 audit events, slot100 free at generation50,001, final revisions mutation251,100/topology101,100.
+- G4000 classification: 100 candidate pairs per region, 1,000 positive growth and 1,000 negative MissingValueEvidence rejections; 9,000 events and confusion matrix1,000/0/0/1,000.
+- SNP-ALLOC-001..005 arithmetic: 67,456 B; 70,545 B; +256 B per extra evidence DTO; 1,267,200,000 B DTO floor exceeds1 GiB. Initial recount error on 002 was resolved; no document correction required.
+- Manual arithmetic/source review only; no M07 stress/replay/preflight tests run; no source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
