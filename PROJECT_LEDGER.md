@@ -1163,3 +1163,6 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - ADR-024 §44 corrects the scratch bound: one shared `decoded_json_scratch_buffer_bytes` charge must cover the maximum capacity reached by either string or numeric parsing, including checked partial-significand/synthesized-zero allowance. Do not sum the two paths or add a second numeric charge.
 - Extend existing SNP-ALLOC-058/benchmark with all §40 numeric target boundaries, long significands, f32/f64 range behavior, exponent overflow/underflow, negative zero, Option wrappers, mixed string/number ordering and numeric scratch exact-budget / one-byte-under tests.
 - No new fixture ID, no duplicate charge, no Rust source/tests/Cargo/runtime changes. SNP-ALLOC-058/059 PROPOSED / NOT EXECUTED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+
+- Numeric scratch bound refined from source: track u64 significand overflow and integer/fraction digit count. Long integer path is bounded by digit_count; fractional-overflow path conservatively by digit_count + 19; exponent digits do not add scratch; non-overflowing numeric tokens are not charged. Rust 1.100.1 RawVec growth supports the checked max(8, 2 × D) upper bound, pending measured validation on both targets.
