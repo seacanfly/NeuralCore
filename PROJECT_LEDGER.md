@@ -1136,3 +1136,11 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Preferred Store prototype: extend the existing §19 bounded scanner to validate every field's JSON kind, enum vocabulary, unknown-field policy, nested array entry, duplicate/missing/Option/tag behavior; reject wrong-type string tokens before decoding; count valid owned strings without allocation; preserve ignored unknown fields; fixed depth/field masks; differential JSON grammar/parity tests against serde_json.
 - Keep public SnapshotCodec descriptive errors unchanged; a private Store-only bounded decode path may follow only after scanner parity and allocation evidence. This is a prototype direction, not accepted implementation.
 - Extended SNP-ALLOC-058 and benchmark only; no new fixture/charge. Documentation-only; no source/tests/Cargo/runtime changes. ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+
+## 2026-12-27 pinned serde_json scratch/depth source finding
+
+- Current Cargo.toml enables serde_json float_roundtrip only (not unbounded_depth); Cargo.lock pins serde_json 1.0.157. Deserializer starts with recursion depth 128.
+- SliceRead borrows unescaped strings, uses its reusable scratch Vec after escapes, and ignore_str skips without decoded scratch. Visitor-only preflight cannot avoid scratch growth for an escaped wrong-type string before visit_str.
+- Raw byte scanner should reject wrong-type strings at the opening quote, skip ignored unknown strings without allocation, and match serde_json's depth boundary. Keep typed-pass scratch in decoded_json_scratch_buffer_bytes, no duplicate charge.
+- Extended SNP-ALLOC-058/benchmark; no new fixture ID or source changes. Documentation-only; SNP-ALLOC-058/059 PROPOSED / NOT EXECUTED; Planning Gate BLOCKED.
