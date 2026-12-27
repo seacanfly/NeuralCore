@@ -1269,3 +1269,11 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - The growth failpoint runs before File::open; no post-open append/truncate/replacement identity test is present. Windows publication uses MoveFileExW(REPLACE_EXISTING | WRITE_THROUGH), so reader share flags must be compatible with replacement.
 - ADR-024 §44.13, existing SNP-ALLOC-047/057/058 and benchmark/task/workstream notes now require platform-specific no-follow opens, opened-handle regular-file/reparse validation, handle-derived identity/size, post-read metadata, exact in-memory byte reuse, independent-process lock tests, and an explicit private-directory/cooperating-writer threat boundary. No new fixture ID or duplicate charge.
 - Documentation-only. No Rust source/tests/Cargo changes and no tests/benchmarks executed. PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 2026-12-28 exact-head CI and PV-47 source recheck
+
+- Exact PR #73 head `45bbfc546bd59b8d3d4a2047be7b335befb72c3b`: Documentation CI `52148240929` SUCCESS; Rust CI `52148240968` SUCCESS on Ubuntu and Windows, both jobs all 28 steps, no failed steps. These runs do not execute proposed M07 vectors/allocation fixtures.
+- Current-main `SparseGraph::snapshot()` still uses stable `sort_by_key` at `src/graph/sparse.rs:167`; `from_snapshot()` still uses stable sort at line 325. Current `StdpEngine::restore()` still clones all synapses through `graph.all_synapses()` at `src/plasticity/stdp.rs:448-452` / `src/graph/sparse.rs:466-468`. Proposed in-place unstable sorting and borrowed-ID restore remain unimplemented; SNP-ALLOC-024/026 not executed.
+- Current graph/allocator/STDP/Homeostasis/event-log allocation families are represented in ADR-024 §19, but future M07 v4 DTO/restore allocations cannot be independently reconciled to source Layouts until implementation exists. Mapping SP-001..SP-144 does not by itself prove every referenced fixture has a complete exact input/action/result/state oracle. The Planning Audit Guide remains unchecked; same-model recheck is not a verifier/Gate acceptance.
+- Documentation-only. No source/tests/Cargo changes or M07 tests/benchmarks executed. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
