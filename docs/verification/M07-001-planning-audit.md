@@ -131,3 +131,7 @@ Found a normative contradiction in SP-095: “same step/revisions” for all rec
 Refined SP-095 beyond the revision-phase correction: it is explicitly an isolated serialization/import matrix assembled from legal event examples in SP-011, SP-026, SP-010, SP-015, SP-018, SP-021..SP-023, SP-081, SP-082 and SP-017, not a claim that one process_boundary generates all twelve event kinds. Each event retains its source vector's step, policy version, IDs, provenance and digest family; only the isolated fixture's audit sequence is renumbered contiguously. Revision values remain phase-correct per ADR-024 §18 and source vector. This prevents synthetic test data from pretending to be a single live boundary. Documentation-only; no source/tests/Cargo changes or tests executed.
 
 Same-model documentary review only; not independent verifier acceptance. PV-45 remains OPEN and Planning Gate BLOCKED.
+
+## 2026-12-28 — SP-080..SP-084 compact-index consistency
+
+Found and corrected compact reference-vector descriptions that no longer matched canonical-fixtures §21: SP-080's stale-engine recovery cannot be an in-place RegionMap replacement; SP-081's normative control is `allow_self_loops=false` with SelfLoopPolicy; SP-083/084 cover initialized and disabled/re-enabled-uninitialized STDP states, including generation2 zero trace. This is same-model documentary consistency work, not independent semantic acceptance. No source/tests changes; PV-45 remains OPEN and Planning Gate BLOCKED.
