@@ -1018,3 +1018,11 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 
 - Remaining explicit open-path operations were checked: validation/arithmetic are scalar, filesystem error mapping moves the existing io::Error, metadata.is_dir() is a query, and successful Store construction moves the canonical PathBuf without cloning it. The non-directory custom Error::new branch is addressed separately by preferring allocation-free ErrorKind construction.
 - Constructor-body source inspection is complete, but Store-open budget acceptance remains blocked on canonicalize/metadata scratch bounds and execution of SNP-ALLOC-051/052/053. Documentation-only; no Rust source/tests/Cargo/runtime changes. PR #73 remains OPEN / DRAFT / unmerged.
+
+
+## 2026-12-27 SnapshotStore Clone admission finding
+
+- Source audit found `SnapshotStore` derives public `Clone` while owning `directory: PathBuf`; cloning duplicates the path backing allocation while the original remains live. `store_handle_live_charge` is a per-live-handle charge, not a process-wide singleton.
+- The type is publicly re-exported. No clone call was found in the audited persistence tests, fixtures or Store benchmark, but external callers can still invoke the derived Clone implementation. Unrestricted Clone cannot pre-admit the additional allocation.
+- ADR-024 §28 now prefers removing Clone; any retained clone capability must be explicit, fallible and admission-aware, with release-on-drop. Added proposed SNP-ALLOC-054 and benchmark requirements for two-handle overlap/accounting and public API prevention or exact-budget controls.
+- Documentation-only; no Rust source/tests/Cargo/runtime changes. SNP-ALLOC-054 PROPOSED / NOT EXECUTED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; PR #73 remains OPEN / DRAFT / unmerged.
