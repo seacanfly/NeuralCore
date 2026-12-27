@@ -1042,3 +1042,11 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Added a distinct tempfile-name/path scratch term and explicit save/migration publication peaks. The actual output buffer and (for save) source runtime remain live through publication. Existing generic path scratch owns destination/replacement conversion, including Windows source/destination UTF-16 overlap. OS handles and on-disk bytes are not Rust heap Layouts.
 - Added SNP-ALLOC-056 for both CI targets, native/Rust allocator separation, retry/failure lifetimes and exact-budget/one-byte-under pre-admission before file creation.
 - Documentation-only; no Rust source/tests/Cargo/runtime changes. SNP-ALLOC-056 PROPOSED / NOT EXECUTED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; PR #73 remains OPEN / DRAFT / unmerged.
+
+
+## 2026-12-27 Store lock-file admission and identity finding
+
+- Current `acquire_lock()` uses `create(true)` then opens the lock path before taking a shared/exclusive OS lock. This follows final-component symlink/reparse points and does not validate the opened handle. Rust 1.100.1 stable OpenOptions has no stable `nofollow()`; metadata-before-open is not race-safe.
+- The pinned std lock maps to Unix `flock` and Windows `LockFileEx`. Lock ownership is tied to the opened file object/handle, so the persistent lock entry must never be unlinked/replaced. The private application-controlled directory remains a normative precondition.
+- Added lock-open path scratch as a named subcomponent of generic `store_path_scratch_bytes`, plus SNP-ALLOC-057 for no-follow open/handle validation, cross-process shared/exclusive conflict matrix, stable identity, and exact-budget admission.
+- Documentation-only; no Rust source/tests/Cargo/runtime changes. SNP-ALLOC-057 PROPOSED / NOT EXECUTED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; PR #73 remains OPEN / DRAFT / unmerged.
