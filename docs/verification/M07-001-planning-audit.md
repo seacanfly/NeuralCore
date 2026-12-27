@@ -204,3 +204,7 @@ Manually recomputed SP-103..107's fixed-point examples and checked SP-105/106 ti
 - Required future transaction: prepare projected topology and exact generation-safe IDs without publishing; stage M06 trace and M07 state/audit using those IDs; reject/drop plan with no side effects on any stage failure; commit the graph once and infallibly only after all fallible stages succeed.
 - Bounded same-model source review, not independent verifier acceptance. No SP-143/144 tests or source/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
 
+## 16. SP-125 mutation-revision overflow wording correction — 2026-12-28
+
+A source/API audit found the phrase “separate existing typed error” was inaccurate for current main. `GraphError` contains no mutation-revision overflow variant and `mark_mutated()` wraps. `GraphStructuralBatchError::MutationRevisionOverflow` is the proposed SP-112 structural-batch result, not an existing runtime API; `GraphError::TopologyRevisionOverflow` is separately proposed for ordinary topology operations. Corrected canonical-fixtures SP-125 to state this distinction. Documentation-only; no source/tests/Cargo changes. This is a same-model wording correction, not implementation acceptance.
+
