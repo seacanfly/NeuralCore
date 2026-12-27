@@ -1109,3 +1109,7 @@ Refined SP-095 beyond the revision-phase correction: it is explicitly an isolate
 ## 2026-12-28 — SP-080..SP-084 reference-index alignment
 
 Aligned the compact reference-vector inventory with canonical-fixtures §21: SP-080 forbids in-place remap of the stale engine and requires GraphTopologyRevisionMismatch; SP-081 names the explicit `allow_self_loops=false`/SelfLoopPolicy rejection; SP-083 records generation2 zero-trace creation and preservation of other traces; SP-084 distinguishes disabled and re-enabled-uninitialized STDP paths. Documentation-only; no source/tests/Cargo changes and no tests executed.
+
+## 2026-12-28 — SP-128 STDP fixture-scope cross-reference correction
+
+Corrected a remaining §6A introductory cross-reference that still named SP-128 as an STDP-only G6-M06 vector. SP-128 is exclusively mapped to G6-M06-HOMEOSTASIS in §27; G6-M06 remains STDP-only for SP-083..085, SP-091..094, SP-117 and SP-119. Documentation-only; no source/tests/Cargo changes or tests executed.
