@@ -1292,3 +1292,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Corrected canonical SP-143: G6 S1 is N1→N4 (not N1→N3); S1 and S2 have no matching step-9 pre-spike/step-10 post-spike and therefore produce no STDP event. S0 and S3 remain the only event-producing edges.
 - Bounded rescan of explicit S0..S3 fixture references found no other identity/topology mismatch. This is not independent semantic verification.
 - Documentation-only correction. No source/tests/Cargo/runtime changes. New exact-head CI required; PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-28 SP-024 degree-oracle correction
+
+- Corrected SP-024: N1 has no incoming edge in G6; adding N0→N1 makes N1 in-degree1 (not2), while N0 out-degree becomes2. Region incidence and ID oracles unchanged.
+- Bounded degree-oracle scan found SP-021/022/025/026/079/101 consistent with G6 baseline. Not independent semantic acceptance.
+- Documentation-only. No source/tests/Cargo/runtime changes; rerun exact-head CI. PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
