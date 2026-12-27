@@ -1050,3 +1050,14 @@ Cargo.toml directly enables windows-sys 0.61.2 with Foundation and Storage_FileS
 Before PV-47/PV-50 closure, implement and test no-follow handle opens and opened-handle regular-file/reparse validation on both platforms; derive size and identity from the handle; add post-open and post-metadata failpoints; verify metadata after bounded read; preserve exact in-memory bytes through decode/hash/migration; test Windows replacement/share-mode behavior and independent-process lock semantics. Explicitly document the private Store-directory/cooperating-writer precondition: metadata checks alone cannot guarantee protection from a hostile same-size in-place rewrite.
 
 Reuse SNP-ALLOC-047/057/058 and SNP-ALLOC-025/040/056; no new fixture ID or duplicate charge. ADR-024 §44.13 records the platform contract. Documentation-only; no Rust source/tests/Cargo changes and no tests executed. PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-28 — Exact-head CI and PV-47 source recheck
+
+Exact planning PR head `45bbfc546bd59b8d3d4a2047be7b335befb72c3b` passed Documentation CI run `52148240929` and Rust CI run `52148240968`; Ubuntu and Windows Rust jobs completed all 28 steps successfully. This verifies only current main/runtime code and documentation workflow, not proposed M07 acceptance vectors.
+
+Current-main source still has two stable pending-event sorts: `SparseGraph::snapshot()` at `src/graph/sparse.rs:167` and `SparseGraph::from_snapshot()` at line 325. The proposed allocation-safe path requires `sort_unstable_by_key` once event-key uniqueness is established. Current `StdpEngine::restore()` still materializes `graph.all_synapses()` at `src/plasticity/stdp.rs:448-452`; `all_synapses()` clones all Synapse values into a Vec at `src/graph/sparse.rs:466-468`, before the live-ID and snapshot-ID BTreeSet checks. SNP-ALLOC-024/026 remain proposed and unexecuted.
+
+Graph, allocator, STDP, Homeostasis, event-log and Store allocation families are represented in ADR-024 §19, but future v4/M07 runtime DTOs do not exist on main and their actual Layout/lifetime partition cannot yet be measured against implementation. Keep PV-47/PV-50 open until source implementation and allocation oracles exist and are reviewed. The SP fixture index and detailed sections have grown through SP-144, but mapping coverage alone is not independent proof of complete per-vector input/action/state oracles; keep PV-45 open pending verifier acceptance.
+
+No source/tests/Cargo changes or M07 tests/benchmarks were made. Planning Gate remains BLOCKED; PR #73 remains Draft and unmerged.
