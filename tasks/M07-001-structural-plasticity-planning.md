@@ -1180,3 +1180,7 @@ Manually checked canonical-fixtures §17. Migration paths v1→v2→v3→v4 and 
 
 Pinned the previously omitted seq1 step-1 RetentionEvidenceAccepted revision pair as11/10 (G6 starts10/10; drain_due(1) increments mutation only). Step-2 decisions remain12/10 and prune/create13/11. Documentation-only; no source/tests/Cargo changes.
 
+## 2026-12-28 — SP-061..SP-070 audit and M06 report oracle pass
+
+Checked §§18–19 against ADR-024 and current M06 source. SP-061 revision phases now explicitly pin seq1=11/10, step2 decisions=12/10 and prune/create=13/11. SP-062/069 code and field matrices match ADR's stable reason/event codes and event-kind Option/provenance rules. SP-063 capacity3 result [3,4,5]/next6/drop2 and capacity1 whole-batch rejection are consistent; SP-064/065 sequence/drop overflow states satisfy the invariant. Current M06 coordinator reports the full appended batch while its FIFO retains only the suffix, supporting SP-066..068 current-step counts. M07 audit serialization/replay SP-069/070 is absent. No M07 tests/goldens/replays. Documentation-only bounded audit; PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
