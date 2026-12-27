@@ -946,3 +946,10 @@ PV-47 allocator restore scratch refinement: `SlotAllocator::from_snapshot()` cre
 
 - Refined the numeric bound from a vague partial-significand allowance: scanner tracks serde_json's u64 significand overflow and digit count. Integer overflow needs at most total numeric digits; fractional overflow is conservatively bounded by digit_count + 20 for synthesized zeros/partial significand; exponent digits do not add scratch. Tokens without significand overflow are not charged numeric scratch.
 - Confirmed Rust 1.100.1 RawVec growth uses max(double old capacity, required capacity, minimum non-zero capacity); retain max(8, 2 × D) only as a checked conservative bound and verify actual requested Layout/capacity.
+
+## 2026-12-28 object-key allocation audit
+
+- Read the current src/persistence/snapshot.rs preflight visitors: six map visitors use map.next_key::<String>(). This allocates owned decoded key Strings; the allocation is not represented by the DTO-owned string totals or the existing fixed reserve.
+- Parent visitor key bindings remain live while nested next_value_seed calls run, so nested object keys can overlap along the active parse path. Escaped keys may also use the already-shared Deserializer scratch Vec; do not double-charge that scratch.
+- A long attacker-controlled key can therefore exceed the fixed 65,536-byte reserve. The preferred Store scanner must compare key spellings from the admitted input without owned key allocation, preserve JSON escape equivalence, and issue fixed-size rejection codes for strict unknown keys. If Visitor preflight is retained, measure and charge the maximum simultaneous ancestor-key capacities plus per-allocation overhead.
+- Verify pinned Serde 1.0.230 deny_unknown_fields diagnostics for very long unknown keys and ensure Store never formats/retains such input-derived text. This is documentation/spec work only; no Rust source/tests were changed or run. SNP-ALLOC-058 remains PROPOSED / NOT EXECUTED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
