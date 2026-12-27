@@ -1238,3 +1238,11 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Confirmed that InvalidPayload(String) currently conflates Serde parser/preflight failures with typed plasticity restore failures. The private Store path must classify original typed provenance before the String conversion; serde_json::Error::classify() applies only to actual serde_json errors.
 - Added ADR-024 §44.8 and extended existing SNP-ALLOC-058/benchmark/Task Brief/Workstream requirements for a closed exhaustive private code mapping, including every migration registry reason, resource family and nested typed error variant. Public SnapshotCodec diagnostics remain unchanged; RecoveryReport content remains governed by SNP-ALLOC-059.
 - Documentation-only; no Rust source/tests/Cargo/runtime changes and no tests executed. PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 2026-12-28 slot-selection compatibility and reread-race audit
+
+- Confirmed exact current selection precedence: unsupported version in either slot errors before selection; otherwise highest generation wins; equal generation compares complete bytes and deterministically selects A only on exact equality; differing bytes at equal generation conflict.
+- One valid slot falls back with rejection metadata only when the opposite slot is Invalid; both Missing return None; other no-valid combinations return NoValidSnapshot. load and migrate share this selection path.
+- Sequential slot inspection must preserve these semantics without retaining both full buffers/networks. Equal-generation comparison needs a separately budgeted exact-byte reread (hash equality alone is insufficient), and mutation between inspect/compare/source reread must be detected to avoid migrating unvalidated bytes.
+- Added ADR-024 §44.9 and extended existing SNP-ALLOC-025/058, benchmark, Task Brief and Workstream. Source scan did not locate direct tests for equal-generation exact-equal/conflicting behavior. Documentation-only; no tests or code changes. PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
