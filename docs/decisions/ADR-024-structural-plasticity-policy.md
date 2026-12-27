@@ -1182,3 +1182,25 @@ The accepted Store migration design must therefore:
 Extend existing SNP-ALLOC-025 and SNP-ALLOC-058 (no new fixture ID or duplicate charge) with: exact v1→v2→v3 and v2→v3 decode-call counts; one-live-network instrumentation; slot-A/B sequential lifetime assertions; same-generation exact-byte conflict controls; source-buffer clone prohibition; source/committed digest correctness; generation-patched final validation; allocation exact-budget and one-byte-under cases; malformed/semantic failures at each edge; and atomic no-publication on failure. The benchmark must report phase-specific requested-layout peaks for slot inspection/selection, source reread, each migration edge, hash overlap, final validation and publication.
 
 This is a source-audit/specification correction only. No Rust source/tests/Cargo changes or migration allocation tests were performed. PV-47/PV-50 remain OPEN; ADR-024 remains PROPOSED / NOT ACCEPTED; Planning Gate remains BLOCKED.
+
+
+### §44.8 Exhaustive private failure-code inventory — 2026-12-28
+
+The source audit now enumerates the public SnapshotError surface that the private Store route must cover. The private representation is not permitted to collapse every failure into one generic “invalid snapshot” code:
+
+| Current public error/source | Required internal classification |
+|---|---|
+| TruncatedHeader, InvalidMagic, PayloadLengthMismatch, TrailingData, ChecksumMismatch, InvalidGeneration | Separate fixed envelope-integrity codes; no input bytes or formatted text retained. |
+| UnsupportedFormatVersion(u16), UnsupportedSchemaVersion(u16) | Separate unsupported-version codes with only the fixed-width version value; preserve Store's existing public unsupported-version behavior. |
+| MissingMigrationPath { source_schema, target_schema } | Fixed missing-edge/path code with two bounded schema integers. |
+| InvalidMigrationRegistry(&'static str) | Closed reason enum for empty/duplicate IDs, invalid edge progression, duplicate edge, ambiguous source, path-length cap, cycle, output-schema mismatch and missing edge implementation. Do not carry the static reason pointer/string into the private code. |
+| ResourceLimitExceeded(&'static str) and preflight overflow | Closed resource enum, distinguishing configured-limit validation, payload bytes, graph neuron/synapse/pending-event counts, allocator slot counts, schema-v1 LIF-model count, schema-v2/v3 neuron-model count, and every preflight-owned M05/M06 resource family. |
+| InvalidPayload(String) from v1/v2/v3 Serde decode or preflight | Map the original serde_json::Error::classify() to Syntax/Data/Eof/Io before constructing the public String. Data remains a broad parser/typed-shape category; do not attempt to recover unknown-field text. |
+| InvalidPayload(String) from plasticity restore | Map the original PlasticityCoordinatorError and nested STDP/Hebbian/Homeostasis/LearningEventLog/Graph errors exhaustively before formatting. This is not a Serde Data error. |
+| InvalidCoreConfig, InvalidNeuronModel(String), InvalidModelReference, DuplicateNeuronModel | Separate fixed semantic codes. Model descriptor failure must not retain the input model ID/version; the current decoder emits a fixed message. |
+| Graph(GraphSnapshotError) | Exhaustive nested mapping for every GraphSnapshotError variant, including static-reason variants and fixed-width event IDs; do not store Display text. |
+| Neuron(String) | Map the originating NeuronError variant (InvalidParameter, InvalidInitialState, NonFiniteInput, NumericalOverflow, SpikeCountOverflow) before the current String conversion. |
+
+The table describes error provenance and required distinctions, not an already implemented enum. Migration-registry reason strings and resource labels must be translated at their source branch to private closed variants. The same applies to the typed plasticity restore branch: once the current code wraps it in InvalidPayload(String), its original typed provenance is lost, so the Store implementation must branch before that conversion.
+
+The internal classifier must be exhaustive over the concrete current GraphSnapshotError, NeuronError, PlasticityCoordinatorError and nested error enums. A compile-time exhaustive match (or equivalent sealed mapping test that fails when a variant is added) is required. Public direct SnapshotCodec errors and Display output remain unchanged. This inventory is a source-audit/specification artifact only; no enum or code was implemented and no tests were run. SNP-ALLOC-058/059, PV-47/PV-50 and the Planning Gate remain open.
