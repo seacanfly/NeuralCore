@@ -1512,3 +1512,7 @@ Clarified that live RegionMap is a BTreeMap and cannot represent duplicate keys 
 - SNP-ALLOC-001..005 arithmetic: 67,456 B; 70,545 B; +256 B per extra evidence DTO; 1,267,200,000 B DTO floor exceeds1 GiB. Initial recount error on 002 was resolved; no document correction required.
 - Manual arithmetic/source review only; no M07 stress/replay/preflight tests run; no source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
 
+## 2026-12-28 Snapshot v4 feedback timestamp oracle correction
+
+Corrected G6-SNAPSHOT S3 `last_positive_feedback_step` from9 to10: its accepted step10 RetentionEvidence has predictive_utility=65,536, and ADR-024 sets the timestamp to observed_step whenever predictive_utility>0. No other fixture state changed. Documentation-only; no M07 restore tests or source changes. PV-45 OPEN; Planning Gate BLOCKED.
+
