@@ -333,7 +333,7 @@ slot_read_rejection_working_set_charge(slot) = if opened_handle_len(slot) <= max
 
 store_handle_live_charge = max_supported_target(size_of::<SnapshotStore>()) + store_directory_path_buffer_bytes
 
-store_path_scratch_bytes = max_supported_target(peak requested Layout bytes of transient Store-owned PathBuf/OsString buffers)
+store_path_scratch_bytes = max_supported_target(peak simultaneously live requested Layout bytes of transient Store-operation path representations: PathBuf/OsString buffers, owned String buffers returned by lossy directory-entry name conversion, platform syscall-encoding buffers (including the Windows UTF-16 source/destination Vec<u16> buffers in replace_slot), and path/name buffers allocated or retained by the pinned tempfile implementation)
 
 store_slot_selection_working_set_charge = max(
   max(decode_working_set_charge(slot_A), slot_read_rejection_working_set_charge(slot_A)),
