@@ -96,3 +96,11 @@ Planning Gate remains NOT ACCEPTED until all checklist items have frozen evidenc
 - A degree-accounting pass found SP-024's expected target in-degree was overstated. In canonical G6, N1 has no incoming edge; adding N0→N1 therefore makes N1 in-degree 1, not 2. N0 out-degree correctly becomes 2 because S0 already leaves N0. Corrected the expected state and made the baseline reason explicit.
 - Rechecked all explicit degree-oracle lines in the canonical fixture document against G6's four baseline edges. SP-021 (N0 out-degree2), SP-022 (N5 in-degree2), SP-025 (N5 in-degree2), SP-026 (post-prune degrees), SP-079 (N0 out-degree2) and SP-101 (ring degree1) are consistent with their stated graph inputs in this bounded pass.
 - Canonical fixture document changed only; no source/tests/Cargo/runtime changes. Exact-head CI must be checked again after the resulting documentation commits. PV-45 remains OPEN; Planning Gate BLOCKED.
+
+
+## 9. SP-080 / SP-111 external-topology contract reconciliation — 2026-12-28
+
+- Found a normative conflict: SP-080 previously returned RegionMapVersionMismatch and allowed the same engine to recover by supplying a remapped RegionMap, while ADR-024 §graph-identity/topology-binding and SP-111 require GraphTopologyRevisionMismatch and prohibit in-place rebind after external neuron/synapse topology changes.
+- Corrected SP-080 to match ADR-024/SP-111: external add/remove invalidates the bound engine; the stale engine cannot be repaired through RegionMap replacement. Recovery requires a fresh engine with a complete current map (fresh retention, empty candidates/cooldowns/audit) or a snapshot matching the target topology. SP-120 remains the distinct explicit policy/map replacement path for an otherwise valid bound engine.
+- Re-scanned canonical fixture occurrences of RegionMapVersionMismatch and GraphTopologyRevisionMismatch; the remaining RegionMapVersionMismatch references are the public error/reason taxonomy, while SP-111/SP-123 and corrected SP-080 use topology mismatch for external topology changes. No other fixture occurrence of the stale SP-080 behavior remains in this bounded search.
+- Documentation-only correction; no source/tests/Cargo/runtime changes. New exact-head CI required. PV-45 remains OPEN; Planning Gate BLOCKED.
