@@ -1305,3 +1305,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 
 - Aligned SP-080 with ADR-024/SP-111: external neuron/synapse topology mutation returns GraphTopologyRevisionMismatch; no in-place RegionMap repair on stale engine. Recovery requires fresh-engine construction with complete current map/fresh M07 state or matching snapshot restore. SP-120 remains valid-engine policy replacement.
 - Documentation-only. No source/tests/Cargo/runtime changes; exact-head CI required. PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-28 SP-015 / SP-021..SP-023 vector-index reconciliation
+
+- Corrected the compact SP index to match canonical fixture §13–§14 and ADR-024 §17.1. SP-021..SP-023 are retryable BudgetDenied outcomes, not terminal candidate rejections: retain qualified candidate/evidence/immutable proposal, increment budget_denial_count only, and retry next boundary without resubmitting evidence.
+- Clarified SP-015's separate inclusive evidence qualification window and candidate TTL: an out-of-window record remains stored until candidate age exceeds TTL; only then is CandidateExpired terminally emitted.
+- Documentation-only; no vector IDs or canonical actions changed; no source/tests/Cargo/runtime changes and no tests executed. PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
