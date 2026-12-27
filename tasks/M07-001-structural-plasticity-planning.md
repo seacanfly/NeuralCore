@@ -956,3 +956,11 @@ PV-47 allocator restore scratch refinement: `SlotAllocator::from_snapshot()` cre
 
 - Additional current-main finding: src/persistence/store.rs inspect_slot converts decode errors with error.to_string() and retains the result in SlotState::Invalid(String). If the other slot is valid, load/select_active clones that String into RecoveryReport.rejection_reason while the original remains live. This is an actual input-dependent diagnostic allocation path and conflicts with the proposed fixed-code Store contract.
 - SNP-ALLOC-058 must measure this formatting/retention/clone lifetime for every decoder error family, including long unknown keys. SNP-ALLOC-059 separately governs public RecoveryReport/SnapshotError compatibility; do not silently change the public String API. No source/tests changed or run; PV-50 remains OPEN.
+
+## 2026-12-28 decoder diagnostic provenance audit
+
+- Audited the current V1/V2/V3 typed DTO decode branches: each serde_json::from_slice failure becomes SnapshotError::InvalidPayload(error.to_string()).
+- Audited preflight_payload: it calls error.to_string(), searches that String for M05_RESOURCE_LIMIT markers, and otherwise retains it in InvalidPayload. Even resource-limit classification therefore formats an input-derived Serde message first.
+- Store then formats the returned SnapshotError again, retains Invalid(String), and clones the reason for RecoveryReport. The unbounded diagnostic path begins inside SnapshotCodec, before Store's outer conversion.
+- Proposed compatible design: add an internal compact Store decode outcome that classifies preflight and DTO failures structurally, never formats/retains Serde's input-derived diagnostic, and maps exhaustively to fixed private codes. Keep public SnapshotCodec signatures, SnapshotError variants and Display behavior unchanged; public recovery text, if retained, must be generated from a bounded code at the API boundary, not copied from the payload. SNP-ALLOC-058 covers allocation/lifetime proof; SNP-ALLOC-059 covers API compatibility.
+- No Rust source/tests changed or executed. PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
