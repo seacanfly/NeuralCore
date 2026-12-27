@@ -331,25 +331,29 @@ slot_read_buffer_bytes(slot) = Layout::array::<u8>(opened_handle_len(slot)).size
 
 slot_read_rejection_working_set_charge(slot) = if opened_handle_len(slot) <= max_envelope_bytes { slot_read_buffer_bytes(slot) + 65,536 B bounded read/error scratch } else { 65,536 B bounded metadata/error scratch }
 
+store_handle_live_charge = max_supported_target(size_of::<SnapshotStore>()) + store_directory_path_buffer_bytes
+
+store_path_scratch_bytes = max_supported_target(peak requested Layout bytes of transient Store-owned PathBuf/OsString buffers)
+
 store_slot_selection_working_set_charge = max(
   max(decode_working_set_charge(slot_A), slot_read_rejection_working_set_charge(slot_A)),
   max(decode_working_set_charge(slot_B), slot_read_rejection_working_set_charge(slot_B))
-) + 65,536 B bounded slot-selection metadata
+) + store_handle_live_charge + store_path_scratch_bytes + 65,536 B bounded slot-selection metadata
 
 store_recovery_working_set_charge = store_slot_selection_working_set_charge
 
-store_migration_hash_working_set_charge = original_input_payload_bytes + final_output_payload_bytes + 65,536 B bounded slot-selection/hash metadata
+store_migration_hash_working_set_charge = original_input_payload_bytes + final_output_payload_bytes + store_handle_live_charge + store_path_scratch_bytes + 65,536 B bounded slot-selection/hash metadata
 
-store_migration_final_validation_working_set_charge = final_output_payload_bytes + 65,536 + decoded_runtime_fixed_charge + Σ(count_i × charge_i) + decoded_btree_node_charge + decoded_dto_vec_spare_bytes + decoded_pending_vec_spare_bytes + decoded_runtime_pending_bucket_vec_spare_bytes + decoded_json_scratch_buffer_bytes + decoded_string_buffer_bytes + 65,536 B bounded slot-selection metadata
+store_migration_final_validation_working_set_charge = final_output_payload_bytes + 65,536 + decoded_runtime_fixed_charge + Σ(count_i × charge_i) + decoded_btree_node_charge + decoded_dto_vec_spare_bytes + decoded_pending_vec_spare_bytes + decoded_runtime_pending_bucket_vec_spare_bytes + decoded_json_scratch_buffer_bytes + decoded_string_buffer_bytes + store_handle_live_charge + store_path_scratch_bytes + 65,536 B bounded slot-selection metadata
 
 store_migration_working_set_charge = max(store_slot_selection_working_set_charge, max_step(migration_working_set_charge(step)), store_migration_hash_working_set_charge, store_migration_final_validation_working_set_charge)
 
 The Store migration phase order is part of this budget contract. After sequential slot inspection has discarded both slot buffers and decoded networks, reread only the selected source slot into its one pre-admitted fixed byte slice and borrow that input through the codec migration edges. Once the codec returns, patch the generation/header on the final output, compute the source-envelope digest while the original input is still available, and compute the committed-envelope digest over the generation-patched output. This is the `store_migration_hash_working_set_charge` phase, where the original input and final output coexist. Then release the original input buffer before calling `decode_with_limits` on the exact generation-patched final output; this is the `store_migration_final_validation_working_set_charge` phase and includes only the final output plus its complete decode/restore peak and bounded selection metadata. Do not validate only the pre-patch codec output or silently remove the post-patch validation. The source slot remains byte-for-byte unchanged; publication to the inactive slot occurs only after final validation. If an implementation retains the original input through final validation, its full payload bytes must also be added to that phase's charge rather than relying on this ordered-lifetime formula.
 
 
-store_save_validation_working_set_charge = source_runtime_live_charge + max_payload_bytes + 65,536 + decoded_runtime_fixed_charge + Σ(count_i × charge_i) + decoded_btree_node_charge + decoded_dto_vec_spare_bytes + decoded_pending_vec_spare_bytes + decoded_runtime_pending_bucket_vec_spare_bytes + decoded_json_scratch_buffer_bytes + decoded_string_buffer_bytes + 65,536 B bounded slot-selection metadata
+store_save_validation_working_set_charge = source_runtime_live_charge + max_payload_bytes + 65,536 + decoded_runtime_fixed_charge + Σ(count_i × charge_i) + decoded_btree_node_charge + decoded_dto_vec_spare_bytes + decoded_pending_vec_spare_bytes + decoded_runtime_pending_bucket_vec_spare_bytes + decoded_json_scratch_buffer_bytes + decoded_string_buffer_bytes + store_handle_live_charge + store_path_scratch_bytes + 65,536 B bounded slot-selection metadata
 
-store_save_encode_working_set_charge = encode_working_set_charge + 65,536 B bounded slot-selection metadata
+store_save_encode_working_set_charge = encode_working_set_charge + store_handle_live_charge + store_path_scratch_bytes + 65,536 B bounded slot-selection metadata
 
 store_save_working_set_charge = max(store_slot_selection_working_set_charge, store_save_encode_working_set_charge, store_save_validation_working_set_charge)
 
@@ -548,6 +552,8 @@ The implementation also does not identify or reject network, removable, virtual,
 
 Add cross-platform verification for (1) Unix temp/slot mode after initial save and replacement, including restrictive and permissive umask controls; (2) Windows temp and post-replacement slot security descriptor/DACL against the intended parent-directory policy, including replacement of an existing slot with a deliberately distinct per-file ACL; (3) lock-file creation versus pre-existing lock-file ACL/mode; (4) record filesystem/volume and mount/share configuration for crash/durability runs; and (5) ensure docs/API do not claim open() validates private ACLs or local-filesystem identity. A test may demonstrate inheritance/reset behavior; it must not silently convert the caller precondition into an unimplemented runtime guarantee. References: [tempfile Builder permissions](https://docs.rs/tempfile/latest/tempfile/struct.Builder.html), [Microsoft file security and access rights](https://learn.microsoft.com/en-us/windows/win32/fileio/file-security-and-access-rights), [Microsoft MoveFileExW](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefileexw), [Microsoft moving and replacing files](https://learn.microsoft.com/en-us/windows/win32/fileio/moving-and-replacing-files).
 
+
+The Store itself remains live throughout every Store operation and is not part of the codec caller's `source_runtime_live_charge`. `store_handle_live_charge` includes the complete inline `SnapshotStore` owner layout (which already contains the `PathBuf` descriptor, limits and envelope bound) plus the full requested backing Layout of its retained canonical `directory` path buffer. `store_path_scratch_bytes` covers the peak simultaneously live transient Store-owned path allocations: the lock path and slot paths created by `directory.join`, directory-entry `OsString`/path values used by stale-temp cleanup, and the temporary-file path retained/constructed by `tempfile::Builder::tempfile_in`. It is a pre-admitted cross-target maximum, derived from the canonical directory path and fixed/OS-bounded path-component and tempfile-name rules; it is not a post-allocation measurement. The fixed 65,536 B reserve continues to cover bounded iterator/read/error/stack bookkeeping, including the inline lock guard, but must not silently absorb the persistent Store owner or path backing buffers. Store admission occurs before the first per-operation path allocation, lock-path construction/open, file read or DTO clone. If a supported platform or tempfile implementation cannot provide a deterministic pre-allocation bound for a path buffer, the implementation must use a preallocated bounded path workspace or revise the contract before acceptance. SNP-ALLOC-050 instruments the complete path-buffer lifetime and exact-budget rejection on both supported targets.
 
 ### 24. Windows replacement sharing and delete-access preconditions
 
