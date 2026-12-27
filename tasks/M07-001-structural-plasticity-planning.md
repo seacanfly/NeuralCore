@@ -932,3 +932,13 @@ PV-47 allocator restore scratch refinement: `SlotAllocator::from_snapshot()` cre
 - Pinned Serde compatibility obligations: duplicate/missing fields, Option absent/null behavior, escaped known keys/enums, ModelStateV2 adjacent tag/content order, and current strict persistence/graph versus default-ignore plasticity/ID policy.
 - Separated scanner lexical/shape acceptance from residual serde_json numeric conversion and semantic restore failures. Every residual Store error must map directly to a fixed-size code without formatting or retaining parser text.
 - Extended existing SNP-ALLOC-058 and benchmark matrix only; no new fixture ID or duplicate charge. Differential/fuzz/allocation/boundary tests remain PROPOSED / NOT EXECUTED. No Rust source/tests/Cargo/runtime changes; Planning Gate remains BLOCKED.
+
+
+## 2026-12-28 Numeric parser scratch and typed conversion audit
+
+- Corrected the §43/§42 scratch accounting after inspecting the pinned serde_json 1.0.157 source: with the repository's `float_roundtrip` feature, the same Deserializer scratch Vec is used by escaped strings and long numeric parsing.
+- Long integer significands enter `parse_long_integer`; decimal significand overflow can enter `parse_decimal_overflow` and `parse_long_decimal`. These paths can grow scratch before typed conversion, including when an oversized integer is ultimately rejected by an integer target.
+- This is a parser scratch allocation finding, not an input-sized diagnostic finding. Numeric range errors remain fixed-category errors; Store must still map residual typed errors directly to fixed private codes without formatting.
+- ADR-024 §44 now requires one shared scratch charge whose preflight bound covers both escaped strings and scratch-producing numeric tokens. The charge is the maximum shared Vec capacity, never the sum of separate string/numeric buffers; the bound must include checked partial-significand/synthesized-zero allowance and be measured against actual RawVec growth on both targets.
+- Added every §40 numeric target and Option wrapper to the differential matrix: integer width boundaries, unsigned negatives, fractional/exponent integer inputs, long integer/decimal significands, f32/f64 overflow/underflow, extreme exponents and negative zero. Mixed string/number order and numeric exact-budget / one-byte-under cases are mandatory.
+- Extended existing SNP-ALLOC-058 and benchmark spec only. No new fixture ID or duplicate charge. Documentation-only; no Rust source/tests/Cargo/runtime changes. SNP-ALLOC-058/059 PROPOSED / NOT EXECUTED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
