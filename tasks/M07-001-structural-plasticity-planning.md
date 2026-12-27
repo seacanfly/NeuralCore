@@ -1100,3 +1100,8 @@ SP-128's body requires a HomeostasisOnly coordinator, but the family map previou
 ## 2026-12-28 — SP-095 audit revision phase
 
 Corrected the SP-095 canonical oracle: ADR-024 §18 requires accepted evidence/retention and candidate-decision events to carry pre-batch graph revisions, while SynapsePruned/SynapseCreated carry post-batch revisions. A mixed prune/create batch from 20/10 therefore uses 20/10 for decisions and 21/11 for topology-action records. No policy change; documentation-only, no tests/source changes.
+
+
+## 2026-12-28 — SP-095 event-source fixture refinement
+
+Refined SP-095 beyond the revision-phase correction: it is explicitly an isolated serialization/import matrix assembled from legal event examples in SP-011, SP-026, SP-010, SP-015, SP-018, SP-021..SP-023, SP-081, SP-082 and SP-017, not a claim that one process_boundary generates all twelve event kinds. Each event retains its source vector's step, policy version, IDs, provenance and digest family; only the isolated fixture's audit sequence is renumbered contiguously. Revision values remain phase-correct per ADR-024 §18 and source vector. This prevents synthetic test data from pretending to be a single live boundary. Documentation-only; no source/tests/Cargo changes or tests executed.
