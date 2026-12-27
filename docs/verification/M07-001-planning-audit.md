@@ -272,3 +272,7 @@ Independently recomputed the G1000 pair generator for i=0..49,999: 50,000 unique
 
 Found a real SP snapshot restore oracle mismatch: S3's step10 accepted RetentionEvidence has predictive_utility=65,536, so ADR-024 §17.4 requires `last_positive_feedback_step=10`, while canonical-fixtures §7 said9. Corrected the fixture to10. `last_observed_step=10`, `last_used_step=10`, provider2/episode99 and the digest of that same normalized step10 record remain aligned. This is a documentation oracle correction, not a runtime test result. No source/tests/Cargo changes; PV-45 OPEN; Planning Gate BLOCKED.
 
+## 31. Snapshot v4 cooldown exact-state completeness — 2026-12-28
+
+Found that the non-empty v4 snapshot fixture described only “one cooldown pair with a future expiry”, leaving both key and expiry unspecified. Corrected it to N1→N5 with expires_at_step20 at graph step10. Both endpoints are live and the directed pair is not a baseline edge, so the fixture is valid and deterministic. No restore/digest test executed; documentation-only. PV-45 OPEN; Planning Gate BLOCKED.
+
