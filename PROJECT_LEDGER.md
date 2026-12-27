@@ -1478,3 +1478,11 @@ Clarified that live RegionMap is a BTreeMap and cannot represent duplicate keys 
 - Source constraint: current `validate_weight()` accepts finite -0.0 because `-0.0 >= 0.0`; M07 must explicitly reject the negative-zero bit pattern before graph staging to satisfy SP-102.
 - Manual/source review only; no M07 tests/sparse/cycle benchmarks/digest goldens. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED; no source/tests/Cargo/runtime changes.
 
+## 2026-12-28 SP-111..SP-126 topology/coordinator/restore audit
+
+- SP-111 distinguishes topology revision from ordinary mutation revision; current main lacks topology_revision. SP-112 requires checked preflight of both revisions, while current mark_mutated wraps.
+- SP-113..118 correctly reuse existing preflight, slot recovery, stress/classification, M06 reconciliation and cooldown controls. SP-119 aligns with existing M06 report fields and coordinator mode accessor; M07 pairing is not implemented.
+- Corrected SP-120: duplicate NeuronId cannot be passed through live BTreeMap replacement API; duplicate/descending entries are tested in SP-098's v4 wire Vec restore path.
+- SP-121/122 protection and evidence digest contracts are coherent. SP-123/125 revision deltas and topology-overflow preflight remain proposed. SP-124/126 reuse the existing graph Arc identity token; restore creates a fresh token.
+- No M07 runtime/tests/v4 restore/overflow tests/digest goldens executed; no source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
