@@ -879,3 +879,9 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 
 - G6-M06-COMBINED §6A and SP-086 now state that the step9 M07 retention-only boundary receives `None/None` while the Combined coordinator remains alive, graph-bound and unchanged outside that call. The first low window is below grace_windows2 and cannot create a topology delta; the same coordinator is passed with its exact step10 report for the structural boundary.
 - Workstream §128 records the call-boundary rationale. Documentation-only; no source/tests/Cargo/runtime changes; Planning Gate remains BLOCKED.
+
+
+## 2026-12-27 SP-143 reverse-edge STDP correction
+
+- SP-143 now accounts for both traces created by step9 spike N0: S0 pre-trace causes step10 potentiation; reverse edge S3 post-trace causes step10 depression. The coordinator appends exactly two changed-weight events; S1's zero-delta update is filtered. Both changed weights and both retained events are asserted across M07's later MissingSynapseProposal rejection.
+- Workstream §129 records the source-grounded correction. Documentation-only; no source/tests/Cargo/runtime changes; SP-143 proposed/unexecuted; Planning Gate remains BLOCKED.
