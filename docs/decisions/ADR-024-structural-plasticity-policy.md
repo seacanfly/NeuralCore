@@ -335,10 +335,31 @@ store_handle_live_charge = max_supported_target(size_of::<SnapshotStore>()) + st
 
 store_path_scratch_bytes = max_supported_target(peak simultaneously live requested Layout bytes of transient Store-operation path representations: PathBuf/OsString buffers, owned String buffers returned by lossy directory-entry name conversion, platform syscall-encoding buffers (including the Windows UTF-16 source/destination Vec<u16> buffers in replace_slot), and path/name buffers allocated or retained by the pinned tempfile implementation)
 
+serde_json_error_to_snapshot_error_peak_bytes(slot)
+  = peak overlap of serde_json error construction/ownership and the new preflight or SnapshotError message String
+
+snapshot_error_to_store_state_peak_bytes(slot)
+  = peak overlap of the returned SnapshotError String and the new Store diagnostic String;
+    the serde_json error object is already dropped in this phase
+
+store_slot_decode_error_working_set_charge(slot)
+  = slot_read_buffer_bytes(slot)
+    + max(
+        serde_json_error_to_snapshot_error_peak_bytes(slot),
+        snapshot_error_to_store_state_peak_bytes(slot)
+      )
+
 store_slot_selection_working_set_charge = max(
-  max(decode_working_set_charge(slot_A), slot_read_rejection_working_set_charge(slot_A)),
-  max(decode_working_set_charge(slot_B), slot_read_rejection_working_set_charge(slot_B))
-) + store_handle_live_charge + store_path_scratch_bytes + 65,536 B bounded slot-selection metadata
+  max(decode_working_set_charge(slot_A),
+      slot_read_rejection_working_set_charge(slot_A),
+      store_slot_decode_error_working_set_charge(slot_A)),
+  slot_A_retained_state_charge
+    + max(decode_working_set_charge(slot_B),
+          slot_read_rejection_working_set_charge(slot_B),
+          store_slot_decode_error_working_set_charge(slot_B)),
+  store_slot_final_diagnostic_selection_peak
+) + store_handle_live_charge + store_path_scratch_bytes
+  + 65,536 B bounded slot-selection metadata
 
 store_recovery_working_set_charge = store_slot_selection_working_set_charge
 
@@ -744,3 +765,56 @@ The public encode path also maps non-limit serializer failures to InvalidPayload
 Required separation: keep the public codec contract source-compatible and preserve its existing descriptive error behavior. Do not promise that direct SnapshotCodec calls are allocation-free or that InvalidPayload(String) is bounded to 128 bytes. The Store must not call to_string() on an already formatted SnapshotError or retain/clone its String. A Store-specific internal decode/error path may classify into a private code and drop public diagnostic text before SlotState retention, but this alone does not eliminate the serde parser's own transient input-sized error allocation. The implementation must either (a) prove and separately account for the parser error object + any necessary codec error object in the relevant decode working-set budget, with exact overlap and no second owned full-message copy, or (b) change the Store parsing/error path so it does not materialize the full public diagnostic, while still accounting for any parser-internal dynamic error allocation that remains. The 65,536 B slot-selection reserve is not a substitute for payload-sized parser/codec allocations.
 
 SNP-ALLOC-059 remains the public source/API compatibility gate and must include direct SnapshotCodec consumers: verify the existing Result<_, SnapshotError> signatures, public String-bearing variants, typed error categories, and descriptive Display behavior for malformed payloads. Add a long unknown-field/variant input case demonstrating that direct public callers may receive an input-proportional InvalidPayload(String); do not assert a 128-byte cap on that public error. Confirm the returned error remains caller-owned until dropped and that formatting it again is caller-requested additional allocation. Separately, Store fallback must expose at most one static ≤128-byte report reason and must not copy the public error String into internal slot state. Keep direct-codec public error ownership, parser/preflight scratch and Store selection/report bookkeeping as three separately identified lifetime domains; no duplicate charge term is introduced without a measured overlap correction.
+
+
+## §37 Slot-decode error lifetime ordering and two-slot peak audit — 2026-12-27
+
+This section refines the ownership wording in §§33 and 36. The current error message passes through three owners in sequence, but those three full owners are **not all live at one instant**. The allocation budget must use the real overlap windows rather than adding every owner as if they coexisted.
+
+The current Store path is ordered: inspect_slots() evaluates inspect_slot(A) and then inspect_slot(B); each slot's read bytes buffer remains live through SnapshotCodec::decode_with_limits(). Within decode, preflight_payload() runs first. A preflight failure returns immediately and does not proceed to the typed v1/v2/v3 serde_json::from_slice() pass. A successful preflight is followed by exactly one typed schema deserialization attempt.
+
+For either serde failure route, the parser error is converted while it is still live. In preflight, error.to_string() creates a local message; the function then either maps a recognized fixed resource marker to ResourceLimitExceeded or moves message into InvalidPayload. In typed decode, map_err(|error| InvalidPayload(error.to_string())) creates the public codec String while the serde error is still in the closure. In both cases the serde error is dropped as the conversion returns; the resulting SnapshotError String is what crosses the codec boundary. Therefore the parser error object and the newly created codec String overlap, but that parser error object is not still live when Store subsequently formats the returned SnapshotError.
+
+At the serde_json layer, the pinned v1.0.157 Error owns a boxed ErrorImpl, and ErrorCode::Message owns a Box<str>. Its de::Error::custom() formats a message into a String and passes it through make_error(), which converts it into the boxed message and allocates the boxed error implementation. Calling error.to_string() then creates a separate formatted String while the parser error remains alive. The exact transient overlap during String-to-Box<str> conversion (including any shrink/reallocation) must be captured by the allocator fixture; do not assume it is always a move or always a second allocation. The message text for Serde's unknown_field() and unknown_variant() includes the complete input-controlled field/variant name, so these allocations can scale with the malformed key. The preflight's next_key::<String>() key buffer remains a separate SNP-ALLOC-029/037 obligation; its allocation must not be charged again as an error message.
+
+The second overlap window is at the Store boundary. In Err(error) => SlotState::Invalid(error.to_string()), the already-created SnapshotError String remains live while Store formatting allocates the SlotState String. The parser error object has already been dropped. On completion of this match arm, the public SnapshotError is dropped and only the Store String remains in the returned slot state. Accordingly, the typed-error path is: (1) parser error internals + codec String, then (2) codec String + Store String; it is not parser error + codec String + Store String all at once. Preflight errors have the analogous parser-error + preflight-message overlap followed later by the codec-message + Store-message overlap. A future compact Store decoder can remove the second Store formatting/String pair, but it cannot be credited with eliminating serde_json's parser-side dynamic message unless the parser/visitor path itself is changed and verified.
+
+The two-slot sequence creates further overlaps that a per-slot peak alone misses. Slot A's returned SlotState remains alive while slot B is read and decoded. If A is invalid, its input-sized diagnostic String therefore coexists with B's read buffer and B's decode/error-conversion peak. After both inspections, both invalid Strings remain live until select_active() returns NoValidSnapshot; this branch does not call invalid_reason() and does not clone them. If exactly one slot is valid, the current invalid_reason() clones the invalid slot's full String while the original remains in its SlotState; the clone is then moved to the public report while the original slot state remains in scope until load() returns. This clone/report peak is separate from the parser-to-codec and codec-to-Store conversion peaks. The public 128-byte report proposal does not bound the current internal source String or its current clone.
+
+The existing store_slot_selection_working_set_charge formula must explicitly include the sequential second-slot and error branches rather than assume that a single per-slot decode peak covers them. Define the following additional peak terms, measured by requested Layout/capacity and actual free order:
+
+~~~
+serde_json_error_to_snapshot_error_peak_bytes(slot)
+  = peak overlap of serde_json error construction/ownership and the new preflight or SnapshotError message String
+
+snapshot_error_to_store_state_peak_bytes(slot)
+  = peak overlap of the returned SnapshotError String and the new Store diagnostic String;
+    the serde_json error object is already dropped in this phase
+
+store_slot_decode_error_working_set_charge(slot)
+  = slot_read_buffer_bytes(slot)
+    + max(
+        serde_json_error_to_snapshot_error_peak_bytes(slot),
+        snapshot_error_to_store_state_peak_bytes(slot)
+      )
+
+store_slot_selection_working_set_charge = max(
+  max(decode_working_set_charge(slot_A),
+      slot_read_rejection_working_set_charge(slot_A),
+      store_slot_decode_error_working_set_charge(slot_A)),
+  slot_A_retained_state_charge
+    + max(decode_working_set_charge(slot_B),
+          slot_read_rejection_working_set_charge(slot_B),
+          store_slot_decode_error_working_set_charge(slot_B)),
+  store_slot_final_diagnostic_selection_peak
+) + store_handle_live_charge + store_path_scratch_bytes
+  + 65,536 B bounded slot-selection metadata
+~~~
+
+slot_A_retained_state_charge is the actual A state retained while B is inspected: for the current source this includes an input-sized SlotState::Invalid(String) where A failed; for an accepted implementation it must be the bounded fixed-size rejection code, or the already-accounted valid-slot state under SNP-ALLOC-027. store_slot_final_diagnostic_selection_peak separately captures the both-invalid retained-state case and the one-valid/one-invalid fallback/report case. After the private-code/no-clone design is implemented, it must consist only of two fixed-size reason codes, bounded selection bookkeeping and at most one static public report String of ≤128 UTF-8 bytes. Do not add the parser-to-codec and codec-to-Store overlap windows together: they are alternatives in one max(), not simultaneous allocations. Do not add preflight key scanning a second time.
+
+The current source does not satisfy this bounded design: A's invalid String can remain live through B's inspection, the parser/codec and codec/Store conversion windows may each scale with the key, and the final fallback path may clone an input-sized String. A compact Store-only code conversion would remove retained Strings and the Store duplicate, but a full-length serde_json parser message can still overlap the slot input buffer; the default 512 MiB payload ceiling therefore cannot be assumed to fit the 1 GiB working-set budget plus decoder/Store overhead. PV-47/PV-50 cannot close from the 65,536 B reserve alone. Either redesign the Store parser/visitor path so unknown identifiers become bounded static rejection codes before serde_json formats the complete input text, or set and pre-admit a separately proven input-dependent parser-error bound. Keep the public direct SnapshotCodec error contract from §36 unchanged unless a separate source-breaking API decision is made.
+
+Extend existing SNP-ALLOC-058/059 and the decode working-set budget oracle; create no new fixture ID and no duplicate charge term. Capture parser custom-message construction, parser error object lifetime, codec/preflight String, Store formatting String, prior A-state overlap, both-invalid retention, and fallback clone/report overlap as separate ordered phases. Exercise long unknown fields and enum variants in root, graph, allocator, plasticity and M07-shaped nested objects on both targets. Confirm the one-byte-under budget rejects before the corresponding read/parse/error allocation, not after diagnostic materialization. Keep the 65,536 B reserve solely for the bounded post-redesign state/report/selection bookkeeping.
+
+Pinned source references: [Serde 1.0.230 unknown_field/unknown_variant](https://github.com/serde-rs/serde/blob/v1.0.230/serde_core/src/de/mod.rs#L252-L285), [serde_json 1.0.157 ErrorCode and Error ownership](https://github.com/serde-rs/json/blob/v1.0.157/src/error.rs#L230-L241), [serde_json custom/make_error](https://github.com/serde-rs/json/blob/v1.0.157/src/error.rs#L449-L506), [NeuralCore snapshot decode/preflight](https://github.com/seacanfly/NeuralCore/blob/5f44e1b68ef651188bcf3da5c49b98db6e22f622/src/persistence/snapshot.rs#L890-L1080) and [Store slot inspection/selection](https://github.com/seacanfly/NeuralCore/blob/5f44e1b68ef651188bcf3da5c49b98db6e22f622/src/persistence/store.rs#L583-L776).
