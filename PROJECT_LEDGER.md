@@ -1299,3 +1299,9 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - Corrected SP-024: N1 has no incoming edge in G6; adding N0→N1 makes N1 in-degree1 (not2), while N0 out-degree becomes2. Region incidence and ID oracles unchanged.
 - Bounded degree-oracle scan found SP-021/022/025/026/079/101 consistent with G6 baseline. Not independent semantic acceptance.
 - Documentation-only. No source/tests/Cargo/runtime changes; rerun exact-head CI. PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-28 SP-080 topology-binding contract correction
+
+- Aligned SP-080 with ADR-024/SP-111: external neuron/synapse topology mutation returns GraphTopologyRevisionMismatch; no in-place RegionMap repair on stale engine. Recovery requires fresh-engine construction with complete current map/fresh M07 state or matching snapshot restore. SP-120 remains valid-engine policy replacement.
+- Documentation-only. No source/tests/Cargo/runtime changes; exact-head CI required. PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
