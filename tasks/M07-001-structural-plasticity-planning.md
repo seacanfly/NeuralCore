@@ -1208,3 +1208,7 @@ Checked §27 against benchmark spec. SP-127 latest retention provenance/digest a
 
 Checked §28 against benchmark spec and ADR. SP-135 byte-before-hash and digest domain separation are explicit; literal goldens deferred. SP-136 score65,536 but zero positive-value episodes correctly maps MissingValueEvidence; SP-137 keeps record/set/retention digests distinct. SP-138 eviction rank includes incoming candidate and caps reject whole boundary. Corrected SP-139: G6-RETENTION defaults (evaluation window50,min age100) made the original step2 probe invalid; added window1/grace2/min-age0 so it is an evaluation and eligible second-low prune. SP-140/141/142 precedence, empty-delta and continuation contracts align with ADR. No M07 digest/capacity/restore/boundary tests executed; no source changes. PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
 
+## 2026-12-28 — SP-143..SP-144 M06 post-commit/prepared-batch oracle pass
+
+Source-checked current STDP formula and coordinator report. Step9 N0 initializes S0 pre/S3 post traces; step10 N3 updates S0 to≈0.5951229424500715 and S3 to≈0.3847052673017212, with exactly two events. SP-143 M07 MissingSynapseProposal must preserve that already-committed M06 state. SP-144 remove S0/add N0→N5 predicts slot0/gen2; staged M06 traces replace old ID with zero new trace at step10 while preserving other traces/event log; stage failpoint drops prepared plan before commit. Main lacks M07 batch/engine/topology revision/staging. No tests/failpoint executed; no source changes. PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
