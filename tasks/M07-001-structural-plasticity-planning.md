@@ -1188,3 +1188,7 @@ Checked §§18–19 against ADR-024 and current M06 source. SP-061 revision phas
 
 Manually checked §20 against benchmark-spec §§2/8. G1000 totals are consistent: 100k topology commits, 150k drains, 250k evidence records, 400k audit events, peak101/final100 edges, revisions251,100/101,100, slot100 generation50,001. Continuous limits remain within candidate/evidence/degree/region/audit caps. G4000 yields TP/FN/FP/TN=1000/0/0/1000, 9,000 events; negative-only transform yields2,000 terminal rejections/8,000 events. SP-075 BFS visits N0..N4; budget4 fails closed and5 detects cycle. SP-077 generation arithmetic and SP-078 20-run cross-platform requirement are consistent. Manual/documentary only; no stress/classification/cycle/resource/replay tests run. PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
 
+## 2026-12-28 — SP-098 RegionMap duplicate-input clarification
+
+The live RegionMap is `BTreeMap<NeuronId, RegionId>`, so duplicate keys cannot be supplied to the constructor. Corrected SP-098 to keep constructor tests for missing/extra/stale IDs and quota keys, and move duplicate/descending-order controls to the v4 `Vec<RegionMapEntrySnapshot>` restore path before BTreeMap collection. Documentation-only; no source/tests/Cargo changes.
+
