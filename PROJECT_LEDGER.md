@@ -1172,3 +1172,11 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 
 - Rechecked pinned serde_json 1.0.157 `parse_decimal_overflow`: the partial significand is a `u64`, whose maximum decimal representation is 20 digits, not 19. Corrected the conservative fractional-overflow scratch allowance to `digit_count + 20` in ADR-024 §44.1, the SNP-ALLOC-058 canonical fixture, benchmark, Task Brief and Workstream §167.
 - No new fixture ID, no additional scratch charge and no source/API changes. This is a conservative bound correction only; the exact allocation/Layout oracle remains PROPOSED / NOT EXECUTED, and PV-45/PV-47/PV-50 remain OPEN with Planning Gate BLOCKED.
+
+## 2026-12-28 preflight object-key allocation finding
+
+- Source audit of current src/persistence/snapshot.rs found six preflight map visitors using map.next_key::<String>(). Each key is materialized as an owned String and is not included in decoded DTO string accounting or the fixed 65,536-byte reserve.
+- Nested next_value_seed calls occur while the parent key binding remains live, so owned key capacities can overlap along an active nested map path. If Visitor preflight remains, account for the measured simultaneous ancestor-key capacities and per-allocation overhead; do not use only the largest single key.
+- Escaped keys may share the existing Deserializer scratch Vec; keep that scratch charged once. Prefer the bounded Store scanner comparing escaped/decoded key spellings directly from input without owned key materialization.
+- Extend existing SNP-ALLOC-058 with long/escaped/unknown/nested keys, pinned Serde 1.0.230 deny_unknown_fields diagnostics, exact-budget and one-byte-under allocation checks, and proof that Store converts residual errors to fixed private codes without formatting or retaining attacker-derived key text.
+- This is a documentation/spec finding only. No Rust source/tests/Cargo/runtime changes; SNP-ALLOC-058 PROPOSED / NOT EXECUTED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
