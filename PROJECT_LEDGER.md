@@ -1360,3 +1360,12 @@ Planning Gate remains BLOCKED; PV-45/PV-47/PV-50 remain OPEN.
 - Current M06 STDP source supports SP-091/092's zero-initialization, disabled-clear and re-enable-uninitialized lifecycle; restore checks initialized trace IDs against the live synapse set and validates trace-step alignment. Current graph restore creates a fresh Arc identity token, supporting SP-093's identity premise.
 - Current main is still schema v3 and has no M07 DTO/v4 migration, GraphStructuralBatch, topology_revision, M07 array preflight or M07 topology/STDP reconciliation. SP-087..094 remain proposed/unexecuted; no M07 runtime behavior was tested.
 - Bounded same-model source audit only. No Rust source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 2026-12-28 — SP-103..SP-110 arithmetic and retention audit
+
+- Recomputed signed confidence adjustment, Q16.16 decay, evidence/TTL windows, provider-scoped episode identity and weighted retention score; all specified numerical examples are consistent.
+- SP-109 threshold/cadence sequence matches below-prune increment, middle-band preservation and at/above-keep reset.
+- Resolved the SP-108 vs ADR-024 §18 wording ambiguity: partial RetentionEvidence batches are valid; at most one per live SynapseId may be supplied; omitted entries remain unchanged; duplicates reject the whole submitted batch. Exact coverage is still required for initial seeding and snapshot restore. Canonical fixture and reference index synchronized.
+- SP-110's map-length plus per-key liveness proof is valid for unique BTreeMap keys; quota map keys require exact configured region coverage. M07 runtime implementation is absent from main, so no executable M07 tests were run.
+- Documentation-only, bounded same-model audit. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
