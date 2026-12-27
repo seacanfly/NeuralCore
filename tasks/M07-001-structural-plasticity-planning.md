@@ -1192,3 +1192,7 @@ Manually checked §20 against benchmark-spec §§2/8. G1000 totals are consisten
 
 The live RegionMap is `BTreeMap<NeuronId, RegionId>`, so duplicate keys cannot be supplied to the constructor. Corrected SP-098 to keep constructor tests for missing/extra/stale IDs and quota keys, and move duplicate/descending-order controls to the v4 `Vec<RegionMapEntrySnapshot>` restore path before BTreeMap collection. Documentation-only; no source/tests/Cargo changes.
 
+## 2026-12-28 — SP-095..SP-102 audit/proposal/sparse oracle pass
+
+Checked §23 against ADR-024. SP-095 legal event-source/revision phases align; SP-096 first-Some proposal immutability/conflict/None-neutral cases align; SP-097 config constraints align. Corrected SP-098 because live RegionMap is BTreeMap (no duplicate constructor keys); duplicate/descending cases belong to v4 wire Vec restore. SP-099 BFS path N3→N4→N5→N1 means budget2 fails and4 detects; SP-100 signal endpoints/range and last-use checks align; SP-101 ring score65,536 and revisions1,002/1,001 align; SP-102 explicitly rejects -0.0. Current graph `validate_weight` accepts -0.0 (`is_finite && >=0`), so M07 must reject its sign bit before graph staging. No M07 runtime/tests/benchmarks/goldens. Documentation-only; PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
