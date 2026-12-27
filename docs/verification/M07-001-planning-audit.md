@@ -114,3 +114,8 @@ A cross-document check found the compact reference-vector index contradicted the
 ## 2026-12-28 — SP-080 compact-summary consistency
 
 A targeted repository search found two stale secondary summaries that still described “explicit remap” after external topology invalidation. Corrected the reference-vector status paragraph and Task Brief to match the canonical fixture and ADR-024/SP-111: a stale engine returns GraphTopologyRevisionMismatch and cannot be repaired in place; recovery requires fresh-engine construction with a complete current map/fresh M07 state or a matching snapshot. SP-120 remains valid-engine policy replacement. Documentation-only same-model consistency pass; not independent acceptance. No tests or source changes; PV-45 remains OPEN and Planning Gate BLOCKED.
+
+
+## 2026-12-28 — SP-128 HomeostasisOnly fixture ownership
+
+Found and corrected a fixture-map mismatch: SP-128's vector body requires HomeostasisOnly, but its mapping inherited G6-M06's STDP-only setup. It now maps to a dedicated G6-M06-HOMEOSTASIS setup in §27. Other STDP trace vectors remain mapped to G6-M06. This is a same-model documentary ownership check, not independent semantic acceptance; no tests/source changes. PV-45 remains OPEN; Planning Gate BLOCKED.
