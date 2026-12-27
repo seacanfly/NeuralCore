@@ -1369,3 +1369,12 @@ Planning Gate remains BLOCKED; PV-45/PV-47/PV-50 remain OPEN.
 - Resolved the SP-108 vs ADR-024 §18 wording ambiguity: partial RetentionEvidence batches are valid; at most one per live SynapseId may be supplied; omitted entries remain unchanged; duplicates reject the whole submitted batch. Exact coverage is still required for initial seeding and snapshot restore. Canonical fixture and reference index synchronized.
 - SP-110's map-length plus per-key liveness proof is valid for unique BTreeMap keys; quota map keys require exact configured region coverage. M07 runtime implementation is absent from main, so no executable M07 tests were run.
 - Documentation-only, bounded same-model audit. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+## 2026-12-28 SP-111..SP-112 topology invalidation and overflow source audit
+
+- Canonical SP-111/SP-112 fixtures were checked against current `main` `src/graph/sparse.rs`. Main has a graph identity token and one `mutation_revision`, but no `topology_revision`, M07 engine or `GraphStructuralBatch`; external topology invalidation and mutation-only non-topology behavior therefore cannot yet be executed.
+- Current `mark_mutated()` uses `wrapping_add(1)`. SP-112's typed structural-batch overflow preflight is not implemented. The proposed prepared transaction must reject before allocator/free-list, pending-event, graph or M07 state changes and must not consume generation-2 IDs.
+- SP-125 implementation constraint: `remove_neuron()` currently removes incident synapses through `remove_synapse_inner()` (including pending-event cancellation and allocator release) before final neuron removal. Revision overflow must be preflighted before this first mutation, not checked after partial removal.
+- `drain_due`, scheduling, parameter/weight updates are mutation-only operations in the current source; the separate topology counter required to prove this distinction does not yet exist. No M07 tests were run.
+- Bounded same-model source audit; documentation checkpoint only. No source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
