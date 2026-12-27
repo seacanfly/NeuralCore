@@ -1026,3 +1026,10 @@ M05 Aggregate Verifier PASS WITH EXECUTION-INDEPENDENCE LIMITATION and M05 Aggre
 - The type is publicly re-exported. No clone call was found in the audited persistence tests, fixtures or Store benchmark, but external callers can still invoke the derived Clone implementation. Unrestricted Clone cannot pre-admit the additional allocation.
 - ADR-024 §28 now prefers removing Clone; any retained clone capability must be explicit, fallible and admission-aware, with release-on-drop. Added proposed SNP-ALLOC-054 and benchmark requirements for two-handle overlap/accounting and public API prevention or exact-budget controls.
 - Documentation-only; no Rust source/tests/Cargo/runtime changes. SNP-ALLOC-054 PROPOSED / NOT EXECUTED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; PR #73 remains OPEN / DRAFT / unmerged.
+
+
+## 2026-12-27 Store cleanup directory-enumeration admission finding
+
+- Pinned Rust 1.100.1 source audit found cleanup's `read_dir()` path has cross-target allocations beyond the caller's obvious `file_name()`/lossy-name/path buffers: Unix native `opendir` state and Arc-backed root ownership; Windows root clone, wildcard path and UTF-16 search conversion; each current DirEntry also owns its native name representation.
+- Added a dedicated cleanup phase charge and SNP-ALLOC-055. It must be admitted before `read_dir()`, and Store save/migration max-of-phases formulas must include it. The Unix native allocator domain needs direct instrumentation or a narrowed supported-runtime contract; a Rust global allocator alone is insufficient.
+- Documentation-only; no Rust source/tests/Cargo/runtime changes. SNP-ALLOC-055 PROPOSED / NOT EXECUTED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED; PR #73 remains OPEN / DRAFT / unmerged.
