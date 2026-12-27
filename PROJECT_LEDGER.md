@@ -1352,3 +1352,11 @@ Planning Gate remains BLOCKED; PV-45/PV-47/PV-50 remain OPEN.
 
 - Made SP-080's add-neuron recovery control executable as a specification: N6 belongs to Region B; fresh engine uses the complete seven-ID map, max_live_neurons=7 and Region B neuron ceiling=4.
 - Clarified SP-080 external topology invalidation/reconstruction versus SP-120 explicit map/policy replacement on a still-valid engine. Documentation-only; no source/tests/Cargo/runtime changes or tests executed. Planning Gate remains BLOCKED.
+
+
+## 2026-12-28 — SP-087..SP-094 source audit
+
+- Verified SP-089's baseline/result revisions: 22/10 before the batch and 23/11 after one successful batch, exactly one increment per revision; event cancellation/retention IDs agree with G6-PENDING.
+- Current M06 STDP source supports SP-091/092's zero-initialization, disabled-clear and re-enable-uninitialized lifecycle; restore checks initialized trace IDs against the live synapse set and validates trace-step alignment. Current graph restore creates a fresh Arc identity token, supporting SP-093's identity premise.
+- Current main is still schema v3 and has no M07 DTO/v4 migration, GraphStructuralBatch, topology_revision, M07 array preflight or M07 topology/STDP reconciliation. SP-087..094 remain proposed/unexecuted; no M07 runtime behavior was tested.
+- Bounded same-model source audit only. No Rust source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
