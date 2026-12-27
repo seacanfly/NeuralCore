@@ -372,3 +372,18 @@ Keep public SnapshotCodec compatibility tests separate from Store allocation tes
 The benchmark and correctness harness must separately record slot metadata inspection, exact same-generation byte comparison, selected-source reread, and migration. Preserve the current selection precedence documented in ADR-024 §44.9. In particular, do not use a digest match as final byte equality and do not downgrade unsupported versions to ordinary invalid slots.
 
 Exercise slot mutation between inspection and reread (replacement with a different valid generation, truncation, growth, symlink/type replacement where applicable). The implementation must either bind validation to the exact file identity/content subsequently consumed or detect the race and fail safely. It must never migrate bytes different from those used to establish the selected generation. Include the two-slot equal-generation comparison's extra bounded I/O and peak memory in the phase budget.
+
+
+## Cross-platform opened-handle and selected-source identity phases — existing SNP-ALLOC-025/040/047/056/057/058
+
+The persistence benchmark must report correctness and lifetime evidence separately from throughput. On Linux and Windows, instrument these ordered phases:
+
+1. Store-directory/lock path preparation; no-follow lock open; opened-handle type/identity validation; OS lock acquisition and release.
+2. Slot A no-follow open; opened-handle type/identity/size validation; bounded read; post-read handle metadata; decode and release.
+3. Slot B same sequence, with A's retained selection metadata only (not A's byte buffer or restored network).
+4. Equal-generation exact-byte comparison using bounded rereads; report extra I/O and peak buffers. Digest equality may reject unequal content quickly but cannot replace complete-byte comparison.
+5. Selected-source reread and generation/schema/digest revalidation; migration must consume this exact in-memory buffer without reopening or cloning it.
+6. Migration edge decode/encode, source/intermediate release, final generation patch, final validation, and publication. Report decode-call counts and maximum simultaneously live RestoredNetwork owners.
+7. Windows replacement while read handles are open under the chosen share flags; lock-file multi-process open/lock behavior under the chosen share flags.
+
+Add deterministic failpoints after open and after handle metadata, plus append/truncate/path-replacement/reparse substitution and same-size rewrite probes. Capture handle identity and size before/after reads. The private-directory/cooperating-writer precondition must be stated if arbitrary same-inode writers cannot be excluded; do not infer content immutability from stable size or timestamps alone. Report exact API flags, native/Rust allocation Layouts, bytes read, phase owners and outcome for each probe. Exact-budget and one-byte-under checks remain owned by the existing allocation fixtures; do not add a second charge for the same handle/path scratch. No new fixture ID. PROPOSED / NOT EXECUTED.
