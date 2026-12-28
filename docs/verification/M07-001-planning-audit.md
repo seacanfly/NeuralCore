@@ -317,3 +317,27 @@ Re-read the current Homeostasis configuration, process, restore and event-log va
 - The config values meet source validation: target in [0,1], gain in (0,1], factor bounds straddling 1, and nonnegative ordered weight bounds. HomeostasisOnly engine presence matches coordinator mode validation.
 
 No Rust test was executed for this exact fixture, and the documented JSON/hash remain reviewer-computed rather than actual serde output or an accepted Golden. No Rust source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 35. PV-45 §46 G6 HebbianOnly post-only depression source cross-check
+
+**Disposition: semantic source cross-check PASS; executable exact-vector coverage OPEN.** This remains a reviewer-computed provisional oracle, not a frozen Golden.
+
+Source review against the current branch:
+- `HebbianEngine::process_step_with_overlay` validates graph step/identity, strictly increasing step, unique live spikes, and then visits incoming excitatory synapses only for active target neurons.
+- For G6 spike set `[N3]`, S0=N0→N3 is the only visited incoming excitatory edge. N0 is inactive, so `source_active=false`; the implementation computes normalized weight `0.3125 + 0.1 * (0 - 0.3125) = 0.28125`, then `1.6 * 0.28125 = 0.45`. S1/S2/S3 are not visited and remain 0.5.
+- The update reason is `HebbianUpdateReason::PostOnlyDepression`; the coordinator maps it to `LearningEventReason::HebbianPostOnlyDepression`. Event-log append sorts by `(rule, SynapseId)`; this one-event vector therefore receives sequence 1.
+- Coordinator mode validation requires Hebbian present and STDP/Homeostasis absent for `HebbianOnly`. Hebbian restore revalidates config and rejects a last step later than graph.current_step or more than one step behind. At graph step 1, `last_processed_step=1` is valid.
+- Event-log restore requires positive capacity/next_sequence, retained count consistent with next_sequence/dropped_count, contiguous retained sequence suffix, finite unequal weights and reason/rule compatibility. The single event at sequence 1 with capacity 3, next_sequence 2 and dropped_count 0 satisfies these conditions. The graph weight consistency check is a fixture-level invariant; event-log restore itself does not compare event new_weight to graph edge weight.
+
+Independent reviewer arithmetic/serialization cross-check:
+- The source formula evaluates to the binary64 value represented by `0.45`; the compact JSON text in canonical-fixtures.md §46 encodes to exactly 392 UTF-8 bytes.
+- Adding the M06 present tag gives 393 bytes. Recomputing the documented family hash input yields `b052d13d508ac4f9bd15953e04eec86a8d5b03046282aabf38b0c26caa5f6b7d`.
+- This reproduces the documented reviewer oracle only. No Rust `serde_json::to_vec` capture, executable G6 process/restore test, or implementation-generated digest has been run for this exact vector.
+
+Existing test coverage:
+- HC-014 checks deterministic SynapseId event ordering with a generic two-incoming-edge HebbianOnly graph.
+- HC-023 checks invalid snapshot rejection; the existing coordinator mode tests check the engine-presence combinations; generic replay/snapshot tests cover broader restore behavior.
+- These do not assert the exact G6 [N3] post-only S0 transition, untouched S1/S2/S3, exact event reason and full 392-byte snapshot together. Add an implementation test only after the Planning Gate authorizes implementation; do not change Rust source/tests/Cargo/runtime during planning.
+
+PV-45 remains OPEN. ADR-024 remains PROPOSED / NOT ACCEPTED; SP-001..SP-144 remain PROVISIONAL / NOT FROZEN; Planning Gate remains BLOCKED.
