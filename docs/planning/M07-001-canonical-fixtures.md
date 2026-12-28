@@ -834,6 +834,8 @@ For every family, compare exact encoded bytes before hashing, then compare famil
   Domain-separated hash input prefix: `NeuralCore\0M07-RETENTION-v1\0`. Independent reviewer cross-check of this byte sequence currently yields SHA-256 `ec01f9e7b68821f97a12ebc4a0aa3c7b63e185205b03d00acda2271e6d3bc9c1`.
 - One-record evidence set: payload is `count=1:u64` followed by the 32-byte EvidenceRecordDigest above; its domain-separated reviewer cross-check yields `e9118b2a632aa56a8eb5f684976145bc4ad3b08ec5a57f9a3df0fe3feddf0089`.
 
+- M06-absent family micro-oracle: the `m06-plasticity` family payload is exactly the one-byte `00` absence tag. With family prefix `NeuralCore\0M07-DIGEST-v1\0m06-plasticity\0`, the complete hash input bytes are `4e657572616c436f7265004d30372d4449474553542d7631006d30362d706c61737469636974790000`; the provisional reviewer SHA-256 is `01d1bda7a5281a37e193c4b02f7f54372057d6dbde9978e9f84ca0833acf3e2a`. This checks only the absent branch; it does not substitute for an M06-present DTO serialization oracle.
+
 These are derived documentary cross-checks, **not** accepted-implementation golden fixtures and do not close PV-45. The first accepted implementation must independently emit the same bytes and hashes; then the values can be promoted to immutable golden fixtures. The full family payloads, M07-FINAL-v1 envelope, M06-present case, ordering permutations and cross-platform executable equality remain outstanding.
 
 ### SP-136 — value-free candidates are terminally rejected only after score and episode qualification
