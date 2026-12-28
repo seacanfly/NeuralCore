@@ -1316,3 +1316,24 @@ This vector uses the exact G6-PENDING schedule from §2 at graph step4, before t
 - Ordering mutation control: reverse the caller-supplied event sequence before canonical projection; sorting by (delivery_step,event_id) must reproduce the same 464-byte payload and family digest. Changing only event8 delivery_step from14 to15 changes the payload and digest. Snapshot restore still requires canonical order and rejects descending or duplicate event IDs before bucket construction.
 
 This is a reviewer-computed family oracle from the exact G6-PENDING fixture and source-defined current sign rule; it is not accepted implementation output or an executed test. No Rust source/tests/Cargo/runtime changes.
+
+
+
+## 37. PV-45 G6-DEFAULT policy-config family micro-oracle (provisional reviewer cross-check; not a frozen golden)
+
+This vector serializes the enabled G6-DEFAULT policy from §§1 and 1A, using the M07-DIGEST-v1 `policy-config` field order in benchmark-spec §3. The canonical fixture explicitly supplies the two version values used here: `StructuralPlasticitySnapshot.schema_version=1` and `policy_version=1` (the G6-SNAPSHOT state in §17). `enabled=1`; G6-DEFAULT has WeightBounds=[0.0,1.0], CyclePolicy::Allow (wire code0), and the M03-compatible self-loop default is allow (wire byte1, as independently pinned by SP-081).
+
+- Evidence fields in declaration order: min_distinct_episodes=3; min_positive_value_episodes=1; min_confidence_bp=5,000; formation_threshold_q16=65,536; evidence_window_steps=100; decay_window_steps=100; candidate_ttl_steps=500; decay_factor_q16=32,768; max_candidates=4; max_evidence_per_candidate=8; max_total_evidence=32; max_evidence_records_per_step=32.
+- Budget fields: max_live_neurons=6; max_neurons_per_region map [(RegionId1,3),(RegionId2,3)]; max_in_degree=2; max_out_degree=2; max_synapses=8; max_incident_synapses_per_region map [(RegionId1,4),(RegionId2,4)]; max_batch_operations=4; max_cycle_visits=0; max_delay_steps=1,000.
+- Pruning fields: weight/activity/predictive/negative weights=(16,384,16,384,32,768,32,768); prune_threshold=16,384; keep_threshold=32,768; evaluation_window_steps=50; grace_windows=2; min_age_steps=100; feedback_protection_steps=500; cooldown_steps=100; max_prunes_per_step=2; max_retention_records_per_step=6.
+- Topology bytes: allow_self_loops=1; CyclePolicy::Allow=0. Audit capacity=64.
+- RegionMap entries in ascending NeuronId order: (N0,Region1),(N1,Region1),(N2,Region1),(N3,Region2),(N4,Region2),(N5,Region2). Both RegionId quota maps are ascending by numeric RegionId.
+
+Payload length=405 bytes. Complete payload hex:
+`010001010000000000000000000000000000000000f03f030001008813000001000000000064000000000000006400000000000000f4010000000000000080000000000000040000000000000008000000000000002000000000000000200000000000000006000000000000000200000000000000010000000300000000000000020000000300000000000000020000000000000002000000000000000800000000000000020000000000000001000000040000000000000002000000040000000000000004000000000000000000000000000000e8030000004000000000000000400000000000000080000000000000008000000000000000400000000000000080000000000000320000000000000002006400000000000000f401000000000000640000000000000002000000000000000600000000000000010040000000000000000600000000000000000000000100000001000000010000000100000001000000020000000100000001000000030000000100000002000000040000000100000002000000050000000100000002000000`.
+
+Family prefix: `NeuralCore\\0M07-DIGEST-v1\\0policy-config\\0`. Provisional family SHA-256: `f780246f8b74b0ac0a04312abe9adee4c9cc0e931670e6d9a17cdea6036230ec`.
+
+Controls: construct the same logical RegionMap and both RegionId maps from reversed insertion order; canonical sorted projection must reproduce the exact 405-byte payload and digest. Change only `cooldown_steps` from100 to101; the payload and digest must change. All integer widths are those in benchmark-spec §3 (including usize→u64); f64 values are IEEE-754 bits in little-endian order.
+
+This is a reviewer-computed serialization cross-check from explicit G6-DEFAULT values, not accepted implementation output, an executable test or a frozen golden. It does not close PV-45. No Rust source/tests/Cargo/runtime changes.
