@@ -1378,3 +1378,46 @@ Final SHA-256: `b6dee20b94983f8611673ced77083652a98a8b883ae9b9db19f933a8ae7468b7
 Controls: changing only S3.retention_score from 32,768 to 32,769 changes the retention-cooldown family digest to `876dac140b81453ec4b1830c781200efeb3ac30494b2f07804cadecdcc135cd8` and the final digest to `ce12636c66cf784e6743851ddfd238e36cdf673d8746454087063e5bf2339d01`. Reversing caller insertion order before canonical SynapseId projection must preserve the 204-byte payload and final digest. The family order and final-prefix bytes are exactly benchmark-spec §3.
 
 This is a reviewer-computed composite cross-check, not accepted implementation output, an executable test or a frozen golden. Its family inputs are the provisional micro-oracles in §§35 and 37 and the earlier empty-state vectors; a future implementation test must independently encode the single described snapshot and compare every family byte plus the final digest. No Rust source/tests/Cargo/runtime changes.
+
+
+## 39. PV-45 G6 initial-state M06-present serialization oracle (provisional reviewer cross-check; not a frozen golden)
+
+Start from the same internally consistent G6 initial snapshot and G6-DEFAULT M07 policy defined in §38: graph current_step=0, six generation-1 neurons, four generation-1 synapses, empty pending queue, generation-1 allocators, no candidates/cooldowns/audit events, and seven zero cumulative counters. Unlike §38, attach this valid M06 coordinator snapshot:
+
+- Coordinator: schema_version=1, mode=StdpOnly; STDP is present; Hebbian and Homeostasis are absent.
+- STDP: schema_version=2; config=(a_plus_na=0.0, a_minus_na=0.0, tau_pre_steps=1.0, tau_post_steps=1.0, w_min_na=0.0, w_max_na=1.0); enabled=true; traces_initialized=false; last_processed_step=None; traces=[].
+- Event log: capacity=1, next_sequence=1, dropped_count=0, events=[].
+
+This is a restore-valid initial M06 state against the step-0 G6 graph: the STDP config satisfies its finite/range validation; an uninitialized trace set is empty and has no last step; the coordinator mode has exactly its required STDP engine; and the empty event log satisfies its capacity/sequence invariant. It deliberately exercises M06-present without relying on an unverified Combined-state history or a non-empty event-log fixture.
+
+### Exact compact JSON bytes
+
+The following is the expected UTF-8 byte stream from `serde_json::to_vec(PlasticityCoordinatorSnapshot)`: compact JSON, declaration-order object members, no whitespace and no trailing newline. The schema and field ordering are benchmark-spec §3; the serializer is the Cargo.lock-pinned serde_json 1.0.157.
+
+```json
+{"schema_version":1,"mode":"stdp_only","stdp":{"schema_version":2,"config":{"a_plus_na":0.0,"a_minus_na":0.0,"tau_pre_steps":1.0,"tau_post_steps":1.0,"w_min_na":0.0,"w_max_na":1.0},"enabled":true,"traces_initialized":false,"last_processed_step":null,"traces":[]},"hebbian":null,"homeostasis":null,"event_log":{"capacity":1,"next_sequence":1,"dropped_count":0,"events":[]}}
+```
+
+The JSON stream is 372 bytes. The M06 family payload is 373 bytes: the one-byte present tag `01`, followed by those 372 JSON bytes. Its family hash input is exactly `NeuralCore\\0M07-DIGEST-v1\\0m06-plasticity\\0` followed by that 373-byte payload.
+
+M06 family SHA-256: `e08a3b76ce0f072a8bc6be5ec82355198101c73d4d75c143542299f82dee9af5`.
+
+### Nine family digests in normative final order
+
+The eight non-M06 families are identical to §38 because only the M06 coordinator state changes.
+
+| Family | SHA-256 |
+|---|---|
+| topology | `c7aac3106a8d2203c5c626a83c637457fa7006e2478d82ec1d5b9abc35db7d59` |
+| allocator | `be00017b1d9762bb101059d8b0a6eb5eabb86a4eecb35cc55c9343ca53f26030` |
+| pending-events | `3fb1b4c91c417b8b1459e653e864b5143028af27eb2260de4ed48c29c9ef7d6e` |
+| policy-config | `f780246f8b74b0ac0a04312abe9adee4c9cc0e931670e6d9a17cdea6036230ec` |
+| candidate-evidence | `94e0b3bd47a482424d343aa2e0634c7799b373c567a1b73f6116b56e8f5b622b` |
+| retention-cooldown | `a33b1c9cc2fed010fdc529a96b9e2a884911c3ee02f7bfc5345b4c7bb5739fdd` |
+| structural-audit | `6eb19f745cdce70f892fde53ee1839d40e42b57c3ac231e4e71271038bfdab3f` |
+| counters | `681da56f533b024fac83be28f76aa040e0f12b98fa6e59928bb4e3dff18b4086` |
+| m06-plasticity | `e08a3b76ce0f072a8bc6be5ec82355198101c73d4d75c143542299f82dee9af5` |
+
+The final-digest input remains 439 bytes and follows the exact tag/digest ordering in benchmark-spec §3. Final SHA-256: `dd17c111e8fbd6c32338da49d248af480ef5dbeed9757204fcf382721bb4a17a`.
+
+This is a reviewer-computed serialization/digest cross-check from the pinned DTO schema and explicit compact JSON bytes. It is not output captured from the Rust serializer, implementation test output, an accepted Golden or a frozen fixture. The first accepted implementation must independently call the pinned `serde_json::to_vec`, compare all 372 bytes, restore the snapshot against G6, and verify the family/final digests. No Rust source/tests/Cargo/runtime changes.
