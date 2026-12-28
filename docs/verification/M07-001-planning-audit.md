@@ -425,3 +425,30 @@ The current source inspection supports the existence of the listed allocation fa
 Before PV-45 can close, produce one normalized 144-row matrix with columns: `SP-ID`, governing requirement/clause, canonical-fixture file+section anchor, exact initial state/input, exact action/step sequence, expected typed result, expected post-state and no-mutation assertions, digest/byte oracle (or explicit N/A), future executable test module/name, and status (documentary / source-cross-checked / executable / cross-platform). Validate mechanically that the SP-ID set is exactly 001..144, every row has requirement+fixture+test ownership, every digest-bearing row has its complete byte/digest contract, and every N/A digest is justified. Keep reviewer-computed hashes explicitly provisional until captured by implementation tests.
 
 No Rust source/tests/Cargo/runtime changes; no tests or benchmarks executed. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 40. PV-45 normalized 144-row traceability index and mechanical integrity check — 2026-12-29
+
+**Result: normalized mapping integrity PASS; detailed acceptance evidence remains PARTIAL; PV-45 remains OPEN.**
+
+Added `docs/planning/M07-001-normalized-traceability.md`, expanding the current governing-requirement ranges and future test-module ownership ranges into one row for each SP vector. Each row includes the requirement IDs, canonical fixture section anchor, proposed future test module(s), digest disposition and a concise scenario/expected-outcome reference to the source vector inventory.
+
+### Mechanical check performed against the committed index
+
+- Parsed index rows: 144.
+- Unique SP IDs: 144.
+- Missing IDs in SP-001..SP-144: 0.
+- Duplicate IDs: 0.
+- Every row has a non-empty governing-requirement mapping, future test-module mapping, fixture anchor and digest disposition: PASS (generation check).
+- Digest-required membership is derived from the NFR-008 range mapping; this is a scope marker, not proof of exact byte/hash acceptance.
+
+### What this closes and what it does not
+
+- **Closed at documentary-index level:** prior range-only navigation gap. Reviewers and AI agents can now navigate directly from each SP ID to its requirement IDs, fixture section and proposed test module.
+- **Not closed:** exact per-vector initial state/action/typed result/post-state/no-mutation assertion completeness. The index intentionally references the canonical fixture source rather than copying hundreds of thousands of characters; every referenced subsection and vector-specific delta still requires semantic review.
+- **Not closed:** exact digest contract for all NFR-008 vectors. The row-level “Required” marker does not supply missing domain-specific expected bytes, lengths, hashes, permutation/restore/platform controls or implementation-captured provenance. Existing reviewer-computed hashes remain provisional.
+- **Not closed:** executable test implementation or pass evidence. Future module ownership is not test evidence; no M07 runtime exists or was exercised in this audit.
+
+The index generator's mechanical validation was performed in the review session against the committed Markdown table. The current repository Documentation CI and Rust CI are checked separately at the exact resulting HEAD; CI does not replace the semantic or executable vector acceptance.
+
+No Rust source/tests/Cargo/runtime changes; no tests or benchmarks executed. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
