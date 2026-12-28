@@ -1421,3 +1421,53 @@ The eight non-M06 families are identical to §38 because only the M06 coordinato
 The final-digest input remains 439 bytes and follows the exact tag/digest ordering in benchmark-spec §3. Final SHA-256: `dd17c111e8fbd6c32338da49d248af480ef5dbeed9757204fcf382721bb4a17a`.
 
 This is a reviewer-computed serialization/digest cross-check from the pinned DTO schema and explicit compact JSON bytes. It is not output captured from the Rust serializer, implementation test output, an accepted Golden or a frozen fixture. The first accepted implementation must independently call the pinned `serde_json::to_vec`, compare all 372 bytes, restore the snapshot against G6, and verify the family/final digests. No Rust source/tests/Cargo/runtime changes.
+
+
+## 40. PV-45 G6 initial-state M06 Combined all-engine serialization oracle (provisional reviewer cross-check; not a frozen golden)
+
+This is a second M06-present companion to §38/§39. It uses the same G6 initial graph, G6-DEFAULT M07 policy, empty M07 collections and zero counters from §38, but exercises the M06 `Combined` coordinator with all three engines present. This vector is intentionally a fresh step-0 snapshot, not the step-9/10 operational state in §6A.
+
+- Coordinator: schema_version=1, mode=Combined; STDP, Hebbian and Homeostasis are all present.
+- STDP: schema_version=2; config=(a_plus_na=0.1, a_minus_na=0.125, tau_pre_steps=20.0, tau_post_steps=25.0, w_min_na=0.0, w_max_na=1.6); enabled=true; traces_initialized=false; last_processed_step=None; traces=[].
+- Hebbian: config=(eta=0.1, w_max_na=1.6); enabled=true; last_processed_step=None.
+- Homeostasis: config=(target_rate_per_step=0.2, gain=1.0, factor_min=0.5, factor_max=1.5, weight_min_na=0.0, weight_max_na=1.6); population=[N4,N5] in ascending NeuronId order; spike_counts=[(N4,0),(N5,0)] in the same order; processed_calls_in_window=0; last_processed_step=None.
+- Learning-event log: capacity=3, next_sequence=1, dropped_count=0, events=[].
+
+Restore-validity cross-check against the current source:
+- STDP config values are finite and within StdpConfig::validate bounds; uninitialized traces require an empty trace vector, and None last_processed_step is valid at graph step 0.
+- Hebbian eta=0.1 and w_max_na=1.6 satisfy HebbianEngine::new validation; None last_processed_step is valid at graph step 0.
+- Homeostasis config satisfies its finite/range/neutral-factor validation; population is non-empty, strictly ascending and graph-live; count records match population order and have zero counts; zero processed calls permits None last_processed_step.
+- Combined mode requires all three engines. Its cross-rule bounds agree exactly: STDP minimum=0.0 and maximum=1.6, Hebbian maximum=1.6, Homeostasis minimum=0.0 and maximum=1.6. All four G6 synapse weights are 0.5 and therefore within the combined interval.
+- The event log has capacity in [1, MAX], zero events, next_sequence=1 and dropped_count=0, satisfying the sequence/count invariant.
+
+### Exact compact JSON bytes
+
+Expected UTF-8 bytes from `serde_json::to_vec(PlasticityCoordinatorSnapshot)`, using declaration-order members, compact separators, and no trailing newline. Field schemas and order are from the current M06 snapshot DTOs; Cargo.lock pins serde_json 1.0.157.
+
+```json
+{"schema_version":1,"mode":"combined","stdp":{"schema_version":2,"config":{"a_plus_na":0.1,"a_minus_na":0.125,"tau_pre_steps":20.0,"tau_post_steps":25.0,"w_min_na":0.0,"w_max_na":1.6},"enabled":true,"traces_initialized":false,"last_processed_step":null,"traces":[]},"hebbian":{"config":{"eta":0.1,"w_max_na":1.6},"enabled":true,"last_processed_step":null},"homeostasis":{"config":{"target_rate_per_step":0.2,"gain":1.0,"factor_min":0.5,"factor_max":1.5,"weight_min_na":0.0,"weight_max_na":1.6},"population":[{"slot":4,"generation":1},{"slot":5,"generation":1}],"spike_counts":[{"neuron_id":{"slot":4,"generation":1},"spike_count":0},{"neuron_id":{"slot":5,"generation":1},"spike_count":0}],"processed_calls_in_window":0,"last_processed_step":null},"event_log":{"capacity":3,"next_sequence":1,"dropped_count":0,"events":[]}}
+```
+
+The JSON stream is 823 bytes. The M06 family payload is 824 bytes: present tag `01` followed by the JSON stream. Family hash input is `NeuralCore\0M07-DIGEST-v1\0m06-plasticity\0` followed by that payload.
+
+M06 family SHA-256: `5e02b790ff3d1ee52e225c4e5e0517d355877aef081796dc49bb8cc0b9e33e85`.
+
+### Nine family digests in normative final order
+
+The eight non-M06 family digests are unchanged from §38.
+
+| Family | SHA-256 |
+|---|---|
+| topology | `c7aac3106a8d2203c5c626a83c637457fa7006e2478d82ec1d5b9abc35db7d59` |
+| allocator | `be00017b1d9762bb101059d8b0a6eb5eabb86a4eecb35cc55c9343ca53f26030` |
+| pending-events | `3fb1b4c91c417b8b1459e653e864b5143028af27eb2260de4ed48c29c9ef7d6e` |
+| policy-config | `f780246f8b74b0ac0a04312abe9adee4c9cc0e931670e6d9a17cdea6036230ec` |
+| candidate-evidence | `94e0b3bd47a482424d343aa2e0634c7799b373c567a1b73f6116b56e8f5b622b` |
+| retention-cooldown | `a33b1c9cc2fed010fdc529a96b9e2a884911c3ee02f7bfc5345b4c7bb5739fdd` |
+| structural-audit | `6eb19f745cdce70f892fde53ee1839d40e42b57c3ac231e4e71271038bfdab3f` |
+| counters | `681da56f533b024fac83be28f76aa040e0f12b98fa6e59928bb4e3dff18b4086` |
+| m06-plasticity | `5e02b790ff3d1ee52e225c4e5e0517d355877aef081796dc49bb8cc0b9e33e85` |
+
+The final-digest input remains 439 bytes under benchmark-spec §3 ordering. Final SHA-256: `ff8f1fe5fbba3f1e4a3257d301e9ff92d0be7765116e8a1c89d15847afbde532`.
+
+This is a reviewer-computed cross-check from the current DTO schema and the explicit JSON byte stream, not captured Rust serializer output, an executable test, an accepted Golden or a frozen fixture. The first implementation test must compare the complete 823-byte serializer output, call PlasticityCoordinator::restore against the matching G6 graph, and independently verify all nine family digests and the final digest. No Rust source/tests/Cargo/runtime changes.
