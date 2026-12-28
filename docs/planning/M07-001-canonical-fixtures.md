@@ -1591,3 +1591,40 @@ The JSON stream is 558 bytes. The M06 family payload is 559 bytes: present tag `
 M06 family SHA-256: `da99d069b142a5a153708616d61f14ed42d5447d4c73227ae984d2c720dc084c`.
 
 This is a reviewer-computed serializer/state oracle, not captured Rust serializer output, an executable test, an accepted Golden or a frozen fixture. The implementation test must run the exact step-1 spike set, assert the two weight updates and event order, compare all 558 serializer bytes, restore against the resulting graph and verify the M06 family digest. It does not provide a nine-family final digest. No Rust source/tests/Cargo/runtime changes.
+
+
+## 45. PV-45 G6 HomeostasisOnly completed-window reset and depression snapshot oracle (provisional reviewer cross-check; not a frozen golden)
+
+Start from the exact G6 graph in §1 at current_step=0, with S1 and S2 both at weight 0.5. Construct a HomeostasisOnly coordinator with STDP=None, Hebbian=None, and Homeostasis configured as target_rate_per_step=0.2, gain=1.0, factor_min=0.5, factor_max=1.5, weight_min_na=0.0, weight_max_na=1.6; bind population [N4,N5]. Use an initially empty LearningEventLog with capacity=3.
+
+For each step from 1 through 10, call graph.drain_due(step) and then coordinator.process_step at that same step. Use this exact spike schedule:
+- Steps 1 and 2: [N4,N5].
+- Steps 3 and 4: [N5].
+- Steps 5 through 10: [].
+
+The ten-call window therefore accumulates N4=2 and N5=4 spikes before evaluation. At step10:
+- N4 rate=2/10=0.2; factor=1 + 1.0*(0.2-0.2)=1.0. S1 remains 0.5 and emits no event.
+- N5 rate=4/10=0.4; factor=1 + 1.0*(0.2-0.4)=0.8. S2 changes from 0.5 to 0.4 and emits one HomeostasisAboveTargetDepression event.
+- The window completes and resets processed_calls_in_window to 0 and both population spike counts to 0. last_processed_step remains Some(10).
+- The final graph has S0=0.5, S1=0.5, S2=0.4, S3=0.5. The event log has capacity=3, next_sequence=2, dropped_count=0 and one event: sequence1, step10, rule=Homeostasis, synapse=S2, old_weight_na=0.5, new_weight_na=0.4, reason=HomeostasisAboveTargetDepression.
+
+Restore-validity cross-check:
+- Homeostasis config satisfies the source finite/range/neutral-factor constraints; population [N4,N5] is strictly ascending and live; snapshot spike-count entries exactly match that population in order.
+- processed_calls_in_window=0 is valid at a completed-window boundary; last_processed_step=10 equals graph.current_step=10.
+- HomeostasisOnly requires exactly the Homeostasis engine. The other engines are absent.
+- The one retained event has finite unequal weights, a Homeostasis rule and matching AboveTargetDepression reason; sequence1 is the contiguous suffix implied by dropped_count=0 and next_sequence=2.
+- The event records the step-10 committed weight transition. S2's current graph weight equals the event's new weight 0.4.
+
+### Exact compact JSON bytes
+
+Expected UTF-8 bytes from `serde_json::to_vec(PlasticityCoordinatorSnapshot)`, compact and without a trailing newline:
+
+```json
+{"schema_version":1,"mode":"homeostasis_only","stdp":null,"hebbian":null,"homeostasis":{"config":{"target_rate_per_step":0.2,"gain":1.0,"factor_min":0.5,"factor_max":1.5,"weight_min_na":0.0,"weight_max_na":1.6},"population":[{"slot":4,"generation":1},{"slot":5,"generation":1}],"spike_counts":[{"neuron_id":{"slot":4,"generation":1},"spike_count":0},{"neuron_id":{"slot":5,"generation":1},"spike_count":0}],"processed_calls_in_window":0,"last_processed_step":10},"event_log":{"capacity":3,"next_sequence":2,"dropped_count":0,"events":[{"sequence":1,"step":10,"rule":"Homeostasis","synapse_id":{"slot":2,"generation":1},"old_weight_na":0.5,"new_weight_na":0.4,"reason":"HomeostasisAboveTargetDepression"}]}}
+```
+
+The JSON stream is 706 bytes. The M06 family payload is 707 bytes: present tag `01` followed by the JSON stream. Family hash input is `NeuralCore\\0M07-DIGEST-v1\\0m06-plasticity\\0` followed by that payload.
+
+M06 family SHA-256: `64526902d02e48a71f0fb17c9a7b102eca9c283a4de4c22a031b3f705bf84808`.
+
+This is a reviewer-computed state/serializer oracle, not captured Rust serializer output, an executable test, an accepted Golden or a frozen fixture. The implementation test must execute the ten-step schedule, assert the single S2 depression and completed-window reset, compare all 706 serializer bytes, restore against the step-10 graph and verify the family digest. It does not provide a nine-family final digest. No Rust source/tests/Cargo/runtime changes.
