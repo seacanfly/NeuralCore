@@ -1527,3 +1527,31 @@ The JSON stream is 743 bytes. The M06 family payload is 744 bytes: present tag `
 M06 family SHA-256: `87559875201c04a496bc7b8007127fed24743d3fe1f0dcd33ebc67cabff3ac82`.
 
 This is a reviewer-computed serialization and state-reachability cross-check, not captured Rust serializer output, an executable test, an accepted Golden or a frozen fixture. The implementation test must execute the stated G6 step-0 spike set, compare all 743 serializer bytes, restore the coordinator against the same graph, and verify the family digest. It does not provide a nine-family final digest. No Rust source/tests/Cargo/runtime changes.
+
+
+## 43. PV-45 M06 event-log retained-suffix snapshot oracle (provisional reviewer cross-check; not a frozen golden)
+
+This standalone M06-family vector exercises a nonzero FIFO drop count during snapshot restore, complementing §41's no-drop one-event log. Reuse the step-9 G6 HomeostasisOnly state from §41: graph current_step=9; Homeostasis population=[N4,N5], spike counts=[(N4,3),(N5,0)], processed_calls_in_window=9, last_processed_step=Some(9), and the same Homeostasis config. The graph has S2 at its post-event weight 0.5.
+
+Construct the learning-event log with capacity=1. Append a valid historical Homeostasis event at step7 (S2, 0.3→0.4, HomeostasisBelowTargetPotentiation), then another at step8 (S2, 0.4→0.5, same rule/reason). The first event is evicted. The snapshot therefore contains capacity=1, next_sequence=3, dropped_count=1 and only retained sequence2 at step8. The coordinator is HomeostasisOnly, with STDP=None and Hebbian=None.
+
+Restore-validity cross-check:
+- The Homeostasis state and graph binding are identical to the valid §41 state; the nine-call partial window remains below the ten-call reset boundary.
+- The event log satisfies 1 <= capacity <= MAX, retained length 1 <= capacity, and next_sequence=3.
+- dropped_count + retained_count = 1 + 1 = 2 = next_sequence - 1. The retained suffix starts at dropped_count+1=2 and contains exactly sequence2.
+- The retained event has finite unequal weights and its HomeostasisBelowTargetPotentiation reason matches LearningRule::Homeostasis. Its historical old weight need not equal the current graph weight; the graph holds the post-event 0.5.
+- HomeostasisOnly engine selection remains exact.
+
+### Exact compact JSON bytes
+
+Expected UTF-8 bytes from `serde_json::to_vec(PlasticityCoordinatorSnapshot)`, compact and without a trailing newline:
+
+```json
+{"schema_version":1,"mode":"homeostasis_only","stdp":null,"hebbian":null,"homeostasis":{"config":{"target_rate_per_step":0.2,"gain":1.0,"factor_min":0.5,"factor_max":1.5,"weight_min_na":0.0,"weight_max_na":1.6},"population":[{"slot":4,"generation":1},{"slot":5,"generation":1}],"spike_counts":[{"neuron_id":{"slot":4,"generation":1},"spike_count":3},{"neuron_id":{"slot":5,"generation":1},"spike_count":0}],"processed_calls_in_window":9,"last_processed_step":9},"event_log":{"capacity":1,"next_sequence":3,"dropped_count":1,"events":[{"sequence":2,"step":8,"rule":"Homeostasis","synapse_id":{"slot":2,"generation":1},"old_weight_na":0.4,"new_weight_na":0.5,"reason":"HomeostasisBelowTargetPotentiation"}]}}
+```
+
+The JSON stream is 706 bytes. The M06 family payload is 707 bytes: present tag `01` followed by the JSON stream. Family hash input is `NeuralCore\\0M07-DIGEST-v1\\0m06-plasticity\\0` followed by that payload.
+
+M06 family SHA-256: `51f88c6da0bd9db50135c53035283948a15c1c5d1cde14033f43cd65fb2d441c`.
+
+This is a reviewer-computed serializer/restore-invariant cross-check, not captured Rust serializer output, an executable test, an accepted Golden or a frozen fixture. The implementation test must append the two drafts to a capacity-1 LearningEventLog, verify the first event is evicted and the snapshot contains only sequence2, compare all 706 serializer bytes, restore against the step-9 graph and verify the family digest. No Rust source/tests/Cargo/runtime changes.
