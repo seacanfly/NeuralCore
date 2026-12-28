@@ -318,3 +318,7 @@ Canonical-fixtures.md §38 is the consistent G6 initial-state M06-absent control
 ## Exact PV-45 Combined M06 all-engine serialization coverage
 
 Canonical-fixtures.md §40 adds a G6 initial-state M06-present vector with `PlasticityMode::Combined` and all three M06 engines present: uninitialized STDP, fresh Hebbian state, and a zero-call Homeostasis window over [N4,N5]. The snapshot is restore-valid against the G6 graph at step 0 and pins 823 compact JSON bytes plus the one-byte present tag. Provisional M06 family SHA-256: `5e02b790ff3d1ee52e225c4e5e0517d355877aef081796dc49bb8cc0b9e33e85`; nine-family final SHA-256: `ff8f1fe5fbba3f1e4a3257d301e9ff92d0be7765116e8a1c89d15847afbde532`. This is reviewer-computed only; serializer-byte equality and successful coordinator restore remain unexecuted. Together, §§38–40 now provide absent, STDP-only present, and Combined all-engine present controls; PV-45 remains OPEN and none is a frozen Golden.
+
+## Exact PV-45 M06 Homeostasis active-window micro-oracle
+
+Canonical-fixtures.md §41 adds a step-9 HomeostasisOnly snapshot with a nine-of-ten-call partial window, per-neuron spike counts, and one retained Homeostasis learning event. The compact JSON is 706 bytes; the tagged M06 family payload is 707 bytes. Provisional M06 family SHA-256: `0a1c4b0a2809c4f92bb4127873cadfb218fc468c37ebe2460a0b50be1ef30366`. This is a standalone M06-family micro-oracle, not a composite final digest; the serializer bytes and restore remain unexecuted. PV-45 remains OPEN.
