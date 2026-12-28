@@ -1337,3 +1337,44 @@ Family prefix: `NeuralCore\\0M07-DIGEST-v1\\0policy-config\\0`. Provisional fami
 Controls: construct the same logical RegionMap and both RegionId maps from reversed insertion order; canonical sorted projection must reproduce the exact 405-byte payload and digest. Change only `cooldown_steps` from100 to101; the payload and digest must change. All integer widths are those in benchmark-spec §3 (including usize→u64); f64 values are IEEE-754 bits in little-endian order.
 
 This is a reviewer-computed serialization cross-check from explicit G6-DEFAULT values, not accepted implementation output, an executable test or a frozen golden. It does not close PV-45. No Rust source/tests/Cargo/runtime changes.
+
+
+## 38. PV-45 consistent G6 initial-state nine-family and final-digest oracle (provisional reviewer cross-check; not a frozen golden)
+
+This vector composes one internally consistent G6 initial snapshot; it does not combine family hashes from unrelated non-empty test states. Start from the fresh G6 graph in §1 at current_step=0 with its six neurons, four synapses, generation-1 allocators and empty pending queue. Attach the enabled G6-DEFAULT M07 policy from §1A with StructuralPlasticitySnapshot.schema_version=1 and policy_version=1. The engine is freshly constructed at step 0, so its four live synapses each have one engine-seeded retention entry. There are no candidates, cooldowns or audit events; all seven cumulative counters are zero. M06 is absent.
+
+### retention-cooldown family payload
+
+The retention entries are sorted by SynapseId S0..S3. Each has retention_score=32,768 (the G6 seeded keep-threshold state), consecutive_below_threshold_windows=0, first_observed_step=last_observed_step=last_used_step=0, protected=false, and all four provenance/digest Options=None. Cooldown count is zero. Each record is 47 bytes; the complete family payload is 204 bytes.
+
+```text
+04000000000000000000000001000000008000000000000000000000000000000000000000000000000000000000000000000000000000010000000100000000800000000000000000000000000000000000000000000000000000000000000000000200000001000000008000000000000000000000000000000000000000000000000000000000000000000000000000030000000100000000800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+```
+
+Family SHA-256: `a33b1c9cc2fed010fdc529a96b9e2a884911c3ee02f7bfc5345b4c7bb5739fdd`.
+
+### Nine family digests in normative final order
+
+| Family | SHA-256 |
+|---|---|
+| topology | `c7aac3106a8d2203c5c626a83c637457fa7006e2478d82ec1d5b9abc35db7d59` |
+| allocator | `be00017b1d9762bb101059d8b0a6eb5eabb86a4eecb35cc55c9343ca53f26030` |
+| pending-events | `3fb1b4c91c417b8b1459e653e864b5143028af27eb2260de4ed48c29c9ef7d6e` |
+| policy-config | `f780246f8b74b0ac0a04312abe9adee4c9cc0e931670e6d9a17cdea6036230ec` |
+| candidate-evidence | `94e0b3bd47a482424d343aa2e0634c7799b373c567a1b73f6116b56e8f5b622b` |
+| retention-cooldown | `a33b1c9cc2fed010fdc529a96b9e2a884911c3ee02f7bfc5345b4c7bb5739fdd` |
+| structural-audit | `6eb19f745cdce70f892fde53ee1839d40e42b57c3ac231e4e71271038bfdab3f` |
+| counters | `681da56f533b024fac83be28f76aa040e0f12b98fa6e59928bb4e3dff18b4086` |
+| m06-plasticity | `01d1bda7a5281a37e193c4b02f7f54372057d6dbde9978e9f84ca0833acf3e2a` |
+
+The final digest input is 439 bytes: `NeuralCore\\0M07-FINAL-v1\\0`, followed by each family tag's ASCII bytes, one NUL byte, and the corresponding 32-byte digest in the table order. Complete final-digest input hex:
+
+```text
+4e657572616c436f7265004d30372d46494e414c2d763100746f706f6c6f677900c7aac3106a8d2203c5c626a83c637457fa7006e2478d82ec1d5b9abc35db7d59616c6c6f6361746f7200be00017b1d9762bb101059d8b0a6eb5eabb86a4eecb35cc55c9343ca53f2603070656e64696e672d6576656e7473003fb1b4c91c417b8b1459e653e864b5143028af27eb2260de4ed48c29c9ef7d6e706f6c6963792d636f6e66696700f780246f8b74b0ac0a04312abe9adee4c9cc0e931670e6d9a17cdea6036230ec63616e6469646174652d65766964656e63650094e0b3bd47a482424d343aa2e0634c7799b373c567a1b73f6116b56e8f5b622b726574656e74696f6e2d636f6f6c646f776e00a33b1c9cc2fed010fdc529a96b9e2a884911c3ee02f7bfc5345b4c7bb5739fdd7374727563747572616c2d6175646974006eb19f745cdce70f892fde53ee1839d40e42b57c3ac231e4e71271038bfdab3f636f756e7465727300681da56f533b024fac83be28f76aa040e0f12b98fa6e59928bb4e3dff18b40866d30362d706c61737469636974790001d1bda7a5281a37e193c4b02f7f54372057d6dbde9978e9f84ca0833acf3e2a
+```
+
+Final SHA-256: `b6dee20b94983f8611673ced77083652a98a8b883ae9b9db19f933a8ae7468b7`.
+
+Controls: changing only S3.retention_score from 32,768 to 32,769 changes the retention-cooldown family digest to `876dac140b81453ec4b1830c781200efeb3ac30494b2f07804cadecdcc135cd8` and the final digest to `ce12636c66cf784e6743851ddfd238e36cdf673d8746454087063e5bf2339d01`. Reversing caller insertion order before canonical SynapseId projection must preserve the 204-byte payload and final digest. The family order and final-prefix bytes are exactly benchmark-spec §3.
+
+This is a reviewer-computed composite cross-check, not accepted implementation output, an executable test or a frozen golden. Its family inputs are the provisional micro-oracles in §§35 and 37 and the earlier empty-state vectors; a future implementation test must independently encode the single described snapshot and compare every family byte plus the final digest. No Rust source/tests/Cargo/runtime changes.
