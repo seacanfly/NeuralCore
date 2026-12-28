@@ -452,3 +452,40 @@ Added `docs/planning/M07-001-normalized-traceability.md`, expanding the current 
 The index generator's mechanical validation was performed in the review session against the committed Markdown table. The current repository Documentation CI and Rust CI are checked separately at the exact resulting HEAD; CI does not replace the semantic or executable vector acceptance.
 
 No Rust source/tests/Cargo/runtime changes; no tests or benchmarks executed. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 41. PV-45 semantic fixture review — SP-001..SP-018 — 2026-12-29
+
+**Result: exact scenario/action/state coverage reviewed for this slice; literal digest outputs remain OPEN.** Compared the reference-vector expected-outcome rows SP-001..SP-018 directly against canonical-fixtures §§11–13.
+
+### SP-001..SP-006 — configuration validation
+
+- Shared precondition is explicit: fresh G6 graph at step 0, G6-DEFAULT, no M06 coordinator, empty M07 state, unbound engine; each invalid subcase is a separate one-field override.
+- Each invalid case expects InvalidConfig before graph binding, with graph identity/revisions/allocator/pending events and M07 state unchanged and no audit event.
+- Boundary/control cases are explicit: decay factor 0 and 65,536 valid; exact capacity upper bounds subject to aggregate snapshot budget; max_cycle_visits=1 with CyclePolicy::Allow is valid and does not traverse.
+- Cross-check: the six reference-vector summaries agree with the canonical table's validation family and expected no-mutation result. No inconsistency found in this slice.
+
+### SP-007..SP-014 — evidence qualification
+
+- Shared setup pins G6 at step 10, mutation_revision=20, topology_revision=10, provider=1, pair N0→N5, confidence=5,000bp and sorted evidence order.
+- Exact contribution/aggregate oracles are supplied for single episode, idempotent duplicate, conflicting duplicate, repeated-association-only, predictive/task corroboration, task-feedback corroboration, eligibility-only and negative-feedback offset.
+- Terminal MissingValueEvidence rejection (SP-010/SP-013) is distinguished from a retained below-threshold candidate (SP-014); the expected event/state behavior is explicit.
+- SP-011/SP-012 pin the generation-safe created SynapseId and graph revision increments, not merely “candidate qualifies”.
+
+### SP-015..SP-018 — lifecycle and capacity
+
+- SP-015 fixes inclusive evidence-window and independent TTL boundaries at steps 109/110 and 510/511.
+- SP-016 pins i64::MAX first contribution and second-boundary checked overflow with preservation of the prior candidate/audit/graph state.
+- SP-017 pins low-confidence EvidenceRejected behavior and record digest requirement.
+- SP-018 pins equal-score candidate ranking, pair-order tie-break, eviction digest and unchanged topology.
+
+### Digest correction to the normalized index
+
+The first index draft used “not in NFR-008” too close to a digest N/A conclusion. That was too broad: canonical-fixtures §12 explicitly requires SP-007..SP-014 evidence-record and evidence-set digest inputs/order, and §13 references evidence-set digests for expiry/eviction. The index has been corrected to separate (a) NFR-008 digest/replay scope from (b) whether the mapped fixture section contains digest/byte requirements. “Not in NFR-008” is not an N/A digest declaration. Exact per-vector applicability and literal SHA-256 outputs remain to be reviewed/pinned.
+
+### Disposition
+
+- SP-001..SP-018: scenario/action/state fixture review COMPLETE at documentary level; no discrepancy found in this slice.
+- Digest bytes/lengths/hashes and implementation capture: OPEN.
+- No executable M07 tests or Rust changes; no tests/benchmarks executed.
+- PV-45 remains OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
