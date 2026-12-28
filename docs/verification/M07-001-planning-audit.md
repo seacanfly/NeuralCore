@@ -305,3 +305,15 @@ Re-read the exact PR-head STDP, Hebbian, Homeostasis, coordinator, event-log and
 - Existing HC-013 covers a generic three-rule one-edge chain, but not the §47 four-edge trace initialization, exact two-edge event set/order, or exact 1,507-byte coordinator serialization. No new executable test, serializer capture or restore round-trip was run; the JSON/hash remain reviewer-computed only.
 
 This closes only a bounded source/declaration cross-check of §47, not PV-45. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. No Rust source/tests/Cargo/runtime changes.
+
+## 34. PV-45 §45 HomeostasisOnly completed-window snapshot source cross-check — 2026-12-29
+
+Re-read the current Homeostasis configuration, process, restore and event-log validation paths, then compared the §45 ten-call G6 vector against the existing coordinator tests.
+
+- The exact schedule yields N4=2 and N5=4 across ten successful calls. On the tenth call, the implementation computes rates using the fixed window constant 10; N4's rate equals target 0.2 and produces a neutral factor 1.0, while N5's rate 0.4 produces factor 0.8. Since the G6 incoming excitatory edges are S1→N4 and S2→N5, only S2 changes 0.5→0.4.
+- The process path resets all population counts and processed_calls_in_window to zero only after the completed-window updates have been staged; it then records last_processed_step=10. Restore accepts a zero-call completed window, requires population IDs strictly ascending/live, requires count records to match population order, bounds each count by processed_calls_in_window, and checks the last step against graph.current_step. The §45 post-call state satisfies these conditions at graph step10.
+- Event-log restore requires capacity in range, retained length within capacity, nonzero next_sequence, dropped+retained=next_sequence-1, contiguous retained sequence values, finite unequal weights and a reason variant compatible with Homeostasis. The §45 single event satisfies those invariants; its S2 ID and new weight agree with the live graph state.
+- Existing HC-027 exercises a completed Homeostasis window followed by SnapshotCodec encode/decode and resumed execution, but uses a one-edge synthetic graph and does not assert §45's G6 N4/N5 counts, exact S2 depression/reason, or 706-byte M06 DTO. HC-021 covers mid-window restore, not this exact boundary oracle. Thus the vector adds useful semantic specificity rather than duplicating those tests.
+- The config values meet source validation: target in [0,1], gain in (0,1], factor bounds straddling 1, and nonnegative ordered weight bounds. HomeostasisOnly engine presence matches coordinator mode validation.
+
+No Rust test was executed for this exact fixture, and the documented JSON/hash remain reviewer-computed rather than actual serde output or an accepted Golden. No Rust source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
