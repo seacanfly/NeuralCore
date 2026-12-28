@@ -327,3 +327,8 @@ Canonical-fixtures.md §41 adds a step-9 HomeostasisOnly snapshot with a nine-of
 ## Exact PV-45 initialized STDP trace serialization coverage
 
 Canonical-fixtures.md §42 adds a G6 step-0 STDP-only snapshot after all six neurons spike. It contains four sorted trace records, exactly covering S0..S3, each with pre/post trace 1.0 and last_trace_step=0. The compact JSON is 743 bytes; the tagged M06 family payload is 744 bytes. Provisional M06 family SHA-256: `87559875201c04a496bc7b8007127fed24743d3fe1f0dcd33ebc67cabff3ac82`. This is a reviewer-computed family oracle only; serializer-byte equality and successful restore remain unexecuted. It complements §39's uninitialized STDP case and does not close PV-45.
+
+
+## Exact PV-45 M06 event-log retained-suffix serialization coverage
+
+Canonical-fixtures.md §43 reuses the step-9 HomeostasisOnly partial-window state but changes the event log to capacity1 with dropped_count=1, next_sequence=3 and only retained sequence2. It pins the nonzero-drop contiguous-suffix restore invariant and the historical-event reason/weight checks. The compact JSON is 706 bytes; tagged family payload is 707 bytes. Provisional M06 family SHA-256: `51f88c6da0bd9db50135c53035283948a15c1c5d1cde14033f43cd65fb2d441c`. Reviewer-computed only; serializer output, FIFO eviction and restore remain unexecuted. PV-45 remains OPEN.
