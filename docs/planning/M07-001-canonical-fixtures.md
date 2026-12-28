@@ -1293,4 +1293,26 @@ These three family vectors share the exact fresh G6 graph from §1. They establi
 - **allocator:** neuron allocator then synapse allocator. Neuron slots=6 and synapse slots=4; every slot is (generation=1, occupied=1, retired=0); each free-list count=0. Payload length=92 bytes. Complete payload hex: `0600000000000000010000000100010000000100010000000100010000000100010000000100010000000100010000000100000000000000000004000000000000000100000001000100000001000100000001000100000001000000000000000000`. Provisional family SHA-256: `be00017b1d9762bb101059d8b0a6eb5eabb86a4eecb35cc55c9343ca53f26030`.
 - **pending-events (empty):** next_event_id=1, event_count=0. Payload length=16 bytes: `01000000000000000000000000000000`. Provisional family SHA-256: `3fb1b4c91c417b8b1459e653e864b5143028af27eb2260de4ed48c29c9ef7d6e`.
 
-The three family hashes were recomputed from the exact displayed payloads and M07-DIGEST-v1 domain prefixes with Python hashlib. The pending-events non-empty branch remains deferred until an exact canonical scheduled-event current payload is grounded by a fixture; do not synthesize signed_current_na from an assumed spike default. These are reviewer cross-checks only, not accepted implementation goldens or executed tests. No Rust source/tests/Cargo/runtime changes.
+The three family hashes were recomputed from the exact displayed payloads and M07-DIGEST-v1 domain prefixes with Python hashlib. The non-empty pending-events branch is pinned separately in §36 from the exact G6-PENDING schedule and the source-defined Synapse::signed_current_na() behavior; do not substitute an assumed current value. These are reviewer cross-checks only, not accepted implementation goldens or executed tests. No Rust source/tests/Cargo/runtime changes.
+
+
+## 36. PV-45 G6-PENDING non-empty pending-events family micro-oracle (provisional reviewer cross-check; not a frozen golden)
+
+This vector uses the exact G6-PENDING schedule from §2 at graph step4, before the structural removal batch. The queue is already in canonical (delivery_step,event_id) order. Every edge is Excitatory at weight 0.5f64, and the source-defined Synapse::signed_current_na() returns +weight for Excitatory, so each scheduled event carries +0.5f64; no implicit spike-current default is assumed.
+
+- Header: next_event_id=9, event_count=8.
+- Events in canonical order:
+  1. event1: N0→N3, S0, emitted_step=1, delivery_step=11, signed_current=+0.5f64;
+  2. event2: N1→N4, S1, emitted_step=1, delivery_step=11, signed_current=+0.5f64;
+  3. event3: N2→N5, S2, emitted_step=1, delivery_step=11, signed_current=+0.5f64;
+  4. event4: N3→N0, S3, emitted_step=1, delivery_step=11, signed_current=+0.5f64;
+  5. event5: N0→N3, S0, emitted_step=2, delivery_step=12, signed_current=+0.5f64;
+  6. event6: N3→N0, S3, emitted_step=2, delivery_step=12, signed_current=+0.5f64;
+  7. event7: N3→N0, S3, emitted_step=3, delivery_step=13, signed_current=+0.5f64;
+  8. event8: N3→N0, S3, emitted_step=4, delivery_step=14, signed_current=+0.5f64.
+- Each event encodes event_id:u64, source NeuronId(slot:u32,generation:u32), target NeuronId, synapse_id SynapseId, emitted_at_step:u64, delivery_step:u64, signed_current_na:f64 bits:u64. Event record length=56 bytes; family payload length=464 bytes.
+- Complete payload hex: `09000000000000000800000000000000010000000000000000000000010000000300000001000000000000000100000001000000000000000b00000000000000000000000000e03f020000000000000001000000010000000400000001000000010000000100000001000000000000000b00000000000000000000000000e03f030000000000000002000000010000000500000001000000020000000100000001000000000000000b00000000000000000000000000e03f040000000000000003000000010000000000000001000000030000000100000001000000000000000b00000000000000000000000000e03f050000000000000000000000010000000300000001000000000000000100000002000000000000000c00000000000000000000000000e03f060000000000000003000000010000000000000001000000030000000100000002000000000000000c00000000000000000000000000e03f070000000000000003000000010000000000000001000000030000000100000003000000000000000d00000000000000000000000000e03f080000000000000003000000010000000000000001000000030000000100000004000000000000000e00000000000000000000000000e03f`.
+- Family prefix: `NeuralCore\\0M07-DIGEST-v1\\0pending-events\\0`. Provisional family SHA-256: `aba5c820c70f278629614f9f1fc341c027e7e2a5239b32dc7c28a4d2e1ae67ac`.
+- Ordering mutation control: reverse the caller-supplied event sequence before canonical projection; sorting by (delivery_step,event_id) must reproduce the same 464-byte payload and family digest. Changing only event8 delivery_step from14 to15 changes the payload and digest. Snapshot restore still requires canonical order and rejects descending or duplicate event IDs before bucket construction.
+
+This is a reviewer-computed family oracle from the exact G6-PENDING fixture and source-defined current sign rule; it is not accepted implementation output or an executed test. No Rust source/tests/Cargo/runtime changes.
