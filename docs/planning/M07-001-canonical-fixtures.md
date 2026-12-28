@@ -1696,3 +1696,41 @@ M06 family SHA-256: `e35009229acb3634e2ba39b2c2e67821aeef5987380772d6a9f86ee356c
 
 This is a reviewer-computed state/serializer oracle, not captured Rust serializer output, an executable test, an accepted Golden or a frozen fixture. The implementation test must execute the exact step-1 [N0,N3] spike set through all three enabled engines, assert STDP trace initialization, Hebbian graph/event updates, Homeostasis partial-window state, compare all 1,507 serializer bytes, restore against the resulting step-1 graph and verify the family digest. It does not provide a nine-family final digest. No Rust source/tests/Cargo/runtime changes.
 
+
+
+## 48. PV-45 Combined step-10 same-synapse overlay sequencing and completed-window snapshot oracle (provisional reviewer cross-check; not a frozen golden)
+
+Start from the exact G6 graph in §1 after `drain_due(1)`, so graph.current_step=1 and S0..S3 each have weight 0.5. Construct the same enabled Combined coordinator and configs as §47:
+- STDP: `a_plus_na=0.0`, `a_minus_na=0.0`, `tau_pre_steps=1.0`, `tau_post_steps=1.0`, `w_min_na=0.0`, `w_max_na=1.6`.
+- Hebbian: `eta=0.1`, `w_max_na=1.6`.
+- Homeostasis: `target_rate_per_step=0.2`, `gain=1.0`, `factor_min=0.5`, `factor_max=1.5`, `weight_min_na=0.0`, `weight_max_na=1.6`, population [N4,N5].
+- LearningEventLog capacity=8, initially empty.
+
+Execute ten consecutive coordinator calls at steps1..10. Use the empty spike set for steps1..9; after each call drain the graph to the next step. At step10 submit the unique spike set [N0,N4]. This makes the tenth Homeostasis call complete its window, while Hebbian and Homeostasis both touch S0 and S1 in the same transaction.
+
+Expected shared-overlay transitions:
+- STDP runs first with zero amplitudes. It produces no weight changes. At step10 its four sorted traces are: S0 pre=1.0/post=1.0; S1 pre=0.0/post=1.0; S2 pre=0.0/post=0.0; S3 pre=0.0/post=0.0. All have last_trace_step=10.
+- Hebbian runs second. N4 is active; S0 (N0→N4) is co-active and changes 0.5→0.61. S1 (N1→N4) is post-only and changes 0.5→0.45. The two Hebbian drafts are S0 then S1.
+- Homeostasis runs third and must read the overlay values written by Hebbian, not the original graph values. Across the ten calls N4 spiked once and N5 zero times. Their rates are 0.1 and 0.0, so their factors are respectively 1.1 and 1.2. For N4, S0 changes 0.61→0.671 and S1 changes 0.45→0.49500000000000005. For N5, S2 and S3 each change 0.5→0.6. All four are BelowTargetPotentiation updates.
+- Final graph weights: S0=0.671, S1=0.49500000000000005, S2=0.6, S3=0.6. The completed Homeostasis window resets both spike counts and processed_calls_in_window to zero while preserving last_processed_step=10.
+- EventLog sorts the complete batch by (LearningRule, SynapseId): sequence1 Hebbian/S0; sequence2 Hebbian/S1; sequence3 Homeostasis/S0; sequence4 Homeostasis/S1; sequence5 Homeostasis/S2; sequence6 Homeostasis/S3. Capacity=8, next_sequence=7, dropped_count=0. Crucially, Homeostasis event old weights for S0/S1 are 0.61/0.45, proving it consumed the earlier Hebbian overlay.
+
+Restore-validity cross-check:
+- The graph is at step10, all four live SynapseIds remain S0..S3, and all final weights are finite and within [0,1.6].
+- STDP schema_version=2 is enabled and initialized with exactly S0..S3 in strict order, all trace steps10.
+- Hebbian last_processed_step=10. Homeostasis population [N4,N5] is strictly ascending/live; both count records are zero, processed_calls_in_window=0 and last_processed_step=10.
+- The six event sequences are contiguous 1..6; every event has finite unequal weights and a reason matching its rule. Each event's final new weight agrees with the graph; the Homeostasis S0/S1 old weights agree with the preceding Hebbian updates. Event-log suffix invariant: 0 + 6 = 7 - 1.
+
+### Exact compact JSON bytes
+
+Expected UTF-8 bytes from `serde_json::to_vec(PlasticityCoordinatorSnapshot)`, compact and without a trailing newline:
+
+```json
+{"schema_version":1,"mode":"combined","stdp":{"schema_version":2,"config":{"a_plus_na":0.0,"a_minus_na":0.0,"tau_pre_steps":1.0,"tau_post_steps":1.0,"w_min_na":0.0,"w_max_na":1.6},"enabled":true,"traces_initialized":true,"last_processed_step":10,"traces":[{"synapse_id":{"slot":0,"generation":1},"pre_trace":1.0,"post_trace":1.0,"last_trace_step":10},{"synapse_id":{"slot":1,"generation":1},"pre_trace":0.0,"post_trace":1.0,"last_trace_step":10},{"synapse_id":{"slot":2,"generation":1},"pre_trace":0.0,"post_trace":0.0,"last_trace_step":10},{"synapse_id":{"slot":3,"generation":1},"pre_trace":0.0,"post_trace":0.0,"last_trace_step":10}]},"hebbian":{"config":{"eta":0.1,"w_max_na":1.6},"enabled":true,"last_processed_step":10},"homeostasis":{"config":{"target_rate_per_step":0.2,"gain":1.0,"factor_min":0.5,"factor_max":1.5,"weight_min_na":0.0,"weight_max_na":1.6},"population":[{"slot":4,"generation":1},{"slot":5,"generation":1}],"spike_counts":[{"neuron_id":{"slot":4,"generation":1},"spike_count":0},{"neuron_id":{"slot":5,"generation":1},"spike_count":0}],"processed_calls_in_window":0,"last_processed_step":10},"event_log":{"capacity":8,"next_sequence":7,"dropped_count":0,"events":[{"sequence":1,"step":10,"rule":"Hebbian","synapse_id":{"slot":0,"generation":1},"old_weight_na":0.5,"new_weight_na":0.61,"reason":"HebbianCoActivityPotentiation"},{"sequence":2,"step":10,"rule":"Hebbian","synapse_id":{"slot":1,"generation":1},"old_weight_na":0.5,"new_weight_na":0.45,"reason":"HebbianPostOnlyDepression"},{"sequence":3,"step":10,"rule":"Homeostasis","synapse_id":{"slot":0,"generation":1},"old_weight_na":0.61,"new_weight_na":0.671,"reason":"HomeostasisBelowTargetPotentiation"},{"sequence":4,"step":10,"rule":"Homeostasis","synapse_id":{"slot":1,"generation":1},"old_weight_na":0.45,"new_weight_na":0.49500000000000005,"reason":"HomeostasisBelowTargetPotentiation"},{"sequence":5,"step":10,"rule":"Homeostasis","synapse_id":{"slot":2,"generation":1},"old_weight_na":0.5,"new_weight_na":0.6,"reason":"HomeostasisBelowTargetPotentiation"},{"sequence":6,"step":10,"rule":"Homeostasis","synapse_id":{"slot":3,"generation":1},"old_weight_na":0.5,"new_weight_na":0.6,"reason":"HomeostasisBelowTargetPotentiation"}]}}
+```
+
+The JSON stream is 2,216 bytes. The M06 family payload is 2,217 bytes: present tag `01` followed by the JSON stream. Family hash input is `NeuralCore\\0M07-DIGEST-v1\\0m06-plasticity\\0` followed by that payload.
+
+M06 family SHA-256: `5255aa387f4fb8355c220a547ea47dfb17396bf9aaed3a32ebf4fe4d272d858e`.
+
+This is a reviewer-computed state/serializer oracle, not captured Rust serializer output, an executable test, an accepted Golden or a frozen fixture. The implementation test must execute all ten calls with the exact schedule, assert the same-synapse overlay transitions and six-event order, compare all 2,216 serializer bytes, restore against the resulting step-10 graph and verify the M06 family digest. It does not provide a nine-family final digest. No Rust source/tests/Cargo/runtime changes.
