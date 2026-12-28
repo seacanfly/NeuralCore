@@ -341,3 +341,21 @@ Existing test coverage:
 - These do not assert the exact G6 [N3] post-only S0 transition, untouched S1/S2/S3, exact event reason and full 392-byte snapshot together. Add an implementation test only after the Planning Gate authorizes implementation; do not change Rust source/tests/Cargo/runtime during planning.
 
 PV-45 remains OPEN. ADR-024 remains PROPOSED / NOT ACCEPTED; SP-001..SP-144 remain PROVISIONAL / NOT FROZEN; Planning Gate remains BLOCKED.
+
+
+## 36. PV-45 §47 zero-amplitude STDP report-versus-commit correction
+
+**Disposition: documentation correction required and applied; semantic source cross-check PASS; exact executable G6 vector coverage OPEN.**
+
+A line-by-line review of `stdp.rs`, `graph/weight_overlay.rs`, and `coordinator.rs` found that the original §47 wording ("STDP emits no weight updates") was too broad:
+- On step 1 with spikes [N0,N3], STDP visits all four live synapses and initializes all traces. Because S0 and S3 each have at least one spiking endpoint, the STDP report contains two `StdpWeightUpdate` entries. With both amplitudes zero and default prior traces zero, each has old=0.5, delta=0.0, new=0.5.
+- S1 and S2 have no spiking endpoint and do not produce STDP update entries; their traces are still initialized to zero at step 1.
+- `SynapseWeightOverlay::set_weight` temporarily records S0/S3 at their original value. Its `updates()` filters entries where original == current, so no effective STDP graph batch is emitted. Coordinator event-draft generation independently skips STDP updates with equal old/new weights. Consequently there are no STDP events and no effective STDP weight changes.
+- Hebbian then reads the unchanged 0.5 weights and changes S0/S3 to 0.61. The overlay's final effective update batch contains those two changes; therefore `committed_weight_updates=2`. The event log contains only Hebbian events sequence 1 (S0) and 2 (S3).
+- Homeostasis records one call with N4/N5 counts zero; it does not evaluate its ten-call window.
+
+Restore validation remains consistent: initialized STDP requires an exact set match between trace IDs and live synapse IDs, strict trace ordering, finite nonnegative traces and trace step equal to last_processed_step. Hebbian and Homeostasis step/population invariants match the fixture. Event-log suffix arithmetic is 0+2=3-1.
+
+Existing HC-019 verifies omission of zero-delta STDP events; HC-013 verifies a generic three-rule chained update; HC-014 verifies multi-edge event ordering; HC-021 covers generic mid-window restore. None asserts the exact G6 [N0,N3] report's two zero-delta STDP entries together with four trace states, two Hebbian events, Homeostasis partial window and exact snapshot bytes. The fixture wording was corrected; its snapshot JSON (1,507 bytes), tagged M06 payload (1,508 bytes) and provisional family hash remain unchanged because the snapshot does not serialize the transient step report or overlay.
+
+No Rust source/tests/Cargo/runtime changes. This is a documentation correction and reviewer source cross-check only; no Rust serializer capture or exact G6 executable test was performed. PV-45 remains OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
