@@ -1398,7 +1398,7 @@ The following is the expected UTF-8 byte stream from `serde_json::to_vec(Plastic
 {"schema_version":1,"mode":"stdp_only","stdp":{"schema_version":2,"config":{"a_plus_na":0.0,"a_minus_na":0.0,"tau_pre_steps":1.0,"tau_post_steps":1.0,"w_min_na":0.0,"w_max_na":1.0},"enabled":true,"traces_initialized":false,"last_processed_step":null,"traces":[]},"hebbian":null,"homeostasis":null,"event_log":{"capacity":1,"next_sequence":1,"dropped_count":0,"events":[]}}
 ```
 
-The JSON stream is 372 bytes. The M06 family payload is 373 bytes: the one-byte present tag `01`, followed by those 372 JSON bytes. Its family hash input is exactly `NeuralCore\\0M07-DIGEST-v1\\0m06-plasticity\\0` followed by that 373-byte payload.
+The JSON stream is 372 bytes. The M06 family payload is 373 bytes: the one-byte present tag `01`, followed by those 372 JSON bytes. Its family hash input is exactly `NeuralCore\0M07-DIGEST-v1\0m06-plasticity\0` followed by that 373-byte payload.
 
 M06 family SHA-256: `e08a3b76ce0f072a8bc6be5ec82355198101c73d4d75c143542299f82dee9af5`.
 
