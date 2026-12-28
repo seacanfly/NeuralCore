@@ -1628,3 +1628,36 @@ The JSON stream is 706 bytes. The M06 family payload is 707 bytes: present tag `
 M06 family SHA-256: `64526902d02e48a71f0fb17c9a7b102eca9c283a4de4c22a031b3f705bf84808`.
 
 This is a reviewer-computed state/serializer oracle, not captured Rust serializer output, an executable test, an accepted Golden or a frozen fixture. The implementation test must execute the ten-step schedule, assert the single S2 depression and completed-window reset, compare all 706 serializer bytes, restore against the step-10 graph and verify the family digest. It does not provide a nine-family final digest. No Rust source/tests/Cargo/runtime changes.
+
+## 46. PV-45 G6 HebbianOnly post-only depression and committed-event snapshot oracle (provisional reviewer cross-check; not a frozen golden)
+
+Start from the exact G6 graph in §1. Call `drain_due(1)` once, leaving graph.current_step=1 and all four synapses at weight 0.5. Construct a HebbianOnly coordinator with STDP=None, Hebbian config `eta=0.1`, `w_max_na=1.6`, enabled=true, Homeostasis=None, and an initially empty LearningEventLog of capacity=3.
+
+Call coordinator.process_step once at step1 with the unique spike set [N3]. N3 is the only active target. Its incoming excitatory edge S0 is sourced by N0, which is inactive; therefore S0 is post-only and is depressed. The normalized calculation is:
+- old normalized weight = 0.5 / 1.6 = 0.3125;
+- updated normalized weight = 0.3125 + 0.1 * (0 - 0.3125) = 0.28125;
+- new weight = 1.6 * 0.28125 = 0.45.
+
+No other target is active, so S1, S2 and S3 remain at 0.5. The resulting coordinator snapshot has HebbianOnly mode, a present Hebbian snapshot with last_processed_step=Some(1), no STDP/Homeostasis snapshot, and one committed event: sequence1, step1, rule=Hebbian, synapse=S0, old_weight_na=0.5, new_weight_na=0.45, reason=HebbianPostOnlyDepression. Event-log metadata is capacity=3, next_sequence=2, dropped_count=0.
+
+Restore-validity cross-check:
+- Hebbian config values are finite, eta is in (0,1], and w_max_na is positive.
+- Hebbian last_processed_step=1 equals graph.current_step=1.
+- HebbianOnly requires exactly the Hebbian engine; STDP and Homeostasis are absent.
+- The event has finite unequal weights and a post-only depression reason matching the Hebbian rule; sequence1 is the contiguous suffix implied by dropped_count=0 and next_sequence=2.
+- S0 is live and its graph weight equals the event's new weight 0.45.
+
+### Exact compact JSON bytes
+
+Expected UTF-8 bytes from `serde_json::to_vec(PlasticityCoordinatorSnapshot)`, compact and without a trailing newline:
+
+```json
+{"schema_version":1,"mode":"hebbian_only","stdp":null,"hebbian":{"config":{"eta":0.1,"w_max_na":1.6},"enabled":true,"last_processed_step":1},"homeostasis":null,"event_log":{"capacity":3,"next_sequence":2,"dropped_count":0,"events":[{"sequence":1,"step":1,"rule":"Hebbian","synapse_id":{"slot":0,"generation":1},"old_weight_na":0.5,"new_weight_na":0.45,"reason":"HebbianPostOnlyDepression"}]}}
+```
+
+The JSON stream is 392 bytes. The M06 family payload is 393 bytes: present tag `01` followed by the JSON stream. Family hash input is `NeuralCore\\0M07-DIGEST-v1\\0m06-plasticity\\0` followed by that payload.
+
+M06 family SHA-256: `b052d13d508ac4f9bd15953e04eec86a8d5b03046282aabf38b0c26caa5f6b7d`.
+
+This is a reviewer-computed serializer/state oracle, not captured Rust serializer output, an executable test, an accepted Golden or a frozen fixture. The implementation test must execute the step-1 [N3] spike set, assert the S0 post-only depression and event reason/order, compare all 392 serializer bytes, restore against the resulting graph and verify the M06 family digest. It does not provide a nine-family final digest. No Rust source/tests/Cargo/runtime changes.
+
