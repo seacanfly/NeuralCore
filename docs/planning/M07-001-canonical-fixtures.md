@@ -1272,3 +1272,14 @@ This five-event vector covers the remaining five StructuralEventKind variants no
 - Family prefix: `NeuralCore\\0M07-DIGEST-v1\\0structural-audit\\0`. Provisional family SHA-256: `eb26b57f846c689f527c1bf844decb4a5119df80b713cf9fed5e0b5cb5d0c706`.
 
 This covers the remaining five event kinds with one representative valid reason each. It does not exhaust BudgetDenied's four reason alternatives, CycleDenied's two reason alternatives, every CandidateRejected reason, or invalid event-kind/Option combinations; those remain separate matrix validation responsibilities. These are reviewer-calculated digest inputs, not executed implementation tests or accepted golden outputs.
+
+
+## 34. PV-45 counters family zero-state and single-counter micro-oracles (provisional reviewer cross-check; not frozen goldens)
+
+The counters family is a fixed seven-u64 tuple in benchmark-spec §3 order: growth, prune, candidate_rejection, budget_denial, potentiation, depression, cancelled_event. There are no collection lengths, enum tags or optional fields.
+
+- Zero-state control: all seven counters are 0. Payload length=56 bytes; payload hex is 56 zero bytes. Provisional family SHA-256: `681da56f533b024fac83be28f76aa040e0f12b98fa6e59928bb4e3dff18b4086`.
+- Single-counter control: growth=1; prune=0; candidate_rejection=0; budget_denial=0; potentiation=0; depression=0; cancelled_event=0. Payload length=56 bytes; payload hex: `0100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000`. Complete hash-input hex: `4e657572616c436f7265004d30372d4449474553542d763100636f756e74657273000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000`. Provisional family SHA-256: `45571bd5a0c7f6fc0896e03f117a9e34cda1d37bc1ba60340db136453feacc51`.
+- Mutation control: changing only growth from 1 to 2 changes the first eight payload bytes to `0200000000000000`; the remaining 48 bytes stay zero. The family digest must therefore change. This guards the field order and ensures the counters family is not accidentally omitted from M07-FINAL-v1.
+
+These are direct encodings of the seven normative u64 fields and were recomputed with Python hashlib. They are provisional reviewer checks only, not accepted implementation output or executable tests. No Rust source/tests/Cargo/runtime changes.
