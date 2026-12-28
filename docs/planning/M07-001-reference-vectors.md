@@ -310,3 +310,7 @@ Canonical inputs and state oracles are in M07-001-canonical-fixtures.md §22:
 - SP-094: immediate post-growth snapshot before the next STDP call contains the new zero trace at last_processed_step and restores successfully.
 
 All eight are proposed documentary oracles, not executed tests; PV-45 remains open.
+
+## Exact PV-45 M06-present/absent serialization coverage
+
+Canonical-fixtures.md §38 is the consistent G6 initial-state M06-absent control (one-byte `00` family payload); §39 is the matching M06-present control (one-byte `01` tag plus a 372-byte compact STDP-only coordinator JSON snapshot). The §39 state is restore-valid against G6 at step 0, with STDP present but uninitialized, no Hebbian/Homeostasis engines and an empty valid event log. The provisional M06 family hash is `e08a3b76ce0f072a8bc6be5ec82355198101c73d4d75c143542299f82dee9af5`; the corresponding nine-family final digest is `dd17c111e8fbd6c32338da49d248af480ef5dbeed9757204fcf382721bb4a17a`. Both vectors are reviewer-computed only: §39's compact JSON bytes and digest still require an executable check using the pinned serde_json 1.0.157 serializer, a successful restore, and the accepted implementation. PV-45 remains OPEN; neither vector is a frozen Golden.
