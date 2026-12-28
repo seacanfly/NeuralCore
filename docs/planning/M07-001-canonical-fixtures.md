@@ -1471,3 +1471,33 @@ The eight non-M06 family digests are unchanged from §38.
 The final-digest input remains 439 bytes under benchmark-spec §3 ordering. Final SHA-256: `ff8f1fe5fbba3f1e4a3257d301e9ff92d0be7765116e8a1c89d15847afbde532`.
 
 This is a reviewer-computed cross-check from the current DTO schema and the explicit JSON byte stream, not captured Rust serializer output, an executable test, an accepted Golden or a frozen fixture. The first implementation test must compare the complete 823-byte serializer output, call PlasticityCoordinator::restore against the matching G6 graph, and independently verify all nine family digests and the final digest. No Rust source/tests/Cargo/runtime changes.
+
+
+## 41. PV-45 step-9 M06 Homeostasis active-window and retained-event family oracle (provisional reviewer cross-check; not a frozen golden)
+
+This standalone M06-family vector complements the fresh step-0 controls in §§38–40. Construct the G6 graph and advance it with `drain_due(1)..drain_due(9)`, leaving `current_step=9`; S2 is at weight 0.5 after a historical Homeostasis update from 0.4 to 0.5 at step 8. Restore a HomeostasisOnly coordinator with:
+
+- Coordinator: schema_version=1, mode=HomeostasisOnly; STDP=None; Hebbian=None; Homeostasis present.
+- Homeostasis config: target_rate_per_step=0.2, gain=1.0, factor_min=0.5, factor_max=1.5, weight_min_na=0.0, weight_max_na=1.6.
+- Population=[N4,N5]; spike counts=[(N4,3),(N5,0)]; processed_calls_in_window=9; last_processed_step=Some(9). This pins a non-empty, partially completed ten-call window.
+- Learning-event log: capacity=3, next_sequence=2, dropped_count=0; one retained event: sequence=1, step=8, rule=Homeostasis, synapse=S2, old_weight_na=0.4, new_weight_na=0.5, reason=HomeostasisBelowTargetPotentiation.
+
+Restore-validity cross-check:
+- Homeostasis config satisfies its finite/range/neutral-factor validation; population [N4,N5] is strictly ascending and graph-live; count records match population order and each count is no greater than the nine processed calls; a nonzero processed-call count has a present last step; step 8/9 is within the allowed restore boundary.
+- HomeostasisOnly requires exactly the Homeostasis engine. The other two engines are absent.
+- The retained event has finite unequal weights and a reason that matches its Homeostasis rule; event sequence 1 is the contiguous suffix implied by dropped_count=0 and next_sequence=2.
+- The event is historical; its old weight is not required to equal the current graph weight. The graph reflects the post-event weight 0.5.
+
+### Exact compact JSON bytes
+
+Expected UTF-8 bytes from `serde_json::to_vec(PlasticityCoordinatorSnapshot)`, compact and without a trailing newline. Note that LearningRule and LearningEventReason retain their default Rust variant spellings (not snake_case), while PlasticityMode uses snake_case.
+
+```json
+{"schema_version":1,"mode":"homeostasis_only","stdp":null,"hebbian":null,"homeostasis":{"config":{"target_rate_per_step":0.2,"gain":1.0,"factor_min":0.5,"factor_max":1.5,"weight_min_na":0.0,"weight_max_na":1.6},"population":[{"slot":4,"generation":1},{"slot":5,"generation":1}],"spike_counts":[{"neuron_id":{"slot":4,"generation":1},"spike_count":3},{"neuron_id":{"slot":5,"generation":1},"spike_count":0}],"processed_calls_in_window":9,"last_processed_step":9},"event_log":{"capacity":3,"next_sequence":2,"dropped_count":0,"events":[{"sequence":1,"step":8,"rule":"Homeostasis","synapse_id":{"slot":2,"generation":1},"old_weight_na":0.4,"new_weight_na":0.5,"reason":"HomeostasisBelowTargetPotentiation"}]}}
+```
+
+The JSON stream is 706 bytes. The M06 family payload is 707 bytes: present tag `01` followed by the JSON stream. Family hash input is `NeuralCore\0M07-DIGEST-v1\0m06-plasticity\0` followed by that payload.
+
+M06 family SHA-256: `0a1c4b0a2809c4f92bb4127873cadfb218fc468c37ebe2460a0b50be1ef30366`.
+
+This is a standalone reviewer-computed M06 family micro-oracle, not a nine-family final digest: the graph is at step 9 and the other eight M07 family payloads have not been recomputed for this state. It is not captured Rust serializer output, an executable test, an accepted Golden or a frozen fixture. The implementation test must compare all 706 serializer bytes, restore the coordinator against the step-9 graph, and verify the family digest. No Rust source/tests/Cargo/runtime changes.
