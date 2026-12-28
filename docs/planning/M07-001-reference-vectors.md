@@ -342,3 +342,7 @@ Canonical-fixtures.md §44 adds a G6 step-1 HebbianOnly coordinator call with sp
 ## Exact PV-45 HomeostasisOnly completed-window reset and depression coverage
 
 Canonical-fixtures.md §45 adds a ten-call G6 HomeostasisOnly execution: N4 spikes twice and N5 four times, producing one step-10 S2 depression (0.5→0.4), no S1 update, and a completed-window reset to zero calls/counts while last_processed_step remains 10. The compact coordinator JSON is 706 bytes; the tagged M06 family payload is 707 bytes. Provisional M06 family SHA-256: `64526902d02e48a71f0fb17c9a7b102eca9c283a4de4c22a031b3f705bf84808`. Reviewer-computed only; ten-step execution, serializer output and restore remain unexecuted. PV-45 remains OPEN.
+
+## Exact PV-45 HebbianOnly post-only depression snapshot coverage
+
+Canonical-fixtures.md §46 adds a G6 step-1 HebbianOnly call with spike set [N3]. S0 (N0→N3) is visited as an incoming edge to the active target while its source remains inactive, so it is depressed from 0.5 to 0.45 with reason HebbianPostOnlyDepression; S1/S2/S3 remain 0.5. The compact coordinator JSON is 392 bytes; the tagged M06 family payload is 393 bytes. Provisional M06 family SHA-256: `b052d13d508ac4f9bd15953e04eec86a8d5b03046282aabf38b0c26caa5f6b7d`. Reviewer-computed only; rule execution, serializer output and restore remain unexecuted. PV-45 remains OPEN.
