@@ -1555,3 +1555,39 @@ The JSON stream is 706 bytes. The M06 family payload is 707 bytes: present tag `
 M06 family SHA-256: `51f88c6da0bd9db50135c53035283948a15c1c5d1cde14033f43cd65fb2d441c`.
 
 This is a reviewer-computed serializer/restore-invariant cross-check, not captured Rust serializer output, an executable test, an accepted Golden or a frozen fixture. The implementation test must append the two drafts to a capacity-1 LearningEventLog, verify the first event is evicted and the snapshot contains only sequence2, compare all 706 serializer bytes, restore against the step-9 graph and verify the family digest. No Rust source/tests/Cargo/runtime changes.
+
+
+## 44. PV-45 G6 HebbianOnly processed-step and committed-event snapshot oracle (provisional reviewer cross-check; not a frozen golden)
+
+Start from the exact G6 graph in §1. Call `drain_due(1)` once, leaving graph.current_step=1 and all four synapses at weight 0.5. Construct a `PlasticityCoordinator` in `PlasticityMode::HebbianOnly` with:
+- STDP=None; Hebbian present with config `eta=0.1`, `w_max_na=1.6`, enabled=true; Homeostasis=None.
+- LearningEventLog capacity=3, initially empty (next_sequence=1, dropped_count=0).
+
+Call coordinator.process_step once at step1 with the unique spike set [N0,N3]. The only active postsynaptic targets are N0 and N3:
+- N0 receives S3 from active source N3; S3 is co-active and changes 0.5→0.61.
+- N3 receives S0 from active source N0; S0 is co-active and changes 0.5→0.61.
+- N4 and N5 are not in the spike set, so S1 and S2 are not visited as active-target incoming edges and remain 0.5.
+- The normalized update is `w_max * (old/w_max + eta * (1 - old/w_max))`; with old=0.5, w_max=1.6 and eta=0.1, the exact expected result is 0.61 for each changed edge.
+
+The resulting coordinator snapshot has HebbianOnly mode, a present memoryless Hebbian snapshot with last_processed_step=Some(1), no STDP/Homeostasis snapshot, and two committed events sorted by SynapseId: sequence1 S0 then sequence2 S3, both at step1 with rule=Hebbian, old_weight=0.5, new_weight=0.61 and reason=HebbianCoActivityPotentiation. Event-log metadata is capacity=3, next_sequence=3, dropped_count=0. Graph weights after the call are S0=0.61, S1=0.5, S2=0.5, S3=0.61.
+
+Restore-validity cross-check:
+- Hebbian config values are finite, eta is in (0,1], and w_max_na is positive.
+- Hebbian last_processed_step=1 equals graph.current_step=1, satisfying the restore boundary.
+- HebbianOnly requires exactly the Hebbian engine; STDP and Homeostasis are absent.
+- The two events have strictly increasing contiguous sequence numbers, valid finite unequal weights and reason variants matching the Hebbian rule. The event log suffix invariant is dropped_count + retained_count = 0 + 2 = next_sequence - 1.
+- The event SynapseIds are live G6 IDs, and event weights match the two committed graph weights.
+
+### Exact compact JSON bytes
+
+Expected UTF-8 bytes from `serde_json::to_vec(PlasticityCoordinatorSnapshot)`, compact and without a trailing newline:
+
+```json
+{"schema_version":1,"mode":"hebbian_only","stdp":null,"hebbian":{"config":{"eta":0.1,"w_max_na":1.6},"enabled":true,"last_processed_step":1},"homeostasis":null,"event_log":{"capacity":3,"next_sequence":3,"dropped_count":0,"events":[{"sequence":1,"step":1,"rule":"Hebbian","synapse_id":{"slot":0,"generation":1},"old_weight_na":0.5,"new_weight_na":0.61,"reason":"HebbianCoActivityPotentiation"},{"sequence":2,"step":1,"rule":"Hebbian","synapse_id":{"slot":3,"generation":1},"old_weight_na":0.5,"new_weight_na":0.61,"reason":"HebbianCoActivityPotentiation"}]}}
+```
+
+The JSON stream is 558 bytes. The M06 family payload is 559 bytes: present tag `01` followed by the JSON stream. Family hash input is `NeuralCore\\0M07-DIGEST-v1\\0m06-plasticity\\0` followed by that payload.
+
+M06 family SHA-256: `da99d069b142a5a153708616d61f14ed42d5447d4c73227ae984d2c720dc084c`.
+
+This is a reviewer-computed serializer/state oracle, not captured Rust serializer output, an executable test, an accepted Golden or a frozen fixture. The implementation test must run the exact step-1 spike set, assert the two weight updates and event order, compare all 558 serializer bytes, restore against the resulting graph and verify the M06 family digest. It does not provide a nine-family final digest. No Rust source/tests/Cargo/runtime changes.
