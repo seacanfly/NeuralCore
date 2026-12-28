@@ -1501,3 +1501,29 @@ The JSON stream is 706 bytes. The M06 family payload is 707 bytes: present tag `
 M06 family SHA-256: `0a1c4b0a2809c4f92bb4127873cadfb218fc468c37ebe2460a0b50be1ef30366`.
 
 This is a standalone reviewer-computed M06 family micro-oracle, not a nine-family final digest: the graph is at step 9 and the other eight M07 family payloads have not been recomputed for this state. It is not captured Rust serializer output, an executable test, an accepted Golden or a frozen fixture. The implementation test must compare all 706 serializer bytes, restore the coordinator against the step-9 graph, and verify the family digest. No Rust source/tests/Cargo/runtime changes.
+
+
+## 42. PV-45 G6 initialized STDP trace snapshot family oracle (provisional reviewer cross-check; not a frozen golden)
+
+This vector complements §39's valid but uninitialized STDP snapshot. Start from the exact G6 graph in §1 at current_step=0. Construct an STDP-only coordinator with config=(a_plus_na=0.0, a_minus_na=0.0, tau_pre_steps=1.0, tau_post_steps=1.0, w_min_na=0.0, w_max_na=1.0), enabled=true, and event-log capacity=3. Process STDP once at step 0 with the complete spike set [N0,N1,N2,N3,N4,N5]. Because every endpoint of every G6 synapse spikes, and both learning amplitudes are zero, each of S0..S3 receives pre_trace=1.0 and post_trace=1.0 while all graph weights remain 0.5.
+
+Restore-validity cross-check against the current source:
+- STDP schema_version=2 and the config passes StdpConfig::validate: all values are finite, amplitudes are nonnegative, time constants are positive, and the weight interval is ordered.
+- The enabled engine has traces_initialized=true and last_processed_step=Some(0); every trace has finite nonnegative values and last_trace_step=0.
+- The four trace IDs are exactly the four live G6 synapse IDs, in strict ascending SynapseId order. This satisfies the initialized-trace exact live-ID-set invariant; no missing, duplicate or stale trace is present.
+- Every G6 neuron is in the unique spike set, so each edge's pre and post trace increments by exactly 1 from zero at elapsed=0. The zero amplitudes produce zero weight delta; all four graph weights remain within [0,1].
+- StdpOnly mode requires STDP present and Hebbian/Homeostasis absent. The empty capacity-3 event log has next_sequence=1 and dropped_count=0.
+
+### Exact compact JSON bytes
+
+Expected UTF-8 bytes from `serde_json::to_vec(PlasticityCoordinatorSnapshot)`, compact and without a trailing newline:
+
+```json
+{"schema_version":1,"mode":"stdp_only","stdp":{"schema_version":2,"config":{"a_plus_na":0.0,"a_minus_na":0.0,"tau_pre_steps":1.0,"tau_post_steps":1.0,"w_min_na":0.0,"w_max_na":1.0},"enabled":true,"traces_initialized":true,"last_processed_step":0,"traces":[{"synapse_id":{"slot":0,"generation":1},"pre_trace":1.0,"post_trace":1.0,"last_trace_step":0},{"synapse_id":{"slot":1,"generation":1},"pre_trace":1.0,"post_trace":1.0,"last_trace_step":0},{"synapse_id":{"slot":2,"generation":1},"pre_trace":1.0,"post_trace":1.0,"last_trace_step":0},{"synapse_id":{"slot":3,"generation":1},"pre_trace":1.0,"post_trace":1.0,"last_trace_step":0}]},"hebbian":null,"homeostasis":null,"event_log":{"capacity":3,"next_sequence":1,"dropped_count":0,"events":[]}}
+```
+
+The JSON stream is 743 bytes. The M06 family payload is 744 bytes: present tag `01` followed by the JSON stream. Family hash input is `NeuralCore\\0M07-DIGEST-v1\\0m06-plasticity\\0` followed by that payload.
+
+M06 family SHA-256: `87559875201c04a496bc7b8007127fed24743d3fe1f0dcd33ebc67cabff3ac82`.
+
+This is a reviewer-computed serialization and state-reachability cross-check, not captured Rust serializer output, an executable test, an accepted Golden or a frozen fixture. The implementation test must execute the stated G6 step-0 spike set, compare all 743 serializer bytes, restore the coordinator against the same graph, and verify the family digest. It does not provide a nine-family final digest. No Rust source/tests/Cargo/runtime changes.
