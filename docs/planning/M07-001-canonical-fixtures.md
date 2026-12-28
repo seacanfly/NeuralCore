@@ -1661,3 +1661,38 @@ M06 family SHA-256: `b052d13d508ac4f9bd15953e04eec86a8d5b03046282aabf38b0c26caa5
 
 This is a reviewer-computed serializer/state oracle, not captured Rust serializer output, an executable test, an accepted Golden or a frozen fixture. The implementation test must execute the step-1 [N3] spike set, assert the S0 post-only depression and event reason/order, compare all 392 serializer bytes, restore against the resulting graph and verify the M06 family digest. It does not provide a nine-family final digest. No Rust source/tests/Cargo/runtime changes.
 
+
+## 47. PV-45 G6 Combined all-engine first-step trace, Hebbian commit and partial-window snapshot oracle (provisional reviewer cross-check; not a frozen golden)
+
+Start from the exact G6 graph in §1. Call `drain_due(1)` once, leaving graph.current_step=1 and all four synapses at weight 0.5. Construct a Combined coordinator with all three engines present and enabled:
+- STDP config: `a_plus_na=0.0`, `a_minus_na=0.0`, `tau_pre_steps=1.0`, `tau_post_steps=1.0`, `w_min_na=0.0`, `w_max_na=1.6`.
+- Hebbian config: `eta=0.1`, `w_max_na=1.6`.
+- Homeostasis config: `target_rate_per_step=0.2`, `gain=1.0`, `factor_min=0.5`, `factor_max=1.5`, `weight_min_na=0.0`, `weight_max_na=1.6`; population [N4,N5].
+- LearningEventLog capacity=3, initially empty.
+
+Call coordinator.process_step once at step1 with the unique spike set [N0,N3]. The coordinator processes STDP, then Hebbian, then Homeostasis against the shared overlay:
+- STDP is enabled with zero amplitudes. It emits no weight updates, but initializes traces for all four live synapses. S0 and S3 each have pre_trace=1.0 and post_trace=1.0 because both endpoints spike; S1 and S2 each have zero traces. Every trace has last_trace_step=1.
+- Hebbian sees the unchanged 0.5 weights (STDP made no updates). S0 and S3 are co-active and each changes 0.5→0.61. Their event drafts are ordered by SynapseId: S0 then S3.
+- Homeostasis records one processed call. Neither population neuron N4 nor N5 spikes, so both counts remain zero; no ten-call evaluation occurs and no Homeostasis event is emitted.
+- Final graph weights are S0=0.61, S1=0.5, S2=0.5, S3=0.61. The event log has capacity=3, next_sequence=3, dropped_count=0 and the two Hebbian events at step1.
+
+Restore-validity cross-check:
+- Combined mode requires all three engines and enforces the shared [0,1.6] weight interval. The three configs use compatible bounds; every G6 edge starts at 0.5.
+- STDP schema_version=2 is enabled and initialized, last_processed_step=Some(1), with exactly the four live synapse IDs in strict order and finite nonnegative traces all stamped at step1.
+- Hebbian last_processed_step=1 equals graph.current_step=1. Homeostasis population [N4,N5] is strictly ascending/live; its exact count records are zero, processed_calls_in_window=1 and last_processed_step=1.
+- The two retained events have contiguous sequences 1,2; both are finite unequal Hebbian co-activity transitions whose new weights match the committed graph. Event-log suffix invariant: 0 + 2 = 3 - 1.
+
+### Exact compact JSON bytes
+
+Expected UTF-8 bytes from `serde_json::to_vec(PlasticityCoordinatorSnapshot)`, compact and without a trailing newline:
+
+```json
+{"schema_version":1,"mode":"combined","stdp":{"schema_version":2,"config":{"a_plus_na":0.0,"a_minus_na":0.0,"tau_pre_steps":1.0,"tau_post_steps":1.0,"w_min_na":0.0,"w_max_na":1.6},"enabled":true,"traces_initialized":true,"last_processed_step":1,"traces":[{"synapse_id":{"slot":0,"generation":1},"pre_trace":1.0,"post_trace":1.0,"last_trace_step":1},{"synapse_id":{"slot":1,"generation":1},"pre_trace":0.0,"post_trace":0.0,"last_trace_step":1},{"synapse_id":{"slot":2,"generation":1},"pre_trace":0.0,"post_trace":0.0,"last_trace_step":1},{"synapse_id":{"slot":3,"generation":1},"pre_trace":1.0,"post_trace":1.0,"last_trace_step":1}]},"hebbian":{"config":{"eta":0.1,"w_max_na":1.6},"enabled":true,"last_processed_step":1},"homeostasis":{"config":{"target_rate_per_step":0.2,"gain":1.0,"factor_min":0.5,"factor_max":1.5,"weight_min_na":0.0,"weight_max_na":1.6},"population":[{"slot":4,"generation":1},{"slot":5,"generation":1}],"spike_counts":[{"neuron_id":{"slot":4,"generation":1},"spike_count":0},{"neuron_id":{"slot":5,"generation":1},"spike_count":0}],"processed_calls_in_window":1,"last_processed_step":1},"event_log":{"capacity":3,"next_sequence":3,"dropped_count":0,"events":[{"sequence":1,"step":1,"rule":"Hebbian","synapse_id":{"slot":0,"generation":1},"old_weight_na":0.5,"new_weight_na":0.61,"reason":"HebbianCoActivityPotentiation"},{"sequence":2,"step":1,"rule":"Hebbian","synapse_id":{"slot":3,"generation":1},"old_weight_na":0.5,"new_weight_na":0.61,"reason":"HebbianCoActivityPotentiation"}]}}
+```
+
+The JSON stream is 1,507 bytes. The M06 family payload is 1,508 bytes: present tag `01` followed by the JSON stream. Family hash input is `NeuralCore\\0M07-DIGEST-v1\\0m06-plasticity\\0` followed by that payload.
+
+M06 family SHA-256: `e35009229acb3634e2ba39b2c2e67821aeef5987380772d6a9f86ee356ce515b`.
+
+This is a reviewer-computed state/serializer oracle, not captured Rust serializer output, an executable test, an accepted Golden or a frozen fixture. The implementation test must execute the exact step-1 [N0,N3] spike set through all three enabled engines, assert STDP trace initialization, Hebbian graph/event updates, Homeostasis partial-window state, compare all 1,507 serializer bytes, restore against the resulting step-1 graph and verify the family digest. It does not provide a nine-family final digest. No Rust source/tests/Cargo/runtime changes.
+
