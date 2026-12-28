@@ -276,3 +276,17 @@ Found a real SP snapshot restore oracle mismatch: S3's step10 accepted Retention
 
 Found that the non-empty v4 snapshot fixture described only “one cooldown pair with a future expiry”, leaving both key and expiry unspecified. Corrected it to N1→N5 with expires_at_step20 at graph step10. Both endpoints are live and the directed pair is not a baseline edge, so the fixture is valid and deterministic. No restore/digest test executed; documentation-only. PV-45 OPEN; Planning Gate BLOCKED.
 
+
+
+## 32. PV-45 §48 Combined step-10 overlay oracle source cross-check — 2026-12-29
+
+Re-read the exact PR-head implementations in `src/plasticity/coordinator.rs`, `src/plasticity/stdp.rs`, `src/plasticity/hebbian.rs`, `src/plasticity/homeostasis.rs` and `src/plasticity/event_log.rs`, plus the existing `tests/plasticity_coordinator.rs` composition test HC-013.
+
+- The G6 fixture's directed edges are S0=N0→N3, S1=N1→N4, S2=N2→N5 and S3=N3→N0. The §48 Homeostasis population [N3,N4] and final spike set [N0,N3,N4] therefore target exactly S0/S1 for Homeostasis, while Hebbian also updates S0/S1/S3.
+- Coordinator source stages three engine clones and calls STDP, Hebbian, then Homeostasis against one shared `SynapseWeightOverlay`. Hebbian reads the overlay and applies `w' = w_max * (w/w_max + eta*(activity - w/w_max))`; for w=0.5,w_max=1.6,eta=0.1 this gives 0.61 for co-activity and 0.45 for post-only. Homeostasis computes `factor = clamp(1 + gain*(target_rate-rate))`; each target has one spike in ten calls, so factor=1.1. It enumerates incoming edges through the same overlay, producing S0 0.61→0.671 and S1 0.45→0.49500000000000005. S3 is Hebbian co-active but is not incoming to either Homeostasis target, so it remains0.61. S2 is not incoming to either target and remains0.5.
+- STDP scans all live synapses in sorted identity order; at step10 the trace values in §48 follow the final spikes and prior empty calls. With both amplitudes zero it emits no weight delta, but initializes/advances all four traces.
+- EventLog `append_batch` explicitly sorts by (rule,SynapseId), validates every event and assigns contiguous sequence numbers. The five events in §48 therefore sort Hebbian S0/S1/S3 then Homeostasis S0/S1. The completed Homeostasis call resets counts/calls to zero and preserves last_processed_step=10.
+- The §48 compact JSON block was re-read from the exact PR head. Independent byte/hash recomputation confirmed 2,037 ASCII/UTF-8 bytes, 2,038 bytes with M06-present tag, and SHA-256 `ff09474d0bfb5f1059a909fbe83572766adc3d739932ca3177d6f0e77bcc377e` over the documented family domain prefix plus tagged payload. This verifies the document's own byte-count/hash arithmetic only; it does not establish that Rust `serde_json::to_vec` emits these exact bytes.
+- Existing HC-013 tests the general three-rule chain on one synapse, but does not cover this G6 topology, the ten-call window boundary, the exact five-event order or the §48 snapshot bytes. No new executable test was added or run.
+
+This is a bounded same-model source/document cross-check, not an independent verifier or implementation-backed golden. PV-45 remains OPEN pending complete vector-by-vector independent review and executable M07 tests; PV-47/PV-50 remain OPEN pending actual v4 DTO/allocation layout and preflight tests. ADR-024 remains PROPOSED / NOT ACCEPTED; SP-001..SP-144 remain PROVISIONAL / NOT FROZEN; Planning Gate remains BLOCKED. No Rust source/tests/Cargo/runtime changes.
