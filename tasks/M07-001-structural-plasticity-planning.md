@@ -1258,3 +1258,10 @@ Design only. No recorder implementation, Rust source/tests/Cargo/runtime changes
 
 
 Recorder accounting clarification: audit §64.7 separates the independently measured pre-existing owner baseline from allocations first observed inside the scope. Unmatched pre-scope frees/reallocations do not reduce the captured ledger; baseline owners must remain alive through scope close unless explicitly instrumented. The recorder does not claim to detect arbitrary double frees.
+
+
+## 2026-12-30 — PV-47 collection fixture matrix and B-tree bound criteria
+
+Planning audit §65 now defines the concrete per-family B-tree fixture matrix and separates stable checkpoint node count from transient mutation-peak node count. It requires exact production collection types, deterministic key-order histories, continuous allocator event capture, pinned Rust standard-library source evidence for split/deletion transients, node Layout histograms, teardown reconciliation, and independently matching Ubuntu/Windows policy charges. A history suite is explicitly regression evidence rather than a proof of every possible mutation sequence.
+
+Planning only: no recorder implementation, tests, benchmarks, measurements or Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
