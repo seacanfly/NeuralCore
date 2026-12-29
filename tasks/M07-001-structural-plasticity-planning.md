@@ -1224,3 +1224,10 @@ Found SP snapshot fixture S3 had `predictive_utility=65,536` at observed_step10 
 
 SP snapshot fixture previously specified only an unspecified cooldown pair/future expiry. Pinned exact entry N1→N5, expiry20 at graph step10; endpoints are live and pair is not a baseline edge. Deterministic restore/digest input now fixed. Documentation-only; no restore test run; PV-45 OPEN.
 
+
+
+## 2026-12-29 — PV-47/PV-50 source conformance checkpoint
+
+Read-only review of current-main persistence, graph and plasticity restore source is recorded in `docs/verification/M07-001-planning-audit.md` §60. Confirmed the aggregate working-set limit is not present in SnapshotLimits; the encoder retains payload and envelope buffers; some family limits occur after graph DTO cloning; current migration/Store lifetimes do not meet the proposed aggregate model; and graph/allocator/STDP/Homeostasis restore paths contain the documented temporary collections. Store path metadata checks are not bound to the subsequently opened file handle.
+
+This is source conformance evidence only, not allocator measurement or a second independent verifier. PV-47/PV-50 remain OPEN. No Rust source/tests/Cargo/runtime changes; no tests or benchmarks executed. ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
