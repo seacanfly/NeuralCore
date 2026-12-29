@@ -489,3 +489,30 @@ The first index draft used “not in NFR-008” too close to a digest N/A conclu
 - Digest bytes/lengths/hashes and implementation capture: OPEN.
 - No executable M07 tests or Rust changes; no tests/benchmarks executed.
 - PV-45 remains OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 42. PV-45 semantic fixture review — SP-019..SP-036 — 2026-12-29
+
+**Result: exact scenario/action/state coverage reviewed for this slice; no discrepancy found; literal digest outputs remain OPEN.** Compared the reference-vector rows SP-019..SP-036 with canonical-fixtures §§14–15 and ADR-024 §§17.1–17.2 plus the retention/pruning rules.
+
+### SP-019..SP-026 — fixed-population and topology budgets
+
+- SP-019 correctly separates the fixed live-neuron ceiling from synapse growth: G6 is valid at six neurons and regional ceilings A=3/B=3, and the N0→N5 candidate can create SynapseId(slot=4,generation=1) without allocating or renumbering a neuron.
+- SP-020's complete unique RegionMap deliberately assigns four live neurons to A against the A=3 ceiling; InvalidConfig is expected before graph binding. Its balanced A={N0,N1,N2}/B={N3,N4,N5} control is valid.
+- SP-021..023 each isolate one projected cap (source out-degree, target in-degree, global synapse count). The existing G6 edge S0/S2 establishes the relevant endpoint degree; the existing four synapses establish the exact global-cap boundary. Their BudgetDenied outcomes preserve the qualified candidate/evidence/proposal, do not allocate an ID or change graph revisions, increment budget_denial_count only, and retry at a later boundary without resubmission, matching ADR-024 §17.1.
+- SP-024 correctly charges a same-region A→A edge once; SP-025 correctly charges cross-region A→B once to each distinct endpoint region. Both use the baseline four cross-region edges and the correct post-admission degree/quota counts.
+- SP-026's revision sequence is internally consistent: G6 begins at mutation/topology 10/10; drain_due(1) and drain_due(2) advance mutation revision to 11 then 12 while topology remains 10; the single atomic prune+grow graph batch advances mutation revision once more to 13 and topology revision to 11. Removing S0 frees the slot for generation-2 reuse; projected final global/regional/degree budgets pass, and the batch contains two topology operations within max_batch_operations=4. No transient add-before-remove budget state is admitted.
+
+### SP-027..SP-036 — retention, protection, cooldown and prune ordering
+
+- SP-027..030 correctly exercise the hysteresis boundaries: below-prune increments; exactly keep-threshold resets; the first low window is grace; the second permits pruning only when observed age also meets min_age_steps. SP-030's 251-step minimum blocks at age 250 and permits the third low observation at age 300.
+- SP-031 matches explicit-protection semantics: accepted protected=true blocks pruning, missing evidence preserves it, and only a later accepted protected=false clears it.
+- SP-032 matches the inclusive positive-predictive-feedback protection interval: step 100 sets last_positive_feedback_step; neutral evidence preserves it; step 250 remains protected; with evaluation_window_steps=1, step 601 is a valid boundary and 501 elapsed steps ends the 500-step inclusive window. The low-window counter can continue accumulating while protected, so the third low observation at 601 permits pruning.
+- SP-033 matches ADR-024 §17.2: cooldown blocks the pair for [prune_step, expiry), a qualifying candidate at step 300 is terminally rejected and removed without ID allocation/revision change, step 349 remains blocked, and a fresh candidate at expiry step 350 can reuse slot 0 at generation 2.
+- SP-034's equal score and last-use values resolve by ascending SynapseId; the two-prune cap and four-operation batch ceiling are respected. SP-035 defers the remaining eligible edges without resetting their low-window counts and enforces one prune per boundary. SP-036 correctly treats missing RetentionEvidence as no observation: seeded keep-threshold scores/counts/provenance remain unchanged and inactivity alone cannot prune.
+
+### Digest and evidence disposition
+
+- Formation evidence and retention records have engine-computed record digests; formation decisions/creation use the sorted evidence-set digest; pruning uses the last accepted retention-record digest and provenance. The fixture sections identify these obligations, but literal per-record/per-set digest bytes, lengths and SHA-256 values are not pinned here and remain PV-45 work.
+- The normalized traceability index's fixture-section digest signal must not be read as proof that every row has a complete literal hash. NFR-008 replay scope remains a separate classification.
+- SP-019..SP-036 scenario/action/state review is COMPLETE at documentary level. No discrepancy found in this slice. No Rust source/tests/Cargo/runtime changes; no tests or benchmarks executed. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
