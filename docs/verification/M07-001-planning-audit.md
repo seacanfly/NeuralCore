@@ -1212,3 +1212,64 @@ The `h + 2` insertion bound must not be applied automatically to `append`, `spli
 The source review also does not establish target-specific Layout byte sizes, allocator rounding, Vec payload allocations, production phase overlap, M07 v4 collections, or the aggregate 1 GiB budget. It supplies a pinned-source-derived node-count bound for one insertion path and a no-node-allocation expectation for ordinary removal; PV-47 remains OPEN pending exact call-path coverage, recorder traces and cross-target artifacts.
 
 No Rust source/tests/Cargo/runtime changes, recorder implementation, tests, benchmarks or allocation measurements were made or run. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Same-model source review only; no independent-verifier claim.
+
+
+## 67. PV-47 NeuralCore B-tree call-path inventory and FromIterator bulk-builder review — 2026-12-30
+
+This section connects the pinned §66 standard-library proof to actual NeuralCore construction sites. It also resolves the specific `FromIterator` exclusion in §66.3 for the current source paths; other specialized APIs remain excluded until separately reviewed.
+
+### 67.1 Current production call sites
+
+Reviewed current branch source at the following files/revisions:
+
+- `src/graph/sparse.rs` (blob `7779159baebb9fcb584fa1935909233656673736`), lines 200-312:
+  - graph restore builds neuron, outgoing-adjacency, incoming-adjacency, synapse, edge-index and pending-delivery B-tree maps using `new`, `insert`, and `entry(...).or_default()`;
+  - outgoing/incoming nested BTreeSets use individual `insert`;
+  - pending event-ID BTreeSet uses individual `insert`;
+  - pending event map uses `entry(delivery_step).or_default().push(...)`; its Vec bucket is a separate payload family.
+- `src/graph/ids.rs` (blob `ce041e2d3d68c35a22ba80b4c489b6a9382ccb51`), lines 85-153:
+  - allocator free-list validation BTreeSet is populated by individual `insert`;
+  - the runtime slot Vec is separately built by Vec `collect`, not a B-tree family.
+- `src/plasticity/stdp.rs` (blob `b2b04b20ceb311dd91b1d7b7a1e805365a3b44a8`), lines 421-453:
+  - restored trace BTreeMap uses individual `insert`;
+  - `live_ids` and `snapshot_ids` BTreeSets use `FromIterator` via `collect`;
+  - `graph.all_synapses()` materializes a Vec while `live_ids` is constructed; the FromIterator input Vec and resulting B-tree nodes are additional distinct live families.
+- `src/plasticity/homeostasis.rs` (blob `419bc46cab1ab51f6e91c5d73223d9a807c97a83`):
+  - constructor `spike_counts` BTreeMap uses `FromIterator` at line 265;
+  - restore `spike_counts` BTreeMap uses individual `insert` at lines 342-352;
+  - population and snapshot count vectors remain separate owners during restore/construction.
+
+No call site in this inventory uses BTreeMap/BTreeSet `append`, `split_off`, cursor insertion, or `retain`/ `extract_if` to build these restore-side collections. Runtime graph mutation and other call sites outside these restore constructors still require a separate complete call-site audit before a repository-wide claim.
+
+### 67.2 Pinned FromIterator and bulk-build path
+
+At Rust commit `20ddd01716a87c0fcf06ae4752d85a4abc15bcdf`:
+
+- `map.rs` lines 2548-2562: BTreeMap `FromIterator` first collects input pairs into a Vec, stable-sorts by key, then calls `bulk_build_from_sorted_iter`.
+- `set.rs` lines 1469-1490: BTreeSet `FromIterator` first collects values into a Vec, sorts, then calls `from_sorted_iter`, which delegates to BTreeMap's sorted bulk builder.
+- `map.rs` lines 1708-1718: sorted bulk builder creates a root and calls `Root::bulk_push`.
+- `append.rs` lines 1-55: `bulk_push` fills the rightmost leaf; when full it ascends to a parent with room, or grows the root, then creates the right subtree using one leaf root plus one internal level per subtree height. It finally calls `fix_right_border_of_plentiful`.
+- `fix.rs` lines 95-115: the final right-border repair uses stealing/moving entries, not node allocation or deallocation.
+
+For a `bulk_push` insertion with current root height h, if an ancestor has room, the new right subtree allocates at most h nodes. If the full path reaches the root, root growth allocates one new root and the right subtree allocates at most h+1 nodes. Thus the same conditional per-item node-allocation ceiling `h + 2` applies to this pinned sorted bulk-push path. All nodes allocated by the bulk-push path become part of the resulting tree; the reviewed final right-border repair steals entries and does not free or allocate nodes. The B-tree node live count is therefore monotonic through this builder and its peak is the completed tree's node count, bounded by the final entry count N.
+
+Important additional overlap: both BTreeMap and BTreeSet FromIterator hold their collected/sorted input Vec while the sorted bulk builder consumes it. That input Vec is not part of the B-tree node charge; it is a separate simultaneously live buffer family and must be captured in PV-47/PV-50 phase accounting. In the STDP and Homeostasis call sites above, it may overlap with the already-live graph synapse Vec or snapshot population/count vectors.
+
+The pinned BTreeMap/BTreeSet `Extend` implementations instead call `self.insert` for each incoming item; those paths are covered by the single-key insertion analysis in §66, but the entire Extend operation must still be measured as a sequence, not assigned only one h+2 allowance.
+
+### 67.3 Revised source-derived node-count conclusions
+
+For the specifically reviewed ordinary single-key insert, sorted FromIterator bulk-build, and ordinary removal/repair paths:
+
+- insert and bulk-build allocate nodes that become part of the resulting tree and do not deallocate B-tree nodes during the reviewed operation; node live count is monotonic, so its peak is the final node count, no greater than the final entry count N;
+- one individual vacant insertion or one bulk-push overflow allocates no more than h+2 B-tree nodes at pre-operation root height h;
+- ordinary removal/repair allocates no B-tree nodes; merges and root shrink deallocate, while stealing only moves entries, so node live count is nonincreasing and peak is no greater than the pre-removal node count, itself no greater than pre-removal entry count N;
+- these node-count bounds do not include the separate FromIterator Vec, DTO Vecs, nested payload buffers, or non-B-tree allocations.
+
+These are source-derived structural bounds for the listed paths, not measured byte charges. Recorder evidence must confirm event counts, exact Layout families, actual live-node high-water and buffer overlap on both supported targets.
+
+### 67.4 Remaining exclusions and disposition
+
+Still not covered by this proof: BTreeMap/BTreeSet `append`, `split_off`, specialized cursor insertion/removal, arbitrary bulk APIs not listed above, future M07 v4 collection types, custom allocator behavior outside the current Global/System configuration, and runtime call sites not in the listed restore constructors. Each must either be shown unreachable in the measured scope or receive its own pinned-source path proof and fixture.
+
+No Rust source/tests/Cargo/runtime changes, recorder implementation, tests, benchmarks or allocation measurements were made or run. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Same-model source review only; no independent-verifier claim.
