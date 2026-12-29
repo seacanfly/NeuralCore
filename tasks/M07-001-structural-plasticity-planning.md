@@ -1302,3 +1302,10 @@ Planning audit §70 records the current-branch scan of all 63 Rust source files 
 The audit identifies missing hard cardinality caps for caller-controlled activation budgets/seeds/region assignments, touched-synapse overlays, and migration registry entry/string sizes. The 10,000,000 restored-LIF model cap and 512 MiB snapshot payload ceiling are explicit decode-side bounds, not generic runtime graph limits. No specialized append/split_off/cursor or BTreeSet retain production path was found in the scanned tree.
 
 Source inventory only; no finite memory-bound proof, recorder, tests, benchmarks, measurements or Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 2026-12-30 — PV-47 cardinality-derived B-tree height ceilings
+
+Planning audit §71 derives checked-integer maximum B-tree heights from pinned B=6 occupancy and source-backed cardinality ceilings: height 8 for 10M-entry families, height 9 for 100M-entry families, and theoretical height 11 for the u32 allocator free-list domain. The source-derived single-insert node-count ceilings are respectively 10, 11 and 13. These are node counts, not Layout bytes or measured peaks.
+
+Activation continuation/region maps, weight overlays and migration registries still lack finite module-local admission ceilings. The section also flags the terminal u32 allocator slot versus snapshot length guard discrepancy for a separate invariant decision. Source-derived mathematics only; no recorder, tests, benchmarks, measurements or Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
