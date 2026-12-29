@@ -891,3 +891,64 @@ No Rust source/tests/Cargo/runtime changes; no M07 tests or benchmarks executed.
 - Existing bounded payload/per-array checks and bounded slot reads are useful controls but must not be represented as satisfying the aggregate contract.
 - No source, test, Cargo or runtime files changed. No tests or benchmarks executed. This is same-model read-only review, not an independent second-verifier result.
 - ADR-024 remains PROPOSED / NOT ACCEPTED; SP-001..SP-144 remain PROVISIONAL / NOT FROZEN; PV-45/PV-47/PV-50 remain OPEN; Planning Gate remains BLOCKED.
+
+
+## 61. PV-47 type-level allocation inventory and measurement boundary — 2026-12-29
+
+This section advances the source audit from container names to concrete DTO/runtime element types. It deliberately separates wire-field payload widths from Rust `Layout`: field-width sums are not accepted allocation charges because struct padding, enum representation, allocator rounding, Vec capacity and B-tree node layout are target/toolchain dependent.
+
+### Source revisions examined
+
+- `src/graph/snapshot.rs` — `8cdada99f57985978350f0032b521d040e3c2c83`
+- `src/graph/ids.rs` — `ce041e2d3d68c35a22ba80b4c489b6a9382ccb51`
+- `src/graph/sparse.rs` — `7779159baebb9fcb584fa1935909233656673736`
+- `src/plasticity/stdp.rs` — `b2b04b20ceb311dd91b1d7b7a1e805365a3b44a8`
+- `src/plasticity/homeostasis.rs` — `419bc46cab1ab51f6e91c5d73223d9a807c97a83`
+- `src/persistence/snapshot.rs` — `ddff6fe071c2b82571b336d71a49d03fafe354a3`
+
+### DTO element inventory
+
+| DTO collection | Concrete element type | Declared fields / raw scalar payload | What still must be measured |
+|---|---|---|---|
+| Graph neurons | `NeuronSnapshot` | `IdSnapshot {u32,u32}` + `Option<u64>` | `Layout::array::<NeuronSnapshot>` on both targets; Vec actual capacity |
+| Graph synapses | `SynapseSnapshot` | 3 × `IdSnapshot`; `SnapshotPolarity`; `f64`; `u32` | enum/struct padding and array Layout |
+| Pending events | `PendingEventSnapshot` | `u64`; 3 × `IdSnapshot`; 2 × `u64`; `f64` | array Layout and grouped runtime bucket Layout |
+| Allocator slots | `SlotSnapshot` | `u32` + 2 × `bool` | padding, array Layout and Vec capacity |
+| Allocator free list | `u32` | one `u32` per slot index | actual capacity; free-list clone/restore overlap |
+| Allocator runtime slots | private `SlotState` | `u32` + 2 × `bool` | target Layout and slots Vec capacity |
+| STDP traces | `StdpTraceSnapshot` | `SynapseId`; 2 × `f64`; `SimStep` | wrapper Layout and BTreeMap node Layout |
+| Homeostasis population | `NeuronId` | generation-safe ID | concrete wrapper Layout and Vec capacity |
+| Homeostasis spike counts | `HomeostasisSpikeCountSnapshot` | `NeuronId` + `u32` | DTO Layout, BTreeMap key/value node Layout, Vec overlap |
+| LIF/neuron models | `LifNeuronSnapshot` / `NeuronModelSnapshotV2` | IDs, two owned Strings, scalar parameter/state structs and enum | complete nested Layout; owned String capacity; per-schema DTO variants |
+| M07 v4 families | not present on current main | region map, two region budget maps, candidate/evidence, retention, cooldown, audit | cannot source-enumerate against implementation until v4 DTO/runtime types exist |
+
+The graph DTO definitions live in `src/graph/snapshot.rs`, not `src/graph/sparse.rs`; the latter imports and constructs them. This distinction is recorded to prevent future inventory from overlooking the dedicated snapshot module.
+
+### Runtime reconstruction and overlap inventory
+
+1. `SparseGraph::from_snapshot` consumes the DTO arrays while building neuron/synapse BTreeMaps, outgoing/incoming BTreeMaps of BTreeSets, edge-index BTreeMap, and pending-event delivery-step BTreeMap of Vec buckets. Pending-event ID validation also creates a BTreeSet. These are distinct node families; one generic “B-tree node” multiplier is not sufficient.
+2. Each allocator restore constructs a `BTreeSet<u32>` for free-list duplicate/membership validation while the decoded allocator `slots: Vec<SlotSnapshot>` and `free: Vec<u32>` are still live. The two allocator restores occur sequentially; the maximum one-set peak, not their sum, is the relevant overlap if source lifetime remains unchanged.
+3. STDP restore constructs its runtime `BTreeMap<SynapseId, TraceState>` from the decoded trace Vec, then builds `live_ids: BTreeSet<SynapseId>` from `graph.all_synapses()` (which itself materializes a cloned Vec<Synapse>) and `snapshot_ids: BTreeSet<SynapseId>`. The decoded trace DTO and runtime map remain relevant to the peak. A future borrowed graph ID iterator can remove the cloned Synapse Vec but must still be proven with an allocation sentinel.
+4. Homeostasis restore constructs `BTreeMap<NeuronId,u32>` from zipped population and spike-count DTO vectors, then moves the population Vec into runtime state. During insertion, both DTO vectors and the partially built BTreeMap coexist; after return the runtime population Vec and map coexist.
+5. `SlotAllocator::from_snapshot` consumes the DTO vectors only after validation; the free-list membership BTreeSet and DTO vectors overlap. The runtime `Vec<SlotState>` and `Vec<u32>` are then allocated/collected as the snapshot vectors are consumed; the exact move/collect behavior and capacity must be recorded, not assumed.
+
+### Required measurement protocol (not yet run)
+
+For each supported target (Ubuntu 24.04 and Windows 2025), the future accepted implementation must capture:
+
+- `size_of` and `align_of` for every DTO element and runtime row type above, plus every M07 v4 element type; use the exact compiler/toolchain pinned by the repository.
+- Actual `Vec::capacity()` and requested `Layout::array::<T>(capacity)` at each admission/serialization and restore boundary, including DTO spare slots, allocator vectors, STDP trace Vec, Homeostasis vectors, flat pending-event Vec and every grouped event bucket Vec.
+- Requested allocation Layout (size and alignment) for each B-tree node family: graph neuron/synapse/index maps; outgoing/incoming maps and adjacency sets; pending delivery-step map; pending event-ID set; allocator free-list sets; STDP trace map and ID sets; Homeostasis spike-count map; plus M07 nested maps/sets. Node count alone is not proof of node bytes.
+- String backing-buffer requested Layout/capacity for core instance name, model IDs and model versions, with escaped/unescaped JSON preflight cases. String descriptors are already included in their containing DTO/node Layout and must not be double-counted.
+- Peak overlap traces keyed by operation phase (encode DTO capture, decode preflight, typed DTO decode, graph restore, M06 restore, M07 restore, migration edge, slot A inspect, slot B inspect, selected-slot reread). The recorder must distinguish requested allocation from retained-live allocation and must not count freed allocations as live.
+- One-buffer output envelope capacity and the actual read-buffer Layout for SnapshotStore; the opened-handle metadata and bounded-read sentinel are separate correctness checks, not substitutes for allocation capture.
+
+### Static conclusions vs unproven quantities
+
+- Statically grounded: DTO field types and collection ownership; graph restore collection families; allocator free-list validation set; STDP cloned-synapse vector and two ID sets; Homeostasis DTO/map overlap; current schema ends at v3.
+- Not statically accepted: exact target-specific `Layout` values for aggregate rows; B-tree node byte upper bounds; allocator metadata/rounding; Vec/String spare-capacity upper bounds; peak live-allocation totals; M07 v4 DTO/runtime charges; the 1 GiB aggregate cap.
+- Do not substitute raw scalar field-width sums or generic 128/256/512 B per-row estimates for actual `Layout` evidence. If a fixed conservative row charge is retained, prove it dominates measured Layouts on both supported targets and every permitted toolchain.
+
+### Disposition
+
+PV-47 remains OPEN. This inventory makes the future measurement matrix concrete but does not provide allocator-recorder results, cross-platform Layout output or a conservative aggregate proof. No Rust source/tests/Cargo/runtime changes; no tests or benchmarks executed. Same-model source review only; no independent verifier claim. PV-45/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
