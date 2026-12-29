@@ -952,3 +952,16 @@ For each supported target (Ubuntu 24.04 and Windows 2025), the future accepted i
 ### Disposition
 
 PV-47 remains OPEN. This inventory makes the future measurement matrix concrete but does not provide allocator-recorder results, cross-platform Layout output or a conservative aggregate proof. No Rust source/tests/Cargo/runtime changes; no tests or benchmarks executed. Same-model source review only; no independent verifier claim. PV-45/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 62. PV-47 measurement environment pinned to repository CI — 2026-12-29
+
+The repository's authoritative toolchain and CI matrix were checked after §61:
+
+- `rust-toolchain.toml` at main `07bbb783deee9b78aea61edc4d75ed2e63342464`: Rust channel `1.100.1`, minimal profile, rustfmt and clippy.
+- `Cargo.toml` at main `b76a6146d6ee9ded2c34f8a9265783432d42681c`: edition 2024, `rust-version = "1.100"`; dependencies are lockfile-controlled in CI.
+- `.github/workflows/rust-ci.yml` at main `a71cd9aaaf6b6df2149834bb6f9493f3c57d2355`: CI explicitly verifies rustc 1.100.1 and exact hosts `x86_64-unknown-linux-gnu` on `ubuntu-24.04` and `x86_64-pc-windows-msvc` on `windows-2025`. It exports compiler/cargo version metadata and runs format, check, clippy, tests, docs, build, demos and benchmark smoke jobs.
+
+Therefore PV-47 Layout evidence must be captured on these exact two target/OS combinations with the pinned compiler, not inferred from a developer workstation or from CI pass/fail alone. CI success proves existing checks passed; it does not produce requested allocator Layout traces, per-type capacity observations or peak-live operation traces. The future recorder must report target triple, OS image, rustc verbose version, Cargo version, lockfile revision, type `size_of/align_of`, requested Layout size/alignment, Vec/String capacities and live-byte high-water marks, with a machine-readable artifact retained per target.
+
+No allocation recorder or new measurement harness was run or added in this checkpoint. No tests/benchmarks were run by this audit. PV-47 remains OPEN; the exact environment is now pinned but quantitative evidence is absent. PV-45/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
