@@ -1669,3 +1669,8 @@ Rechecked pinned Rust 1.100.1 `alloc::collections::btree` source: B=6, capacity 
 ## 2026-12-30 PV-47 pinned Rust B-tree occupancy source verification
 
 Independently checked the exact pinned Rust 1.100.1 B-tree implementation: B=6, node capacity 11, non-root minimum 5 keys, internal nodes have 12 child-pointer slots, and single-key insertion recursively splits full ancestors and creates a new root when needed. The minimum-key recurrence is now stated explicitly: non-root M(0)=5 and M(h)=5+6M(h−1)=6^(h+1)−1; root N_min(0)=1 and N_min(h)=1+2M(h−1)=2×6^h−1. This confirms the existing height and h+2 insertion-node ceilings, without supplying concrete per-type Layout or peak-allocation evidence. SNP-ALLOC-032 remains proposed/unexecuted; PV-47 remains open. No source/tests/Cargo/runtime changes.
+
+
+## 2026-12-30 PV-47 pending-bucket fixture reconciled with single spare-capacity term
+
+Cross-document verification found that canonical SNP-ALLOC-049 still described the superseded geometric-growth term `decoded_runtime_pending_bucket_vec_spare_bytes`, despite ADR-024 §19 and planning-audit §77 having removed it as a duplicate. Updated SNP-ALLOC-049 to require exact-size bucket construction, `capacity() == len()` across partition/order fixtures, zero `decoded_pending_vec_spare_bytes`, and distinct ownership/lifetime records for DTO Vecs, runtime buckets, B-tree nodes and the event-ID BTreeSet. Any alternative builder must pre-admit exact requested-Layout excess under the single authoritative term; no second growth term is allowed. Documentation-only; fixture remains proposed/unexecuted, and PV-47/PV-50/PV-45 remain open with the Planning Gate blocked.
