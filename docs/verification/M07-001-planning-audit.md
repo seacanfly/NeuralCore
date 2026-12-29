@@ -824,3 +824,32 @@ SP-143..SP-144 documentary review COMPLETE; no discrepancy found. No Rust source
 - Normalized traceability index rechecked at this head: 144 rows; 144 unique IDs; missing IDs0; duplicate IDs0; all seven row fields populated (empty field rows0). The NFR-008 digest/replay list remains a separate classification; the fixture-section digest signal is not proof that each vector has a literal hash.
 - **Still OPEN under PV-45:** implementation-generated exact record/set/family/final digest bytes and SHA-256 values, complete nine-family/M06-present executable capture, serializer/restore/replay tests and independent cross-platform Ubuntu/Windows byte equality. Reviewer-computed micro-oracles remain provisional and cannot be promoted to Golden without the accepted implementation and independent verification.
 - No Rust source/tests/Cargo/runtime changes; no M07 tests or benchmarks executed in this checkpoint. ADR-024 remains PROPOSED / NOT ACCEPTED; SP-001..SP-144 remain PROVISIONAL / NOT FROZEN; PV-45/PV-47/PV-50 remain OPEN; Planning Gate remains BLOCKED.
+
+
+## 59. PV-45 executable-evidence handoff after complete SP semantic review — 2026-12-29
+
+**Purpose: freeze the documentary review scope and make the remaining implementation evidence an auditable, finite handoff. This section does not accept ADR-024 or authorize implementation.**
+
+### Review work is no longer the critical path
+
+- SP-001..SP-144 scenario/action/state review and cross-reference disposition are complete (§§41–58). The normalized index has 144 unique, fully populated rows.
+- The remaining PV-45 gap is executable proof, not another prose pass over the same 144 scenarios. Re-review only when an implementation discrepancy, changed normative clause, or newly discovered contradiction provides a concrete trigger.
+- Reviewer-calculated bytes and SHA-256 values remain provisional. Existing CI success for documentation/spec validation does not convert them into implementation goldens.
+
+### Required evidence bundle when implementation is authorized
+
+1. **Canonical encoder capture:** for each digest-bearing record, set, family and final envelope, persist the exact preimage bytes (hex or binary artifact), byte length, domain/version label, and SHA-256. Include the source fixture/vector ID and exact serializer entry point. A hash without its exact byte preimage is insufficient evidence.
+2. **Nine-family envelope capture:** capture all nine M07 families in canonical family order, including the complete final digest preimage and digest. Capture both M06-absent and M06-present forms; M06 presence must be represented by the specified tagged payload distinction, not by omission or an inferred default.
+3. **Round-trip and replay:** serialize→restore→serialize equality for every snapshot family; deterministic replay must reproduce the same family bytes and final digest. Include malformed/truncated/noncanonical inputs and assert the specified error precedence without state mutation.
+4. **Permutation controls:** reorder semantically unordered inputs (evidence records, candidate insertion order, map construction order, and other explicitly canonicalized collections) and prove identical canonical bytes/digests. Preserve order where the normative contract makes order significant; do not normalize it away.
+5. **Independent platform capture:** Ubuntu and Windows jobs each generate artifacts from the same committed fixtures. Compare exact bytes and SHA-256 across platforms; both jobs must upload identifiable artifacts tied to the same commit. Merely passing the same test names is not byte-equality evidence.
+6. **Golden provenance:** only implementation-generated output from the accepted implementation may be proposed as Golden. A second independent verifier must recompute hashes from the captured bytes, and the reviewed artifact manifest must record implementation revision, toolchain, target, vector IDs, and verification result.
+
+### Coverage/acceptance accounting
+
+- Traceability ownership remains the seven-field SP matrix; it is the authoritative index for requirements, fixture anchors, test-module ownership, NFR-008 scope, fixture digest signals and scenario outcome.
+- The executable test inventory must add exact test identifiers beside the existing proposed module names; do not treat a module name or a documentation fixture as a test.
+- PV-45 can be proposed for closure only after every SP row has executable input/action/result/post-state/no-mutation assertions, all applicable digest-bearing vectors have exact implementation captures, all nine families and both M06 presence states are covered, restore/replay and malformed-input precedence pass, and independent Ubuntu/Windows bytes match.
+- SP-001..SP-144 remain PROVISIONAL until that evidence is reviewed. No implementation, test, benchmark or Golden promotion is implied by this handoff.
+
+No Rust source/tests/Cargo/runtime changes; no M07 tests or benchmarks executed. ADR-024 remains PROPOSED / NOT ACCEPTED; PV-45/PV-47/PV-50 remain OPEN; Planning Gate remains BLOCKED.
