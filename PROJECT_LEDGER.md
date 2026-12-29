@@ -1654,3 +1654,8 @@ Allocator free-list validation ceiling correction (planning audit §76): snapsho
 Exact head `b1d81ae59cc86b7531b735ca4ad37abccef5d57a` passed Documentation CI #52618332198 on Ubuntu/Windows and Rust CI #52618332204 on Windows 2025/Ubuntu 24.04. Rust quality steps (format, workspace compilation, Clippy, all-features Clippy, unit/integration tests, docs, target builds and smoke operations) completed successfully. Full M06-003 MB-001..009 benchmark matrix was SKIPPED and is not claimed as executed.
 
 Read-only recheck of planning audit §§66/71/73/76 found the B-tree structural ceilings internally consistent: 10M→height8/10-node insert bound; 1M→height7/9-node bound; 100M→height9/11-node bound; snapshot free-list validation u32::MAX→height11/13-node bound. These are conditional structural node counts, not byte or peak-memory evidence. No additional numeric discrepancy found; no source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 2026-12-30 PV-47 pending-bucket spare-capacity double-count correction
+
+ADR-024 §19 had two terms for the same restored per-delivery-step event-bucket Vec spare backing: `decoded_pending_vec_spare_bytes` and `decoded_runtime_pending_bucket_vec_spare_bytes`. The former already specifies exact-capacity bucket construction and a zero spare-byte result; the latter was a duplicate growth-bound charge. Removed the duplicate term from all aggregate formulas and clarified SNP-ALLOC-049 as an exact-capacity/zero-spare oracle. This is a documentation-only correction; PV-47/PV-50/PV-45 remain OPEN and the Planning Gate remains BLOCKED.
