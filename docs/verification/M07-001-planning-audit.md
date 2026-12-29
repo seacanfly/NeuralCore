@@ -685,3 +685,23 @@ SP-087..SP-094 documentary review COMPLETE; no discrepancy found. No Rust source
 - SP-102 correctly accepts inclusive finite +0.0/1.0 and delays1/1,000; rejects negative zero, negative, non-finite, out-of-range and delay0/1,001; active M06 bounds compare by exact f64 bit patterns, as does immutable proposal equality.
 
 SP-095..SP-102 documentary review COMPLETE; no discrepancy found. These are proposed, unexecuted acceptance oracles. No Rust source/tests/Cargo/runtime changes; no benchmarks executed. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+## 51. PV-45 semantic fixture review — SP-103..SP-110 — 2026-12-29
+
+**Result: fixed-point evidence arithmetic, decay/window/TTL, provider-scoped episode identity, retention math/cadence and sparse RegionMap replacement reviewed; no discrepancy found.** Compared canonical-fixtures §24, ADR-024 evidence deduplication and retention rules, and the earlier exact candidate/retention fixtures.
+
+### SP-103..SP-106 — evidence arithmetic and lifecycle
+
+- SP-103 uses signed truncation toward zero: +163,840,000/10,000=+16,384 and −163,845,000/10,000=−16,384; the full-confidence ±65,536 controls preserve sign. The separate primitive fixture avoids conflating score arithmetic with kind/sign validation.
+- SP-104 Q16.16 exponentiation is consistent: 0.5^3=0.125 (raw8,192), multiplied by input0.5 gives0.0625 (raw4,096). Exponent0..4 and the age99/100 window boundary match floor(age/decay_window_steps).
+- SP-105's inclusive active-window lower bound at step10/window5 is6; changing one record to step5 leaves only two active distinct episodes. TTL is independent: age8 remains; age9 expires before new evidence, with the old evidence-set digest.
+- SP-106 correctly distinguishes episode identity (provider_id,episode_id) from evidence deduplication key (source,target,provider_id,episode_id,kind). Same numeric episode7 from providers1 and2 counts twice; provider1 episode7 with two different kinds is two records but one distinct episode; identical full dedup key/payload is idempotent and a conflicting payload rejects atomically.
+
+### SP-107..SP-110 — retention score, partial evidence, cadence and RegionMap
+
+- SP-107 weighted subtotal is 32,768+8,192+16,384=57,344; penalty is16,384; final score40,960. Zero/full-positive/penalty-dominant controls exercise clamp endpoints without float arithmetic.
+- SP-108 correctly distinguishes caller-supplied evaluation slices from lifecycle coverage: partial or empty batches are valid and omitted synapses preserve every prior retention field; duplicate SynapseId rejects the complete submitted slice; engine construction and snapshot restore still require one retention entry per live synapse.
+- SP-109 cadence boundaries are exactly steps8,12,16,20,24,28 for a four-step window. Scores below prune increment, the inclusive middle band [16,384,32,768) preserves, and >=32,768 resets. Step7 is not an evaluation boundary; prune eligibility at step28 remains subject to age/protection/cooldown/budgets.
+- SP-110 checks sparse exact coverage by validating every unique BTreeMap key as live and requiring map length equal to live population; quota maps must have exactly the configured region keys. It correctly keeps wire duplicate/ordering validation separate from constructor maps. A valid explicit replacement is a separate safe-boundary operation with increasing policy_version, candidate/cooldown reset and retention reseeding; it does not imply that a topology-stale engine from SP-080 may be repaired in place.
+
+SP-103..SP-110 documentary review COMPLETE; no arithmetic/scenario discrepancy found. These are proposed, unexecuted acceptance oracles. No Rust source/tests/Cargo/runtime changes; no benchmarks executed. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
