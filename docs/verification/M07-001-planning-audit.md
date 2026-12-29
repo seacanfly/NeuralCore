@@ -1003,3 +1003,79 @@ This checkpoint translates the existing ADR-024 §19 formulas into a source-to-c
 ### Disposition
 
 The phase matrix makes the pre-admission boundary and simultaneous-live-set expectation explicit, but does not close any fixture. No allocation recorder, test or benchmark was run; no Rust source/tests/Cargo/runtime changes were made. PV-50 remains OPEN; PV-47 remains OPEN pending measured type-aware bounds; PV-45 remains OPEN. ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Same-model review only; no independent-verifier claim.
+
+
+## 64. PV-47 deterministic Rust allocation-recorder architecture — 2026-12-29
+
+This section defines the proposed recorder shape and its proof boundary. It is a design specification only: the recorder has not been implemented or run, and no allocation measurements are claimed.
+
+### 64.1 Recorder placement and isolation
+
+Use a dedicated Rust unit-test executable for the allocation census, with exactly one test-owned recording scope active at a time. The test executable declares one `#[global_allocator]` wrapper around `std::alloc::System`; do not add a second global allocator in library code or ordinary integration-test executables. Keep the recorder behind test-only compilation and do not expose a production API or change runtime allocation behavior.
+
+The wrapper must observe the actual `Layout { size, align }` passed to `alloc`, `alloc_zeroed`, `dealloc` and `realloc`. It delegates every operation to `System` with the original arguments and returns the original pointer/result unchanged. The recorder must not allocate, format, log, panic, acquire an allocating mutex, or call collection APIs from inside allocator callbacks.
+
+Proposed implementation constraints:
+
+- A `thread_local!` const-initialized `Cell` holds the active scope token and a recursion/bypass flag. Calls outside the designated scope go straight to `System` without recording. The callback sets the bypass flag before touching recorder state and restores it on every path.
+- Recorder metadata lives in a statically allocated, fixed-capacity table/ring; no `Vec`, `HashMap`, `String`, channel, tracing subscriber or heap-backed lock is permitted in callbacks. Table exhaustion is a hard test failure reported after the scope, never a silent dropped event.
+- Each captured allocation is associated with pointer, requested size, alignment and scope/family tag. A fixed open-addressed pointer table supports exact live-byte accounting and detects unknown/double frees; `realloc` removes the old pointer/layout and inserts the returned pointer/new layout as one transition. A separate fixed event/histogram area records allocation count and Layout size/alignment distributions.
+- Use a non-allocating atomic spin gate only around shared recorder metadata. The thread-local bypass prevents recursive recorder entry while the gate is held. The test harness may run unrelated tests on other threads, but those threads must never join the measured scope; the measured operation itself is synchronous and single-threaded.
+- The recorder must be armed only after fixture setup and source-state construction. Stop it before assertions, formatting, serialization of the report, or cleanup of test harness objects. The capture scope owns only the operation under measurement.
+- A captured allocation may not be transferred to another thread or deallocated outside its recording scope. If a future operation spawns workers or transfers ownership across threads, this recorder architecture is insufficient and the fixture must use an explicitly cross-thread-aware ownership ledger before claiming a live-byte high-water result.
+- Rust `GlobalAlloc` observes Rust global allocator requests only. It does not observe libc/native allocations, OS kernel buffers, mapped pages, allocator metadata/rounding, RSS, or physical resident memory. Native canonicalization remains separately governed by SNP-ALLOC-052; no Rust recorder result may be presented as total process memory.
+
+### 64.2 Required per-allocation and per-scope outputs
+
+For every allocation event retain: operation ID, collection-family ID, operation phase, pointer identity, requested Layout size and alignment, operation kind (alloc/zeroed/realloc/dealloc), old/new Layout for realloc, and whether the event was admitted to the current scope. At scope close compute:
+
+- allocation/deallocation/reallocation counts;
+- requested Layout size/alignment histograms and maxima by family;
+- current live requested bytes and peak simultaneous live requested bytes;
+- peak live allocation count and fixed-table high-water;
+- per-family live/peak bytes, allocation count and deallocation count;
+- explicit unknown-pointer, duplicate-pointer, arithmetic-overflow and recorder-capacity failure flags.
+
+Use checked integer arithmetic for every counter and byte sum. Record `Layout::array::<T>(capacity)` separately from the allocator event so the artifact can compare the type-level expected backing Layout with the actual requested Layout. An observed allocator request is not itself a policy upper bound; the bound must be derived from the concrete type, pinned toolchain, tested capacity rule and worst observed supported history, then cross-checked against all fixtures.
+
+### 64.3 B-tree node-family census
+
+Do not infer node size from key/value field widths or assume one generic B-tree node size. For each concrete family, construct the exact `BTreeMap<K,V>` or `BTreeSet<K>` type in an isolated scope, with the same key/value types, comparator/Ord implementation and ownership as the production source. The initial required families are:
+
+1. graph neurons: `BTreeMap<NeuronId, NeuronRecord>`;
+2. graph synapses: `BTreeMap<SynapseId, Synapse>`;
+3. outgoing adjacency: `BTreeMap<NeuronId, BTreeSet<SynapseId>>`, plus each nested set;
+4. incoming adjacency: same concrete shape, measured independently;
+5. edge index: `BTreeMap<(NeuronId, NeuronId), SynapseId>`;
+6. pending delivery buckets: `BTreeMap<SimStep, Vec<ScheduledSynapticEvent>>`, plus each bucket Vec backing allocation;
+7. pending event-ID validation: `BTreeSet<u64>`;
+8. allocator free-list validation: `BTreeSet<u32>`;
+9. STDP runtime trace map: `BTreeMap<SynapseId, TraceState>`;
+10. STDP live-ID and snapshot-ID sets: each `BTreeSet<SynapseId>`;
+11. Homeostasis restored spike-count map: `BTreeMap<NeuronId, u32>`;
+12. every M07 v4 map/set family once its concrete runtime type exists.
+
+For each family run empty, singleton, leaf-fill, split, multi-level growth, alternating insert/remove, merge/rebalance and full teardown histories around every observed node-allocation transition. Record node allocation Layouts and live-node count at every checkpoint; separately count payload Vec allocations nested inside map values. Isolate nested sets from the outer map to measure their node Layouts, then run the complete production restore path to capture overlap and confirm that the sum of independently measured family bounds is not double-counted.
+
+The per-family node upper bound is `max_requested_node_Layout_size × maximum_simultaneously_live_node_count`, with checked multiplication and a target-specific maximum over Linux/Windows. It is valid only if the fixture proves that all node allocations for that exact type use the recorded finite Layout set under the pinned compiler/standard library and insertion/removal histories. Any new Rust toolchain, key/value type, collection type or implementation change invalidates the corresponding evidence. A generic “bytes per row” constant is not accepted.
+
+### 64.4 Vec, VecDeque, String and Arc census
+
+- **Vec/VecDeque:** capture element type, len, capacity, `Layout::array::<T>(capacity)`, actual allocator Layout and pointer/lifetime. Include source DTO spare capacity, allocator slots/free, each pending-event bucket, STDP traces, Homeostasis vectors, M06 FIFO and future M07 evidence/audit buffers. For ownership-transfer conversions, assert pointer/capacity identity and zero allocation events; for copies, record both allocations and overlap.
+- **String:** record UTF-8 byte length, capacity, actual requested Layout and lifetime for core instance name, model IDs/versions and all decoded/encoded DTO-owned strings. The String descriptor is charged only in its containing owner/DTO Layout; its backing buffer is charged once as a separate allocation. Escaped JSON scratch is a separate deserializer allocation and must not be confused with a String backing buffer.
+- **Arc:** isolate each `Arc::new` construction and record its single requested control-block allocation Layout. Use `Arc::ptr_eq` or stable data-pointer identity only to deduplicate shared ownership; do not assume the data pointer equals the allocation base. Verify clones create no new allocation and that M06/M07 graph identity clones share the intended block. Distinguish graph identity and active-continuation Arc blocks.
+- **Root/owner types:** record target-specific `size_of` and `align_of` for `RestoredNetwork`, `CoreConfig`, `SparseGraph`, `SlotAllocator`, `PlasticityCoordinator`, each engine and future M07 root/engine. Inline descriptors are included in owner size and must not be added again as separate fixed charges.
+
+### 64.5 Production-phase probes and artifact contract
+
+The recorder must be invoked around the exact source operations, not around synthetic approximations alone. Keep the isolated type probes for deriving node/buffer bounds, then separately capture end-to-end peaks for graph restore, allocator restore, STDP restore, Homeostasis restore, direct decode, each migration edge, sequential slot A/B inspection, Store save encode/output validation and Store migration final validation. The phase boundaries and required live sets are defined in audit §63 and ADR-024 §19.
+
+Emit one machine-readable artifact per supported target containing: target triple, OS image/build, `rustc --version --verbose`, Cargo version, lockfile hash/revision, repository commit, test/fixture IDs, concrete type names, `size_of`/`align_of`, collection lengths/capacities, requested Layout records/histograms, B-tree node histories/counts, Arc identities/Layouts, allocation/deallocation/reallocation events, per-phase peak live bytes, recorder overflow/error flags and computed policy-charge vector. Artifacts must be retained as CI outputs and compared by deterministic policy integers, not wall-clock time or RSS.
+
+Run the same fixture matrix on `ubuntu-24.04 / x86_64-unknown-linux-gnu` and `windows-2025 / x86_64-pc-windows-msvc` using Rust 1.100.1 and the repository lockfile. The policy charge for each shared logical fixture is the maximum supported-target bound; both jobs must independently calculate and report the same selected cross-target integer.
+
+### 64.6 Proof limits and gate status
+
+The recorder can prove Rust allocator requested Layouts and synchronous same-thread live requested bytes for the captured scope. It cannot by itself prove allocator-internal overhead, fragmentation, RSS, native C allocation, OS/kernel memory or allocations outside the active scope. The 1 GiB policy is therefore a deterministic admitted requested-allocation budget, not a claim about total process RSS, unless ADR-024 explicitly changes and separately proves that stronger claim.
+
+No recorder code, tests, benchmarks or allocation measurements were added or run in this checkpoint. This design does not close SNP-ALLOC-027/028/032/035/036/037/048/049 or PV-47; it defines the instrumentation needed to execute them. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Same-model design review only; no independent-verifier claim.
