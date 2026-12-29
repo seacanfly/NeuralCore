@@ -1612,3 +1612,10 @@ Planning audit §72 distinguishes the §70 repository-wide B-tree inventory from
 The M07 persisted-state caps are cross-checked against ADR-024: 10M region entries, 100M retention entries, 1M candidates/total evidence/audit/cooldowns, 64 evidence per candidate, 1M evidence records per boundary, 4096 batch operations, and cycle visits bounded by max_live_neurons. A remaining ADR correction is to explicitly cap max_live_neurons at SnapshotLimits.max_neurons (10M) and region-budget map cardinality at max_region_entries (10M). This closes a specification ambiguity, not a measured memory bound.
 
 Documentation-only. No recorder, tests, benchmarks, allocation measurements or Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 2026-12-30 ADR-024 fixed-population cap correction
+
+Audit §72 identified that max_live_neurons had no explicit absolute upper bound despite max_cycle_visits depending on it. ADR-024 §17 now requires max_live_neurons <= SnapshotLimits.max_neurons <= 10,000,000; max_synapses <= SnapshotLimits.max_synapses <= 100,000,000; regional neuron and incident-synapse values are bounded by those global ceilings; and RegionMap plus regional quota maps are capped at SnapshotLimits.max_region_entries <= 10,000,000 keys. Runtime config and SnapshotLimits must share the same hard-maximum constants.
+
+This closes the proposal-level cardinality wording gap only. Runtime validation, target-specific Layout artifacts and aggregate working-set measurements remain pending. Documentation-only; PV-47/PV-50/PV-45 OPEN; Planning Gate BLOCKED.
