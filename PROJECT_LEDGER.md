@@ -1575,3 +1575,10 @@ Source review only; no recorder, tests, benchmarks or allocation measurements. N
 Planning audit §67 traces current restore-side B-tree construction in SparseGraph, SlotAllocator, STDP and Homeostasis. It distinguishes explicit insert from BTreeMap/BTreeSet FromIterator. The latter first holds a sorted input Vec and then uses the pinned Rust 1.100.1 sorted bulk builder; Root::bulk_push has a conditional h+2 node-allocation ceiling per overflow at root height h. This input Vec is a separate overlapping buffer charge. For reviewed insert/bulk-build paths, node live counts are monotonic and peak at final tree nodes (≤ final entries); ordinary removal/repair is nonincreasing and has zero B-tree node allocations.
 
 This is source/call-path review only. No recorder, tests, benchmarks or allocation measurements; no Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 OPEN; ADR-024 PROPOSED; Planning Gate BLOCKED.
+
+
+## 2026-12-30 PV-47 runtime B-tree mutation-path inventory
+
+Planning audit §68 now traces runtime B-tree mutation paths in the four reviewed production modules: SparseGraph add/remove operations, pending-map retain/removal, allocator validation, STDP per-step and restore collections, and Homeostasis constructor/restore/per-step collections. Pinned Rust 1.100.1 source classifies BTreeSet insert/remove as backing-map operations and BTreeMap retain as extract_if plus ordinary deletion repair. The future recorder matrix keeps all overlapping Vec payload/input/query/population families separate from B-tree node allocations.
+
+This is a bounded four-module source audit, not repository-wide coverage or measured evidence. No recorder, tests, benchmarks, allocation measurements or Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
