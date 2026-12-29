@@ -665,3 +665,23 @@ SP-079..SP-086 documentary review COMPLETE; no discrepancy found. No Rust source
 Source cross-check: current SparseGraph owns an opaque Arc identity token, returns a cloned token for binding, and from_snapshot constructs a new graph with a fresh token. Current STDP restore/process paths bind graph identity, reject stale trace IDs and initialize missing live traces; set_enabled(false) clears/uninitializes traces. Current main still lacks M07 topology_revision, v4 M07 restore, one-pass structural batch cancellation and M07 trace reconciliation.
 
 SP-087..SP-094 documentary review COMPLETE; no discrepancy found. No Rust source/tests/Cargo/runtime changes; no tests or benchmarks executed in this review. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+## 50. PV-45 semantic fixture review — SP-095..SP-102 — 2026-12-29
+
+**Result: audit completeness, proposal/config validation, region-map integrity, cycle bounds, retention validation and sparse-provider scale reviewed; no arithmetic or scenario discrepancy found.** Compared canonical-fixtures §23, ADR-024 §§17–20 and benchmark-spec §2.
+
+### SP-095..SP-098 — audit/proposal/config/map integrity
+
+- SP-095 correctly composes all 12 event kinds from existing concrete vectors rather than requiring one boundary to emit every kind. It preserves source-vector provenance, phase-correct graph revisions and the ADR event-kind/reason/Option matrix; synthetic contiguous sequences are confined to the isolated serialization fixture.
+- SP-096 separates three cases: a fully qualified candidate with no proposal rejects the whole boundary without committing evidence/audit; a later conflicting Some(Q) cannot replace the first accepted Some(P); identical Some(P) is idempotent and None is neutral. Confidence-adjusted score progression remains below threshold until the required evidence is present.
+- SP-097's positive retention weights sum exactly to 65,536 in the control; invalid sum, equal/reversed prune/keep thresholds and grace_windows=1 are isolated config failures. Negative penalty remains independently bounded and is not part of the positive-weight sum.
+- SP-098 requires complete live-neuron coverage and exact quota-key coverage. It correctly separates constructor BTreeMap inputs (which cannot represent duplicate keys) from wire RegionMap entry-array duplicate/descending-order rejection before map construction.
+
+### SP-099..SP-102 — cycle, retention, sparse scaling and proposal bounds
+
+- SP-099's chain N3→N4→N5→N1 makes N1→N3 cyclic. BFS dequeue count is N3,N4,N5,N1: max visits0 is invalid under RejectNewCycles; budget2 fails closed before dequeuing the third node; budget4 detects the cycle. The N0→N1 control has no path back to N0 and may grow.
+- SP-100 tests each Q16.16 signal at −1 and 65,537, and last_used_step one beyond observed_step; endpoints0/65,536 are valid. Each malformed record rejects the complete retention boundary before audit/state mutation, while missing evidence remains absence rather than synthetic zero.
+- SP-101's 1,000-neuron ring uses exactly 1,000 submitted pairs and 3,000 records; every candidate reaches 65,536 (16,384+16,384+32,768), all 1,000 edges fit degree/global/region budgets, and audit count is 3,000+1,000+1,000=5,000. The 10-pair control correspondingly yields 10 edges/50 events. Revision arithmetic 1,002/1,001 includes 1,000 neuron additions, one drain and one topology batch; no all-pairs enumeration is authorized.
+- SP-102 correctly accepts inclusive finite +0.0/1.0 and delays1/1,000; rejects negative zero, negative, non-finite, out-of-range and delay0/1,001; active M06 bounds compare by exact f64 bit patterns, as does immutable proposal equality.
+
+SP-095..SP-102 documentary review COMPLETE; no discrepancy found. These are proposed, unexecuted acceptance oracles. No Rust source/tests/Cargo/runtime changes; no benchmarks executed. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
