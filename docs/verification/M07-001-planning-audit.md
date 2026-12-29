@@ -1160,3 +1160,55 @@ A target mismatch, unexplained Layout, unproven transient bound, or artifact omi
 ### 65.5 Disposition
 
 This section supplies fixture IDs-by-family and explicit proof obligations; it does not establish measured node sizes/counts or close PV-47. No source/tests/Cargo/runtime changes, recorder implementation, tests, benchmarks or allocation measurements were made or run. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Same-model planning review only; no independent-verifier claim.
+
+
+## 66. PV-47 pinned Rust 1.100.1 B-tree source review — 2026-12-30
+
+The repository toolchain pin is Rust 1.100.1. Its exact upstream rust-lang/rust release commit is `20ddd01716a87c0fcf06ae4752d85a4abc15bcdf` (release tag `1.100.1`; commit date 2026-11-25). This review reads source files at that immutable commit, not the moving `main` branch. The release commit identity is part of the evidence key and must be recorded with each future measurement artifact.
+
+Pinned source files and relevant ranges:
+
+- `library/alloc/src/collections/btree/node.rs`:
+  - lines 40-55: B-tree degree constants, `B = 6`, `CAPACITY = 11`, `MIN_LEN_AFTER_SPLIT = 5`;
+  - lines 80-95: leaf node allocation through `Box::new_uninit_in`;
+  - lines 220-253: leaf and internal node construction;
+  - lines 610-650: root-height growth allocates a new internal node; root-height shrink deallocates the old root;
+  - lines 1090-1125: one split is propagated upward per parent level by `insert_recursing`;
+  - lines 1310-1365: leaf and internal split each allocate one new right sibling node;
+  - lines 1445-1510: merge moves entries/edges and deallocates the right sibling; no replacement node is allocated.
+- `library/alloc/src/collections/btree/map/entry.rs`:
+  - lines 425-475: normal vacant-entry insertion invokes `insert_recursing`; when the root itself splits, the callback invokes `push_internal_level` to allocate the new root. An empty map instead allocates one leaf root.
+- `library/alloc/src/collections/btree/remove.rs`:
+  - lines 1-100: removal delegates to leaf/internal removal, then uses sibling merge or steal and recursively fixes affected ancestors.
+- `library/alloc/src/collections/btree/fix.rs`:
+  - lines 1-75: underfull nodes are fixed by merging or stealing; an empty root is handled by top-level removal.
+- `library/alloc/src/collections/btree/map/entry.rs`:
+  - lines 650-670: occupied-entry removal calls `remove_kv_tracking` and pops an empty internal root.
+
+### 66.1 Single-key insertion bound (source-derived, conditional)
+
+Let `h` be the root node height immediately before a vacant-key `BTreeMap::insert`/entry insertion. The search path contains at most `h + 1` nodes. At each level, the pinned `insert_recursing` loop can split that level at most once; the leaf/internal split implementations each allocate one right sibling. If the split propagates through the root, the caller allocates one new root via `push_internal_level`. Therefore the source-derived upper bound on *new B-tree node allocations during this one insertion* is:
+
+`new_nodes <= (h + 1) right-sibling nodes + 1 new root = h + 2`.
+
+If propagation stops before the root, or the key updates an existing entry, the actual count is lower. An empty map allocates one leaf root and is also below this bound for `h = 0`. The bound counts node allocations, not arbitrary key/value destructor behavior or non-node allocations.
+
+The pinned source establishes the path structure and per-level allocation sites; the future recorder must still confirm that observed allocator events reconcile to this count and to the two concrete node Layouts (leaf and internal) for each exact `K,V,target` family. For a completed tree with `N` entries and root height `h >= 1`, the map invariants in `map.rs` require at least one root key and at least five keys in each non-root node. The minimum entry count at height `h` is therefore `N_min(h) = 2 * 6^h - 1`. Thus the maximum possible pre-insert height under a known entry cap can be computed with checked integer arithmetic as the largest `h` satisfying that inequality. The empty/leaf-root case `h = 0` is handled separately. Do not use floating-point logarithms or unchecked exponentiation in policy code.
+
+This gives a candidate conservative insertion node-count bound for the single-key vacant-entry path only. It is not yet an accepted charge: concrete collection caps, key/value node Layouts, target differences, allocator callback traces and actual construction APIs must all be reconciled.
+
+### 66.2 Deletion and balancing path
+
+For the pinned ordinary removal path, `remove.rs` delegates to leaf/internal removal. Underfull nodes are repaired by either:
+- merging adjacent nodes, whose `do_merge` path moves contents and deallocates the right node; or
+- stealing entries/edges from a sibling without allocating a node.
+
+If the root becomes empty, `pop_internal_level` promotes its first child and deallocates the old internal root. The reviewed `fix.rs`, `remove.rs` and node merge/root-pop paths contain no B-tree node allocation in this removal/repair sequence. The candidate B-tree-node allocation bound for one ordinary key removal is therefore zero; its node event stream should contain deallocations only, aside from unrelated allocations made by user-defined key/value code. Recorder fixtures must verify this exact distinction.
+
+### 66.3 Explicit non-coverage and remaining source review
+
+The `h + 2` insertion bound must not be applied automatically to `append`, `split_off`, `retain`/`extract_if`, `Extend`/`FromIterator`, bulk construction, cursor operations, or other specialized paths. Their source paths must be enumerated against the actual NeuralCore call sites. In particular, a restore path that uses `collect` or bulk operations cannot be assumed to be equivalent to repeated `insert` without tracing the pinned implementation.
+
+The source review also does not establish target-specific Layout byte sizes, allocator rounding, Vec payload allocations, production phase overlap, M07 v4 collections, or the aggregate 1 GiB budget. It supplies a pinned-source-derived node-count bound for one insertion path and a no-node-allocation expectation for ordinary removal; PV-47 remains OPEN pending exact call-path coverage, recorder traces and cross-target artifacts.
+
+No Rust source/tests/Cargo/runtime changes, recorder implementation, tests, benchmarks or allocation measurements were made or run. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Same-model source review only; no independent-verifier claim.
