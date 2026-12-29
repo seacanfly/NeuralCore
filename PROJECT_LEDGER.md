@@ -1554,3 +1554,10 @@ Architecture design only; no recorder implementation, Rust source/tests/Cargo/ru
 
 
 Recorder accounting clarification: audit §64.7 now separates pre-existing source-runtime/Store owner baseline charges from new allocations captured inside the scope. Pre-scope pointer frees/reallocations are not subtracted from the captured ledger; baseline owners must remain alive through the scope unless an exact pointer-seeding adapter is reviewed. No arbitrary double-free-detection claim.
+
+
+## 2026-12-30 PV-47 collection fixture matrix and B-tree proof boundary
+
+Planning audit §65 now defines exact per-family collection fixtures for graph neuron/synapse maps, incoming/outgoing adjacency, edge index, pending buckets, allocator free-list validation, STDP and Homeostasis restore collections, plus future M07 v4 families. It explicitly distinguishes stable completed-operation node count (≤ entry count for non-empty trees) from transient insertion/split/deletion/rebalance peak, which requires continuous recorder evidence plus pinned Rust standard-library source review. It adds deterministic key-order histories, fail-closed event/teardown assertions, per-target artifact requirements and matching cross-platform policy-charge acceptance.
+
+This is planning/test-design work only. No recorder, Rust tests, benchmarks or allocation measurements were implemented or run; no Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
