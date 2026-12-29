@@ -516,3 +516,17 @@ The first index draft used “not in NFR-008” too close to a digest N/A conclu
 - Formation evidence and retention records have engine-computed record digests; formation decisions/creation use the sorted evidence-set digest; pruning uses the last accepted retention-record digest and provenance. The fixture sections identify these obligations, but literal per-record/per-set digest bytes, lengths and SHA-256 values are not pinned here and remain PV-45 work.
 - The normalized traceability index's fixture-section digest signal must not be read as proof that every row has a complete literal hash. NFR-008 replay scope remains a separate classification.
 - SP-019..SP-036 scenario/action/state review is COMPLETE at documentary level. No discrepancy found in this slice. No Rust source/tests/Cargo/runtime changes; no tests or benchmarks executed. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 43. PV-45 semantic fixture review — SP-037..SP-044 — 2026-12-29
+
+**Result: atomic-batch scenario/action/state coverage reviewed for this slice; no discrepancy found.** Compared the reference-vector summaries SP-037..SP-044 with canonical-fixtures §16's shared batch rules and exact cases.
+
+- SP-037 establishes a genuinely stale generation: remove S0(slot0,generation1) first, leaving slot0 free at generation2 and graph revisions 11/11; attempting to remove the old ID returns StaleSynapse without a second allocator or revision mutation.
+- SP-038 rejects duplicate removal IDs before any mutation. SP-039 rejects duplicate ordered-pair additions before reserving the next ID. SP-040 rejects removing and adding the same directed pair rather than treating replacement as a duplicate-edge bypass. SP-041 rejects a missing N6 endpoint before allocator reservation.
+- SP-042 isolates three projected-budget failures: global synapse ceiling, both endpoint-region quotas, and source out-degree. Each starts from the same four-edge G6 baseline, rejects before allocation and preserves graph, pending queue, allocator and both revisions.
+- SP-043 proves a successful two-operation mixed batch: release S0's slot, allocate the new N0→N5 edge at generation2, and advance mutation/topology revisions once each (10→11), not once per operation.
+- SP-044 pins stale expected_topology_revision=9 against live revision10 and requires TopologyRevisionMismatch with unchanged four-edge graph, allocator, pending queue and 10/10 revisions. This supplies the representative rejected-batch no-revision-change case summarized by SP-044.
+- The fixture's shared rules consistently require complete projected-topology validation and staged allocator release/allocate ordering before one compact commit. Each negative subcase has one fault, so no unspecified cross-error precedence is assumed.
+
+SP-037..SP-044 documentary review COMPLETE; no discrepancy found. These are future M07 GraphStructuralBatch contracts, not current-main behavior; current main has no GraphStructuralBatch/topology_revision implementation. No Rust source/tests/Cargo/runtime changes; no tests or benchmarks executed. Literal audit digest vectors remain OPEN. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
