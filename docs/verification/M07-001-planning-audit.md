@@ -755,3 +755,26 @@ SP-119..SP-126 documentary review COMPLETE; no discrepancy found. Current main s
 - SP-134 reuses the exact G4000-CLASSIFICATION fixture: TP/FN/FP/TN=1,000/0/0/1,000, 9,000 audit events, 1,000 growths and 1,000 terminal MissingValueEvidence rejections, with FPR and FDP both 0/1,000.
 
 SP-127..SP-134 documentary review COMPLETE; no arithmetic/scenario discrepancy found. These are proposed, unexecuted acceptance oracles. No Rust source/tests/Cargo/runtime changes; no benchmark runs. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+## 55. PV-45 semantic fixture review — SP-135..SP-142 — 2026-12-29
+
+**Result: digest contract, terminal candidate rejection, provenance domains, candidate/cooldown capacity, step/no-op/continuation boundaries reviewed; no scenario discrepancy found.** Compared canonical-fixtures §28, benchmark-spec §3, ADR-024 §17–20 and the previously reviewed G6/scale fixtures.
+
+### SP-135..SP-137 — canonical digest and provenance
+
+- SP-135 correctly treats exact family bytes as normative before comparing hashes. It covers all nine M07-DIGEST-v1 families/final envelope, explicit widths/endianness/Option/enum codes/f64 bits, canonical map/vector ordering, M06 absent/present payload distinction, process-local identity/revision exclusion, and strict restore ordering. Existing reviewer micro-oracles are explicitly provisional; they do not constitute implementation-generated goldens or close PV-45. The full M06-present and nine-family cross-platform byte suite remains outstanding.
+- SP-136's independent 5,000bp all-RepeatedAssociation records contribute16,384+16,384+32,768=65,536 across three provider-scoped episodes; score/episode thresholds pass but positive-value count is zero, so MissingValueEvidence is terminal and removes the candidate without ID/topology mutation. Three equal raw+32,768 records contribute only49,152 and remain pending.
+- SP-137 keeps digest domains distinct: individual formation record digests for EvidenceAccepted/EvidenceRejected; full sorted evidence-set digest for candidate decisions and SynapseCreated; complete retention-record digest for RetentionEvidenceAccepted and the latest accepted retention digest for SynapsePruned. Input permutations canonicalize; changing a field changes the corresponding digest.
+
+### SP-138..SP-139 — bounded candidate and cooldown capacity
+
+- SP-138 candidate ranking is deterministic: in the first case, scores10/10/20 and equal step10 evict N0→N5 by ordered-pair tie-break; in the second, incoming score5 is minimum and is immediately self-evicted. Both candidate evidence overflow cases reject the entire boundary: per-candidate 3→4 and total3→4, with no prefix append, score/TTL update or audit sequence change.
+- SP-139's cooldown seed count is exactly 1,000×(1,001−1)=1,000,000 unique future pairs and excludes the target prune pair N1000→N0. Inserting the new cooldown would exceed the cap and must reject before prune/allocator/audit mutation. The 999,999 control reaches exactly1,000,000; cooldown_steps=0 inserts nothing. The explicit min_age=0 override avoids the default age100 from masking cooldown-capacity behavior.
+
+### SP-140..SP-142 — step, empty-delta and continuation boundaries
+
+- SP-140 requires graph-step mismatch to win before later validation and preserve the complete entry state.
+- SP-141 allows candidate/evidence/audit state to commit while skipping graph batch and M06 topology reconciliation when the boundary has no topology delta; graph revisions, allocator, pending queue and M06 traces remain unchanged.
+- SP-142 applies ActiveContinuation to engine construction, restore and every process_boundary, including empty/no-op boundaries; the RAII lease drop returns active count to zero before retry.
+
+SP-135..SP-142 documentary review COMPLETE at scenario/action/state level; no discrepancy found. However literal full-family/final SHA-256 goldens and implementation capture remain OPEN under PV-45. No Rust source/tests/Cargo/runtime changes; no tests or benchmarks executed. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
