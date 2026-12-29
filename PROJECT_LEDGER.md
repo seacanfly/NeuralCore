@@ -1561,3 +1561,10 @@ Recorder accounting clarification: audit §64.7 now separates pre-existing sourc
 Planning audit §65 now defines exact per-family collection fixtures for graph neuron/synapse maps, incoming/outgoing adjacency, edge index, pending buckets, allocator free-list validation, STDP and Homeostasis restore collections, plus future M07 v4 families. It explicitly distinguishes stable completed-operation node count (≤ entry count for non-empty trees) from transient insertion/split/deletion/rebalance peak, which requires continuous recorder evidence plus pinned Rust standard-library source review. It adds deterministic key-order histories, fail-closed event/teardown assertions, per-target artifact requirements and matching cross-platform policy-charge acceptance.
 
 This is planning/test-design work only. No recorder, Rust tests, benchmarks or allocation measurements were implemented or run; no Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 2026-12-30 PV-47 pinned Rust 1.100.1 B-tree source review
+
+Planning audit §66 pins upstream Rust 1.100.1 source commit `20ddd01716a87c0fcf06ae4752d85a4abc15bcdf` and documents B-tree node allocation/split/root-growth/merge/removal source paths. It derives a conditional h+2 node-allocation upper bound for a single vacant-key insertion at pre-insert root height h, and a zero B-tree-node-allocation expectation for ordinary removal/repair. The bound is expressly not generalized to append, split_off, retain/extract_if, Extend/FromIterator, cursor or bulk construction until actual production paths are traced.
+
+Source review only; no recorder, tests, benchmarks or allocation measurements. No Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 OPEN; ADR-024 PROPOSED; Planning Gate BLOCKED.
