@@ -1629,3 +1629,8 @@ The source already caps each module/schema/migration identifier at 128 ASCII byt
 ## 2026-12-30 PV-47 audit disposition checkpoint
 
 The audit's final disposition now reflects ADR-024 §17's absolute max_live_neurons/max_synapses and region/quota-map ceilings. The RuntimeStateMigrationRegistry finding was narrowed to unbounded registration counts; its individual identifiers already have a 128-byte ASCII cap. Audit checkpoint 75a5cbb3636b8612167ba539bcc0700da5ba1054 requires fresh exact-head CI. No Rust source/tests/Cargo/runtime changes; PV-47/PV-50/PV-45 remain OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-30 PV-47 future M07 B-tree fixture matrix
+
+Planning audit §73 now enumerates the six exact proposed M07 BTreeMap owner instances and their hard ceilings: RegionMap and each regional budget map 10M (height 8 / <=10 nodes per vacant insert), CandidateMap and CooldownMap 1M (height 7 / <=9), RetentionMap 100M (height 9 / <=11). The two RegionId-to-usize maps are separate simultaneous owners sharing one exact node Layout family and must be charged together. Candidate evidence Vecs, audit VecDeque and wire DTO arrays are separate allocation families. Combined maximum-owner, +1 pre-admission, canonical wire validation, exact per-target Layout and continuous-peak fixtures are documented; no measurements or implementation tests were run. PV-47/PV-50/PV-45 remain OPEN; Planning Gate BLOCKED.
