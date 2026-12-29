@@ -1568,3 +1568,10 @@ This is planning/test-design work only. No recorder, Rust tests, benchmarks or a
 Planning audit §66 pins upstream Rust 1.100.1 source commit `20ddd01716a87c0fcf06ae4752d85a4abc15bcdf` and documents B-tree node allocation/split/root-growth/merge/removal source paths. It derives a conditional h+2 node-allocation upper bound for a single vacant-key insertion at pre-insert root height h, and a zero B-tree-node-allocation expectation for ordinary removal/repair. The bound is expressly not generalized to append, split_off, retain/extract_if, Extend/FromIterator, cursor or bulk construction until actual production paths are traced.
 
 Source review only; no recorder, tests, benchmarks or allocation measurements. No Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 OPEN; ADR-024 PROPOSED; Planning Gate BLOCKED.
+
+
+## 2026-12-30 PV-47 NeuralCore B-tree call-path inventory
+
+Planning audit §67 traces current restore-side B-tree construction in SparseGraph, SlotAllocator, STDP and Homeostasis. It distinguishes explicit insert from BTreeMap/BTreeSet FromIterator. The latter first holds a sorted input Vec and then uses the pinned Rust 1.100.1 sorted bulk builder; Root::bulk_push has a conditional h+2 node-allocation ceiling per overflow at root height h. This input Vec is a separate overlapping buffer charge. For reviewed insert/bulk-build paths, node live counts are monotonic and peak at final tree nodes (≤ final entries); ordinary removal/repair is nonincreasing and has zero B-tree node allocations.
+
+This is source/call-path review only. No recorder, tests, benchmarks or allocation measurements; no Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 OPEN; ADR-024 PROPOSED; Planning Gate BLOCKED.
