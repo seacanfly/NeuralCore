@@ -1297,7 +1297,7 @@ Source-derived design only. No size/align capture, recorder, tests, benchmarks, 
 
 ## 2026-12-30 — PV-47 full production B-tree inventory and admission gaps
 
-Planning audit §70 records the current-branch scan of all 63 Rust source files and adds activation continuation/temporary sets and maps, shared RegionAssignments, SynapseWeightOverlay, restored LIF model map, and runtime migration registry to the B-tree fixture inventory. It separates persistent and transient owners and keeps test/benchmark/example allocations outside the production working-set charge.
+Planning audit §70 records the current-branch scan of all 36 production Rust source files under `src/`; the 14 test files, 3 examples and 10 benchmarks were enumerated, with only selective non-production spot-checks and adds activation continuation/temporary sets and maps, shared RegionAssignments, SynapseWeightOverlay, restored LIF model map, and runtime migration registry to the B-tree fixture inventory. It separates persistent and transient owners and keeps test/benchmark/example allocations outside the production working-set charge.
 
 The audit identifies missing hard cardinality caps for caller-controlled activation budgets/seeds/region assignments, touched-synapse overlays, and migration registry entry/string sizes. The 10,000,000 restored-LIF model cap and 512 MiB snapshot payload ceiling are explicit decode-side bounds, not generic runtime graph limits. No specialized append/split_off/cursor or BTreeSet retain production path was found in the scanned tree.
 
