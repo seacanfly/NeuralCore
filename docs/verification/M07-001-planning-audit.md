@@ -1496,3 +1496,62 @@ The source `SlotAllocator::allocate` converts the current `slots.len()` to u32 b
 The height ceilings above are mathematical consequences of pinned B-tree occupancy plus the cited source cardinality limits. They do not establish exact per-target node bytes, aggregate memory, allocator rounding, Vec capacity, Arc overlap, or a global 1 GiB working-set bound. Runtime-only families listed in §71.3 remain unbounded by current module-local admission rules.
 
 No Rust source/tests/Cargo/runtime changes, recorder implementation, tests, benchmarks or allocation measurements were made or run. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 72. PV-47 scope reconciliation: snapshot working-set owners versus unrelated runtime collections — 2026-12-30
+
+Section §70 correctly found several production B-tree owners without local hard caps, but the inventory must not imply that every such owner is simultaneously live in the SnapshotCodec/Store operation covered by ADR-024 §19. This section separates the snapshot charge boundary from other runtime/setup budgets and checks the proposed M07 caps against the actual source ownership model.
+
+### 72.1 Snapshot-operation owner boundary
+
+ADR-024 §19 defines a specific operation working set: SnapshotCodec encode/decode, schema migration, SnapshotStore recovery/save/migration. Its source_runtime_live_charge is the set of caller-owned graph/config/LIF/M06/M07 owners still live while snapshot DTOs and/or a restored output are built. A production B-tree elsewhere in the repository is not automatically part of that simultaneous phase.
+
+| §70 family | Snapshot-operation disposition | Required accounting / separate action |
+|---|---|---|
+| ActivationContinuation maps/sets and its report/path Vecs | Not a valid concurrent snapshot source owner: the continuation holds a graph lease and snapshot capture is rejected while a lease is active. | Keep its independent activation-episode admission bounded; do not add its suspended continuation allocations to the accepted snapshot charge while the no-active-continuation precondition remains normative and tested. |
+| Activation RegionAssignments = Arc<BTreeMap<NeuronId, RegionId>> | Not the proposed M07 persisted RegionMap owner. It is an external activation API handle; Arc clones share one map. | Charge it once in any activation-operation budget that owns it. Do not silently count it as M07 StructuralPlasticityEngine state. The proposed v4 M07 RegionMap has its own max_region_entries=10,000,000 census and node charge. |
+| Activation seed/quality/per-step temporary sets/maps | Temporary to activation execution; not part of SnapshotCodec encode/decode. | Keep separate activation admission and peak fixtures. The existing default ActivationBudget values are not hard caps because validate_budget only rejects zero for three fields. |
+| SynapseWeightOverlay | Stack-local M06 transaction overlay, not a field of PlasticityCoordinator or RestoredNetwork; the mutably borrowed graph/coordinator transaction cannot be snapshot-encoded concurrently through the same safe Rust ownership path. | Keep its touched-synapse peak in the M06 operation/transaction budget. It must not be added to the snapshot source-owner census unless a future API permits an overlapping owner and documents that lifetime. |
+| RuntimeStateMigrationRegistry | A separate module-state migration facility with validator/migration BTreeMaps and an ID BTreeSet. It is not SnapshotCodec's schema MigrationStep slice and is not part of ADR-024 §19's snapshot migration path. | Give it a distinct setup/configuration budget (registration count plus UTF-8 bytes for all retained identifiers/keys); do not attribute it to the snapshot codec's migration-path reserve. |
+| SnapshotCodec schema migration registry/path | Snapshot code accepts a borrowed &[MigrationStep]; MAX_MIGRATION_STEPS bounds path length. The registry validation scratch uses Vecs, not the runtime BTree registry. | Include bounded path metadata in the existing 65,536 B reserve and verify the maximum-step constant against the actual migration call path. |
+| Restored LIF model map | Direct snapshot decode/restore owner. | max_lif_models is hard-capped at 10,000,000; charge its exact BTreeMap node Layouts and DTO/owned-string terms separately as §19 requires. |
+| Future M07 region, retention, candidate, cooldown, evidence and audit state | Direct v4 snapshot DTO/runtime owners when M07 state is present. | Apply the proposed SnapshotLimits ceilings and the corresponding distinct DTO Vec, B-tree node, nested evidence Vec, audit buffer and string terms in §19. |
+
+The no-active-continuation snapshot precondition is the decisive exclusion for activation continuation/report state. This is not permission to ignore those allocations in activation runtime performance or memory budgeting; it only prevents double-counting unrelated owners in the specific snapshot-operation peak.
+
+### 72.2 M07 caps already proposed and remaining cap consistency checks
+
+ADR-024 §§11/17/19 already proposes the following hard ceilings for M07 persisted state and process-boundary input:
+
+- Region map entries: 10,000,000.
+- Retention entries: 100,000,000 (one per live synapse).
+- Structural candidates: 1,000,000.
+- Total retained evidence: 1,000,000; per-candidate evidence: 64.
+- Structural audit events: 1,000,000.
+- Live candidate cooldowns: 1,000,000.
+- Evidence records per process boundary: 1..=1,000,000 and no greater than total evidence capacity.
+- Retention records per evaluation boundary: 1..=max_synapses.
+- Total graph batch operations: 1..=4,096.
+- Cycle visits: zero only when cycles are allowed; otherwise 1..=max_live_neurons.
+- Encoded snapshot payload: 512 MiB; proposed aggregate encode/decode/Store working-set admission ceiling: 1 GiB.
+
+These are proposed policy limits, not implemented SnapshotLimits fields or measured working-set evidence. The 512 MiB payload ceiling does not prove decoded heap size, and independent per-array maxima do not imply that all maxima fit together under 1 GiB.
+
+One remaining specification gap is the absolute ceiling on StructuralBudgetConfig.max_live_neurons. Current ADR validation requires it to be at least the existing graph population, but the text does not explicitly state that it must be no greater than the existing 10,000,000-neuron hard ceiling. Because max_cycle_visits is bounded by max_live_neurons, the missing absolute upper bound also weakens the claimed cycle-work bound. Before Planning Gate acceptance, add the explicit invariant current_graph_neurons <= max_live_neurons <= SnapshotLimits.max_neurons <= 10,000,000, and require the region-budget map cardinalities to be no greater than max_region_entries (10,000,000) while covering exactly the configured live regions. Keep max_synapses <= SnapshotLimits.max_synapses <= 100,000,000; consequently retention cardinality and per-boundary retention input are also finite. The runtime config ceilings and SnapshotLimits must use one shared hard-maximum definition so callers can lower but never raise either bound.
+
+### 72.3 Separate admission work required outside PV-47 snapshot charge
+
+The following gaps remain real, but they belong to separate runtime/setup admission contracts rather than being silently folded into the 1 GiB snapshot formula:
+
+1. Activation episode: enforce hard maxima for seed count, max_events_per_step, max_total_activations, max_activations_per_region, max_step_advances_per_call, policy output cardinality, and externally supplied RegionAssignments count. Bound the continuation BTreeMaps/Sets, report/trace Vecs, per-candidate Vec payloads and temporary grouping Vecs together; the default values are not maxima.
+2. M06 weight transaction: bound distinct touched synapses by the graph/transaction admission contract and account the overlay BTreeMap plus all_synapses/incoming/update Vec overlap in the M06 transaction peak. Do not assume a default graph size is a hard runtime limit.
+3. Module-state migration registry: define hard maximum validator count, migration-edge count, migration-ID count, and aggregate UTF-8 bytes for retained tuple keys and IDs; reject before inserting a registration that would exceed any cap. Because RuntimeStateMigrationRegistry stores owned Strings in BTreeMap/BTreeSet keys and values, count each owned String buffer once and its node Layout in the registry/setup charge. This is distinct from SnapshotCodec's fixed, borrowed migration path.
+4. Activation quality metrics: ensure the report seed count is bounded by the same admitted activation seed ceiling before constructing the derived BTreeSet.
+
+These separate contracts should be tracked under their owning runtime milestones. They are not grounds to claim that the snapshot working-set formula includes every allocation in every unrelated operation.
+
+### 72.4 Disposition
+
+This reconciliation narrows the PV-47 snapshot census without dropping the §70 discoveries. The snapshot operation includes only owners proven to overlap its actual API/lifetime phases; the M07 v4 RegionMap and all future M07 persisted collections remain in scope. Activation continuation, activation scratch, M06 weight overlay and the module-state migration registry require their own finite admission/measurement contracts. The explicit max_live_neurons absolute ceiling and region-budget map cardinality invariant remain ADR-024 planning corrections before acceptance.
+
+No Rust source/tests/Cargo/runtime changes, recorder implementation, tests, benchmarks or allocation measurements were made or run. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
