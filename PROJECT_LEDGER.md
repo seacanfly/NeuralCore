@@ -1634,3 +1634,8 @@ The audit's final disposition now reflects ADR-024 §17's absolute max_live_neur
 ## 2026-12-30 PV-47 future M07 B-tree fixture matrix
 
 Planning audit §73 now enumerates the six exact proposed M07 BTreeMap owner instances and their hard ceilings: RegionMap and each regional budget map 10M (height 8 / <=10 nodes per vacant insert), CandidateMap and CooldownMap 1M (height 7 / <=9), RetentionMap 100M (height 9 / <=11). The two RegionId-to-usize maps are separate simultaneous owners sharing one exact node Layout family and must be charged together. Candidate evidence Vecs, audit VecDeque and wire DTO arrays are separate allocation families. Combined maximum-owner, +1 pre-admission, canonical wire validation, exact per-target Layout and continuous-peak fixtures are documented; no measurements or implementation tests were run. PV-47/PV-50/PV-45 remain OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-30 PV-47 aggregate B-tree admission correction
+
+Planning audit §74 and SNP-ALLOC-060 correct the §73 combined-owner instruction: per-family M07 map ceilings are independent and do not imply that all six maxima fit under the 1 GiB aggregate snapshot working-set budget. The fixture now separates exact-limit/+1 preflight per family, a budget-feasible combined-owner case (including both same-Layout regional budget maps), and an aggregate-over-budget rejection before allocation. Encode/decode/migration owner lifetimes and DTO/runtime materialization are separately accounted. Documentation-only; no maximum-sized maps, recorder, tests, benchmarks or measurements were run; no Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
