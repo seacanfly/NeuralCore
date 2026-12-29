@@ -1394,7 +1394,7 @@ No target-specific Layout bytes have been measured or calculated in this source-
 
 ## 70. PV-47 repository-wide production-source B-tree inventory — 2026-12-30
 
-This section broadens the earlier four-module review (§§67-68) to every Rust source file in the current branch tree. The scan covered all 63 `.rs` blobs enumerated by the recursive Git tree at HEAD `56ea9b6df42324ce7858559a9b2aab511b4f7513`. Tests, examples and benchmarks were scanned as separate source classes and are not treated as production owners. This inventory records B-tree declarations and call paths; it does not prove bounded allocation where the caller has no hard cardinality cap.
+This section broadens the earlier four-module review (§§67-68) to all 36 production Rust source files under `src/` in the current branch tree at HEAD `56ea9b6df42324ce7858559a9b2aab511b4f7513`. The recursive tree contains 63 Rust files total: 36 production modules, 14 test files, 3 examples and 10 benchmarks. The B-tree declaration/call-path scan was completed across the 36 production modules; test/benchmark/example files were enumerated and selectively spot-checked, not exhaustively content-scanned. This inventory records production B-tree declarations and call paths; it does not prove bounded allocation where the caller has no hard cardinality cap.
 
 ### 70.1 Additional production owners found
 
@@ -1429,7 +1429,7 @@ Do not use the graph snapshot decode ceilings as proof of a runtime graph mutati
 
 ### 70.3 Non-production source disposition
 
-The recursive scan also found B-tree references in benchmark, example and test sources (including sparse-activation benchmark fixtures and persistence snapshot tests). These are test/measurement harness owners, not production state owners. They still need to be included in recorder self-overhead/bypass validation where the tests execute, but must not be added to the production working-set charge merely because the test executable allocates them.
+Selective spot-checks also found B-tree references in benchmark and test sources (including sparse-activation benchmark fixtures and persistence snapshot tests). These are test/measurement harness owners, not production state owners. They still need to be included in recorder self-overhead/bypass validation where the tests execute, but must not be added to the production working-set charge merely because the test executable allocates them. The 14 test, 3 example and 10 benchmark files have not yet received a complete B-tree content audit.
 
 No specialized B-tree `append`, `split_off`, cursor mutation, or `BTreeSet::retain` production call was found in the scanned current branch. The previously identified `BTreeMap::retain` in `SparseGraph` remains the only specialized retention path found and is classified in §68.
 
