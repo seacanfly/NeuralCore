@@ -1619,3 +1619,8 @@ Documentation-only. No recorder, tests, benchmarks, allocation measurements or R
 Audit §72 identified that max_live_neurons had no explicit absolute upper bound despite max_cycle_visits depending on it. ADR-024 §17 now requires max_live_neurons <= SnapshotLimits.max_neurons <= 10,000,000; max_synapses <= SnapshotLimits.max_synapses <= 100,000,000; regional neuron and incident-synapse values are bounded by those global ceilings; and RegionMap plus regional quota maps are capped at SnapshotLimits.max_region_entries <= 10,000,000 keys. Runtime config and SnapshotLimits must share the same hard-maximum constants.
 
 This closes the proposal-level cardinality wording gap only. Runtime validation, target-specific Layout artifacts and aggregate working-set measurements remain pending. Documentation-only; PV-47/PV-50/PV-45 OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-30 RuntimeStateMigrationRegistry audit precision correction
+
+The source already caps each module/schema/migration identifier at 128 ASCII bytes through validate_identifier. The remaining unbounded dimension is total validator/edge/ID registration count; once hard count caps exist, aggregate retained identifier bytes are finite. Planning audit §70/§72 was corrected; no runtime source changes.
