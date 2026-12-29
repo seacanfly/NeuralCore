@@ -1532,3 +1532,8 @@ No source/tests/Cargo/runtime changes; no tests or benchmarks executed. PV-45/PV
 ## 2026-12-29 PV-47 DTO/runtime type inventory
 
 Planning audit §61 now records the exact current-main DTO element families in `src/graph/snapshot.rs`, allocator and M06 snapshot element types, restore-side B-tree families and overlap phases. It explicitly separates raw field widths from target-specific `Layout` and lists the Linux/Windows allocator-recorder evidence still required. Static inventory only; no measurements/tests/benchmarks; no source changes. PV-47/PV-45/PV-50 OPEN; ADR-024 PROPOSED; Planning Gate BLOCKED.
+
+
+## 2026-12-29 PV-47 measurement target pin
+
+Repository toolchain is Rust 1.100.1; CI verifies Ubuntu 24.04 x86_64-unknown-linux-gnu and Windows 2025 x86_64-pc-windows-msvc. Audit §62 records exact pin and future recorder artifact requirements. No allocation measurement executed; ordinary CI pass does not close PV-47.
