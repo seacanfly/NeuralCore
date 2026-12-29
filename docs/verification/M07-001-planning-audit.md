@@ -778,3 +778,16 @@ SP-127..SP-134 documentary review COMPLETE; no arithmetic/scenario discrepancy f
 - SP-142 applies ActiveContinuation to engine construction, restore and every process_boundary, including empty/no-op boundaries; the RAII lease drop returns active count to zero before retry.
 
 SP-135..SP-142 documentary review COMPLETE at scenario/action/state level; no discrepancy found. However literal full-family/final SHA-256 goldens and implementation capture remain OPEN under PV-45. No Rust source/tests/Cargo/runtime changes; no tests or benchmarks executed. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+## 56. PV-45 cross-reference review — SP-113..SP-118 — 2026-12-29
+
+**Result: five cross-reference vectors reviewed against their normative fixtures; SP-117 remains coupled to the detailed SP-144 transaction review.**
+
+- SP-113 reuses SP-087 and SNP-ALLOC preflight rules: reject declared payload length above512 MiB before JSON parse; below the byte cap, fixed-order streaming per-array preflight precedes typed DTO allocation; within-limit arrays proceed to semantic validation. It adds no competing limit or precedence.
+- SP-114 is a distinct two-slot corruption/recovery case, not SP-060's failed inactive-slot replace. Save generation1 to A and generation2 to B; corrupt only B's payload/checksum and a fresh Store must reject B then select A generation1. Reverse corruption selects B generation2; both invalid returns NoValidSnapshot without defaults. Current Store source confirms this fallback selection for one valid plus one invalid slot, while v4 structural decode/restore is not implemented on main.
+- SP-115 reuses the exact G1000-STRESS schedule already reviewed in SP-071/072/077/078: 50,000 growth plus 50,000 prune commits, peak101 edges and no second workload.
+- SP-116 reuses G4000-CLASSIFICATION and the all-negative control already reviewed in SP-073/074/134: exact confusion matrix and FPR/FDP denominators remain unchanged.
+- SP-117 is explicitly the staged M06 trace reconciliation failure/success transaction, with exact details in SP-144. Its semantic disposition is deferred until the SP-143/144 detailed transaction review below; no separate workload is introduced.
+- SP-118 reuses the exact cooldown boundary: S0 prunes at step100 and sets expiry200; the pair is blocked through199, candidate is terminally rejected at199, and fresh evidence at200 removes expired cooldown before candidate processing and grows using slot0 generation2. The separate step20/21 cleanup-before-processing micro-control in §29 is not a substitute for this exact 100/199/200 lifecycle.
+
+SP-113, SP-114, SP-115, SP-116 and SP-118 cross-reference review COMPLETE; SP-117 pending SP-144 transaction review. No Rust source/tests/Cargo/runtime changes; no tests/benchmarks executed. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
