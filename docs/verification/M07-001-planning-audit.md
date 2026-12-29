@@ -1273,3 +1273,63 @@ These are source-derived structural bounds for the listed paths, not measured by
 Still not covered by this proof: BTreeMap/BTreeSet `append`, `split_off`, specialized cursor insertion/removal, arbitrary bulk APIs not listed above, future M07 v4 collection types, custom allocator behavior outside the current Global/System configuration, and runtime call sites not in the listed restore constructors. Each must either be shown unreachable in the measured scope or receive its own pinned-source path proof and fixture.
 
 No Rust source/tests/Cargo/runtime changes, recorder implementation, tests, benchmarks or allocation measurements were made or run. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Same-model source review only; no independent-verifier claim.
+
+
+## 68. PV-47 runtime B-tree mutation call paths in graph and plasticity modules — 2026-12-30
+
+This section extends §67 from restore-side construction into the ordinary runtime mutation paths of the four production modules already under review. It is a bounded source scan of these files, not a repository-wide search or proof that no other Rust module owns a B-tree.
+
+### 68.1 NeuralCore call-site inventory
+
+Reviewed exact current-branch blobs:
+
+- `src/graph/sparse.rs` — `7779159baebb9fcb584fa1935909233656673736`:
+  - restore path, lines 217-312: individual inserts into neuron/synapse/edge-index maps, adjacency maps and nested sets, pending event-ID set, plus pending delivery `entry(...).or_default()`; this agrees with §67.
+  - runtime neuron creation, lines 351-353: individual inserts into neuron, outgoing and incoming maps.
+  - runtime neuron removal, lines 390-392: removes the corresponding entries from those three maps.
+  - runtime synapse creation, lines 436-438: inserts into synapse and edge-index maps and into outgoing/incoming nested sets.
+  - runtime synapse removal, lines 726-733: removes from synapse/edge-index maps and outgoing/incoming sets.
+  - pending delivery, line 659: removes one delivery-step key from the pending BTreeMap.
+  - pending cleanup, lines 739-740: BTreeMap `pending.retain` filters delivery-step buckets; the Vec inside each bucket separately calls Vec::retain. The outer B-tree deletion and inner Vec retention are different allocation families.
+  - additional temporary ordered sets: duplicate-update validation `seen` (line 481); event-ID validation during restore (line 276); these are short-lived BTreeSet families and must be isolated from long-lived graph indexes.
+  - lines 467-524 and 582-589 also materialize Vec collections for graph query/event work; these are not B-tree nodes and must remain separate recorder families.
+- `src/graph/ids.rs` — `ce041e2d3d68c35a22ba80b4c489b6a9382ccb51`:
+  - free-list validation `seen` BTreeSet is populated by individual insert at lines 93-105; allocator slot and free-list Vecs are separate owners.
+- `src/plasticity/stdp.rs` — `b2b04b20ceb311dd91b1d7b7a1e805365a3b44a8`:
+  - per-step spike validation uses a temporary BTreeSet insert (line 267);
+  - the live synapse-ID BTreeSet is built with `collect` (line 288);
+  - next-trace BTreeMap is populated with individual insert (line 333);
+  - restore trace BTreeMap uses individual insert (line 437);
+  - restored snapshot-ID BTreeSet uses `collect` (line 453). The source synapse Vec and FromIterator Vecs are separate overlapping buffers.
+- `src/plasticity/homeostasis.rs` — `419bc46cab1ab51f6e91c5d73223d9a807c97a83`:
+  - constructor spike-count BTreeMap uses `collect` (line 265);
+  - restore spike-count BTreeMap uses individual insert (line 350);
+  - per-step spike validation uses a temporary BTreeSet insert (line 417). Population/count Vecs remain distinct live owners.
+
+### 68.2 Pinned standard-library path classification
+
+At the same Rust 1.100.1 commit pinned in §66:
+
+- `BTreeMap::insert` and the vacant `entry` insertion path use the ordinary insertion/split/root-growth analysis in §66; duplicate/occupied updates do not allocate a new B-tree node.
+- `BTreeSet::insert` delegates to its backing map's `insert` (`set.rs` lines 899-904).
+- `BTreeMap::remove` / `remove_entry` and `BTreeSet::remove` delegate to the ordinary map removal path (`set.rs` lines 1052-1058; `remove.rs` lines 13-22). The reviewed removal/repair path allocates no B-tree nodes; it may merge/deallocate or steal/move.
+- The runtime `pending.retain` is not a specialized cursor or `split_off` operation. Pinned `BTreeMap::retain` delegates to `extract_if(.., ...).for_each(drop)` (`map.rs` lines 1193-1199), and `extract_if` obtains its iterator through the map's extraction path (`map.rs` lines 1624-1632). Each selected item therefore follows the reviewed ordinary removal/repair path; it does not create a second B-tree. The Vec bucket's own `retain` is outside this B-tree proof.
+- The targeted production modules contain no observed B-tree `append`, `split_off`, cursor insertion/removal, or BTreeSet `retain` call. This statement is scoped to the four exact files listed above.
+
+### 68.3 Recorder fixture and peak requirements
+
+PV-47 must add the following distinct probes rather than folding every call site into one generic map fixture:
+
+1. SparseGraph runtime add/remove neuron and add/remove synapse, with separate family tags for neuron map, synapse map, edge index, outer adjacency maps and nested adjacency sets.
+2. Pending scheduler insertion/removal and full-map `retain`, recording the outer pending BTreeMap separately from each Vec bucket's capacity and retain activity.
+3. Allocator free-list duplicate validation BTreeSet, with slot/free Vec allocations recorded separately.
+4. STDP per-step temporary spike set, live-ID FromIterator set, next-trace map, restore trace map and snapshot-ID FromIterator set, preserving the source synapse Vec and each FromIterator input Vec as separate simultaneous owners.
+5. Homeostasis constructor FromIterator map, restore insert map and per-step temporary spike set, with population/count vectors separately charged.
+
+For insertion probes, assert the pinned per-operation node-count ceiling against the pre-operation height and capture the continuous live-node peak. For removal and `retain`, assert zero B-tree node allocations and reconcile every deallocation/steal against the final tree. For FromIterator, capture the input Vec through sorting and bulk build until it is dropped; a post-build tree-only checkpoint is insufficient to prove phase peak.
+
+### 68.4 Scope and disposition
+
+This source pass closes the previously named runtime-path question only for `sparse.rs`, `ids.rs`, `stdp.rs` and `homeostasis.rs`. It does not establish repository-wide absence of other B-tree owners, exact target-specific node Layout bytes, Vec capacities, production phase overlap, allocator event counts or the 1 GiB aggregate budget. Other modules and future M07 v4 collections still require inventory before any repository-wide coverage statement.
+
+No Rust source/tests/Cargo/runtime changes, recorder implementation, tests, benchmarks or allocation measurements were made or run. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Same-model source review only; no independent-verifier claim.
