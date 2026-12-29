@@ -1438,3 +1438,61 @@ No specialized B-tree `append`, `split_off`, cursor mutation, or `BTreeSet::reta
 This completes the current-branch Rust-source inventory for BTreeMap/BTreeSet production owners at the stated HEAD, not the cardinality proof or measurement. Newly identified unbounded activation/region/overlay/registry owners must be addressed in the relevant admission contracts before a finite memory ceiling can be claimed. Exact target Layouts, recorder traces, Vec capacities, shared Arc overlap and production phase peaks remain unmeasured.
 
 No Rust source/tests/Cargo/runtime changes, recorder implementation, tests, benchmarks or allocation measurements were made or run. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Same-model source review only; no independent-verifier claim.
+
+
+## 71. PV-47 cardinality-derived B-tree height ceilings — 2026-12-30
+
+This section converts source-established cardinality ceilings into a conservative maximum B-tree height using the Rust 1.100.1 B=6 occupancy rules pinned in §66. The result is a structural operation bound, not a byte estimate or allocator measurement.
+
+### 71.1 Checked integer derivation
+
+For a non-empty B-tree whose root is at height h (h=0 means a leaf root), each non-root internal node has at least 6 children and 5 keys; a non-leaf root has at least 2 children and 1 key. Therefore the minimum number of keys required for height h≥1 is:
+
+`N_min(h) = 2 × 6^h − 1`
+
+and `N_min(0)=1`. Given a hard maximum key count N, the maximum possible height is the largest h for which `N_min(h) <= N`.
+
+Implementation of this derivation in a future fixture generator must use checked integer multiplication/addition (or checked repeated multiplication), stop on overflow, and compare against N. It must not use floating-point logarithms or unchecked exponentiation. Empty collections have no root and are reported separately.
+
+### 71.2 Current source-backed ceilings
+
+| Collection family | Cardinality ceiling used | Maximum root height |
+|---|---:|---:|
+| Graph neuron map, outer outgoing/incoming maps, Homeostasis spike-count map | 10,000,000 neurons (snapshot decode ceiling) | 8 |
+| Graph synapse map, edge index, each inner adjacency set, STDP trace map, STDP live/snapshot ID sets | 100,000,000 synapses (snapshot decode ceiling) | 9 |
+| Pending event-ID set and pending delivery-step map | 100,000,000 pending events (snapshot decode ceiling; distinct delivery keys cannot exceed event count) | 9 |
+| Allocator free-list validation set | at most 2^32 slot indices from the u32 slot domain | 11 |
+| Restored LIF model map | 10,000,000 models (explicit SnapshotLimits ceiling) | 8 |
+
+The snapshot count limits are decode-side ceilings. They do not independently constrain every runtime graph-construction path; this distinction remains explicit from §70. The allocator slot-domain row is a type-domain ceiling, not a practical operating target or evidence that such a collection can be allocated within the system budget.
+
+### 71.3 Runtime-only families without a finite source ceiling
+
+The following families cannot yet receive a finite source-backed height bound from current module-local admission rules:
+
+- Activation continuation maps/sets and shared RegionAssignments.
+- Activation seed, quality-metric and per-step temporary sets/maps when caller-provided counts exceed any fixed maximum.
+- SynapseWeightOverlay when the number of touched synapses is not constrained by a hard runtime graph/transaction admission ceiling.
+- Runtime migration registry maps/ID set and owned String key/identifier bytes.
+
+Their structural maximum is limited by their key type or address space in theory, but that is not a useful memory-budget admission bound. A caller-selected default is not a hard maximum. These families remain blockers until a higher-level finite admission limit is specified and enforced.
+
+### 71.4 Consequences for insertion recorder fixtures
+
+Combining §66's single vacant-key insertion source bound (`h+2` newly allocated nodes) with the height ceilings above yields these conservative per-insert allocation-count bounds for the capped families:
+
+- Height 8: at most 10 newly allocated B-tree nodes in one insertion.
+- Height 9: at most 11 newly allocated B-tree nodes in one insertion.
+- Height 11: at most 13 newly allocated B-tree nodes in one insertion.
+
+These are node counts, not bytes. Duplicate-key updates allocate no B-tree node; ordinary removal/retain repair allocates no B-tree nodes under the reviewed source path. The recorder must still capture actual Layouts, continuous live-node peaks, deallocations, and transient Vec/owner overlap. The insertion bound does not replace operation-history coverage or a measured peak trace.
+
+### 71.5 Allocator slot-count edge condition
+
+The source `SlotAllocator::allocate` converts the current `slots.len()` to u32 before pushing a slot, so the runtime representation can theoretically append the slot whose index is `u32::MAX`, reaching a vector length of 2^32. The snapshot restore guard currently rejects `snapshot.slots.len() > u32::MAX`, which permits at most `u32::MAX` entries and therefore does not accept that terminal 2^32-length state. This is a source-level boundary discrepancy, not changed here; it should be resolved or explicitly excluded by a separately reviewed allocator/snapshot invariant before using the theoretical full u32 slot-domain count as a round-trip guarantee. The height-11 free-list bound is only a theoretical type-domain ceiling.
+
+### 71.6 Disposition
+
+The height ceilings above are mathematical consequences of pinned B-tree occupancy plus the cited source cardinality limits. They do not establish exact per-target node bytes, aggregate memory, allocator rounding, Vec capacity, Arc overlap, or a global 1 GiB working-set bound. Runtime-only families listed in §71.3 remain unbounded by current module-local admission rules.
+
+No Rust source/tests/Cargo/runtime changes, recorder implementation, tests, benchmarks or allocation measurements were made or run. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
