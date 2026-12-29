@@ -643,3 +643,25 @@ SP-071..SP-078 documentary review COMPLETE; no arithmetic/scenario discrepancy f
 Source cross-check: current STDP set_enabled(false) clears trace state and marks it uninitialized; disabled process_step updates last_processed_step while leaving traces empty; enabled processing initializes current live synapses and rejects stale trace IDs. Current main still has no M07 topology-reconciliation implementation, StructuralPlasticityEngine or active-continuation M07 boundary path.
 
 SP-079..SP-086 documentary review COMPLETE; no discrepancy found. No Rust source/tests/Cargo/runtime changes; no tests or benchmarks executed in this review. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+## 49. PV-45 semantic fixture review — SP-087..SP-094 — 2026-12-29
+
+**Result: v4 preflight, migration restore, batch cancellation/revision, STDP restore and graph identity scenarios reviewed; no documentary discrepancy found.** Compared canonical-fixtures §22, ADR-024 §18–19, G6/G6-M06 baselines and current-main graph identity/STDP contracts.
+
+### SP-087..SP-090 — persistence, cancellation and revision behavior
+
+- SP-087 extends SP-056..059 without changing the fixed preflight order: candidate, per-candidate evidence, total evidence, retention, cooldown, region map, two region budget maps and audit counts are each isolated; exact-at-limit controls pass array preflight, and a separate payload-length case isolates the 512 MiB envelope cap.
+- SP-088 adds only the proposed v3→v4 migration ID and explicit structural_plasticity=null. The graph/allocator/LIF state and legacy v1/v2 intermediate bytes remain unchanged; re-encode at the same generation is the canonical v4 byte-stability control.
+- SP-089 reuses G6-PENDING: the removal set {S0,S1,S2} cancels event IDs [1,2,3,5], leaves [4,6,7,8], and one queue traversal is the required algorithmic bound. Because this fixture's delivery ordering is already event-ID ascending, queue-order and event-ID-order result arrays coincide.
+- SP-090 successful mixed batch increments mutation/topology once (20/10→21/11); no-topology boundary increments neither and does not stage M06 traces; stale topology and either u128 revision overflow reject before allocator/index/pending changes. This is consistent with the proposed dual-revision contract.
+
+### SP-091..SP-094 — STDP trace set and graph-instance identity
+
+- SP-091's initialized trace set after pruning S1 and reusing slot1 generation2 is exactly {S0,S2,S3,new slot1 generation2}; the removed generation1 trace is absent. Snapshot/restore at step10 and the following step11 both preserve the no-stale-trace invariant.
+- SP-092's two cases align with current STDP lifecycle: disabled processing keeps traces empty and records last_processed_step; enabled-but-uninitialized after disable/re-enable remains empty through topology reconciliation and initializes only current live IDs on first enabled step11. M06 historical event log/sequence/drop counters remain unchanged.
+- SP-093 distinguishes identity from coincident IDs/revisions. Two independently created G6 graphs may share numeric handles and topology shape but have distinct opaque Arc identity tokens; an engine bound to A rejects B. Graph snapshot restore creates a fresh identity token, so the M07 snapshot must be rebound to restored A′; the old engine must not follow it.
+- SP-094 covers growth-only topology commit while STDP is already initialized: next allocator ID slot4 generation1 gets a zero trace at step10, and the trace set equals all five live SynapseIds before any step11 STDP call. Restore order remains graph, M06, then M07.
+
+Source cross-check: current SparseGraph owns an opaque Arc identity token, returns a cloned token for binding, and from_snapshot constructs a new graph with a fresh token. Current STDP restore/process paths bind graph identity, reject stale trace IDs and initialize missing live traces; set_enabled(false) clears/uninitializes traces. Current main still lacks M07 topology_revision, v4 M07 restore, one-pass structural batch cancellation and M07 trace reconciliation.
+
+SP-087..SP-094 documentary review COMPLETE; no discrepancy found. No Rust source/tests/Cargo/runtime changes; no tests or benchmarks executed in this review. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
