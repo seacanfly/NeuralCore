@@ -1309,3 +1309,12 @@ Source inventory only; no finite memory-bound proof, recorder, tests, benchmarks
 Planning audit §71 derives checked-integer maximum B-tree heights from pinned B=6 occupancy and source-backed cardinality ceilings: height 8 for 10M-entry families, height 9 for 100M-entry families, and theoretical height 11 for the u32 allocator free-list domain. The source-derived single-insert node-count ceilings are respectively 10, 11 and 13. These are node counts, not Layout bytes or measured peaks.
 
 Activation continuation/region maps, weight overlays and migration registries still lack finite module-local admission ceilings. The section also flags the terminal u32 allocator slot versus snapshot length guard discrepancy for a separate invariant decision. Source-derived mathematics only; no recorder, tests, benchmarks, measurements or Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 2026-12-30 — PV-47 snapshot working-set scope reconciliation
+
+Planning audit §72 distinguishes production B-tree inventory from the actual SnapshotCodec/Store operation owner set. Activation continuation/report state is excluded from snapshot overlap because active continuation leases block snapshot capture; activation RegionAssignments is not the proposed persisted M07 RegionMap; SynapseWeightOverlay is a stack-local M06 transaction owner; RuntimeStateMigrationRegistry is separate from SnapshotCodec's bounded borrowed migration path. Each still requires a separate finite admission and operation-peak contract under its owning runtime milestone.
+
+The proposed M07 persisted caps were cross-checked against ADR-024: 10M region entries, 100M retention entries, 1M candidates/total evidence/audit/cooldowns, 64 evidence per candidate, 1M evidence records per boundary, 4096 graph batch operations, and cycle visits bounded by max_live_neurons. ADR-024 still needs an explicit max_live_neurons <= SnapshotLimits.max_neurons <= 10M invariant and a 10M maximum on region-budget map cardinalities. This is a planning correction, not implementation evidence.
+
+No Rust source/tests/Cargo/runtime changes, recorder, tests, benchmarks or allocation measurements. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
