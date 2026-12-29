@@ -1582,3 +1582,10 @@ This is source/call-path review only. No recorder, tests, benchmarks or allocati
 Planning audit §68 now traces runtime B-tree mutation paths in the four reviewed production modules: SparseGraph add/remove operations, pending-map retain/removal, allocator validation, STDP per-step and restore collections, and Homeostasis constructor/restore/per-step collections. Pinned Rust 1.100.1 source classifies BTreeSet insert/remove as backing-map operations and BTreeMap retain as extract_if plus ordinary deletion repair. The future recorder matrix keeps all overlapping Vec payload/input/query/population families separate from B-tree node allocations.
 
 This is a bounded four-module source audit, not repository-wide coverage or measured evidence. No recorder, tests, benchmarks, allocation measurements or Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 2026-12-30 PV-47 exact B-tree Layout and attribution boundary
+
+Planning audit §69 pins the Rust 1.100.1 LeafNode/InternalNode storage structure and specifies per-target Layout capture for each exact production BTreeMap/BTreeSet type. It rejects guessed field-width formulas as exact byte charges and distinguishes BTreeSet's zero-sized backing-map value. It also formalizes the GlobalAlloc attribution limit: overlapping same-Layout collection families cannot be distinguished by the allocator callback alone and must be charged as an aggregate unless a reviewed ownership tag exists.
+
+No Layout measurements or recorder/tests/benchmarks were run; no Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
