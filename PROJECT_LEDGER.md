@@ -1527,3 +1527,8 @@ Pinned the formerly unspecified G6-SNAPSHOT cooldown to N1→N5, expires_at_step
 Recorded exact source revisions and read-only findings in `docs/verification/M07-001-planning-audit.md` §60. Current SnapshotLimits has no aggregate working-set field; encode_envelope uses payload plus final-envelope buffers; encode admission is not fully pre-clone; decode preflight has no M07 v4 families; migration and Store retain overlapping decoded states/bytes; graph restore, allocator restore, STDP and Homeostasis create temporary collection families; and Store path identity is checked separately from file open. These are concrete source-level gaps, not measured upper bounds.
 
 No source/tests/Cargo/runtime changes; no tests or benchmarks executed. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 2026-12-29 PV-47 DTO/runtime type inventory
+
+Planning audit §61 now records the exact current-main DTO element families in `src/graph/snapshot.rs`, allocator and M06 snapshot element types, restore-side B-tree families and overlap phases. It explicitly separates raw field widths from target-specific `Layout` and lists the Linux/Windows allocator-recorder evidence still required. Static inventory only; no measurements/tests/benchmarks; no source changes. PV-47/PV-45/PV-50 OPEN; ADR-024 PROPOSED; Planning Gate BLOCKED.
