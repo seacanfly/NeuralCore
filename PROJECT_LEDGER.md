@@ -1644,3 +1644,6 @@ Planning audit §74 and SNP-ALLOC-060 correct the §73 combined-owner instructio
 ## 2026-12-30 PV-47 two-stage family/aggregate admission clarification
 
 SNP-ALLOC-061 separates each M07 family's count-only ceiling result from aggregate 1 GiB admission. Exact ceiling passes the family count gate; ceiling+1 fails it; exact ceiling may still be rejected by phase-specific aggregate admission before allocation. In particular, RetentionMap's 100M ceiling does not promise a 100M-node allocation. No maximum-sized collection, tests, benchmarks or measurements were run; no Rust source/tests/Cargo/runtime changes. PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+
+Allocator free-list validation ceiling correction (planning audit §76): snapshot restore rejects `slots.len() > u32::MAX`, so a free-list BTreeSet whose entries must all reference accepted slots has a decode-side maximum of `u32::MAX`, not 2^32. The theoretical runtime terminal slot index `u32::MAX` remains outside the current snapshot restore guard. B-tree height 11 and the 13-node single-insert bound are unchanged. Documentation-only; no Rust source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
