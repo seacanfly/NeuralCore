@@ -1537,3 +1537,10 @@ Planning audit §61 now records the exact current-main DTO element families in `
 ## 2026-12-29 PV-47 measurement target pin
 
 Repository toolchain is Rust 1.100.1; CI verifies Ubuntu 24.04 x86_64-unknown-linux-gnu and Windows 2025 x86_64-pc-windows-msvc. Audit §62 records exact pin and future recorder artifact requirements. No allocation measurement executed; ordinary CI pass does not close PV-47.
+
+
+## 2026-12-29 PV-50 operation-phase admission/lifetime matrix
+
+Planning audit §63 now maps ADR-024 §19's proposed aggregate charge to each concrete encode/decode/migration/recovery/Store-save/Store-migration phase. It records the earliest required pre-admission boundary, simultaneous live-set model, source conformance result and existing SNP-ALLOC fixture ownership. This makes clear that pre-admission must occur before DTO clone, typed DTO allocation or read-buffer allocation as applicable; a post-allocation recorder alone cannot prove admission.
+
+Static source-to-contract review only. No allocator recorder, tests or benchmarks run; no Rust source/tests/Cargo/runtime changes. PV-50/PV-47/PV-45 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
