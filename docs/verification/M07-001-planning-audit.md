@@ -596,3 +596,28 @@ SP-049..SP-060 documentary review COMPLETE; no discrepancy found. SP-051 is addi
 Source cross-check: current main's LearningEventLog::append_batch sorts drafts by (LearningRule,SynapseId), returns the complete appended Vec even when its bounded VecDeque evicts older events, preflights sequence and drop-counter arithmetic before mutating the log, and the PlasticityCoordinator report exposes appended_events plus unique overlay update count. This supports SP-066..068. Current main has no M07 StructuralEvent or audit export/import implementation, so SP-061..065 and SP-069..070 remain proposed M07 contracts.
 
 SP-061..SP-070 documentary review COMPLETE; no discrepancy found. No Rust source/tests/Cargo/runtime changes; no tests or benchmarks executed in this review. Literal M07 audit digest golden values remain OPEN. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+## 47. PV-45 semantic fixture review — SP-071..SP-078 — 2026-12-29
+
+**Result: deterministic stress, classification, cycle-work, snapshot-limit and replay oracles reviewed against benchmark-spec §§2–3; no arithmetic or scenario discrepancy found.** The review checks schedule/state arithmetic and does not execute the 100,000-operation workload.
+
+### SP-071..SP-072 — canonical 100,000-operation workload and continuous invariants
+
+- SP-071 matches the single G1000-STRESS schedule: 50,000 candidates × (one growth + one prune) = 100,000 successful topology operations; three formation records plus two retention records per candidate = 150,000 formation and 100,000 retention records; 150,000 drain_due calls and 400,000 audit records (8 per candidate).
+- The revision arithmetic is consistent: initial graph construction contributes mutation/topology 1,100/1,100; 150,000 empty drains contribute mutation only; 100,000 non-empty topology batches contribute one mutation and one topology revision each; final 251,100/101,100.
+- Slot100 starts at generation1, is released/reused 49,999 times and is finally free at generation50,001; slots0..99 remain baseline generation1. With cooldown disabled, no cooldown entries remain. The final graph, candidate map and retention state return to the stated baseline shape.
+- SP-072's sampled bounds agree with the workload: candidate/evidence maxima 1/3/3, live synapses peak101, degree bound64 (actual peak51 including baseline), regional incident count <=1,000, audit <=400,000 of capacity1,000,000, and one topology operation per batch. Sampling after every drain and boundary is stronger than final-state-only checks.
+
+### SP-073..SP-075 — classification and deterministic cycle search
+
+- SP-073 reuses the exact 4,000-neuron/2,000-disjoint-pair/6,000-record G4000-CLASSIFICATION fixture. Positive/negative class sizes are 1,000 each; expected TP/FN/FP/TN=1,000/0/0/1,000, FPR denominator FP+TN=1,000 and FDP denominator FP+TP=1,000. Graph revisions reconcile: 4,000 neuron additions + one drain + one structural batch gives mutation4,002/topology4,001.
+- SP-074 changes only the labels/evidence kinds to an all-negative repeated-association-only control. Each candidate reaches score98,304 and three episodes but has zero positive-value episodes, so all 2,000 terminate as MissingValueEvidence. Audit arithmetic is 6,000 EvidenceAccepted + 2,000 CandidateRejected = 8,000; no edge is created.
+- SP-075 BFS is deterministic and fail-closed: dequeue order N0,N1,N2,N3,N4. With budget4, N4 is not dequeued and the result is CycleVisitBudgetExceeded; with budget5, N4 is reached and the result is CycleDetected. Existing degree/global/region quotas allow the candidate, so cycle work cap is the isolated reason; neither subcase reserves an ID or changes revisions.
+
+### SP-076..SP-078 — resource boundaries, allocator churn and replay
+
+- SP-076 tests each collection independently at L and L+1 under lowered caller limits, with all other counts within bounds; the expected L+1 result is the collection-specific pre-DTO ResourceLimitExceeded. The 512 MiB payload and 1 GiB working-set gates remain separate aggregate checks.
+- SP-077 correctly reuses only slot100 through 50,000 cycles; each release increments generation, each prior handle becomes stale, and the final free generation is50,001. Baseline IDs0..99 are invariant.
+- SP-078 requires 20 independent runs on both Ubuntu and Windows to match all family bytes and M07-DIGEST-v1 digests. It correctly treats wall-clock and RSS as informational and fails on any family mismatch even if an aggregate digest were to collide.
+
+SP-071..SP-078 documentary review COMPLETE; no arithmetic/scenario discrepancy found. These are benchmark/acceptance oracles, not executed tests. No Rust source/tests/Cargo/runtime changes; no benchmarks or stress workloads executed. Literal implementation-generated digests remain OPEN; PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
