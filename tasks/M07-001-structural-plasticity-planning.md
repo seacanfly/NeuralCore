@@ -1347,3 +1347,8 @@ Planning audit §73 adds the exact ADR-024 §18 proposed M07 collection types, h
 ## 2026-12-30 — PV-47 independent map ceilings and aggregate admission correction
 
 Cross-document review of planning-audit §73 against ADR-024 §19 corrected the combined-owner fixture: the six map-family ceilings are independent rejection limits, not a promise that all six maximum cardinalities fit simultaneously under the 1 GiB working-set budget. SNP-ALLOC-060 now requires per-family exact-limit/+1 preflight, a budget-feasible combined-owner measurement with both RegionId-to-usize maps live, and a synthetic over-budget plan that rejects before any collection/DTO allocation. Encode/decode/migration ownership phases and same-Layout aggregation are explicit. Documentation-only; no maximum-size allocation, recorder, tests, benchmarks, measurements or Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 remain OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-30 — PV-47 two-stage M07 admission clarification
+
+SNP-ALLOC-061 separates per-family count checks from aggregate memory admission. Exact family ceiling passes only the count gate; ceiling+1 fails it. The exact-ceiling plan is then independently charged against the complete 1 GiB phase-specific owner set and may reject before collection/DTO allocation. The 100M RetentionMap ceiling is not a promise that 100M nodes can be allocated. No maximum-sized collection is materialized. Documentation-only; no tests, benchmarks, recorder or measurements; no Rust source/tests/Cargo/runtime changes. PV-47/PV-50 remain OPEN.
