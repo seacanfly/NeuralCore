@@ -1255,3 +1255,6 @@ This is static source-to-contract analysis, not measured allocation evidence or 
 Planning audit §64 defines the proposed test-only Rust GlobalAlloc recorder and its limits: fixed non-allocating metadata, pointer/Layout-aware alloc/dealloc/realloc tracking, same-thread live-byte high-water, isolated concrete B-tree node-family histories, Vec/VecDeque/String/Arc captures, production-phase scopes and Linux/Windows machine-readable artifacts. It explicitly excludes native C allocations, allocator metadata/rounding, RSS and OS memory from what the Rust allocator hook can prove.
 
 Design only. No recorder implementation, Rust source/tests/Cargo/runtime changes, tests, benchmarks or measurements. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+Recorder accounting clarification: audit §64.7 separates the independently measured pre-existing owner baseline from allocations first observed inside the scope. Unmatched pre-scope frees/reallocations do not reduce the captured ledger; baseline owners must remain alive through scope close unless explicitly instrumented. The recorder does not claim to detect arbitrary double frees.
