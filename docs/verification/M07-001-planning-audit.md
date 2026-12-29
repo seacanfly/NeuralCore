@@ -1088,3 +1088,75 @@ The recorder's pointer table contains only allocations first observed after the 
 For end-to-end phases whose source runtime/Store owner exists before the scope, initialize the scope with an explicit, independently measured `baseline_live_requested_bytes` charge from the disjoint source census (for example SNP-ALLOC-028/035/050). The reported peak is `baseline_live_requested_bytes + captured_new_live_requested_bytes`. The baseline must not be reconstructed from RSS or guessed. The operation must borrow and preserve those baseline owners until scope close; if it releases/reallocates a baseline-owned allocation during the measured phase, either add a reviewed pointer-seeding/lifetime adapter for that exact owner or mark the fixture invalid rather than silently misreporting the peak.
 
 For objects allocated inside the scope, pointer/Layout records remain authoritative through deallocation and reallocation. The pointer table must retain the original family tag across realloc, handle allocator address reuse after a recorded deallocation, and fail closed on table exhaustion or inconsistent tracked-pointer/Layout transitions. Report baseline and newly captured terms separately as well as their combined peak. This clarification supersedes any interpretation that every deallocation observed inside a scope must have originated inside that scope.
+
+
+## 65. PV-47 concrete collection fixture matrix and B-tree bound acceptance rules — 2026-12-30
+
+This section converts the §64 recorder architecture into an executable fixture plan and makes the B-tree proof boundary explicit. It remains a plan: no recorder, fixtures, Rust tests, allocation traces or measurements were implemented or run.
+
+### 65.1 B-tree stable-state bound versus mutation-peak bound
+
+For a non-empty stable BTreeMap<K,V> or BTreeSet<K> containing N entries, every reachable allocated tree node in the completed collection contains at least one entry; therefore the stable live-node count is at most N. This elementary bound applies only at completed-operation checkpoints. It is not, by itself, a bound on transient nodes allocated during insertion, split propagation, deletion or rebalancing: a mutation can allocate a node before it has received its final entries, and node release may occur later in the same operation.
+
+Accordingly, do not multiply a guessed node size by N and label the result a mutation peak. Each family must produce two separate quantities:
+
+1. **Stable checkpoint bound:** maximum simultaneously live node count after each completed operation, checked against N and the observed node-allocation ledger.
+2. **In-operation transient bound:** maximum simultaneously live node count between allocator callbacks during one insert/remove/clear operation. The recorder must track alloc/dealloc events continuously through the operation; source review of the exact pinned Rust standard-library implementation must establish a conservative transient-node bound for split propagation and deletion/rebalancing. If that source proof is unavailable or the trace contradicts it, report only the measured history maximum and keep the universal upper-bound claim OPEN.
+
+For each concrete collection family, the node charge is the checked product of the maximum applicable requested node Layout size and the proven maximum simultaneously live node count. The finite set of node Layout sizes must be justified from the pinned compiler/standard-library source and confirmed by the recorder. A history suite is regression evidence, not a mathematical proof that every possible key order or mutation sequence was exercised.
+
+### 65.2 Isolation requirements and family fixture matrix
+
+Each isolated B-tree fixture must construct the exact production collection type and exact Ord semantics. Prebuild any heap-owning values before arming capture, or assign their allocations to a separately named payload family; otherwise the B-tree node histogram is contaminated by nested payload allocations. Use unique family/scope tags, retain the collection through the intended checkpoint, then clear/drop it while capture remains active to verify complete node release.
+
+| Family | Exact collection shape | Required deterministic histories | Additional assertions |
+|---|---|---|---|
+| G-NEURON | BTreeMap<NeuronId, NeuronRecord> | ascending, descending, alternating low/high, fixed-seed shuffled, repeated insert/remove | node Layout histogram; value-owned buffers separately tagged |
+| G-SYNAPSE | BTreeMap<SynapseId, Synapse> | same five histories; generation/slot key boundaries | no nested value allocation attributed to node family |
+| G-OUT | BTreeMap<NeuronId, BTreeSet<SynapseId>>, plus isolated inner set | outer growth; one hot high-degree set; many sparse sets; interleaved set growth/removal | outer-map nodes and each inner-set node family charged separately |
+| G-IN | same incoming-adjacency shape | same as G-OUT, independently | do not reuse outgoing measurements as incoming evidence |
+| G-EDGE | BTreeMap<(NeuronId,NeuronId),SynapseId> | pair-key ascending/reverse/shuffled; endpoint boundary values | tuple key ordering matches production |
+| G-PENDING | BTreeMap<SimStep,Vec<ScheduledSynapticEvent>> | one bucket; many one-event buckets; one large bucket; mixed bucket sizes; remove empty buckets | map nodes and every bucket Vec capacity/layout are separate families |
+| G-EVENT-ID | BTreeSet<u64> | ascending/reverse/shuffled IDs; duplicate admission control outside set | set node count and teardown |
+| A-FREE | BTreeSet<u32> | dense/sparse free slots; alternating removal/reinsertion | distinguish validation set from allocator Vec buffers |
+| STDP-TRACE | BTreeMap<SynapseId,TraceState> | ordered/reverse/shuffled IDs; full restore then teardown | trace DTO Vec and map nodes overlap measured in production restore |
+| STDP-LIVE | BTreeSet<SynapseId> | graph iteration order, reverse and shuffled controls | cloned all_synapses() Vec is a separate family |
+| STDP-SNAPSHOT | BTreeSet<SynapseId> | ordered/reverse/shuffled snapshot IDs | decoded trace Vec remains separately charged |
+| HOMEOSTASIS | BTreeMap<NeuronId,u32> | population order, reverse, shuffled, sparse/dense populations | population and count DTO vectors remain live during map construction |
+| M07-* | each concrete v4 map/set family | repeat the above once actual v4 runtime types exist | no estimated placeholder family or generic row charge accepted |
+
+For every family, capture empty and singleton controls, every observed leaf-fill/split/multi-level-growth transition, alternating insert/remove, root collapse, merge/rebalance, clear and full drop. Include boundary sizes immediately before and after each observed Layout/count transition. Record input order and fixed PRNG seed in the artifact so a failing history is exactly reproducible.
+
+### 65.3 Required per-operation assertions
+
+The dedicated recorder tests must fail closed on any of the following:
+
+- an allocation/deallocation/reallocation event is dropped, reordered in the ledger, overflows a counter, or exhausts fixed recorder storage;
+- a tracked pointer is released with an inconsistent Layout, a tracked realloc loses its family tag, or a pointer address is reused before the prior lifetime is closed;
+- the stable live-node count exceeds the entry count at a completed checkpoint;
+- a family produces an unclassified allocation Layout or a new Layout size/alignment absent from the pinned-source explanation;
+- teardown leaves a tracked node or payload allocation live;
+- observed Vec capacity differs from the capacity used to calculate Layout::array::<T>(capacity), or the actual requested Layout is not reconciled;
+- the production restore peak is less than the independently reconciled sum of simultaneously live, disjoint owner/buffer/node terms;
+- baseline and in-scope allocation terms are combined without preserving the §64.7 separate fields.
+
+For every operation, assert exact entry count, collection capacity where applicable, stable node count, transient node high-water, allocation/deallocation totals, node Layout histogram, payload-buffer histogram and final zero-live delta for allocations created inside the scope. For source owners that predate capture, retain their independently proven baseline and report it separately; do not require their pointers to appear in the in-scope table.
+
+### 65.4 Pinned-source proof package and cross-target acceptance
+
+Each target artifact must include the exact rustc --version --verbose output, standard-library source commit/hash corresponding to that compiler, Cargo version, target triple, OS image, lockfile hash and repository commit. The review package must cite the relevant pinned alloc::collections::btree implementation paths/line ranges for node allocation, split propagation, deletion/rebalancing and root collapse. Do not cite moving master source as evidence for the pinned compiler.
+
+Acceptance requires all of the following on both supported targets:
+
+1. every concrete family has a finite, explained requested node Layout set;
+2. stable-state and transient mutation-peak node-count bounds are separately derived and checked;
+3. each test history's event stream reconciles to the pointer ledger with no overflow or unknown transition;
+4. exact production restore scopes reproduce the disjoint family sums and phase overlap in §63;
+5. the per-fixture policy charge is the maximum of the two target bounds, and both CI jobs independently emit the same selected integer;
+6. a toolchain, standard-library, key/value type, collection shape or allocator-scope change invalidates the affected evidence and forces recapture.
+
+A target mismatch, unexplained Layout, unproven transient bound, or artifact omission keeps PV-47 OPEN. Synthetic map tests alone cannot close the production-phase census; production traces alone cannot establish the concrete per-family node Layout proof.
+
+### 65.5 Disposition
+
+This section supplies fixture IDs-by-family and explicit proof obligations; it does not establish measured node sizes/counts or close PV-47. No source/tests/Cargo/runtime changes, recorder implementation, tests, benchmarks or allocation measurements were made or run. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Same-model planning review only; no independent-verifier claim.
