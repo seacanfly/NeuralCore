@@ -1390,3 +1390,51 @@ This preserves a sound aggregate memory bound even when per-type attribution is 
 The future recorder must fail closed if a captured B-tree allocation has zero/invalid Layout, pointer collision, unknown release/reallocation, counter overflow, event-table exhaustion, or an ambiguous family tag where a per-family result is claimed. It must reconcile every captured node allocation with final live nodes plus deallocated nodes at teardown. A successful CI workflow without the two target allocation artifacts does not satisfy this section.
 
 No target-specific Layout bytes have been measured or calculated in this source-only pass. No recorder, tests, benchmarks, allocation measurements, or Rust source/tests/Cargo/runtime changes were made or run. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 70. PV-47 repository-wide production-source B-tree inventory — 2026-12-30
+
+This section broadens the earlier four-module review (§§67-68) to every Rust source file in the current branch tree. The scan covered all 63 `.rs` blobs enumerated by the recursive Git tree at HEAD `56ea9b6df42324ce7858559a9b2aab511b4f7513`. Tests, examples and benchmarks were scanned as separate source classes and are not treated as production owners. This inventory records B-tree declarations and call paths; it does not prove bounded allocation where the caller has no hard cardinality cap.
+
+### 70.1 Additional production owners found
+
+Beyond the graph/allocator/STDP/Homeostasis owners already listed in §§67-68, the full production-source scan found these additional B-tree families:
+
+- `src/activation/mod.rs`:
+  - `RegionAssignments = Arc<BTreeMap<NeuronId, RegionId>>`: externally supplied immutable shared owner; Arc clones share one map allocation and must be charged once by identity, not once per continuation.
+  - `ActivationContinuation`: `depths: BTreeMap<NeuronId,u32>`, `paths: BTreeMap<NeuronId,Vec<NeuronId>>`, `activated: BTreeSet<NeuronId>`, `region_counts: BTreeMap<RegionId,usize>`. These persist across suspension/resume and are not merely transient scratch.
+  - temporary region grouping `BTreeMap<RegionId,Vec<&ActivationCandidate>>`; duplicate-seed BTreeSet; due-event grouping `BTreeMap<NeuronId,Vec<_>>`; eligible-ID and policy-output BTreeSets; all are separate from continuation owners.
+  - `depths`, `paths`, `activated`, and `region_counts` grow with accepted activations. The default `max_total_activations` is 10,000, but `ActivationBudget::validate` checks only that relevant limits are nonzero; it does not impose a hard upper ceiling. Therefore the default is not a proof bound. Caller-provided budget values, seed count, policy output and RegionAssignments cardinality must be admitted/capped by a higher-level contract before they can serve as finite memory bounds.
+  - due grouping is at most `min(due.len(), max_events_per_step)` entries, but the caller-controlled limit has no hard maximum in this module. Candidate and path Vec payloads remain separate simultaneous allocation families.
+- `src/domain/activation.rs`: `ActivationQualityMetrics::calculate` constructs a temporary seed BTreeSet from `report.seed_ids`; its maximum cardinality is the report's seed count and is not independently capped here.
+- `src/graph/weight_overlay.rs`: `SynapseWeightOverlay.changes` is a per-transaction `BTreeMap<SynapseId,WeightChange>`, populated by `entry`; it is bounded by distinct synapses touched by the transaction, but this module has no independent hard cap. Returned synapse/update Vecs are distinct overlapping owners.
+- `src/persistence/snapshot.rs`: restored `lif_neurons: BTreeMap<NeuronId,LifNeuron>` is built by individual insert on schema v1/v2/v3 restore paths. `SnapshotLimits::max_lif_models` has a hard default ceiling of 10,000,000 and cannot be configured above it; the payload byte ceiling is 512 MiB. This family therefore has an explicit decode-side cardinality limit, unlike activation and runtime migration registries. Snapshot encoding and restore input/output buffers remain separate phase owners.
+- `src/runtime/migration/mod.rs`: setup-time `RuntimeStateMigrationRegistry` owns validator and migration BTreeMaps plus a migration-ID BTreeSet, populated by individual inserts. It is sealed after registration, but this module imposes no maximum registration count or identifier byte length. Treat it as a distinct configuration/setup owner with explicit admission requirements, not as a fixed-size runtime constant.
+
+The complete set of additional production paths in this section was not found in the four previously reviewed files; those remain covered by §§67-68. The recursive source scan found no other BTreeMap/BTreeSet declarations or operations in the remaining production Rust modules.
+
+### 70.2 Hard-cap classification and memory-bound consequences
+
+| Family | Source cardinality evidence | PV-47/PV-50 treatment |
+|---|---|---|
+| Activation continuation maps/sets | `max_total_activations` default 10,000; no enforced upper ceiling in `validate_budget` | Must add explicit admission cap or keep Planning Gate blocked; default is not a hard bound |
+| Activation region assignments | External Arc<BTreeMap>; no local cardinality cap | Charge shared owner once; require caller-side bounded admission |
+| Activation per-step grouping | `max_events_per_step`, caller-controlled with no hard upper ceiling | Bound by admitted event limit only after a hard cap is specified |
+| Activation seed/report quality set | Caller seed/report length; no local hard cap | Charge seed Vec, report Vec and derived set as overlapping owners |
+| Synapse weight overlay | Distinct touched synapses; no local independent cap | Bound through an admitted graph/transaction cardinality and capture overlay separately |
+| Restored LIF models | `max_lif_models <= 10,000,000`; payload <=512 MiB | Explicit decode-side bound; measure BTreeMap nodes and LifNeuron-owned payloads separately |
+| Runtime migration registry | Number of registered entries and identifier String lengths are caller/setup controlled | Require explicit registry entry and string-byte caps or separate documented setup budget |
+
+Do not use the graph snapshot decode ceilings as proof of a runtime graph mutation ceiling. They constrain snapshot decoding, not every public/runtime graph construction path. Similarly, the default activation budget is a default, not a validated maximum. Until the relevant higher-level admission contracts impose finite maxima, their B-tree heights and aggregate bytes cannot be converted into a closed global upper bound.
+
+### 70.3 Non-production source disposition
+
+The recursive scan also found B-tree references in benchmark, example and test sources (including sparse-activation benchmark fixtures and persistence snapshot tests). These are test/measurement harness owners, not production state owners. They still need to be included in recorder self-overhead/bypass validation where the tests execute, but must not be added to the production working-set charge merely because the test executable allocates them.
+
+No specialized B-tree `append`, `split_off`, cursor mutation, or `BTreeSet::retain` production call was found in the scanned current branch. The previously identified `BTreeMap::retain` in `SparseGraph` remains the only specialized retention path found and is classified in §68.
+
+### 70.4 Disposition
+
+This completes the current-branch Rust-source inventory for BTreeMap/BTreeSet production owners at the stated HEAD, not the cardinality proof or measurement. Newly identified unbounded activation/region/overlay/registry owners must be addressed in the relevant admission contracts before a finite memory ceiling can be claimed. Exact target Layouts, recorder traces, Vec capacities, shared Arc overlap and production phase peaks remain unmeasured.
+
+No Rust source/tests/Cargo/runtime changes, recorder implementation, tests, benchmarks or allocation measurements were made or run. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Same-model source review only; no independent-verifier claim.
