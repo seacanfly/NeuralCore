@@ -1337,3 +1337,8 @@ Targeted source review confirmed validate_identifier already caps each module/sc
 The audit's final disposition now reflects the ADR-024 §17 population/region-map cap correction. The migration registry source finding was narrowed: each identifier already has a 128-byte ASCII limit; only total registration counts remain unbounded. Exact audit head: 75a5cbb3636b8612167ba539bcc0700da5ba1054. Fresh exact-head CI remains required.
 
 Documentation-only; no Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 remain OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-30 — PV-47 future M07 B-tree fixture matrix
+
+Planning audit §73 adds the exact ADR-024 §18 proposed M07 collection types, hard cardinality ceilings, checked-height results and single-insert node-count bounds: RegionMap and each regional budget map 10M / height 8 / <=10 nodes; CandidateMap and CooldownMap 1M / height 7 / <=9; RetentionMap 100M / height 9 / <=11. Both RegionId-to-usize maps are separate simultaneous owners with identical node Layout families and must be charged together. Nested candidate evidence Vecs, audit VecDeque and wire DTO arrays remain separate allocation families. Combined-owner, capacity/+1, canonical preflight, target Layout and continuous-peak fixture requirements are specified. Documentation-only; PV-47/PV-50/PV-45 remain OPEN.
