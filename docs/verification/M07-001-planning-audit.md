@@ -1640,3 +1640,17 @@ A cross-formula audit of ADR-024 §19 found that `decoded_pending_vec_spare_byte
 ADR-024 §19 is corrected to remove `decoded_runtime_pending_bucket_vec_spare_bytes` from decode, migration and Store-validation formulas. `decoded_pending_vec_spare_bytes` is the sole authoritative term: zero under the required exact-capacity builder, or the exact pre-admitted requested-Layout excess if a separately reviewed builder leaves spare capacity. SNP-ALLOC-049 is retained but now verifies exact-capacity construction, zero spare bytes and partition-shape coverage; it no longer defines a second charge. The pending-event live element charge, B-tree bucket-node charge and flat DTO Vec spare charge remain distinct and are each counted once.
 
 This is a planning formula correction only. No Rust source/tests/Cargo/runtime changes, recorder, tests, benchmarks or allocation measurements were made or run. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 78. PV-47 pinned Rust 1.100.1 B-tree minimum-occupancy formula independently verified — 2026-12-30
+
+The §71 height calculation was rechecked directly against the exact pinned Rust 1.100.1 standard-library source, rather than relying only on the earlier summary:
+
+- `library/alloc/src/collections/btree/node.rs` declares `B = 6`, `CAPACITY = 2 * B - 1 = 11`, and `MIN_LEN_AFTER_SPLIT = B - 1 = 5` (source lines 43–46 in the pinned file).
+- `LeafNode<K,V>` stores 11 key slots and 11 value slots; `InternalNode<K,V>` adds `2 * B = 12` child-pointer slots (node.rs lines 62–67 and the `InternalNode` definition).
+- `library/alloc/src/collections/btree/map.rs` sets the non-root minimum to `node::MIN_LEN_AFTER_SPLIT` and states that every non-leaf node has at least one key and every non-root node at least five keys (map.rs lines 30–38).
+- The single-key insertion path in node.rs splits a full node, recursively propagates splits to ancestors, and creates a new root when the old root splits (node.rs around lines 976–1010 and 1098–1120). Thus the conditional worst-case newly allocated node count for one vacant-key insertion in a tree of height h is h+2: one sibling per split level plus a new root if the old root splits.
+
+For h measured as root-to-leaf edge depth (a one-node root leaf has h=0), the minimum-key recurrence is `N_min(0)=1` and `N_min(h)=1+2×(5+6+…)` in expanded subtree form, giving the closed form `N_min(h)=2×6^h−1`. The verified ceilings remain: 10M entries → h≤8 / ≤10 new nodes; 1M → h≤7 / ≤9; 100M → h≤9 / ≤11; snapshot-restorable free-list set ≤u32::MAX → h≤11 / ≤13. These are structural bounds only, not byte/Layout or peak-allocation evidence. The node Layout remains target/type dependent and must still be measured by SNP-ALLOC-032.
+
+This source review confirms the pinned occupancy and insertion-bound premises used by §71; it does not close PV-47. No Rust source/tests/Cargo/runtime changes, recorder, tests, benchmarks or allocation measurements were made or run. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
