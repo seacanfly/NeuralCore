@@ -1520,3 +1520,10 @@ Corrected G6-SNAPSHOT S3 `last_positive_feedback_step` from9 to10: its accepted 
 
 Pinned the formerly unspecified G6-SNAPSHOT cooldown to N1→N5, expires_at_step20 (graph step10); both endpoints live and pair absent from baseline topology. This closes an exact-input ambiguity only; restore/digest tests remain unexecuted. PV-45 OPEN; no source changes.
 
+
+
+## 2026-12-29 PV-47/PV-50 current-main source conformance checkpoint
+
+Recorded exact source revisions and read-only findings in `docs/verification/M07-001-planning-audit.md` §60. Current SnapshotLimits has no aggregate working-set field; encode_envelope uses payload plus final-envelope buffers; encode admission is not fully pre-clone; decode preflight has no M07 v4 families; migration and Store retain overlapping decoded states/bytes; graph restore, allocator restore, STDP and Homeostasis create temporary collection families; and Store path identity is checked separately from file open. These are concrete source-level gaps, not measured upper bounds.
+
+No source/tests/Cargo/runtime changes; no tests or benchmarks executed. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
