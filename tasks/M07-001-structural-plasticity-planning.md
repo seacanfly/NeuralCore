@@ -1330,3 +1330,10 @@ Documentation-only; no Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-4
 ## 2026-12-30 — RuntimeStateMigrationRegistry identifier-cap audit correction
 
 Targeted source review confirmed validate_identifier already caps each module/schema/migration identifier at 128 ASCII bytes. The unresolved gap is the total number of registered validators, migration edges and migration IDs; a hard registration-count cap makes aggregate retained identifier bytes finite. Audit §70 and §72 now reflect this distinction. No runtime source change.
+
+
+## 2026-12-30 — PV-47 audit disposition checkpoint
+
+The audit's final disposition now reflects the ADR-024 §17 population/region-map cap correction. The migration registry source finding was narrowed: each identifier already has a 128-byte ASCII limit; only total registration counts remain unbounded. Exact audit head: 75a5cbb3636b8612167ba539bcc0700da5ba1054. Fresh exact-head CI remains required.
+
+Documentation-only; no Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 remain OPEN; Planning Gate BLOCKED.
