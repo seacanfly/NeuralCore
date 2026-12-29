@@ -1603,3 +1603,12 @@ No finite memory-bound proof, recorder, tests, benchmarks or allocation measurem
 Planning audit §71 derives structural B-tree height ceilings from Rust 1.100.1 occupancy and source caps: 10M entries -> height 8; 100M -> height 9; theoretical u32 free-list domain -> height 11. The corresponding single-insert node allocation ceilings are 10/11/13 nodes. These are mathematical counts, not measured bytes. Activation/RegionAssignments, weight overlay and migration registry still lack useful finite admission caps. A theoretical terminal-u32-slot versus snapshot-length guard discrepancy is recorded for separate invariant review.
 
 No recorder, tests, benchmarks, Layout measurements or Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 2026-12-30 PV-47 snapshot working-set scope reconciliation
+
+Planning audit §72 distinguishes the §70 repository-wide B-tree inventory from the concrete SnapshotCodec/Store operation peak. Activation continuation/report state is excluded from snapshot source ownership because the active-continuation lease blocks snapshot capture; activation RegionAssignments is distinct from the proposed persisted M07 RegionMap; SynapseWeightOverlay is a stack-local M06 transaction owner; RuntimeStateMigrationRegistry is a separate module-state migration facility, not SnapshotCodec's borrowed bounded MigrationStep path. These collections still require their own finite admission/peak contracts under the owning runtime milestones and are not silently included in the 1 GiB snapshot formula.
+
+The M07 persisted-state caps are cross-checked against ADR-024: 10M region entries, 100M retention entries, 1M candidates/total evidence/audit/cooldowns, 64 evidence per candidate, 1M evidence records per boundary, 4096 batch operations, and cycle visits bounded by max_live_neurons. A remaining ADR correction is to explicitly cap max_live_neurons at SnapshotLimits.max_neurons (10M) and region-budget map cardinality at max_region_entries (10M). This closes a specification ambiguity, not a measured memory bound.
+
+Documentation-only. No recorder, tests, benchmarks, allocation measurements or Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
