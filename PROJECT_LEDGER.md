@@ -1596,3 +1596,10 @@ No Layout measurements or recorder/tests/benchmarks were run; no Rust source/tes
 Planning audit §70 scans all 63 Rust source files at HEAD `56ea9b6` and adds activation continuation/temporary collections, shared RegionAssignments, SynapseWeightOverlay, restored LIF model map and runtime migration registry to the production B-tree inventory. It distinguishes persistent continuation state from scratch collections and excludes test/benchmark/example owners from production charge. It also records unbounded caller-controlled activation limits/seeds/region maps, touched-synapse overlay and migration registry count/string lengths as admission gaps. Restored LIF restore has a 10,000,000 model cap and 512 MiB payload ceiling; these are decode-side bounds only.
 
 No finite memory-bound proof, recorder, tests, benchmarks or allocation measurements were produced; no Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 2026-12-30 PV-47 cardinality-derived B-tree height ceilings
+
+Planning audit §71 derives structural B-tree height ceilings from Rust 1.100.1 occupancy and source caps: 10M entries -> height 8; 100M -> height 9; theoretical u32 free-list domain -> height 11. The corresponding single-insert node allocation ceilings are 10/11/13 nodes. These are mathematical counts, not measured bytes. Activation/RegionAssignments, weight overlay and migration registry still lack useful finite admission caps. A theoretical terminal-u32-slot versus snapshot-length guard discrepancy is recorded for separate invariant review.
+
+No recorder, tests, benchmarks, Layout measurements or Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
