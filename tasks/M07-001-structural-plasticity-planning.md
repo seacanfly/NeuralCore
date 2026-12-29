@@ -1236,3 +1236,8 @@ This is source conformance evidence only, not allocator measurement or a second 
 ## 2026-12-29 — PV-47 concrete DTO/runtime allocation inventory
 
 Planning audit §61 now maps current graph/M06 DTO element types to their declared scalar fields, records the dedicated graph snapshot module, and separates field-width arithmetic from target-specific Rust Layout. It enumerates restore-side B-tree node families and live overlap for graph, allocator, STDP and Homeostasis, plus a concrete Linux/Windows measurement protocol. This is not a measured memory bound: no allocator recorder, size_of/align_of capture, M07 v4 source or peak-live proof was run. PV-47 remains OPEN; PV-45/PV-50 remain OPEN; no Rust implementation/tests/Cargo/runtime changes.
+
+
+## 2026-12-29 — PV-47 measurement environment pinned
+
+Confirmed `rust-toolchain.toml` pins Rust 1.100.1 and Rust CI verifies Ubuntu 24.04 `x86_64-unknown-linux-gnu` plus Windows 2025 `x86_64-pc-windows-msvc`. Planning audit §62 specifies the metadata and allocation artifacts required on both targets. Existing CI success is not an allocator measurement. No recorder/tests/benchmarks run; PV-47 remains OPEN.
