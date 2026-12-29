@@ -177,3 +177,17 @@ The index expands the existing requirement and test-module ranges and assigns th
 ## Status boundary
 
 All rows remain documentary/proposed. No Rust source/tests/Cargo/runtime changes, no executable M07 vectors or benchmarks are claimed. ADR-024 remains PROPOSED / NOT ACCEPTED; SP-001..SP-144 remain PROVISIONAL / NOT FROZEN; PV-45 remains OPEN until detailed fixture assertions and executable evidence are accepted.
+
+
+## PV-45 execution handoff (updated 2026-12-29)
+
+The documentary review requirements in items 1–2 above are complete for SP-001..SP-144 (planning-audit §§41–58). Do not repeat those reviews without a concrete discrepancy or normative change. Remaining acceptance work is executable:
+
+1. Add exact test identifiers to each SP row's proposed module ownership and assert input, ordered actions, typed result, post-state, and no-mutation conditions.
+2. Capture exact preimage bytes, lengths, domains/versions and SHA-256 for every applicable record/set/family/final digest; preserve reviewer-computed values as provisional until implementation capture and independent recomputation.
+3. Exercise all nine M07 families with both M06 absent and present, including the tagged payload distinction and final envelope digest.
+4. Run serialize/restore/serialize and deterministic replay; verify malformed/truncated/noncanonical input rejection and required error precedence without mutation.
+5. Prove canonical permutation invariance only for collections declared unordered; preserve normative order elsewhere.
+6. Generate independently attributable Ubuntu and Windows artifacts from the same commit and compare exact preimage bytes and hashes. Record commit, toolchain, target, vector IDs and verifier result in a provenance manifest.
+
+**PV-45 remains OPEN.** No implementation-generated golden capture, executable M07 test, or cross-platform byte equality is claimed by this document. ADR-024 remains PROPOSED / NOT ACCEPTED; SP-001..SP-144 remain PROVISIONAL / NOT FROZEN; Planning Gate remains BLOCKED.
