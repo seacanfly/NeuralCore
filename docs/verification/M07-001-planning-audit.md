@@ -1552,6 +1552,6 @@ These separate contracts should be tracked under their owning runtime milestones
 
 ### 72.4 Disposition
 
-This reconciliation narrows the PV-47 snapshot census without dropping the §70 discoveries. The snapshot operation includes only owners proven to overlap its actual API/lifetime phases; the M07 v4 RegionMap and all future M07 persisted collections remain in scope. Activation continuation, activation scratch, M06 weight overlay and the module-state migration registry require their own finite admission/measurement contracts. The explicit max_live_neurons absolute ceiling and region-budget map cardinality invariant remain ADR-024 planning corrections before acceptance.
+This reconciliation narrows the PV-47 snapshot census without dropping the §70 discoveries. The snapshot operation includes only owners proven to overlap its actual API/lifetime phases; the M07 v4 RegionMap and all future M07 persisted collections remain in scope. Activation continuation, activation scratch, M06 weight overlay and the module-state migration registry require their own finite admission/measurement contracts. The proposal-level max_live_neurons absolute ceiling and region-budget map cardinality invariant have now been added to ADR-024 §17; implementation validation and executable proof remain pending.
 
 No Rust source/tests/Cargo/runtime changes, recorder implementation, tests, benchmarks or allocation measurements were made or run. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
