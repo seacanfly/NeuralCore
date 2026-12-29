@@ -1241,3 +1241,10 @@ Planning audit §61 now maps current graph/M06 DTO element types to their declar
 ## 2026-12-29 — PV-47 measurement environment pinned
 
 Confirmed `rust-toolchain.toml` pins Rust 1.100.1 and Rust CI verifies Ubuntu 24.04 `x86_64-unknown-linux-gnu` plus Windows 2025 `x86_64-pc-windows-msvc`. Planning audit §62 specifies the metadata and allocation artifacts required on both targets. Existing CI success is not an allocator measurement. No recorder/tests/benchmarks run; PV-47 remains OPEN.
+
+
+## 2026-12-29 — PV-50 phase admission/lifetime matrix
+
+Planning audit §63 now maps the ADR-024 §19 aggregate working-set contract to each actual operation phase: schema writers, direct decode, every migration edge, recovery slot selection, Store save selection/encode/output validation, and Store migration codec/hash/final validation. It identifies the earliest pre-admission point, required simultaneously live objects, and current source nonconformance. Existing SNP-ALLOC fixture owners are cross-referenced without creating duplicate IDs.
+
+This is static source-to-contract analysis, not measured allocation evidence or implementation. No Rust source/tests/Cargo/runtime changes; no tests/benchmarks run. PV-50/PV-47/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
