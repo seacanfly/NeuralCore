@@ -1333,3 +1333,60 @@ For insertion probes, assert the pinned per-operation node-count ceiling against
 This source pass closes the previously named runtime-path question only for `sparse.rs`, `ids.rs`, `stdp.rs` and `homeostasis.rs`. It does not establish repository-wide absence of other B-tree owners, exact target-specific node Layout bytes, Vec capacities, production phase overlap, allocator event counts or the 1 GiB aggregate budget. Other modules and future M07 v4 collections still require inventory before any repository-wide coverage statement.
 
 No Rust source/tests/Cargo/runtime changes, recorder implementation, tests, benchmarks or allocation measurements were made or run. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. Same-model source review only; no independent-verifier claim.
+
+
+## 69. PV-47 concrete B-tree node Layout derivation and attribution limits — 2026-12-30
+
+This section defines how the recorder must establish exact node allocation Layouts without inventing byte sizes from field-width arithmetic. It is based on the immutable Rust 1.100.1 source commit pinned in §66.
+
+### 69.1 Source structure that determines each node Layout
+
+Pinned `library/alloc/src/collections/btree/node.rs`:
+
+- `CAPACITY = 11` (lines 43-45).
+- `LeafNode<K,V>` (lines 50-67) contains:
+  - `Option<NonNull<InternalNode<K,V>>>` parent pointer;
+  - `MaybeUninit<u16>` parent index;
+  - `u16` initialized-entry count;
+  - `[MaybeUninit<K>; 11]` key storage;
+  - `[MaybeUninit<V>; 11]` value storage.
+- `InternalNode<K,V>` is `#[repr(C)]` (lines 102-111), embeds the LeafNode prefix and adds `[MaybeUninit<BoxedNode<K,V>>; 12]` child-edge storage.
+- Leaf allocation is through `LeafNode::new` / `Box::new_uninit_in`; internal allocation is through `InternalNode::new` / boxed allocation (lines 69-85 and 113-121). These are the actual allocator requests the GlobalAlloc recorder is intended to observe.
+
+The formula above is a structural description, not a byte-size calculation. Rust field layout, padding, alignment, target ABI, the concrete K/V types, and the internal-node edge array all affect the final Layout. Do not publish a guessed formula such as fixed overhead + 11*(size_of K + size_of V) as an exact allocated byte charge. The allocator callback's requested `Layout { size, align }` is authoritative for the measured allocation event.
+
+### 69.2 Exact collection type-to-node-family mapping
+
+Use one isolated fixture scope for each exact production collection type from §65/§68:
+
+- `BTreeMap<NeuronId, NeuronRecord>`
+- `BTreeMap<SynapseId, Synapse>`
+- `BTreeMap<NeuronId, BTreeSet<SynapseId>>` (outer adjacency map), plus the independent inner `BTreeSet<SynapseId>`
+- `BTreeMap<(NeuronId, NeuronId), SynapseId>`
+- `BTreeMap<SimStep, Vec<ScheduledSynapticEvent>>`
+- `BTreeSet<u64>`, `BTreeSet<u32>`, `BTreeSet<NeuronId>`, and `BTreeSet<SynapseId>`
+- `BTreeMap<SynapseId, TraceState>`
+- `BTreeMap<NeuronId, u32>`
+
+For a BTreeSet, the pinned set implementation stores values in its backing BTreeMap with a zero-sized `SetValZST` value (`set.rs` lines 899-904). Therefore its node Layout is not interchangeable with a BTreeMap node carrying an ordinary non-zero-sized value, even when the key type is the same.
+
+Every target artifact must record, per isolated exact-type fixture: `type_name`, key/value type names, target triple, `Layout.size`, `Layout.align`, allocation count by Layout pair, deallocation count by Layout pair, and live/peak requested bytes. It must also record collection-owner `size_of`/`align_of` and Vec capacity/Layout separately; the inline owner size is not a heap node allocation.
+
+### 69.3 Attribution rule for simultaneous production collections
+
+GlobalAlloc exposes pointer and Layout, not Rust generic type identity or the semantic collection owner. A Layout pair can therefore be attributed to one collection type only when the measured scope isolates that exact type or a reviewed adapter supplies a trustworthy family tag. If two different collection types request the same Layout in one overlapping production phase, the raw callback cannot distinguish their owners.
+
+Required handling:
+
+1. Keep isolated exact-type fixtures as the source of per-type Layout distributions.
+2. In a production phase containing multiple live B-tree owners, report the aggregate B-tree node charge by Layout pair unless a non-allocating, reviewed ownership tag is available at each allocation site.
+3. Never infer the owner from pointer address, allocation order, key count, or a guessed K/V byte formula.
+4. If a future per-family attribution requirement cannot be satisfied without production instrumentation, record that limitation and obtain an explicit scope decision before adding instrumentation. Do not silently label ambiguous events.
+
+This preserves a sound aggregate memory bound even when per-type attribution is unavailable. The production phase artifact still needs all owners' entry counts and independent DTO/Vec/payload charges to reconcile the full working set.
+
+### 69.4 Acceptance checks and current disposition
+
+The future recorder must fail closed if a captured B-tree allocation has zero/invalid Layout, pointer collision, unknown release/reallocation, counter overflow, event-table exhaustion, or an ambiguous family tag where a per-family result is claimed. It must reconcile every captured node allocation with final live nodes plus deallocated nodes at teardown. A successful CI workflow without the two target allocation artifacts does not satisfy this section.
+
+No target-specific Layout bytes have been measured or calculated in this source-only pass. No recorder, tests, benchmarks, allocation measurements, or Rust source/tests/Cargo/runtime changes were made or run. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
