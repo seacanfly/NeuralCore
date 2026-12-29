@@ -1342,3 +1342,8 @@ Documentation-only; no Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-4
 ## 2026-12-30 — PV-47 future M07 B-tree fixture matrix
 
 Planning audit §73 adds the exact ADR-024 §18 proposed M07 collection types, hard cardinality ceilings, checked-height results and single-insert node-count bounds: RegionMap and each regional budget map 10M / height 8 / <=10 nodes; CandidateMap and CooldownMap 1M / height 7 / <=9; RetentionMap 100M / height 9 / <=11. Both RegionId-to-usize maps are separate simultaneous owners with identical node Layout families and must be charged together. Nested candidate evidence Vecs, audit VecDeque and wire DTO arrays remain separate allocation families. Combined-owner, capacity/+1, canonical preflight, target Layout and continuous-peak fixture requirements are specified. Documentation-only; PV-47/PV-50/PV-45 remain OPEN.
+
+
+## 2026-12-30 — PV-47 independent map ceilings and aggregate admission correction
+
+Cross-document review of planning-audit §73 against ADR-024 §19 corrected the combined-owner fixture: the six map-family ceilings are independent rejection limits, not a promise that all six maximum cardinalities fit simultaneously under the 1 GiB working-set budget. SNP-ALLOC-060 now requires per-family exact-limit/+1 preflight, a budget-feasible combined-owner measurement with both RegionId-to-usize maps live, and a synthetic over-budget plan that rejects before any collection/DTO allocation. Encode/decode/migration ownership phases and same-Layout aggregation are explicit. Documentation-only; no maximum-size allocation, recorder, tests, benchmarks, measurements or Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 remain OPEN; Planning Gate BLOCKED.
