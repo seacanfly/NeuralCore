@@ -1265,3 +1265,10 @@ Recorder accounting clarification: audit §64.7 separates the independently meas
 Planning audit §65 now defines the concrete per-family B-tree fixture matrix and separates stable checkpoint node count from transient mutation-peak node count. It requires exact production collection types, deterministic key-order histories, continuous allocator event capture, pinned Rust standard-library source evidence for split/deletion transients, node Layout histograms, teardown reconciliation, and independently matching Ubuntu/Windows policy charges. A history suite is explicitly regression evidence rather than a proof of every possible mutation sequence.
 
 Planning only: no recorder implementation, tests, benchmarks, measurements or Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 2026-12-30 — PV-47 pinned standard-library source proof
+
+Planning audit §66 records the immutable Rust 1.100.1 source commit and relevant B-tree implementation ranges. It derives a conditional single-key vacant insertion node-count bound of h+2 (h+1 possible right-sibling splits along the search path plus one new root) and a zero B-tree-node-allocation expectation for ordinary removal/repair, where merge/root shrink deallocate and stealing moves entries. The bound explicitly excludes bulk/specialized APIs until source call paths are traced.
+
+This is source review only: no recorder implementation, tests, benchmarks, allocation measurements or Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
