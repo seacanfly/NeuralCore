@@ -715,3 +715,23 @@ SP-103..SP-110 documentary review COMPLETE; no arithmetic/scenario discrepancy f
 - SP-113..SP-118 are explicitly cross-references, not additional workload definitions. Their references are consistent with SP-087/preflight, SP-060 plus two-slot fallback, SP-071/078 stress, SP-073/074 classification, SP-144 staged M06 reconciliation, and the SP-033 cooldown expiry boundary. SP-114's two-slot corruption fallback remains a separate exact restore assertion and will be checked alongside persistence/recovery coverage; it is not conflated with SP-060's before-replace failure.
 
 SP-111..SP-112 documentary review COMPLETE; no discrepancy found. No Rust source/tests/Cargo/runtime changes; no tests or benchmarks executed. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+## 53. PV-45 semantic fixture review — SP-119..SP-126 — 2026-12-29
+
+**Result: coordinator/report pairing, explicit RegionMap transition, feedback protection, provenance digest, dual revisions, restore identity and ordinary revision overflow reviewed; no documentary discrepancy found.** Compared canonical-fixtures §26, ADR-024 §§17–20 and current-main graph/M06 identity/revision semantics.
+
+### SP-119..SP-122 — paired M06 inputs, map transition and evidence provenance
+
+- SP-119 enforces an inseparable optional pair: None/None and Some/Some are valid; coordinator without report and report without coordinator reject before M07 mutation. Report step/mode checks apply only after pair presence is valid; M06 historical FIFO records are not replayed as current-step events.
+- SP-120 is an explicit safe-boundary transition on a still-valid graph binding, not recovery from SP-111 topology invalidation. Swapping N2/N3 preserves three neurons in each region; the map and policy version install atomically, candidates/cooldowns clear, retention is reseeded for all four live synapses, and historical audit/counters/sequences remain unchanged. Same/lower policy versions, incomplete/stale IDs, wrong quota keys and active continuation reject without partial transition.
+- SP-121's inclusive feedback protection interval [100,600] protects at age500 on step600; step601 is age501 and outside. With evaluation_window=1, the two low observations occur at600 and601; pruning is only eligible on the second boundary.
+- SP-122's three records have three distinct provider-scoped episode identities: (1,7),(1,8),(2,7). Confidence10000bp leaves their contributions 32,768+32,768+65,536; the complete evidence-set digest is shared by CandidateAccepted and SynapseCreated, while each EvidenceAccepted has its own record digest. Input permutation canonicalizes to identical bytes; a later failure emits no partial audit/sequence advance.
+
+### SP-123..SP-126 — revision and identity lifecycle
+
+- SP-123 separates graph content mutation from topology mutation: one mixed structural batch increments both once; ordinary weight/parameter/schedule/delivery changes affect mutation only; ordinary node/edge add/remove affects both; a no-op M07 boundary affects neither. External topology mutation invalidates the engine, while non-topology changes preserve its binding.
+- SP-124 restores in dependency order graph+allocator → M06 → M07. The restored graph has a fresh process-local identity and reset process-local revisions; M07 binds to that graph's current identity/topology revision, while historical audit IDs/revisions/sequences remain unchanged. The old engine cannot be reused against the restored graph.
+- SP-125 independently tests ordinary neuron/synapse add/remove at topology_revision=u128::MAX and requires preflight failure before allocator/free-list, pending-event cancellation or mutation revision changes. The fixture explicitly acknowledges this is a proposed new error contract: current main has no topology revision or overflow variant, and mutation mark_mutated currently wraps.
+- SP-126 is consistent with the current single SparseGraph Arc<u8> identity field/getter: repeated getter clones are pointer-equal; a separately constructed ID-identical graph is not; graph restore creates one fresh token which restored M06/M07 share. No duplicate identity token is proposed.
+
+SP-119..SP-126 documentary review COMPLETE; no discrepancy found. Current main supports the shared Arc identity foundation but not M07 topology revision, M07 restore or explicit map transition. No Rust source/tests/Cargo/runtime changes; no tests or benchmarks executed. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
