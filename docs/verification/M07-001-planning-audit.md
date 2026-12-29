@@ -530,3 +530,16 @@ The first index draft used “not in NFR-008” too close to a digest N/A conclu
 - The fixture's shared rules consistently require complete projected-topology validation and staged allocator release/allocate ordering before one compact commit. Each negative subcase has one fault, so no unspecified cross-error precedence is assumed.
 
 SP-037..SP-044 documentary review COMPLETE; no discrepancy found. These are future M07 GraphStructuralBatch contracts, not current-main behavior; current main has no GraphStructuralBatch/topology_revision implementation. No Rust source/tests/Cargo/runtime changes; no tests or benchmarks executed. Literal audit digest vectors remain OPEN. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 44. PV-45 semantic fixture review — SP-045..SP-048 — 2026-12-29
+
+**Result: pending-event cancellation and prepared-plan rollback scenarios reviewed; no discrepancy found.** Compared reference-vector summaries SP-045..SP-048 with canonical-fixtures §§2 and 16 and the GraphStructuralBatch atomic-commit contract.
+
+- SP-045 reuses the exact G6-PENDING queue at step4 (event IDs1..8, graph revisions22/10). Removing S0/S1/S2 cancels IDs1,2,3,5 exactly once, retains four events and commits one revision increment per revision counter (23/11).
+- SP-046's retained IDs4,6,7,8 all reference S3 and preserve their captured signed current, emitted/delivery steps and IDs. This is stronger than merely asserting that four events remain: unrelated records are unchanged.
+- SP-047 deliberately makes delivery order differ from event-ID order: event2 is due before event1, but the cancellation report is [1,2]. Its revision baseline is consistent with two drains plus two scheduled events (mutation14, topology10); the removal batch advances to15/11 once.
+- SP-048's schedule/revision arithmetic is consistent: the first two drains plus six scheduled deliveries establish mutation18; drain+schedule at step3 yields20; drain+schedule at step4 yields22. Step3's one retention record produces low-window count1 while the qualified candidate is retained after global-cap denial. Step4's second low observation makes S0 prune-eligible; the candidate retry plus prune forms one projected mixed batch. The injected staging error occurs after graph prepare but before commit, so dropping the prepared plan preserves the pre-boundary graph, allocator, pending IDs1..8, candidate/evidence, retention provenance/count, audit sequence/drop count and counters.
+- SP-048 explicitly separates the test-only staging fault seam from production API behavior and points to SP-143 for M06 staging rollback. The fixture's event grouping/order and sequence1..6 at the successful step3 boundary are consistent with the proposed audit group order.
+
+SP-045..SP-048 documentary review COMPLETE; no discrepancy found. No Rust source/tests/Cargo/runtime changes; no tests or benchmarks executed. Literal event digests remain OPEN under PV-45. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
