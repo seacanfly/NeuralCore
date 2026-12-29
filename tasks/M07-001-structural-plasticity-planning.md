@@ -1293,3 +1293,12 @@ The audit is intentionally limited to four exact source modules; it is not a rep
 Planning audit §69 now defines the exact Rust 1.100.1 LeafNode/InternalNode storage fields, concrete production collection-type fixture list, per-target Layout evidence, and BTreeSet's zero-sized backing-map value. It explicitly prohibits deriving exact allocated bytes from field-width arithmetic. It also records that GlobalAlloc has no generic type identity: overlapping same-Layout collections must be reported as aggregate node charge unless a reviewed allocation-owner tag is available.
 
 Source-derived design only. No size/align capture, recorder, tests, benchmarks, allocation measurements or Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 2026-12-30 — PV-47 full production B-tree inventory and admission gaps
+
+Planning audit §70 records the current-branch scan of all 63 Rust source files and adds activation continuation/temporary sets and maps, shared RegionAssignments, SynapseWeightOverlay, restored LIF model map, and runtime migration registry to the B-tree fixture inventory. It separates persistent and transient owners and keeps test/benchmark/example allocations outside the production working-set charge.
+
+The audit identifies missing hard cardinality caps for caller-controlled activation budgets/seeds/region assignments, touched-synapse overlays, and migration registry entry/string sizes. The 10,000,000 restored-LIF model cap and 512 MiB snapshot payload ceiling are explicit decode-side bounds, not generic runtime graph limits. No specialized append/split_off/cursor or BTreeSet retain production path was found in the scanned tree.
+
+Source inventory only; no finite memory-bound proof, recorder, tests, benchmarks, measurements or Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
