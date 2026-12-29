@@ -791,3 +791,26 @@ SP-135..SP-142 documentary review COMPLETE at scenario/action/state level; no di
 - SP-118 reuses the exact cooldown boundary: S0 prunes at step100 and sets expiry200; the pair is blocked through199, candidate is terminally rejected at199, and fresh evidence at200 removes expired cooldown before candidate processing and grows using slot0 generation2. The separate step20/21 cleanup-before-processing micro-control in §29 is not a substitute for this exact 100/199/200 lifecycle.
 
 SP-113, SP-114, SP-115, SP-116 and SP-118 cross-reference review COMPLETE; SP-117 pending SP-144 transaction review. No Rust source/tests/Cargo/runtime changes; no tests/benchmarks executed. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+## 57. PV-45 transaction fixture review — SP-143..SP-144; SP-117 disposition — 2026-12-29
+
+**Result: post-committed-M06 failure scope and prepared-graph-batch staging/commit lifecycle reviewed; no documentary discrepancy found. SP-117 is now closed at documentary level by the SP-144 cross-reference.**
+
+### SP-143 — M07 rejection cannot roll back an already committed M06 step
+
+- Step9 spikes[N0] initialize the STDP pre-trace on S0 (N0→N3) and post-trace on reverse S3 (N3→N0). At step10 spikes[N3], S0 potentiates by +0.1×exp(−1/20), producing0.5951229424500715; S3 depresses by −0.12×exp(−1/25), producing0.3847052673017212. S1/S2 have no matching spiking endpoint and produce no update. Exactly two M06 events are appended.
+- The step10 candidate has three corroborating records and qualifies by score/episode/value criteria but has no Some proposal. MissingSynapseProposal is therefore the expected M07 boundary error, not MissingValueEvidence.
+- The rollback comparison is correctly taken at process_boundary entry: already-committed M06 weights, both step10 learning events, and full STDP traces remain installed. Only M07-uncommitted candidate/retention/audit/counter changes and any prepared topology work are discarded. This preserves the M06 transaction boundary.
+
+### SP-144 — prepared IDs are exposed before all staging; commit is infallible
+
+- Removing S0(slot0,generation1) stages its release before sorted addition allocation, so the prepared report predicts N0→N5 as slot0 generation2. The live graph remains unchanged while the prepared plan holds its exclusive borrow.
+- M06 topology reconciliation is staged against the exact prepared removed/added IDs: remove S0 trace, add generation2 zero trace at step10, preserve S1/S2/S3 and historical M06 events.
+- A test-only failure after prepare and during M06/M07 staging drops the prepared plan; graph topology/revisions, allocators/free list, pending events, live M06 trace/event log and all M07 state remain equal to boundary-entry snapshots. No generation2 ID is published or consumed.
+- On success, all fallible staging has completed before commit; the graph commit is infallible, followed by infallible installation of staged M06/M07 state. Exactly one mutation and topology revision increment occurs; the four live synapse IDs are slot0 generation2 plus S1/S2/S3, and STDP traces match those IDs. Immediate snapshot/restore before step11 is required to succeed.
+
+### SP-117 cross-reference disposition
+
+SP-117 maps to this exact SP-144 staged reconciliation failure/success contract. Its expected removed/new trace set, single graph commit, preserved M06 historical event log and unchanged non-STDP engine state are all covered above. SP-117 is therefore COMPLETE at documentary review level; this does not imply implementation tests exist.
+
+SP-143..SP-144 documentary review COMPLETE; no discrepancy found. No Rust source/tests/Cargo/runtime changes; no tests or benchmarks executed. PV-45 remains OPEN for implementation-generated digest bytes/hashes and independent capture; PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
