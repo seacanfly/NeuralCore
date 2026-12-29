@@ -621,3 +621,25 @@ SP-061..SP-070 documentary review COMPLETE; no discrepancy found. No Rust source
 - SP-078 requires 20 independent runs on both Ubuntu and Windows to match all family bytes and M07-DIGEST-v1 digests. It correctly treats wall-clock and RSS as informational and fails on any family mismatch even if an aggregate digest were to collide.
 
 SP-071..SP-078 documentary review COMPLETE; no arithmetic/scenario discrepancy found. These are benchmark/acceptance oracles, not executed tests. No Rust source/tests/Cargo/runtime changes; no benchmarks or stress workloads executed. Literal implementation-generated digests remain OPEN; PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+## 48. PV-45 semantic fixture review — SP-079..SP-086 — 2026-12-29
+
+**Result: fixed-population/topology-policy, M06 trace reconciliation and continuation-boundary scenarios reviewed; no documentary discrepancy found.** Compared canonical-fixtures §21, ADR-024 §18 API/event contract, G6-M06-COMBINED §6A and read-only current-main SparseGraph/STDP/coordinator behavior.
+
+### SP-079..SP-082 — population, graph binding, self-loop and cycle policy
+
+- SP-079 exact-equality G6 limits match live population/degree/incident counts. The nonzero degree control adds N0→N1: N0 out-degree becomes2 while max_out_degree=1; the adjusted global synapse cap5 and A quota5/B quota4 keep other limits non-binding. Missing/stale/duplicate RegionMap entries are independently rejected before a live map is constructed.
+- SP-080 correctly treats external add/remove as topology-revision invalidation of the old engine's fixed RegionMap. Recovery requires a fresh engine with a complete current map and ceilings matching the new population; in-place remapping of the stale engine is not an authorized repair.
+- SP-081 self-loop accounting is consistent: N0→N0 consumes one same-region A quota, raises N0 in/out degree from1 to2, and remains within max degree2/global cap8. allow_self_loops=false is the isolated terminal SelfLoopDenied path; default true preserves the existing M03-compatible policy.
+- SP-082 reuses SP-075's exact five-node graph. N4→N0 fits the A/B incident quotas and degree/global limits. Allow bypasses cycle traversal; RejectNewCycles visits the same BFS order and detects N4 on visit5; visit4 remains the fail-closed CycleVisitBudgetExceeded case in SP-075.
+
+### SP-083..SP-086 — STDP trace reconciliation and M06/M07 boundary
+
+- SP-083 removes S1(slot1,generation1) and creates N0→N5 as slot1 generation2. Both edges are cross-region, so regional incident counts remain4. The pruned trace must disappear, the new generation trace is zeroed at last_trace_step10, and S0/S2/S3 traces remain unchanged. The following STDP step11 and restore exercise the no-stale-trace guarantee.
+- SP-084's disabled/uninitialized states match current STDP source: set_enabled(false) clears traces and traces_initialized; processing a disabled step records last_processed_step without initializing traces; re-enabling does not itself fabricate traces. Reconciliation therefore leaves empty traces, and the first enabled step11 initializes only the current live SynapseIds. M06 historical event-log state is independent of trace reconciliation.
+- SP-085 acquires the existing internal activation-continuation lease; ActiveContinuation is retryable and must preserve the candidate and all graph/M06/M07 state. Dropping the lease then retrying the same input allows one successful boundary; no public test-only lease API is introduced.
+- SP-086 correctly reuses G6-M06-COMBINED: step9 first low retention observation does not trigger topology work; step10 six M06 events yield 3 potentiation/3 depression but four unique committed IDs. M07 then prunes S0 and creates N0→N5 in one batch. Audit order is seq1 retention at step9; seq2..4 formation evidence; seq5 retention; seq6 candidate accepted; seq7 prune; seq8 create. M06 FIFO moves from retained seq8..10/next11/dropped7 to seq14..16/next17/dropped13. Topology reconciliation replaces only S0's generation1 trace with slot0 generation2 zero trace and preserves other traces plus post-step10 Hebbian/Homeostasis state.
+
+Source cross-check: current STDP set_enabled(false) clears trace state and marks it uninitialized; disabled process_step updates last_processed_step while leaving traces empty; enabled processing initializes current live synapses and rejects stale trace IDs. Current main still has no M07 topology-reconciliation implementation, StructuralPlasticityEngine or active-continuation M07 boundary path.
+
+SP-079..SP-086 documentary review COMPLETE; no discrepancy found. No Rust source/tests/Cargo/runtime changes; no tests or benchmarks executed in this review. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
