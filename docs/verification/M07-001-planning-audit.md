@@ -543,3 +543,32 @@ SP-037..SP-044 documentary review COMPLETE; no discrepancy found. These are futu
 - SP-048 explicitly separates the test-only staging fault seam from production API behavior and points to SP-143 for M06 staging rollback. The fixture's event grouping/order and sequence1..6 at the successful step3 boundary are consistent with the proposed audit group order.
 
 SP-045..SP-048 documentary review COMPLETE; no discrepancy found. No Rust source/tests/Cargo/runtime changes; no tests or benchmarks executed. Literal event digests remain OPEN under PV-45. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+## 45. PV-45 semantic fixture review — SP-049..SP-060 — 2026-12-29
+
+**Result: allocator-generation and v4 persistence/migration/preflight/Store scenarios reviewed; no documentary discrepancy found.** Compared reference-vector summaries with canonical-fixtures §§16–17, ADR-024 persistence/preflight rules and read-only current-main source for SlotAllocator, SnapshotCodec and SnapshotStore.
+
+### SP-049..SP-052 — generation-safe allocator lifecycle
+
+- SP-049/050 are consistent with the established allocator contract: release of S0(slot0,generation1) increments the free slot to generation2; allocation reuses that slot only as generation2; old and new handles are unequal, the old handle is stale and the new one resolves. Queries do not mutate graph revisions.
+- SP-051 is directly supported by current src/graph/ids.rs: releasing an occupied slot at u32::MAX marks it retired and does not push it onto the free stack; next allocation extends to slot1 generation1. Existing unit test retires_slot_instead_of_wrapping_generation covers this behavior, and the private test seam is in the same module.
+- SP-052's LIFO result is correct: removals are normalized by ascending SynapseId [S0,S1], releases push free slots in order [0,1], and allocation pops slot1 then slot0. Thus sorted additions N0→N5 then N1→N3 receive (slot1,generation2) then (slot0,generation2). Both graph revisions advance once for the non-empty mixed batch.
+
+### SP-053..SP-055 — legacy migration and v4 structural state
+
+- SP-053 preserves the legacy v1 public writer and the v1→v2→v3 byte-compatible intermediate chain, then adds only the proposed v3→v4 edge. Direct decode of v1/v2/v3 remains supported; migration IDs and empty migration list for v4 are consistent with the schema-edge chain. Read-only current-main snapshot.rs confirms the current schema is still v3 and the registry currently has only v1→v2 and v2→v3; v3→v4 is not implemented.
+- SP-054 correctly distinguishes explicit structural_plasticity: null from an absent/default-created engine. A v4 decode/re-encode control should preserve canonical payload bytes while leaving M07 state None.
+- SP-055's evidence arithmetic is consistent with 5,000bp confidence: two +32,768 repeated-association records contribute +16,384 each, aggregate +32,768; the third +65,536 predictive record contributes +32,768, aggregate +65,536 with three distinct episodes. Restoring two copies creates distinct process-local graph identity tokens, and each engine binds only its own graph. The restored process-local revisions start at 0/0; drain_due(11) increments mutation once and the successful topology batch increments mutation/topology once, yielding 2/1. The observed_step=10 input at current step11 is non-future and remains inside the inclusive evidence window.
+
+### SP-056..SP-059 — typed-allocation preflight boundaries
+
+- SP-056 isolates candidate count (2 against limit1); SP-057 independently isolates nested per-candidate count (2 against1) and total evidence count (4 against3); SP-058 isolates audit count (2 against1). All are below payload-byte limits and require rejection before typed collection allocation.
+- SP-059 isolates each of the three region collections at six entries against max_region_entries=5 while keeping earlier-precedence counts within bounds. The exact stable labels are M07 region-map entry count, M07 max-neurons-per-region entry count, and M07 max-incident-synapses-per-region entry count. ADR-024's fixed array precedence and object-key-order independence are respected; exact-at-limit acceptance and +1 behavior remain separately pinned by SNP-ALLOC-007/008.
+- These are proposed preflight oracles only. Current-main SnapshotLimits and SnapshotPayloadV3 contain no M07 fields or M07 per-array limits; no implementation-level pre-DTO sentinel was executed.
+
+### SP-060 — SnapshotStore round-trip and inactive-slot failure
+
+- The source state matches SP-026: S0 generation1 is pruned, slot0 is reused as generation2 for N0→N5, four synapses remain, mutation/topology revisions are13/11, and the two-step retention plus formation lifecycle yields eight audit events (two retention, three formation, CandidateAccepted, SynapsePruned, SynapseCreated), next sequence9, dropped0, growth/prune counters1/1. Cooldown N0→N3 expires at step102 under prune step2 plus cooldown100.
+- A first save to an empty store correctly commits generation1 to slotA. A second save targets inactive slotB; an injected before-replace error must leave slotA as the only valid generation, so reload returns generation1 and the identical structural state. The proposed M07 Store path must reuse direct SnapshotCodec limits/preflight. Current-main Store only has v3 save/save_with_plasticity; no M07-aware v4 save path exists.
+
+SP-049..SP-060 documentary review COMPLETE; no discrepancy found. SP-051 is additionally cross-checked against current allocator implementation and its existing unit test. No Rust source/tests/Cargo/runtime changes; no tests or benchmarks executed in this review. Literal M07 digest bytes/lengths/hashes and implementation captures remain OPEN. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
