@@ -735,3 +735,23 @@ SP-111..SP-112 documentary review COMPLETE; no discrepancy found. No Rust source
 - SP-126 is consistent with the current single SparseGraph Arc<u8> identity field/getter: repeated getter clones are pointer-equal; a separately constructed ID-identical graph is not; graph restore creates one fresh token which restored M06/M07 share. No duplicate identity token is proposed.
 
 SP-119..SP-126 documentary review COMPLETE; no discrepancy found. Current main supports the shared Arc identity foundation but not M07 topology revision, M07 restore or explicit map transition. No Rust source/tests/Cargo/runtime changes; no tests or benchmarks executed. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+## 54. PV-45 semantic fixture review — SP-127..SP-134 — 2026-12-29
+
+**Result: retention provenance, Homeostasis-only bound compatibility, feedback persistence, freshness, proposal selection, audit capacity, exact restore coverage and labelled classification reviewed; no discrepancy found.** Compared canonical-fixtures §27, ADR-024 §§17–20 and benchmark-spec §2.
+
+### SP-127..SP-130 — retention provenance and time semantics
+
+- SP-127's step12/16 observations are both evaluation boundaries for window4. Zero signals produce consecutive low counts1 then2; age16 meets min_age0. The second accepted record replaces provider/episode/digest provenance, so SynapsePruned must carry provider3/episode42 and the step16 M07-RETENTION-v1 digest. Missing observations at steps4/8 do not synthesize zero or clear provenance; no pending deliveries means cancellation count0.
+- SP-128 correctly requires exact f64::to_bits equality between M07 WeightBounds and the active Homeostasis-only interval; one-ULP mismatch rejects before mutation, inclusive endpoint proposals pass, and M07 receives primitive interval values without importing M06 config types.
+- SP-129 persists last_positive_feedback_step=100 through v4 snapshot/restore. The neutral keep-threshold observation at101 does not clear it; missing evidence at102 leaves it unchanged; age500 at600 is protected and age501 at601 falls outside the inclusive 500-step interval after two low windows.
+- SP-130 separates record freshness from monotonic last-use state: valid evaluation observations require observed_step=current; last_used_step may be older and is clamped with max(previous,incoming), never regressing. Missing/empty inputs do not advance state; off-boundary, stale/future, future last-use, duplicate or stale-ID input rejects the complete slice.
+
+### SP-131..SP-134 — proposal, audit and restore invariants
+
+- SP-131 chooses the first Some proposal in canonical evidence order, not caller order; None is neutral, identical Some is idempotent, conflicting Some rejects atomically, and qualification without any Some produces MissingSynapseProposal.
+- SP-132's five-event SP-122 boundary exceeds capacity4 and rejects before FIFO eviction/sequence/state change. At capacity5 with prior seq1..5, appending seq6..10 evicts exactly five old entries, leaves all current-batch events, dropped5 and next11; empty-log capacity5 control has no drops.
+- SP-133 requires exact generation-safe SynapseId set equality, not just count equality. Missing, duplicate, stale-generation and extra-stale retention references reject before partial M07 engine exposure; the exact S0..S3 control preserves every field/provenance.
+- SP-134 reuses the exact G4000-CLASSIFICATION fixture: TP/FN/FP/TN=1,000/0/0/1,000, 9,000 audit events, 1,000 growths and 1,000 terminal MissingValueEvidence rejections, with FPR and FDP both 0/1,000.
+
+SP-127..SP-134 documentary review COMPLETE; no arithmetic/scenario discrepancy found. These are proposed, unexecuted acceptance oracles. No Rust source/tests/Cargo/runtime changes; no benchmark runs. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
