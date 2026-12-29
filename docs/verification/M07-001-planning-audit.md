@@ -1617,3 +1617,10 @@ The corrected fixture contract is:
 The correction is a specification/fixture-design change only. No maximum-sized maps were allocated, no recorder/tests/benchmarks or allocation measurements were run, and no Rust source/tests/Cargo/runtime changes were made. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
 
 
+
+
+## 75. M07 family-count ceiling versus aggregate allocation admission — 2026-12-30
+
+Review of SNP-ALLOC-060 found that “exact-limit admission” could be misread as requiring a maximum-sized collection to be allocatable under the 1 GiB aggregate budget. This is incorrect, especially for RetentionMap's 100,000,000-entry ceiling. A family ceiling is a count-only gate: count == ceiling passes that gate; count == ceiling+1 fails that gate. The exact-limit count-pass case is then independently subjected to phase-specific aggregate admission, which may reject before typed collection construction, DTO cloning or first insertion. The family-count result and aggregate-budget result must be reported as separate assertions. No maximum-sized collection is materialized. SNP-ALLOC-061 records this distinction and applies it to source, encode, decode, migration and Store-save/recovery owner phases.
+
+This is a planning/specification correction only. No maximum-sized map, DTO or buffer was allocated; no recorder, tests, benchmarks or allocation measurements were run; no Rust source/tests/Cargo/runtime changes were made. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
