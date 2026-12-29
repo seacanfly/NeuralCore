@@ -1656,7 +1656,7 @@ For h measured as root-to-leaf edge depth (a one-node root leaf has h=0), let M(
 This source review confirms the pinned occupancy and insertion-bound premises used by §71; it does not close PV-47. No Rust source/tests/Cargo/runtime changes, recorder, tests, benchmarks or allocation measurements were made or run. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
 
 
-## 78. PV-47 nested candidate-evidence Vec ownership made explicit — 2026-12-30
+## 79. PV-47 nested candidate-evidence Vec ownership made explicit — 2026-12-30
 
 A further ownership-boundary review of ADR-024 §19 and SNP-ALLOC-036 identified that the 256 B M07 evidence-record row and `decoded_dto_vec_spare_bytes` are only disjoint if the nested `CandidateSnapshot.evidence` backing buffer is transferred into `CandidateState.evidence` without creating a second live evidence-record buffer. The candidate B-tree node Layout separately owns the inline CandidateState and Vec descriptor; the nested Vec backing allocation is not part of that node Layout. SNP-ALLOC-036 now requires allocation-identity evidence for the nested Vec transfer across direct decode, migration, recovery and Store-save output validation, and requires the structural-audit Vec-to-VecDeque backing transfer to be proven alongside SNP-ALLOC-034. If restore copies/reallocates evidence records, its second simultaneously live buffer must be pre-admitted as a distinct phase-specific charge before that implementation can be accepted.
 
