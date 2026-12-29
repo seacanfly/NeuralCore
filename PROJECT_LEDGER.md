@@ -1679,3 +1679,8 @@ Cross-document verification found that canonical SNP-ALLOC-049 still described t
 ## 2026-12-30 PV-47 nested candidate-evidence buffer ownership gate
 
 Extended SNP-ALLOC-036 to prove that each decoded `CandidateSnapshot.evidence` Vec backing allocation is transferred into `CandidateState.evidence` without a second live evidence-record buffer. The 256 B evidence row charges live evidence elements once; `decoded_dto_vec_spare_bytes` charges only backing slack; CandidateMap node Layout charges the inline CandidateState/Vec descriptor. If restore copies or reallocates evidence records, a distinct phase-specific second-buffer charge is required before acceptance. The fixture also cross-checks the M07 audit Vec-to-VecDeque backing transfer with SNP-ALLOC-034. Audit §79 records this as a required proof, not a completed measurement. Documentation-only; no Rust source/tests/Cargo/runtime changes; SNP-ALLOC-036 remains proposed/unexecuted and the Planning Gate remains blocked.
+
+
+## 2026-12-30 PV-47 pinned Vec-to-VecDeque ownership-transfer source proof
+
+Verified current M06 `LearningEventLog::from_snapshot()` validates the borrowed DTO events and then transfers `snapshot.events.into()` into its runtime VecDeque. Pinned Rust 1.100.1 implements `From<Vec<T, A>> for VecDeque<T, A>` by reusing the Vec raw pointer/length/capacity/allocator and documents O(1), no-reallocation, no-additional-allocation conversion. Audit §80 records this source-backed M06 proof and explicitly keeps the future M07 audit FIFO and candidate-evidence transfers as unimplemented, unexecuted fixture obligations. This confirms the accounting rule without claiming recorder measurements or M07 implementation. Documentation-only; Planning Gate remains BLOCKED.
