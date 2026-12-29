@@ -1647,3 +1647,10 @@ SNP-ALLOC-061 separates each M07 family's count-only ceiling result from aggrega
 
 
 Allocator free-list validation ceiling correction (planning audit §76): snapshot restore rejects `slots.len() > u32::MAX`, so a free-list BTreeSet whose entries must all reference accepted slots has a decode-side maximum of `u32::MAX`, not 2^32. The theoretical runtime terminal slot index `u32::MAX` remains outside the current snapshot restore guard. B-tree height 11 and the 13-node single-insert bound are unchanged. Documentation-only; no Rust source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-30 M07 exact-head CI and B-tree ceiling recheck
+
+Exact head `b1d81ae59cc86b7531b735ca4ad37abccef5d57a` passed Documentation CI #52618332198 on Ubuntu/Windows and Rust CI #52618332204 on Windows 2025/Ubuntu 24.04. Rust quality steps (format, workspace compilation, Clippy, all-features Clippy, unit/integration tests, docs, target builds and smoke operations) completed successfully. Full M06-003 MB-001..009 benchmark matrix was SKIPPED and is not claimed as executed.
+
+Read-only recheck of planning audit §§66/71/73/76 found the B-tree structural ceilings internally consistent: 10M→height8/10-node insert bound; 1M→height7/9-node bound; 100M→height9/11-node bound; snapshot free-list validation u32::MAX→height11/13-node bound. These are conditional structural node counts, not byte or peak-memory evidence. No additional numeric discrepancy found; no source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
