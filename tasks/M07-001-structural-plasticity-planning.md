@@ -1272,3 +1272,10 @@ Planning only: no recorder implementation, tests, benchmarks, measurements or Ru
 Planning audit §66 records the immutable Rust 1.100.1 source commit and relevant B-tree implementation ranges. It derives a conditional single-key vacant insertion node-count bound of h+2 (h+1 possible right-sibling splits along the search path plus one new root) and a zero B-tree-node-allocation expectation for ordinary removal/repair, where merge/root shrink deallocate and stealing moves entries. The bound explicitly excludes bulk/specialized APIs until source call paths are traced.
 
 This is source review only: no recorder implementation, tests, benchmarks, allocation measurements or Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+
+## 2026-12-30 — PV-47 production call-path and FromIterator review
+
+Planning audit §67 traces the actual restore-side B-tree constructors in SparseGraph, SlotAllocator, STDP and Homeostasis. It confirms individual insert paths and identifies BTreeMap/BTreeSet FromIterator paths. Rust 1.100.1 FromIterator collects/sorts a temporary Vec and uses the sorted bulk builder; pinned Root::bulk_push has a conditional h+2 node-allocation ceiling per overflow at root height h. The input Vec remains separately charged and overlaps tree construction. For the reviewed paths, insertion/bulk-build node counts are monotonic and peak at final nodes (≤ final entries); ordinary removal/repair is nonincreasing with zero B-tree node allocations.
+
+Source review only; no recorder, tests, benchmarks, measurements or Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
