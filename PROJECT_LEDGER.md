@@ -1659,3 +1659,8 @@ Read-only recheck of planning audit §§66/71/73/76 found the B-tree structural 
 ## 2026-12-30 PV-47 pending-bucket spare-capacity double-count correction
 
 ADR-024 §19 had two terms for the same restored per-delivery-step event-bucket Vec spare backing: `decoded_pending_vec_spare_bytes` and `decoded_runtime_pending_bucket_vec_spare_bytes`. The former already specifies exact-capacity bucket construction and a zero spare-byte result; the latter was a duplicate growth-bound charge. Removed the duplicate term from all aggregate formulas and clarified SNP-ALLOC-049 as an exact-capacity/zero-spare oracle. This is a documentation-only correction; PV-47/PV-50/PV-45 remain OPEN and the Planning Gate remains BLOCKED.
+
+
+## 2026-12-30 PV-47 pinned B-tree occupancy source verification
+
+Rechecked pinned Rust 1.100.1 `alloc::collections::btree` source: B=6, capacity 11, minimum 5 keys in non-root nodes, 12 internal child slots, and recursive split/root-growth behavior. This independently confirms the §71 height formula `2×6^h−1` and conditional h+2 single-insert node bound. Numeric structural ceilings are unchanged. This does not provide per-type node Layout or peak allocation measurements; SNP-ALLOC-032 remains proposed/unexecuted and PV-47 remains open.
