@@ -1461,7 +1461,7 @@ Implementation of this derivation in a future fixture generator must use checked
 | Graph neuron map, outer outgoing/incoming maps, Homeostasis spike-count map | 10,000,000 neurons (snapshot decode ceiling) | 8 |
 | Graph synapse map, edge index, each inner adjacency set, STDP trace map, STDP live/snapshot ID sets | 100,000,000 synapses (snapshot decode ceiling) | 9 |
 | Pending event-ID set and pending delivery-step map | 100,000,000 pending events (snapshot decode ceiling; distinct delivery keys cannot exceed event count) | 9 |
-| Allocator free-list validation set | at most 2^32 slot indices from the u32 slot domain | 11 |
+| Allocator free-list validation set (snapshot restore) | at most u32::MAX entries, because SlotAllocator::from_snapshot rejects slots.len() > u32::MAX and every free index must address an accepted slot | 11 |
 | Restored LIF model map | 10,000,000 models (explicit SnapshotLimits ceiling) | 8 |
 
 The snapshot count limits are decode-side ceilings. They do not independently constrain every runtime graph-construction path; this distinction remains explicit from §70. The allocator slot-domain row is a type-domain ceiling, not a practical operating target or evidence that such a collection can be allocated within the system budget.
@@ -1624,3 +1624,10 @@ The correction is a specification/fixture-design change only. No maximum-sized m
 Review of SNP-ALLOC-060 found that “exact-limit admission” could be misread as requiring a maximum-sized collection to be allocatable under the 1 GiB aggregate budget. This is incorrect, especially for RetentionMap's 100,000,000-entry ceiling. A family ceiling is a count-only gate: count == ceiling passes that gate; count == ceiling+1 fails that gate. The exact-limit count-pass case is then independently subjected to phase-specific aggregate admission, which may reject before typed collection construction, DTO cloning or first insertion. The family-count result and aggregate-budget result must be reported as separate assertions. No maximum-sized collection is materialized. SNP-ALLOC-061 records this distinction and applies it to source, encode, decode, migration and Store-save/recovery owner phases.
 
 This is a planning/specification correction only. No maximum-sized map, DTO or buffer was allocated; no recorder, tests, benchmarks or allocation measurements were run; no Rust source/tests/Cargo/runtime changes were made. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 76. Allocator free-list validation ceiling reconciled with snapshot restore guard — 2026-12-30
+
+A source-level boundary recheck of `src/graph/ids.rs` found that §71.2's phrase “at most 2^32 slot indices” was one entry too high for the snapshot-restore validation set. `SlotAllocator::from_snapshot()` rejects `snapshot.slots.len() > u32::MAX`; every free-list index must refer to one of those accepted slots. Therefore the maximum free-list validation BTreeSet cardinality on the snapshot decode/restore path is `u32::MAX` entries, not `2^32`. The theoretical runtime allocator can append slot index `u32::MAX` and reach a Vec length of `2^32`, but that terminal state is not accepted by the current snapshot restore guard, as already noted in §71.5.
+
+The maximum B-tree height remains 11 under the pinned B=6 occupancy rule, so the previously derived 13-node single-insert structural bound is unchanged. This correction narrows the decode-side cardinality statement only; it does not alter the runtime allocator behavior, snapshot guard, resource policy, or implementation. No Rust source/tests/Cargo/runtime changes, recorder, tests, benchmarks or allocation measurements were made or run. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
