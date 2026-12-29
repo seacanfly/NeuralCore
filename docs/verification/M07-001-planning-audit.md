@@ -1555,3 +1555,47 @@ These separate contracts should be tracked under their owning runtime milestones
 This reconciliation narrows the PV-47 snapshot census without dropping the §70 discoveries. The snapshot operation includes only owners proven to overlap its actual API/lifetime phases; the M07 v4 RegionMap and all future M07 persisted collections remain in scope. Activation continuation, activation scratch, M06 weight overlay and the module-state migration registry require their own finite admission/measurement contracts. The proposal-level max_live_neurons absolute ceiling and region-budget map cardinality invariant have now been added to ADR-024 §17; implementation validation and executable proof remain pending.
 
 No Rust source/tests/Cargo/runtime changes, recorder implementation, tests, benchmarks or allocation measurements were made or run. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 73. PV-47 future M07 B-tree family fixture matrix — 2026-12-30
+
+ADR-024 §18 fixes the concrete future M07 runtime collection types. The current §65 recorder matrix covers existing production families but explicitly deferred future M07 types. This section adds those exact proposed types and converts the corrected ADR cardinality ceilings into fixture entry counts and source-derived height/insertion bounds. These remain planning oracles; no M07 type exists in production source yet.
+
+### 73.1 Exact future M07 runtime tree families
+
+| Fixture ID | Exact proposed collection type | Maximum entries | Max root height | Single vacant-key insert node bound | Separate simultaneous owner |
+|---|---|---:|---:|---:|---|
+| M07-REGION | BTreeMap<NeuronId, RegionId> | 10,000,000 | 8 | 10 | Live engine RegionMap; wire DTO is an entry Vec, not a map |
+| M07-REGION-NEURON-BUDGET | BTreeMap<RegionId, usize> | 10,000,000 keys | 8 | 10 | StructuralBudgetConfig.max_neurons_per_region |
+| M07-REGION-SYNAPSE-BUDGET | BTreeMap<RegionId, usize> | 10,000,000 keys | 8 | 10 | StructuralBudgetConfig.max_incident_synapses_per_region |
+| M07-CANDIDATE | BTreeMap<(NeuronId, NeuronId), CandidateState> | 1,000,000 | 7 | 9 | CandidateMap; CandidateState's embedded evidence Vec descriptor is inline in the node |
+| M07-RETENTION | BTreeMap<SynapseId, RetentionState> | 100,000,000 | 9 | 11 | RetentionMap |
+| M07-COOLDOWN | BTreeMap<(NeuronId, NeuronId), SimStep> | 1,000,000 | 7 | 9 | CooldownMap |
+
+The two regional budget maps have the same exact key/value type and therefore may request identical node Layouts. They are nevertheless two distinct simultaneously live owners: a combined source/decoded phase must charge up to 2 × region_count entries for this exact type, not only one map's maximum. GlobalAlloc cannot distinguish those owners by type or Layout; report their combined node charge unless an approved non-allocating owner tag exists. RegionMap uses a different key/value type and is a separate node family.
+
+CandidateState's embedded Vec descriptor is part of the CandidateMap node Layout. Its evidence Vec backing allocation is a separate family bounded by max_total_evidence=1,000,000, with max_evidence_per_candidate=64. Do not add the Vec descriptor again to the node charge, and do not fold its backing bytes into the B-tree node Layout. RetentionState's inline optional fields and 32-byte digest are part of its node Layout; no separate per-entry heap String is proposed in that value. CooldownMap values are inline SimStep values.
+
+The RegionMap, CandidateMap, RetentionMap and CooldownMap wire forms are canonical entry arrays; their DTO Vec records/backing allocations are separate from the runtime B-tree nodes. The two region-budget maps remain BTreeMap<RegionId,usize> config maps, with canonical decimal-u32 JSON object keys and preflight duplicate/order validation as specified in ADR-024 §18. Measure the actual serializer/deserializer ownership path: do not assume a second DTO map exists if the implementation serializes a borrowed config map directly, and do not omit a decoded map that is independently materialized.
+
+### 73.2 Height and insertion-bound derivation
+
+Using §71's checked integer minimum-key formula N_min(h)=2×6^h−1:
+
+- 10,000,000-entry RegionMap and either region-budget map: maximum height 8; single vacant-key insertion allocates at most 10 B-tree nodes.
+- 1,000,000-entry CandidateMap and CooldownMap: maximum height 7; single vacant-key insertion allocates at most 9 nodes.
+- 100,000,000-entry RetentionMap: maximum height 9; single vacant-key insertion allocates at most 11 nodes.
+
+These are per-tree structural bounds. They do not add the two region-budget maps together for height (each has its own 10M key ceiling), but the allocation recorder's simultaneous phase must account for both maps' combined live nodes. The h+2 insertion result remains conditional on the pinned Rust 1.100.1 single-key vacant insertion path; it is not a bound for bulk construction, Extend, FromIterator or future specialized operations.
+
+### 73.3 Required recorder and preflight fixture histories
+
+For each exact type, isolate empty, singleton, leaf-fill, first split, multilevel growth, ascending, descending, alternating low/high and fixed-seed shuffled insertion histories; then test duplicate/occupied updates, removal, alternating remove/reinsert, merge/steal repair and full teardown. Record exact target Layout size/alignment, node allocation/deallocation counts, live and continuous peak requested bytes, owner size/alignment, and the matching final entry count.
+
+Add one combined-owner fixture with all six map instances live at their maximum admitted cardinalities, including both RegionId-to-usize budget maps simultaneously. It must verify aggregate same-Layout attribution, shared-owner accounting, and that every map's entry count is admitted before its first insertion/DTO clone. Full-capacity controls pass; each +1 control rejects before collection allocation or state mutation. For decode, the schema-aware preflight must reject oversized/duplicate/noncanonical wire entries before typed BTreeMap construction. For encode, the complete aggregate charge must be admitted before the first DTO clone.
+
+Candidate evidence backing Vecs, structural audit VecDeque, wire DTO arrays, owned JSON strings and B-tree nodes remain distinct allocation families. The audit FIFO is not a B-tree; its 1,000,000 cap is included for overlapping M07 working-set coverage, not in this tree matrix. The same applies to per-boundary evidence/retention input slices, which require their own pre-admission and overlap accounting.
+
+### 73.4 Disposition
+
+This closes the documentary inventory of the proposed future M07 BTreeMap families and supplies deterministic maximum-cardinality fixture sizes and conditional node-count bounds. It does not close PV-47: exact per-target Layout bytes, continuous peak traces, DTO/Vec overlap, aggregate 1 GiB admission and implementation-generated preflight evidence remain outstanding. No M07 Rust source/tests/Cargo/runtime changes, recorder, tests, benchmarks or allocation measurements were made or run. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
