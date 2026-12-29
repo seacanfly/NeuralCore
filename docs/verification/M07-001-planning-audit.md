@@ -572,3 +572,27 @@ SP-045..SP-048 documentary review COMPLETE; no discrepancy found. No Rust source
 - A first save to an empty store correctly commits generation1 to slotA. A second save targets inactive slotB; an injected before-replace error must leave slotA as the only valid generation, so reload returns generation1 and the identical structural state. The proposed M07 Store path must reuse direct SnapshotCodec limits/preflight. Current-main Store only has v3 save/save_with_plasticity; no M07-aware v4 save path exists.
 
 SP-049..SP-060 documentary review COMPLETE; no discrepancy found. SP-051 is additionally cross-checked against current allocator implementation and its existing unit test. No Rust source/tests/Cargo/runtime changes; no tests or benchmarks executed in this review. Literal M07 digest bytes/lengths/hashes and implementation captures remain OPEN. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+## 46. PV-45 semantic fixture review — SP-061..SP-070 — 2026-12-29
+
+**Result: structural audit ordering/capacity/overflow and M06 aggregation/replay scenarios reviewed; no documentary discrepancy found.** Compared canonical-fixtures §§18–19, ADR-024 §18 numeric/event matrices and current-main M06 event-log/coordinator source.
+
+### SP-061..SP-066 — M07 structural audit behavior
+
+- SP-061 exactly reuses SP-026: step1 RetentionEvidenceAccepted carries pre-batch revisions11/10; step2 formation records seq2..4 and retention seq5 carry pre-batch12/10; candidate decision seq6 also pre-batch12/10; prune/create seq7/8 carry post-batch13/11. Group order is deterministic and agrees with ADR-024's formation → retention → candidate → prune → create ordering.
+- SP-062's numeric code coverage matches ADR-024: all 46 reason variants map to explicit u16 codes1..46 and all 12 event kinds to u8 codes0..11. Unknown 0/47 and 12/255 reject; code43 is round-trippable as a reserved defensive reason but cannot be emitted from valid state.
+- SP-063's capacity arithmetic is consistent. Case A starts full (seq1..3, next4, dropped0); appending two records requires two evictions and leaves [3,4,5], next6,dropped2. Case B has capacity1 and a two-event boundary, so whole-batch preflight rejects before FIFO eviction or any graph/M07 state change.
+- SP-064 uses a valid empty suffix at next=u64::MAX,dropped=u64::MAX−1; checked sequence advancement fails before eviction or commit, preventing wrap to zero.
+- SP-065's valid near-boundary state satisfies the suffix invariant. First append evicts one and advances next to u64::MAX with dropped=u64::MAX−2; the next append fails sequence preflight before another eviction. The forged snapshot with dropped=u64::MAX and next2 fails the checked suffix invariant, so DropCounterOverflow is unreachable for valid state and remains defensive only.
+- SP-066 correctly counts only the two same-step appended M06 events (one potentiation, one depression); historical M06 events remain M06-owned and are not duplicated in M07 audit.
+
+### SP-067..SP-070 — M06 report aggregation and audit replay
+
+- SP-067 matches G6-M06-COMBINED §6A: six appended events in canonical (rule,SynapseId) order, three potentiations and three depressions, but only four unique SynapseIds in the final sparse overlay. M07 counts 3/3 from appended_events; M06 FIFO capacity3 retains seq14..16 after six appends, next17,dropped13.
+- SP-068 matches current LearningEventLog::append_batch ordering by (rule,SynapseId): five appended drafts sort to Stdp/S0, Stdp/S1, Hebbian/S2, Hebbian/S3, Homeostasis/S0. The final overlay touches four unique IDs, while event counts are 3 potentiation/2 depression. With capacity3 and two prior events, four evictions leave seq5..7 and dropped4; M07 must use all five appended events, not the retained FIFO suffix.
+- SP-069's 12 event-kind/reason assignments and Option matrix match ADR-024 §18. Current kinds all require evidence_digest=Some; provider/episode/source/target/synapse presence and the prune-only cancellation count are explicit. The wire oracle correctly avoids relying on Rust enum discriminants and rejects unknown codes and non-contiguous retained suffixes.
+- SP-070's 20 independent replays compare canonical audit bytes/digests and continuation state across fresh graphs; import rejects reordered/gapped/truncated/unknown-code records. Literal implementation golden hashes remain intentionally unclaimed until an accepted M07 implementation exists.
+
+Source cross-check: current main's LearningEventLog::append_batch sorts drafts by (LearningRule,SynapseId), returns the complete appended Vec even when its bounded VecDeque evicts older events, preflights sequence and drop-counter arithmetic before mutating the log, and the PlasticityCoordinator report exposes appended_events plus unique overlay update count. This supports SP-066..068. Current main has no M07 StructuralEvent or audit export/import implementation, so SP-061..065 and SP-069..070 remain proposed M07 contracts.
+
+SP-061..SP-070 documentary review COMPLETE; no discrepancy found. No Rust source/tests/Cargo/runtime changes; no tests or benchmarks executed in this review. Literal M07 audit digest golden values remain OPEN. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
