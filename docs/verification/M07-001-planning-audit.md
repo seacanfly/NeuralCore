@@ -853,3 +853,41 @@ SP-143..SP-144 documentary review COMPLETE; no discrepancy found. No Rust source
 - SP-001..SP-144 remain PROVISIONAL until that evidence is reviewed. No implementation, test, benchmark or Golden promotion is implied by this handoff.
 
 No Rust source/tests/Cargo/runtime changes; no M07 tests or benchmarks executed. ADR-024 remains PROPOSED / NOT ACCEPTED; PV-45/PV-47/PV-50 remain OPEN; Planning Gate remains BLOCKED.
+
+
+## 60. PV-47 / PV-50 current-main source conformance checkpoint — 2026-12-29
+
+**Read-only source review at main; this records observed implementation facts, not measured allocation bounds or acceptance.** Reviewed source revisions:
+- `src/persistence/snapshot.rs` — `ddff6fe071c2b82571b336d71a49d03fafe354a3`
+- `src/persistence/store.rs` — `ce54d23756a37ef21e049c3207474144faebe0d9`
+- `src/graph/sparse.rs` — `7779159baebb9fcb584fa1935909233656673736`
+- `src/graph/ids.rs` — `ce041e2d3d68c35a22ba80b4c489b6a9382ccb51`
+- `src/plasticity/stdp.rs` — `b2b04b20ceb311dd91b1d7b7a1e805365a3b44a8`
+- `src/plasticity/homeostasis.rs` — `419bc46cab1ab51f6e91c5d73223d9a807c97a83`
+- Proposed allocation contract reviewed in ADR-024 §19 at branch revision `51f7185fd263523af73e761921aabfbc37567387`.
+
+### PV-50: one authoritative aggregate budget is not implemented
+
+1. Current `SnapshotLimits` has only `max_payload_bytes`, `max_neurons`, `max_synapses`, `max_pending_events`, and `max_lif_models`; it has no `max_snapshot_working_set_bytes`. Current validation therefore cannot admit/reject a complete operation against the proposed aggregate 1 GiB budget.
+2. `encode_envelope` serializes into a bounded payload Vec, computes the digest, then allocates a second envelope Vec with capacity `HEADER_LEN + payload_bytes.len()` and copies the payload. This directly conflicts with ADR-024 §19's required one-final-buffer writer. The contract must cover v1, v2 migration writer, v3 and future v4, while preserving legacy bytes exactly.
+3. Current v2 and v3 encoders call `graph.snapshot()` before checking the LIF-model count. The graph DTO clone is therefore already live when that later family limit is checked. Per-array checks exist, but they are not a complete aggregate pre-admission before all DTO/model/M06 clones.
+4. `decode_with_limits` performs the existing IgnoredAny preflight and then typed deserialization; the preflight enumerates graph, allocator, LIF and M06 arrays but no M07 v4 families and no aggregate working-set charge. The current schema payload structs end at v3; no M07 v4 DTO path exists in this source revision.
+5. Migration first decodes the original input for validation, clones it into `migrated_bytes`, decodes the current intermediate for each edge, and validates each produced output through another decode. The v1→v2 helper also has its own source decode path. This does not implement the proposed single-decoded-state edge lifetime. The original borrowed input, current intermediate, next output and decoded runtime state must be charged at their actual overlap.
+6. Store `inspect_slots()` constructs both slot states before selection. Each valid slot retains both its envelope Vec and decoded `RestoredNetwork`. `save_internal()` retains those slot states while encoding and decoding the new output; `migrate_to_current()` retains both inspected slots, clones the selected bytes, performs migration, and validates the result. Sequential metadata-only selection/reread and explicit operation-lifetime peaks are not implemented.
+
+### PV-47: source-observed scratch/allocation families and remaining proof
+
+1. `SparseGraph::snapshot()` builds pending-event DTOs and uses stable `sort_by_key((delivery_step,event_id))`. `from_snapshot()` rebuilds neuron/synapse/index/adjacency B-tree structures, then groups pending events into a delivery-step BTreeMap of Vec buckets and uses an event-ID BTreeSet for duplicate detection. The proposed in-place sort and exact-capacity bucket construction are not implemented.
+2. `SlotAllocator::from_snapshot()` constructs a temporary BTreeSet to validate the free list before building runtime slot/free vectors.
+3. `StdpEngine::restore()` materializes `graph.all_synapses()` as a cloned Vec<Synapse>, then constructs live-ID and snapshot-ID BTreeSets for exact set equality. The proposed borrowed ID iterator is absent.
+4. `HomeostasisEngine::restore()` constructs the spike-count BTreeMap while population and count DTO vectors remain in scope. This confirms overlapping DTO/runtime-map lifetimes, not the exact maximum allocator Layout or a measured byte bound.
+5. Store slot inspection checks `symlink_metadata(path)`, then separately opens the path with ordinary `File::open`; bounded read-to-end limits the bytes read to max+1 but does not bind the earlier path identity check to the opened handle or verify authoritative opened-handle length. Lock acquisition similarly opens with ordinary `OpenOptions` and does not validate the opened lock handle as a regular non-reparse file.
+6. These source observations identify allocation families only. They do not prove the proposed 128/256/512 B row charges, 65,536 B reserve, B-tree node Layout maxima, String/Vec spare-capacity formulas, Arc control-block Layouts, path/syscall scratch, allocator implementation behavior, or 1 GiB aggregate ceiling. Those require type-aware derivation and allocator-recorder oracles on supported Linux and Windows targets.
+
+### Disposition
+
+- PV-50 remains OPEN: aggregate budget absent; one-buffer writer absent; complete pre-clone admission absent; migration and Store peak lifetimes remain nonconforming to the proposal.
+- PV-47 remains OPEN: source families are better enumerated, but no measured allocator proof, maximum-Layout derivation, complete DTO census or cross-target upper-bound evidence exists. ADR-024 §19 values remain proposed charges, not verified guarantees.
+- Existing bounded payload/per-array checks and bounded slot reads are useful controls but must not be represented as satisfying the aggregate contract.
+- No source, test, Cargo or runtime files changed. No tests or benchmarks executed. This is same-model read-only review, not an independent second-verifier result.
+- ADR-024 remains PROPOSED / NOT ACCEPTED; SP-001..SP-144 remain PROVISIONAL / NOT FROZEN; PV-45/PV-47/PV-50 remain OPEN; Planning Gate remains BLOCKED.
