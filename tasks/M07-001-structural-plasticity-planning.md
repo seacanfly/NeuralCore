@@ -1231,3 +1231,8 @@ SP snapshot fixture previously specified only an unspecified cooldown pair/futur
 Read-only review of current-main persistence, graph and plasticity restore source is recorded in `docs/verification/M07-001-planning-audit.md` §60. Confirmed the aggregate working-set limit is not present in SnapshotLimits; the encoder retains payload and envelope buffers; some family limits occur after graph DTO cloning; current migration/Store lifetimes do not meet the proposed aggregate model; and graph/allocator/STDP/Homeostasis restore paths contain the documented temporary collections. Store path metadata checks are not bound to the subsequently opened file handle.
 
 This is source conformance evidence only, not allocator measurement or a second independent verifier. PV-47/PV-50 remain OPEN. No Rust source/tests/Cargo/runtime changes; no tests or benchmarks executed. ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 2026-12-29 — PV-47 concrete DTO/runtime allocation inventory
+
+Planning audit §61 now maps current graph/M06 DTO element types to their declared scalar fields, records the dedicated graph snapshot module, and separates field-width arithmetic from target-specific Rust Layout. It enumerates restore-side B-tree node families and live overlap for graph, allocator, STDP and Homeostasis, plus a concrete Linux/Windows measurement protocol. This is not a measured memory bound: no allocator recorder, size_of/align_of capture, M07 v4 source or peak-live proof was run. PV-47 remains OPEN; PV-45/PV-50 remain OPEN; no Rust implementation/tests/Cargo/runtime changes.
