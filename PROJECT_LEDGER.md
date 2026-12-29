@@ -1544,3 +1544,10 @@ Repository toolchain is Rust 1.100.1; CI verifies Ubuntu 24.04 x86_64-unknown-li
 Planning audit §63 now maps ADR-024 §19's proposed aggregate charge to each concrete encode/decode/migration/recovery/Store-save/Store-migration phase. It records the earliest required pre-admission boundary, simultaneous live-set model, source conformance result and existing SNP-ALLOC fixture ownership. This makes clear that pre-admission must occur before DTO clone, typed DTO allocation or read-buffer allocation as applicable; a post-allocation recorder alone cannot prove admission.
 
 Static source-to-contract review only. No allocator recorder, tests or benchmarks run; no Rust source/tests/Cargo/runtime changes. PV-50/PV-47/PV-45 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 2026-12-29 PV-47 deterministic allocation-recorder architecture
+
+Planning audit §64 specifies the proposed dedicated test-executable recorder around `std::alloc::System`: actual requested Layout capture for alloc/zeroed/realloc/dealloc, fixed non-allocating pointer/event storage, per-scope live requested-byte high-water, concrete BTreeMap/BTreeSet node-family histories, Vec/VecDeque/String/Arc allocation probes, exact production phase scopes and machine-readable per-target CI artifacts. It also explicitly bounds the proof: same-thread Rust global allocator requests only, not native C allocations, allocator metadata/rounding, RSS or OS/kernel memory. The 1 GiB limit remains a deterministic requested-allocation budget unless separately redefined and proven.
+
+Architecture design only; no recorder implementation, Rust source/tests/Cargo/runtime changes, tests, benchmarks or allocation measurements. PV-47/PV-50/PV-45 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
