@@ -1639,3 +1639,8 @@ Planning audit §73 now enumerates the six exact proposed M07 BTreeMap owner ins
 ## 2026-12-30 PV-47 aggregate B-tree admission correction
 
 Planning audit §74 and SNP-ALLOC-060 correct the §73 combined-owner instruction: per-family M07 map ceilings are independent and do not imply that all six maxima fit under the 1 GiB aggregate snapshot working-set budget. The fixture now separates exact-limit/+1 preflight per family, a budget-feasible combined-owner case (including both same-Layout regional budget maps), and an aggregate-over-budget rejection before allocation. Encode/decode/migration owner lifetimes and DTO/runtime materialization are separately accounted. Documentation-only; no maximum-sized maps, recorder, tests, benchmarks or measurements were run; no Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 2026-12-30 PV-47 two-stage family/aggregate admission clarification
+
+SNP-ALLOC-061 separates each M07 family's count-only ceiling result from aggregate 1 GiB admission. Exact ceiling passes the family count gate; ceiling+1 fails it; exact ceiling may still be rejected by phase-specific aggregate admission before allocation. In particular, RetentionMap's 100M ceiling does not promise a 100M-node allocation. No maximum-sized collection, tests, benchmarks or measurements were run; no Rust source/tests/Cargo/runtime changes. PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
