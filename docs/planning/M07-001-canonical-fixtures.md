@@ -1736,3 +1736,12 @@ The JSON stream is 2,037 bytes. The M06 family payload is 2,038 bytes: present t
 M06 family SHA-256: `ff09474d0bfb5f1059a909fbe83572766adc3d739932ca3177d6f0e77bcc377e`.
 
 This is a reviewer-computed state/serializer oracle, not captured Rust serializer output, an executable test, an accepted Golden or a frozen fixture. The implementation test must execute all ten calls with the exact schedule, assert the same-synapse overlay transitions and five-event order, compare all 2,037 serializer bytes, restore against the resulting step-10 graph and verify the M06 family digest. It does not provide a nine-family final digest. No Rust source/tests/Cargo/runtime changes.
+
+
+### SNP-ALLOC-060 — M07 B-tree cardinality and aggregate-budget oracle (proposed)
+
+Use the six exact future M07 map families and ceilings in planning-audit §73. Test each family's exact-limit and limit+1 count admission independently, rejecting +1 before typed collection construction or first insertion. Do not allocate maximum-sized maps as a way to test the guard.
+
+For simultaneous-owner coverage, create a deterministic budget-feasible instance containing RegionMap, both regional budget maps, CandidateMap, RetentionMap and CooldownMap at documented representative counts. Both regional budget maps must be live together and their identical node Layout family charged in aggregate. Include the actual overlapping candidate evidence Vec backing, structural audit VecDeque, wire DTO Vec and spare-capacity families only when the phase really owns them. Capture target-specific requested Layouts and continuous peak bytes on Linux and Windows.
+
+A separate synthetic aggregate owner plan above the 1 GiB working-set limit must reject before any map insertion, DTO clone or backing allocation, with no partial owner materialization or state mutation. Per-family maxima are independent ceilings and are not jointly admissible by default. Encode, decode and migration phases must have separate owner timelines; only include a DTO/runtime map when the concrete serializer/deserializer path actually materializes it. This is a proposed acceptance oracle, not an executed test or measurement. No Rust source/tests/Cargo/runtime changes.
