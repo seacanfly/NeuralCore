@@ -1830,3 +1830,17 @@ Next, run aggregate admission separately using the exact-ceiling count and the c
 - Measure directory FD owner, per-operation lock/temp/slot FDs, fixed directory enumeration buffer, temporary basename/RAII state, and any Arc/Clone overhead. Keep kernel allocations separate from Rust/native requested Layout.
 
 Status: proposed source-parity fixture only; not executed and not implementation evidence. No source/tests/Cargo/runtime changes. PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
+
+## SNP-ALLOC-069 — Linux filesystem, mount-option, lock and durability admission (PROPOSED / NOT EXECUTED)
+
+- Verify that `fstatfs` filesystem magic is used only as a coarse reject/allow discriminator, never as proof of effective mount options or crash durability.
+- Reject OverlayFS in the initial candidate policy unless effective `fsync` mode can be authoritatively established; specifically test/reject `fsync=volatile`, and distinguish `auto` from `strict` rather than treating them as equivalent.
+- Reject NFS and CIFS/SMB in the initial candidate policy unless exact client kernel, mount options, server behavior and cross-process/cross-host lock contract are explicitly supported and tested. Include NFS flock emulation and SMB kernel-version behavior in the negative test matrix.
+- Reject FUSE and unknown filesystems by default. Do not infer safety from a successful openat2, renameat, flock or fsync call alone.
+- Candidate local filesystems such as ext4, XFS and Btrfs remain candidates only; require exact runner kernel/filesystem/mount capture and crash-recovery evidence for file fsync, atomic same-directory rename, and directory fsync before inclusion in the allowlist.
+- Test mount namespace changes and mount replacement after Store admission. Ensure retained dirfd remains bound to the admitted directory object; do not let path-based mountinfo re-resolution silently change the object being used.
+- Record lock semantics separately from durability semantics. Verify independent lock-file opens, shared/exclusive contention across processes, and behavior on every admitted filesystem.
+- If effective mount policy cannot be established within a bounded and race-aware contract, fail closed for that mount.
+
+Status: proposed; not executed; not a filesystem allowlist. No source/tests/Cargo/runtime changes. PV-47/PV-50 OPEN; Planning Gate BLOCKED.
