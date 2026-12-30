@@ -2170,3 +2170,18 @@ The current store.rs test module has one direct StoreBusy lock test: it acquires
 The current lock file is not part of stale-temp cleanup, and that must remain true. Unlinking/recreating the lock file while another process holds a lock can split cooperating processes across different file objects and invalidate mutual exclusion. The directory-FD implementation should treat the lock object as a persistent coordination inode/handle, open it without following the final component, validate the opened object as a regular file, and never unlink it as ordinary cleanup.
 
 **Disposition.** This is a source/test coverage gap, not a claim that current locking is broken on every trusted local directory. It establishes that current tests and lock-file admission do not yet prove the intended cross-process/platform contract. SNP-ALLOC-072 captures the missing tests. PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED. No source/tests/Cargo/runtime/CI changes.
+
+## §117 — Explicit SnapshotLock Drop unlock makes direct fork-with-live-guard unsupported
+
+Rust's File locking documentation states that a lock is released when the file and any duplicated or inherited descriptors/handles are closed, or when unlock() is called. On Linux, flock locks belong to the open file description: after fork(), parent and child descriptors refer to the same lock owner. The current SnapshotLock::drop explicitly calls self.file.unlock(), so dropping the guard in either process releases the shared lock even if the other process still has an inherited descriptor and continues executing.
+
+This is not the same as the normal Rust Command spawn/exec use case, where close-on-exec descriptors are not available to the executed child. The risk is direct fork (or equivalent descriptor inheritance) while a Store operation holds SnapshotLock, followed by parent/child code both continuing the protected critical section. A child that merely inherited the descriptor but does not continue Store work is not itself evidence of a race; the dangerous condition is continued protected work after another process explicitly unlocks the shared open-file-description lock.
+
+The current repository's subprocess tests use std::process::Command; no direct fork-based Store test or documented fork contract was found in the audited store.rs region. Therefore the supported contract must be explicit:
+- Do not fork a process while any SnapshotLock is held, unless the child is guaranteed not to continue or enter Store operations before the inherited descriptor is closed.
+- A child that may continue Store work must first exec a fresh program image through the supported spawn path, or otherwise ensure inherited lock descriptors are closed before any Store access.
+- Keep the explicit unlock behavior only with this process model documented; do not claim that a guard's Drop protects a critical section continued in both sides of a fork.
+- Add a Linux regression fixture that forks while a guard is held, confirms the child cannot assume it owns an independent lock, and verifies the parent Drop's explicit unlock effect. The test should assert the documented unsupported boundary rather than legitimizing concurrent critical sections.
+- Separately verify ordinary Command-spawned child processes do not inherit a usable lock descriptor and contend through a fresh open.
+
+**Disposition.** This identifies a process-lifecycle constraint of the existing flock + explicit-unlock design. It does not require changing the implementation in this planning phase. SNP-ALLOC-073 records the fork/exec fixtures and the contract wording. PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED. No source/tests/Cargo/runtime/CI changes.
