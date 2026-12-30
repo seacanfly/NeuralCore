@@ -1838,3 +1838,8 @@ Audit §110 corrects §109: `cleanup_stale_temps()` is called only from `save()`
 ## 2026-12-31 PV-47 no-follow descriptor classification
 
 Audit §111 verifies rustix 1.1.6 exposes O_PATH and O_NOFOLLOW. Linux O_PATH|O_NOFOLLOW yields a descriptor to a final symlink itself, and fstat is supported; candidate cleanup can classify entries without opening contents/device nodes, then unlinkat only regular files. The fstat-to-unlink name interval remains raceable by non-cooperating directory writers, so private/stable Store directory assumptions remain mandatory. Slot reads must use openat RDONLY|NOFOLLOW then fstat the same FD. SNP-ALLOC-067 records tests. No source/tests/Cargo/runtime/CI changes; PV-47 remains OPEN.
+
+
+## 2026-12-31 SnapshotStore directory-FD lifecycle parity audit
+
+Source recheck: `SnapshotStore` Clone duplicates the current `PathBuf`, while each lock acquisition opens a fresh lock `File` and `SnapshotLock::drop()` explicitly unlocks it. Stale-temp cleanup is invoked only by `save_internal()` and `migrate_to_current()` after exclusive lock acquisition; `open()` and `load()` do not clean. Save/migration use `tempfile_in`, then path-based rename and parent-directory path open + sync. Any directory-FD proposal must preserve this lifecycle, lock ownership, temp RAII cleanup, atomic publication, and pre-/post-publication failure distinction. Audit §112 and SNP-ALLOC-068 record the parity requirements. Documentation-only; PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
