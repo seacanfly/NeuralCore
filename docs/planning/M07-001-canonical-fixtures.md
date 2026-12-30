@@ -1786,3 +1786,14 @@ Next, run aggregate admission separately using the exact-ceiling count and the c
 - Remove matching regular temp files with `unlinkat(store_dirfd, borrowed_name, ...)`; ensure no String/PathBuf conversion and no deletion of nonmatching or replaced entries.
 - Count fixed buffer, enumeration FD owner and iterator state; verify no alloc-feature requirement for RawDir itself. Direct rustix dependency and feature declaration remain prohibited until the planning gate is accepted.
 - Fixture is a proposed oracle only; no Cargo/source/test modifications authorized.
+
+
+### SNP-ALLOC-065 — bounded dirfd temporary basename and RAII cleanup (PROPOSED / NOT EXECUTED)
+
+- Verify the current tempfile 3.27.0 baseline: six random characters by default, up to 65,536 attempts, reseed after three failed creates, TempPath Drop uses path-based remove_file, and into_temp_path closes the named file handle while retaining path cleanup.
+- Candidate direct Linux dependency is exact `getrandom = "=0.4.4"`; use `getrandom::fill` into fixed stack bytes and encode to a fixed-size ASCII hex basename. No String, PathBuf, CString allocation or transitive dependency import.
+- Candidate create uses dirfd-relative `openat` with CREAT|EXCL|NOFOLLOW|RDWR|CLOEXEC and mode 0600. Only EEXIST is retryable; use fresh entropy and a finite documented retry cap. Entropy errors and retry exhaustion fail closed.
+- Verify exact prefix/suffix and encoded-name byte ceiling; ensure the name is a single component with no slash or embedded NUL.
+- RAII owner holds the shared dirfd owner, fixed basename bytes/length and armed state. Drop attempts unlinkat while armed; explicit cleanup reports errors. After successful renameat disarm before directory fsync; after failed rename retain armed state.
+- Test permission bits/umask, concurrent creators, forced collisions, entropy failure, O_EXCL no-clobber, all early returns, partial writes, sync failure, rename failure/success, directory-fsync failure, panic/unwind, explicit cleanup failure, and process/power-loss stale-temp recovery.
+- This changes tempfile's name entropy/retry policy and must receive security review before acceptance. No Cargo/source/test modifications are authorized by this fixture.
