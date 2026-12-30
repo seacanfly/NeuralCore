@@ -1375,3 +1375,12 @@ Exact upstream rustix v1.1.6 source confirms `RawDir::new(fd, &mut [MaybeUninit<
 Open a separate directory open-file-description with `openat(store_dirfd, ".", O_RDONLY|O_DIRECTORY|O_CLOEXEC)`, then iterate with RawDir and a fixed buffer. Do not dup/try_clone the retained dirfd because that shares the directory offset. Match names directly as borrowed CStr bytes and remove through the original dirfd. Do not dynamically resize on `Errno::INVAL`; choose N from the supported filesystem component-name bound and fail closed if the fixed buffer is insufficient. Dirent `d_type` is only a hint; regular-file-only cleanup still needs no-follow verification and a private/stable directory assumption to address name replacement between check and unlink.
 
 This is a bounded-memory candidate, not an accepted implementation. SNP-ALLOC-064 records the required buffer, filesystem, mutation and allocation tests. No Cargo/source/test changes; PV-47 remains OPEN.
+
+
+### §30. Dirfd temporary creation and bounded TempPath replacement — proposed only
+
+tempfile 3.27.0 defaults to six random filename characters, allows up to 65,536 attempts, and reseeds its name generator from system randomness after three failed creates when getrandom is enabled. Its TempPath stores a Path and Drop invokes path-based remove_file; into_temp_path moves out that path owner and closes the file. This means a dirfd-only Linux design must replace tempfile Builder/tempfile_in and TempPath rather than adapting TempPath.
+
+Cargo.lock already contains getrandom 0.4.4 transitively. Its safe `fill(&mut [u8])` API can fill a fixed 16-byte stack buffer; a candidate encoder produces a 32-hex-character basename between the existing fixed prefix/suffix. An explicit Linux-target dependency `getrandom = "=0.4.4"` would be required. Create with dirfd-relative openat CREAT|EXCL|NOFOLLOW|RDWR|CLOEXEC, mode 0600, retry only EEXIST with fresh entropy under a finite cap, and fail closed on entropy failure or cap exhaustion.
+
+The replacement RAII owner carries the shared dirfd, fixed basename and armed flag. Drop attempts unlinkat while armed; explicit cleanup can surface errors. Successful renameat disarms it before directory fsync, preserving the published-but-durability-uncertain state. Crash leftovers are handled by next-open stale-temp cleanup, not by Drop. This alters the existing filename randomness/retry policy and needs security review. SNP-ALLOC-065 records the required tests. No Cargo/source/test changes; this is not an accepted ADR.
