@@ -1742,3 +1742,8 @@ PV-47 / persistent Store lock-owner correction (2026-12-30): source confirms Sna
 
 
 PV-47 / co-live slot-read scratch correction (2026-12-30): the ordinary read phase now charges the opened slot File + exact byte slice + 65,536 B bounded metadata/read/sentinel/error scratch simultaneously. A max of File+buffer and buffer+scratch was insufficient because it omitted their overlap. SNP-ALLOC-012 pins the combined owner set and File close-before-decode. Documentation-only; no runtime/test/recorder/benchmark execution. PV-47/PV-50/PV-45 remain OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-30 PV-47 Store diagnostic and path-scratch owner audit
+
+Planning audit §92 reconciles ADR-024 §19 with the current Store source. The parser-error→codec-message and codec-message→Store-message overlaps are sequential alternatives, while later slot selection has separate retained-owner peaks: both invalid diagnostic buffers, or valid slot state + original invalid diagnostic + cloned report diagnostic. ADR-024 now defines these owner sets instead of leaving `store_slot_final_diagnostic_selection_peak` as an unexplained term. The path-scratch contract now explicitly sums simultaneously live transient path/name buffers per phase, including cleanup OsString/lossy String/entry PathBuf, tempfile/destination paths, and both Windows UTF-16 replacement buffers; persistent Store directory backing remains charged once. SNP-ALLOC-012/058/059 are extended without new fixture IDs. This is source-derived documentation only: no recorder, tests, benchmarks, measurements or Rust source/tests/Cargo/runtime changes. Current source remains non-conforming; PV-45/PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
