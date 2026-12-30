@@ -337,6 +337,8 @@ store_handle_live_charge = max_supported_target(size_of::<SnapshotStore>()) + ma
 
 store_path_scratch_bytes = max_supported_target(peak simultaneously live requested Layout bytes of transient Store-operation path representations: PathBuf/OsString buffers, owned String buffers returned by lossy directory-entry name conversion, platform syscall-encoding buffers (including the Windows UTF-16 source/destination Vec<u16> buffers in replace_slot), and path/name buffers allocated or retained by the pinned tempfile implementation)
 
+The path-scratch peak is the maximum, over each Store phase, of the **sum** of all transient path/name backing-buffer Layouts simultaneously live in that phase, not the largest individual path allocation. Include (a) the slot/lock PathBuf produced by directory.join while its caller-owned directory PathBuf remains live, (b) cleanup_stale_temps()'s DirEntry::file_name OsString and an owned to_string_lossy String when the name is non-UTF-8 (the Cow-owned String is created while the OsString binding remains live), plus entry.path() PathBuf while metadata/removal runs, (c) the TempPath/NamedTempFile path representation and destination slot PathBuf while replacement runs, (d) both Windows UTF-16 source_wide and destination_wide Vec<u16> buffers simultaneously during MoveFileExW, and (e) any path/name buffers retained or allocated internally by the pinned tempfile implementation. The persistent canonical Store directory PathBuf backing allocation is charged once in store_directory_path_buffer_bytes / store_handle_live_charge, not duplicated here. Native OS/kernel path processing and handles are reported separately from Rust requested Layout bytes.
+
 serde_json_error_to_snapshot_error_peak_bytes(slot)
   = peak overlap of serde_json error construction/ownership and the new preflight or SnapshotError message String
 
@@ -350,6 +352,31 @@ store_slot_decode_error_working_set_charge(slot)
         serde_json_error_to_snapshot_error_peak_bytes(slot),
         snapshot_error_to_store_state_peak_bytes(slot)
       )
+
+slot_A_retained_state_charge
+  = actual retained A SlotState charge after inspect_slot(A) returns:
+    valid slot (envelope buffer + ValidSlot owner + complete RestoredNetwork),
+    invalid slot (SlotState owner + actual diagnostic String capacity),
+    unsupported status, or Missing; use the corresponding actual state, not
+    a constant estimate
+
+store_slot_invalid_diagnostic_buffer_charge(slot)
+  = requested Layout bytes for the retained Invalid(String) backing allocation
+
+store_slot_valid_retained_state_charge(slot)
+  = ValidSlot/Box owner Layout + retained envelope Vec backing Layout
+    + complete retained RestoredNetwork charge
+
+store_slot_final_diagnostic_selection_peak = max(
+  store_slot_invalid_diagnostic_buffer_charge(A)
+    + store_slot_invalid_diagnostic_buffer_charge(B),
+  store_slot_valid_retained_state_charge(A)
+    + store_slot_invalid_diagnostic_buffer_charge(B)
+    + store_slot_invalid_diagnostic_buffer_charge(B),  // report clone
+  store_slot_valid_retained_state_charge(B)
+    + store_slot_invalid_diagnostic_buffer_charge(A)
+    + store_slot_invalid_diagnostic_buffer_charge(A)   // report clone
+)
 
 store_slot_selection_working_set_charge = max(
   max(decode_working_set_charge(slot_A),
@@ -827,6 +854,8 @@ store_slot_selection_working_set_charge = max(
 ~~~
 
 slot_A_retained_state_charge is the actual A state retained while B is inspected: for the current source this includes an input-sized SlotState::Invalid(String) where A failed; for an accepted implementation it must be the bounded fixed-size rejection code, or the already-accounted valid-slot state under SNP-ALLOC-027. store_slot_final_diagnostic_selection_peak separately captures the both-invalid retained-state case and the one-valid/one-invalid fallback/report case. After the private-code/no-clone design is implemented, it must consist only of two fixed-size reason codes, bounded selection bookkeeping and at most one static public report String of ≤128 UTF-8 bytes. Do not add the parser-to-codec and codec-to-Store overlap windows together: they are alternatives in one max(), not simultaneous allocations. Do not add preflight key scanning a second time.
+
+For the current source, the two-invalid branch retains both independently allocated diagnostic Strings without cloning; the one-valid/one-invalid load branch retains the valid slot's complete ValidSlot/envelope/RestoredNetwork state and the invalid slot's original diagnostic String while invalid_reason() clones that String into the RecoveryReport value. The clone remains live when the selected RestoredNetwork is taken and moved into LoadedSnapshot. The formula above names these three simultaneous owner sets explicitly. The two diagnostic-buffer terms in the valid/invalid branches represent original plus clone; do not count the public report String a third time. For the accepted private-code design, replace each input-dependent diagnostic-buffer charge with the fixed code owner, and replace the clone with at most one static ≤128-byte public report String.
 
 The current source does not satisfy this bounded design: A's invalid String can remain live through B's inspection, the parser/codec and codec/Store conversion windows may each scale with the key, and the final fallback path may clone an input-sized String. A compact Store-only code conversion would remove retained Strings and the Store duplicate, but a full-length serde_json parser message can still overlap the slot input buffer; the default 512 MiB payload ceiling therefore cannot be assumed to fit the 1 GiB working-set budget plus decoder/Store overhead. PV-47/PV-50 cannot close from the 65,536 B reserve alone. Either redesign the Store parser/visitor path so unknown identifiers become bounded static rejection codes before serde_json formats the complete input text, or set and pre-admit a separately proven input-dependent parser-error bound. Keep the public direct SnapshotCodec error contract from §36 unchanged unless a separate source-breaking API decision is made.
 
