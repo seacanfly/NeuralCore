@@ -1844,3 +1844,16 @@ Status: proposed source-parity fixture only; not executed and not implementation
 - If effective mount policy cannot be established within a bounded and race-aware contract, fail closed for that mount.
 
 Status: proposed; not executed; not a filesystem allowlist. No source/tests/Cargo/runtime changes. PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
+## SNP-ALLOC-070 — Linux mount identity, mount-option inspection and bounded admission (PROPOSED / NOT EXECUTED)
+
+- Verify that statx(AT_EMPTY_PATH, STATX_MNT_ID) on the retained Store directory FD identifies the same mount represented by the open directory object; separately test STATX_MNT_ID_UNIQUE where supported.
+- Demonstrate that STATX_MNT_ID alone does not expose mount options. Do not treat fstatfs or mount ID as proof of OverlayFS fsync mode.
+- For any /proc/self/mountinfo parser, test variable optional fields and the literal " - " separator; octal escapes (\\040, \\011, \\012, \\134); malformed escapes; missing separator; duplicate IDs; oversized total input; excessive line/token/record sizes; truncated input; and unmatched mount identity. All parser limits must be fixed and documented.
+- Verify the parser distinguishes per-mount options from superblock options and does not assume a fixed number of optional fields. Reject ambiguous or incomplete records.
+- Test mount replacement, lazy unmount, namespace changes and mount-ID reuse between FD admission and mount metadata observation. A retained FD must continue to anchor every Store operation; never re-resolve the original path after admission.
+- Treat statmount() as optional only: test CAP_SYS_ADMIN denial, unsupported syscall/kernel versions, missing STATMOUNT_MNT_OPTS mask bit, and unavailable STATMOUNT_BY_FD. No permission/version failure may silently select a permissive policy.
+- Do not make CAP_SYS_ADMIN a normal Store requirement. A privileged probe may provide diagnostics, but must not be the only path to correct behavior.
+- Distinguish OS synchronization contract from physical power-loss guarantee. A successful file/directory fsync test does not by itself prove the storage controller, virtualized block device, remote backing store or hardware cache survives actual power loss.
+
+Status: proposed; not executed; not a parser implementation or filesystem allowlist. No source/tests/Cargo/runtime changes. PV-47/PV-50 OPEN; Planning Gate BLOCKED.
