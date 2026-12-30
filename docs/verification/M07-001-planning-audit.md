@@ -2108,3 +2108,20 @@ The cleanup trigger is narrower than Store open or load: `save_internal()` and `
 Both save and migration use `tempfile::Builder::tempfile_in(&self.directory)`, write and sync the temporary file, then publish via `replace_slot`. Linux `replace_slot` calls path-based `fs::rename` and subsequently opens the destination parent path and `sync_all()`s it. A directory-FD implementation must keep temp creation, publication, cleanup, and parent-directory sync relative to the same retained directory object; it must preserve the existing distinction between pre-publication failure and post-publication durability uncertainty. `TempPath`/temporary-file Drop behavior must be explicitly replaced or proven equivalent.
 
 This section is a source audit and a required compatibility checklist, not an accepted implementation design. No source/tests/Cargo/runtime/CI changes. PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+
+## §113 — `fstatfs` type alone cannot establish Store durability or lock semantics
+
+Linux kernel documentation for OverlayFS explicitly distinguishes `fsync=auto`, `fsync=strict`, and `fsync=volatile`. In volatile mode sync calls are omitted and the mount is not guaranteed to survive a crash. In auto mode, OverlayFS does not explicitly sync copied-up directories or metadata-only copy-up; strict mode has stronger directory-sync behavior. Therefore an `fstatfs()` result identifying OverlayFS cannot establish the active durability mode, and accepting OverlayFS solely by filesystem magic would be unsafe. A Store policy must reject OverlayFS unless it can reliably establish the mount's effective options and validate the required durability semantics; a conservative initial policy is to reject it.
+
+The Linux `flock(2)` documentation also records filesystem-dependent network semantics: NFS clients emulate flock using whole-file fcntl byte-range locks on supported configurations, while SMB behavior changes across kernel versions (not propagated before Linux 5.5; emulated as byte-range locks since 5.5, with mandatory-locking side effects). Consequently, a successful local `try_lock()` call is not sufficient proof that the Store's cross-process and cross-host lock contract holds on NFS/SMB. These should be rejected by the initial supported-filesystem policy unless their exact server/client/mount contract is separately tested and documented.
+
+Admission implications:
+- `fstatfs()` is useful to reject known unsupported filesystem types, but is not a complete mount-policy or durability proof.
+- The initial Linux supported set should be intentionally narrow and limited to specifically validated local filesystems; do not claim a generic local/network distinction solely from filesystem magic.
+- Explicitly reject overlayfs, NFS, CIFS/SMB, FUSE and unknown filesystem types in the initial candidate policy. This is a proposed compatibility restriction, not an accepted product decision.
+- Even for candidate local filesystems (e.g. ext4/XFS/Btrfs), require documented kernel/runtime coverage and crash/power-loss-oriented integration evidence for file fsync, same-directory atomic rename, and directory fsync. A successful syscall in a normal test is not a crash-durability proof.
+- Capture mount namespace and mount options for reproducibility. If reliable option admission cannot be done without an unbounded or racy parser, reject ambiguous mounts rather than infer safety.
+- Keep locking and durability as separate acceptance axes: local rename/fsync success does not prove flock scope, and flock success does not prove persistence ordering.
+
+**Disposition.** Filesystem magic allowlisting alone is insufficient. This is a policy gap, not a completed filesystem whitelist. PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED. No source/tests/Cargo/runtime/CI changes.
