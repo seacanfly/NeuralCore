@@ -1943,3 +1943,18 @@ Status: proposed; not executed. This fixture resolves only after the Windows Sto
 - Run on the minimum supported client/server plus windows-2025 CI; record OS build, filesystem, API availability, flags, exact errors, handle identity and sentinel before/after.
 
 Status: proposed; not executed. No source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+
+## SNP-ALLOC-078 — Windows Store handle-relative lifecycle and publication semantics (PROPOSED / NOT EXECUTED)
+
+- Produce an operation matrix for lock open/validation/LockFileEx; slot open/metadata/read; temp create/write/flush; stale-temp enumeration/classification/deletion; atomic replacement; and directory durability confirmation. For each row record the exact API, whether it consumes a pathname or an existing handle, reparse behavior, directory identity binding, share modes, supported OS floor, and failure mapping.
+- Verify GetFileInformationByHandleEx directory enumeration against the retained admitted directory handle. Include concurrent rename/replacement of the original directory pathname and prove enumeration remains on the admitted object or fail closed under the selected ACL trust boundary.
+- Verify SetFileInformationByHandle with FILE_RENAME_INFO.RootDirectory for relative same-directory publication and replacement of an existing inactive slot. Test destination-is-directory/read-only/open-handle conflicts, source-handle identity, and behavior under ancestor rename/replacement.
+- Separately verify SetFileInformationByHandle / FILE_DISPOSITION_INFO deletion of an already-open stale temp object. Preserve exclusive Store lock timing, exact temp prefix/suffix matching, and regular-file-only cleanup; ensure a swapped pathname cannot redirect deletion to a sentinel.
+- Verify the supported mechanism for creating/opening child files relative to the admitted directory handle. CreateFile3's documented lpFileName interface is pathname-based; do not count it as handle-relative merely because a directory handle is also retained. If the selected design still resolves absolute paths, state the stable-ancestor ACL assumption explicitly.
+- Exercise slot reads with same-handle metadata and bounded reads, and lock admission with same-handle reparse/type validation plus LockFileEx. Include final-component and ancestor reparse/junction cases.
+- Compare handle-relative rename publication against current MoveFileExW with MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH. Record exact Windows build/filesystem, flush behavior, crash/fault-injection results, and whether the required durability confirmation is preserved. Do not assume SetFileInformationByHandle rename is equivalent to MOVEFILE_WRITE_THROUGH.
+- Run the complete matrix on the declared minimum Windows client/server and windows-2025. Record API availability, error codes, directory/file IDs where meaningful, handle identities, sentinel before/after, and all negative cases.
+- The fixture passes only when every Store operation is covered by one explicit, tested threat boundary; a lock-only CreateFile3 test or isolated handle-relative rename test is insufficient.
+
+Status: proposed; not executed. No source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
