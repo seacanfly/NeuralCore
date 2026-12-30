@@ -1882,3 +1882,14 @@ Status: proposed; not executed. No source/tests/Cargo/runtime changes. PV-47/PV-
 - Preserve the existing migration StoreBusy non-mutation test as a narrow regression test, but do not count it as proof of process-level or cross-platform locking.
 
 Status: proposed; not executed. No source/tests/Cargo/runtime changes. PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+## SNP-ALLOC-073 — Linux fork inheritance, explicit unlock and exec boundary (PROPOSED / NOT EXECUTED)
+
+- On Linux, acquire a Store exclusive lock and fork a child while SnapshotLock is alive. Verify parent and child descriptors share the flock open-file-description lock owner.
+- Have the parent drop SnapshotLock and verify the lock is explicitly released even while the child's inherited descriptor remains open. The child must not continue a Store critical section under the assumption that its inherited descriptor independently retains the lock.
+- Encode the supported contract: direct fork while a SnapshotLock is held is unsupported if both parent and child may continue Store work. A child that may access Store must exec a fresh program image or close inherited lock descriptors before any Store operation.
+- Verify the normal std::process::Command subprocess path: a child starts with no inherited usable Store lock descriptor and must acquire the lock through a fresh open; test both lock-busy while parent guard lives and successful acquisition after parent release.
+- Keep the test Linux-gated and distinct from cross-process independent-open contention. Do not interpret fork inheritance as independent lock acquisition.
+- Record the effect of explicit unlock separately from final-descriptor-close release; the latter can remain delayed until all inherited descriptors close.
+
+Status: proposed; not executed. No source/tests/Cargo/runtime changes. PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
