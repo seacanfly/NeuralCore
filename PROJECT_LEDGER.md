@@ -1833,3 +1833,8 @@ Audit §109 records that tempfile 3.27.0 uses six random name characters, up to 
 ## 2026-12-31 PV-47 stale-temp cleanup trigger correction
 
 Audit §110 corrects §109: `cleanup_stale_temps()` is called only from `save()` and `migrate_to_current()`, after exclusive lock acquisition. It is not called by Store open or shared load. Crash leftovers survive open/read and are cleaned by the next successful exclusive save/migration; lock-busy must leave them untouched. SNP-ALLOC-066 records the required trigger/ordering tests. No source/tests/Cargo/runtime/CI changes; PV-47 remains OPEN.
+
+
+## 2026-12-31 PV-47 no-follow descriptor classification
+
+Audit §111 verifies rustix 1.1.6 exposes O_PATH and O_NOFOLLOW. Linux O_PATH|O_NOFOLLOW yields a descriptor to a final symlink itself, and fstat is supported; candidate cleanup can classify entries without opening contents/device nodes, then unlinkat only regular files. The fstat-to-unlink name interval remains raceable by non-cooperating directory writers, so private/stable Store directory assumptions remain mandatory. Slot reads must use openat RDONLY|NOFOLLOW then fstat the same FD. SNP-ALLOC-067 records tests. No source/tests/Cargo/runtime/CI changes; PV-47 remains OPEN.
