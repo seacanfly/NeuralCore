@@ -1709,3 +1709,11 @@ Audit §84 compared the current migration call graph with SNP-ALLOC-058. The v1�
 ## 2026-12-30 PV-47 normal Store-load owner lifetime audit
 
 Audit §85 records that current `SnapshotStore::load()` calls `inspect_slots()` and retains both slot states (both envelope Vecs and both decoded RestoredNetworks) through winner selection and return construction, then moves only the selected network into `LoadedSnapshot`. The losing decoded network and both envelope buffers remain live until function return. A sequential one-live-network recovery design must preserve generation selection, exact equal-generation byte equality/conflict behavior, unsupported-version precedence, invalid-peer recovery diagnostics and selected-envelope digest. Extend SNP-ALLOC-012/057 with successful load and recovery/error cases plus exact owner/drop instrumentation on Linux/Windows. Source-derived only; no recorder, tests, measurements or Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 remain OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-30 PV-47 recovery fixture ownership and exact tie comparison
+
+- Corrected the §85 follow-up mapping: SNP-ALLOC-057 is the lock-file/open-handle lifetime fixture, not a slot-recovery fixture. Recovery semantics belong in SNP-ALLOC-012 and SNP-ALLOC-058.
+- Tightened SNP-ALLOC-012/058 to cover both generation orderings, equal-generation identical/conflicting complete envelopes, valid+invalid in both directions, valid+missing, both missing/invalid, and unsupported format/schema precedence (including A-before-B when both are unsupported).
+- ADR-024 §19 now explicitly requires a bounded exact full-envelope comparison for equal-generation slots; matching digests are not accepted as proof of byte equality. The winner is reread/decoded once and its envelope buffer is dropped after digest calculation. Comparison handles/buffers and exact owner lifetimes must be included in the recovery phase charge.
+- Source-derived planning correction only. No recorder, test, benchmark or runtime measurement was run; no Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
