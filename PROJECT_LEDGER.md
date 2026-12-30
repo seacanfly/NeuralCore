@@ -1823,3 +1823,8 @@ Planning audit §107 confirms current `SnapshotStore` clones a PathBuf, while ea
 ## 2026-12-31 PV-47 fixed-buffer cleanup enumeration candidate
 
 Audit §108 verifies rustix 1.1.6 RawDir uses a caller-owned fixed MaybeUninit buffer, returns borrowed CStr filenames, and does not grow its buffer; it needs `fs`, not `alloc`. This is a stronger bounded-memory candidate than std read_dir/alloc-backed Dir. Use a fresh openat(dirfd, ".") directory OFD (not dup), iterate without per-entry String/PathBuf, and unlinkat through the retained Store dirfd. Fixed buffer size must be grounded in the supported filesystem name-length contract; Errno::INVAL must fail closed, and d_type is not sufficient proof of regular-file type. SNP-ALLOC-064 records the proposed oracle. No source/tests/Cargo/runtime/CI changes. PV-47 remains OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+
+## 2026-12-31 PV-47 bounded dirfd temp-file owner
+
+Audit §109 records that tempfile 3.27.0 uses six random name characters, up to 65,536 attempts, reseeds after three failed creates, and TempPath Drop performs path-based remove_file. The Linux dirfd design must replace Builder/tempfile_in and TempPath. Cargo.lock already resolves getrandom 0.4.4 transitively; a direct Linux dependency could fill a fixed 16-byte buffer and encode a bounded 32-hex-character basename. Candidate openat uses CREAT|EXCL|NOFOLLOW and 0600; bounded RAII owns dirfd/name/armed state, Drop uses unlinkat, rename success disarms before directory fsync. This changes name randomness/retry policy and needs security review. SNP-ALLOC-065 records tests. No Cargo/source/tests/runtime/CI changes; PV-47 remains OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
