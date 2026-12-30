@@ -1807,3 +1807,12 @@ Next, run aggregate admission separately using the exact-ceiling count and the c
 - Verify StoreBusy/lock acquisition failure leaves stale temps untouched; no cleanup may run before exclusive lock is held.
 - Simulate process crash after temp create/write/sync and before publish; verify cleanup is deferred until exclusive save/migration. Verify published slots are never mistaken for temps.
 - Run the same trigger/order tests against dirfd RawDir + unlinkat; preserve the private, stable, application-controlled directory precondition.
+
+
+### SNP-ALLOC-067 — O_PATH no-follow cleanup classification (PROPOSED / NOT EXECUTED)
+
+- For each matching borrowed RawDir CStr basename, use rustix openat relative to Store dirfd with Linux `O_PATH|O_NOFOLLOW|O_CLOEXEC`, then fstat the returned descriptor.
+- Verify final symlink opens as a symlink object (not target), regular file is accepted, and directory/FIFO/socket/device/symlink are rejected without reading/opening the object for I/O.
+- Close the classification FD and unlinkat only accepted regular-file names relative to Store dirfd.
+- Inject ENOENT/disappearance, permission errors, and replacement between fstat and unlink. The latter must be treated as outside the trusted-directory contract, not falsely claimed race-free; verify private/stable directory permissions and cooperating lock assumptions.
+- For slot reads, openat with RDONLY|NOFOLLOW|CLOEXEC then fstat the same FD; verify a symlink swap cannot cause a target read and size/type checks apply to the opened inode.
