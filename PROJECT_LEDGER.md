@@ -1843,3 +1843,8 @@ Audit §111 verifies rustix 1.1.6 exposes O_PATH and O_NOFOLLOW. Linux O_PATH|O_
 ## 2026-12-31 SnapshotStore directory-FD lifecycle parity audit
 
 Source recheck: `SnapshotStore` Clone duplicates the current `PathBuf`, while each lock acquisition opens a fresh lock `File` and `SnapshotLock::drop()` explicitly unlocks it. Stale-temp cleanup is invoked only by `save_internal()` and `migrate_to_current()` after exclusive lock acquisition; `open()` and `load()` do not clean. Save/migration use `tempfile_in`, then path-based rename and parent-directory path open + sync. Any directory-FD proposal must preserve this lifecycle, lock ownership, temp RAII cleanup, atomic publication, and pre-/post-publication failure distinction. Audit §112 and SNP-ALLOC-068 record the parity requirements. Documentation-only; PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+
+## 2026-12-31 Linux filesystem admission and durability gap
+
+Audit §113: `fstatfs` filesystem magic alone cannot prove mount options or crash durability. OverlayFS has auto/strict/volatile fsync modes; volatile mounts are not crash durable. NFS and SMB flock semantics vary by kernel, client options and server behavior. Initial candidate policy rejects OverlayFS, NFS, SMB/CIFS, FUSE and unknown types; ext4/XFS/Btrfs remain candidates pending exact runtime and crash-durability evidence. SNP-ALLOC-069 records admission tests. This is proposed only; no source/tests/Cargo/runtime/CI changes; PV-47/PV-50 OPEN; ADR-024 NOT ACCEPTED; Planning Gate BLOCKED.
