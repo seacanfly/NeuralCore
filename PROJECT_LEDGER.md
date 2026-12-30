@@ -1725,3 +1725,11 @@ Audit §85 records that current `SnapshotStore::load()` calls `inspect_slots()` 
 - Added store_equal_generation_compare_phase_charge to the selection maximum: two target-sized File Layouts plus two fixed buffers, each min(65,536 B, max_envelope_bytes). Common Store handle/path/fixed metadata terms remain counted once.
 - SNP-ALLOC-012 now pins the exact chunk-size bound and both file-owner Layouts. Exact byte comparison remains required; matching digests are insufficient.
 - Documentation-only; no recorder/tests/benchmark/runtime measurement and no Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 remain OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-30 PV-47 comparison read inherits no-follow and fixed-read requirements
+
+- Equal-generation exact comparison must use the same SNP-ALLOC-038 atomic no-follow open and opened-handle metadata rules as ordinary slot reads; it must not use path-check plus ordinary File::open.
+- Comparison reads also inherit SNP-ALLOC-047 exact-length pre-admission, read_exact and stack-sentinel growth detection. Short read/growth fails closed without an unbudgeted retry.
+- The Store lock remains cooperative only. ADR-024 §20/23 private-directory/cooperating-writer preconditions remain; no hostile external namespace mutation guarantee is claimed.
+- Fixture ownership: SNP-ALLOC-012 selection/comparison; SNP-ALLOC-038 no-follow/path replacement; SNP-ALLOC-047 fixed read/growth; SNP-ALLOC-057 persistent lock identity/cooperation. Existing source still does not satisfy 038/047. Documentation-only; no Rust changes or tests run. Planning Gate remains BLOCKED.
