@@ -1752,3 +1752,8 @@ Planning audit §92 reconciles ADR-024 §19 with the current Store source. The p
 ## 2026-12-30 PV-47 persistent Store directory path charge definition
 
 ADR-024 §19 now defines `store_directory_path_buffer_bytes` as the requested Layout bytes of the persistent canonical Store directory PathBuf backing allocation at actual retained capacity. Its inline descriptor is already included in `size_of::<SnapshotStore>()`; the backing allocation is counted once and remains distinct from transient joined/temp path buffers. Planning audit §93 records the symbol-definition check. Documentation-only; no source/tests/Cargo/runtime changes or measurements. PV-45/PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-30 PV-47 Store path-term partition and diagnostic clone Layout
+
+Planning audit §94 corrects two ownership definitions in ADR-024 §19. Generic residual Store path scratch no longer includes tempfile Builder/name/candidate/TempPath/create-open allocations, which remain solely in the tempfile-specific term; cleanup enumeration and Store-open path conversion retain their own exclusive terms. This prevents overlapping formula categories without dropping destination/replacement paths. The invalid diagnostic original is charged by actual retained capacity, while its report clone is charged by UTF-8 byte length according to pinned Rust 1.100.1 String/Vec clone source; recorder confirmation remains required. SNP-ALLOC-012/056/059 receive the matching owner-partition oracle. Documentation-only; no tests/recorder/measurements or Rust source changes. PV-45/PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
