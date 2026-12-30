@@ -2202,3 +2202,18 @@ The proposed Windows admission contract must therefore:
 - Keep this Windows test separate from Linux flock/open-file-description and fork tests. Do not infer Windows behavior from Unix results or vice versa.
 
 **Disposition.** This is a source-proven Windows configuration gap; the exact race and mitigation still require execution on Windows CI. It strengthens SNP-ALLOC-072's persistent-identity requirements and is recorded separately as SNP-ALLOC-074. No source/tests/Cargo/runtime/CI changes. PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+## §119 — Windows lock-file open follows reparse points and FileType.is_symlink is not a complete reparse test
+
+The current acquire_lock() opens `.neuralcore-snapshot.lock` through ordinary std::fs::OpenOptions with read/write/create/truncate(false), without Windows-specific custom_flags. Rust 1.100.1's Windows implementation initializes custom_flags to zero. Unless FILE_FLAG_OPEN_REPARSE_POINT is supplied, CreateFile follows an existing symbolic link and returns a handle to its target. Microsoft documents that FILE_FLAG_OPEN_REPARSE_POINT instead opens the reparse point itself; it is ignored for a non-reparse file and cannot be combined with CREATE_ALWAYS. The current create(true) path uses OPEN_ALWAYS rather than CREATE_ALWAYS, but the eventual implementation must confirm the exact disposition.
+
+A second subtlety: Rust 1.100.1's Windows FileType::is_symlink() is true only when FILE_ATTRIBUTE_REPARSE_POINT is set and the reparse tag has the NAME_SURROGATE bit. It is not a complete test for every reparse point. A policy that rejects all reparse-backed lock files must inspect the opened handle's raw FILE_ATTRIBUTE_REPARSE_POINT bit (for example MetadataExt::file_attributes() on metadata obtained from that same File handle, or GetFileInformationByHandleEx(FileAttributeTagInfo)); checking only file_type().is_symlink() can miss non-name-surrogate reparse tags.
+
+The proposed Windows lock-file admission sequence is therefore:
+- Open with FILE_FLAG_OPEN_REPARSE_POINT through OpenOptionsExt::custom_flags, and combine it with the no-delete share mode proposed in Audit §118. Do not use a pre-open symlink_metadata check as the security decision.
+- Obtain metadata from the opened File handle. Reject any handle whose FILE_ATTRIBUTE_REPARSE_POINT bit is set, not merely FileType::is_symlink(); also reject directories and non-regular objects according to the supported Windows file-type contract.
+- Retain and lock that exact validated handle; never close it and reopen the path between validation and LockFileEx.
+- Confirm that OPEN_ALWAYS plus FILE_FLAG_OPEN_REPARSE_POINT works for both existing regular files and missing lock files on the supported Windows filesystem. If CreateFile behavior differs, use a dedicated CreateFile path with explicit disposition rather than silently weakening no-follow semantics.
+- Add Windows CI tests for file symlink and directory symlink at the lock pathname, plus a supported non-name-surrogate reparse fixture where available. Assert that Store rejects them and does not read, modify, or lock the target. Keep these tests distinct from §118 rename/share-mode tests.
+
+**Disposition.** Source-proven admission gap; proposed handle-based mitigation and fixtures only. No Windows runtime test has yet reproduced the behavior. This extends SNP-ALLOC-072 and is recorded as SNP-ALLOC-075. No source/tests/Cargo/runtime/CI changes. PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
