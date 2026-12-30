@@ -1366,3 +1366,12 @@ The current Store implementation opens a fresh lock-file `File` for every `acqui
 Cargo.lock already contains rustix 1.1.6 transitively via tempfile 3.27.0. rustix documents safe filesystem wrappers for openat/openat2, fstat/fstatfs, renameat/renameat2, unlinkat and directory iteration. This is a promising way to avoid handwritten unsafe syscall wrappers, but Cargo.toml has no direct rustix dependency. Exact pinned-version API/features, target gating, unsafe-code lint compatibility and dependency policy must be checked before any dependency decision. Never depend on a transitive crate implicitly.
 
 Directory cleanup enumeration must use an independently opened directory handle; dup shares the underlying open-file-description offset and is not an independent iterator. Replace TempPath with an equivalent bounded RAII owner that records the temporary basename and dirfd, and prove cleanup on all early exits and failure paths. SNP-ALLOC-063 specifies the required lock, enumeration, RAII and durability tests. This is a design candidate only: no source/Cargo/tests change, and it does not close PV-47.
+
+
+### §29. rustix RawDir fixed-buffer cleanup candidate — proposed only
+
+Exact upstream rustix v1.1.6 source confirms `RawDir::new(fd, &mut [MaybeUninit<u8>])` and borrowed `RawDirEntry` accessors including `file_name() -> &CStr`. It is a fixed caller-buffer getdents iterator, available with the `fs` feature and not requiring the `alloc` feature. Its public API is safe even though rustix contains internal unsafe dirent parsing. This is preferable to `Dir`/standard `read_dir` if a fixed, auditable enumeration buffer is required.
+
+Open a separate directory open-file-description with `openat(store_dirfd, ".", O_RDONLY|O_DIRECTORY|O_CLOEXEC)`, then iterate with RawDir and a fixed buffer. Do not dup/try_clone the retained dirfd because that shares the directory offset. Match names directly as borrowed CStr bytes and remove through the original dirfd. Do not dynamically resize on `Errno::INVAL`; choose N from the supported filesystem component-name bound and fail closed if the fixed buffer is insufficient. Dirent `d_type` is only a hint; regular-file-only cleanup still needs no-follow verification and a private/stable directory assumption to address name replacement between check and unlink.
+
+This is a bounded-memory candidate, not an accepted implementation. SNP-ALLOC-064 records the required buffer, filesystem, mutation and allocation tests. No Cargo/source/test changes; PV-47 remains OPEN.
