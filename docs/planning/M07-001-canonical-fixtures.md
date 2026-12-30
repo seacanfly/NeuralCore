@@ -1919,3 +1919,14 @@ Status: proposed; not executed. No source/tests/Cargo/runtime changes. PV-47/PV-
 - Run on Windows 2025 CI; record Rust toolchain, filesystem, reparse tag/attributes, error mapping and target sentinel before/after. Keep separate from SNP-ALLOC-074 rename/share-mode tests.
 
 Status: proposed; not executed. No source/tests/Cargo/runtime changes. PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+## SNP-ALLOC-076 — Windows Store-root ancestor reparse boundary (PROPOSED / NOT EXECUTED)
+
+- Record the exact Store directory path, canonical path representation, and the directory/volume identity available from the opened handles for a stable private-root control.
+- Inspect the current lifecycle: Store::open() canonicalizes once and retains PathBuf; later lock/slot/temp/cleanup/publication operations resolve paths again. Confirm that a lock-leaf FILE_FLAG_OPEN_REPARSE_POINT does not establish ancestor-component no-follow.
+- Add a Windows test fixture that opens a Store beneath a controlled parent, then attempts an ancestor junction/reparse substitution before a subsequent lock operation. Capture whether the operation remains bound to the originally admitted directory object, fails closed, or is redirected; the result must match the selected threat boundary.
+- If hostile ancestor mutation is supported, require the handle-anchored design to remain bound to the originally admitted directory object for lock, slot read/write, tempfile, cleanup and replacement operations. Verify identity from retained handles; no pathname reopen after admission.
+- If hostile ancestor mutation is explicitly excluded, document the private/stable ancestor precondition in the public Store contract and security documentation. Do not mark the substitution control as a passing containment test; report the excluded threat and ensure the final-component no-follow fixture SNP-ALLOC-075 is not represented as whole-path protection.
+- Do not use undocumented NtCreateFile flag combinations as normative compatibility evidence. Any native handle-relative alternative requires an exact supported Windows/filesystem matrix and dedicated runtime tests.
+
+Status: proposed; not executed. This fixture resolves only after the Windows Store-root threat boundary is selected. No source/tests/Cargo/runtime changes. PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
