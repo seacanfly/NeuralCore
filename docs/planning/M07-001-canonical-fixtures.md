@@ -1893,3 +1893,15 @@ Status: proposed; not executed. No source/tests/Cargo/runtime changes. PV-47/PV-
 - Record the effect of explicit unlock separately from final-descriptor-close release; the latter can remain delayed until all inherited descriptors close.
 
 Status: proposed; not executed. No source/tests/Cargo/runtime changes. PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+## SNP-ALLOC-074 — Windows lock-file share-delete and rename identity stability (PROPOSED / NOT EXECUTED)
+
+- Pin the Rust 1.100.1 Windows OpenOptions default: FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE. Confirm the current acquire_lock() does not override share_mode.
+- With one process holding SnapshotLock on the persistent lock file, attempt to rename that pathname from a second handle/process. The rename must be denied while the lock handle is live under the proposed Windows share-mode contract.
+- Use the candidate OpenOptionsExt share mode FILE_SHARE_READ | FILE_SHARE_WRITE (without FILE_SHARE_DELETE), then verify all supported shared/exclusive Store opens still work and byte-range contention remains correct.
+- Add a replacement-object control: while the original handle holds the lock, prove no second Store can bind the original pathname to a different file object and acquire an independent lock. Capture file identity from the actual handles (volume/file ID), not just canonical path text.
+- After releasing the lock, verify the documented rename/replacement behavior and ensure the persistent lock file is not removed/recreated by Store cleanup or ordinary operation.
+- Include final-component symlink/reparse rejection and same-handle type validation from SNP-ALLOC-072; do not treat share-mode protection as a substitute for reparse/type checks.
+- Run on Windows 2025 CI and record the exact Rust toolchain, filesystem, operation results and file identities. Keep this fixture distinct from Unix flock/fork tests and from process-level independent-open tests.
+
+Status: proposed; not executed. No source/tests/Cargo/runtime changes. PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
