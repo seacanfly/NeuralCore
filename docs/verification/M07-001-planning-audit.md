@@ -2185,3 +2185,18 @@ The current repository's subprocess tests use std::process::Command; no direct f
 - Separately verify ordinary Command-spawned child processes do not inherit a usable lock descriptor and contend through a fresh open.
 
 **Disposition.** This identifies a process-lifecycle constraint of the existing flock + explicit-unlock design. It does not require changing the implementation in this planning phase. SNP-ALLOC-073 records the fork/exec fixtures and the contract wording. PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED. No source/tests/Cargo/runtime/CI changes.
+
+## §118 — Windows default share-delete mode can split the persistent lock-file identity
+
+The pinned Rust 1.100.1 Windows standard-library source initializes OpenOptions.share_mode to FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE. Its OpenOptionsExt documentation states that FILE_SHARE_DELETE permits other processes to delete or rename the file while the handle remains open. NeuralCore's current acquire_lock() uses ordinary OpenOptions::new().read(true).write(true).create(true).truncate(false).open(path), and does not override this Windows default.
+
+The same pinned standard-library source implements Windows File locking with LockFileEx over the full byte range beginning at offset zero. That byte-range lock coordinates access to the file object opened by the handle; it does not itself pin the pathname to that object. Consequently, while one process holds SnapshotLock, a cooperating or non-cooperating process with suitable directory/file permissions may be able to rename the lock file through the default share-delete permission, then create/open a different file at the original lock pathname. A later Store process could then acquire a lock on the replacement object while the first process still holds the old object's lock. This is a potential mutual-exclusion split, not a reproduced Windows runtime result.
+
+The proposed Windows admission contract must therefore:
+- Open the persistent lock file with a share mode that denies delete/rename while the lock handle is live, unless an alternative Windows handle-identity protocol is proven equivalent. The candidate is FILE_SHARE_READ | FILE_SHARE_WRITE without FILE_SHARE_DELETE; exact required read/write sharing compatibility must be checked against all supported Store opens.
+- Validate the opened handle itself as a regular non-reparse file and retain that exact handle for LockFileEx; do not rely on a pre-open pathname metadata check.
+- Add a Windows-only regression test that holds the lock, attempts to rename the lock pathname from another handle/process, and requires the rename to fail while the guard remains alive. After release, verify rename/replacement policy and ensure every Store opener still coordinates on one persistent object.
+- Add a replacement-object control that proves a second Store process cannot acquire a lock on a newly created object at the original path while the first Store still holds the original lock. Record file identity from handles, not path strings alone.
+- Keep this Windows test separate from Linux flock/open-file-description and fork tests. Do not infer Windows behavior from Unix results or vice versa.
+
+**Disposition.** This is a source-proven Windows configuration gap; the exact race and mitigation still require execution on Windows CI. It strengthens SNP-ALLOC-072's persistent-identity requirements and is recorded separately as SNP-ALLOC-074. No source/tests/Cargo/runtime/CI changes. PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
