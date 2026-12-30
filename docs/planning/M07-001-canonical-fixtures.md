@@ -1816,3 +1816,17 @@ Next, run aggregate admission separately using the exact-ceiling count and the c
 - Close the classification FD and unlinkat only accepted regular-file names relative to Store dirfd.
 - Inject ENOENT/disappearance, permission errors, and replacement between fstat and unlink. The latter must be treated as outside the trusted-directory contract, not falsely claimed race-free; verify private/stable directory permissions and cooperating lock assumptions.
 - For slot reads, openat with RDONLY|NOFOLLOW|CLOEXEC then fstat the same FD; verify a symlink swap cannot cause a target read and size/type checks apply to the opened inode.
+
+
+## SNP-ALLOC-068 — SnapshotStore directory-FD lifecycle and publication parity (PROPOSED / NOT EXECUTED)
+
+- Verify `SnapshotStore::clone()` semantics: current Clone duplicates its `PathBuf` and scalar fields; any proposed shared directory FD must not share lock-file handles.
+- Verify each read/write operation opens a fresh lock-file handle relative to the directory FD, retains shared/exclusive `try_lock` behavior, and explicitly unlocks on `SnapshotLock` drop.
+- Verify stale-temp cleanup occurs only after exclusive lock acquisition in `save_internal()` and `migrate_to_current()`; `load()` and `open()` do not perform it.
+- Verify cleanup enumerates relative to the retained directory FD and preserves current TEMP_PREFIX/TEMP_SUFFIX matching and regular-file-only deletion. Test symlink, directory, FIFO, socket and device entries, plus name replacement between classification and unlink under the documented private/stable-directory threat model.
+- Verify save and migration create temporary files relative to the same directory FD, preserve exclusive creation and TempPath-equivalent cleanup on every early return, write/sync the file, atomically rename relative to that FD, and sync that same directory FD.
+- Preserve failure semantics: pre-publication errors leave the prior slot authoritative; post-rename directory-sync errors report uncertain durability without claiming rollback. Exercise process crashes before publish, after publish, and before/after directory sync.
+- Verify directory rename/replacement after Store open cannot redirect subsequent operations to a different directory object. Confirm all names are single-component validated byte strings and all operations remain descriptor-relative.
+- Measure directory FD owner, per-operation lock/temp/slot FDs, fixed directory enumeration buffer, temporary basename/RAII state, and any Arc/Clone overhead. Keep kernel allocations separate from Rust/native requested Layout.
+
+Status: proposed source-parity fixture only; not executed and not implementation evidence. No source/tests/Cargo/runtime changes. PV-47/PV-50 OPEN; Planning Gate BLOCKED.
