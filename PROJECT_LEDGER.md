@@ -1762,3 +1762,10 @@ Planning audit §94 corrects two ownership definitions in ADR-024 §19. Generic 
 ## 2026-12-30 PV-47 SnapshotLock owner single-charge correction
 
 Planning audit §95 reconciles the common Store owner formula with later fixed-reserve prose. The SnapshotLock/File inline Layout belongs only to `store_handle_live_charge`; 65,536 B phase reserves exclude it and cover bounded metadata/error plus phase-specific tempfile wrapper/Builder owners. Kernel handle/lock state remains separately reported. SNP-ALLOC-012/056/057 pin the one-owner lifetime and charge. Documentation-only; no tests/recorder/measurements or Rust source changes. PV-45/PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-30 PV-47 Store phase maximum / fixed-reserve partition cross-check
+
+Planning audit §96 and workstream §303 reconcile ADR-024 §19's cleanup, slot-selection, save and migration phase formulas against the current Store source. The proposed operation formulas take the maximum of sequential phases rather than summing them; common Store/lock owners are included once per phase; cleanup enumeration, residual Store paths and tempfile Builder/path allocations have exclusive charge categories. Fixed 65,536 B reserves are phase-specific and exclude SnapshotLock/File already counted by store_handle_live_charge. The two reserves in final validation cover distinct decoder fixed-owner and retained bounded selection/report bookkeeping.
+
+No further duplicate or missing common charge was established, so no new formula term was added. Current source remains non-conforming to the proposed sequential schedule: save/migration retain inspect_slots() states, and migration clones the selected source bytes and retains them through final validation. SNP-ALLOC-012/055/056/057 retain separate selection, cleanup, tempfile and lock fixture responsibilities. Source-derived documentation only; no tests/recorder/benchmarks/measurements and no Rust source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
