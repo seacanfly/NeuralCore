@@ -1906,3 +1906,16 @@ Status: proposed; not executed. No source/tests/Cargo/runtime changes. PV-47/PV-
 - Run on Windows 2025 CI and record the exact Rust toolchain, filesystem, operation results and file identities. Keep this fixture distinct from Unix flock/fork tests and from process-level independent-open tests.
 
 Status: proposed; not executed. No source/tests/Cargo/runtime changes. PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+## SNP-ALLOC-075 — Windows lock-file reparse-point no-follow and same-handle validation (PROPOSED / NOT EXECUTED)
+
+- Confirm current acquire_lock() has no Windows custom_flags and therefore does not request FILE_FLAG_OPEN_REPARSE_POINT.
+- On Windows, create a file symlink at `.neuralcore-snapshot.lock` pointing to a sentinel target file. Store open/acquire must reject it and leave target contents and metadata unchanged.
+- Repeat with a directory symlink/reparse point at the lock pathname where the platform permits it. Verify Store rejects it without acquiring a lock on a target object.
+- Add a supported non-name-surrogate reparse fixture if the Windows CI filesystem and permissions permit it. The rejection criterion is FILE_ATTRIBUTE_REPARSE_POINT, not only FileType::is_symlink().
+- Implement the candidate open using OpenOptionsExt::custom_flags(FILE_FLAG_OPEN_REPARSE_POINT), combined with the §39 share mode that omits FILE_SHARE_DELETE. Obtain metadata from the returned File handle and reject FILE_ATTRIBUTE_REPARSE_POINT, directories, and non-regular objects. Retain this exact handle for LockFileEx.
+- Verify OPEN_ALWAYS (the disposition associated with create(true)) supports FILE_FLAG_OPEN_REPARSE_POINT for both an existing regular lock file and a missing lock file. Do not switch to CREATE_ALWAYS with this flag.
+- Assert no path-based metadata check is used as the final admission decision and no close/reopen occurs between handle validation and lock acquisition.
+- Run on Windows 2025 CI; record Rust toolchain, filesystem, reparse tag/attributes, error mapping and target sentinel before/after. Keep separate from SNP-ALLOC-074 rename/share-mode tests.
+
+Status: proposed; not executed. No source/tests/Cargo/runtime changes. PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
