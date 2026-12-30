@@ -1736,3 +1736,6 @@ Audit §85 records that current `SnapshotStore::load()` calls `inspect_slots()` 
 
 
 PV-47 / Store recovery read-phase correction (2026-12-30): ADR-024 §19 now explicitly charges the per-slot File owner Layout that overlaps each ordinary exact-length read and selected-winner reread, not only the two comparison File owners. The new slot_read_open_phase_charge is included in the per-slot selection maximum; the File must close before decode, while opened-handle metadata and the stack sentinel remain within the existing fixed reserve. SNP-ALLOC-012 pins ordinary-read, winner-reread and comparison owner lifetimes separately. Documentation-only; no tests/recorder/measurements or Rust source changes. PV-47/PV-50/PV-45 remain OPEN; Planning Gate BLOCKED.
+
+
+PV-47 / persistent Store lock-owner correction (2026-12-30): source confirms SnapshotLock { file } is retained for the full load/save/migration operation. Added its inline Layout to common store_handle_live_charge; the embedded File is counted once, while native kernel lock state is reported separately. SNP-ALLOC-012/057 now pin this persistent owner and its budget admission. Documentation-only; no tests/recorder/measurements or Rust source changes. PV-47/PV-50/PV-45 remain OPEN; Planning Gate BLOCKED.
