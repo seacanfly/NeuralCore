@@ -1870,3 +1870,15 @@ Status: proposed; not executed; not a parser implementation or filesystem allowl
 - Record platform backend and filesystem for each result; do not aggregate Unix and Windows lock behavior into one pass/fail claim.
 
 Status: proposed; not executed. No source/tests/Cargo/runtime changes. PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+## SNP-ALLOC-072 — Lock-file no-follow identity and cross-process coordination (PROPOSED / NOT EXECUTED)
+
+- Verify the lock file is opened relative to the admitted Store dirfd with no-follow and close-on-exec semantics; validate the opened handle itself as a regular file before locking.
+- Test final symlink/reparse, dangling symlink, FIFO, device, directory, hard-link alias, and replacement races. Reject non-regular or reparse objects; do not rely on a separate path metadata check before open.
+- Test two independent processes contending on the same lock object for shared/shared, shared/exclusive and exclusive/exclusive modes, including busy-to-StoreBusy mapping and process-death release.
+- Test same-process independent Store clones and distinct lock opens; distinguish the Unix flock open-file-description ownership model from Windows LockFileEx handle/range behavior.
+- Verify lock-file identity remains stable through save, migration, stale-temp cleanup and process restart. Never unlink/recreate the lock file during ordinary cleanup.
+- Add fault injection around lock-file open, opened-handle validation, lock acquisition and unlock; ensure errors do not proceed into slot inspection or mutation without the required lock.
+- Preserve the existing migration StoreBusy non-mutation test as a narrow regression test, but do not count it as proof of process-level or cross-platform locking.
+
+Status: proposed; not executed. No source/tests/Cargo/runtime changes. PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
