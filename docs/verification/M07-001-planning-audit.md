@@ -1807,3 +1807,38 @@ This is a specification integration correction only. Current source remains non-
 - Corrected `slot_read_open_phase_charge` to include the target-sized File Layout, the exact buffer Layout when in limit, and the 65,536 B bounded opened-handle metadata/read/sentinel/error scratch in the same phase. For over-cap opened length, the payload buffer remains zero but File plus bounded metadata/error scratch are charged. The existing rejection term remains a separate max alternative for rejection paths without a simultaneously retained File; it is not added a second time to the open/read phase.
 - Updated SNP-ALLOC-012 to instrument the co-live owner set and prove the File closes before decode. This scratch term is not the general Store-selection reserve: it represents the bounded read-phase scratch that coexists with the opened slot handle and exact byte slice. The common Store path and persistent SnapshotLock terms remain separately charged.
 - Source/formula audit only. No recorder, tests, benchmarks, runtime measurements or Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 92. Store diagnostic-selection and path-scratch owner sets need explicit phase definitions — 2026-12-30
+
+A focused cross-check of ADR-024 §19 against current `src/persistence/store.rs` found two accounting terms whose names existed but whose owner sets were not fully defined. This is a specification precision correction; it does not establish that the current source meets the proposed bounded contract.
+
+### 92.1 Error conversion has two ordered overlap windows, plus retained slot/report states
+
+The current `inspect_slot()` calls `SnapshotCodec::decode_with_limits(&bytes, ...)`; on a non-unsupported error it stores `SlotState::Invalid(error.to_string())`. The already-formatted `SnapshotError` therefore overlaps the Store's second formatted String. Earlier, serde_json parser error ownership overlaps the first codec/preflight message String. The parser error object is dropped before the Store formats the returned SnapshotError; these are two alternative conversion peaks, not one three-String simultaneous peak. This matches ADR-024 §37–§38 and the later decoder provenance audits.
+
+The cross-slot and selection phases add different simultaneous owners:
+
+- If A is invalid, its retained `SlotState::Invalid(String)` remains live while B is read and decoded. If B is also invalid, both independently allocated diagnostic Strings remain live at the final both-invalid selection failure; that path does not clone either reason.
+- If one slot is valid and the other invalid, `invalid_reason()` clones the full invalid String while the original remains in the invalid SlotState. The valid slot's envelope Vec and decoded RestoredNetwork remain retained at that point. In `load()`, the cloned reason is moved into the report and the selected RestoredNetwork is subsequently taken; the invalid original and selected slot's remaining state are still alive until their local SlotState owners drop.
+- Unsupported format/schema is checked before ordinary valid/invalid fallback and remains a fatal operation error; it must not be folded into the public rejection-report clone term.
+
+ADR-024 §19 now defines `slot_A_retained_state_charge`, the valid/invalid retained-state owner charge, and `store_slot_final_diagnostic_selection_peak` as explicit alternatives. The current-source branches charge two invalid diagnostic buffers for both-invalid, or valid slot state + original invalid diagnostic + cloned report diagnostic for valid/invalid. The accepted private-code path must replace the input-dependent strings with fixed codes and at most one bounded static report String. The parser-to-codec and codec-to-Store windows remain a max, not a sum. The fixed 65,536 B selection reserve cannot absorb an input-proportional parser error; the unbounded wrong-type/unknown-key/unknown-variant diagnostic issue and its required redesign/admission remain open under §§37–§39 and PV-47/PV-50.
+
+### 92.2 Store path scratch is a simultaneous-owner peak, not a per-path maximum
+
+Current path-producing sites were checked directly:
+
+- `slot_path()` and `acquire_lock()` each construct a joined PathBuf while the Store's canonical directory PathBuf remains live.
+- `cleanup_stale_temps()` binds `DirEntry::file_name()` as an OsString, then `to_string_lossy()`; for a non-UTF-8 name the owned Cow String coexists with the still-live OsString. The later `entry.path()` PathBuf remains live through symlink_metadata and possible remove_file.
+- Save/migration publication keeps the tempfile path representation and a destination slot PathBuf alive across replacement.
+- On Windows, `replace_slot()` constructs source_wide and destination_wide UTF-16 Vecs before the synchronous MoveFileExW call, so both backing allocations coexist.
+- The pinned tempfile implementation may retain or allocate additional path/name buffers and must be measured rather than assumed allocation-free.
+
+ADR-024 §19 now states that `store_path_scratch_bytes` is the maximum over Store phases of the sum of every simultaneously live transient path/name backing-buffer Layout. The persistent Store directory PathBuf backing is charged once by `store_directory_path_buffer_bytes`; it must not be duplicated in transient scratch. Rust requested Layout bytes remain separate from native OS/kernel path processing and handle state.
+
+### 92.3 Fixture and disposition
+
+SNP-ALLOC-012 now explicitly requires the two-invalid and both valid/invalid selection owner timelines, including original diagnostic plus report clone, and path scratch owner identity/capacity records for cleanup, tempfile publication and Windows replacement. SNP-ALLOC-058/059 retain parser/codec/public API diagnostics and exact public report-string controls; no new fixture ID or duplicate charge is introduced.
+
+Source-derived/documentary only. No allocation recorder, tests, benchmarks, measurements, or Rust source/tests/Cargo/runtime changes were made or run. Current source still uses input-derived diagnostic Strings, clones fallback reasons, path-based slot inspection/open, and ordinary growable read_to_end; it does not satisfy the proposed bounded/no-follow/fixed-read contract. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
