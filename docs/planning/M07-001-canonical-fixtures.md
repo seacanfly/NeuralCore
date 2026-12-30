@@ -1958,3 +1958,18 @@ Status: proposed; not executed. No source/tests/Cargo/runtime changes. PV-45/PV-
 - The fixture passes only when every Store operation is covered by one explicit, tested threat boundary; a lock-only CreateFile3 test or isolated handle-relative rename test is insufficient.
 
 Status: proposed; not executed. No source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+
+## SNP-ALLOC-079 — Windows atomic replacement and durability-confirmation equivalence (PROPOSED / NOT EXECUTED)
+
+- Pin the current baseline exactly: same-volume MoveFileExW with MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH; record its return/error boundary and the public WindowsMoveFileExWriteThrough meaning.
+- Verify and quote the documented scope accurately: the API waits until the file is moved on disk; the explicit flush guarantee is stated for copy-and-delete moves. Do not promote this to a universal power-loss guarantee for all same-volume rename/filesystem/storage combinations.
+- Verify SetFileInformationByHandle with FILE_RENAME_INFO.RootDirectory for relative same-directory replacement, including existing destination, absent destination, destination directory, read-only target, open target handles, and sharing violations.
+- Do not infer a write-through or durable-directory-flush property from FILE_RENAME_INFO / FILE_RENAME_INFO_EX; identify the exact documented flush operation(s), ordering, supported OS/filesystem, and errors for any replacement design.
+- Test source temp-file FlushFileBuffers/Rust sync_all() before publication, then replacement, then the candidate post-publication confirmation sequence. Distinguish source-content flush from namespace/rename persistence.
+- Record failure before publication versus failure after publication; recovery must preserve the old active slot or report the new generation with an explicitly uncertain durability status. Never return a pre-publication error after the destination has already been replaced without representing that state.
+- Separate API-return confirmation, process termination, OS crash, and physical power-loss claims. Controlled VM reset/power-loss tests are evidence for their tested stack only; Windows CI passing is not such evidence.
+- Record Windows build, filesystem, volume topology, storage/cache assumptions, file/volume identifiers, exact API flags and errors, and recovery slot/generation after each injected fault.
+- The fixture passes only when the replacement implementation's public durability label is no stronger than its documented and tested guarantee. A handle-relative rename is not automatically equivalent to the current MoveFileExW confirmation.
+
+Status: proposed; not executed. No source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
