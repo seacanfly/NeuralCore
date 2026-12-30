@@ -1721,11 +1721,12 @@ Required correction: implement one final envelope Vec with checked capacity and 
 This is a source audit and planning clarification only. No Rust source/tests/Cargo/runtime changes, recorder, tests, benchmarks or allocation measurements were made or run. PV-47/PV-50/PV-45 remain OPEN; ADR-024 remains PROPOSED / NOT ACCEPTED; SP-001..SP-144 remain PROVISIONAL / NOT FROZEN; Planning Gate remains BLOCKED.
 
 
+
 ## 84. PV-47 migration decode-call multiplicity exceeds the canonical edge schedule — 2026-12-30
 
 A call-site count of the current `SnapshotCodec::migrate_to_current()`, `migrate_v1_to_v2()` and `validate_migration_output()` was compared with the existing SNP-ALLOC-058 migration oracle. The discrepancy is larger than the simultaneous-owner overlap already recorded in §82: current migration also performs repeated full decodes sequentially, increasing CPU work and creating extra allocation phases that the canonical fixture explicitly forbids.
 
-For a v1→v2→v3 migration, the current call graph performs seven full `decode_with_limits()` operations:
+For a v1→v2→v3 migration, the current codec call graph performs seven full `decode_with_limits()` operations:
 
 1. Initial source validation in `migrate_to_current()` before path resolution.
 2. Outer-loop v1 decode into `network` for the v1→v2 step.
@@ -1735,10 +1736,10 @@ For a v1→v2→v3 migration, the current call graph performs seven full `decode
 6. Outer-loop v2 decode into `network` for the v2→v3 step.
 7. Final v3 output validation in the outer loop.
 
-For a v2→v3 migration, the current path performs four full decodes: initial source validation, outer-loop v2 decode, output validation, and the final outer-loop validation (the latter is the same output validation call in this single-edge path; therefore the actual call count is three: initial source validation, outer-loop v2 decode, and final output validation). The single-edge count must be reported as **three**, not four. This explicit correction avoids counting the same validation call twice.
+For a v2→v3 migration, the current codec call graph performs three full decodes: initial source validation, outer-loop v2 decode for the migration edge, and v3 output validation. The Store's generation-patched final validation is a separate additional decode in the Store path, not part of the codec call count above.
 
-The canonical SNP-ALLOC-058 oracle requires one source-schema decode for each migration edge and one final decode after generation patching at Store level, with no preliminary duplicate decode, nested helper decode or duplicate intermediate-output decode. The current codec-level v1→v2→v3 path therefore exceeds the edge schedule: it decodes v1 three times and v2 twice before the Store's generation-patched final validation; v2→v3 decodes v2 twice before that Store final validation. The exact call trace should be pinned by a test-only decode counter rather than inferred from aggregate allocations.
+The canonical SNP-ALLOC-058 oracle requires one source-schema decode for each migration edge and one final decode after generation patching at Store level, with no preliminary duplicate decode, nested helper decode or duplicate intermediate-output decode. The current codec-level v1→v2→v3 path therefore decodes v1 three times and v2 twice before the Store's generation-patched final validation; v2→v3 decodes v2 twice before its v3 output validation. The exact call trace should be pinned by a test-only decode counter rather than inferred from aggregate allocations.
 
 Required correction: restructure migration so each edge receives exactly one validated source `RestoredNetwork`, emits one output envelope, and validates that edge output exactly once only where the accepted contract requires it; avoid having both helper and caller validate the same output. Resolve whether the initial source validation is the first edge's source decode or a separate operation; the accepted schedule must not decode it twice. Preserve the public migration API's validation guarantees, schema/generation/state compatibility, exact v1/v2/v3 bytes, error precedence and failure behavior. At Store level, separately retain the required generation-patched final validation, but do not repeat the same validation at codec and Store boundaries without an explicit compatibility rationale and charge. Update SNP-ALLOC-058's call-count oracle only if a reviewed API contract requires a different count; otherwise implementation must meet the existing oracle.
 
-The call-count list above is source-derived. The codec-level v2→v3 count is three (not four); the fourth validation belongs to the separate Store generation-patched final-output check and must be accounted for only when the Store path invokes it. No test counter or runtime instrumentation was executed. No Rust source/tests/Cargo/runtime changes were made. PV-47/PV-50/PV-45 remain OPEN; ADR-024 remains PROPOSED / NOT ACCEPTED; SP-001..SP-144 remain PROVISIONAL / NOT FROZEN; Planning Gate remains BLOCKED.
+The counts above are source-derived. No test counter or runtime instrumentation was executed. No Rust source/tests/Cargo/runtime changes were made. PV-47/PV-50/PV-45 remain OPEN; ADR-024 remains PROPOSED / NOT ACCEPTED; SP-001..SP-144 remain PROVISIONAL / NOT FROZEN; Planning Gate remains BLOCKED.
