@@ -1757,3 +1757,8 @@ ADR-024 §19 now defines `store_directory_path_buffer_bytes` as the requested La
 ## 2026-12-30 PV-47 Store path-term partition and diagnostic clone Layout
 
 Planning audit §94 corrects two ownership definitions in ADR-024 §19. Generic residual Store path scratch no longer includes tempfile Builder/name/candidate/TempPath/create-open allocations, which remain solely in the tempfile-specific term; cleanup enumeration and Store-open path conversion retain their own exclusive terms. This prevents overlapping formula categories without dropping destination/replacement paths. The invalid diagnostic original is charged by actual retained capacity, while its report clone is charged by UTF-8 byte length according to pinned Rust 1.100.1 String/Vec clone source; recorder confirmation remains required. SNP-ALLOC-012/056/059 receive the matching owner-partition oracle. Documentation-only; no tests/recorder/measurements or Rust source changes. PV-45/PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
+
+
+## 2026-12-30 PV-47 SnapshotLock owner single-charge correction
+
+Planning audit §95 reconciles the common Store owner formula with later fixed-reserve prose. The SnapshotLock/File inline Layout belongs only to `store_handle_live_charge`; 65,536 B phase reserves exclude it and cover bounded metadata/error plus phase-specific tempfile wrapper/Builder owners. Kernel handle/lock state remains separately reported. SNP-ALLOC-012/056/057 pin the one-owner lifetime and charge. Documentation-only; no tests/recorder/measurements or Rust source changes. PV-45/PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
