@@ -1860,3 +1860,12 @@ The same review found that the valid/invalid diagnostic formula used the origina
 This audit also rechecked the pinned tempfile 3.27.0 `create_helper`: its base path is already canonical/absolute for SnapshotStore, so the current working-directory fallback is not taken; each retry's candidate PathBuf is passed by value to the create closure and dropped before the next retry after AlreadyExists. Candidate name/path and retained TempPath ownership remain in the tempfile-specific term, while destination/replacement path ownership remains in the generic residual term.
 
 Source-derived/documentary only. No recorder, tests, benchmarks, measurements or Rust source/tests/Cargo/runtime changes were run. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 95. SnapshotLock owner was assigned to both Store-handle and fixed bookkeeping charges — 2026-12-30
+
+ADR-024 §19 correctly defines `store_handle_live_charge` as the inline `SnapshotStore` Layout + inline `SnapshotLock` Layout (including its File) + persistent directory PathBuf backing. However, later publication and lock-file prose also said that the 65,536 B fixed bookkeeping reserve included the `SnapshotLock`/File inline owner. That would charge the same owner twice and contradict the common Store-handle formula. The migration codec phase similarly used the ambiguous phrase "path/lock bookkeeping".
+
+Corrected the prose so the owner has one allocation category: the `SnapshotLock`/File inline Layout is charged only by `store_handle_live_charge`, which is included once in each Store phase. The 65,536 B reserves cover bounded stack metadata/error bookkeeping and the relevant phase-specific inline owners (such as tempfile wrapper/Builder state), but not the SnapshotLock owner. The lock's kernel handle/OS lock state remains separately reported, outside Rust requested Layout bytes. The lock-path PathBuf and native syscall conversion remain in the residual `store_path_scratch_bytes` term.
+
+This was a source-to-formula ownership reconciliation; no new additive charge was introduced. SNP-ALLOC-056/057 must assert one SnapshotLock owner identity/Layout throughout each operation and verify it appears once in the aggregate budget. No recorder, tests, benchmarks, measurements or Rust source/tests/Cargo/runtime changes were run. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
