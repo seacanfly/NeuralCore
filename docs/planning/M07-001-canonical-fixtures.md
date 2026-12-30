@@ -1914,7 +1914,7 @@ Status: proposed; not executed. No source/tests/Cargo/runtime changes. PV-47/PV-
 - Repeat with a directory symlink/reparse point at the lock pathname where the platform permits it. Verify Store rejects it without acquiring a lock on a target object.
 - Add a supported non-name-surrogate reparse fixture if the Windows CI filesystem and permissions permit it. The rejection criterion is FILE_ATTRIBUTE_REPARSE_POINT, not only FileType::is_symlink().
 - Implement the candidate open using OpenOptionsExt::custom_flags(FILE_FLAG_OPEN_REPARSE_POINT), combined with the §39 share mode that omits FILE_SHARE_DELETE. Obtain metadata from the returned File handle and reject FILE_ATTRIBUTE_REPARSE_POINT, directories, and non-regular objects. Retain this exact handle for LockFileEx.
-- Verify OPEN_ALWAYS (the disposition associated with create(true)) supports FILE_FLAG_OPEN_REPARSE_POINT for both an existing regular lock file and a missing lock file. Do not switch to CREATE_ALWAYS with this flag.
+- Verify OPEN_ALWAYS (the disposition associated with create(true)) with FILE_FLAG_OPEN_REPARSE_POINT for both an existing regular lock file and a missing lock file. Microsoft documents the incompatibility with CREATE_ALWAYS, not OPEN_ALWAYS; do not switch to CREATE_ALWAYS with this flag.
 - Assert no path-based metadata check is used as the final admission decision and no close/reopen occurs between handle validation and lock acquisition.
 - Run on Windows 2025 CI; record Rust toolchain, filesystem, reparse tag/attributes, error mapping and target sentinel before/after. Keep separate from SNP-ALLOC-074 rename/share-mode tests.
 
