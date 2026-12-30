@@ -1475,3 +1475,12 @@ Before choosing a handle-anchored Windows backend, map every Store operation to 
 The current publication path uses MoveFileExW with MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH. A proposed SetFileInformationByHandle / FILE_RENAME_INFO relative rename must separately prove replacement semantics and the required write-through/durability contract; API similarity is not evidence of equivalence. Cleanup must retain exclusive-lock timing, prefix/suffix filtering, and regular-file-only deletion. Slot reads must validate metadata and read from the same opened object; lock acquisition must validate and lock the same handle.
 
 Until a complete mapping and tests exist, prefer the explicit private/stable Store-directory-and-ancestor ACL trust boundary over claiming a partial handle-anchored design. If a future backend chooses the latter, acceptance requires an API/version/filesystem matrix and adversarial directory rename/replacement tests across all operations. SNP-ALLOC-078 defines the evidence. Proposed only; ADR-024 remains NOT ACCEPTED.
+
+
+### 44. Windows publication confirmation is API-scoped, not a universal power-loss guarantee
+
+The current Windows publisher uses MoveFileExW(MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) and reports WindowsMoveFileExWriteThrough on success. Microsoft's contract says the call waits until the file is moved on disk, and specifically guarantees flushing for a copy-and-delete move. Do not expand this wording into a universal physical power-loss guarantee for every same-volume rename, filesystem, storage cache, or hardware stack. The current Windows path also has no separately represented post-publication directory-flush error state like the Linux rename-then-parent-directory-sync path.
+
+A proposed SetFileInformationByHandle + FILE_RENAME_INFO.RootDirectory path can provide a relative destination and replacement request, but its documented contract does not expose a MOVEFILE_WRITE_THROUGH equivalent. It must not inherit WindowsMoveFileExWriteThrough as its confirmation solely because the rename succeeded. Before adoption, specify the supported flush sequence, the exact meaning of successful confirmation, and the post-publication failure classification. Keep API-return confirmation, process-crash consistency, OS-crash consistency, and physical power-loss durability as separate claims.
+
+SNP-ALLOC-079 defines the API/filesystem/fault/recovery evidence matrix. Proposed only; ADR-024 remains NOT ACCEPTED.
