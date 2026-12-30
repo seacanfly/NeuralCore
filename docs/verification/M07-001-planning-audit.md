@@ -2177,6 +2177,8 @@ Rust's File locking documentation states that a lock is released when the file a
 
 This is not the same as the normal Rust Command spawn/exec use case, where close-on-exec descriptors are not available to the executed child. The risk is direct fork (or equivalent descriptor inheritance) while a Store operation holds SnapshotLock, followed by parent/child code both continuing the protected critical section. A child that merely inherited the descriptor but does not continue Store work is not itself evidence of a race; the dangerous condition is continued protected work after another process explicitly unlocks the shared open-file-description lock.
 
+The pinned Rust 1.100.1 source also supports the ordinary spawn/exec distinction: Unix OpenOptions opens with O_CLOEXEC, while Windows OpenOptions defaults inherit_handle to false. Therefore a lock File opened through the current acquire_lock() path should not be inherited as a usable handle by the executed/created child in the normal std::process::Command path. This is standard-library source evidence, not an end-to-end Store subprocess test.
+
 The current repository's subprocess tests use std::process::Command; no direct fork-based Store test or documented fork contract was found in the audited store.rs region. Therefore the supported contract must be explicit:
 - Do not fork a process while any SnapshotLock is held, unless the child is guaranteed not to continue or enter Store operations before the inherited descriptor is closed.
 - A child that may continue Store work must first exec a fresh program image through the supported spawn path, or otherwise ensure inherited lock descriptors are closed before any Store access.
