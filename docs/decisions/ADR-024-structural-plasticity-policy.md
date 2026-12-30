@@ -357,9 +357,16 @@ store_slot_selection_working_set_charge = max(
     + max(decode_working_set_charge(slot_B),
           slot_read_rejection_working_set_charge(slot_B),
           store_slot_decode_error_working_set_charge(slot_B)),
-  store_slot_final_diagnostic_selection_peak
+  store_slot_final_diagnostic_selection_peak,
+  store_equal_generation_compare_phase_charge
 ) + store_handle_live_charge + store_path_scratch_bytes
   + 65,536 B bounded slot-selection metadata
+
+store_equal_generation_compare_phase_charge = 2 × max_supported_target(size_of::<File>()) + 2 × store_slot_compare_chunk_bytes
+
+store_slot_compare_chunk_bytes = min(65,536 B, max_envelope_bytes)
+
+The equal-generation comparison opens both slot files and compares their complete contents in fixed-size chunks. It uses two fixed chunk buffers and two live File owners; no full-envelope Vec is retained or allocated for this phase. Charge both File owner Layouts and both chunk buffers in store_equal_generation_compare_phase_charge; the common store_handle_live_charge, store_path_scratch_bytes and 65,536 B bounded selection metadata reserve are added by store_slot_selection_working_set_charge. Compare length first, then every byte until EOF; unequal length or any differing byte returns ConflictingGeneration. Do not use matching digests as a substitute for exact byte comparison. Both slot status records must already be known so unsupported format/schema errors retain A-then-B precedence. The shared Store lock remains live throughout.
 
 store_recovery_working_set_charge = store_slot_selection_working_set_charge
 
