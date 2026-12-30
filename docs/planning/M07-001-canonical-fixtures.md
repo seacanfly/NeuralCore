@@ -1797,3 +1797,13 @@ Next, run aggregate admission separately using the exact-ceiling count and the c
 - RAII owner holds the shared dirfd owner, fixed basename bytes/length and armed state. Drop attempts unlinkat while armed; explicit cleanup reports errors. After successful renameat disarm before directory fsync; after failed rename retain armed state.
 - Test permission bits/umask, concurrent creators, forced collisions, entropy failure, O_EXCL no-clobber, all early returns, partial writes, sync failure, rename failure/success, directory-fsync failure, panic/unwind, explicit cleanup failure, and process/power-loss stale-temp recovery.
 - This changes tempfile's name entropy/retry policy and must receive security review before acceptance. No Cargo/source/test modifications are authorized by this fixture.
+
+
+### SNP-ALLOC-066 — stale-temp cleanup trigger and lock ordering (PROPOSED / NOT EXECUTED)
+
+- Prove `SnapshotStore::open()` does not clean stale temp files and `load()` under shared lock does not clean them.
+- Prove `save()` and `migrate_to_current()` acquire the exclusive lock before stale-temp enumeration/removal.
+- Seed stale matching temp entries; verify they survive open and repeated loads, then are cleaned by the next successful save or migration.
+- Verify StoreBusy/lock acquisition failure leaves stale temps untouched; no cleanup may run before exclusive lock is held.
+- Simulate process crash after temp create/write/sync and before publish; verify cleanup is deferred until exclusive save/migration. Verify published slots are never mistaken for temps.
+- Run the same trigger/order tests against dirfd RawDir + unlinkat; preserve the private, stable, application-controlled directory precondition.
