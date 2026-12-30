@@ -1739,3 +1739,6 @@ PV-47 / Store recovery read-phase correction (2026-12-30): ADR-024 §19 now expl
 
 
 PV-47 / persistent Store lock-owner correction (2026-12-30): source confirms SnapshotLock { file } is retained for the full load/save/migration operation. Added its inline Layout to common store_handle_live_charge; the embedded File is counted once, while native kernel lock state is reported separately. SNP-ALLOC-012/057 now pin this persistent owner and its budget admission. Documentation-only; no tests/recorder/measurements or Rust source changes. PV-47/PV-50/PV-45 remain OPEN; Planning Gate BLOCKED.
+
+
+PV-47 / co-live slot-read scratch correction (2026-12-30): the ordinary read phase now charges the opened slot File + exact byte slice + 65,536 B bounded metadata/read/sentinel/error scratch simultaneously. A max of File+buffer and buffer+scratch was insufficient because it omitted their overlap. SNP-ALLOC-012 pins the combined owner set and File close-before-decode. Documentation-only; no runtime/test/recorder/benchmark execution. PV-47/PV-50/PV-45 remain OPEN; Planning Gate BLOCKED.
