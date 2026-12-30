@@ -2028,3 +2028,28 @@ Dependency feasibility: Cargo.lock already contains `rustix 1.1.6` transitively 
 Cleanup enumeration needs special care: a plain duplicated descriptor shares the same open-file-description directory offset. Use an independently opened directory handle relative to the retained dirfd (for example, opening `.` with directory flags) for each enumeration, then enumerate and remove candidates relative to the original dirfd. Verify that the selected safe iterator owns/closes only its enumeration handle and does not invalidate the Store's retained FD.
 
 **Disposition.** §106 remains a preferred but unaccepted Linux candidate. Lock semantics are now source-grounded; rustix is a promising safe-wrapper candidate, not yet approved or pinned. Remaining proof includes exact rustix 1.1.6 API/features, TempPath-equivalent cleanup ownership, independent enumeration offsets, same-process and cross-process lock tests, atomic rename/fsync fault injection, supported filesystem matrix, and memory owner measurement. No source/tests/Cargo/runtime/CI changes. SNP-ALLOC-063 is proposed and unexecuted; PV-47 remains OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## §108 — rustix 1.1.6 fixed-buffer RawDir closes the cleanup-enumeration allocation gap
+
+The exact upstream rustix v1.1.6 source for `src/fs/raw_dir.rs` was inspected, rather than extrapolating only from latest docs.rs pages.
+
+Verified API facts:
+- `RawDir::new(fd, &mut [MaybeUninit<u8>])` accepts a caller-owned byte buffer; its `next()` method returns a borrowed `RawDirEntry` and does not grow the buffer.
+- `RawDirEntry::file_name()` returns `&CStr`; file type and inode number are exposed without allocating a filename String.
+- The implementation is available under rustix's `fs` feature (the source file is in the filesystem module); unlike `Dir`, it does not require the `alloc` feature.
+- The portable docs example explicitly handles `Errno::INVAL` by resizing/restarting with a larger buffer. A bounded Store implementation must not copy that growth strategy: choose a fixed, admitted buffer for the supported filesystem/name-length contract and fail closed on `INVAL` or any iterator error.
+- The v1.1.6 RawDir implementation contains internal unsafe parsing of kernel dirent records, but its public construction and iteration interface is safe. This avoids introducing unsafe code in NeuralCore itself; dependency internals still require normal supply-chain/version review.
+- rustix's default feature set is `std`; `fs` and `alloc` are separately named features. A direct Linux-target dependency can explicitly request `fs` and avoid enabling `alloc` solely for enumeration. Exact Cargo feature resolution must still be confirmed in a future isolated dependency-only verification, not by editing Cargo now.
+
+Candidate bounded enumeration sequence:
+1. Open a fresh directory open-file-description relative to the retained Store dirfd using `openat(dirfd, ".", O_RDONLY|O_DIRECTORY|O_CLOEXEC)`; do not use `dup`.
+2. Keep that fresh FD alive and construct `RawDir::new(&enumeration_fd, &mut fixed_buffer)`.
+3. Match temp-name prefix/suffix directly against the borrowed CStr bytes; do not create a String or PathBuf per entry.
+4. Treat `d_type` only as a hint. Where the contract requires regular-file-only deletion, verify the candidate with a no-follow metadata/open strategy and preserve the private, stable, application-controlled directory precondition; a directory-entry name can be replaced between enumeration and unlink.
+5. Remove through `unlinkat(original_store_dirfd, borrowed_name, ...)`; the enumeration FD is dropped independently and never changes the retained Store FD.
+6. Any fixed-buffer `INVAL`, malformed/unsupported entry, metadata race, or unlink error must have an explicit fail-closed/cleanup result; do not silently skip an entry that could leave unsafe stale state.
+
+This provides a concrete bounded-memory alternative to `Dir`/read_dir's hidden allocation and makes enumeration owner accounting tractable: one separately opened enumeration FD plus a fixed `MaybeUninit` buffer, with no per-entry filename allocation. It does not yet prove a chosen buffer size or the final-file-type check; those depend on the filesystem/name-length allowlist and exact cleanup contract.
+
+**Disposition.** Stronger rustix candidate: direct pinned dependency with `fs` feature, `openat2` admission, descriptor-relative namespace operations, and fixed-buffer `RawDir` enumeration. Still proposed only. Required next evidence: supported FS maximum component-name bound, selected buffer size and exact-limit/one-over fixture, no-follow candidate verification API, direct dependency feature graph, and complete integration tests. No source/tests/Cargo/runtime/CI changes. SNP-ALLOC-064 is proposed and unexecuted; PV-47 remains OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
