@@ -1389,3 +1389,10 @@ The replacement RAII owner carries the shared dirfd, fixed basename and armed fl
 ### §31. Stale-temp cleanup trigger — verified current behavior
 
 Current Store source calls `cleanup_stale_temps()` only from `save()` and `migrate_to_current()`, after acquiring the exclusive Store lock. Store open and shared-lock load do not perform cleanup. Thus crash leftovers survive open/read and are removed on the next successful exclusive save or migration. The dirfd conversion must preserve this lock ordering and trigger unless a separately reviewed policy change is approved. SNP-ALLOC-066 captures the required behavior tests. This corrects the earlier proposed wording that referred to next-open cleanup.
+
+
+### §32. O_PATH no-follow cleanup classification — proposed only
+
+rustix 1.1.6 exposes safe `OFlags::PATH` and `OFlags::NOFOLLOW`. Linux open(2) specifies that O_PATH|O_NOFOLLOW returns a descriptor to a final symlink itself, and fstat is supported on that descriptor. This allows cleanup to classify an entry without opening file contents or activating a device: openat relative to the Store dirfd, fstat the returned descriptor, and unlinkat only if it is a regular file. The fstat-to-unlink name interval is still raceable by a non-cooperating directory writer; the private/stable application-controlled directory precondition remains mandatory.
+
+Slot reads must instead open with RDONLY|NOFOLLOW|CLOEXEC and fstat the same descriptor before bounded reading. A separate metadata check followed by open is not an equivalent race-safe pattern. SNP-ALLOC-067 records these requirements; no source/Cargo/test changes.
