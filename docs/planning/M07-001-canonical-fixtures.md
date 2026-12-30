@@ -1930,3 +1930,16 @@ Status: proposed; not executed. No source/tests/Cargo/runtime changes. PV-47/PV-
 - Do not use undocumented NtCreateFile flag combinations as normative compatibility evidence. Any native handle-relative alternative requires an exact supported Windows/filesystem matrix and dedicated runtime tests.
 
 Status: proposed; not executed. This fixture resolves only after the Windows Store-root threat boundary is selected. No source/tests/Cargo/runtime changes. PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+## SNP-ALLOC-077 — Windows CreateFile3 path-redirection and directory-identity contract (PROPOSED / NOT EXECUTED)
+
+- Record the selected minimum Windows client and server versions. Microsoft documents CreateFile3 / FILE_FLAG_DISALLOW_PATH_REDIRECTS minimums as Windows 11 24H2 and Windows Server 2025; do not infer the project's public OS floor from the windows-2025 CI runner alone.
+- On the minimum supported client and server, verify CreateFile3 availability, required flags/structure layout, OPEN_ALWAYS for both existing and missing lock files, FILE_SHARE_READ | FILE_SHARE_WRITE without FILE_SHARE_DELETE, and same-handle metadata validation before LockFileEx.
+- Create a final-component file symlink/reparse point and an ancestor directory junction/symlink. Verify path redirection is rejected with the documented failure mapping (including ERROR_PATH_REDIRECTED where applicable), and prove sentinel targets are not read, modified, truncated, or locked.
+- Verify the interaction between FILE_FLAG_DISALLOW_PATH_REDIRECTS and FILE_FLAG_OPEN_REPARSE_POINT; do not assume their combination or precedence without runtime evidence.
+- Test ordinary ancestor directory rename/replacement without a reparse point separately. Confirm whether a retained directory handle/handle-relative design is required to preserve the originally admitted directory identity.
+- Exercise every Store path operation: lock, slot open/read, temporary-file create/write, stale-temp enumeration/removal, atomic replacement/rename, and directory durability flush. A lock-only CreateFile3 experiment does not establish Store-wide coverage.
+- If the supported OS floor predates Windows 11 24H2 / Server 2025, specify a distinct supported fallback threat boundary and do not silently downgrade a path-redirection guarantee. If the OS floor is raised, document it as a public compatibility change.
+- Run on the minimum supported client/server plus windows-2025 CI; record OS build, filesystem, API availability, flags, exact errors, handle identity and sentinel before/after.
+
+Status: proposed; not executed. No source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
