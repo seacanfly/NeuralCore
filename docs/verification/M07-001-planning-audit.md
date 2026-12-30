@@ -2097,3 +2097,14 @@ Candidate cleanup classification:
 For slot reads, the correct pattern remains openat with `O_RDONLY|O_NOFOLLOW|O_CLOEXEC`, followed by fstat on the same returned descriptor to validate regular-file type and length before bounded reading. A separate statat/symlink_metadata then open sequence is not equivalent because it reintroduces a name race.
 
 **Disposition.** This closes the API-selection question for a no-follow cleanup type check, not the namespace race against non-cooperating writers. SNP-ALLOC-067 proposed. No source/tests/Cargo/runtime/CI changes. PV-47 remains OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+
+## §112 — SnapshotStore source-level lifecycle correction for directory-FD design
+
+A direct source recheck of `src/persistence/store.rs` establishes the exact current lifecycle. `SnapshotStore` derives `Clone` and stores a `PathBuf`, `SnapshotLimits`, and `max_envelope_bytes`; cloning duplicates the path buffer and scalar/configuration fields, not an open directory descriptor. `acquire_lock()` constructs the lock path and opens a fresh lock `File` for each operation, then calls `try_lock()` or `try_lock_shared()`. `SnapshotLock::drop()` explicitly calls `unlock()`. A future retained directory FD may be shared by clones, but each lock acquisition must still open its own lock-file handle and preserve explicit unlock semantics.
+
+The cleanup trigger is narrower than Store open or load: `save_internal()` and `migrate_to_current()` acquire the exclusive lock and then call `cleanup_stale_temps()`. `load()` does not call cleanup. Cleanup currently uses `read_dir`, `entry.path`, `symlink_metadata`, and `remove_file`; the type-check/unlink name interval is raceable by non-cooperating directory writers. A descriptor-relative replacement must preserve exclusive-lock ordering and must not claim race freedom beyond the private/stable application-controlled directory contract.
+
+Both save and migration use `tempfile::Builder::tempfile_in(&self.directory)`, write and sync the temporary file, then publish via `replace_slot`. Linux `replace_slot` calls path-based `fs::rename` and subsequently opens the destination parent path and `sync_all()`s it. A directory-FD implementation must keep temp creation, publication, cleanup, and parent-directory sync relative to the same retained directory object; it must preserve the existing distinction between pre-publication failure and post-publication durability uncertainty. `TempPath`/temporary-file Drop behavior must be explicitly replaced or proven equivalent.
+
+This section is a source audit and a required compatibility checklist, not an accepted implementation design. No source/tests/Cargo/runtime/CI changes. PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
