@@ -1857,3 +1857,16 @@ Status: proposed; not executed; not a filesystem allowlist. No source/tests/Carg
 - Distinguish OS synchronization contract from physical power-loss guarantee. A successful file/directory fsync test does not by itself prove the storage controller, virtualized block device, remote backing store or hardware cache survives actual power loss.
 
 Status: proposed; not executed; not a parser implementation or filesystem allowlist. No source/tests/Cargo/runtime changes. PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
+## SNP-ALLOC-071 — Rust std lock backend parity and lock-file identity (PROPOSED / NOT EXECUTED)
+
+- Pin the Rust 1.100.1 source behavior: Unix try_lock/try_lock_shared/unlock use flock with EX|NB, SH|NB and UN; Windows uses LockFileEx over the full range starting at offset zero and UnlockFile for that range.
+- Run shared/shared, shared/exclusive, exclusive/exclusive and nonblocking-busy tests on Ubuntu 24.04 and Windows 2025.
+- Test same-process separate SnapshotStore clones, separately opened lock handles, and independent child processes. Confirm the lock owner is a fresh open per acquire_lock; a cloned/duplicated handle must not be substituted without proving equivalent lock ownership.
+- Test lock release after normal Drop, early return, error, panic unwind where applicable, process termination and forced child exit.
+- Test lock-file final symlink/reparse, dangling link, FIFO/device/directory/non-regular object, replacement during open/acquire, hard-link alias, and stable inode/file identity. Reject unsupported objects before treating their lock as Store coordination.
+- Verify no normal cleanup path unlinks or recreates the lock file. Include a non-cooperating writer to demonstrate that advisory locking does not itself protect slot files from external mutation.
+- Keep Unix local flock tests separate from NFS/SMB negative tests; test remote lock semantics only if a specific server/client/kernel combination is proposed for support.
+- Record platform backend and filesystem for each result; do not aggregate Unix and Windows lock behavior into one pass/fail claim.
+
+Status: proposed; not executed. No source/tests/Cargo/runtime changes. PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
