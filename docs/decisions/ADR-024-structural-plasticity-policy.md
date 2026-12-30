@@ -1396,3 +1396,10 @@ Current Store source calls `cleanup_stale_temps()` only from `save()` and `migra
 rustix 1.1.6 exposes safe `OFlags::PATH` and `OFlags::NOFOLLOW`. Linux open(2) specifies that O_PATH|O_NOFOLLOW returns a descriptor to a final symlink itself, and fstat is supported on that descriptor. This allows cleanup to classify an entry without opening file contents or activating a device: openat relative to the Store dirfd, fstat the returned descriptor, and unlinkat only if it is a regular file. The fstat-to-unlink name interval is still raceable by a non-cooperating directory writer; the private/stable application-controlled directory precondition remains mandatory.
 
 Slot reads must instead open with RDONLY|NOFOLLOW|CLOEXEC and fstat the same descriptor before bounded reading. A separate metadata check followed by open is not an equivalent race-safe pattern. SNP-ALLOC-067 records these requirements; no source/Cargo/test changes.
+
+
+### 33. SnapshotStore lifecycle parity required before any directory-FD acceptance
+
+The current source has `SnapshotStore: Clone` with a `PathBuf` owner; Clone does not currently share a directory handle. Each `acquire_lock()` opens a new lock-file `File`, takes shared/exclusive `try_lock`, and `SnapshotLock::drop()` explicitly unlocks it. A future shared directory FD must not turn lock-file handles into a shared lock owner.
+
+Stale temporary cleanup is performed only by `save_internal()` and `migrate_to_current()`, after exclusive lock acquisition; `load()` and `open()` do not clean. Both writer paths use `tempfile::Builder::tempfile_in`, then write/sync, publish with Linux path-based `fs::rename`, and sync the parent directory by opening its path. A directory-FD design is acceptable for further evaluation only if it preserves these exact trigger, locking, temporary cleanup, atomic publication and post-publication durability-uncertainty semantics. See SNP-ALLOC-068. This is a proposed parity requirement, not an accepted architecture or authorization to modify source/Cargo.
