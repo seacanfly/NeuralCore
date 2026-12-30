@@ -2081,3 +2081,19 @@ Therefore the actual recovery contract is: a temp left by process crash or abrup
 The dirfd implementation must keep cleanup after exclusive lock acquisition, enumerate through a fresh directory OFD, and never remove another cooperating writer's live temp. Because the exclusive lock serializes cooperating writers, active-temp deletion is prevented for conforming processes; the existing application-controlled/private-directory assumption remains necessary against non-cooperating namespace mutation. Tests must cover open-only, load-only, save, migration, lock-busy, and crash-leftover sequences.
 
 **Disposition.** This corrects §109's timing statement. SNP-ALLOC-066 proposed. No source/tests/Cargo/runtime/CI changes. PV-47 remains OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+
+## §111 — Linux O_PATH|O_NOFOLLOW provides a no-I/O cleanup type check
+
+A further rustix 1.1.6 API check found `OFlags::PATH`, `OFlags::NOFOLLOW`, and `AtFlags::SYMLINK_NOFOLLOW` in the safe filesystem API. Linux open(2) documents that `O_PATH|O_NOFOLLOW` returns a descriptor referring to the final symlink itself rather than following it; `fstat` is supported on O_PATH descriptors. This gives a safer candidate for classifying cleanup entries than opening them with O_RDONLY|O_NONBLOCK, which can still have undesirable interactions with device nodes.
+
+Candidate cleanup classification:
+- For each borrowed RawDir filename, open relative to Store dirfd with `O_PATH|O_NOFOLLOW|O_CLOEXEC`.
+- Run fstat on that descriptor and accept only a regular file.
+- Close the classification descriptor, then unlinkat the basename relative to Store dirfd.
+- ENOENT from an entry disappearing during enumeration can be treated as a benign concurrent disappearance only if the directory-mutation contract explicitly allows it; other errors remain explicit cleanup failures.
+- This avoids following a final symlink and avoids opening the contents/device itself. It does not make the final fstat-to-unlink sequence atomic: a non-cooperating actor with write access to the Store directory could replace the basename between those operations. The design therefore still requires a private/stable app-controlled directory and cooperating-writer lock discipline. Do not claim protection against a hostile directory writer.
+
+For slot reads, the correct pattern remains openat with `O_RDONLY|O_NOFOLLOW|O_CLOEXEC`, followed by fstat on the same returned descriptor to validate regular-file type and length before bounded reading. A separate statat/symlink_metadata then open sequence is not equivalent because it reintroduces a name race.
+
+**Disposition.** This closes the API-selection question for a no-follow cleanup type check, not the namespace race against non-cooperating writers. SNP-ALLOC-067 proposed. No source/tests/Cargo/runtime/CI changes. PV-47 remains OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
