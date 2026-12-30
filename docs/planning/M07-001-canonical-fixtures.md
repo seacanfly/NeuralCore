@@ -1774,3 +1774,15 @@ Next, run aggregate admission separately using the exact-ceiling count and the c
 - Check that Cargo.lock's rustix 1.1.6 transitive package can be used only after an explicit direct dependency and feature declaration; verify exact pinned-version APIs and Linux cfg behavior. No undeclared transitive imports.
 - Measure retained directory File/Arc, per-operation lock File, temp basename/RAII owner, enumeration handle/iterator and simultaneous operation files. Report kernel FD/VFS allocations separately from Rust requested Layout.
 - This fixture is a planning oracle only. It does not authorize Cargo.toml, source or test changes; execution is deferred until Planning Gate acceptance.
+
+
+### SNP-ALLOC-064 — bounded rustix RawDir cleanup enumeration (PROPOSED / NOT EXECUTED)
+
+- Use the exact rustix 1.1.6 `RawDir` API with one caller-owned fixed `[MaybeUninit<u8>; N]` buffer; no Vec growth, no `Dir` allocation path, no per-entry String/PathBuf.
+- Create the enumeration open-file description with `openat(store_dirfd, ".", O_RDONLY|O_DIRECTORY|O_CLOEXEC)`; prove its directory offset is independent of the retained Store FD and do not use dup/try_clone for this purpose.
+- Iterate with `RawDir::new(&enumeration_fd, &mut buffer)`; match prefix/suffix against borrowed `CStr::to_bytes()`.
+- Fix N from the maximum supported filesystem component-name/dirent record contract. Test exact-fit, one-byte-over/Errno::INVAL, empty directory, many entries across multiple getdents batches, invalid records/error injection and directory mutation. On any insufficient-buffer result, fail closed; no resize/retry.
+- Do not treat dirent d_type as authoritative for regular-file deletion. Verify no-follow semantics for candidates, and test symlink/FIFO/directory/device and replacement races. Preserve the private, stable, application-controlled directory assumption for the name-check-to-unlink interval.
+- Remove matching regular temp files with `unlinkat(store_dirfd, borrowed_name, ...)`; ensure no String/PathBuf conversion and no deletion of nonmatching or replaced entries.
+- Count fixed buffer, enumeration FD owner and iterator state; verify no alloc-feature requirement for RawDir itself. Direct rustix dependency and feature declaration remain prohibited until the planning gate is accepted.
+- Fixture is a proposed oracle only; no Cargo/source/test modifications authorized.
