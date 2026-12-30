@@ -329,6 +329,8 @@ migration_working_set_charge(step) = original_input_payload_bytes + current_inte
 
 slot_read_buffer_bytes(slot) = Layout::array::<u8>(opened_handle_len(slot)).size()
 
+slot_read_open_phase_charge(slot) = max_supported_target(size_of::<File>()) + if opened_handle_len(slot) <= max_envelope_bytes { slot_read_buffer_bytes(slot) } else { 0 B }
+
 slot_read_rejection_working_set_charge(slot) = if opened_handle_len(slot) <= max_envelope_bytes { slot_read_buffer_bytes(slot) + 65,536 B bounded read/error scratch } else { 65,536 B bounded metadata/error scratch }
 
 store_handle_live_charge = max_supported_target(size_of::<SnapshotStore>()) + store_directory_path_buffer_bytes
@@ -351,10 +353,12 @@ store_slot_decode_error_working_set_charge(slot)
 
 store_slot_selection_working_set_charge = max(
   max(decode_working_set_charge(slot_A),
+      slot_read_open_phase_charge(slot_A),
       slot_read_rejection_working_set_charge(slot_A),
       store_slot_decode_error_working_set_charge(slot_A)),
   slot_A_retained_state_charge
     + max(decode_working_set_charge(slot_B),
+          slot_read_open_phase_charge(slot_B),
           slot_read_rejection_working_set_charge(slot_B),
           store_slot_decode_error_working_set_charge(slot_B)),
   store_slot_final_diagnostic_selection_peak,
@@ -365,6 +369,8 @@ store_slot_selection_working_set_charge = max(
 store_equal_generation_compare_phase_charge = 2 × max_supported_target(size_of::<File>()) + 2 × store_slot_compare_chunk_bytes
 
 store_slot_compare_chunk_bytes = min(65,536 B, max_envelope_bytes)
+
+For each ordinary slot read and the selected-winner reread, the opened slot File and exact-length read buffer coexist during the read phase; charge one target-sized File Layout plus the exact buffer Layout (or no payload buffer when the opened length exceeds the cap) through slot_read_open_phase_charge. The opened File is closed before decode begins, so it does not overlap decode_working_set_charge. Opened-handle metadata, fixed stack sentinel, and bounded read/error bookkeeping are covered by the common 65,536 B reserve; native kernel handle state is reported separately from Rust requested Layout accounting. This phase uses the same atomic no-follow open and opened-handle type/length validation as SNP-ALLOC-038. A path observation alone is never authoritative.
 
 The equal-generation comparison opens both slot files and compares their complete contents in fixed-size chunks. It uses two fixed chunk buffers and two live File owners; no full-envelope Vec is retained or allocated for this phase. Each comparison handle must be opened with the same atomic final-component no-follow policy required by SNP-ALLOC-038, and type/length must be obtained from that opened handle before reading. The pre-open path metadata is not authoritative. The comparison reads must also remain within the opened-handle fixed-length/read-exact contract of SNP-ALLOC-047; if the comparison detects a short read or growth sentinel, fail closed as a changed/incomplete slot rather than retrying with a larger buffer. Do not use ordinary File::open after a path check for either slot-comparison handle. This protects against final-component link/reparse following; it does not claim protection against arbitrary same-directory hostile namespace mutation, which ADR-024 §20/23 excludes from the supported concurrency model. Charge both File owner Layouts and both chunk buffers in store_equal_generation_compare_phase_charge; the common store_handle_live_charge, store_path_scratch_bytes and 65,536 B bounded selection metadata reserve are added by store_slot_selection_working_set_charge. Compare length first, then every byte until EOF; unequal length or any differing byte returns ConflictingGeneration. Do not use matching digests as a substitute for exact byte comparison. Both slot status records must already be known so unsupported format/schema errors retain A-then-B precedence. The shared Store lock remains live throughout.
 
