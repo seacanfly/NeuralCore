@@ -1717,3 +1717,11 @@ Audit §85 records that current `SnapshotStore::load()` calls `inspect_slots()` 
 - Tightened SNP-ALLOC-012/058 to cover both generation orderings, equal-generation identical/conflicting complete envelopes, valid+invalid in both directions, valid+missing, both missing/invalid, and unsupported format/schema precedence (including A-before-B when both are unsupported).
 - ADR-024 §19 now explicitly requires a bounded exact full-envelope comparison for equal-generation slots; matching digests are not accepted as proof of byte equality. The winner is reread/decoded once and its envelope buffer is dropped after digest calculation. Comparison handles/buffers and exact owner lifetimes must be included in the recovery phase charge.
 - Source-derived planning correction only. No recorder, test, benchmark or runtime measurement was run; no Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 2026-12-30 PV-47 exact comparison phase charge correction
+
+- A second pass found that §86 had specified bounded exact equal-generation comparison in prose, but the §19 recovery phase maximum did not yet include its two opened File owner Layouts and two chunk buffers.
+- Added store_equal_generation_compare_phase_charge to the selection maximum: two target-sized File Layouts plus two fixed buffers, each min(65,536 B, max_envelope_bytes). Common Store handle/path/fixed metadata terms remain counted once.
+- SNP-ALLOC-012 now pins the exact chunk-size bound and both file-owner Layouts. Exact byte comparison remains required; matching digests are insufficient.
+- Documentation-only; no recorder/tests/benchmark/runtime measurement and no Rust source/tests/Cargo/runtime changes. PV-47/PV-50/PV-45 remain OPEN; Planning Gate BLOCKED.
