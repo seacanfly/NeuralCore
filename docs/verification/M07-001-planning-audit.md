@@ -1842,3 +1842,10 @@ ADR-024 §19 now states that `store_path_scratch_bytes` is the maximum over Stor
 SNP-ALLOC-012 now explicitly requires the two-invalid and both valid/invalid selection owner timelines, including original diagnostic plus report clone, and path scratch owner identity/capacity records for cleanup, tempfile publication and Windows replacement. SNP-ALLOC-058/059 retain parser/codec/public API diagnostics and exact public report-string controls; no new fixture ID or duplicate charge is introduced.
 
 Source-derived/documentary only. No allocation recorder, tests, benchmarks, measurements, or Rust source/tests/Cargo/runtime changes were made or run. Current source still uses input-derived diagnostic Strings, clones fallback reasons, path-based slot inspection/open, and ordinary growable read_to_end; it does not satisfy the proposed bounded/no-follow/fixed-read contract. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 93. Persistent Store directory backing charge was referenced but not defined — 2026-12-30
+
+A final symbol-definition pass over ADR-024 §19 found that `store_directory_path_buffer_bytes` was used in `store_handle_live_charge` but had no explicit definition. It now means the requested Layout bytes of the persistent canonical `self.directory` PathBuf backing allocation, using actual retained capacity. The inline PathBuf descriptor is already part of `size_of::<SnapshotStore>()` and must not be charged again. This persistent backing is distinct from transient joined slot/lock/temp paths in `store_path_scratch_bytes`; count the persistent allocation once and only transient allocations in the per-phase path peak.
+
+This closes a formula-definition ambiguity only. It does not provide measured Layout/allocator evidence and does not change the current source. No Rust source/tests/Cargo/runtime changes or tests/benchmarks/measurements. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
