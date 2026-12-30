@@ -1889,6 +1889,7 @@ Status: proposed; not executed. No source/tests/Cargo/runtime changes. PV-47/PV-
 - Have the parent drop SnapshotLock and verify the lock is explicitly released even while the child's inherited descriptor remains open. The child must not continue a Store critical section under the assumption that its inherited descriptor independently retains the lock.
 - Encode the supported contract: direct fork while a SnapshotLock is held is unsupported if both parent and child may continue Store work. A child that may access Store must exec a fresh program image or close inherited lock descriptors before any Store operation.
 - Verify the normal std::process::Command subprocess path: a child starts with no inherited usable Store lock descriptor and must acquire the lock through a fresh open; test both lock-busy while parent guard lives and successful acquisition after parent release.
+- Pin the standard-library basis for this expectation: Unix OpenOptions uses O_CLOEXEC; Windows OpenOptions defaults inherit_handle=false. The Store-level test remains mandatory because source inspection alone does not verify process startup, child dispatch or the public Store error mapping.
 - Keep the test Linux-gated and distinct from cross-process independent-open contention. Do not interpret fork inheritance as independent lock acquisition.
 - Record the effect of explicit unlock separately from final-descriptor-close release; the latter can remain delayed until all inherited descriptors close.
 
