@@ -329,7 +329,7 @@ migration_working_set_charge(step) = original_input_payload_bytes + current_inte
 
 slot_read_buffer_bytes(slot) = Layout::array::<u8>(opened_handle_len(slot)).size()
 
-slot_read_open_phase_charge(slot) = max_supported_target(size_of::<File>()) + if opened_handle_len(slot) <= max_envelope_bytes { slot_read_buffer_bytes(slot) } else { 0 B }
+slot_read_open_phase_charge(slot) = max_supported_target(size_of::<File>()) + (if opened_handle_len(slot) <= max_envelope_bytes { slot_read_buffer_bytes(slot) } else { 0 B }) + 65,536 B bounded opened-handle metadata/read/sentinel/error scratch
 
 slot_read_rejection_working_set_charge(slot) = if opened_handle_len(slot) <= max_envelope_bytes { slot_read_buffer_bytes(slot) + 65,536 B bounded read/error scratch } else { 65,536 B bounded metadata/error scratch }
 
@@ -370,7 +370,7 @@ store_equal_generation_compare_phase_charge = 2 × max_supported_target(size_of:
 
 store_slot_compare_chunk_bytes = min(65,536 B, max_envelope_bytes)
 
-For each ordinary slot read and the selected-winner reread, the opened slot File and exact-length read buffer coexist during the read phase; charge one target-sized File Layout plus the exact buffer Layout (or no payload buffer when the opened length exceeds the cap) through slot_read_open_phase_charge. The opened File is closed before decode begins, so it does not overlap decode_working_set_charge. Opened-handle metadata, fixed stack sentinel, and bounded read/error bookkeeping are covered by the common 65,536 B reserve; native kernel handle state is reported separately from Rust requested Layout accounting. This phase uses the same atomic no-follow open and opened-handle type/length validation as SNP-ALLOC-038. A path observation alone is never authoritative.
+For each ordinary slot read and the selected-winner reread, the opened slot File and exact-length read buffer coexist during the read phase; charge one target-sized File Layout plus the exact buffer Layout (or no payload buffer when the opened length exceeds the cap) through slot_read_open_phase_charge. The opened File is closed before decode begins, so it does not overlap decode_working_set_charge. Opened-handle metadata, fixed stack sentinel, and bounded read/error bookkeeping coexist with the opened File and exact buffer, and are included in this phase's 65,536 B scratch term; native kernel handle state is reported separately from Rust requested Layout accounting. This phase uses the same atomic no-follow open and opened-handle type/length validation as SNP-ALLOC-038. A path observation alone is never authoritative.
 
 Every Store operation that holds the OS lock also retains one SnapshotLock owner for the operation's full lifetime. Its inline Layout (including its owned File) is included in the common store_handle_live_charge; do not count that File again in a separate lock term. The kernel handle/lock state is reported separately from Rust requested Layout accounting. The lock path's transient join/native conversion buffers remain in store_path_scratch_bytes. This applies to load, save and migration phases while the lock guard is live.
 
