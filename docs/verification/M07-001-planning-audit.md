@@ -2125,3 +2125,21 @@ Admission implications:
 - Keep locking and durability as separate acceptance axes: local rename/fsync success does not prove flock scope, and flock success does not prove persistence ordering.
 
 **Disposition.** Filesystem magic allowlisting alone is insufficient. This is a policy gap, not a completed filesystem whitelist. PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED. No source/tests/Cargo/runtime/CI changes.
+
+## §114 — Mount identity is observable, but effective mount policy is not generally inspectable by an unprivileged Store
+
+A follow-on Linux API audit narrows the admission options. statx() with STATX_MNT_ID can associate an already-open directory FD with the mount ID exposed by /proc/self/mountinfo; STATX_MNT_ID_UNIQUE provides a non-reused-while-running identifier intended for listmount()/statmount(). This is useful for binding observations to the retained directory object, but statx does not itself return the effective mount-option set. The ordinary mount ID may be reused after unmount, so a check that joins a retained FD to a later mountinfo read must not treat the numeric ID as a permanent identity.
+
+ /proc/self/mountinfo distinguishes per-mount options from superblock options, has variable optional fields, and encodes selected path characters as backslash plus three octal digits. A correct parser must locate the literal " - " separator rather than assume a fixed field count, handle escaped fields, and enforce explicit limits on total bytes, line length, entry count and token count. Even a bounded parser only reports the mount namespace view at read time; it does not turn mount-option observation into a durable guarantee about the storage stack or hardware.
+
+statmount() is a more structured interface and can return filesystem type and mount options, but the documented interface requires CAP_SYS_ADMIN in the relevant user namespace. STATMOUNT_MNT_OPTS is documented since Linux 6.11; querying by the directory FD itself (STATMOUNT_BY_FD) is documented only since Linux 7.0. These requirements make it unsuitable as a mandatory capability for a general-purpose unprivileged Store, and the current Ubuntu 24.04 CI runtime does not establish availability of the Linux 7.0 by-FD interface. A privileged optional probe may improve diagnostics, but absence or denial must not be interpreted as safe defaults.
+
+Admission consequences:
+- fstatfs remains a coarse filesystem-type discriminator only.
+- statx(STATX_MNT_ID) may bind a diagnostic mountinfo row to an opened directory FD, but cannot establish effective OverlayFS fsync mode on its own.
+- Do not require CAP_SYS_ADMIN or assume statmount/STATMOUNT_BY_FD exists in ordinary deployments. If an implementation optionally uses it, verify the returned mask includes every required field; missing fields or permission/version errors fail closed for any policy that depends on them.
+- If mountinfo is used for diagnostics or a restricted admission profile, implement a fixed upper bound for input bytes, records, line/token lengths and escape decoding; reject malformed, truncated, duplicate/ambiguous or unmatched mount identity rather than guessing.
+- Do not claim that a mountinfo/statmount snapshot proves crash durability. Keep the supported-filesystem policy narrow, and define the guarantee as successful OS-requested synchronization under a documented runtime/filesystem contract; physical power-loss behavior still requires platform/storage-specific evidence.
+- Treat mount replacement, lazy unmount, namespace changes and mount-ID reuse as explicit adversarial test cases. The retained directory FD must remain the object used for all subsequent operations; no path re-resolution is permitted after admission.
+
+**Disposition.** This closes the API capability question, not the filesystem admission policy. A general unprivileged runtime cannot assume authoritative effective mount-option inspection. SNP-ALLOC-070 records the bounded-parser and fail-closed fixtures. PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED. No source/tests/Cargo/runtime/CI changes.
