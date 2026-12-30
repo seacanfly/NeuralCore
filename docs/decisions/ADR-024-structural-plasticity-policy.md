@@ -1403,3 +1403,10 @@ Slot reads must instead open with RDONLY|NOFOLLOW|CLOEXEC and fstat the same des
 The current source has `SnapshotStore: Clone` with a `PathBuf` owner; Clone does not currently share a directory handle. Each `acquire_lock()` opens a new lock-file `File`, takes shared/exclusive `try_lock`, and `SnapshotLock::drop()` explicitly unlocks it. A future shared directory FD must not turn lock-file handles into a shared lock owner.
 
 Stale temporary cleanup is performed only by `save_internal()` and `migrate_to_current()`, after exclusive lock acquisition; `load()` and `open()` do not clean. Both writer paths use `tempfile::Builder::tempfile_in`, then write/sync, publish with Linux path-based `fs::rename`, and sync the parent directory by opening its path. A directory-FD design is acceptable for further evaluation only if it preserves these exact trigger, locking, temporary cleanup, atomic publication and post-publication durability-uncertainty semantics. See SNP-ALLOC-068. This is a proposed parity requirement, not an accepted architecture or authorization to modify source/Cargo.
+
+
+### 34. Filesystem magic is not a durability or lock-policy proof
+
+`fstatfs()` can identify a filesystem type but cannot, by itself, prove effective mount options. Linux OverlayFS documents `fsync=auto`, `strict`, and `volatile`; volatile mounts are not crash durable, and auto does not explicitly sync all copied-up directory/metadata changes. The initial directory-FD candidate must therefore reject OverlayFS unless its effective mode can be authoritatively established and validated.
+
+Linux `flock(2)` semantics also vary on NFS and SMB/CIFS across kernel versions, client options and server behavior. A successful lock syscall is not proof of the Store's required cross-process/cross-host contract. Initial candidate policy should reject NFS, SMB/CIFS, FUSE, OverlayFS and unknown types; ext4/XFS/Btrfs are only candidates pending exact runtime capture and crash-durability tests. This is a proposed conservative policy, not an accepted product compatibility decision. See SNP-ALLOC-069 and audit §113.
