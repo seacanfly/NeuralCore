@@ -2065,8 +2065,19 @@ Cargo.lock already resolves `getrandom 0.4.4` transitively through tempfile 3.27
 - Create relative to retained dirfd with `openat(O_CREAT|O_EXCL|O_NOFOLLOW|O_RDWR|O_CLOEXEC, 0o600)`. Retry only `EEXIST` with fresh entropy, under a finite attempt cap; entropy failure or cap exhaustion fails closed. The exact retry cap and whether 128 bits is the desired policy remain decisions, not established requirements.
 - Keep a bounded RAII temp-path owner containing the shared directory-FD owner, fixed basename bytes/length, and an armed flag. The writable file handle can be closed after successful file sync to mirror current `into_temp_path` timing. On any pre-publish exit, Drop attempts `unlinkat(dirfd, basename)`; provide an explicit close/cleanup method if a caller must observe cleanup errors.
 - On successful renameat, disarm the owner immediately; then directory fsync can report the existing published-but-durability-uncertain outcome without Drop trying to remove the now-published slot. On rename failure, leave it armed so cleanup remains attempted.
-- Preserve 0600 permissions and verify effective mode under supported umasks/filesystems. Do not claim destructor cleanup after SIGKILL/power loss; stale-temp cleanup remains required at next Store open.
+- Preserve 0600 permissions and verify effective mode under supported umasks/filesystems. Do not claim destructor cleanup after SIGKILL/power loss; stale-temp cleanup currently runs only on the next successful exclusive save or migration operation, not during Store open or shared load.
 
 This is a candidate implementation contract, not a decision to change Cargo. It keeps filename storage bounded and removes path-based TempPath, but changes the random-name generator/retry policy; that policy needs an explicit security review and tests for entropy failure, collisions, O_EXCL behavior, early-return cleanup, rename success/failure, Drop, explicit cleanup error, and crash leftovers.
 
 **Disposition.** SNP-ALLOC-065 proposed. No Cargo/source/tests/runtime/CI changes. PV-47 remains OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+
+## §110 — stale-temp cleanup is an exclusive write/migration phase, not Store-open
+
+A complete call-site search of current `src/persistence/store.rs` found exactly two production call sites for `cleanup_stale_temps()`: `migrate_to_current()` and `save()`. Both acquire the exclusive Store lock before cleanup. `load()` acquires a shared lock and does not clean stale temps; `SnapshotStore::open()` canonicalizes/validates the directory and does not clean them either.
+
+Therefore the actual recovery contract is: a temp left by process crash or abrupt termination persists across Store open and load, and is removed on the next successful operation that acquires the exclusive lock and enters save or migration. If the next operation is read-only load, cleanup is deferred. This must be preserved or deliberately changed as a separate policy decision; do not describe it as open-time cleanup.
+
+The dirfd implementation must keep cleanup after exclusive lock acquisition, enumerate through a fresh directory OFD, and never remove another cooperating writer's live temp. Because the exclusive lock serializes cooperating writers, active-temp deletion is prevented for conforming processes; the existing application-controlled/private-directory assumption remains necessary against non-cooperating namespace mutation. Tests must cover open-only, load-only, save, migration, lock-busy, and crash-leftover sequences.
+
+**Disposition.** This corrects §109's timing statement. SNP-ALLOC-066 proposed. No source/tests/Cargo/runtime/CI changes. PV-47 remains OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
