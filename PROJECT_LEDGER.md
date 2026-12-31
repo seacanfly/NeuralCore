@@ -1959,3 +1959,8 @@ Planning audit §136 and SNP-ALLOC-089 now distinguish the exact glibc 2.39 fail
 ## 2027-01-01 — glibc 2.39 historical budget text reconciled
 
 Planning audit §137 explicitly withdraws the stale rpath/realloc/per-link-alloca model and its 16,384-byte heap and 172,032/172,416-byte stack candidates from older §§102–105/130–132 and SNP-ALLOC-052/085. The exact release-tag source model in §§134–136 and SNP-ALLOC-087/088/089 is authoritative: three scratch_buffer owners, distinct grow/grow-preserve behavior, final strdup overlap, then native-result/Rust-Vec overlap after scratch cleanup. ADR-024, canonical fixtures and benchmark spec now carry matching correction notices. This is documentation consistency work only; no runtime allocator/stack evidence or tests were run. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+
+## 2027-01-01 — Linux symlink input boundary / readlink provider scope
+
+Planning audit §138 pins Linux v6.8 symlink()/symlinkat() target handling: getname() enforces PATH_MAX including NUL, so the syscall target-input ceiling is 4,095 bytes with PATH_MAX=4096. This is not a universal bound on readlink results from mounted/imported filesystem providers; do_readlinkat passes the requested buffer to VFS/inode readlink. SNP-ALLOC-090 now separates syscall-created local boundary tests from provider-specific readlink tests. For a 4,095-byte local target, source-derived glibc link scratch growth is 1,024→2,048→4,096→8,192; this is not a measured peak. No runtime tests, allocator recorder or stack probe ran. Documentation-only; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
