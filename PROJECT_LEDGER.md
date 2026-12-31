@@ -1931,3 +1931,10 @@ Planning audit §131 found that Store-open admission had no explicit term for ad
 ## 2027-01-01 PV-47 glibc rpath realloc and kernel path-limit candidate
 
 Planning audit §132 cross-checked glibc 2.39's rpath growth branch with Linux v6.8 PATH_MAX/getname_flags/stat lookup. Under explicit P=4096, caller-input <=P-1 and actual readlink-target <=P-1 premises, a growth-triggering component produces a P-or-longer path and the immediate lstat fails; the only realloc request is 2P. A moving realloc plus the P-byte CString gives a conditional 4P=16,384-byte heap-scratch candidate. The separate stack-buffer candidate is (K+2)P+384=172,416 bytes at K=40. Both figures are source-level candidates only and require exact runtime, allocator, stack and no-truncation proof. SNP-ALLOC-085 captures the controls. No runtime probes/tests/measurements or source changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+
+
+## 2027-01-01 PV-47 Windows UTF-16 path working-set audit
+
+Planning audit §133 checked Rust 1.100.1 Windows canonicalization and metadata conversion. The primary fill helper has a 512-u16 (1,024-byte) stack buffer, then spills to a Vec using allocator-selected `reserve` capacity; its result-conversion closure runs while the scratch buffer remains live. The ERROR_INVALID_FUNCTION fallback uses an NT path plus a fixed MAX_PATH-u16 QueryDosDeviceW buffer with no retry/growth on zero return, and creates additional output storage. The later metadata conversion uses `to_u16s` with a capacity request of `OsStr::len()+1`, and may enter `maybe_verbatim`/fill-buffer work. These source facts establish no numeric maximum; UTF-16 resolved-path ceiling, long-path mode, actual Layout/capacity overlap and stack high-water remain to be measured. SNP-ALLOC-086 added. Documentation only; no Windows runtime tests, allocator/stack probes, source/tests/Cargo/runtime/CI changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
