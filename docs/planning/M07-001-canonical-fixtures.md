@@ -2042,3 +2042,20 @@ Status: proposed; not executed. No source/tests/Cargo/runtime changes. PV-45/PV-
 **Evidence:** capture both exact envelope byte arrays/digests before and after each operation, selected slot/generation, recovery rejection metadata, returned error, and whether a temp path was created. Do not substitute an error-only assertion for byte-preservation checks. The unsupported-version case is deliberately fail-closed rather than treating the future slot as corruption. The equal-generation identical case is deterministic selection, not a new generation.
 
 **Status:** proposed regression matrix; not executed. No source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+
+## SNP-ALLOC-083 — Windows failed-return publication outcome matrix
+
+**Purpose:** Distinguish caller-visible publication certainty from two-slot snapshot recoverability when `MoveFileExW` returns FALSE.
+
+**Cases:**
+1. Existing A active, B target; replacement returns FALSE and B remains byte-for-byte unchanged. Return the classified outcome; A remains unchanged and is selected on next load; retry targets B with generation A+1.
+2. Existing A active, B target; replacement returns FALSE after B contains the exact complete expected higher-generation envelope. Report publication outcome unknown/published-but-unconfirmed rather than ordinary pre-publication failure; next load selects B; retry must not overwrite B as though A were still active.
+3. Mirror both cases with B active and A target.
+4. Target contains neither the prior bytes nor the exact expected envelope, or inspection fails: return explicit unknown outcome; preserve the active source; no automatic retry, cleanup or repair may run before slot inspection.
+5. Initial save: failure with A absent leaves an empty store and permits retry from caller-owned state; failure after exact generation-1 envelope appears makes generation 1 selectable. There is no prior persisted source in this case.
+6. Migration follows the same cases and preserves the selected source slot byte-for-byte.
+
+**Evidence:** record exact pre-call destination bytes/existence, exact expected envelope bytes, post-return destination bytes/existence, source bytes, returned classification, next load's selected slot/generation, and retry target/generation. The existing `windows_movefileex` failpoint is pre-call only and does not satisfy this fixture. TempPath cleanup must be observed, but its removal is not to be conflated with loss of a persistent snapshot slot.
+
+**Status:** proposed; not implemented or executed. No source/tests/Cargo/runtime changes. Planning Gate remains BLOCKED.
