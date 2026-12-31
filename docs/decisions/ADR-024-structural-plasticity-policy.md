@@ -1567,3 +1567,10 @@ No numeric glibc heap or stack budget is accepted from the current source-only a
 For the pinned glibc 2.39 implementation, Store-open admission evidence must cover allocation-failure cleanup as well as successful-path peak ownership. scratch_buffer_grow_preserve leaves a first-growth failure in inline state, but on later realloc failure frees the old heap block and reinitializes the object. scratch_buffer_grow frees an existing heap block before requesting the doubled replacement and resets inline on failure. realpath_stk immediately returns NULL on these failures; the common __realpath epilogue then frees all three scratch objects. A failed final strdup also reaches that epilogue while scratch owners remain live.
 
 SNP-ALLOC-089 defines deterministic failure injection for each owner and growth phase, including mixed states of the other scratch objects, errno, pointer/capacity state, free order and zero outstanding allocations after return. This is a proposed test requirement, not proof that the current runtime has been instrumented. No native allocator fault-injection or runtime test has run. ADR-024 remains PROPOSED / NOT ACCEPTED; PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
+
+
+
+
+## §54 — Reconciliation of historical glibc 2.39 budget text
+
+ADR-024 §27 and the earlier SNP-ALLOC-052 wording must be interpreted using the exact glibc 2.39 release-tag correction in planning-audit §§134–137. The former rpath malloc/realloc plus per-symlink alloca model and its 16,384-byte heap / 172,032-or-172,416-byte stack candidates are withdrawn for the pinned release. The authoritative implementation uses three scratch_buffer owners with 1,024-byte inline arrays, rname/extra grow-preserve, link grow/free-before-malloc, and final strdup before scratch cleanup. The later Rust Vec copy overlaps the native result after scratch cleanup. SNP-ALLOC-087/088/089 are the controlling source and test protocols. No numeric Linux GNU glibc 2.39 budget is accepted until exact-build allocator and stack evidence is produced. Documentation-only; ADR-024 remains PROPOSED / NOT ACCEPTED; PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
