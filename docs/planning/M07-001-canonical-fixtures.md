@@ -1973,3 +1973,16 @@ Status: proposed; not executed. No source/tests/Cargo/runtime changes. PV-45/PV-
 - The fixture passes only when the replacement implementation's public durability label is no stronger than its documented and tested guarantee. A handle-relative rename is not automatically equivalent to the current MoveFileExW confirmation.
 
 Status: proposed; not executed. No source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+
+### SNP-ALLOC-079 clarification — supported volume topology
+
+The production-path fixture is specifically same-directory and same-volume: the temporary file is created under the Store directory, its contents are sync_all()'d, and the destination slot is also under that directory. The current MoveFileExW flags omit MOVEFILE_COPY_ALLOWED; a cross-volume destination requires that flag according to Microsoft documentation. Therefore:
+- Verify the normal temp and destination resolve to the same volume and directory.
+- Verify the publisher never enables MOVEFILE_COPY_ALLOWED and never silently falls back to copy/delete.
+- Use a cross-volume destination only as a negative control: it must fail without publishing a copied destination.
+- Retain both documented MOVEFILE_WRITE_THROUGH statements: wait until the file is moved on disk; explicit flush-before-return guarantee for copy/delete moves. Do not incorrectly reduce the first statement to copy/delete only or inflate either into a universal power-loss guarantee.
+- Record temp-file sync_all() as a pre-publication content flush; do not call it a directory-entry flush.
+- Do not propose FlushFileBuffers on an ordinary directory handle as an established replacement for Linux directory sync_all(); the reviewed Microsoft documentation describes file-handle flushing and privileged volume-wide flushing, not a general unprivileged directory flush contract.
+
+Status: clarification to SNP-ALLOC-079; proposed; not executed. No source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
