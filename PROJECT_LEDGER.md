@@ -1964,3 +1964,8 @@ Planning audit §137 explicitly withdraws the stale rpath/realloc/per-link-alloc
 ## 2027-01-01 — Linux symlink input boundary / readlink provider scope
 
 Planning audit §138 pins Linux v6.8 symlink()/symlinkat() target handling: getname() enforces PATH_MAX including NUL, so the syscall target-input ceiling is 4,095 bytes with PATH_MAX=4096. This is not a universal bound on readlink results from mounted/imported filesystem providers; do_readlinkat passes the requested buffer to VFS/inode readlink. SNP-ALLOC-090 now separates syscall-created local boundary tests from provider-specific readlink tests. For a 4,095-byte local target, source-derived glibc link scratch growth is 1,024→2,048→4,096→8,192; this is not a measured peak. No runtime tests, allocator recorder or stack probe ran. Documentation-only; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+
+## 2027-01-01 — Linux readlink exact-fit/truncation semantics
+
+Planning audit §139 adds the Linux v6.8 default VFS behavior: readlink_copy returns min(actual target length, buflen), with no NUL terminator. A return equal to buflen is ambiguous between exact fit and truncation, explaining glibc 2.39's grow/retry on n >= capacity-1. Custom inode readlink implementations require separate provider tests. SNP-ALLOC-090 now includes exact-fit and one-byte-over boundaries, recording actual target length independently from syscall return. Source-only; no runtime tests. Planning Gate remains BLOCKED.
