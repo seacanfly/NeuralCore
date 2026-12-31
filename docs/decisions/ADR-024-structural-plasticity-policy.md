@@ -1558,3 +1558,12 @@ The subsequent metadata call converts the retained PathBuf through Windows `with
 The exact annotated glibc-2.39 release tag (target commit ef321e23c20eebc6d6fb4044425c00e6df27b05f) uses three scratch_buffer instances (rname, extra, link), each with 1,024-byte inline stack storage. rname and extra grow-preserve (doubling; later growth via realloc); link growth frees the previous heap allocation before allocating double capacity. readlink retries when n >= bufsize-1 rather than consuming the first full-buffer result. Successful realpath(path,NULL) makes a final strdup while rname scratch remains live, then releases all scratch buffers before returning. Rust's output Vec copy overlaps the returned native result. This source model invalidates the former per-link __alloca(PATH_MAX) model, K+2 PATH_MAX stack candidate and 16,384-byte heap candidate; all are withdrawn. No runtime allocator or stack measurement has run.
 
 No numeric glibc heap or stack budget is accepted from the current source-only analysis. PV-47/PV-50 remain OPEN until exact-build allocator lifetime and stack-high-water evidence is produced. See planning-audit §134 and canonical fixture SNP-ALLOC-087. Documentation-only; no implementation authorized.
+
+
+
+
+## §53 — Native canonicalization allocation-failure cleanup evidence
+
+For the pinned glibc 2.39 implementation, Store-open admission evidence must cover allocation-failure cleanup as well as successful-path peak ownership. scratch_buffer_grow_preserve leaves a first-growth failure in inline state, but on later realloc failure frees the old heap block and reinitializes the object. scratch_buffer_grow frees an existing heap block before requesting the doubled replacement and resets inline on failure. realpath_stk immediately returns NULL on these failures; the common __realpath epilogue then frees all three scratch objects. A failed final strdup also reaches that epilogue while scratch owners remain live.
+
+SNP-ALLOC-089 defines deterministic failure injection for each owner and growth phase, including mixed states of the other scratch objects, errno, pointer/capacity state, free order and zero outstanding allocations after return. This is a proposed test requirement, not proof that the current runtime has been instrumented. No native allocator fault-injection or runtime test has run. ADR-024 remains PROPOSED / NOT ACCEPTED; PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
