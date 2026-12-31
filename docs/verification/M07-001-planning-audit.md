@@ -2402,3 +2402,17 @@ Each scratch_buffer starts with a 1,024-byte inline array. Thus the explicit inl
 **Supersession:** this section supersedes contradictory glibc 2.39 claims in §§102–104 and §132, including the 16,384-byte heap candidate, 172,032/172,416-byte stack candidates, no-final-duplicate claim, and no-growable-link-buffer claim. Linux PATH_MAX and Rust CString facts remain independent facts but do not validate the withdrawn glibc allocation model.
 
 **Required evidence:** pin built libc identity and distro patches; instrument malloc/realloc/free for rname, extra, link and final strdup; record requested sizes, actual capacities, free order and simultaneous owners; measure stack high-water/disassembly; test readlink returns at 1022/1023/1024 and each doubling boundary, allocation failures, filesystem symlink-target limit/+1, and K traversal boundary. No runtime tests, allocator recorder or stack probe were run. PV-45/PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
+
+
+## §135. glibc 2.39 scratch-buffer lifetime overlap and readlink boundary clarification — 2027-01-01
+
+The source ordering in §134 gives a more precise recorder target, without yet giving a numeric peak:
+
+1. **Canonicalization active:** rname, extra, and link scratch objects all exist. Any heap-backed storage retained by each object is live concurrently until __realpath cleanup. rname and extra can each retain their latest doubled heap capacity; link can retain its latest capacity after its own free-before-malloc growth.
+2. **Native result creation:** strdup(rname) runs before realpath_stk returns, so the final native result allocation overlaps every currently heap-backed scratch buffer. This is a critical simultaneous-live set and must be measured as such; summing only the largest individual buffer is insufficient.
+3. **After __realpath cleanup:** link, extra, and rname heap buffers are freed before the C call returns. The native strdup result remains live while Rust copies it into the returned Vec. The Rust Vec and native result therefore overlap, but the three scratch heap buffers do not overlap this later copy phase.
+4. **Stack:** the three inline 1,024-byte arrays belong to the realpath_bufs object in the __realpath call chain. The 3,072-byte explicit inline payload is not the total stack high-water; include object alignment, other frames, compiler spills, libc wrapper and Rust frames in measurement.
+
+For a 1,024-byte initial link buffer, the first readlink request is 1,023 bytes. A return of 1,022 is below the requested capacity and is consumed; a return of 1,023 triggers growth and retry. The test must distinguish the first syscall return from the eventual successful retry, and record the actual retry size after each doubling. The 1,024 case is not a separate success threshold for the first call because the first call's count argument is 1,023. Exercise exact boundaries and injected allocation failures; do not assume a filesystem can create a target of every requested length.
+
+**Budget consequence:** the source-derived heap expression must include the concurrent requested capacities of all live scratch owners plus final strdup at result-creation time, and separately the native-result/Rust-Vec overlap after scratch cleanup. Actual allocator usable sizes are diagnostic; the budget must state whether it charges requested Layout sizes, allocator usable sizes, or both. No bound can be accepted until runtime instrumentation confirms the implementation and platform configuration.
