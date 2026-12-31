@@ -1362,3 +1362,10 @@ Planning audit §§130–131 corrected the pinned glibc 2.39 model. The earlier 
 ## 2027-01-01 — PV-47 glibc rpath growth and kernel PATH_MAX source derivation
 
 Planning audit §132 derives a conditional x86_64 Linux GNU glibc 2.39 rpath bound. With P=4096, caller input <=P-1, and every actual readlink target <=P-1, the only rpath growth request is 2P=8192; the immediately following lstat path is rejected by the kernel's PATH_MAX-including-NUL rule, so no second realloc occurs. A moving realloc may overlap old P and new 2P; plus a P-byte Rust CString gives a 4P=16,384-byte heap-scratch candidate. The separate alloca/adapter stack candidate is (K+2)P+384=172,416 bytes for K=40. These are source-derived candidates only; allocator behavior, stack high-water, libc/kernel identity and no-truncation evidence remain unexecuted. SNP-ALLOC-085 added and benchmark spec synchronized. No source/tests/Cargo/runtime/CI changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+
+
+
+## 2027-01-01 — Windows canonicalization and metadata path budget audit
+
+Rust 1.100.1 Windows source audit added as planning-audit §133, ADR-024 §51 and SNP-ALLOC-086. The primary `fill_utf16_buf` starts with 512 u16 on stack and spills to allocator-sized Vec storage; result conversion overlaps that scratch. The ERROR_INVALID_FUNCTION fallback uses a fixed MAX_PATH-u16 QueryDosDevice buffer without growth/retry and builds further output storage. Subsequent metadata conversion uses `to_u16s` with an `OsStr::len()+1` capacity request and may enter long-path normalization. No numeric Windows bound is inferred. Next evidence required: pin supported UTF-16 resolved-path ceiling and long-path mode; execute primary and forced fallback branches; capture every requested Layout/actual capacity and simultaneous lifetime; measure stack high-water; prove preflight exact-limit/+1 before canonicalize and metadata. Documentation-only; no runtime tests, allocator/stack probes or source changes. PV-45/PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
