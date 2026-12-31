@@ -2003,3 +2003,23 @@ Required cases, independently for save and migration:
 The Linux source already contains a distinct ReplaceFailure::AfterPublish path and CommitDurabilityUncertain mapping. The Windows source currently maps MoveFileExW false to BeforePublish; its existing windows_movefileex failpoint occurs before the API call and is not evidence about real API failure semantics. No implementation or platform test was added by this planning fixture.
 
 Status: proposed; not executed. No source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+
+### SNP-ALLOC-081 — Under-lock recovery for ambiguous publication outcomes
+
+Purpose: prevent a Windows API failure from being misreported as a known pre-publication failure, while retaining the two-slot source generation. Proposed; not executed.
+
+Fixture setup records exact pre-call bytes (or missing state) for both slots, the expected encoded target envelope and digest, source slot/generation, and temporary file identity/bytes. Hold the Store's exclusive lock throughout API call and outcome inspection.
+
+Cases for save, save_with_plasticity and migration:
+1. **Destination equals exact new envelope:** simulate or induce a failed publication API result with the complete expected envelope observable at the destination. Require a published-but-durability-unconfirmed error carrying generation/slot; no successful CommitReport.
+2. **Destination unchanged and temp exact:** induce a genuine API failure that leaves destination byte-identical (or missing for initial save) and staged temp intact. Only after exact verification may the result be classified as pre-publication.
+3. **Unexpected destination or lost staged source:** require explicit unknown-publication outcome; do not retry, repair the target, delete temp evidence, or clean stale temps before inspection is recorded.
+4. **Inspection itself fails:** classify outcome as unknown; preserve source slot and original OS error plus inspection error context.
+5. **Recovery selection:** after classification, run the normal two-slot selector. Verify highest valid generation selection, invalid-target fallback to the untouched source, conflicting equal-generation rejection, and unsupported-version fail-closed behavior.
+6. **Initial save:** slot A begins missing. Verify exact new envelope selects generation 1; unchanged missing destination with staged temp intact is pre-publication; ambiguous state never yields a successful report.
+7. **Retry discipline:** no automatic retry inside the failing operation. A subsequent explicit caller retry must reacquire the lock and re-inspect both slots before choosing the next generation/target. Migration stale-temp cleanup must not run before ambiguous-outcome inspection.
+
+Evidence must include OS/build, filesystem, exact MoveFileExW flags and GetLastError, both slot bytes/digests, source/temp/destination file identities, temp existence/content, selected generation/slot and returned error/report. A pre-call failpoint alone is insufficient.
+
+Status: proposed; not executed. No source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
