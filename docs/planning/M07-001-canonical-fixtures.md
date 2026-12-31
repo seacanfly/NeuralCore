@@ -1986,3 +1986,20 @@ The production-path fixture is specifically same-directory and same-volume: the 
 - Do not propose FlushFileBuffers on an ordinary directory handle as an established replacement for Linux directory sync_all(); the reviewed Microsoft documentation describes file-handle flushing and privileged volume-wide flushing, not a general unprivileged directory flush contract.
 
 Status: clarification to SNP-ALLOC-079; proposed; not executed. No source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+
+### SNP-ALLOC-080 — Save/migration publication failure outcome and report parity
+
+Purpose: pin the observable state and error/report contract at the platform publication boundary. This fixture is proposed and has not been executed.
+
+Required cases, independently for save and migration:
+
+1. **Before publication:** fail before the rename API is invoked. Assert the prior active slot remains byte-identical and selected; the inactive slot is not replaced; no CommitReport or MigrationCommitReport is returned.
+2. **Known publication, durability confirmation failure:** on Linux, inject failure after fs::rename() and before/during parent-directory sync_all(). Assert the target slot contains the complete new generation, the prior slot remains byte-identical, load() selects the new generation, and the returned error explicitly carries generation/slot as durability-uncertain. Do not call this rollback.
+3. **Windows API returns failure:** invoke MoveFileExW and force genuine OS-level failure cases (not only the existing pre-call failpoints). Record BOOL result, GetLastError, source and destination file identities, exact bytes in both slots, and temp-file state after return. Assert BeforePublish only for cases where no publication is established by contract and test. If a failed return can leave publication outcome ambiguous, require an explicit unknown-outcome error and recovery inspection; do not map it to a known pre-publication I/O failure.
+4. **Successful publication:** assert CommitReport / MigrationCommitReport is emitted only after replace_slot() returns success, with the platform-specific DurabilityConfirmation. The report does not claim a stronger crash/power-loss guarantee than that platform contract establishes.
+5. **Recovery and retry:** after every injected outcome, reopen/load the Store, verify the selected generation and both slot contents, then prove a subsequent save/migration can proceed without overwriting the only known-good generation.
+
+The Linux source already contains a distinct ReplaceFailure::AfterPublish path and CommitDurabilityUncertain mapping. The Windows source currently maps MoveFileExW false to BeforePublish; its existing windows_movefileex failpoint occurs before the API call and is not evidence about real API failure semantics. No implementation or platform test was added by this planning fixture.
+
+Status: proposed; not executed. No source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
