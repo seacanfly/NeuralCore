@@ -442,3 +442,6 @@ SNP-ALLOC-085 refines the Linux GNU candidate only under explicit x86_64 glibc 2
 
 
 **SNP-ALLOC-090 addendum — syscall result interpretation.** Record actual target byte length separately from readlink return value. Under Linux v6.8 default VFS readlink_copy(), the return is min(actual length, buflen), without a NUL terminator. A return equal to buflen is ambiguous between exact fit and truncation, which is why glibc retries when n >= capacity-1. Include exact-fit and one-byte-over cases for every buffer capacity, and separately characterize custom inode readlink implementations. Do not label a full-buffer return as definite truncation. PROPOSED / NOT EXECUTED.
+
+
+**Historical correction notice — SNP-ALLOC-085 candidate figures.** The earlier SNP-ALLOC-085 Linux GNU conditional 16,384-byte heap-scratch and 172,416-byte stack candidates are explicitly withdrawn for the pinned upstream glibc 2.39 model. They depend on the superseded rpath/realloc/per-link-alloca assumptions and must not be treated as current benchmark targets or accepted bounds. Planning audit §§134–139 and SNP-ALLOC-087/088/089 define the corrected glibc source/lifetime/failure model; SNP-ALLOC-090 defines Linux readlink boundary/provider semantics. Keep any remaining SNP-ALLOC-085 text as historical context only. PROPOSED / NOT EXECUTED.
