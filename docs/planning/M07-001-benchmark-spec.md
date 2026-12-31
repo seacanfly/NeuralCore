@@ -417,3 +417,8 @@ Required controls include deterministic insertion/removal histories at budget-fe
 
 
 SNP-ALLOC-085 refines the Linux GNU candidate only under explicit x86_64 glibc 2.39/Linux v6.8 premises: P=PATH_MAX=4096, caller input <=P-1, and every actual readlink target <=P-1 without truncation. The glibc rpath growth request is then at most 2P because the immediate lstat after a growth-triggering append is rejected by the kernel path-length limit; no second realloc occurs. A moving realloc may overlap P+2P, plus a P-byte CString, for a 4P=16,384-byte heap-scratch candidate. The separate explicit stack-buffer candidate is (K+2)P+384=172,416 bytes at K=40. Neither is an accepted budget: exact runtime/allocator and stack evidence plus no-truncation tests remain required.
+
+
+
+
+**SNP-ALLOC-086 — Windows UTF-16 path working-set benchmark/recorder protocol.** Pin Rust 1.100.1, Windows target/toolchain, supported long-path policy and resolved UTF-16 ceiling. Measure the DOS canonical path and forced `ERROR_INVALID_FUNCTION` fallback separately, then measure metadata conversion of the actual returned PathBuf. Report every requested Layout and actual capacity for `fill_utf16_buf` spill storage, `OsString::from_wide`, fallback output construction and metadata `to_u16s`; record the 512-u16 and MAX_PATH stack arrays plus stack high-water/call-frame overhead separately. Preserve the overlap where the fill scratch remains live during result conversion, and charge the retained PathBuf once. Exercise each growth retry, fallback QueryDosDeviceW zero-return/limit behavior, long/verbatim and Unicode paths, and exact-limit/+1 pre-admission. No numeric Windows bound is accepted from source buffer constants alone. PROPOSED / NOT EXECUTED.
