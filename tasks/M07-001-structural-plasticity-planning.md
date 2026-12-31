@@ -1376,3 +1376,10 @@ Rust 1.100.1 Windows source audit added as planning-audit §133, ADR-024 §51 an
 The exact annotated glibc-2.39 release tag (target commit ef321e23c20eebc6d6fb4044425c00e6df27b05f) uses three scratch_buffer instances (rname, extra, link), each with 1,024-byte inline stack storage. rname and extra grow-preserve (doubling; later growth via realloc); link growth frees the previous heap allocation before allocating double capacity. readlink retries when n >= bufsize-1 rather than consuming the first full-buffer result. Successful realpath(path,NULL) makes a final strdup while rname scratch remains live, then releases all scratch buffers before returning. Rust's output Vec copy overlaps the returned native result. This source model invalidates the former per-link __alloca(PATH_MAX) model, K+2 PATH_MAX stack candidate and 16,384-byte heap candidate; all are withdrawn. No runtime allocator or stack measurement has run.
 
 See planning-audit §134, ADR-024 §52, canonical fixture SNP-ALLOC-087 and benchmark protocol SNP-ALLOC-087. Runtime allocator/stack evidence remains missing; no implementation or runtime changes authorized.
+
+
+
+
+## 2027-01-01 — glibc 2.39 allocation-failure cleanup audit
+
+Planning audit §136 checked scratch_buffer_grow and scratch_buffer_grow_preserve at the exact release-tag commit. First grow-preserve malloc failure leaves inline storage; later realloc failure frees the old heap allocation and resets inline; link growth frees old storage before allocating the doubled replacement and resets inline on failure. Final strdup failure returns through the common cleanup epilogue. SNP-ALLOC-089 now requires deterministic fault injection at each transition, mixed states of the other owners, exact free order/errno and zero outstanding allocations. Source-derived test design only; no runtime fault injection, tests or measurements. No Rust source/tests/Cargo/runtime/CI changes; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
