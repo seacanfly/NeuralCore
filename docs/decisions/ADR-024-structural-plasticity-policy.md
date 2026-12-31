@@ -1504,3 +1504,17 @@ The Windows implementation currently maps a false MoveFileExW return to ReplaceF
 SNP-ALLOC-080 requires genuine Windows API-failure tests, exact OS error capture, post-call inspection of both slots and temporary/source identities, and separate assertions for pre-publication, post-publication, and unknown outcomes. If the API cannot prove that a failed call left the destination untouched, the public result must not assert BeforePublish. Apply the same classification to save and migration. Success-report durability labels remain platform-scoped, not interchangeable guarantees.
 
 Proposed only. ADR-024 remains NOT ACCEPTED; no implementation behavior is authorized by this audit.
+
+
+### 47. Ambiguous publication recovery must precede cleanup and retry
+
+The Store's two-slot selector already chooses the highest valid generation, rejects conflicting equal-generation bytes and unsupported versions, and preserves the active source slot because writes target the inactive slot. However, save_internal() and migrate_to_current() currently call cleanup_stale_temps() before inspect_slots(); the staged TempPath is also removed by Drop when the call returns. Therefore an ambiguous Windows MoveFileExW failure must be inspected while the exclusive lock remains held, before TempPath Drop, stale cleanup, or retry.
+
+The proposed under-lock classification compares exact staged bytes and exact pre-call destination state:
+- Exact new envelope in destination: publication is observed, but the failed API call did not provide successful durability confirmation; report published-but-unconfirmed, not success.
+- Destination unchanged/missing as before and exact staged envelope remains at the temp path: verified pre-publication failure.
+- Any other state or failed inspection: explicit unknown-publication outcome with generation, slot and original OS error. Preserve the source slot and prohibit automatic retry/repair/cleanup until recovery is resolved.
+
+Recovery must use the normal two-slot selector after the outcome inspection. For existing stores, preserve the source generation. For first-ever save, no previous valid generation exists; report no valid snapshot if slot A is not a complete valid generation, and let the caller retry from its in-memory state. Apply the same policy to save, save_with_plasticity and migration.
+
+Proposed only; ADR-024 remains NOT ACCEPTED. No implementation behavior is authorized by this audit.
