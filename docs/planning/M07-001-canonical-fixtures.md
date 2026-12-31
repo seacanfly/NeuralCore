@@ -2059,3 +2059,23 @@ Status: proposed; not executed. No source/tests/Cargo/runtime changes. PV-45/PV-
 **Evidence:** record exact pre-call destination bytes/existence, exact expected envelope bytes, post-return destination bytes/existence, source bytes, returned classification, next load's selected slot/generation, and retry target/generation. The existing `windows_movefileex` failpoint is pre-call only and does not satisfy this fixture. TempPath cleanup must be observed, but its removal is not to be conflated with loss of a persistent snapshot slot.
 
 **Status:** proposed; not implemented or executed. No source/tests/Cargo/runtime changes. Planning Gate remains BLOCKED.
+
+
+## SNP-ALLOC-084 — Windows replacement adapter seam and test-evidence separation
+
+**Purpose:** Prove that the Windows publication failure classifier handles both unchanged and changed destination states, while clearly separating deterministic adapter tests from genuine OS/API integration evidence.
+
+**Source baseline:** In current src/persistence/store.rs, windows_movefileex and replace_operation failpoints run before MoveFileExW. The existing child-process test therefore covers only pre-call failure. No injectable replacement adapter was found in this file; the native call is direct and FALSE maps to BeforePublish.
+
+**Required adapter cases:**
+1. Adapter returns an error and leaves the target byte-for-byte unchanged.
+2. Adapter writes the exact expected complete envelope to the target, then returns an error.
+3. Adapter leaves a target state that matches neither the exact pre-call destination nor the expected envelope.
+4. Post-call destination inspection itself fails.
+5. Verify that the production adapter makes one native call only and captures the native error immediately; the test seam must not add a second publication attempt.
+
+**Required integration coverage:** On Windows, separately exercise genuine MoveFileExW failures that can be induced safely and deterministically, record the actual OS error, and inspect both persistent slots after the call. Do not describe adapter simulation as proof of native API behavior. Where a post-replacement FALSE return cannot be induced by the OS test environment, retain that case as adapter-only classification coverage and explicitly report the limitation.
+
+**Cross-product assertions:** Combine the adapter cases with active A/target B and active B/target A, normal save and migration, and first-ever save. Capture exact source bytes, pre-call destination bytes/existence, expected envelope bytes, post-call destination bytes/existence, result classification, next load selection, and retry target/generation. Assert the source slot remains byte-for-byte unchanged. Assert no automatic retry, repair, TempPath cleanup, or stale-temp cleanup precedes ambiguous-state inspection.
+
+**Evidence rule:** A pre-call failpoint pass is not a replacement-adapter pass. An adapter pass is not a genuine Windows API integration pass. Both must be reported separately. **Status:** proposed; not implemented or executed. Planning Gate remains BLOCKED.
