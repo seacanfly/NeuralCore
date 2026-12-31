@@ -2023,3 +2023,22 @@ Cases for save, save_with_plasticity and migration:
 Evidence must include OS/build, filesystem, exact MoveFileExW flags and GetLastError, both slot bytes/digests, source/temp/destination file identities, temp existence/content, selected generation/slot and returned error/report. A pre-call failpoint alone is insufficient.
 
 Status: proposed; not executed. No source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+
+## SNP-ALLOC-082 — Two-slot generation selector and fail-closed boundary matrix
+
+**Purpose:** Pin the current two-slot recovery contract and the missing regression cases identified in audit §127. This fixture is planning-only and does not claim that M07 implements or changes SnapshotStore.
+
+**Required cases:**
+1. Active A / newer generation: B is the only write target; preserve A until B is fully published and validated. Mirror with active B / newer generation and target A.
+2. Invalid inactive slot: select the valid source, report the rejected slot/reason, and permit a subsequent write only to the invalid inactive slot.
+3. Equal generation + identical envelope bytes: select A deterministically and do not increment or rewrite during load.
+4. Equal generation + different envelope bytes: return `ConflictingGeneration`; preserve both byte sequences and do not create a temp or mutate either slot.
+5. Unsupported format or schema in either slot, paired with a valid peer: return the matching unsupported-version error; preserve both slots and do not fall back or overwrite.
+6. Both missing: load returns empty and first save creates generation 1 in A. No valid plus at least one corrupt/non-missing slot: return `NoValidSnapshot`, not an implicit fresh-store initialization.
+7. Generation `u64::MAX` in the selected source: save and migration return `GenerationExhausted` before temp creation/replacement; assert exact preservation of both source slots. Include active A and active B orientations where constructible.
+8. After a successful write to the inactive slot, next load selects the new higher generation; the next write may target the former source slot only after the new slot has been selected as active.
+
+**Evidence:** capture both exact envelope byte arrays/digests before and after each operation, selected slot/generation, recovery rejection metadata, returned error, and whether a temp path was created. Do not substitute an error-only assertion for byte-preservation checks. The unsupported-version case is deliberately fail-closed rather than treating the future slot as corruption. The equal-generation identical case is deterministic selection, not a new generation.
+
+**Status:** proposed regression matrix; not executed. No source/tests/Cargo/runtime changes. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
