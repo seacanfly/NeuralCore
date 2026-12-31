@@ -1945,3 +1945,10 @@ Planning audit §133 checked Rust 1.100.1 Windows canonicalization and metadata 
 The exact annotated glibc-2.39 release tag (target commit ef321e23c20eebc6d6fb4044425c00e6df27b05f) uses three scratch_buffer instances (rname, extra, link), each with 1,024-byte inline stack storage. rname and extra grow-preserve (doubling; later growth via realloc); link growth frees the previous heap allocation before allocating double capacity. readlink retries when n >= bufsize-1 rather than consuming the first full-buffer result. Successful realpath(path,NULL) makes a final strdup while rname scratch remains live, then releases all scratch buffers before returning. Rust's output Vec copy overlaps the returned native result. This source model invalidates the former per-link __alloca(PATH_MAX) model, K+2 PATH_MAX stack candidate and 16,384-byte heap candidate; all are withdrawn. No runtime allocator or stack measurement has run.
 
 Audit §134 / ADR-024 §52 / SNP-ALLOC-087 carry the corrected source model and unexecuted measurement protocol. No runtime tests or measurements; PV-45/PV-47/PV-50 OPEN; Planning Gate BLOCKED.
+
+
+
+
+## 2027-01-01 PV-47 glibc scratch allocation-failure cleanup
+
+Planning audit §136 and SNP-ALLOC-089 now distinguish the exact glibc 2.39 failure transitions: initial grow-preserve malloc failure leaves inline state; later realloc failure frees the old block and resets inline; link growth frees old storage before malloc and resets inline on failure; final strdup failure reaches the shared scratch cleanup epilogue. The future recorder must inject every failure with mixed live-owner states and prove free order, errno and zero outstanding allocations. This is source-derived test design only; no allocator fault injection or runtime tests ran. Documentation-only; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
