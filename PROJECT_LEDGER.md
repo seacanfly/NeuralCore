@@ -1952,3 +1952,10 @@ Audit §134 / ADR-024 §52 / SNP-ALLOC-087 carry the corrected source model and 
 ## 2027-01-01 PV-47 glibc scratch allocation-failure cleanup
 
 Planning audit §136 and SNP-ALLOC-089 now distinguish the exact glibc 2.39 failure transitions: initial grow-preserve malloc failure leaves inline state; later realloc failure frees the old block and resets inline; link growth frees old storage before malloc and resets inline on failure; final strdup failure reaches the shared scratch cleanup epilogue. The future recorder must inject every failure with mixed live-owner states and prove free order, errno and zero outstanding allocations. This is source-derived test design only; no allocator fault injection or runtime tests ran. Documentation-only; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+
+
+
+## 2027-01-01 — glibc 2.39 historical budget text reconciled
+
+Planning audit §137 explicitly withdraws the stale rpath/realloc/per-link-alloca model and its 16,384-byte heap and 172,032/172,416-byte stack candidates from older §§102–105/130–132 and SNP-ALLOC-052/085. The exact release-tag source model in §§134–136 and SNP-ALLOC-087/088/089 is authoritative: three scratch_buffer owners, distinct grow/grow-preserve behavior, final strdup overlap, then native-result/Rust-Vec overlap after scratch cleanup. ADR-024, canonical fixtures and benchmark spec now carry matching correction notices. This is documentation consistency work only; no runtime allocator/stack evidence or tests were run. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
