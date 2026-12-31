@@ -1484,3 +1484,12 @@ The current Windows publisher uses MoveFileExW(MOVEFILE_REPLACE_EXISTING | MOVEF
 A proposed SetFileInformationByHandle + FILE_RENAME_INFO.RootDirectory path can provide a relative destination and replacement request, but its documented contract does not expose a MOVEFILE_WRITE_THROUGH equivalent. It must not inherit WindowsMoveFileExWriteThrough as its confirmation solely because the rename succeeded. Before adoption, specify the supported flush sequence, the exact meaning of successful confirmation, and the post-publication failure classification. Keep API-return confirmation, process-crash consistency, OS-crash consistency, and physical power-loss durability as separate claims.
 
 SNP-ALLOC-079 defines the API/filesystem/fault/recovery evidence matrix. Proposed only; ADR-024 remains NOT ACCEPTED.
+
+
+### 45. Windows publication is a same-directory/same-volume rename, not a cross-volume copy fallback
+
+The current save path creates its temporary file inside the Store directory, flushes its contents with sync_all(), closes it through into_temp_path(), and chooses the destination slot inside that same directory. The Windows publisher passes MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH but omits MOVEFILE_COPY_ALLOWED. Microsoft documents that a destination on another drive requires MOVEFILE_COPY_ALLOWED. Therefore cross-volume copy/delete is not part of the current Store publication contract; a cross-volume condition must fail rather than silently introduce copy semantics.
+
+Preserve both parts of Microsoft's MOVEFILE_WRITE_THROUGH wording: the function waits until the file is actually moved on disk, and the explicit flush guarantee applies to a move performed as copy-and-delete. Do not misstate the first as applying only to copy/delete, and do not infer a universal power-loss guarantee from either phrase. The temp-file sync_all() is a pre-publication content flush, not a separate namespace/directory flush. Microsoft's FlushFileBuffers documentation describes flushing a file handle and volume-wide flushing through a privileged volume handle; the reviewed docs do not establish an equivalent unprivileged directory-handle flush protocol.
+
+SNP-ALLOC-079 must test the supported same-directory/same-volume path and use cross-volume as a negative control only. A future handle-relative rename must state its own documented persistence contract and tested crash behavior; it must not inherit the current confirmation label by analogy. Proposed only; ADR-024 remains NOT ACCEPTED.
