@@ -2333,3 +2333,18 @@ A future implementation/test design needs a narrow seam around the replacement o
 Required test evidence extends SNP-ALLOC-083: both active-slot orientations; existing save and migration; initial save; exact source and destination bytes/existence before and after; exact expected envelope; selected slot/generation on subsequent load; retry target/generation; and proof that ambiguous states do not trigger automatic retry, stale cleanup, or repair. The test must distinguish a real Windows API call failure from a simulated adapter result; adapter coverage proves classification logic, while a separate real-OS integration test is needed for actual Windows API behavior. No Windows runtime experiment was performed in this audit.
 
 This is source/test-inventory analysis only. No Rust source, tests, Cargo, runtime or CI files were changed. PV-45/PV-47/PV-50 remain OPEN; ADR-024 remains PROPOSED / NOT ACCEPTED; SP-001..SP-144 remain PROVISIONAL / NOT FROZEN; Planning Gate remains BLOCKED.
+
+
+## §131. Store-open admission must include native resolver stack usage — 2027-01-01
+
+The corrected glibc 2.39 model in §130 exposes a second accounting omission: the Store-open formula currently includes heap Layout peaks but has no explicit term for the resolver's additional stack usage. The glibc per-symlink `__alloca(path_max)` buffers and reusable `extra_buf` are stack allocations, not native allocator requests; the Rust 384-byte `run_path_with_cstr` workspace and Windows 512-u16/fallback buffers are also stack-resident. A malloc/GlobalAlloc recorder cannot establish their peak. Counting them inside `store_open_path_scratch_bytes` would mix unlike accounting domains and make the heap proof opaque.
+
+ADR-024 §27 and SNP-ALLOC-051/052/053 now separate:
+- `store_open_path_scratch_bytes`: simultaneous Rust/native heap requested Layouts during canonicalization, excluding retained canonical PathBuf backing;
+- `store_open_path_stack_bytes`: additional live stack usage of the canonicalization call chain, including adapter and native resolver frames/buffers;
+- `store_open_metadata_path_scratch_bytes`: heap path-conversion Layouts during the subsequent metadata call;
+- `store_open_metadata_path_stack_bytes`: additional stack usage during that metadata path-conversion call.
+
+The phase formula is now `store_handle_live_charge + max(store_open_path_scratch_bytes + store_open_path_stack_bytes, store_open_metadata_path_scratch_bytes + store_open_metadata_path_stack_bytes) + 65,536 B`. The retained canonical PathBuf/Store owner remains common to both phases and is charged once; canonicalization and metadata scratch/stack peaks are sequential alternatives. Stack high-water must be measured or conservatively derived from the pinned compiler/runtime and pre-admitted before invoking the path operation. The 172,032-byte glibc alloca candidate from §130 is not an accepted bound and excludes call-frame/compiler overhead.
+
+This is a documentation/accounting correction only. No runtime stack probe, allocator recorder, tests, benchmarks or measurements were run. SNP-ALLOC-051/052/053 remain PROPOSED / NOT EXECUTED; PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
