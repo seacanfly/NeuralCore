@@ -1969,3 +1969,7 @@ Planning audit §138 pins Linux v6.8 symlink()/symlinkat() target handling: getn
 ## 2027-01-01 — Linux readlink exact-fit/truncation semantics
 
 Planning audit §139 adds the Linux v6.8 default VFS behavior: readlink_copy returns min(actual target length, buflen), with no NUL terminator. A return equal to buflen is ambiguous between exact fit and truncation, explaining glibc 2.39's grow/retry on n >= capacity-1. Custom inode readlink implementations require separate provider tests. SNP-ALLOC-090 now includes exact-fit and one-byte-over boundaries, recording actual target length independently from syscall return. Source-only; no runtime tests. Planning Gate remains BLOCKED.
+
+## 2027-01-02 — Linux VFS custom-readlink dispatch scope
+
+Audit §140 confirms Linux v6.8 `vfs_readlink()` calls a custom inode `i_op->readlink` directly when the default-readlink flag is unset; otherwise it obtains the link body and uses `readlink_copy()`. The default exact-fit/truncation behavior therefore cannot be generalized to custom providers. SNP-ALLOC-090 now requires provider-by-provider dispatch classification, pinned kernel/provider/mount identity, callback source review and request-1/request/request+1 runtime tests with actual target length separate from syscall return. Supported-provider inventory and custom callback runtime evidence remain outstanding. Source-only; no runtime tests, allocator/stack probes or benchmark. Documentation-only; PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
