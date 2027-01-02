@@ -2169,3 +2169,21 @@ Required cases:
 6. Inject path rename and mount-topology races. A bounded retry is permitted only if explicitly specified for the exact errno/race case; otherwise reject. Never weaken the resolution flags during retry.
 
 **Evidence rule:** rustix API/source inspection is not a compile or kernel-runtime pass. A transitive Cargo.lock presence is not a direct dependency declaration. If rustix is selected after Planning Gate acceptance, add it as an explicit dependency with `fs` feature in the implementation change; do not modify Cargo files during planning. No source, Cargo, runtime or test change is made by this fixture.
+
+
+### SNP-ALLOC-092 — open_how ABI size, forward compatibility and errno taxonomy
+
+**Status: PROPOSED / NOT EXECUTED.** The Linux v6.8 UAPI `open_how` consists of three `u64` fields (`flags`, `mode`, `resolve`), size 24 bytes. rustix 1.1.6's public wrapper constructs this structure internally; application code cannot select arbitrary `size` values through the safe three-argument API.
+
+Required ABI cases on a controlled kernel test harness:
+- Exact known structure size (24 bytes) and zero-initialized fields/padding.
+- Too-small structure size -> `EINVAL`.
+- Older userspace structure against a newer kernel: omitted tail fields treated as zero.
+- Larger structure with all-zero unknown tail -> accepted.
+- Larger structure with nonzero unknown tail -> `E2BIG`.
+- Size greater than PAGE_SIZE -> `E2BIG` on pinned Linux v6.8.
+- Unknown/invalid open flags, resolve flags, or invalid mode combinations -> record `EINVAL`.
+- Missing syscall -> `ENOSYS`; seccomp-denied syscall -> `EPERM`. Do not conflate these outcomes; both fail closed.
+- Confirm rustix 1.1.6 checksum `e5e76742e5294153d4dde1207dbec5bdd81eef6fabdc0d2118babadabfd858aa`, selected target/backend, compiled OpenHow size/layout and feature configuration.
+
+Pass criteria: no uninitialized bytes; exact ABI size recorded; each errno classified by cause; no retry with reduced resolve flags and no unrestricted fallback. If arbitrary size negotiation is required, it needs a separately reviewed lower-level interface; do not bypass rustix's safe wrapper without an explicit decision. This fixture is not a runtime pass and does not change Cargo/source code.
