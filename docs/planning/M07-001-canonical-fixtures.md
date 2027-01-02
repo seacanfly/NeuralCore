@@ -2522,3 +2522,36 @@ Required fixture groups:
    - ADR-024 and the task/workstream must use the same threat-model decision and distinguish production acceptance tests from adversarial characterization tests.
 
 **Pass:** the accepted platform primitive, threat model and cleanup guarantee are mutually consistent; every excluded writer class is operationally excluded and tested at the boundary; any in-scope replacement race is eliminated by demonstrated means or explicitly accepted as residual risk. No claim of atomic identity-conditional `unlinkat` is permitted. Proposed fixture only; not executed.
+
+### SNP-ALLOC-106 — Windows directory-relative, file-identity-checked, handle-bound temp deletion
+
+**Purpose:** determine whether Windows can provide a stronger stale/live temp cleanup contract than path-based `remove_file`, without overstating SDK, filesystem or threat-model guarantees.
+
+1. **Directory enumeration and rooted open**
+   - Evaluate retained directory HANDLE enumeration using `GetFileInformationByHandleEx(FileIdBothDirectoryInfo)` or `FileIdExtdDirectoryInfo` where supported.
+   - Evaluate opening a leaf relative to the retained directory HANDLE. `NtCreateFile` with `OBJECT_ATTRIBUTES.RootDirectory` is a candidate native primitive; do not accept it without exact ABI, status mapping, flag and maintenance review.
+   - Reject path traversal, separators, dot components and reparse redirection. Document whether the chosen open is truly relative to the retained directory object.
+
+2. **Open-object validation**
+   - Open with `FILE_FLAG_OPEN_REPARSE_POINT` where the chosen API supports it; verify the handle refers to the reparse point itself, not its target.
+   - Obtain attributes/tag and `FILE_ID_INFO` from the opened handle. Compare volume serial plus 128-bit file ID with the directory enumeration record before disposition.
+   - If IDs are unavailable, unstable or unsupported on an admitted filesystem, fail closed or explicitly narrow support; do not substitute path metadata.
+
+3. **Handle-bound deletion**
+   - Evaluate `SetFileInformationByHandle(FileDispositionInfoEx)` with `FILE_DISPOSITION_DELETE` and the required POSIX semantics, plus the exact access/share modes.
+   - Resolve the documentation gap: `FILE_INFO_BY_HANDLE_CLASS` lists FileDispositionInfoEx, but the current SetFileInformationByHandle valid-class table omits it. Pin the supported SDK declarations, Windows builds and filesystem behavior; test the call directly.
+   - Do not silently downgrade to path-based `DeleteFile` / `remove_file` if the stronger contract is required.
+   - Characterize hard links, read-only attributes, mapped sections, existing handles, delete-pending state, and whether namespace removal occurs at disposition or final close.
+
+4. **Threat model and races**
+   - Race replacement before open: the opened file ID must differ from the enumeration ID and cleanup must refuse to delete it.
+   - Race replacement after open: disposition must affect only the object represented by the already-open handle; the replacement at the old name must survive.
+   - Same-UID writer exclusion still requires the enforced trust boundary in SNP-ALLOC-104; handle-bound disposition does not prevent arbitrary directory mutation.
+   - Test live temp cleanup, stale crash-orphan cleanup, and post-publication failure separately. Destination slots must never enter temp cleanup.
+
+5. **Platform matrix and publication**
+   - Test exact supported Windows versions, SDK, NTFS, ReFS, SMB/network and removable filesystems; record unsupported combinations.
+   - Evaluate `FILE_RENAME_INFO.RootDirectory` / `FileRenameInfoEx` for handle-based, directory-rooted publication separately from deletion. Pin replace flags, same-volume rule, ACL/sharing failures and destination identity behavior.
+   - Compare durability semantics with current `MoveFileExW(MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)`; do not infer equivalent crash durability from handle-relative rename.
+
+**Pass:** the exact supported Windows API/SDK/runtime/filesystem matrix is pinned; enumeration/open identity comparison and same-handle disposition pass pre-open and post-open replacement races; reparse points, hard links, ACLs, sharing and failure states are characterized; unsupported environments fail closed or are excluded explicitly; same-UID threat-model boundaries remain enforced. Proposed fixture only; not executed.
