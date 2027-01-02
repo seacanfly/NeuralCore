@@ -2835,3 +2835,10 @@ PV-45's current direction to generate literal goldens from the first accepted im
 Required coverage includes all nine families, M06 absent/present, exact M06 JSON bytes, non-empty candidates/evidence/retention/audit, all event kind/reason/Option variants, ordering permutations, mutation controls and internally consistent whole-snapshot final digests. Fixture provenance must record source hash and toolchain/invocation. No reference encoder or hash verification was executed in this audit.
 
 **Disposition:** acceptance-order gap recorded; SNP-ALLOC-110 proposed/unexecuted. PV-45 remains OPEN until Phase A; Phase B remains a mandatory post-gate release condition. PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## §163 — Independent utility recomputation of existing PV-45 composite bytes
+
+The §38 provisional G6 composite oracle was checked at the byte/hash-input layer without using a Rust implementation. The complete documented final-digest input hex decodes to exactly 439 bytes; GNU coreutils `sha256sum 9.7` returns `b6dee20b94983f8611673ced77083652a98a8b883ae9b9db19f933a8ae7468b7`, matching the documented final digest. The documented 204-byte retention-cooldown payload plus its exact family domain prefix produces a 248-byte hash input; `sha256sum 9.7` returns `a33b1c9cc2fed010fdc529a96b9e2a884911c3ee02f7bfc5345b4c7bb5739fdd`, matching the documented family digest.
+
+**Evidence boundary:** this is an independent SHA-256 utility check of bytes already printed in the provisional fixture, not an independent derivation of those bytes. It does not verify the other eight family encoders, M06 JSON serializer bytes, G6 semantic-to-wire mapping, field ordering, or all family inputs. It therefore cannot promote §38 to an accepted/frozen golden and does not close PV-45. A complete Phase-A reference encoder and a second reviewer remain required. No Rust source/tests/Cargo/runtime/CI changes; no implementation or cross-platform test ran.
