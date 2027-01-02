@@ -1644,3 +1644,8 @@ SNP-ALLOC-109 owns the acceptance matrix. No additional test was run by this doc
 ### §62 — Canonical digest oracle provenance and implementation gate ordering
 
 Canonical M07 digest goldens must not be generated solely by the first Rust implementation and then used to approve that same implementation. Nor may implementation-generated goldens be required to close a pre-implementation gate that forbids starting the implementation. SNP-ALLOC-110 defines the required separation: an independent, reproducible specification reference encoder and immutable byte/hash fixtures close the planning/specification portion; the later Rust implementation must match those fixtures byte-for-byte and pass cross-platform tests before release. The reference oracle must not share implementation code or self-generate its expected constants. Phase A is proposed and not yet performed; PV-45 remains OPEN.
+
+
+### §63 — Partial independent SHA-256 utility check of PV-45 provisional bytes
+
+The provisional §38 final-digest input and retention-cooldown family hash input have been recomputed with GNU coreutils `sha256sum 9.7`. The documented 439-byte final input reproduces `b6dee20b94983f8611673ced77083652a98a8b883ae9b9db19f933a8ae7468b7`; the 248-byte retention family hash input reproduces `a33b1c9cc2fed010fdc529a96b9e2a884911c3ee02f7bfc5345b4c7bb5739fdd`. This confirms the hashes for the transcribed byte strings only; it does not independently encode the G6 state or validate the nine family payload derivations. SNP-ALLOC-110 Phase A remains unperformed and PV-45 remains OPEN. ADR-024 remains PROPOSED / NOT ACCEPTED.
