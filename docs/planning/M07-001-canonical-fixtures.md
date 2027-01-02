@@ -2441,7 +2441,7 @@ Required fixture groups:
 
 ### SNP-ALLOC-103 — Temporary-file ownership, publication handoff and cleanup lifecycle
 
-**Purpose:** prove that cleanup and publication continue to refer to the temporary file actually created by this Store operation, including failure and process-exit paths.
+**Purpose:** prove that cleanup and publication continue to refer to the temporary file actually created by this Store operation, including failure and process-exit paths. The tempfile 3.27.0 source behavior is provisional until the browsable source snapshot is matched to the Cargo.lock archive checksum.
 
 1. **Normal lifecycle**
    - Create the temporary entry under the retained Store root, record its opened-handle identity and raw leaf name, write and sync it, then publish it to the inactive slot.
