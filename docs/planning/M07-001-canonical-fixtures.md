@@ -2441,7 +2441,7 @@ Required fixture groups:
 
 ### SNP-ALLOC-103 — Temporary-file ownership, publication handoff and cleanup lifecycle
 
-**Purpose:** prove that cleanup and publication continue to refer to the temporary file actually created by this Store operation, including failure and process-exit paths. The tempfile 3.27.0 source behavior is provisional until the browsable source snapshot is matched to the Cargo.lock archive checksum.
+**Purpose:** prove that cleanup and publication continue to refer to the temporary file actually created by this Store operation, including failure and process-exit paths. NeuralCore main Cargo.lock pins tempfile 3.27.0 to checksum `32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd`; published docs.rs source and Cargo.lock views corroborate the version and checksum, but the `.crate` archive bytes have not been hashed locally.
 
 1. **Normal lifecycle**
    - Create the temporary entry under the retained Store root, record its opened-handle identity and raw leaf name, write and sync it, then publish it to the inactive slot.
