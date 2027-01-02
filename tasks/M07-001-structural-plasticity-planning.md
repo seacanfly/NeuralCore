@@ -1422,3 +1422,8 @@ Planning audit §152 found that `SnapshotStore::open` uses `canonicalize`, a sep
 ## 2027-01-03 — Snapshot slot metadata/open race
 
 Planning audit §153 found a TOCTOU gap in `inspect_slot`: `symlink_metadata` and size validation occur before a separate path-based `File::open`. A slot entry replaced in between can cause the read to follow a symlink or open a different/special object. The later max+1 read cap bounds bytes consumed but does not bind type/length validation to the opened handle or prevent special-file open hazards. SNP-ALLOC-101 now requires descriptor-relative no-follow admission, metadata from the opened object, bounded read preservation, symlink/FIFO/device/replacement tests and exact recovery compatibility on Linux and Windows. No code or tests were changed/run; planning only.
+
+
+## 2027-01-03 — Cross-platform publication durability semantics
+
+Planning audit §154 found that Linux and Windows publication paths must not be described as providing identical durability guarantees. Linux writes and syncs the temp file, renames it, then syncs the parent directory; post-rename sync failure is already reported as durability uncertain, but the directory is reopened by pathname rather than the retained root FD. Windows uses `MoveFileExW(REPLACE_EXISTING | WRITE_THROUGH)`; Microsoft documents this flag's write-through behavior and a specific copy/delete flush guarantee, not an equivalent explicit parent-directory fsync contract. SNP-ALLOC-102 now requires separate atomic-visibility and durability claims, per-platform failure injection, source/destination volume identity, exact failure-state inspection and crash/recovery evidence. No code or tests were changed/run; planning only.
