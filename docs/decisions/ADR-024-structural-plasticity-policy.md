@@ -1658,3 +1658,10 @@ A standalone review-only Python reference encoder was added at `tools/review/m07
 A separate Python semantic reconstruction produced all nine §38 family lengths/hashes and the 439-byte final input/digest exactly as documented. The checked-in script has not yet been executed in a clean interpreter environment, and a second independent reviewer has not reproduced or approved it. It is therefore a useful Phase-A seed artifact, not complete Phase A, not a frozen golden and not Planning Gate acceptance. Expand it to non-empty candidates/evidence/retention/audit and M06-present JSON vectors, then obtain independent review and hash-tool reproduction. Phase B Rust/Ubuntu/Windows conformance remains post-gate release acceptance.
 
 PV-45/PV-47/PV-50 remain OPEN. ADR-024 remains PROPOSED / NOT ACCEPTED. No source, tests, Cargo, runtime or CI workflow changes are authorized by this artifact.
+
+
+### §65 — M06-present STDP-only JSON reconstruction (2027-01-03)
+
+The review-only reference encoder now includes the §39 STDP-only M06-present DTO. An independent Python compact-JSON reconstruction from the explicitly ordered fields produced the exact documented 372-byte JSON text. The present-tag family payload is 373 bytes and reproduces the provisional M06 family digest e08a3b76ce0f072a8bc6be5ec82355198101c73d4d75c143542299f82dee9af5; the nine-family final digest reproduces dd17c111e8fbd6c32338da49d248af480ef5dbeed9757204fcf382721bb4a17a.
+
+This does not prove that the pinned Rust serde_json 1.0.157 serializer emits identical bytes; no Rust serializer or restore test ran. It is not a frozen golden and does not close PV-45. ADR-024 remains PROPOSED / NOT ACCEPTED.
