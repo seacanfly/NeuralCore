@@ -1417,3 +1417,8 @@ Planning audit §151 found that the current Store locks a pathname-resolved file
 ## 2027-01-03 — Store root directory access policy remains an unenforced premise
 
 Planning audit §152 found that `SnapshotStore::open` uses `canonicalize`, a separate `metadata` call and `is_dir()`; it does not inspect ownership, Unix permissions/ACLs, Windows DACLs, ancestor write authority or the identity of a retained directory handle. “Application-controlled” is currently documentation, not an enforced security condition. The threat model must distinguish different-UID, same-UID, privileged and remote actors. Same-UID hostile processes cannot generally be excluded by ordinary owner/mode checks; Windows needs a separate DACL policy. SNP-ALLOC-100 specifies exact-object admission and platform-specific tests. No implementation or tests were run; planning only. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+## 2027-01-03 — Snapshot slot metadata/open race
+
+Planning audit §153 found a TOCTOU gap in `inspect_slot`: `symlink_metadata` and size validation occur before a separate path-based `File::open`. A slot entry replaced in between can cause the read to follow a symlink or open a different/special object. The later max+1 read cap bounds bytes consumed but does not bind type/length validation to the opened handle or prevent special-file open hazards. SNP-ALLOC-101 now requires descriptor-relative no-follow admission, metadata from the opened object, bounded read preservation, symlink/FIFO/device/replacement tests and exact recovery compatibility on Linux and Windows. No code or tests were changed/run; planning only.
