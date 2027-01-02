@@ -2068,3 +2068,9 @@ Audit §156 found that current-main `SnapshotStore::open` only canonicalizes the
 - Exact-head pull_request/push workflow queries currently return no runs; CI is pending/unavailable for this exact SHA. Do not reuse prior-head CI as validation.
 - PR #73 OPEN / DRAFT / unmerged; GitHub reports `mergeable=false` at this check. Branch 2,195 ahead / 0 behind; 19 Markdown files changed; main unchanged.
 - PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+### M07 Windows handle-bound cleanup feasibility — 2027-01-03
+
+- Current-main inspection confirms stale temp cleanup remains `read_dir -> symlink_metadata(path) -> remove_file(path)`; Windows publication remains path-based `MoveFileExW`. No retained directory HANDLE or handle-bound cleanup exists.
+- Added audit §158 / SNP-ALLOC-106. Microsoft documents candidate primitives: `FILE_FLAG_OPEN_REPARSE_POINT`, `FILE_ID_INFO`, `FileDispositionInfoEx`, directory-entry file IDs, and `FILE_RENAME_INFO.RootDirectory`. The Win32 enum lists FileDispositionInfoEx, but the SetFileInformationByHandle page's valid-class table omits it; exact support must be tested and pinned. Same-HANDLE disposition can narrow post-open replacement, while pre-open substitution requires file-ID comparison and a credible writer threat boundary.
+- Documentation-only. No Windows runtime, NTFS/ReFS/SMB, race, API trace or benchmark test was run. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
