@@ -521,3 +521,8 @@ Benchmark lock acquisition separately from root admission and slot I/O. Record o
 ### Store root admission and permission-check overhead controls — 2027-01-03
 
 Measure root-directory open/resolution, descriptor-based metadata/identity checks, Unix owner/mode/ACL evaluation, Windows DACL evaluation and retained-FD setup as separate admission costs. Record platform, principal/UID, groups, ACL/DACL shape, filesystem and path depth. Keep path-replacement, ACL-denial, same-UID mutation and ancestor-rename cases as correctness/security tests, not throughput samples. Do not benchmark a path-only canonicalize+metadata sequence as equivalent to a retained-handle admission design. No implementation, ACL probe, runtime test, race test, syscall trace or benchmark has run.
+
+
+### Snapshot slot open/metadata identity overhead controls — 2027-01-03
+
+Measure descriptor-relative slot open, no-follow handling, opened-handle metadata/type/identity validation and bounded read separately. Record OS, kernel/build, filesystem, backend, flags, file type, size, and syscall/handle counts. Compare normal regular-file admission overhead only; keep symlink/FIFO/device substitution, open blocking, pathname races and recovery correctness as security tests rather than throughput samples. Retain the max-envelope-plus-one read bound. Do not benchmark pathname `symlink_metadata + File::open` as equivalent to opened-object validation. No implementation, special-file probe, race test, syscall trace or benchmark has run.
