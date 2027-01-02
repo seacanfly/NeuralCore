@@ -2555,3 +2555,25 @@ Required fixture groups:
    - Compare durability semantics with current `MoveFileExW(MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)`; do not infer equivalent crash durability from handle-relative rename.
 
 **Pass:** the exact supported Windows API/SDK/runtime/filesystem matrix is pinned; enumeration/open identity comparison and same-handle disposition pass pre-open and post-open replacement races; reparse points, hard links, ACLs, sharing and failure states are characterized; unsupported environments fail closed or are excluded explicitly; same-UID threat-model boundaries remain enforced. Proposed fixture only; not executed.
+
+## SNP-ALLOC-107 — Integrated SnapshotStore cross-platform namespace, ownership and durability matrix
+
+**Purpose:** prevent individually plausible Linux/Windows primitives from being assembled into an end-to-end Store protocol with inconsistent identity, trust-boundary or durability guarantees.
+
+**Setup:** execute against the exact admitted OS build, SDK, filesystem and Store-root security descriptor. Retain and report root object identity, owner, POSIX mode/ACL or Windows owner/DACL/inheritance, process identities, API flags and filesystem type. Use two valid snapshot slots with distinct generations and content hashes plus a lock file and uniquely named temporary files.
+
+**Required stages and assertions:**
+1. Root admission: verify the opened directory object, owner and effective write permissions; rename/replace the original root pathname while the Store is open and prove all operations remain anchored to the retained object or fail closed.
+2. Slot inspection: substitute a symlink/reparse point, FIFO/device/other special object and a regular file between enumeration/metadata/open; prove bytes and metadata are taken from the same opened regular-file object and no untrusted object is read or blocked on.
+3. Lock lifecycle: run competing processes for shared/exclusive modes; replace the lock pathname while one process holds its lock; prove no second process can acquire an independent lock object and enter a conflicting writer section.
+4. Temporary ownership: create/write/flush a temp, inject errors before publication, replace its old name, terminate the process, and restart. Prove cleanup never deletes an unowned substitute; stale-orphan cleanup follows the documented threat model.
+5. Cleanup: on Linux, explicitly characterize the no-follow-inspection-to-`unlinkat` replacement window as name-based; do not assert atomic inode-conditional unlink. On Windows, enumerate `FILE_ID_EXTD_DIR_INFO`, compare the opened handle's volume/file identity, and prove the exact supported handle-disposition class and same-handle behavior before accepting object-bound cleanup.
+6. Publication: inject destination replacement, ACL denial, sharing violation, same-volume/cross-volume cases and failures before/after namespace replacement. Prove destination slot identity and old valid slot remain recoverable.
+7. Durability/recovery: inject failure after file flush, after rename, and during directory/namespace durability confirmation; restart and verify generation/hash selection and the exact durability-uncertain result.
+8. Threat boundary: run cooperative same-process, cooperative multi-process, different-UID/identity, and hostile same-UID mutation cases. The supported contract must explicitly exclude or safely handle the last case; a private mode/DACL assertion alone is not proof against a process with the same effective authority.
+
+**Platform evidence constraints:** Windows `FILE_ID_EXTD_DIR_INFO` exposes a 128-bit file ID for directory enumeration, but does not prove rooted leaf-open or `FileDispositionInfoEx` availability. The current Microsoft enum and SetFileInformationByHandle pages disagree in their presentation of extended disposition support. Linux `unlinkat(dirfd, leaf)` is name-based. Test each admitted filesystem independently; no cross-filesystem extrapolation.
+
+**Pass:** all stages pass as one integrated protocol on every explicitly supported platform/filesystem; root/entry identity, writer threat model, locking, temp ownership, replacement and durability semantics are mutually consistent; every unsupported capability fails closed or is explicitly excluded; recovery preserves the last valid generation/hash at all injected failure boundaries. No individual API probe or documentation citation alone satisfies Pass.
+
+**Status:** proposed fixture; not executed. No runtime, race, multi-process, crash, syscall/API trace or benchmark evidence is claimed.
