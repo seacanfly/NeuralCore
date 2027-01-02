@@ -1574,3 +1574,12 @@ SNP-ALLOC-089 defines deterministic failure injection for each owner and growth 
 ## §54 — Reconciliation of historical glibc 2.39 budget text
 
 ADR-024 §27 and the earlier SNP-ALLOC-052 wording must be interpreted using the exact glibc 2.39 release-tag correction in planning-audit §§134–137. The former rpath malloc/realloc plus per-symlink alloca model and its 16,384-byte heap / 172,032-or-172,416-byte stack candidates are withdrawn for the pinned release. The authoritative implementation uses three scratch_buffer owners with 1,024-byte inline arrays, rname/extra grow-preserve, link grow/free-before-malloc, and final strdup before scratch cleanup. The later Rust Vec copy overlaps the native result after scratch cleanup. SNP-ALLOC-087/088/089 are the controlling source and test protocols. No numeric Linux GNU glibc 2.39 budget is accepted until exact-build allocator and stack evidence is produced. Documentation-only; ADR-024 remains PROPOSED / NOT ACCEPTED; PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
+
+
+## §55 — Temporary-file cleanup ownership is not object-bound
+
+The current Store uses pinned `tempfile 3.27.0` named temporary files and converts them to `TempPath` before platform replacement. In that exact crate source, `TempPath::drop` invokes pathname-based `fs::remove_file` and ignores the result; explicit `close` is also pathname-based. A process exit that bypasses destructors leaves the name for later stale cleanup. Therefore neither destructor cleanup nor the fact that a temp originated from `tempfile_in` proves that a later unlink still targets the originally created object.
+
+The accepted future design must bind temp creation, file handle, raw leaf name, publication and cleanup to the retained Store directory FD and a documented object-identity policy. It must disarm cleanup exactly when publication consumes the temp name; on pre-publication failure it may remove only the owned entry; after publication or post-publication durability uncertainty it must never unlink the destination or a substituted former temp name. Crash-orphan cleanup remains a separate next-open operation and is governed by SNP-ALLOC-098/103. The same-UID writer threat-model decision in §152 remains prerequisite; a cooperative lock alone is not an enforcement mechanism.
+
+SNP-ALLOC-103 is the canonical test protocol. This is a proposed contract, not an implementation result. No source, runtime, race, destructor, crash or benchmark test has run. ADR-024 remains PROPOSED / NOT ACCEPTED; PV-45/PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
