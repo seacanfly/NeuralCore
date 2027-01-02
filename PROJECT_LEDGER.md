@@ -1981,3 +1981,8 @@ Added audit §141 and SNP-ALLOC-090 provider-classification addenda. Pinned v6.8
 ### 2027-01-02 — Linux openat2 mount-crossing policy clarified
 
 Planning audit §142 distinguishes RESOLVE_NO_SYMLINKS (reject all symlink/magic-link traversal) from RESOLVE_NO_XDEV (reject mount and bind-mount crossings). This corrects the scope of §141: intermediate mount providers matter to the legacy path-based canonicalizer/readlink model, but not as readlink providers under no-symlink dirfd admission. The final opened Store directory FD identifies the filesystem used by subsequent dirfd-relative operations; its lock/durability contract still requires independent evidence. Two unaccepted API choices are now specified: absolute path with mount crossings allowed, or trusted-base relative path with BENEATH+NO_XDEV+NO_SYMLINKS. Fixture/benchmark protocols updated; no implementation or runtime tests. PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+
+### 2027-01-03 — rustix 1.1.6 openat2 wrapper and unsupported-kernel handling
+
+Audit §143 confirms rustix 1.1.6 exposes `fs::openat2` returning `OwnedFd`, but the current Cargo.lock contains it only transitively through tempfile 3.27.0; NeuralCore has no direct rustix dependency. rustix documents that it does not dynamically detect openat2 support and that callers must handle `NOSYS`. SNP-ALLOC-091 now requires Linux target/backend compilation, ENOSYS behavior on a kernel without openat2, exact errno and race/topology cases, retained-FD proof and no unrestricted fallback. This is source/API review only: no Cargo/source/runtime/test changes, compile test or benchmark. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
