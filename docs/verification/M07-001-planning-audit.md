@@ -2851,3 +2851,10 @@ A standalone review-only encoder was added at `tools/review/m07_g6_reference_enc
 This advances PV-45 beyond the prior utility-only hash check: topology, allocator, pending-events, policy-config, empty candidate-evidence, retention-cooldown, empty structural-audit, counters and absent-M06 family payloads were semantically reconstructed. The checked-in script is review-only and covers only this single G6 initial-state vector; its clean-environment invocation is still pending. It does not cover non-empty family variants, all event/reason/Option combinations, M06-present JSON bytes, all SP vectors or cross-platform runtime output. No independent second reviewer has signed off, and no fixture is frozen.
 
 **Disposition:** partial Phase-A progress only. PV-45 remains OPEN; PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. No Rust source/tests/Cargo/runtime/CI changes; no runtime tests or benchmark ran.
+
+
+## §165 — M06-present STDP-only DTO JSON reconstructed independently (2027-01-03)
+
+Extended the review-only reference encoder with the §39 STDP-only M06-present state. Python's compact UTF-8 JSON construction from the explicit DTO fields/order yields exactly 372 bytes, matching the complete documented §39 JSON stream. With the present tag, the 373-byte M06 family hash input produces the provisional family digest e08a3b76ce0f072a8bc6be5ec82355198101c73d4d75c143542299f82dee9af5; the nine-family final digest is dd17c111e8fbd6c32338da49d248af480ef5dbeed9757204fcf382721bb4a17a.
+
+Evidence boundary: this verifies an independent Python reconstruction against the explicit DTO schema and fixture JSON. It does not prove byte identity with the Cargo.lock-pinned Rust serde_json 1.0.157 serializer, coordinator restore validity, or runtime conformance. The checked-in encoder has not been executed in a clean environment in this step; a second reviewer and broader Combined/non-empty M06 vectors remain outstanding. PV-45 Phase A remains OPEN; Planning Gate remains BLOCKED. No Rust source/tests/Cargo/runtime/CI changes.
