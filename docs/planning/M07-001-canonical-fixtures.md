@@ -2237,3 +2237,43 @@ On a clean runner with registry access:
 5. Treat any digest mismatch or unexplained source difference as a failure; do not alter the lockfile to make the check pass.
 
 Pass: archive SHA-256 exactly matches Cargo.lock, package version is 1.1.6, and the backend source correspondence to the release-tag commit is proven or every difference is explained. No archive retrieval, hash, extraction, source comparison or runtime test has yet been performed in this review.
+
+
+### SNP-ALLOC-097 — retained Store directory FD and complete descriptor-relative operation closure
+
+**Status: PROPOSED / NOT EXECUTED.** rustix v1.1.6 `fs::openat2` returns `OwnedFd`, but its generic `AsFd` input does not prove that the caller retained a directory descriptor. Current NeuralCore `main` `src/persistence/store.rs` still performs lock, slot, temporary-file, cleanup, replacement and directory-sync operations using reconstructed `PathBuf` values and path-based `std::fs` APIs. Replacing only Store admission with `openat2` is therefore insufficient.
+
+Required fixture groups:
+
+1. **Root admission and ownership**
+   - Open the selected Store directory with the accepted resolution policy and directory-only semantics.
+   - Verify the resulting FD with descriptor metadata; reject non-directory objects.
+   - Retain exactly one Store-root owner for the Store lifetime; verify clone/share semantics do not accidentally duplicate ownership or close the underlying FD early.
+   - Exercise success, open failure, metadata failure, Store construction failure and drop; record FD identity and prove no descriptor leak or double-close.
+   - Explicitly test that passing CWD/ABS or a regular-file FD cannot accidentally satisfy the retained-root contract.
+
+2. **Path replacement and rename boundary**
+   - Open the Store root, then rename or replace the original pathname and create a decoy directory at the old pathname.
+   - All subsequent lock/slot/temp/cleanup/replace/sync operations must remain attached to the originally opened directory object, never the decoy path.
+   - Separately rename the opened directory beneath/outside its former parent where test permissions allow. Record that the FD still names the same object, while the namespace location changes. This case documents the distinction between stable object identity and perpetual beneath-namespace containment; do not claim `RESOLVE_BENEATH` prevents post-open rename.
+   - Test concurrent pathname replacement during Store operations.
+
+3. **Complete operation closure**
+   - Lock-file creation/open and OS locking use the retained root FD.
+   - Slot metadata and file contents are obtained from the same opened slot FD; no `symlink_metadata(path)` then `File::open(path)` re-resolution window.
+   - Temp creation uses a unique validated single-component leaf under the root FD; retain the temp FD through write and file sync.
+   - Stale-temp enumeration and deletion operate relative to the root FD; reject symlink, directory, FIFO and other non-regular entries without following them.
+   - Atomic replacement uses source and destination names relative to the same root FD; after successful rename, sync that same root directory FD.
+   - Preserve same-directory atomic publication, existing source-slot preservation, lock behavior, error classification and crash recovery semantics.
+
+4. **Adversarial leaf and race cases**
+   - Symlink substitution for lock, slot and temp names; FIFO/device/directory substitution; concurrent rename/unlink/recreate between enumeration and action; unexpected slash, dot, dot-dot, empty and NUL-containing names at the API boundary.
+   - Verify only the fixed validated Store leaf names can be used for lock/slot operations. Any future nested relative path must use a separately specified constrained resolution call.
+   - Verify failed opens do not fall back to path-based `std::fs`, canonicalize or unrestricted open calls.
+
+5. **Accounting and diagnostics**
+   - Record root FD, lock FD, slot FD(s), temporary FD and directory iteration FD lifetimes; peak simultaneous descriptor count; close order; syscall names/dirfd values; errno; kernel build; rustix archive checksum/backend.
+   - Include descriptor-owned resources in Store lifetime accounting, but do not misclassify kernel FD table entries as Rust heap allocations.
+   - Repeat on the actual supported Linux target; add other backends only after explicit acceptance.
+
+**Pass:** every Store filesystem operation is demonstrably relative to the retained root FD; path replacement cannot redirect operations to a decoy directory; metadata and content refer to the same opened object; temp write/sync/rename/directory-sync preserve the established crash contract; no descriptor leak/double-close or weaker path fallback occurs. This is a future fixture only. No runtime race, descriptor, syscall-trace or allocation test has run.
