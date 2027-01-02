@@ -2352,3 +2352,37 @@ Required fixture groups:
    - Lock file must not be removed/rotated by stale-temp cleanup or routine Store operations while any instance may be active.
 
 **Pass:** every admitted platform has tested shared/exclusive semantics, stable lock-object identity, no-follow/type-validation behavior, correct handle lifetime and an explicit enforceable threat model. Linux and Windows results are reported separately. This fixture is proposed and has not been run.
+
+
+### SNP-ALLOC-100 — Store root directory ownership, access policy and admission identity
+
+**Purpose:** make “application-controlled local directory” an explicit, testable precondition and ensure the admission checks apply to the exact directory object used by the Store.
+
+1. **Threat model**
+   - State separately whether different-UID processes, same-UID processes, privileged administrators and remote filesystem actors are in scope.
+   - Do not imply that owner/mode checks protect against hostile processes sharing the same UID.
+   - Define admitted local filesystem types and whether network/remote filesystems are excluded or separately validated.
+
+2. **Unix access policy**
+   - Record opened directory FD device/inode, uid/gid, mode, mount and filesystem.
+   - Test wrong owner, group/other writable modes, supplementary-group access and ACL grants/denials.
+   - Inspect relevant ancestor directories for rename/replacement and write authority.
+   - Explicitly document that same-UID processes ordinarily share the same discretionary access identity; mode bits do not distinguish trusted from hostile same-UID processes.
+
+3. **Windows access policy**
+   - Record volume/file identity and effective DACL access for the application principal.
+   - Test explicit allow/deny ACEs, inherited ACEs, owner changes and reparse-point substitutions.
+   - Do not translate Unix mode bits into an assumed equivalent Windows security policy.
+
+4. **Identity and path resolution**
+   - Decide whether caller-supplied symlinked root paths are accepted.
+   - Bind resolution and validation to the same opened directory handle; do not use canonicalize followed by a separate pathname metadata check as proof of identity.
+   - Test path and ancestor replacement between resolution/open/check, plus rename after the root FD is retained.
+   - Verify every later Store operation uses that same retained root object.
+
+5. **Acceptance**
+   - If same-UID hostile mutation is out of scope, state the operational premise and its limits.
+   - If in scope, require a stronger service/process boundary or explicitly document residual risk; permission bits alone are insufficient.
+   - Keep Linux, Windows and each admitted filesystem's evidence separate.
+
+**Pass:** the adversary model, root identity, effective access policy and filesystem admission policy are explicit; validation is tied to the retained opened object; and all required negative/race cases pass on every admitted platform. This fixture is proposed and has not been run.
