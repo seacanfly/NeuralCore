@@ -531,3 +531,8 @@ Measure descriptor-relative slot open, no-follow handling, opened-handle metadat
 ### Snapshot publication and durability phase controls — 2027-01-03
 
 Benchmark the common encode/write/file-sync phase separately from namespace replacement and post-publication durability confirmation. Record file-sync latency, replacement latency, directory-sync latency (Linux), MoveFileExW latency (Windows), total commit latency, file size, generation, filesystem, mount/volume type, kernel/Windows build and storage stack. Report tail latency and sync failures separately; do not blend crash/recovery correctness runs into throughput samples. Linux rename visibility and directory durability are separate dimensions. Windows `MOVEFILE_WRITE_THROUGH` must be reported under its documented semantics and not normalized as equivalent to Linux file+directory fsync. No crash test, fault-injection run, syscall trace or benchmark has run.
+
+
+### Temporary-file ownership and cleanup lifecycle controls — 2027-01-03
+
+Measure temp creation, handle-bound write/file-sync, publication handoff, successful rename, and explicit cleanup as separate phases. Record raw leaf length, handle/FD counts, cleanup outcome and platform/filesystem. Do not use destructor cleanup latency as a substitute for correctness. Same-name replacement, symlink substitution, cleanup failure, process termination and stale-orphan recovery are correctness/security tests, not throughput samples. Compare any descriptor-rooted cleanup design against the pinned tempfile 3.27.0 pathname-based `TempPath` behavior only as a documented baseline. No runtime race test, crash test, syscall trace or benchmark has run.
