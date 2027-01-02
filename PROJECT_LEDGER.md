@@ -1986,3 +1986,8 @@ Planning audit §142 distinguishes RESOLVE_NO_SYMLINKS (reject all symlink/magic
 ### 2027-01-03 — rustix 1.1.6 openat2 wrapper and unsupported-kernel handling
 
 Audit §143 confirms rustix 1.1.6 exposes `fs::openat2` returning `OwnedFd`, but the current Cargo.lock contains it only transitively through tempfile 3.27.0; NeuralCore has no direct rustix dependency. rustix documents that it does not dynamically detect openat2 support and that callers must handle `NOSYS`. SNP-ALLOC-091 now requires Linux target/backend compilation, ENOSYS behavior on a kernel without openat2, exact errno and race/topology cases, retained-FD proof and no unrestricted fallback. This is source/API review only: no Cargo/source/runtime/test changes, compile test or benchmark. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+### 2027-01-03 — open_how ABI size and errno taxonomy
+
+Audit §144 pins Linux v6.8 `open_how` to 24 bytes and separates structure-size compatibility from syscall availability. Added SNP-ALLOC-092 and benchmark controls: too-small size / invalid flags may yield EINVAL; nonzero unknown tail or over-PAGE_SIZE may yield E2BIG; absent syscall yields ENOSYS; seccomp denial may yield EPERM. These are distinct causes and all admission errors fail closed; no weakening flags or unrestricted fallback. rustix 1.1.6 constructs the structure internally, so arbitrary size negotiation requires a separate harness. Source-only; no compile, ABI, seccomp, kernel runtime tests or benchmarks. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
