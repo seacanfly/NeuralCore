@@ -2600,3 +2600,25 @@ Required fixture groups:
 **Pass:** lock-file replacement cannot create two independently successful writers under the supported threat model; exact lock backend/toolchain/filesystem semantics are pinned; mapped-view and network-filesystem limitations are handled or excluded; every publication failure class has a proven state classification and preserves/reports the correct generation/hash; ambiguous outcomes are surfaced as uncertain rather than guessed.
 
 **Status:** proposed; not executed. No multi-process, lock replacement, mapped-view, network filesystem, Windows API failure injection, crash, syscall/API trace or benchmark evidence is claimed.
+
+### SNP-ALLOC-109 — Two-slot recovery selector and generation monotonicity
+
+**Source-derived current behavior:** `select_active(A,B)` returns no snapshot only when both slots are Missing; returns `NoValidSnapshot` when neither slot is valid but at least one is invalid; returns the only valid slot when its peer is missing/invalid; selects the strictly greater generation when both are valid; selects A when generations and complete envelope bytes are identical; and returns `ConflictingGeneration` when generations match but bytes differ. An unsupported format/schema in either slot is surfaced before valid-slot selection, even if the peer is valid. A subsequent save after selecting a valid fallback increments that generation and targets the other slot.
+
+**Required exact recovery matrix:**
+1. A=gen10 valid, B=gen11 valid → select B/gen11.
+2. A=gen10 valid, B=gen11 corrupt/invalid → select A/gen10; recovery report identifies B and its rejection reason.
+3. A missing/invalid, B=gen11 valid → select B/gen11; report A only when invalid (not missing).
+4. Both missing → `None`; both invalid or one invalid plus the other missing → `NoValidSnapshot`.
+5. A and B have equal generation and byte-identical complete envelopes → deterministic A selection.
+6. A and B have equal generation but different valid envelopes → `ConflictingGeneration`; never choose by slot order or timestamp.
+7. Either slot contains an unsupported format/schema while its peer is valid → preserve the current fail-closed unsupported-version result; do not silently discard potentially newer data.
+8. After case 2, a successful save must commit gen11 to B, preserve A/gen10 until publication, and subsequent load must select B/gen11.
+9. Generation `u64::MAX` must fail before temp creation/publication; both source slots remain byte-identical.
+10. Repeat the selector matrix with A/B swapped wherever the oracle is symmetric; compare exact selected slot, generation, recovery metadata, error variant, both envelope hashes and directory entries.
+
+**Crash distinction:** Existing subprocess failpoints exercise process termination at selected code boundaries. They do not simulate power loss, kernel crash, storage-controller cache loss, or filesystem journal replay. The Linux post-rename failpoint demonstrates that the new name is visible to a subsequent process in the same running OS; it is not proof of post-power-loss durability. Windows currently has no equivalent in-call/post-success crash matrix around `MoveFileExW`.
+
+**Pass:** every matrix row is an executable test on each admitted platform/filesystem; fallback never regresses generation; no invalid/unsupported peer is silently overwritten; source bytes and target publication state match the oracle after returned errors and process termination; power-loss claims are limited to separately tested filesystem/VM crash evidence.
+
+**Status:** proposed; source/test review only. Current `src/persistence/store.rs` contains failpoint/process-termination tests for selected publication boundaries, but no direct tests for the complete selector matrix, corrupt-newer-slot fallback, equal-generation tie/conflict cases, or unsupported-peer precedence across both slots. No power-loss simulation or filesystem recovery test is claimed.
