@@ -526,3 +526,8 @@ Measure root-directory open/resolution, descriptor-based metadata/identity check
 ### Snapshot slot open/metadata identity overhead controls — 2027-01-03
 
 Measure descriptor-relative slot open, no-follow handling, opened-handle metadata/type/identity validation and bounded read separately. Record OS, kernel/build, filesystem, backend, flags, file type, size, and syscall/handle counts. Compare normal regular-file admission overhead only; keep symlink/FIFO/device substitution, open blocking, pathname races and recovery correctness as security tests rather than throughput samples. Retain the max-envelope-plus-one read bound. Do not benchmark pathname `symlink_metadata + File::open` as equivalent to opened-object validation. No implementation, special-file probe, race test, syscall trace or benchmark has run.
+
+
+### Snapshot publication and durability phase controls — 2027-01-03
+
+Benchmark the common encode/write/file-sync phase separately from namespace replacement and post-publication durability confirmation. Record file-sync latency, replacement latency, directory-sync latency (Linux), MoveFileExW latency (Windows), total commit latency, file size, generation, filesystem, mount/volume type, kernel/Windows build and storage stack. Report tail latency and sync failures separately; do not blend crash/recovery correctness runs into throughput samples. Linux rename visibility and directory durability are separate dimensions. Windows `MOVEFILE_WRITE_THROUGH` must be reported under its documented semantics and not normalized as equivalent to Linux file+directory fsync. No crash test, fault-injection run, syscall trace or benchmark has run.
