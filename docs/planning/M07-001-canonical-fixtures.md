@@ -2196,3 +2196,12 @@ For every Linux target NeuralCore actually supports, record the target triple, r
 The release README confirms that `linux_raw` is the default only on its documented supported Linux architectures and that callers must handle `NOSYS`; it does not substitute for an exact-source audit of the checksum-pinned crate. Before passing the source-review subcase, inspect the exact rustix 1.1.6 crate archive and verify its backend-specific `openat2` syscall mapping, cfg gates and errno conversion. Current browsable backend source snapshots are not accepted as proof of the exact 1.1.6 artifact.
 
 Pass criteria: target/backend identity is explicit and reproducible; every selected backend issues `openat2` rather than emulating it with weaker APIs; original errors remain distinguishable; no unrestricted fallback is observed. This is a future fixture only. No crate extraction, compile, syscall trace or runtime test has run.
+
+
+### SNP-ALLOC-094 — NeuralCore Linux target and actual openat2 CI coverage
+
+Current repository CI declares one Linux target: `x86_64-unknown-linux-gnu` on Ubuntu 24.04. Windows x86_64 is a separate platform and does not exercise rustix/openat2. NeuralCore currently brings rustix 1.1.6 only transitively through tempfile 3.27.0; it does not explicitly declare the direct rustix dependency or backend selection required by the proposed Store admission path.
+
+Build a minimal probe with the exact future direct dependency declaration and `fs` feature. Record target triple, compiler, Cargo feature tree, backend and locked checksums. Verify successful `openat2`, symlink/mount policy, ENOSYS and EPERM. Trace failed paths to prove no weaker fallback. Add the `use-libc` lane only if it is an intended supported production backend; otherwise explicitly document it as unsupported. Do not claim that general `cargo check --all-features` validates every transitive dependency feature or the openat2 path.
+
+Pass criteria: the actual supported Linux target compiles the exact intended wrapper; the probe reaches the kernel openat2 syscall; errno and resolve policy are preserved; no unrestricted fallback occurs. No probe or syscall trace has run.
