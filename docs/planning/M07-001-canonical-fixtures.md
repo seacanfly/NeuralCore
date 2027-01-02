@@ -2577,3 +2577,26 @@ Required fixture groups:
 **Pass:** all stages pass as one integrated protocol on every explicitly supported platform/filesystem; root/entry identity, writer threat model, locking, temp ownership, replacement and durability semantics are mutually consistent; every unsupported capability fails closed or is explicitly excluded; recovery preserves the last valid generation/hash at all injected failure boundaries. No individual API probe or documentation citation alone satisfies Pass.
 
 **Status:** proposed fixture; not executed. No runtime, race, multi-process, crash, syscall/API trace or benchmark evidence is claimed.
+
+## SNP-ALLOC-108 — Lock-file identity and publication failure classification
+
+**Purpose:** ensure cooperative Store instances cannot split into independent lock objects after lock-path replacement, and ensure a failed Windows publication call is not automatically treated as proof that no commit occurred.
+
+**Setup:** use two independent processes and a Store root on each explicitly admitted filesystem. Record Rust toolchain, platform, filesystem, lock backend/API, lock-file object identity, process identity, sharing/ACL settings, slot generations and envelope hashes.
+
+**Lock tests:**
+1. Process A opens and acquires exclusive lock; replace `.neuralcore-snapshot.lock` with a new file while A retains its handle.
+2. Process B opens the lock pathname and attempts exclusive lock. Record whether it blocks/fails or acquires a separate lock. The implementation must prevent split-brain through a trusted/retained namespace or detect and fail closed.
+3. Repeat for shared/shared, shared/exclusive, separate opens of the same object, duplicated/inherited handles, process termination, explicit unlock, delete/recreate, symlink/reparse and special-file substitutions.
+4. Pin and audit the actual Rust `File::try_lock` backend. Do not assume Linux `flock` or Windows `LockFileEx` without toolchain-source evidence.
+5. Test local and network filesystems independently. On Windows, characterize mapped-view access if byte-range locks are used; on Linux, record NFS/SMB mount/server semantics.
+
+**Publication tests:**
+1. Exercise Windows `MoveFileExW` replace/write-through with destination present/absent, ACL denial, sharing violation, source disappearance/replacement, same-volume and cross-volume conditions.
+2. For every failure result, inspect source and destination object identities, directory entries, active generation and hashes. Do not classify FALSE as definitely pre-publication unless the exact error path and observed filesystem behavior prove that.
+3. Inject termination/failure around the call boundary and after success but before subsequent verification. Define which states are retryable, which are definitely not published, and which must be surfaced as commit/durability uncertain.
+4. Confirm no `MOVEFILE_COPY_ALLOWED` or path-based fallback is silently enabled; distinguish atomic visibility from crash durability.
+
+**Pass:** lock-file replacement cannot create two independently successful writers under the supported threat model; exact lock backend/toolchain/filesystem semantics are pinned; mapped-view and network-filesystem limitations are handled or excluded; every publication failure class has a proven state classification and preserves/reports the correct generation/hash; ambiguous outcomes are surfaced as uncertain rather than guessed.
+
+**Status:** proposed; not executed. No multi-process, lock replacement, mapped-view, network filesystem, Windows API failure injection, crash, syscall/API trace or benchmark evidence is claimed.
