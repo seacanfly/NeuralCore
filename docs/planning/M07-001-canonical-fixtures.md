@@ -2316,3 +2316,39 @@ Required fixture groups:
    - Verify path-based `read_dir`, `entry.path()`, `symlink_metadata(path)` and `remove_file(path)` are absent from the accepted Linux implementation.
 
 **Pass:** directory iteration and deletion remain rooted at the retained root FD; raw names cannot escape the one-component temp namespace; replacement tests establish the exact residual semantics; and the same-user writer threat model is explicit and enforceable or the residual race is accepted explicitly. This fixture is not run. No race test, runtime test, syscall trace or benchmark has occurred.
+
+
+### SNP-ALLOC-099 — stable SnapshotStore lock-file identity and lock lifetime
+
+**Purpose:** prove that the Store's cooperative OS lock protects one stable lock object, not merely whichever object happens to be bound to the lock pathname at each open.
+
+1. **Baseline semantics**
+   - Two independent processes acquire shared locks concurrently.
+   - Exclusive/exclusive and shared/exclusive contenders receive the documented busy outcome without modifying either slot.
+   - Verify `StoreBusy` mapping for nonblocking contention.
+   - Record platform, filesystem, lock primitive, file identity, handle/FD identity and process IDs.
+
+2. **Lock leaf identity and replacement**
+   - Hold a lock on object A, unlink/rename its directory entry while the holder remains alive, create object B at the same leaf, and have a second process open/lock B.
+   - On Linux, explicitly verify the open-file-description/`flock` behavior and demonstrate whether both A and B can be locked independently. Treat this as a split-brain failure of the current pathname coordination contract, not as a kernel lock violation.
+   - Repeat with symlink and hard-link substitutions; record object identity rather than relying on path strings.
+   - Test replacement during the create/open/acquire windows.
+
+3. **Opened-object type and redirection**
+   - Test regular file, absent leaf, symlink to internal and external files, dangling symlink, FIFO, directory, device/special file and hard link.
+   - The accepted implementation must not follow a lock symlink or unexpectedly block/open a special object. Validate the opened handle's actual object type and identity.
+   - Keep the operation rooted at the retained Store directory FD; do not reconstruct the parent path.
+
+4. **Lifetime and release**
+   - Verify lock remains held while the owning lock wrapper/handle is alive.
+   - Verify explicit unlock and Drop behavior, unlock-error handling, duplicated/inherited descriptor behavior, process exit and close ordering.
+   - Verify no descriptor leak and no accidental early release during Store operations.
+   - Do not assume Unix and Windows handle inheritance or lock-release details are identical.
+
+5. **Threat model and persistence**
+   - Decide whether hostile same-user writers with directory write permission are in scope.
+   - If excluded, define and verify owner/mode/deployment controls that prevent lock-leaf unlink/replacement; a cooperative advisory lock does not enforce this.
+   - If included, specify a stable coordination object or another design that prevents two active Store instances from locking different objects through one pathname.
+   - Lock file must not be removed/rotated by stale-temp cleanup or routine Store operations while any instance may be active.
+
+**Pass:** every admitted platform has tested shared/exclusive semantics, stable lock-object identity, no-follow/type-validation behavior, correct handle lifetime and an explicit enforceable threat model. Linux and Windows results are reported separately. This fixture is proposed and has not been run.
