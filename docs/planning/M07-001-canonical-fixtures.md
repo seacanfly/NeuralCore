@@ -2154,3 +2154,18 @@ For each filesystem actually included in the product support matrix, capture exa
 - **Shared controls:** inject intermediate symlinks, magic links, mount points and bind mounts; record errno, exact open_how size/flags, dirfd identity, kernel build, path bytes and final FD identity. Verify unsupported syscall/flags fail closed. Do not fall back to open() or canonicalize().
 - **Scope correction:** with RESOLVE_NO_SYMLINKS, intermediate mounts do not imply intermediate symlink-target readlink() provider behavior. The final opened Store FD's filesystem is the provider for subsequent dirfd-relative Store namespace operations. Keep legacy canonicalize/readlink fixtures separate from the dirfd implementation tests.
 - **Pass criteria:** selected API contract is explicitly approved; exact flags and errno behavior are tested on supported kernels; the final FD is retained and all later operations use it; no symlink or disallowed mount crossing is admitted; unsupported cases fail closed. This fixture does not prove lock semantics, atomic replacement or crash durability. PROPOSED / NOT EXECUTED.
+
+
+### SNP-ALLOC-091 — rustix openat2 wrapper, kernel capability and fail-closed fallback proof
+
+**Status: PROPOSED / NOT EXECUTED.** The current lockfile resolves rustix 1.1.6 only as a transitive dependency of tempfile 3.27.0; NeuralCore does not declare rustix directly. rustix 1.1.6 exposes `rustix::fs::openat2` behind its `fs` feature and returns `Result<OwnedFd>`. Its crate documentation states that it does not dynamically detect syscall availability; the caller must handle `NOSYS`.
+
+Required cases:
+1. Compile the exact Linux target with the selected rustix backend and `fs` feature; record rustc/target/features and dependency checksum. Verify the openat2 symbol/API is available only in the intended Linux compilation path.
+2. On a kernel without openat2 (e.g. Linux 5.5), require `ENOSYS` and prove there is no retry through open/openat/canonicalize or any less restrictive path resolver. The Store must remain unopened and no persistent state may change.
+3. On supported kernels, execute only the policy selected by the accepted API contract: absolute path + `NO_SYMLINKS`, or trusted-base relative path + `BENEATH|NO_XDEV|NO_SYMLINKS`. Do not treat these contracts as interchangeable.
+4. Pin expected error classes while recording actual errno: `ELOOP` for symlink denial, `EXDEV` for `NO_XDEV` mount/bind-mount denial or `BENEATH` escape, `EAGAIN` for a kernel-detected unresolved `BENEATH` race, and `ENOSYS` for unavailable syscall. Include invalid-flag and unsupported-kernel controls; do not convert any such error into an unrestricted fallback.
+5. On success, prove the returned `OwnedFd` is retained and every subsequent Store namespace operation is relative to that FD. Capture fstat/fstatfs identity, mount namespace/topology, exact path bytes, flags, kernel build, error/result and any retry count.
+6. Inject path rename and mount-topology races. A bounded retry is permitted only if explicitly specified for the exact errno/race case; otherwise reject. Never weaken the resolution flags during retry.
+
+**Evidence rule:** rustix API/source inspection is not a compile or kernel-runtime pass. A transitive Cargo.lock presence is not a direct dependency declaration. If rustix is selected after Planning Gate acceptance, add it as an explicit dependency with `fs` feature in the implementation change; do not modify Cargo files during planning. No source, Cargo, runtime or test change is made by this fixture.
