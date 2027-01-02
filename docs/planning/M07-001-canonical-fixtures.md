@@ -2187,3 +2187,12 @@ Required ABI cases on a controlled kernel test harness:
 - Confirm rustix 1.1.6 checksum `e5e76742e5294153d4dde1207dbec5bdd81eef6fabdc0d2118babadabfd858aa`, selected target/backend, compiled OpenHow size/layout and feature configuration.
 
 Pass criteria: no uninitialized bytes; exact ABI size recorded; each errno classified by cause; no retry with reduced resolve flags and no unrestricted fallback. If arbitrary size negotiation is required, it needs a separately reviewed lower-level interface; do not bypass rustix's safe wrapper without an explicit decision. This fixture is not a runtime pass and does not change Cargo/source code.
+
+
+### SNP-ALLOC-093 — rustix backend and target-triple admission
+
+For every Linux target NeuralCore actually supports, record the target triple, rustix 1.1.6 checksum, linux-raw-sys/libc locked versions, Cargo feature set, compiler cfg and selected backend. Build `fs::openat2` under the default backend and explicit `use-libc` where supported. Verify both configurations execute the kernel `openat2` operation with the expected `open_how` values/size and preserve `ENOSYS` and `EPERM` as distinct errors. Trace the failed-call path and assert that no unrestricted `open`, `openat`, canonicalize, or reduced-resolve retry occurs. Unsupported target/backend combinations must fail configuration or compilation, not silently weaken the policy.
+
+The release README confirms that `linux_raw` is the default only on its documented supported Linux architectures and that callers must handle `NOSYS`; it does not substitute for an exact-source audit of the checksum-pinned crate. Before passing the source-review subcase, inspect the exact rustix 1.1.6 crate archive and verify its backend-specific `openat2` syscall mapping, cfg gates and errno conversion. Current browsable backend source snapshots are not accepted as proof of the exact 1.1.6 artifact.
+
+Pass criteria: target/backend identity is explicit and reproducible; every selected backend issues `openat2` rather than emulating it with weaker APIs; original errors remain distinguishable; no unrestricted fallback is observed. This is a future fixture only. No crate extraction, compile, syscall trace or runtime test has run.
