@@ -1608,3 +1608,17 @@ The current Store still performs stale-temp cleanup through path-based `fs::remo
 This is only a candidate. The current `SetFileInformationByHandle` documentation table does not list `FileDispositionInfoEx`, although the enum page lists it and the protocol/driver documentation defines POSIX disposition flags. The exact user-mode call support, OS build, SDK, filesystem and failure semantics must be proven. A same-HANDLE disposition can prevent a replacement after open from redirecting deletion, but an entry replaced before open must be detected by comparing the opened handle's file ID with the enumerated entry ID. Directory-relative open itself must be proven; `NtCreateFile` RootDirectory is a native API candidate, not an accepted portability abstraction.
 
 SNP-ALLOC-106 owns the acceptance matrix. Handle-based deletion does not replace SNP-ALLOC-104's same-UID writer threat boundary, nor does handle-based rename automatically prove crash durability equivalent to the current MoveFileExW path. No Windows runtime or filesystem test has run. ADR-024 remains PROPOSED / NOT ACCEPTED; PV-45/PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
+
+## §59 — SnapshotStore acceptance is an end-to-end cross-platform protocol
+
+The root-trust, slot-open, lock identity, temp ownership, cleanup, publication and durability audits (§§153–159) must not be accepted as unrelated API selections. Each stage depends on the same directory object and the same threat model. A path-based operation late in the sequence can escape a retained-root design; a name-based cleanup primitive can weaken an object-ownership claim; and successful atomic replacement does not by itself establish crash durability.
+
+The proposed contract therefore adopts SNP-ALLOC-107 as the single integrated acceptance matrix. It requires: retained-root identity and enforced owner/permission/ACL boundary; operations consistently rooted at that object; metadata and bytes from one opened regular file; lock-object identity under replacement; temp ownership across failure/publication/crash; explicitly name-bound versus object-bound deletion semantics; publication and durability failure boundaries; per-filesystem capability admission; and generation/hash recovery under injected faults.
+
+Platform-specific constraints remain explicit:
+- Linux `unlinkat(dirfd, leaf)` is name-relative and is not an inode-conditional unlink. The accepted threat model must exclude hostile same-UID namespace mutation through a credible process/deployment boundary, or explicitly accept and narrow the residual race claim.
+- Windows `FILE_ID_EXTD_DIR_INFO` provides a 128-bit directory-entry file ID on documented supported systems, but this does not prove rooted leaf-open or extended disposition support. Microsoft documentation currently lists `FileDispositionInfoEx` in the enum while omitting it from the `SetFileInformationByHandle` valid-class table. Exact SDK/build/filesystem proof is mandatory.
+- ReFS/SMB support for the enumeration API is not evidence that the complete open/compare/disposition/publication/durability protocol works on those filesystems.
+- No weaker path-based fallback may be silently treated as equivalent to a required identity-bound operation.
+
+SNP-ALLOC-107 is a proposed acceptance fixture, not evidence that the protocol has passed. No integrated race, multi-process, crash, filesystem, API-trace or benchmark test has run. ADR-024 remains PROPOSED / NOT ACCEPTED; PV-45/PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
