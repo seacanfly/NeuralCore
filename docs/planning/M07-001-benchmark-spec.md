@@ -541,3 +541,7 @@ Measure temp creation, handle-bound write/file-sync, publication handoff, succes
 ### Store-root trust-boundary controls — 2027-01-03
 
 Root permission/ACL inspection, retained-directory-handle admission, path rename/replacement and same-UID/different-UID namespace mutation are correctness/security tests, not throughput samples. Record platform, filesystem, owner identity, POSIX mode/ACL or Windows DACL/inheritance, root handle identity and writer identity. Do not infer resistance to a malicious same-UID writer from a private directory mode. No permission/ACL test, multi-user test, root-rename test or benchmark has run.
+
+### Temp cleanup identity and replacement-window controls — 2027-01-03
+
+Treat directory-FD-relative unlink latency as a name-based operation, not an object-identity guarantee. On Linux, record the `unlinkat` dirfd and leaf, but keep the no-follow-inspection-to-unlink replacement window as a correctness characterization test. Measure normal cleanup throughput only under the explicitly admitted writer threat model. Report same-UID replacement outcomes separately; do not label a preceding inode comparison as atomic. Audit Windows deletion primitives independently. No race test, runtime test, syscall trace or benchmark has run.
