@@ -565,3 +565,8 @@ SNP-ALLOC-109 is a correctness matrix, not a throughput benchmark. For each admi
 ### PV-45 oracle provenance and conformance split — 2027-01-03
 
 SNP-ALLOC-110 separates pre-implementation reference-fixture generation from post-gate implementation conformance. Phase A records the independent reference encoder source hash, interpreter/compiler version, exact invocation, per-family payload bytes, full domain-separated hash-input bytes, byte lengths, hashes, exact M06 JSON bytes and final-envelope input/digest; a second independent hash implementation and reviewer inspection must reproduce them. Phase B compares Rust-emitted bytes before hashes and runs identical fixtures on Ubuntu and Windows. Never regenerate expected values from the Rust implementation under test. Phase A is required for planning PV-45 closure; Phase B remains a runtime release gate. Neither phase has run.
+
+
+### PV-45 partial byte/hash utility cross-check
+
+The §38 439-byte final-digest input and 248-byte retention-cooldown family hash input were independently passed to GNU coreutils `sha256sum 9.7`; both returned the documented digests. This is a hash-utility check over already documented bytes, not a reference encoder, semantic fixture derivation, Rust conformance run or benchmark. It does not close PV-45 or change the Phase-A/Phase-B split.
