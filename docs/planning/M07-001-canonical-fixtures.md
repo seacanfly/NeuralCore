@@ -2408,3 +2408,32 @@ Required fixture groups:
    - Exercise both cooperative-lock and non-cooperating directory-writer scenarios; do not assume advisory lock holders control every directory mutation.
 
 **Pass:** every accepted slot is validated from the same opened object that supplies its bytes; substitutions cannot redirect reads outside the Store or cause unbounded reads/blocking; existing recovery semantics remain exact. Proposed fixture only; not executed.
+
+
+### SNP-ALLOC-102 — Cross-platform snapshot publication and durability semantics
+
+**Purpose:** distinguish atomic visibility from crash durability and verify the exact outcome of failures around publication.
+
+1. **Common pre-publication sequence**
+   - Verify same-directory temporary creation and actual source/destination volume identity.
+   - Inject create, partial-write, file-sync and pre-replacement failures.
+   - Confirm the prior active slot remains valid and no partial temporary is selected as committed state.
+
+2. **Linux**
+   - Trace temporary-file `fsync`, `rename`, and containing-directory `fsync` independently.
+   - Inject failure after rename but before/during directory sync; assert the new generation may already be visible and the API reports `CommitDurabilityUncertain` with exact generation/slot.
+   - Verify directory sync uses the same retained Store root FD as publication; test root/ancestor rename and replacement.
+   - Run crash/reboot recovery on each explicitly admitted filesystem and record kernel, mount options and storage stack.
+
+3. **Windows**
+   - Verify `MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH` on pinned Windows builds and named volume/filesystem types.
+   - Test destination absent/present, same-volume temp, ACL denial, sharing violations and failure-state source/destination identities.
+   - Do not equate `MOVEFILE_WRITE_THROUGH` with Linux file+directory fsync; record the exact documented and experimentally verified promise.
+   - Run restart/crash recovery tests on each admitted Windows storage configuration.
+
+4. **API contract**
+   - Separate atomic visibility, OS flush completion and tested crash-recovery expectations.
+   - Verify `DurabilityConfirmation` names and reports only the guarantee actually established.
+   - Test recovery by reopening Store and checking generation plus envelope hash after uncertain outcomes.
+
+**Pass:** all admitted platform/filesystem combinations have explicit guarantees, exact failure classification and passing recovery tests; no platform is inferred from another. Proposed fixture only; not executed.
