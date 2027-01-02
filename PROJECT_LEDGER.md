@@ -2113,3 +2113,10 @@ Audit §156 found that current-main `SnapshotStore::open` only canonicalizes the
 - This is an independent hash-utility check of byte strings already present in the provisional fixture, not an independent encoder or semantic validation of the family payloads. No golden was promoted; PV-45 Phase A remains OPEN.
 - No Rust source/tests/Cargo/runtime/CI changes, implementation test, benchmark or cross-platform run.
 undefined
+
+### M07 PV-45 M06-present JSON vector extension — 2027-01-03
+
+- Extended tools/review/m07_g6_reference_encoder.py with the §39 STDP-only M06-present DTO.
+- Independent compact Python JSON reconstruction: 372 JSON bytes; 373-byte present-tag family payload; M06 family and nine-family final SHA-256 match provisional §39 values.
+- This does not verify pinned Rust serde_json 1.0.157 output or restore behavior. Clean invocation of the checked-in script and second-reviewer sign-off remain outstanding.
+- PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED. No runtime implementation or runtime tests.
