@@ -2806,3 +2806,20 @@ Current Windows publication calls `MoveFileExW(temporary_path, destination_path,
 7. Test process termination at pre-call, in-call (where safely injectable), and post-success/pre-return or post-return/pre-reopen boundaries; distinguish atomic namespace visibility from durable recovery.
 
 **Evidence and limits:** current-main source inspection and official Linux/Microsoft API documentation only. No multi-process lock-replacement test, mapped-view test, network filesystem test, Windows API failure injection, crash test, syscall/API trace or benchmark was run. SNP-ALLOC-108 is proposed/unexecuted; PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+## §161 — SNP-ALLOC-109: two-slot recovery selector coverage and generation monotonicity
+
+Current-main review of `src/persistence/store.rs` found explicit selector behavior in `select_active`: strictly newer generation wins; identical generation plus identical full envelope bytes deterministically selects A; identical generation with different valid bytes returns `ConflictingGeneration`; a single valid slot is selected over a missing/invalid peer; both missing returns None; no valid slot with any non-missing state returns `NoValidSnapshot`; unsupported format/schema in either slot is returned before selecting a valid peer. `save_internal` derives the next generation from the selected valid slot and writes the opposite slot.
+
+Existing source tests do provide meaningful but partial evidence:
+- returned failpoints preserve generation 1 before publication;
+- Linux post-rename/pre-directory-sync returned error is treated as uncertain, and a subsequent same-OS load observes generation 2 while generation 1 remains in the other slot;
+- subprocess termination at selected pre-publish and post-rename boundaries is followed by load and a subsequent save;
+- initial-save crash tests cover empty-before-publish and visible-after-rename states;
+- migration has corresponding pre/post publication checks.
+
+However, the current `store.rs` test inventory does not directly exercise the full two-slot selector matrix, including a valid older slot with a corrupt newer peer, equal-generation identical/different envelopes, unsupported-version precedence with a valid peer, and generation monotonicity after fallback. The Windows MoveFileEx failpoint fires before the API call; it does not simulate an API failure with potentially ambiguous post-call namespace effects. Existing process-exit tests are not power-loss tests.
+
+**Required:** implement SNP-ALLOC-109's exact A/B matrix as executable tests, assert both slot bytes/hashes and RecoveryReport, then save/reload after fallback and prove the generation increases without overwriting the only valid source before publication. Run the matrix on every admitted platform/filesystem. Keep process termination, kernel/power-loss simulation, and filesystem journal recovery as distinct evidence classes. No test was executed in this audit.
+
+**Disposition:** planning gap recorded; SNP-ALLOC-109 proposed/unexecuted. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
