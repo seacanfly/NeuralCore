@@ -2437,3 +2437,35 @@ Required fixture groups:
    - Test recovery by reopening Store and checking generation plus envelope hash after uncertain outcomes.
 
 **Pass:** all admitted platform/filesystem combinations have explicit guarantees, exact failure classification and passing recovery tests; no platform is inferred from another. Proposed fixture only; not executed.
+
+
+### SNP-ALLOC-103 — Temporary-file ownership, publication handoff and cleanup lifecycle
+
+**Purpose:** prove that cleanup and publication continue to refer to the temporary file actually created by this Store operation, including failure and process-exit paths.
+
+1. **Normal lifecycle**
+   - Create the temporary entry under the retained Store root, record its opened-handle identity and raw leaf name, write and sync it, then publish it to the inactive slot.
+   - Verify successful publication consumes/disarms the temporary cleanup owner exactly once; no later cleanup removes or alters the published slot.
+   - Verify the old temp leaf is absent after successful publication and the destination contains the expected generation and envelope digest.
+
+2. **Pre-publication failure lifecycle**
+   - Inject failures immediately after creation, before/during write, after partial write, before/after file sync, and immediately before replacement.
+   - Confirm cleanup targets only the created object/entry and leaves both snapshot slots and their generation/hash state unchanged.
+   - Exercise cleanup permission errors and directory mutation errors; define whether they are returned, attached to the primary error, or retained as a recoverable orphan without masking the original failure.
+
+3. **Replacement and uncertainty**
+   - Inject replacement failure before publication and verify the original temp is cleaned without changing the inactive slot.
+   - Inject Linux post-rename directory-sync failure and Windows write-through failure cases; distinguish whether publication consumed the temp name and whether the API reports committed, not-published or durability-uncertain state.
+   - Verify cleanup after a successful rename or uncertain post-publication result cannot unlink the destination or a different entry now occupying the former temp name.
+
+4. **Adversarial replacement**
+   - While the operation owns a named temp entry, unlink/rename that entry and create a different regular file, symlink or directory under the same raw leaf name before destructor/explicit cleanup.
+   - Verify cleanup never deletes the replacement object and never follows a symlink; test same-UID non-cooperating writer cases separately from the declared excluded threat model.
+   - Repeat on Linux and Windows with the exact supported handle/rename/delete semantics. A pathname-only `TempPath` drop is not accepted as proof of object identity.
+
+5. **Crash and recovery**
+   - Terminate the process without Rust destructors at each named-temp lifecycle boundary. On restart, run exclusive stale-temp cleanup and prove only exact eligible orphan names are removed.
+   - Verify an orphan cannot be mistaken for a committed slot, and recovery still selects the newest valid generation by slot generation/hash.
+   - Record leftover temp entries and cleanup errors; do not claim destructor cleanup occurred after process termination.
+
+**Pass:** publication handoff is single-owner and identity-safe; failure cleanup cannot delete a substituted entry; crash-orphan cleanup is bounded, descriptor-rooted and consistent with the declared same-UID threat model; slot generation/hash recovery is unchanged. Proposed fixture only; not executed.
