@@ -577,3 +577,8 @@ The §38 439-byte final-digest input and 248-byte retention-cooldown family hash
 Added `tools/review/m07_g6_reference_encoder.py`, a standalone standard-library Python encoder scoped to canonical-fixtures §38. A separate semantic reconstruction re-derived all nine family payloads from G6 state and the canonical byte schema; lengths and hashes matched all nine provisional values, and the reconstructed 439-byte final input matched the expected final digest.
 
 This is a partial reference-oracle milestone, not the complete SNP-ALLOC-110 Phase A deliverable. The checked-in script still needs a clean invocation, expanded vectors for non-empty candidates/evidence/retention/audit and M06-present JSON, independent hash-tool reproduction and second-reviewer sign-off. PV-45 remains OPEN; Phase B Rust conformance remains a post-gate release requirement. No runtime/source/test/Cargo/CI changes.
+
+
+### PV-45 — M06-present JSON cross-serializer micro-oracle (2027-01-03)
+
+The review-only encoder was extended with the §39 STDP-only M06-present DTO. Independent Python compact-JSON construction reproduces the exact 372-byte documented JSON stream, the 373-byte tagged family payload, the provisional M06 family digest and the nine-family final digest. This is not a test of the pinned Rust serde_json 1.0.157 serializer or coordinator restore. PV-45 remains OPEN; no fixture promoted/frozen.
