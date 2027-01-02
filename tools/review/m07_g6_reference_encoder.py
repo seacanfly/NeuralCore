@@ -180,11 +180,11 @@ def main() -> None:
     assert len(m06_json) == 372, len(m06_json)
     m06_payload = u8(1) + m06_json
     m06_digest = hashlib.sha256(
-        PREFIX + b"m06-plasticity\\0" + m06_payload
+        PREFIX + b"m06-plasticity\0" + m06_payload
     ).hexdigest()
     assert m06_digest == "e08a3b76ce0f072a8bc6be5ec82355198101c73d4d75c143542299f82dee9af5"
     present_final_input = FINAL_PREFIX + b"".join(
-        tag.encode("ascii") + b"\\0" +
+        tag.encode("ascii") + b"\0" +
         (bytes.fromhex(m06_digest) if tag == "m06-plasticity" else digests[tag])
         for tag in TAGS
     )
