@@ -2823,3 +2823,15 @@ However, the current `store.rs` test inventory does not directly exercise the fu
 **Required:** implement SNP-ALLOC-109's exact A/B matrix as executable tests, assert both slot bytes/hashes and RecoveryReport, then save/reload after fallback and prove the generation increases without overwriting the only valid source before publication. Run the matrix on every admitted platform/filesystem. Keep process termination, kernel/power-loss simulation, and filesystem journal recovery as distinct evidence classes. No test was executed in this audit.
 
 **Disposition:** planning gap recorded; SNP-ALLOC-109 proposed/unexecuted. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+## §162 — SNP-ALLOC-110: PV-45 golden-generation circular dependency
+
+Repository-tree review of current `main` found no M07 structural-plasticity runtime module and no independent canonical-digest reference encoder. The existing `scripts/validate_docs.py` is a documentation validator, not a digest oracle. Canonical-fixtures §§29–48 contain useful provisional byte/hash micro-oracles, but their own status statements explicitly say they are not accepted-implementation outputs, executable goldens or frozen fixtures.
+
+PV-45's current direction to generate literal goldens from the first accepted implementation conflicts with the rule that no M07 implementation may begin before Planning Gate acceptance, if those same goldens are required to close PV-45 before the gate. That is a circular acceptance dependency and cannot be resolved by relabelling provisional hashes as frozen.
+
+**Resolution proposed in SNP-ALLOC-110:** split evidence into (A) pre-implementation specification closure using an independent, reproducible, review-only reference encoder plus exact payload/hash-input/final-envelope bytes, independent hash recomputation and reviewer sign-off; and (B) post-gate Rust implementation conformance against immutable Phase-A fixtures, including Ubuntu/Windows equality. Phase B is a release gate, not a prerequisite for authorizing the first implementation. The reference encoder must be independent of the future Rust runtime and its expected constants must not be self-generated from the same implementation under test.
+
+Required coverage includes all nine families, M06 absent/present, exact M06 JSON bytes, non-empty candidates/evidence/retention/audit, all event kind/reason/Option variants, ordering permutations, mutation controls and internally consistent whole-snapshot final digests. Fixture provenance must record source hash and toolchain/invocation. No reference encoder or hash verification was executed in this audit.
+
+**Disposition:** acceptance-order gap recorded; SNP-ALLOC-110 proposed/unexecuted. PV-45 remains OPEN until Phase A; Phase B remains a mandatory post-gate release condition. PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
