@@ -2646,3 +2646,10 @@ Required fixture groups:
 **Pass for the planning gate:** Phase A is complete, independently reviewed and reproducible; the Phase B obligation is explicitly retained as a release acceptance gate. Do not claim runtime determinism, cross-platform equality or implementation conformance before Phase B actually runs.
 
 **Status:** proposed; source-tree inspection confirms no independent M07 encoder exists on current main. No reference encoder, fixture promotion, hash reproduction, Rust test or cross-platform run was performed in this audit. This fixture resolves the acceptance-order contract only; it does not close PV-45 by itself.
+
+
+## 49. Independent SHA-256 utility cross-check of the §38 composite oracle (partial; not a frozen golden)
+
+A byte-for-byte transcription of the complete 439-byte final-digest input hex in §38 was written as a binary file and hashed independently with GNU coreutils `sha256sum 9.7`. The observed length is 439 bytes and the digest is `b6dee20b94983f8611673ced77083652a98a8b883ae9b9db19f933a8ae7468b7`, matching §38. Separately, the 204-byte retention-cooldown payload in §38 was prefixed with the exact `NeuralCore\0M07-DIGEST-v1\0retention-cooldown\0` domain bytes; the resulting 248-byte hash input was also checked with `sha256sum 9.7`, producing `a33b1c9cc2fed010fdc529a96b9e2a884911c3ee02f7bfc5345b4c7bb5739fdd`, matching the stated family digest.
+
+This verifies only SHA-256 recomputation over the byte sequences transcribed from §38. It does not independently derive the nine family payloads, prove their semantic correctness against the G6 state, or implement the canonical encoder. The input bytes were sourced from the existing provisional oracle, so this is not an independent encoder or a frozen golden. PV-45 Phase A remains OPEN.
