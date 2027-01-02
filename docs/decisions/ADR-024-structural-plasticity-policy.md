@@ -1649,3 +1649,12 @@ Canonical M07 digest goldens must not be generated solely by the first Rust impl
 ### §63 — Partial independent SHA-256 utility check of PV-45 provisional bytes
 
 The provisional §38 final-digest input and retention-cooldown family hash input have been recomputed with GNU coreutils `sha256sum 9.7`. The documented 439-byte final input reproduces `b6dee20b94983f8611673ced77083652a98a8b883ae9b9db19f933a8ae7468b7`; the 248-byte retention family hash input reproduces `a33b1c9cc2fed010fdc529a96b9e2a884911c3ee02f7bfc5345b4c7bb5739fdd`. This confirms the hashes for the transcribed byte strings only; it does not independently encode the G6 state or validate the nine family payload derivations. SNP-ALLOC-110 Phase A remains unperformed and PV-45 remains OPEN. ADR-024 remains PROPOSED / NOT ACCEPTED.
+
+
+### §64 — First semantic reference-encoder artifact for PV-45 (2027-01-03)
+
+A standalone review-only Python reference encoder was added at `tools/review/m07_g6_reference_encoder.py`. Its intended scope is deliberately limited to the internally consistent G6 initial-state vector in canonical-fixtures §38. It derives the nine family payloads from the documented semantic state and M07-DIGEST-v1 field schema, without importing NeuralCore runtime code.
+
+A separate Python semantic reconstruction produced all nine §38 family lengths/hashes and the 439-byte final input/digest exactly as documented. The checked-in script has not yet been executed in a clean interpreter environment, and a second independent reviewer has not reproduced or approved it. It is therefore a useful Phase-A seed artifact, not complete Phase A, not a frozen golden and not Planning Gate acceptance. Expand it to non-empty candidates/evidence/retention/audit and M06-present JSON vectors, then obtain independent review and hash-tool reproduction. Phase B Rust/Ubuntu/Windows conformance remains post-gate release acceptance.
+
+PV-45/PV-47/PV-50 remain OPEN. ADR-024 remains PROPOSED / NOT ACCEPTED. No source, tests, Cargo, runtime or CI workflow changes are authorized by this artifact.
