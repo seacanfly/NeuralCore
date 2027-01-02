@@ -1389,3 +1389,9 @@ Planning audit §136 checked scratch_buffer_grow and scratch_buffer_grow_preserv
 ## 2027-01-03 — Exact rustix 1.1.6 openat2 errno and fallback source audit
 
 Planning audit §147 inspected the official rustix v1.1.6 release-tag source commit `4a563ad698b2c20ff848515821023d2265a788d0`. Both `linux_raw` and Linux libc backend openat2 implementations issue the `openat2` syscall directly and preserve `ENOSYS` versus `EPERM` as distinct errors. The openat2 functions themselves do not retry through `open`, `openat`, canonicalization or weaker resolve flags. SNP-ALLOC-095 adds future runtime/seccomp/syscall-trace proof requirements. This closes the release-tag source-review gap but not the byte-for-byte crates.io archive checksum comparison or any runtime validation. No build, source/Cargo/test/runtime/CI change, seccomp test, syscall trace or benchmark was performed. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+
+## 2027-01-03 — rustix package archive identity gap and verification procedure
+
+The rustix v1.1.6 upstream Git tag/source commit is identified, and Cargo.lock separately specifies the expected crates.io archive SHA-256. The review environment could not retrieve the crate archive, so those identities have not been cryptographically linked. Planning audit §148 and SNP-ALLOC-096 now define the clean-runner procedure: cargo fetch --locked, hash the cached .crate file, compare to Cargo.lock, inspect embedded VCS metadata if present, and compare relevant source files to the release tag. This remains NOT VERIFIED. No Cargo/source/runtime/CI changes, compile, checksum calculation or benchmark was performed. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
