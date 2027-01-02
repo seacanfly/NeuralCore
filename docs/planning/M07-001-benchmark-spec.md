@@ -495,3 +495,12 @@ For any backend accepted for production, separately measure successful admission
 The §147 syscall/errno audit is tied to official Git tag v1.1.6 / commit `4a563ad698b2c20ff848515821023d2265a788d0`. The Cargo.lock expects archive SHA-256 `e5e76742e5294153d4dde1207dbec5bdd81eef6fabdc0d2118babadabfd858aa`. These are not yet cryptographically linked: the archive could not be downloaded in the current review environment, so no archive hash or extracted-source comparison exists.
 
 Before using the source audit as a production dependency assertion, collect SNP-ALLOC-096 on a clean runner: `cargo fetch --locked --target x86_64-unknown-linux-gnu`, hash the cached .crate file, compare to Cargo.lock, extract it, inspect embedded VCS metadata if present, and hash/compare the relevant backend files against the Git tag. This is provenance verification, not a performance benchmark; do not report it as completed or alter dependency manifests as part of this check.
+
+
+### Linux retained-dirfd Store operation and descriptor-lifetime controls — 2027-01-03
+
+The rustix v1.1.6 public `openat2` wrapper returns an `OwnedFd`, but its generic `AsFd` argument does not by itself guarantee a retained directory root. Current NeuralCore `main` Store operations remain path-based after canonicalization. Before comparing performance, the accepted implementation must first demonstrate complete descriptor-relative closure for lock, slot inspection/read, temp creation/write/sync, stale-temp cleanup, atomic replacement and directory sync.
+
+Keep separate measurement groups for root admission, lock acquisition, slot open+metadata+read, temp create/write/file-sync, rename publication and directory-sync. Record each syscall, dirfd identity, FD open/close lifetime, peak concurrent descriptor count, exact leaf name, kernel build, rustix archive checksum/backend and filesystem. Measure path-replacement/race controls as correctness tests, not as throughput samples. Do not compare a partially converted implementation (openat2 admission followed by path-based std::fs) as if it had descriptor-relative security or equivalent syscall costs.
+
+The retained FD stabilizes the opened directory object but does not guarantee that the directory remains at its original pathname or beneath its former parent after a permitted rename. Record object identity and namespace location separately. No implementation, syscall trace, runtime test, race test or benchmark has run.
