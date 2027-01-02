@@ -2205,3 +2205,20 @@ Current repository CI declares one Linux target: `x86_64-unknown-linux-gnu` on U
 Build a minimal probe with the exact future direct dependency declaration and `fs` feature. Record target triple, compiler, Cargo feature tree, backend and locked checksums. Verify successful `openat2`, symlink/mount policy, ENOSYS and EPERM. Trace failed paths to prove no weaker fallback. Add the `use-libc` lane only if it is an intended supported production backend; otherwise explicitly document it as unsupported. Do not claim that general `cargo check --all-features` validates every transitive dependency feature or the openat2 path.
 
 Pass criteria: the actual supported Linux target compiles the exact intended wrapper; the probe reaches the kernel openat2 syscall; errno and resolve policy are preserved; no unrestricted fallback occurs. No probe or syscall trace has run.
+
+
+
+### SNP-ALLOC-095 — rustix 1.1.6 exact backend errno and no-fallback proof
+
+**Status: PROPOSED / NOT EXECUTED.** The official rustix `v1.1.6` tag resolves to source commit `4a563ad698b2c20ff848515821023d2265a788d0`. That release-tag source shows `linux_raw` calling `__NR_openat2` and converting the kernel negative errno range into distinct `Errno` values; its Linux libc backend uses `syscall(SYS_OPENAT2)` and converts `-1` through thread-local errno. Neither `openat2` path uses a weaker fallback. The Cargo.lock archive checksum has not yet been cross-checked byte-for-byte against the Git tag tree.
+
+Required cases for every backend explicitly supported by the accepted design:
+- Record tag object, source commit, Cargo archive checksum, target triple, rustc/Cargo versions, feature tree and selected backend.
+- On a kernel/environment where the syscall is unavailable, assert the exact `ENOSYS`/`Errno::NOSYS` result.
+- Under a controlled seccomp denial, assert the distinct `EPERM`/`Errno::PERM` result.
+- Exercise successful `openat2` and at least one ordinary kernel-side rejection; capture syscall number, arguments, open_how bytes/size, return value, errno and resulting FD ownership.
+- Trace both failure paths and assert no `open`, `openat`, canonicalize, reduced-resolve or other weaker fallback syscall follows.
+- Confirm `ENOSYS` and `EPERM` are not normalized into one generic unsupported result in the admission layer; both fail closed while retaining distinct diagnostics.
+- Repeat only for `use-libc` if it is explicitly accepted as a production backend; otherwise mark that backend unsupported rather than claiming coverage.
+
+Pass criteria: exact source/backend mapping is tied to the locked release; `ENOSYS` and `EPERM` are separately observable; no weaker syscall follows a failed `openat2`; success returns one owned FD with the requested resolution policy. Source review is not runtime proof. No archive checksum comparison, build, seccomp test, syscall trace or benchmark has run.
