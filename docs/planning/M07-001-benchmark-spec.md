@@ -545,3 +545,7 @@ Root permission/ACL inspection, retained-directory-handle admission, path rename
 ### Temp cleanup identity and replacement-window controls — 2027-01-03
 
 Treat directory-FD-relative unlink latency as a name-based operation, not an object-identity guarantee. On Linux, record the `unlinkat` dirfd and leaf, but keep the no-follow-inspection-to-unlink replacement window as a correctness characterization test. Measure normal cleanup throughput only under the explicitly admitted writer threat model. Report same-UID replacement outcomes separately; do not label a preceding inode comparison as atomic. Audit Windows deletion primitives independently. No race test, runtime test, syscall trace or benchmark has run.
+
+### Windows handle-bound temp cleanup controls — 2027-01-03
+
+Benchmark and correctness work must separate directory enumeration, rooted leaf open, reparse/type inspection, file-ID query/compare, handle disposition and handle close. Measure normal cleanup under the admitted threat model; measure pre-open and post-open replacement races as correctness tests, not throughput. Record exact Windows build, SDK, filesystem (NTFS/ReFS/SMB/removable), sharing mode, ACL and disposition flags. Include fallback/error paths and never count legacy path deletion as equivalent to FileDispositionInfoEx. No Windows runtime test or benchmark has run.
