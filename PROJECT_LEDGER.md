@@ -2096,3 +2096,11 @@ Audit §156 found that current-main `SnapshotStore::open` only canonicalizes the
 - Existing process failpoints cover selected publication boundaries but do not directly cover the complete two-slot selector matrix. The Linux post-rename observation is not power-loss evidence; the Windows MoveFileEx failpoint is pre-call only.
 - Added exact A/B matrix, RecoveryReport/hash/directory assertions, and distinct process-exit versus power-loss evidence requirements. Documentation-only; no tests, runtime code, power-loss simulation, or benchmark ran.
 - PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+### M07 PV-45 oracle bootstrap and gate-order resolution — 2027-01-03
+
+- Added planning audit §162 / SNP-ALLOC-110 after reviewing the current-main repository tree: no M07 runtime module or independent canonical-digest reference encoder exists.
+- Identified a circular dependency in requiring first-implementation-generated goldens to close a pre-implementation gate that prohibits starting implementation.
+- Proposed Phase A independent review-only reference encoder, exact payload/hash-input/final-envelope bytes, independent hash recomputation, reviewer sign-off and immutable fixtures before gate closure.
+- Retained Phase B Rust byte-for-byte conformance and Ubuntu/Windows equality as mandatory post-gate runtime release acceptance. No encoder, hash reproduction, Rust test or cross-platform run occurred.
+- Documentation-only. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
