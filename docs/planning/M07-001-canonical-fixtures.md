@@ -2386,3 +2386,25 @@ Required fixture groups:
    - Keep Linux, Windows and each admitted filesystem's evidence separate.
 
 **Pass:** the adversary model, root identity, effective access policy and filesystem admission policy are explicit; validation is tied to the retained opened object; and all required negative/race cases pass on every admitted platform. This fixture is proposed and has not been run.
+
+
+### SNP-ALLOC-101 — Snapshot slot opened-object identity and substitution race
+
+**Purpose:** prove that slot type/length validation and payload reading apply to the same opened file object, and that a substituted link or special file cannot redirect or stall recovery.
+
+1. **Same-object admission**
+   - Open slot A/B relative to the retained Store root handle using the accepted no-follow policy.
+   - Obtain type, identity and length from the opened handle itself; do not treat prior pathname metadata as proof of opened-object identity.
+   - Preserve the max-envelope-plus-one bounded read and exact recovery/error mapping.
+
+2. **Substitution controls**
+   - Replace a regular slot with an external-target symlink between enumeration/metadata and open; include dangling symlink, FIFO, directory, device/special file and hard-link cases.
+   - Replace it with a different regular file; race growth, shrink and rename/unlink around open and read.
+   - Verify no external snapshot bytes are consumed, no unexpected block or special-file side effect occurs, and the opened object—not stale pathname metadata—controls admission.
+
+3. **Behavior preservation**
+   - Exercise exact max and max+1 lengths, corrupt primary/valid secondary fallback, unsupported format/schema handling, and recovery report fields.
+   - Run Linux and Windows independently; Windows must cover reparse-point and handle-identity behavior.
+   - Exercise both cooperative-lock and non-cooperating directory-writer scenarios; do not assume advisory lock holders control every directory mutation.
+
+**Pass:** every accepted slot is validated from the same opened object that supplies its bytes; substitutions cannot redirect reads outside the Store or cause unbounded reads/blocking; existing recovery semantics remain exact. Proposed fixture only; not executed.
