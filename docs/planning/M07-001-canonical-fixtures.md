@@ -2222,3 +2222,18 @@ Required cases for every backend explicitly supported by the accepted design:
 - Repeat only for `use-libc` if it is explicitly accepted as a production backend; otherwise mark that backend unsupported rather than claiming coverage.
 
 Pass criteria: exact source/backend mapping is tied to the locked release; `ENOSYS` and `EPERM` are separately observable; no weaker syscall follows a failed `openat2`; success returns one owned FD with the requested resolution policy. Source review is not runtime proof. No archive checksum comparison, build, seccomp test, syscall trace or benchmark has run.
+
+
+
+### SNP-ALLOC-096 — rustix 1.1.6 crates.io archive identity verification
+
+**Status: PROPOSED / NOT EXECUTED.** The repository lockfile expects rustix 1.1.6 archive SHA-256 `e5e76742e5294153d4dde1207dbec5bdd81eef6fabdc0d2118babadabfd858aa`. The official Git tag source resolves to commit `4a563ad698b2c20ff848515821023d2265a788d0`, but tag identity and archive identity are separate claims.
+
+On a clean runner with registry access:
+1. Run `cargo fetch --locked --target x86_64-unknown-linux-gnu`.
+2. Hash the cached `rustix-1.1.6.crate` archive with SHA-256 and compare against the exact Cargo.lock digest.
+3. Extract that archive; record `.cargo_vcs_info.json` Git SHA if present, and compare the backend/error-conversion source files with the official release-tag commit.
+4. Record package version, archive hash, source file hashes, Cargo version, target triple and reproducible command output.
+5. Treat any digest mismatch or unexplained source difference as a failure; do not alter the lockfile to make the check pass.
+
+Pass: archive SHA-256 exactly matches Cargo.lock, package version is 1.1.6, and the backend source correspondence to the release-tag commit is proven or every difference is explained. No archive retrieval, hash, extraction, source comparison or runtime test has yet been performed in this review.
