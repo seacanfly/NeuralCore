@@ -2088,3 +2088,11 @@ Audit §156 found that current-main `SnapshotStore::open` only canonicalizes the
 - Linux `flock` is associated with an open file description; NFS/SMB semantics vary. Windows `LockFileEx` is HANDLE/byte-range-based and does not prevent mapped-view access. These API docs inform the test matrix but do not prove the current Rust std backend.
 - Windows publication uses `MoveFileExW(REPLACE_EXISTING | WRITE_THROUGH)`. The documented FALSE return is not accepted as proof that no namespace mutation occurred; error outcomes must be verified against source/destination identities and recovered generation/hash, with ambiguous outcomes classified as uncertain.
 - Documentation-only. No multi-process lock replacement, mapped-view, network filesystem, Windows API failure-injection, crash, syscall/API trace or benchmark was run. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+### M07 two-slot recovery selector and generation monotonicity — 2027-01-03
+
+- Added planning audit §161 / SNP-ALLOC-109 after reviewing current-main `SnapshotStore::select_active` and its test inventory.
+- Pinned source-derived behavior for valid generation ordering, identical/conflicting equal-generation envelopes, missing/invalid peers, unsupported-version fail-closed precedence, and save-after-fallback generation advance.
+- Existing process failpoints cover selected publication boundaries but do not directly cover the complete two-slot selector matrix. The Linux post-rename observation is not power-loss evidence; the Windows MoveFileEx failpoint is pre-call only.
+- Added exact A/B matrix, RecoveryReport/hash/directory assertions, and distinct process-exit versus power-loss evidence requirements. Documentation-only; no tests, runtime code, power-loss simulation, or benchmark ran.
+- PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
