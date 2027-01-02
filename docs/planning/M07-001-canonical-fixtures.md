@@ -2469,3 +2469,28 @@ Required fixture groups:
    - Record leftover temp entries and cleanup errors; do not claim destructor cleanup occurred after process termination.
 
 **Pass:** publication handoff is single-owner and identity-safe; failure cleanup cannot delete a substituted entry; crash-orphan cleanup is bounded, descriptor-rooted and consistent with the declared same-UID threat model; slot generation/hash recovery is unchanged. Proposed fixture only; not executed.
+
+
+### SNP-ALLOC-104 — Store-root trust boundary, directory permissions and writer threat model
+
+**Purpose:** make explicit whether the Store relies on an application-private trusted directory or claims resistance to hostile directory writers.
+
+1. **Documented precondition vs enforcement**
+   - Verify that `SnapshotStore::open` currently canonicalizes the path and checks only directory type; do not describe owner/ACL/mode enforcement that is not present.
+   - Define supported root owner, POSIX mode/ACL, Windows DACL/inheritance, reparse-point and mount assumptions.
+   - Distinguish caller-provided trust preconditions from properties the implementation verifies.
+
+2. **Root variants**
+   - Test private application directory, group/world-writable directory, wrong-owner directory where available, symlink/reparse-point path, and a root whose ancestor or original pathname is renamed/replaced after open.
+   - Record expected accept/reject behavior for each platform and the actual directory object used by operations.
+
+3. **Writer identities**
+   - Test cooperative processes using the Store lock.
+   - Test non-cooperating different-UID writers where practical and verify ACL/permission boundaries.
+   - Test same-UID namespace mutation separately. If excluded, state that explicitly; do not claim mode 0700 prevents a malicious process running under the same UID.
+
+4. **Descriptor-rooted operation closure**
+   - After retaining a root directory handle, verify slot, lock, temp creation, cleanup, replacement and directory sync all remain relative to that same opened object after the root pathname is renamed.
+   - Verify that descriptor-relative lookup does not get misrepresented as preventing mutation by an actor who can write inside that directory.
+
+**Pass:** ADR-024 defines a consistent threat model; every claimed permission boundary is enforced and tested, and all excluded writer classes are stated plainly. Proposed fixture only; not executed.
