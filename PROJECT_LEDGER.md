@@ -2104,3 +2104,11 @@ Audit §156 found that current-main `SnapshotStore::open` only canonicalizes the
 - Proposed Phase A independent review-only reference encoder, exact payload/hash-input/final-envelope bytes, independent hash recomputation, reviewer sign-off and immutable fixtures before gate closure.
 - Retained Phase B Rust byte-for-byte conformance and Ubuntu/Windows equality as mandatory post-gate runtime release acceptance. No encoder, hash reproduction, Rust test or cross-platform run occurred.
 - Documentation-only. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+
+### M07 PV-45 partial independent hash-utility check — 2027-01-03
+
+- Recomputed the §38 documented 439-byte final-digest input with GNU coreutils `sha256sum 9.7`; result matches `b6dee20b94983f8611673ced77083652a98a8b883ae9b9db19f933a8ae7468b7`.
+- Recomputed the documented 248-byte retention-cooldown family hash input; result matches `a33b1c9cc2fed010fdc529a96b9e2a884911c3ee02f7bfc5345b4c7bb5739fdd`.
+- This is an independent hash-utility check of byte strings already present in the provisional fixture, not an independent encoder or semantic validation of the family payloads. No golden was promoted; PV-45 Phase A remains OPEN.
+- No Rust source/tests/Cargo/runtime/CI changes, implementation test, benchmark or cross-platform run.
