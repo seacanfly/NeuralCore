@@ -2468,7 +2468,7 @@ Required fixture groups:
    - Verify an orphan cannot be mistaken for a committed slot, and recovery still selects the newest valid generation by slot generation/hash.
    - Record leftover temp entries and cleanup errors; do not claim destructor cleanup occurred after process termination.
 
-**Pass:** publication handoff is single-owner and identity-safe; failure cleanup cannot delete a substituted entry; crash-orphan cleanup is bounded, descriptor-rooted and consistent with the declared same-UID threat model; slot generation/hash recovery is unchanged. Proposed fixture only; not executed.
+**Pass (conditional):** publication handoff is single-owner; cleanup is safe under the explicitly declared and enforced writer threat model, or a stronger platform-specific object-bound primitive is demonstrated. Do not claim that name-based `unlinkat` cannot delete a same-name replacement when hostile same-UID mutation is in scope. Any excluded writer class must be credibly excluded at the process/deployment boundary; crash-orphan cleanup remains bounded and descriptor-rooted; slot generation/hash recovery is unchanged. SNP-ALLOC-105 owns the feasibility and adversarial characterization oracle. Proposed fixture only; not executed.
 
 
 ### SNP-ALLOC-104 — Store-root trust boundary, directory permissions and writer threat model
