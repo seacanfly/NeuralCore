@@ -1622,3 +1622,13 @@ Platform-specific constraints remain explicit:
 - No weaker path-based fallback may be silently treated as equivalent to a required identity-bound operation.
 
 SNP-ALLOC-107 is a proposed acceptance fixture, not evidence that the protocol has passed. No integrated race, multi-process, crash, filesystem, API-trace or benchmark test has run. ADR-024 remains PROPOSED / NOT ACCEPTED; PV-45/PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
+
+## §60 — Lock-file replacement and Windows publication errors need explicit acceptance
+
+The current Store retains the opened lock `File` while its lock guard is alive, but acquisition still opens the lock pathname for each operation. A retained handle does not guarantee that later opens resolve to the same file object. A replacement lock pathname can split cooperating processes across distinct lock objects unless the root namespace is protected or identity is verified. The exact backend behind Rust `File::try_lock` must be pinned to the toolchain; Linux `flock` and Windows `LockFileEx` documentation describe candidate semantics, not proof of the current implementation.
+
+The accepted lock contract must include lock-path replacement, separate opens, duplicated/inherited handles, process exit, explicit release, special-file substitution, same-UID writer boundary and every admitted network filesystem. Windows byte-range locking must account for mapped views if `LockFileEx` is used; Linux NFS/SMB lock behavior must be independently characterized.
+
+Windows publication currently calls `MoveFileExW` with replace-existing and write-through flags. Its documented FALSE return does not, by itself, establish a general transaction/no-side-effect guarantee. The accepted implementation must classify failures using exact error evidence and post-failure source/destination identity plus generation/hash recovery. Any outcome not proven to be pre-publication must be reported as uncertain; do not infer safe retryability from a failed return alone. WRITE_THROUGH does not remove the need to define crash-recovery guarantees separately.
+
+SNP-ALLOC-108 owns these requirements. No runtime lock replacement, multi-process, mapped-view, network filesystem, Windows failure-injection or crash test has run. ADR-024 remains PROPOSED / NOT ACCEPTED; PV-45/PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
