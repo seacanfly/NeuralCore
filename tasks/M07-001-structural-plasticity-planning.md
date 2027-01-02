@@ -1467,3 +1467,8 @@ Recomputed the existing §38 439-byte final-digest input and 248-byte retention-
 ## 2027-01-03 — PV-45 semantic G6 encoder seed
 
 Added a review-only standalone Python reference encoder at `tools/review/m07_g6_reference_encoder.py`, limited to canonical-fixtures §38. Independently rebuilt all nine G6 initial-state family payloads from semantic fixture values and the canonical field schema; all lengths and family hashes matched, and the 439-byte final-digest input reproduced the documented final digest. This is stronger than rehashing already-transcribed hex, but remains one vector only. The checked-in script's clean invocation, expanded non-empty/M06-present vectors, independent hash-tool reproduction and second reviewer remain outstanding. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED. No Rust source/tests/Cargo/runtime/CI changes.
+
+
+## 2027-01-03 — M06-present JSON reference-vector extension
+
+Extended the review-only G6 encoder with the §39 STDP-only M06-present DTO. Independent compact Python JSON construction matches the exact 372-byte documented JSON stream; the 373-byte tagged M06 family payload and 439-byte final envelope reproduce the provisional family/final digests. This is not proof of pinned Rust serde_json 1.0.157 byte identity or restore validity. PV-45 remains OPEN; no golden frozen and no runtime/source/test/Cargo/CI changes.
