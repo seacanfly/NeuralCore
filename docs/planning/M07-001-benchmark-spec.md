@@ -504,3 +504,10 @@ The rustix v1.1.6 public `openat2` wrapper returns an `OwnedFd`, but its generic
 Keep separate measurement groups for root admission, lock acquisition, slot open+metadata+read, temp create/write/file-sync, rename publication and directory-sync. Record each syscall, dirfd identity, FD open/close lifetime, peak concurrent descriptor count, exact leaf name, kernel build, rustix archive checksum/backend and filesystem. Measure path-replacement/race controls as correctness tests, not as throughput samples. Do not compare a partially converted implementation (openat2 admission followed by path-based std::fs) as if it had descriptor-relative security or equivalent syscall costs.
 
 The retained FD stabilizes the opened directory object but does not guarantee that the directory remains at its original pathname or beneath its former parent after a permitted rename. Record object identity and namespace location separately. No implementation, syscall trace, runtime test, race test or benchmark has run.
+
+
+### Linux retained-dirfd directory enumeration and stale-temp cleanup controls — 2027-01-03
+
+rustix v1.1.6 exposes `Dir::read_from(&root_fd)`; the exact release source creates a directory-stream FD rooted at the supplied directory FD. It also exposes `unlinkat(root_fd, leaf, flags)`. Benchmark the directory iterator's setup/allocation/FD overhead separately from per-entry filtering and deletion. Record entry count, raw name bytes, d_type distribution (including unknown), buffer growth, peak FD count, backend, kernel and filesystem.
+
+Do not interpret dirent type or a prior `statat` result as an atomic identity guarantee for a later `unlinkat`. The enumeration/inspection/unlink sequence can race with a concurrent writer. Correctness tests must measure replacement windows; they are not throughput samples. The accepted benchmark must declare whether hostile same-user writes to the Store directory are excluded and how permissions/deployment enforce that assumption. A cooperative Store lock alone does not prove that arbitrary directory writers honor the lock. No implementation, race test, syscall trace or benchmark has run.
