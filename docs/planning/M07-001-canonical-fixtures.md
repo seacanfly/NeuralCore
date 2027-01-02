@@ -2277,3 +2277,42 @@ Required fixture groups:
    - Repeat on the actual supported Linux target; add other backends only after explicit acceptance.
 
 **Pass:** every Store filesystem operation is demonstrably relative to the retained root FD; path replacement cannot redirect operations to a decoy directory; metadata and content refer to the same opened object; temp write/sync/rename/directory-sync preserve the established crash contract; no descriptor leak/double-close or weaker path fallback occurs. This is a future fixture only. No runtime race, descriptor, syscall-trace or allocation test has run.
+
+
+### SNP-ALLOC-098 — descriptor-rooted directory enumeration and stale-temp unlink race
+
+**Status: PROPOSED / NOT EXECUTED.** rustix v1.1.6 provides `Dir::read_from(&root_fd)` for descriptor-rooted enumeration and `unlinkat(root_fd, leaf, flags)` for descriptor-relative removal. This removes dependence on reconstructed absolute directory paths, but does not make enumeration, type inspection and unlink a single atomic operation. A concurrent writer can replace a name between those steps.
+
+Required fixture groups:
+
+1. **Directory iterator identity**
+   - Construct `Dir::read_from(&root_fd)`; verify it enumerates the directory object represented by the retained root FD even after its original pathname is renamed/replaced by a decoy.
+   - Verify iterator errors and directory removal/rename behavior; verify iterator-owned descriptor closes exactly once.
+   - Record whether the pinned backend uses a separate open-file-description/FD for iteration and peak descriptor count.
+
+2. **Raw name handling**
+   - Use `DirEntry::file_name()` as raw CStr bytes; do not convert through lossy Unicode before matching or deletion.
+   - Match only the exact temporary prefix/suffix and permitted generated-name grammar.
+   - Reject empty, dot, dot-dot, slash-containing and malformed names.
+   - Treat `DirEntry::file_type()` only as a hint; test unknown/unsupported type values.
+
+3. **Replacement windows**
+   - Replace a matching temp entry after enumeration but before inspection.
+   - Replace it after no-follow metadata inspection but before `unlinkat`.
+   - Substitute symlink, regular file, directory, FIFO and hard link where the filesystem permits.
+   - Verify the operation never traverses outside the retained root or accepts a slash-bearing path.
+   - Record exactly which current directory entry was removed; do not claim that it is necessarily the same inode observed by the earlier inspection.
+   - Test same-user concurrent writer behavior while another process holds the cooperative Store lock.
+
+4. **Threat-model gate**
+   - Explicitly choose whether hostile same-user mutation of the Store directory is in scope.
+   - If out of scope, specify and verify directory owner/mode/deployment controls that prevent untrusted writers; explain that a cooperative file lock does not enforce this against arbitrary writers.
+   - If in scope, provide a stronger containment design or explicitly accept and document the residual name-replacement race; a `statat` then `unlinkat` sequence is not a same-object atomic delete.
+   - Keep cleanup restricted to the exact generated temp-name namespace, so even an allowed raced deletion cannot target arbitrary path components or another directory.
+
+5. **Compatibility and failure semantics**
+   - Preserve current cleanup error reporting and save/migration failure behavior.
+   - Verify unexpected matching entries are handled according to an explicit policy (skip, fail closed, or remove) and that cleanup never follows a symlink.
+   - Verify path-based `read_dir`, `entry.path()`, `symlink_metadata(path)` and `remove_file(path)` are absent from the accepted Linux implementation.
+
+**Pass:** directory iteration and deletion remain rooted at the retained root FD; raw names cannot escape the one-component temp namespace; replacement tests establish the exact residual semantics; and the same-user writer threat model is explicit and enforceable or the residual race is accepted explicitly. This fixture is not run. No race test, runtime test, syscall trace or benchmark has occurred.
