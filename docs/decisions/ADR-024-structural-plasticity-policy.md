@@ -1632,3 +1632,11 @@ The accepted lock contract must include lock-path replacement, separate opens, d
 Windows publication currently calls `MoveFileExW` with replace-existing and write-through flags. Its documented FALSE return does not, by itself, establish a general transaction/no-side-effect guarantee. The accepted implementation must classify failures using exact error evidence and post-failure source/destination identity plus generation/hash recovery. Any outcome not proven to be pre-publication must be reported as uncertain; do not infer safe retryability from a failed return alone. WRITE_THROUGH does not remove the need to define crash-recovery guarantees separately.
 
 SNP-ALLOC-108 owns these requirements. No runtime lock replacement, multi-process, mapped-view, network filesystem, Windows failure-injection or crash test has run. ADR-024 remains PROPOSED / NOT ACCEPTED; PV-45/PV-47/PV-50 remain OPEN; Planning Gate BLOCKED.
+
+### §61 — Two-slot recovery selection and crash-evidence boundary
+
+Snapshot recovery must select by validated generation, not modification time or slot order. The current selector's exact behavior is recorded in SNP-ALLOC-109, including same-generation identical-envelope A tie-break, conflicting same-generation rejection, invalid-peer fallback and unsupported-version fail-closed precedence. Acceptance requires executable coverage of every matrix row and proof that a save after fallback advances generation while preserving the last valid source until target publication.
+
+Process termination at a failpoint is not equivalent to power loss or filesystem journal recovery. In particular, observing a renamed slot after a process exits in the same running OS proves namespace visibility in that environment only; it does not prove the rename and directory metadata survive power loss. Windows' current pre-call MoveFileExW failpoint likewise does not characterize ambiguous API failure or crash boundaries. Keep these evidence classes separate and scope durability claims to tested platform/filesystem combinations.
+
+SNP-ALLOC-109 owns the acceptance matrix. No additional test was run by this documentation audit; ADR-024 remains PROPOSED / NOT ACCEPTED.
