@@ -2059,3 +2059,12 @@ Audit §156 found that current-main `SnapshotStore::open` only canonicalizes the
 - Cross-audit of SNP-ALLOC-098/103/104 found that the unconditional “cleanup never deletes a substituted entry” claim in SNP-ALLOC-103 is not established by Linux `unlinkat(root_fd, leaf)`: the operation removes the current directory entry resolved by name, not an object conditionally matched to a prior stat. A same-UID writer can replace the leaf in the inspection-to-unlink interval.
 - Added audit §157 and SNP-ALLOC-105. The contract now requires an explicit, enforceable writer threat model or a proven stronger platform-specific primitive; same-UID replacement must be characterized separately, and Windows deletion semantics must be audited independently. No atomic identity-conditional unlink claim is permitted.
 - Documentation-only. No source, runtime, race, syscall, Windows deletion or benchmark test was run. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+### Current M07 checkpoint — cleanup identity feasibility (2027-01-03)
+
+- Exact planning head: `1931423fd53a1ed9c413840aaa031d990546c035`.
+- Added audit §157 / SNP-ALLOC-105 after finding that the original SNP-ALLOC-103 Pass claim exceeded Linux `unlinkat(root_fd, leaf)` semantics. The updated fixture makes the no-substituted-entry guarantee conditional on an enforced threat model or a proven stronger platform-specific primitive; hostile same-UID replacement is separately characterized, not falsely described as an atomic identity-conditional unlink.
+- Updated audit, canonical fixtures, ADR-024, benchmark spec, task brief, workstream and ledger. All changes are Markdown-only; no source/tests/Cargo/runtime/CI workflow modifications.
+- Exact-head pull_request/push workflow queries currently return no runs; CI is pending/unavailable for this exact SHA. Do not reuse prior-head CI as validation.
+- PR #73 OPEN / DRAFT / unmerged; GitHub reports `mergeable=false` at this check. Branch 2,195 ahead / 0 behind; 19 Markdown files changed; main unchanged.
+- PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
