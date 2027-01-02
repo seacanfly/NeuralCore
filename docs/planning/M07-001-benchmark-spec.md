@@ -479,3 +479,11 @@ Do not pool measurements across target triples or rustix backends. Record rustix
 ### Linux target scope and openat2 backend CI controls — 2027-01-03
 
 The current NeuralCore CI matrix contains only `x86_64-unknown-linux-gnu` for Linux; Windows x86_64 is a separate implementation target. Do not benchmark or gate unsupported Linux architectures. First build and validate the exact direct rustix dependency and `fs` feature on x86_64 Linux. The default `linux_raw` backend is the first candidate. Include a separate `use-libc` benchmark only if the accepted production contract supports that backend. Record target triple, rustc/Cargo versions, rustix/linux-raw-sys/libc checksums, feature tree and backend. General workspace CI and `--all-features` do not prove a transitive dependency's every feature or openat2-specific code path is covered. No dedicated probe or backend benchmark has run.
+
+
+
+### Linux rustix exact-version errno and fallback benchmark controls — 2027-01-03
+
+The official rustix v1.1.6 release-tag source has now been inspected at commit `4a563ad698b2c20ff848515821023d2265a788d0`. Its `linux_raw` path invokes `__NR_openat2` and decodes the Linux negative errno range; its Linux libc path invokes `syscall(SYS_OPENAT2)` and reads errno on the `-1` sentinel. Both expose distinct `ENOSYS` and `EPERM` values, and neither openat2 implementation contains a weaker fallback. The release-tag source identity is known, but byte-for-byte comparison with the Cargo.lock crates.io archive checksum remains pending.
+
+For any backend accepted for production, separately measure successful admission, missing-syscall `ENOSYS`, and seccomp/policy-denied `EPERM` paths. Record exact target/backend/compiler/feature tree, rustix tag and archive checksum, syscall number/arguments, `open_how` size and bytes, syscall trace, errno and FD lifetime. Assert that failed calls are terminal and no `open`, `openat`, canonicalize or reduced-resolve syscall follows. Do not pool error-path latency with successful Store-open throughput. The `use-libc` lane is conditional on explicit production support. No compilation, trace, runtime test or benchmark has run.
