@@ -2053,3 +2053,9 @@ Audit §155 compared current-main Store behavior with a browsable tempfile 3.27.
 ### 2027-01-03 — Store-root trust boundary and writer threat model
 
 Audit §156 found that current-main `SnapshotStore::open` only canonicalizes the supplied path and checks directory type; "application-controlled" remains a caller precondition, with no retained root FD or owner/permission/ACL validation. Descriptor-relative lookup will anchor the opened directory but cannot prevent a writer permitted to mutate its entries. Added SNP-ALLOC-104 for root trust assumptions, same-UID/different-UID writer boundaries, POSIX/Windows permission tests, path rename/replacement and descriptor-rooted operation closure. Source review only; no permission/ACL, multi-user or runtime tests. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
+
+### M07 SnapshotStore cleanup identity feasibility — 2027-01-03
+
+- Cross-audit of SNP-ALLOC-098/103/104 found that the unconditional “cleanup never deletes a substituted entry” claim in SNP-ALLOC-103 is not established by Linux `unlinkat(root_fd, leaf)`: the operation removes the current directory entry resolved by name, not an object conditionally matched to a prior stat. A same-UID writer can replace the leaf in the inspection-to-unlink interval.
+- Added audit §157 and SNP-ALLOC-105. The contract now requires an explicit, enforceable writer threat model or a proven stronger platform-specific primitive; same-UID replacement must be characterized separately, and Windows deletion semantics must be audited independently. No atomic identity-conditional unlink claim is permitted.
+- Documentation-only. No source, runtime, race, syscall, Windows deletion or benchmark test was run. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
