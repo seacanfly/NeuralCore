@@ -1457,3 +1457,8 @@ Planning audit §161 / SNP-ALLOC-109 compared the current `select_active` rules 
 ## 2027-01-03 — PV-45 golden-generation circular dependency
 
 Repository-tree inspection found no independent M07 digest reference encoder on current main. PV-45 currently defers goldens to the first accepted implementation, while implementation is blocked until Planning Gate acceptance. Recorded this circular ordering gap as audit §162 / SNP-ALLOC-110. Proposed Phase A: independent review-only reference encoder, exact bytes/hash inputs/final envelope, independent hash recomputation, reviewer sign-off and immutable fixtures before gate closure. Proposed Phase B: Rust byte-for-byte and Ubuntu/Windows conformance after gate acceptance, mandatory before runtime release but not a prerequisite for authorizing implementation. No encoder/hash/test was executed; documentation-only. PV-45/PV-47/PV-50 OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+
+## 2027-01-03 — PV-45 partial SHA-256 utility cross-check
+
+Recomputed the existing §38 439-byte final-digest input and 248-byte retention-cooldown family hash input using GNU coreutils sha256sum 9.7. Both digests match the documented provisional values. This independently checks the hash utility result for the transcribed bytes only; it does not derive or validate the nine family payloads, M06 JSON bytes or complete schema mapping. No reference encoder or fixture promotion occurred. PV-45 Phase A remains OPEN; Phase B remains a post-gate release requirement. Documentation-only.
