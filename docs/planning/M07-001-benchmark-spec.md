@@ -536,3 +536,8 @@ Benchmark the common encode/write/file-sync phase separately from namespace repl
 ### Temporary-file ownership and cleanup lifecycle controls — 2027-01-03
 
 Measure temp creation, handle-bound write/file-sync, publication handoff, successful rename, and explicit cleanup as separate phases. Record raw leaf length, handle/FD counts, cleanup outcome and platform/filesystem. Do not use destructor cleanup latency as a substitute for correctness. Same-name replacement, symlink substitution, cleanup failure, process termination and stale-orphan recovery are correctness/security tests, not throughput samples. Compare any descriptor-rooted cleanup design against the documented tempfile 3.27.0 pathname-based (Cargo.lock checksum `32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd`; archive-byte hash not independently recomputed) `TempPath` behavior only as a documented baseline. No runtime race test, crash test, syscall trace or benchmark has run.
+
+
+### Store-root trust-boundary controls — 2027-01-03
+
+Root permission/ACL inspection, retained-directory-handle admission, path rename/replacement and same-UID/different-UID namespace mutation are correctness/security tests, not throughput samples. Record platform, filesystem, owner identity, POSIX mode/ACL or Windows DACL/inheritance, root handle identity and writer identity. Do not infer resistance to a malicious same-UID writer from a private directory mode. No permission/ACL test, multi-user test, root-rename test or benchmark has run.
