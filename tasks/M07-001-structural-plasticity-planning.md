@@ -1395,3 +1395,10 @@ Planning audit §147 inspected the official rustix v1.1.6 release-tag source com
 ## 2027-01-03 — rustix package archive identity gap and verification procedure
 
 The rustix v1.1.6 upstream Git tag/source commit is identified, and Cargo.lock separately specifies the expected crates.io archive SHA-256. The review environment could not retrieve the crate archive, so those identities have not been cryptographically linked. Planning audit §148 and SNP-ALLOC-096 now define the clean-runner procedure: cargo fetch --locked, hash the cached .crate file, compare to Cargo.lock, inspect embedded VCS metadata if present, and compare relevant source files to the release tag. This remains NOT VERIFIED. No Cargo/source/runtime/CI changes, compile, checksum calculation or benchmark was performed. PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; Planning Gate BLOCKED.
+
+
+## 2027-01-03 — Retained directory FD and complete Store operation closure
+
+Planning audit §149 adds an important Linux persistence boundary: rustix `openat2` returns an `OwnedFd`, but a successful admission call alone does not convert the existing SnapshotStore's later path-based operations into descriptor-relative operations. Current-main `store.rs` still resolves paths for lock acquisition, slot metadata/open/read, stale-temp enumeration/removal, tempfile creation, rename publication and parent-directory sync. The next accepted design must retain and validate the root directory FD and route the entire operation set through it, preserving the existing same-directory temp write/file-sync/atomic-replace/directory-sync sequence.
+
+SNP-ALLOC-097 specifies root FD ownership, path replacement/rename semantics, same-FD metadata+read, symlink/FIFO substitution, operation closure, descriptor lifetime and no-path-fallback controls. It also requires the design to distinguish stable opened-object identity from the directory's later namespace location. No implementation or tests were run; this is planning-only. Archive-to-tag verification remains open; PV-45/PV-47/PV-50 remain OPEN; ADR-024 PROPOSED / NOT ACCEPTED; SP-001..SP-144 PROVISIONAL / NOT FROZEN; Planning Gate BLOCKED.
