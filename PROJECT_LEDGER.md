@@ -2112,3 +2112,4 @@ Audit §156 found that current-main `SnapshotStore::open` only canonicalizes the
 - Recomputed the documented 248-byte retention-cooldown family hash input; result matches `a33b1c9cc2fed010fdc529a96b9e2a884911c3ee02f7bfc5345b4c7bb5739fdd`.
 - This is an independent hash-utility check of byte strings already present in the provisional fixture, not an independent encoder or semantic validation of the family payloads. No golden was promoted; PV-45 Phase A remains OPEN.
 - No Rust source/tests/Cargo/runtime/CI changes, implementation test, benchmark or cross-platform run.
+undefined
