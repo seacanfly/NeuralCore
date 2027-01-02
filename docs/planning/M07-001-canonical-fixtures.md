@@ -2494,3 +2494,31 @@ Required fixture groups:
    - Verify that descriptor-relative lookup does not get misrepresented as preventing mutation by an actor who can write inside that directory.
 
 **Pass:** ADR-024 defines a consistent threat model; every claimed permission boundary is enforced and tested, and all excluded writer classes are stated plainly. Proposed fixture only; not executed.
+
+### SNP-ALLOC-105 — temporary cleanup identity guarantee and same-name replacement feasibility
+
+**Purpose:** ensure the temp ownership contract promises no more than the admitted operating-system and threat-model primitives can guarantee. This fixture resolves the overlap between SNP-ALLOC-098's name-based stale-temp deletion, SNP-ALLOC-103's live temp cleanup, and SNP-ALLOC-104's writer trust boundary.
+
+1. **Primitive semantics**
+   - For each admitted platform/filesystem, document whether cleanup is object-handle-bound or resolves a current directory entry by name.
+   - On Linux, treat `unlinkat(root_fd, leaf)` as deletion of the current entry named by `leaf` relative to `root_fd`; a preceding no-follow metadata check is not an atomic same-object delete.
+   - Do not claim that comparing device/inode immediately before `unlinkat` closes the interval before the unlink.
+   - Audit Windows handle-based deletion/rename behavior independently and record the exact supported primitive and residual race.
+
+2. **Threat-model decision**
+   - If hostile same-UID directory mutation is excluded, state the process/deployment boundary that makes that exclusion credible; mode 0700 or same-owner ACL alone is not evidence against a malicious process sharing the same UID.
+   - Verify different-UID and other untrusted principal write denial through the actual effective permission/ACL policy.
+   - If hostile same-UID mutation is in scope, require a stronger platform-specific design with evidence that replacement cannot redirect cleanup; otherwise explicitly accept the residual race and narrow the security claim.
+
+3. **Race characterization**
+   - Pause cleanup after no-follow identity inspection, replace the same leaf with a distinct regular file, symlink and directory, then resume the name-based delete.
+   - Record which object was removed and whether the replacement survived. This is a characterization test, not an assertion that name-based unlink is object-conditional.
+   - Repeat for live temp cleanup and stale-orphan cleanup, and separately test post-publication durability uncertainty so the destination slot is never passed to temp cleanup.
+
+4. **Acceptance reconciliation**
+   - SNP-ALLOC-098 must describe enumeration/inspection/unlink replacement windows and the exact residual semantics.
+   - SNP-ALLOC-103's no-substituted-entry guarantee applies only under a declared, enforced threat model or a proven object-bound primitive; its Pass condition must not imply an impossible atomic name-to-inode guarantee.
+   - SNP-ALLOC-104 must own the enforceability evidence for excluded writer classes.
+   - ADR-024 and the task/workstream must use the same threat-model decision and distinguish production acceptance tests from adversarial characterization tests.
+
+**Pass:** the accepted platform primitive, threat model and cleanup guarantee are mutually consistent; every excluded writer class is operationally excluded and tested at the boundary; any in-scope replacement race is eliminated by demonstrated means or explicitly accepted as residual risk. No claim of atomic identity-conditional `unlinkat` is permitted. Proposed fixture only; not executed.
