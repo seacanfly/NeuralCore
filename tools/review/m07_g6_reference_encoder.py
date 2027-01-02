@@ -10,6 +10,7 @@ fixture; payload bytes are derived from the field-level schema and G6 values.
 from __future__ import annotations
 
 import hashlib
+import json
 import struct
 
 PREFIX = b"NeuralCore\0M07-DIGEST-v1\0"
@@ -119,6 +120,39 @@ def build_families() -> dict[str, bytes]:
     }
 
 
+
+def m06_stdp_only_json() -> bytes:
+    """Pinned §39 DTO shape, compact JSON with declaration-order members."""
+    snapshot = {
+        "schema_version": 1,
+        "mode": "stdp_only",
+        "stdp": {
+            "schema_version": 2,
+            "config": {
+                "a_plus_na": 0.0,
+                "a_minus_na": 0.0,
+                "tau_pre_steps": 1.0,
+                "tau_post_steps": 1.0,
+                "w_min_na": 0.0,
+                "w_max_na": 1.0,
+            },
+            "enabled": True,
+            "traces_initialized": False,
+            "last_processed_step": None,
+            "traces": [],
+        },
+        "hebbian": None,
+        "homeostasis": None,
+        "event_log": {
+            "capacity": 1,
+            "next_sequence": 1,
+            "dropped_count": 0,
+            "events": [],
+        },
+    }
+    return json.dumps(snapshot, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
 def main() -> None:
     families = build_families()
     digests: dict[str, bytes] = {}
@@ -140,6 +174,26 @@ def main() -> None:
     assert len(final_input) == 439, len(final_input)
     assert final_digest == "b6dee20b94983f8611673ced77083652a98a8b883ae9b9db19f933a8ae7468b7"
     print(f"PASS final digest       {len(final_input):4d} bytes  {final_digest}")
+
+    # §39 M06-present control: same eight families, present-tag + compact DTO JSON.
+    m06_json = m06_stdp_only_json()
+    assert len(m06_json) == 372, len(m06_json)
+    m06_payload = u8(1) + m06_json
+    m06_digest = hashlib.sha256(
+        PREFIX + b"m06-plasticity\\0" + m06_payload
+    ).hexdigest()
+    assert m06_digest == "e08a3b76ce0f072a8bc6be5ec82355198101c73d4d75c143542299f82dee9af5"
+    present_final_input = FINAL_PREFIX + b"".join(
+        tag.encode("ascii") + b"\\0" +
+        (bytes.fromhex(m06_digest) if tag == "m06-plasticity" else digests[tag])
+        for tag in TAGS
+    )
+    present_final_digest = hashlib.sha256(present_final_input).hexdigest()
+    assert len(present_final_input) == 439, len(present_final_input)
+    assert present_final_digest == "dd17c111e8fbd6c32338da49d248af480ef5dbeed9757204fcf382721bb4a17a"
+    print(f"PASS M06-present JSON  {len(m06_json):4d} bytes")
+    print(f"PASS M06 family        {len(m06_payload):4d} bytes  {m06_digest}")
+    print(f"PASS M06 final digest  {len(present_final_input):4d} bytes  {present_final_digest}")
 
 
 if __name__ == "__main__":
